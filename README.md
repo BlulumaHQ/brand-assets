@@ -1,0 +1,25 @@
+# Bluluma Brand Assets
+
+The single source of truth for the official logos of every Bluluma brand and product.
+
+**Rules**
+- Always use the files in this repo. Never redraw, retype or approximate a logo.
+- If a brand has no file here yet, ask Sony for the official file before using its logo.
+- When a new logo is finalized, add it here (SVG + 1200px PNG, plus a white version for dark backgrounds).
+- Design source files (.ai, .psd) stay in Google Drive; this repo holds ready-to-use exports only.
+
+**Linking from a site or document**
+`https://raw.githubusercontent.com/BlulumaHQ/brand-assets/main/<brand>/<file>`
+
+## Brands
+
+| Brand | Files | Primary colours | Status |
+|---|---|---|---|
+| Bluluma Design | `bluluma/logo.svg/.png`, `logo-white.svg/.png` | Blue `#5887DA`, Grey `#636569`, Charcoal `#383838` | Official (from bluluma.com) |
+| Sonykun Design | `sonykun/logo.svg/.png`, `logo-white.png` | Slate blue `#5A7088` | Official (from sonykundesign.com) |
+| SwiftLift | `swiftlift/logo.svg/.png`, `logo-white.png` | Gradient `#12A4DF` → `#7B3CB1` | Official (from SwiftLift site) |
+| SwiftSite | `swiftsite/logo.svg/.png`, `logo-white.svg/.png` | Lime `#A2CD41`, Navy `#0B1B33` | Official (from swiftsite.ca) |
+| NightClerk | `nightclerk/app-icon.svg/.png` | Night navy `#131B2E`, Moon gold `#F2D68A` | App icon only. The wordmark is live text on the site; an exported wordmark file is still needed |
+| GatchaFive | — | — | Needs official file |
+| Trucust | — | — | Needs official file |
+| Housvis | — | — | Needs official file |

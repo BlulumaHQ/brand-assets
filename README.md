@@ -20,6 +20,7 @@ The single source of truth for the official logos of every Bluluma brand and pro
 | SwiftLift | `swiftlift/logo.svg/.png`, `logo-white.png` | Gradient `#12A4DF` → `#7B3CB1` | Official (from SwiftLift site) |
 | SwiftSite | `swiftsite/logo.svg/.png`, `logo-white.svg/.png` | Lime `#A2CD41`, Navy `#0B1B33` | Official (from swiftsite.ca) |
 | NightClerk | `nightclerk/app-icon.svg/.png` | Night navy `#131B2E`, Moon gold `#F2D68A` | App icon only. The wordmark is live text on the site; an exported wordmark file is still needed |
+| Spark & Sold 點子成交 | `spark-and-sold/logo.svg/.png/.pdf`, `logo-white.*`, `logo-stacked*`, `symbol*`, `app-icon*`, favicons | Ink `#14302A`, Yellow `#FFE14D`, Background `#F4F5F0` | Official (Dec 2026) |
 | GatchaFive | — | — | Needs official file |
 | Trucust | — | — | Needs official file |
 | Housvis | — | — | Needs official file |

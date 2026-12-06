@@ -25,3 +25,10 @@ The single source of truth for the official logos of every Bluluma brand and pro
 | GatchaFive | — | — | Needs official file |
 | Trucust | — | — | Needs official file |
 | Housvis | — | — | Needs official file |
+| Plumpot 今晚煮什麼 | `plumpot/app-icon.svg/.png` | Plum `#8E4A74`, Cream `#FBF1EA` | App icon built from the site favicon (temporary until a full logo set) |
+| Wayline | `wayline/app-icon.svg/.png` | — | App icon (from wayline repo) |
+| 碗算 BowlWise | `bowlwise/app-icon.png` | — | App icon (from bowlwise repo) |
+| 墨拓 InkTuo | `inktuo/app-icon.png` | — | App icon (from inktuo repo) |
+| Zizu 字獸學中文 | `zizu/app-icon.png` | — | App icon (from zizu repo) |
+| Little Landing 落地小英雄 | `little-landing/app-icon.png` | — | App icon (from littlelanding repo) |
+| ToyScope | `toyscope/app-icon.png` | — | App icon (from toyscope-app repo) |

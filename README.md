@@ -15,7 +15,7 @@ The single source of truth for the official logos of every Bluluma brand and pro
 
 | Brand | Files | Primary colours | Status |
 |---|---|---|---|
-| Bluluma Design | `bluluma/logo.svg/.png`, `logo-white.svg/.png` | Blue `#5887DA`, Grey `#636569`, Charcoal `#383838` | Official (from bluluma.com) |
+| Bluluma Design | `bluluma/logo.svg/.png`, `logo-white.svg/.png`, `logo-email.png` (440px, for email signatures) | Blue `#5887DA`, Grey `#636569`, Charcoal `#383838` | Official (Dec 2026: descriptor "AI OPERATIONS", same logo on EN and 中文; only the tagline changes — EN "AI Departments for Solo Business" / 中文「一人公司的 AI 部門」. Old "WEB / GRAPHIC DESIGN 網頁與平面設計" version retired) |
 | Sonykun Design | `sonykun/logo.svg/.png`, `logo-white.png` | Slate blue `#5A7088` | Official (from sonykundesign.com) |
 | SwiftLift | `swiftlift/logo.svg/.png`, `logo-white.png` | Gradient `#12A4DF` → `#7B3CB1` | Official (from SwiftLift site) |
 | SwiftSite | `swiftsite/logo.svg/.png`, `logo-white.svg/.png` | Lime `#A2CD41`, Navy `#0B1B33` | Official (from swiftsite.ca) |

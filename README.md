@@ -32,6 +32,7 @@ The single source of truth for the official logos of every Bluluma brand and pro
 | Zizu 字獸學中文 | `zizu/app-icon.png` | — | App icon (from zizu repo) |
 | Little Landing 落地小英雄 | `little-landing/app-icon.png` | — | App icon (from littlelanding repo) |
 | ToyScope | `toyscope/app-icon.png` | — | App icon (from toyscope-app repo) |
+| NearScore 網站健檢 | `nearscore/logo.svg/.png`, `logo-white.svg/.png`, `logo-ink.svg`, `mark.svg/.png`, `mark-white.svg`, `app-icon.svg/.png`, `favicon.svg/.ico`, `apple-touch-icon.png` | Cobalt `#2B3BFF`, Ink `#12161C`, Paper `#F7F6F2` | Draft v1 by Claude (Dec 6 2026): map pin holding a score gauge, wordmark Bricolage Grotesque 800 converted to paths — waiting for Sony's OK. Free website grader (SwiftLift / SwiftSite funnel) |
 
 ## 董事會機器人
 `board-robots/` — HQ board director sprites (same Q版 style as the office robots). `image.png` is the ChatGPT source sheet.

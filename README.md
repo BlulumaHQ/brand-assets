@@ -22,9 +22,9 @@ The single source of truth for the official logos of every Bluluma brand and pro
 | NightClerk | `nightclerk/app-icon.svg/.png` | Night navy `#131B2E`, Moon gold `#F2D68A` | App icon only. The wordmark is live text on the site; an exported wordmark file is still needed |
 | Spark & Sold 點子成交 | `spark-and-sold/logo.svg/.png/.pdf`, `logo-white.*`, `logo-stacked*`, `symbol*`, `app-icon*`, favicons | Ink `#14302A`, Yellow `#FFE14D`, Background `#F4F5F0` | Official (Dec 2026) |
 | 老闆分身 BossTwin | `bosstwin/logo.svg/.png`, `logo-white.*`, `logo-stacked.*`, `symbol*`, `app-icon.png`, `apple-touch-icon.png`, `favicon.ico` | Vermilion `#D7261E`, Ink `#16171A`, White `#FFFFFF` | Official (Dec 2026, concept 02B Copy-Paste B) |
-| GatchaFive | — | — | Needs official file |
-| Trucust | — | — | Needs official file |
-| Housvis | — | — | Needs official file |
+| GatchaFive | `gatchafive/logo.svg/.png`, `logo-white.*`, `app-icon.*` | Capsule red `#E8402F`, Sun `#FFC23C`, Ink `#1E1A2E`, Cream `#FFF4E2` | Draft v1 by Claude (Dec 6 2026) — waiting for Sony's OK |
+| Trucust | `trucust/logo.svg/.png`, `logo-white.*`, `symbol.*`, `app-icon.*` | Teal `#0E4B4F`, Coral `#FF6B4A` | Draft v1 by Claude (Dec 6 2026) — waiting for Sony's OK |
+| Housvis | `housvis/logo.svg/.png`, `logo-white.*`, `app-icon.*` | Plum `#3D2352`, Orange `#F29A1E`, Cream `#FFFCF7` | Official (from the housvis repo / housvis.bluluma.com) |
 | Plumpot 今晚煮什麼 | `plumpot/app-icon.svg/.png` | Plum `#8E4A74`, Cream `#FBF1EA` | App icon built from the site favicon (temporary until a full logo set) |
 | Wayline | `wayline/app-icon.svg/.png` | — | App icon (from wayline repo) |
 | 碗算 BowlWise | `bowlwise/app-icon.png` | — | App icon (from bowlwise repo) |
@@ -32,3 +32,6 @@ The single source of truth for the official logos of every Bluluma brand and pro
 | Zizu 字獸學中文 | `zizu/app-icon.png` | — | App icon (from zizu repo) |
 | Little Landing 落地小英雄 | `little-landing/app-icon.png` | — | App icon (from littlelanding repo) |
 | ToyScope | `toyscope/app-icon.png` | — | App icon (from toyscope-app repo) |
+
+## 董事會機器人
+`board-robots/` — HQ board director sprites (same Q版 style as the office robots). `image.png` is the ChatGPT source sheet.

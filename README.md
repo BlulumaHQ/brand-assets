@@ -21,6 +21,7 @@ The single source of truth for the official logos of every Bluluma brand and pro
 | SwiftSite | `swiftsite/logo.svg/.png`, `logo-white.svg/.png` | Lime `#A2CD41`, Navy `#0B1B33` | Official (from swiftsite.ca) |
 | NightClerk | `nightclerk/app-icon.svg/.png` | Night navy `#131B2E`, Moon gold `#F2D68A` | App icon only. The wordmark is live text on the site; an exported wordmark file is still needed |
 | Spark & Sold 點子成交 | `spark-and-sold/logo.svg/.png/.pdf`, `logo-white.*`, `logo-stacked*`, `symbol*`, `app-icon*`, favicons | Ink `#14302A`, Yellow `#FFE14D`, Background `#F4F5F0` | Official (Dec 2026) |
+| 本事 Benshi | `benshi/logo.svg/.png`, `logo-white.*`, `logo-stacked.*`, `symbol.svg`, `symbol-white.svg`, `app-icon.png`, `apple-touch-icon.png`, `favicon.ico` | Seal red `#B3261E`, Paper `#FAF7F2`, Ink `#1F1B18` | Official (Dec 9 2026, concept B: 本 seal, root stroke = AI spark). Wordmark is Noto Serif CJK TC Black, converted to outlines |
 | 老闆分身 BossTwin | `bosstwin/logo.svg/.png`, `logo-white.*`, `logo-stacked.*`, `symbol*`, `app-icon.png`, `apple-touch-icon.png`, `favicon.ico` | Vermilion `#D7261E`, Ink `#16171A`, White `#FFFFFF` | Official (Dec 2026, concept 02B Copy-Paste B) |
 | GatchaFive | `gatchafive/logo.svg/.png`, `logo-white.*`, `app-icon.*` | Capsule red `#E8402F`, Sun `#FFC23C`, Ink `#1E1A2E`, Cream `#FFF4E2` | Draft v1 by Claude (Dec 6 2026) — waiting for Sony's OK |
 | Trucust | `trucust/logo.svg/.png`, `logo-white.*`, `symbol.*`, `app-icon.*` | Teal `#0E4B4F`, Coral `#FF6B4A` | Draft v1 by Claude (Dec 6 2026) — waiting for Sony's OK |

@@ -28,8 +28,8 @@ The single source of truth for the official logos of every Bluluma brand and pro
 | Housvis | `housvis/logo.svg/.png`, `logo-white.*`, `app-icon.*` | Plum `#3D2352`, Orange `#F29A1E`, Cream `#FFFCF7` | Official (from the housvis repo / housvis.bluluma.com) |
 | Plumpot 今晚煮什麼 | `plumpot/app-icon.svg/.png` | Plum `#8E4A74`, Cream `#FBF1EA` | App icon built from the site favicon (temporary until a full logo set) |
 | Wayline | `wayline/app-icon.svg/.png` | — | App icon (from wayline repo) |
-| 碗算 BowlWise | `bowlwise/app-icon.png` | — | App icon (from bowlwise repo) |
-| 墨拓 InkTuo | `inktuo/app-icon.png` | — | App icon (from inktuo repo) |
+| 碗算 BowlWise | `bowlwise/symbol.svg/.png`, `bowlwise/app-icon.png` | Navy `#1f4e8c`, Gold `#f5b301` | Mark only (Dec 10 2026, copied from the bowlwise site header; already all paths). The wordmark 碗算 BowlWise is live HTML text (LXGW WenKai TC), not yet an outlined file |
+| 墨拓 InkTuo | `inktuo/symbol.svg/.png`, `inktuo/app-icon.png` | Vermilion `#d9381e`, Off-white `#fbfaf6` | Mark (Dec 10 2026): red stamp with 拓 in Ma Shan Zheng, text converted to outlines (checked against the live glyph, near-identical). The 墨拓 InkTuo wordmark is live HTML text, not yet an outlined file |
 | Zizu 字獸學中文 | `zizu/app-icon.png` | — | App icon (from zizu repo) |
 | Little Landing 落地小英雄 | `little-landing/app-icon.png` | — | App icon (from littlelanding repo) |
 | ToyScope | `toyscope/app-icon.png` | — | App icon (from toyscope-app repo) |

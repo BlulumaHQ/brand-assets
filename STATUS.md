@@ -10,7 +10,7 @@ Bluluma 旗下所有品牌與產品的官方 logo 單一來源（公開 repo）�
 
 ## 目前狀態
 - 持續更新中，最近一次變更：2026-12-14（Bluluma 副標改為 AI BUSINESS SYSTEMS、新增 Vesper Card Co.）。
-- 共 22 個品牌／產品資料夾，外加 `board-robots/`（HQ 董事會角色圖）。
+- 共 21 個品牌／產品資料夾，另有 `board-robots/`（HQ 董事會角色圖）。
 - 內容只有可直接使用的匯出檔（SVG + 1200px PNG，另有深色背景用的白色版）；設計原始檔（.ai、.psd）放在 Google Drive，不在這個 repo。
 
 ## 品牌狀態一覽（細節與色碼見 README）

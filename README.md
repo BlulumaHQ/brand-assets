@@ -24,7 +24,7 @@ The single source of truth for the official logos of every Bluluma brand and pro
 | 本事 Benshi | `benshi/logo.svg/.png`, `logo-white.*`, `logo-stacked.*`, `symbol.svg`, `symbol-white.svg`, `app-icon.png`, `apple-touch-icon.png`, `favicon.ico` | Seal red `#B3261E`, Paper `#FAF7F2`, Ink `#1F1B18` | Official (Dec 9 2026, concept B: 本 seal, root stroke = AI spark). Wordmark is Noto Serif CJK TC Black, converted to outlines |
 | 老闆分身 BossTwin | `bosstwin/logo.svg/.png`, `logo-white.*`, `logo-stacked.*`, `symbol*`, `app-icon.png`, `apple-touch-icon.png`, `favicon.ico` | Vermilion `#D7261E`, Ink `#16171A`, White `#FFFFFF` | Official (Dec 2026, concept 02B Copy-Paste B) |
 | GatchaFive | `gatchafive/logo.svg/.png`, `logo-white.*`, `app-icon.*` | Capsule red `#E8402F`, Sun `#FFC23C`, Ink `#1E1A2E`, Cream `#FFF4E2` | Draft v1 by Claude (Dec 6 2026) — waiting for Sony's OK |
-| Trucust | `trucust/logo.svg/.png`, `logo-white.*`, `symbol.*`, `app-icon.*` | Teal `#0E4B4F`, Coral `#FF6B4A` | Draft v1 by Claude (Dec 6 2026) — waiting for Sony's OK |
+| Trucust | `trucust/logo.svg/.png`, `logo-white.*`, `symbol.*`, `symbol-white.*`, `app-icon.*` | Ink `#13202C`, Signal Orange `#E0622B` (on dark `#F08A5D`) | Official (Sony, Nov 26 2026, W7): lowercase Poppins Medium outlined to paths, the c is an open ring with a check |
 | Housvis | `housvis/logo.svg/.png`, `logo-white.*`, `app-icon.*` | Plum `#3D2352`, Orange `#F29A1E`, Cream `#FFFCF7` | Official (from the housvis repo / housvis.bluluma.com) |
 | Plumpot 今晚煮什麼 | `plumpot/app-icon.svg/.png` | Plum `#8E4A74`, Cream `#FBF1EA` | App icon built from the site favicon (temporary until a full logo set) |
 | Wayline | `wayline/app-icon.svg/.png` | — | App icon (from wayline repo) |

@@ -2,6 +2,7 @@
 
 新的放最上面。格式：`- YYYY-MM-DD：決定內容（為什麼）`。資料來源：README 與 commit 訊息。
 
+- 2026-12-22：Trucust 換成 Sony 11/26 定稿的 W7（Poppins Medium 小寫字標，c 是開口圓環加勾，墨色 #13202C 加橘 #E0622B），取自當天的 Logo Concepts 原稿；12/6 的漏斗初稿作廢。
 - 2026-12-14：Bluluma Design 副標由 AI OPERATIONS 改為 AI BUSINESS SYSTEMS（AI 用 logo 藍色）。
 - 2026-12-14：收入 Vesper Card Co. 完整 logo 組（兩張相同名片交會處切出四角星；VESPER 用 Italiana、CARD CO. 用 Cormorant Garamond 500，皆已轉外框）。
 - 2026-12-10：收入 BowlWise 與 InkTuo 的符號 SVG / PNG；InkTuo 的「拓」字轉成路徑，並與網站上的字形比對過。

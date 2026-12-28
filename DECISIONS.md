@@ -2,6 +2,7 @@
 
 新的放最上面。格式：`- YYYY-MM-DD：決定內容（為什麼）`。資料來源：README 與 commit 訊息。
 
+- 2026-12-28：收入本事 Benshi 9 頁 mini 品牌手冊（benshi/brand-guide.pdf），用現有 logo 檔；定位文字為提案稿，實體 mockup 尚未製作。
 - 2026-12-22：Trucust 換成 Sony 11/26 定稿的 W7（Poppins Medium 小寫字標，c 是開口圓環加勾，墨色 #13202C 加橘 #E0622B），取自當天的 Logo Concepts 原稿；12/6 的漏斗初稿作廢。
 - 2026-12-14：Bluluma Design 副標由 AI OPERATIONS 改為 AI BUSINESS SYSTEMS（AI 用 logo 藍色）。
 - 2026-12-14：收入 Vesper Card Co. 完整 logo 組（兩張相同名片交會處切出四角星；VESPER 用 Italiana、CARD CO. 用 Cormorant Garamond 500，皆已轉外框）。

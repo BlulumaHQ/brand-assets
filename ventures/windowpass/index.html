@@ -1,0 +1,178 @@
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=Public+Sans:wght@400;600;700&display=swap');
+:root{--o:#FF7A1A;--k:#21130D;--w:#fff;--d:'Big Shoulders Display','Arial Narrow',Impact,sans-serif;--b:'Public Sans',system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--w);color:var(--k);font:17px/1.55 var(--b)}
+.wrap{max-width:1180px;margin:0 auto;padding-left:20px;padding-right:20px}
+h1,h2,h3{font-family:var(--d);text-transform:uppercase;font-weight:900;line-height:1.02;margin:0}
+h2{font-size:clamp(40px,6vw,72px);margin-bottom:14px}
+h3{font-size:28px;font-weight:800;margin-bottom:4px}
+p{margin:0 0 14px}
+a{color:inherit}
+img{display:block;max-width:100%;height:auto}
+.strip{background:var(--k);color:var(--w);font:600 14px/1.4 var(--b);text-align:center;padding:8px 12px}
+.orange{background:var(--o)}
+nav{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:16px;padding-bottom:16px}
+nav svg{height:46px;width:auto;display:block}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 24px;background:var(--k);color:var(--w);font:700 17px var(--b);text-decoration:none;border:2px solid var(--k);border-radius:4px;cursor:pointer}
+nav .btn{min-height:44px;padding:8px 16px;font-size:15px;white-space:nowrap}
+:focus-visible{outline:3px solid var(--k);outline-offset:3px}
+.rail{border-top:16px solid var(--k);overflow:hidden}
+.rail ul{list-style:none;margin:0 auto;padding:0 20px;display:flex;gap:16px;max-width:1180px;align-items:flex-start}
+.tk{flex:1 0 150px;background:var(--w);margin-top:-5px;padding:20px 12px 24px;position:relative;font-size:14px;line-height:1.35;-webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - 9px) no-repeat,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/18px 9px repeat-x;mask:linear-gradient(#000 0 0) top/100% calc(100% - 9px) no-repeat,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/18px 9px repeat-x}
+.tk:before{content:"";position:absolute;left:50%;top:0;width:52px;height:11px;margin-left:-26px;background:var(--k);border-radius:0 0 6px 6px}
+.tk b{display:block;font:900 21px/1.05 var(--d);text-transform:uppercase}
+.tk.bad{background:var(--k);color:var(--w);transform:rotate(3deg);margin-top:4px}
+.tk.bad:before{background:var(--o)}
+.tk.bad b{color:var(--o)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr);gap:30px;padding-top:30px;padding-bottom:40px;align-items:start}
+h1{font-size:clamp(52px,7.2vw,100px);line-height:1}
+.lead{font-size:19px;font-weight:600;max-width:34em;margin:18px 0 22px}
+.answer{margin:0;width:100%;max-width:460px;justify-self:center}.answer img{width:100%}
+.cap{font-size:14px;font-weight:600;margin-top:8px}
+section{padding-top:80px;padding-bottom:80px}
+.split{display:grid;gap:28px}
+.places{display:flex;flex-wrap:wrap;list-style:none;margin:26px 0 0;padding:0;border-top:3px solid var(--k);border-bottom:3px solid var(--k)}
+.places li{flex:1 1 160px;font:800 26px/1.1 var(--d);text-transform:uppercase;padding:18px 16px 18px 0}
+.places small{display:block;font:400 15px/1.45 var(--b);text-transform:none;margin-top:6px}
+.shot{border:3px solid var(--k);border-radius:6px}
+@media(max-width:700px){.dark .shot{display:none}}
+.facts{display:grid;gap:22px;margin-top:28px}
+.facts div{border-top:6px solid var(--o);padding-top:12px}
+.dark{background:var(--k);color:var(--w)}
+.dark .shot{border-color:var(--o)}
+.cmp{list-style:none;margin:0;padding:0;border-top:3px solid var(--k)}.cmp li{display:grid;gap:6px 28px;padding:20px 16px;border-bottom:1px solid #cfc5bf}.cmp h3{margin:0}.cmp p{margin:0}.cmp b{display:block;font-size:13px}.cmp li.us{background:var(--o);border-bottom:0}
+@media(min-width:760px){.cmp li{grid-template-columns:1fr 1.5fr 1.5fr}}
+details{border-top:2px solid var(--k);padding:4px 0}
+summary{font:800 25px/1.15 var(--d);text-transform:uppercase;cursor:pointer;padding:12px 0;min-height:48px}
+input,textarea{font:16px var(--b);width:100%;border:2px solid var(--k);border-radius:4px;padding:10px 12px;min-height:48px;background:var(--w);color:var(--k)}
+label{display:block;font-size:14px;font-weight:700;margin-bottom:3px}
+form{display:grid;gap:12px}
+.consent{display:flex;gap:10px;align-items:flex-start;font-weight:400}
+.consent input{width:20px;min-height:0;height:20px;flex:none;accent-color:var(--k)}
+.hp{position:absolute;left:-9999px}
+.awning{height:86px;background:repeating-linear-gradient(90deg,var(--k) 0 64px,var(--o) 64px 128px);-webkit-mask:linear-gradient(#000 0 0) top/100% 54px no-repeat,radial-gradient(circle at 32px 0,#000 31.5px,#0000 32px) 0 54px/64px 32px repeat-x;mask:linear-gradient(#000 0 0) top/100% 54px no-repeat,radial-gradient(circle at 32px 0,#000 31.5px,#0000 32px) 0 54px/64px 32px repeat-x}
+.truck{background:var(--w)}
+.window{background:var(--o);text-align:center;padding:56px 20px 64px;border-bottom:18px solid var(--k)}
+.window h2{max-width:12em;margin:0 auto 24px}
+.window .btn{font:900 clamp(30px,5vw,48px)/1 var(--d);text-transform:uppercase;padding:22px 40px}
+@media(min-width:900px){.hero{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:48px}.split{grid-template-columns:1fr 1.3fr;align-items:start}.facts{grid-template-columns:1.3fr 1fr 1fr}}
+@media(max-width:700px){.tk{flex-basis:128px}.awning{margin-top:8px}section{padding-top:48px;padding-bottom:48px}}
+</style>
+
+<div class="strip">Early test. Free to use while we test.</div>
+<div class="orange">
+<nav class="wrap"><svg role="img" aria-label="Windowpass" xmlns="http://www.w3.org/2000/svg" viewBox="-8 -8 740 176" width="740" height="176"><g transform="scale(1.8182) translate(-10 -6)"><path fill="#21130D" fill-rule="evenodd" d="M10 6H90V60A10 10 0 0 0 90 80V94H10V80A10 10 0 0 0 10 60Z M27 17H73L80 33A7.5 7.5 0 0 1 65 33A7.5 7.5 0 0 1 50 33A7.5 7.5 0 0 1 35 33A7.5 7.5 0 0 1 20 33Z M28 46H72V66H78V74H22V66H28Z"/></g><g transform="translate(185.45 120)" fill="#21130D"><path d="M9.3 0 1.7 -80H16.8L19.4 -43.4L20.9 -13.2H23.6L23.4 -43.4L30.4 -79.5H49.6L56.6 -43.4L56.4 -13.2H59.1L60.6 -43.4L63.2 -80H78.3L70.7 0H46.2L42.5 -22.3L41.3 -66.8H38.7L37.5 -22.3L33.8 0Z M85.2 0V-80H100.2V0Z M109.4 0V-80H131.1L137.1 -54.5L142.6 -13.2H145.2L142.4 -45.7L141.2 -80H155.7V0H132.9L126.9 -26.2L122.8 -66.9H120L122.6 -30.7L123.9 0Z M164.9 0V-80H185.2Q196.45 -80 201.48 -75.22Q206.5 -70.45 206.7 -59.5Q206.85 -52.55 206.9 -46.3Q206.95 -40.05 206.9 -33.8Q206.85 -27.55 206.7 -20.6Q206.5 -9.6 201.48 -4.8Q196.45 0 185.2 0ZM179.9 -13.2H185.2Q188.35 -13.2 190 -14.65Q191.65 -16.1 191.7 -18.8Q191.85 -24.15 191.93 -29.45Q192 -34.75 192 -40.05Q192 -45.35 191.93 -50.67Q191.85 -56 191.7 -61.3Q191.65 -63.95 190 -65.38Q188.35 -66.8 185.2 -66.8H179.9Z M271.75 0 264.15 -80H279.25L281.85 -43.4L283.35 -13.2H286.05L285.85 -43.4L292.85 -79.5H312.05L319.05 -43.4L318.85 -13.2H321.55L323.05 -43.4L325.65 -80H340.75L333.15 0H308.65L304.95 -22.3L303.75 -66.8H301.15L299.95 -22.3L296.25 0Z M347.65 0V-80H366.95Q378.15 -80 383.12 -75.47Q388.1 -70.95 388.45 -60.5Q388.6 -56.3 388.6 -52.7Q388.6 -49.1 388.45 -44.9Q388.1 -34.5 383.12 -29.95Q378.15 -25.4 366.95 -25.4H362.65V0ZM362.65 -38.6H366.95Q370.1 -38.6 371.7 -40.05Q373.3 -41.5 373.45 -44.1Q373.6 -46.55 373.65 -49.62Q373.7 -52.7 373.65 -55.78Q373.6 -58.85 373.45 -61.3Q373.3 -63.95 371.7 -65.38Q370.1 -66.8 366.95 -66.8H362.65Z M392.9 0 404 -80H427.6L438.7 0H423.3L421.6 -16.7H410L408.3 0ZM411.4 -29.9H420.2L418.4 -47.6L417.2 -66.8H414.4L413.2 -47.6Z M464.65 1Q453.65 1 448.98 -3.65Q444.3 -8.3 443.85 -19.1Q443.8 -20.7 443.8 -22.62Q443.8 -24.55 443.9 -26.48Q444 -28.4 444.25 -30H458.35Q458.15 -26.35 458.1 -22.8Q458.05 -19.25 458.35 -16.3Q458.6 -13.85 460.12 -12.53Q461.65 -11.2 464.65 -11.2Q467.6 -11.2 468.98 -12.53Q470.35 -13.85 470.65 -16.3Q470.85 -18 470.93 -19.68Q471 -21.35 470.93 -23.03Q470.85 -24.7 470.65 -26.4Q470.45 -28.5 469.35 -30.2Q468.25 -31.9 465.85 -32.5L457.65 -34.6Q452.45 -35.95 449.4 -38.48Q446.35 -41 444.98 -44.75Q443.6 -48.5 443.45 -53.5Q443.4 -55.7 443.4 -57.43Q443.4 -59.15 443.45 -61Q443.75 -68.15 445.88 -72.55Q448 -76.95 452.55 -78.97Q457.1 -81 464.65 -81Q475.3 -81 480.1 -76.38Q484.9 -71.75 485.35 -61Q485.45 -58.85 485.38 -55.75Q485.3 -52.65 485.15 -50H470.75Q470.9 -53.45 470.95 -56.9Q471 -60.35 470.85 -63.8Q470.8 -66.2 469.12 -67.5Q467.45 -68.8 464.65 -68.8Q461.65 -68.8 460.2 -67.5Q458.75 -66.2 458.45 -63.8Q458.15 -61.25 458.15 -58.65Q458.15 -56.05 458.45 -53.5Q458.7 -51.5 459.85 -49.85Q461 -48.2 463.55 -47.6L470.65 -45.9Q476.25 -44.55 479.48 -41.93Q482.7 -39.3 484.13 -35.43Q485.55 -31.55 485.75 -26.4Q485.8 -25.25 485.8 -24Q485.8 -22.75 485.75 -21.5Q485.7 -20.25 485.65 -19.1Q485.2 -8.3 480.48 -3.65Q475.75 1 464.65 1Z M513.25 1Q502.25 1 497.58 -3.65Q492.9 -8.3 492.45 -19.1Q492.4 -20.7 492.4 -22.62Q492.4 -24.55 492.5 -26.48Q492.6 -28.4 492.85 -30H506.95Q506.75 -26.35 506.7 -22.8Q506.65 -19.25 506.95 -16.3Q507.2 -13.85 508.73 -12.53Q510.25 -11.2 513.25 -11.2Q516.2 -11.2 517.58 -12.53Q518.95 -13.85 519.25 -16.3Q519.45 -18 519.53 -19.68Q519.6 -21.35 519.53 -23.03Q519.45 -24.7 519.25 -26.4Q519.05 -28.5 517.95 -30.2Q516.85 -31.9 514.45 -32.5L506.25 -34.6Q501.05 -35.95 498 -38.48Q494.95 -41 493.58 -44.75Q492.2 -48.5 492.05 -53.5Q492 -55.7 492 -57.43Q492 -59.15 492.05 -61Q492.35 -68.15 494.48 -72.55Q496.6 -76.95 501.15 -78.97Q505.7 -81 513.25 -81Q523.9 -81 528.7 -76.38Q533.5 -71.75 533.95 -61Q534.05 -58.85 533.98 -55.75Q533.9 -52.65 533.75 -50H519.35Q519.5 -53.45 519.55 -56.9Q519.6 -60.35 519.45 -63.8Q519.4 -66.2 517.73 -67.5Q516.05 -68.8 513.25 -68.8Q510.25 -68.8 508.8 -67.5Q507.35 -66.2 507.05 -63.8Q506.75 -61.25 506.75 -58.65Q506.75 -56.05 507.05 -53.5Q507.3 -51.5 508.45 -49.85Q509.6 -48.2 512.15 -47.6L519.25 -45.9Q524.85 -44.55 528.08 -41.93Q531.3 -39.3 532.73 -35.43Q534.15 -31.55 534.35 -26.4Q534.4 -25.25 534.4 -24Q534.4 -22.75 534.35 -21.5Q534.3 -20.25 534.25 -19.1Q533.8 -8.3 529.08 -3.65Q524.35 1 513.25 1Z"/><path fill-rule="evenodd" d="M236.4 1Q225.4 1 220.48 -3.65Q215.55 -8.3 215.3 -19.1Q215.2 -24 215.15 -29.3Q215.1 -34.6 215.1 -40.05Q215.1 -45.5 215.15 -50.8Q215.2 -56.1 215.3 -61Q215.55 -71.75 220.48 -76.38Q225.4 -81 236.4 -81Q247.45 -81 252.25 -76.38Q257.05 -71.75 257.4 -61Q257.6 -56 257.7 -50.7Q257.8 -45.4 257.8 -39.98Q257.8 -34.55 257.7 -29.28Q257.6 -24 257.4 -19.1Q257.05 -8.3 252.25 -3.65Q247.45 1 236.4 1Z M225.5 -59A3.583 3.583 0 0 0 232.667 -59A3.583 3.583 0 0 0 239.834 -59A3.583 3.583 0 0 0 247 -59V-27H225.5Z"/></g></svg><a class="btn" href="/windowpass/app">Open the app</a></nav>
+<div class="rail" role="img" aria-label="Sample permits clipped to a ticket rail. The food handler card runs out before the event.">
+<ul>
+<li class="tk"><b>Health permit</b>Truck 1<br>Good</li>
+<li class="tk bad"><b>Food handler card</b>Alex<br>Runs out before the event</li>
+<li class="tk"><b>Business license</b>Alder City<br>Good</li>
+<li class="tk"><b>Insurance COI</b>Business<br>Good</li>
+<li class="tk"><b>Commissary letter</b>Truck 1<br>Good</li>
+<li class="tk"><b>Fire inspection</b>Truck 1<br>Renew soon</li>
+</ul>
+</div>
+<header class="wrap hero">
+<div>
+<h1>Can your truck work that city on Saturday?</h1>
+<p class="lead">Windowpass is for owners of one to three food trucks who park in several cities and counties. Pick the truck, the city and the date. You see which permits are good, which run out first, and which you can no longer renew in time.</p>
+<a class="btn" href="/windowpass/app">Check a date</a>
+<p class="cap">Opens with sample data. No account.</p>
+</div>
+<figure class="answer">
+<img src="/a/windowpass/app-verdict.webp" width="920" height="276" alt="The app answers Not ready for Truck 1 in a sample city, with 2 of 7 documents needing attention">
+<img src="/a/windowpass/app-fix.webp" width="920" height="642" alt="What to fix: the fire inspection and one food handler card run out before the event">
+<figcaption class="cap">The real app, with sample data.</figcaption>
+</figure>
+</header>
+</div>
+
+<main>
+<section class="wrap">
+<h2>The organizer needs your documents by tonight</h2>
+<p style="max-width:40em">The health permit is in one place and the insurance certificate in another. Each city asks for its own list, each paper has its own date, and the one that lapsed looks exactly like the ones that did not.</p>
+<ul class="places">
+<li>Glovebox<small>Last year's permit, maybe this year's too.</small></li>
+<li>Phone photos<small>The fire inspection tag, somewhere between lunch specials.</small></li>
+<li>Email<small>The county's PDF and the insurer's certificate.</small></li>
+<li>Your cook's wallet<small>A food handler card with its own expiry date.</small></li>
+</ul>
+</section>
+
+<section class="dark">
+<div class="wrap">
+<h2>One answer for one event</h2>
+<p style="max-width:40em">You write each city's checklist once. After that, every check compares that list with the dates you entered.</p>
+<img class="shot" src="/a/windowpass/app-answer.webp" width="1600" height="688" loading="lazy" alt="The Windowpass answer screen: Not ready, with expired-before-event documents shown as dark tickets on a rail beside the good ones">
+<div class="facts">
+<div><h3>Renewal time counts</h3><p>Tell it a fire inspection takes 21 days. If the event is in 12, it says so today, while you can still call the organizer.</p></div>
+<div><h3>Your crew counts</h3><p>Food handler cards belong to people. Choose who is on the truck and their cards are checked too.</p></div>
+<div><h3>Expiry day passes</h3><p>A document is valid through its expiry date. The day after, the check fails.</p></div>
+</div>
+</div>
+</section>
+
+<section class="wrap">
+<div class="split">
+<div>
+<h2>Send the list, then renew what's next</h2>
+<p>Make the organizer's document list for the event, then copy it or print it. It names anything that isn't available yet, so read it before you send.</p>
+<p>The renewal list is sorted by the last day you can start: expiry date minus renewal time. Export it to your calendar as an .ics file, or your documents as CSV.</p>
+<a class="btn" href="/windowpass/app">Try it with sample data</a>
+</div>
+<div>
+<img class="shot" src="/a/windowpass/app-renew.webp" width="1200" height="878" loading="lazy" alt="The Renew next list, sorted by the latest day to start each renewal">
+<img class="shot" src="/a/windowpass/app-packet.webp" width="1200" height="1093" loading="lazy" alt="A document list for an event organizer with document names, numbers and valid-to dates" style="margin-top:18px">
+</div>
+</div>
+</section>
+
+<section class="wrap">
+<h2>Next to what you use now</h2>
+<p>Our own comparison, December 2026.</p>
+<ul class="cmp">
+<li><h3>Paper folder</h3><p><b>What it does well</b>The original is right there for an inspector.</p><p><b>What you still do yourself</b>Read every date before each booking.</p></li>
+<li><h3>Calendar reminders</h3><p><b>What it does well</b>They pop up on time.</p><p><b>What you still do yourself</b>Work out which city and which truck each reminder affects.</p></li>
+<li><h3>Spreadsheet</h3><p><b>What it does well</b>Holds every number and date.</p><p><b>What you still do yourself</b>Filter by truck, city and event date, and subtract the renewal time.</p></li>
+<li><h3>Permit tracker apps</h3><p><b>What it does well</b>Several exist. Some publish city checklists, store files and send reminders.</p><p><b>What you still do yourself</b>Sign up, and check their price and city coverage.</p></li>
+<li class="us"><h3>Windowpass (ours)</h3><p><b>What it does well</b>Answers one truck, one city, one date, with your crew's cards.</p><p><b>What you still do yourself</b>Write your own checklists, keep your own files and add the calendar file. It sends no reminders.</p></li>
+</ul>
+</section>
+
+<section class="wrap split">
+<div>
+<h2>Questions</h2>
+</div>
+<div>
+<details><summary>Do you know my city's rules?</summary><p>No. A new city starts from a template you can edit. Ask the city, county or health department what they require. Windowpass is not legal advice.</p></details>
+<details><summary>Does it store my permit files?</summary><p>No. Each document has a field for where the file or paper is, such as "glovebox folder" or "insurer email".</p></details>
+<details><summary>Where does my data go?</summary><p>It stays in the browser on your device. Export a backup file to keep a copy or move to another phone. The form below is the only thing that sends anything to us.</p></details>
+<details><summary>Will it remind me?</summary><p>Not by itself. Export the .ics file into your calendar and it adds a "start renewing" day and a "last valid day" for each document. Export again after you change dates.</p></details>
+<details><summary>What if Ready turns out to be wrong?</summary><p>The answer only checks your checklist against the dates you typed. If a requirement is missing from the list, it can't catch it.</p></details>
+</div>
+</section>
+
+<section class="wrap split">
+<div>
+<h2>Tell us about your stops</h2>
+<p>We are testing this with food truck owners in mind and want to know where it falls short.</p>
+</div>
+<form data-signup data-ok="Thanks, we got your note.">
+<div><label for="em">Email</label><input id="em" name="email" type="email" required autocomplete="email"></div>
+<div><label for="nt">How many cities do you work, and what goes wrong? (optional)</label><textarea id="nt" name="note" rows="3" maxlength="800"></textarea></div>
+<label class="consent"><input type="checkbox" name="consent" value="1" required><span>I agree to receive email updates about this project from Bluluma Design. I can unsubscribe at any time.</span></label>
+<input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+<button class="btn">Keep me posted</button>
+<p data-msg role="status"></p>
+</form>
+</section>
+</main>
+
+<div class="truck">
+<div class="awning" aria-hidden="true"></div>
+<div class="window">
+<h2>Check your next booking before you say yes</h2>
+<a class="btn" href="/windowpass/app">Check a date</a>
+</div>
+</div>

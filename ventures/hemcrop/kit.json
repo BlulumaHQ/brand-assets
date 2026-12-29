@@ -1,6 +1,6 @@
 {
  "what_zh": "賣二手和古著衣服的人，照片丟一次，就拿到 eBay、Poshmark、Depop、Etsy 各一個裁好的資料夾，上架前先看到哪裡會被切掉。",
- "tagline": "Keep the collar and the hem",
+ "tagline": "Crop the wall, keep the collar",
  "category": "Software, Product/service",
  "bio": "Listing photos for clothing resellers: see each shop's crop, get a folder per shop. Early test.",
  "about": "Hemcrop is for people who resell vintage and second-hand clothes. Drop one item's photos once and get a folder for eBay, Poshmark, Depop and Etsy, with the crop shown before you post. Photos stay on your device. Early test by Bluluma Design. Not affiliated with those shops.\n\nHemcrop 是給賣古著和二手衣的人用的。照片丟一次，eBay、Poshmark、Depop、Etsy 各給你一個資料夾，上架前就看得到哪裡會被裁掉。照片不會上傳。目前是 Bluluma Design 的早期測試，和這四個平台沒有合作關係。",
@@ -12,39 +12,311 @@
  "avatar": "avatar.png",
  "cover": "cover.jpg",
  "cover_check": "cover-check.jpg",
- "name_check": "查名日期 2026-12-29。名字：Hemcrop（第一個候選就過，其他候選 Croprack、Rackframe、Trimrail、Hangcrop 未查）。\n查了什麼：\"Hemcrop\" app/company、Hemcrop photo app clothing resellers、\"Hem Crop\" app store/google play、\"Hemcrop\" facebook/instagram、npm 套件名、pcc_ventures.co_name 和 pcc_projects.name。\n看到最接近的：GitHub 使用者 hemcrop 的 gists 頁（個人帳號，不是產品）；Homecrop（公司，不同類）；Crop Shop Boutique 和 Hem 兩個 app（不同名、不同類）。沒看到同類撞名。\n未查：hemcrop.com / hemcrop.app 網域（此環境連不到，DNS 查不到不代表可註冊）、Facebook 站內搜尋、App Store / Google Play 站內搜尋、USPTO / CIPO 商標資料庫。\n\n對手：PixPipe 等免費單一平台縮圖工具（置中自動裁）；Vendoo（月費 14.99 到 59.99 美元，跨平台上架）、List Perfectly（上傳前可自動改圖）；PhotoRoom（AI 去背修圖）。抄：瀏覽器內處理、清除定位。避開：看不到就置中裁掉、AI 換背景。不一樣：丟一次照片出四個資料夾，上架前看得到切掉哪裡。\n客人抱怨：Poshmark 改直式後重要細節被裁（Value Added Resource 報導）。\n\nLogo 撞款檢查：logo-design 圖庫查 dress、clothing、shirt、crop、frame、fashion、hanger，沒有相近的框加洋裝圖形。只查了這個圖庫。\n\n平台數字來源（2026-12 查）：\neBay https://www.ebay.com/help/selling/listings/adding-pictures-listings?id=4148 （500px 最小、約 1600、12MB、24 張、1:1 或 16:9）\neBay 圖片政策 https://www.ebay.com/help/policies/listing-policies/picture-policy?id=4370 （不可加框、加字）\nEtsy https://help.etsy.com/hc/en-us/articles/115015628707 （20 張、建議寬 2000px 以上）\nEtsy https://help.etsy.com/hc/en-us/articles/115015663347 （首圖至少 635px、橫式或正方形、格式不含 WebP、超過 1MB 可能傳不完）。同頁另有「避免正方形裁切」的說法，和「可正方形」互相矛盾；工具用正方形，使用者可改，app 的來源說明已寫出。20 張出自上一行的 How to Create a Listing 頁（原文 You can add up to 20 photos），不在本頁。\nPoshmark https://blog.poshmark.com/2026/03/25/your-guide-to-portrait-photos/ （3:4；像素、檔案大小未公布）\nPoshmark https://poshmark.com/posh_guide/how_to_list_item （app 最多 16 張）\nDepop https://depophelp.zendesk.com/hc/en-gb/articles/360032716413-How-to-list-an-item （app 4 張、網頁 8 張；形狀、像素、大小未公布）\n各平台的 1600、2000、1200x1600、1280、1MB、2MB 中，未公布的部分是我們選的保守值。\n手機定位 https://support.apple.com/guide/personal-safety/manage-location-metadata-in-photos-ips0d7a5df82/web\n對手 https://pixpipe.app/en/guides/depop-photo-size 、https://vendoo.co/pricing 、https://listperfectly.com/tips/poshmark-photos-cropped-fix-list-perfectly/ 、https://www.valueaddedresource.net/poshmark-photo-aspect-ratio-item-condition-updates/\n\n未測：Safari / iPhone 實機（含 HEIC 成功解碼）、WebP 在 Safari 的退回。\n這是初步查名，不是商標律師檢索\n擬真照片待補",
+ "name_check": "查名日期 2026-12-29。名字：Hemcrop（第一個候選就過，其他候選 Croprack、Rackframe、Trimrail、Hangcrop 未查）。\n查了什麼：\"Hemcrop\" app/company、Hemcrop photo app clothing resellers、\"Hem Crop\" app store/google play、\"Hemcrop\" facebook/instagram、npm 套件名、pcc_ventures.co_name 和 pcc_projects.name。\n看到最接近的：GitHub 使用者 hemcrop 的 gists 頁（個人帳號，不是產品）；Homecrop（公司，不同類）；Crop Shop Boutique 和 Hem 兩個 app（不同名、不同類）。沒看到同類撞名。\n未查：hemcrop.com / hemcrop.app 網域（此環境連不到，DNS 查不到不代表可註冊）、Facebook 站內搜尋、App Store / Google Play 站內搜尋、USPTO / CIPO 商標資料庫。\n\n對手：PixPipe 等免費單一平台縮圖工具（置中自動裁）；Vendoo（月費 14.99 到 59.99 美元，跨平台上架）、List Perfectly（上傳前可自動改圖）；PhotoRoom（AI 去背修圖）。抄：瀏覽器內處理、清除定位。避開：看不到就置中裁掉、AI 換背景。不一樣：丟一次照片出四個資料夾，上架前看得到切掉哪裡。\n客人抱怨：Poshmark 改直式後重要細節被裁（Value Added Resource 報導）。\n\nLogo 撞款檢查（新 logo：O 是裁切框，裡面留白是裁短的 T 恤）：\nlogo-design 圖庫查 hanger、shirt、overalls、clothing、trousers、garment、crop、hook，看過圖，沒有相近的。\nWebSearch 查 T 恤在 O 裡、轉賣 app 圖示、O 加 T 恤商標、Hemcrop 名字，結果的標題沒看到同類產品用同款；沒有逐一打開看圖。\n未確認：Crosslisting、Vendoo、ResellKit、Future Reference、ReWearWolf、Softwear 的圖示沒看到圖；Justia 商標頁和 Apple 查詢在這個環境打不開。方框加 T 恤是常見組合，所以不能說沒有撞款。\n\n平台數字來源（2026-12 查）：\neBay https://www.ebay.com/help/selling/listings/adding-pictures-listings?id=4148 （500px 最小、約 1600、12MB、24 張、1:1 或 16:9）\neBay 圖片政策 https://www.ebay.com/help/policies/listing-policies/picture-policy?id=4370 （不可加框、加字）\nEtsy https://help.etsy.com/hc/en-us/articles/115015628707 （20 張、建議寬 2000px 以上）\nEtsy https://help.etsy.com/hc/en-us/articles/115015663347 （首圖至少 635px、橫式或正方形、格式不含 WebP、超過 1MB 可能傳不完）。同頁另有「避免正方形裁切」的說法，和「可正方形」互相矛盾；工具用正方形，使用者可改，app 的來源說明已寫出。20 張出自上一行的 How to Create a Listing 頁（原文 You can add up to 20 photos），不在本頁。\nPoshmark https://blog.poshmark.com/2026/03/25/your-guide-to-portrait-photos/ （3:4；像素、檔案大小未公布）\nPoshmark https://poshmark.com/posh_guide/how_to_list_item （app 最多 16 張）\nDepop https://depophelp.zendesk.com/hc/en-gb/articles/360032716413-How-to-list-an-item （app 4 張、網頁 8 張；形狀、像素、大小未公布）\n各平台的 1600、2000、1200x1600、1280、1MB、2MB 中，未公布的部分是我們選的保守值。\n手機定位 https://support.apple.com/guide/personal-safety/manage-location-metadata-in-photos-ips0d7a5df82/web\n對手 https://pixpipe.app/en/guides/depop-photo-size 、https://vendoo.co/pricing 、https://listperfectly.com/tips/poshmark-photos-cropped-fix-list-perfectly/ 、https://www.valueaddedresource.net/poshmark-photo-aspect-ratio-item-condition-updates/\n\n未測：Safari / iPhone 實機（含 HEIC 成功解碼）、WebP 在 Safari 的退回。\n這是初步查名，不是商標律師檢索\n照片都是 AI 做的（gpt-image-2.5-sunburst），作品牆是概念圖，不是真的商品、賣家或客人。網站上的工具畫面是真的 app，載入示範大衣照片後截圖。\n有 AI 照片的貼文：第 1、2、3、4、5、7 篇；封面、作品牆和這些貼文發佈時要開 AI 標示。",
  "posts": [
   {
    "img": "post-1.png",
-   "text": "Your listing crop may be eating the collar.\nStep back before you shoot. Leave space above the collar and below the hem, and keep the piece in the middle. A square crop has something to trim that isn't your item, and you can always crop in later.\nDo you shoot on a hanger or laid flat?\n\n上架照一裁，領子常常就不見了。\n拍的時候退後一步，領口上面、下擺下面都留一點空間，衣服放中間。之後裁正方形，切到的是背景，不是衣服。想拉近隨時都可以再裁。\n你都是掛起來拍，還是平鋪拍？\n\nLink in the first comment／連結放在第一則留言\n#vintageseller #reselling #poshmarktips #depopseller #二手衣",
-   "first_comment": "https://ventures.designpreview.dev/hemcrop?utm_source=facebook&utm_medium=organic&utm_campaign=post-1"
+   "text": "We have a new logo. The O is wearing a T-shirt.\nLook closer and the shirt is missing its bottom inch. That thin line is where the crop went through, which is what happens to a lot of good hems online. The label, sticker and hanger are concept pictures.\nBe honest: did you see the shirt first, or the word?\n\n我們換新 logo 了，O 裡面藏了一件 T 恤。\n再看一眼，衣服下擺被切掉一截，那條細線就是裁下去的地方。很多漂亮的下擺，上架之後就是這樣不見的。圖上的布標、貼紙、衣架都是概念圖。\n講真的，你先看到衣服，還是先看到字？\n\nLink in the first comment／連結放在第一則留言\n#vintageseller #reselling #logodesign #二手衣",
+   "first_comment": "https://ventures.designpreview.dev/hemcrop?utm_source=facebook&utm_medium=organic&utm_campaign=post-1",
+   "ai_photo": true
   },
   {
    "img": "post-2.png",
-   "text": "A photo of a jacket can also say where you took it.\nIf location is on, your phone can save the GPS position inside the file. On iPhone: Settings, Privacy & Security, Location Services, Camera, then Never. Photos you already took keep their position.\nHave you ever checked yours?\n\n拍一件外套，照片裡可能連你家位置都記下來了。\n定位有開的話，手機會把 GPS 存在照片檔裡。iPhone 可以到「設定 > 隱私權與安全性 > 定位服務 > 相機」改成「永不」。之前拍好的照片還是帶著位置。\n你有檢查過嗎？\n\nLink in the first comment／連結放在第一則留言\n#reselling #onlineseller #privacytips #vintageseller #二手衣",
-   "first_comment": "https://ventures.designpreview.dev/hemcrop?utm_source=facebook&utm_medium=organic&utm_campaign=post-2"
+   "text": "There goes the collar.\nStep back before you shoot. Leave space above the collar and below the hem, and the square crop trims the door, not the coat. You can always crop in later.\nDo you shoot on a hanger or laid flat?\n\n領子就這樣被切掉了。\n拍的時候退後一步，領口上面、下擺下面都留一點空間，裁正方形的時候切到的就是門，衣服還在。想拉近，之後隨時可以再裁。\n你都是掛起來拍，還是平鋪拍？\n\nLink in the first comment／連結放在第一則留言\n#vintageseller #reselling #poshmarktips #depopseller #二手衣",
+   "first_comment": "https://ventures.designpreview.dev/hemcrop?utm_source=facebook&utm_medium=organic&utm_campaign=post-2",
+   "ai_photo": true
   },
   {
    "img": "post-3.png",
-   "text": "Four shops, and they don't want the same photo.\neBay says 1:1 or 16:9 look best, up to 24 photos. Etsy wants the first one square or wide, up to 20. Poshmark shows 3:4, up to 16. Depop lets you add 4 in the app and 8 on the web. Checked December 2026.\nWhich one gives your photos the most trouble?\n\n四個平台，要的照片形狀不一樣。\neBay 說 1:1 或 16:9 比較好看，最多 24 張。Etsy 第一張要正方形或橫的，最多 20 張。Poshmark 是直的 3:4，最多 16 張。Depop 手機 app 放 4 張，網頁版 8 張。以上是 2026 年 12 月查的。\n你覺得哪一家最難搞？\n\nLink in the first comment／連結放在第一則留言\n#crosslisting #ebayseller #etsyseller #poshmarktips #depopseller",
-   "first_comment": "https://ventures.designpreview.dev/hemcrop?utm_source=facebook&utm_medium=organic&utm_campaign=post-3"
+   "text": "Twelve frames of one coat. We kept number 9.\nIt has room above the collar and below the hem, so there is something to cut that isn't coat. Hemcrop shows you each shop's shape side by side, you drag the crop where it belongs, and you get a folder per shop with the files named and numbered.\nWhich one would you have picked?\n\n同一件大衣拍了 12 張，我們留第 9 張。\n因為領子上面、下擺下面都還有空間，要裁也是裁到牆。Hemcrop 會把四個平台的形狀排在一起給你看，框拖到對的位置，再下載每個平台一個資料夾，檔名和順序都排好了。\n換成你會選哪一張？\n\nLink in the first comment／連結放在第一則留言\n#reselling #crosslisting #vintageclothing #depopseller #二手衣",
+   "first_comment": "https://ventures.designpreview.dev/hemcrop?utm_source=facebook&utm_medium=organic&utm_campaign=post-3",
+   "ai_photo": true
   },
   {
    "img": "post-4.png",
-   "text": "We couldn't find two shops' photo sizes.\nWhile building Hemcrop we went through each shop's own pages. For Poshmark and Depop we found no pixel size or file limit, so the tool says \"not published\" and lets you change our numbers. We also read that eBay bans added borders, so padded photos now get a warning there.\nHas a shop ever rejected one of your photos?\n\n有兩個平台的照片尺寸，我們找不到。\n做 Hemcrop 的時候，我們把每一家自己的說明頁看過一輪。Poshmark 和 Depop 沒找到像素和檔案大小，所以工具上直接寫「not published」，數字你可以自己改。另外 eBay 規定照片不能加框，所以補邊的照片在 eBay 那格會跳提醒。\n你的照片有被平台退過嗎？\n\nLink in the first comment／連結放在第一則留言\n#buildinpublic #reselling #ebayseller #vintageseller #二手衣",
-   "first_comment": "https://ventures.designpreview.dev/hemcrop?utm_source=facebook&utm_medium=organic&utm_campaign=post-4"
+   "text": "Your phone might be putting your address in the photo.\nIf location is on, it can save the GPS position inside the file. On iPhone: Settings, Privacy & Security, Location Services, Camera, then Never. Photos you already took keep their position.\nHave you ever checked yours?\n\n拍一件外套，照片裡可能連你家位置都記下來了。\n定位有開的話，手機會把 GPS 存在照片檔裡。iPhone 可以到「設定 > 隱私權與安全性 > 定位服務 > 相機」改成「永不」。之前拍好的照片還是帶著位置。\n你有檢查過嗎？\n\nLink in the first comment／連結放在第一則留言\n#reselling #onlineseller #privacytips #vintageseller #二手衣",
+   "first_comment": "https://ventures.designpreview.dev/hemcrop?utm_source=facebook&utm_medium=organic&utm_campaign=post-4",
+   "ai_photo": true
   },
   {
    "img": "post-5.png",
-   "text": "See what gets cut before you post it.\nDrop one item's photos into Hemcrop once. You see each shop's shape side by side, drag the crop where it belongs, and download a folder per shop with the files already named and numbered. This is the real screen with a sample drawing.\nWhat would you list first?\n\n上架前先看清楚會被切掉哪裡。\n把一件衣服的照片丟進 Hemcrop 一次，四個平台的形狀排在一起給你看，框拖到對的位置，再下載每個平台一個資料夾，檔名和順序都排好了。圖上是工具的實際畫面，衣服是示範用的插圖。\n你會先拿哪一件來試？\n\nLink in the first comment／連結放在第一則留言\n#reselling #crosslisting #vintageclothing #depopseller #二手衣",
-   "first_comment": "https://ventures.designpreview.dev/hemcrop?utm_source=facebook&utm_medium=organic&utm_campaign=post-5"
+   "text": "Same sweater, four shops, and one of them cut off the cuffs.\neBay says 1:1 or 16:9 look best, up to 24 photos. Etsy wants the first one square or wide, up to 20. Poshmark shows 3:4, up to 16. Depop lets you add 4 in the app and 8 on the web. Checked December 2026.\nWhich one gives your photos the most trouble?\n\n同一件毛衣放四個平台，有一家把袖口切掉了。\neBay 說 1:1 或 16:9 比較好看，最多 24 張。Etsy 第一張要正方形或橫的，最多 20 張。Poshmark 是直的 3:4，最多 16 張。Depop 手機 app 放 4 張，網頁版 8 張。以上是 2026 年 12 月查的。\n你覺得哪一家最難搞？\n\nLink in the first comment／連結放在第一則留言\n#crosslisting #ebayseller #etsyseller #poshmarktips #depopseller",
+   "first_comment": "https://ventures.designpreview.dev/hemcrop?utm_source=facebook&utm_medium=organic&utm_campaign=post-5",
+   "ai_photo": true
   },
   {
    "img": "post-6.png",
-   "text": "Got something to list this week?\nTry Hemcrop on it. It's an early test and free while we test. Your photos stay on your own device. If something looks wrong, tell us with the form at the bottom of the tool.\nWhat's the item?\n\n這週有要上架的衣服嗎？\n拿它來試試 Hemcrop。現在是早期測試，測試期間免費，照片只留在你自己的裝置上。哪裡怪怪的，工具最下面有表單可以跟我們說。\n是什麼衣服？\n\nLink in the first comment／連結放在第一則留言\n#vintageseller #secondhandfashion #reselling #poshmarkseller #二手衣",
+   "text": "This is every official photo size we found for two of the shops.\nWe went through each shop's own pages while building Hemcrop. For Poshmark and Depop we found no pixel size or file limit, so the tool says \"not published\" and lets you change our numbers.\nHas a shop ever rejected one of your photos?\n\n有兩個平台的官方照片尺寸，我們找到的就這些。\n做 Hemcrop 的時候，我們把每一家自己的說明頁看過一輪。Poshmark 和 Depop 沒找到像素和檔案大小，所以工具上直接寫「not published」，數字你可以自己改。\n你的照片有被平台退過嗎？\n\nLink in the first comment／連結放在第一則留言\n#buildinpublic #reselling #ebayseller #vintageseller #二手衣",
    "first_comment": "https://ventures.designpreview.dev/hemcrop?utm_source=facebook&utm_medium=organic&utm_campaign=post-6"
+  },
+  {
+   "img": "post-7.png",
+   "text": "One hanger left.\nWhatever goes on it, try Hemcrop on the photos. It's an early test and free while we test. Your photos stay on your own device. If something looks wrong, tell us with the form at the bottom of the tool.\nWhat's the item?\n\n還剩一個衣架。\n下一件要上架的，拿來試試 Hemcrop。現在是早期測試，測試期間免費，照片只留在你自己的裝置上。哪裡怪怪的，工具最下面有表單可以跟我們說。\n是什麼衣服？\n\nLink in the first comment／連結放在第一則留言\n#vintageseller #secondhandfashion #reselling #poshmarkseller #二手衣",
+   "first_comment": "https://ventures.designpreview.dev/hemcrop?utm_source=facebook&utm_medium=organic&utm_campaign=post-7",
+   "ai_photo": true
   }
  ],
+ "tagline_zh": "裁掉牆，留住領子",
+ "logo_story": "O 是一個裁切框，框裡留白的地方是一件被裁短的 T 恤，下擺那條線就是切下去的那一刀。",
+ "style_zh": "時裝 lookbook 加底片印樣：黑色片邊、相紙白、一件衣服拍很大、圖說很小，紅色油性蠟筆只用來畫裁切線和圈選。",
+ "brand": "brand.png",
+ "wall": "wall.jpg",
+ "logos": [
+  {
+   "label": "主要 logo",
+   "file": "logo.svg"
+  },
+  {
+   "label": "直排",
+   "file": "logo-stacked.svg"
+  },
+  {
+   "label": "加 tagline",
+   "file": "logo-tagline.svg"
+  },
+  {
+   "label": "單色",
+   "file": "logo-mono.svg"
+  },
+  {
+   "label": "深色底",
+   "file": "logo-white.svg",
+   "bg": "#17161A"
+  }
+ ],
+ "logo_review": {
+  "final": "r2-c1",
+  "gate": "每項平均 7 分以上，平均不低於門檻 6 個 logo",
+  "judges": "每輪換兩位沒參與製作的新評審；門檻 logo 每張都出現，評審看得出哪些是重複的，所以不是完全盲",
+  "dims": [
+   "點子",
+   "簡單",
+   "工藝",
+   "好記",
+   "小尺寸",
+   "圖字關係"
+  ],
+  "rounds": [
+   {
+    "round": "r1",
+    "candidates": [
+     {
+      "id": "c2",
+      "avg": 7.88,
+      "scores": [
+       7.5,
+       7.5,
+       7.75,
+       7.5,
+       8.5,
+       8.5
+      ],
+      "pass": true,
+      "notes": [
+       {
+        "see": "粗黑的 HEMCROP，O 是一件橘色 T 恤",
+        "second": "O 的字腔就是一件短版上衣，下緣剛好被裁短",
+        "fix": "袖子切穿 O 的兩側，O 斷成上下兩塊，單看字會卡一下；兩側留一點連接會更好讀"
+       },
+       {
+        "see": "粗黑 HEMCROP 字標，O 是挖出 T 恤的橘色方塊",
+        "second": "O 加 T 恤，短版衣身也呼應 crop",
+        "fix": "T 恤把 O 上下切斷，讀起來略像 HEMCR-P；讓 O 的外框更連續，短版的感覺也可更明顯"
+       }
+      ]
+     },
+     {
+      "id": "c3",
+      "avg": 7.46,
+      "scores": [
+       8.25,
+       6.5,
+       7.25,
+       7.75,
+       6.5,
+       8.5
+      ],
+      "pass": false,
+      "notes": [
+       {
+        "see": "整個字標掛在一個橘色衣架上",
+        "second": "C 就是衣架的掛鉤，字底被衣架斜線裁切",
+        "fix": "圖示裡 C 太小、衣架太扁，像人形或符號，要把掛鉤放大、線條加粗；衣架也缺下橫桿"
+       },
+       {
+        "see": "HEMCROP 字標，中間的 C 是衣架掛鉤，下方衣架橫桿托住整行字",
+        "second": "C 加衣架；字底隨斜線裁切，正好是 hem 和 crop",
+        "fix": "掛鉤的 C 偏小、和頸部接得像 Ç，圖示在 32px 橘線偏細；要加粗並把 C 做得更像掛鉤"
+       }
+      ]
+     },
+     {
+      "id": "c1",
+      "avg": 6.96,
+      "scores": [
+       7.5,
+       6.75,
+       6.5,
+       7.5,
+       7.25,
+       6.25
+      ],
+      "pass": false,
+      "notes": [
+       {
+        "see": "橘色吊帶褲接著 EMCROP",
+        "second": "吊帶褲就是字母 H，褲腳的線是下襬",
+        "fix": "H 不夠像 H，容易讀成 EMCROP；褲子細節多又比其他字母高，要簡化並把橫槓做得更清楚"
+       },
+       {
+        "see": "橘色吊帶褲當作 H，後面接黑色 EMCROP",
+        "second": "H 加吊帶褲，褲腳的切線是 hem",
+        "fix": "H 不夠像 H，容易讀成 EMCROP；要補強橫槓、讓高度和筆畫跟其他字母接近"
+       }
+      ]
+     }
+    ],
+    "benchmark_avg": 6.71
+   },
+   {
+    "round": "r2",
+    "candidates": [
+     {
+      "id": "c1",
+      "avg": 7.71,
+      "scores": [
+       7.5,
+       7.5,
+       7.5,
+       7.5,
+       8.0,
+       8.25
+      ],
+      "pass": true,
+      "notes": [
+       {
+        "see": "粗黑方正字標 HEMCROP，O 是橘色方塊裡的白 T 恤，下擺有一條切線",
+        "second": "下擺被裁開：hem 加 crop，T 恤同時當字母 O",
+        "fix": "T 恤本身偏通用圖庫感，裁切線只像下擺裝飾；讓切下的那塊明顯分開，裁短的意思才看得到"
+       },
+       {
+        "see": "厚重的 HEMCROP 黑字，O 是橘色方塊裡的白 T 恤，下襬被切開",
+        "second": "T 恤加裁切下襬，也是字母 O",
+        "fix": "下襬那條切線太細又太安分，像普通條紋，裁短的動作要更明顯"
+       }
+      ]
+     },
+     {
+      "id": "c3",
+      "avg": 7.04,
+      "scores": [
+       7.25,
+       7.0,
+       6.5,
+       7.0,
+       7.0,
+       7.5
+      ],
+      "pass": false,
+      "notes": [
+       {
+        "see": "粗黑字標，O 是橘方塊，白 T 恤袖子延伸出方塊邊緣",
+        "second": "下擺切線代表裁短，衣服撐滿方框當 O",
+        "fix": "袖子切穿橘框，O 的輪廓斷成上下兩塊，圖示像盒子或頭盔；袖子收回框內，保住 O 的外形"
+       },
+       {
+        "see": "厚重的 HEMCROP 黑字，O 裡的白 T 恤袖子頂到方塊兩邊",
+        "second": "T 恤加裁切下襬；出血像畫面被裁切",
+        "fix": "袖子切到邊之後 T 恤輪廓變弱、方塊外框斷開，O 不完整；把袖子收回框內"
+       }
+      ]
+     },
+     {
+      "id": "c2",
+      "avg": 7.58,
+      "scores": [
+       8.0,
+       7.25,
+       7.0,
+       7.75,
+       7.5,
+       8.0
+      ],
+      "pass": true,
+      "notes": [
+       {
+        "see": "粗黑字標，O 是橘方塊裡的白 T 恤，下擺被斜切一刀",
+        "second": "斜切線是剪刀裁過的下擺，crop 的動作很直接",
+        "fix": "斜切線太細，32px 時像破損或污點；加寬切口，讓切下的那片稍微位移"
+       },
+       {
+        "see": "厚重的 HEMCROP 黑字，O 裡的白 T 恤下襬被斜切一刀",
+        "second": "T 恤加剪一刀，斜線帶出裁短的動作",
+        "fix": "斜切後的下片形狀有點碎，也像撕破或側背帶；切口加寬、角度與字體斜角統一"
+       }
+      ]
+     }
+    ],
+    "benchmark_avg": 6.97
+   },
+   {
+    "round": "r3",
+    "candidates": [
+     {
+      "id": "c1",
+      "avg": 7.5,
+      "scores": [
+       8.0,
+       6.75,
+       7.5,
+       7.5,
+       6.75,
+       8.5
+      ],
+      "pass": false,
+      "notes": [
+       {
+        "see": "粗黑 HEMCROP 字標，O 是橘色方塊裡的 T 恤，下襬切下一條",
+        "second": "T 恤被剪短，切下的布條正好說明 hem 和 crop；整塊也是字母 O",
+        "fix": "切下的布條偏右、縮小像一條底線，要加粗並讓剪開的關係更清楚"
+       },
+       {
+        "see": "粗黑方體字，O 是橘色方塊裡一件白 T 恤，下襬一條被切下",
+        "second": "被剪下的下襬條說明 hem 加 crop，方塊同時是 O 和裁切框",
+        "fix": "切下的布條偏右、又短，32px 像多餘的底線；要與衣身等寬，並拉開錯位的邏輯"
+       }
+      ]
+     },
+     {
+      "id": "c2",
+      "avg": 7.46,
+      "scores": [
+       6.25,
+       8.0,
+       7.5,
+       6.5,
+       8.0,
+       8.5
+      ],
+      "pass": false,
+      "notes": [
+       {
+        "see": "粗黑 HEMCROP 字標，O 是橘色方塊裡的白色短版 T 恤",
+        "second": "T 恤代替字母 O，衣身偏短暗示 crop",
+        "fix": "只剩一般 T 恤圖示，看不出裁短，要補一個剪裁的線索"
+       },
+       {
+        "see": "粗黑方體字，O 是橘色方塊裡一件白色短版 T 恤",
+        "second": "短版上衣放在方塊 O 裡，隱約有裁切框的意思",
+        "fix": "只剩一般 T 恤圖示，看不出「裁」，需要一個剪裁的線索"
+       }
+      ]
+     }
+    ],
+    "benchmark_avg": 6.67
+   }
+  ]
+ },
  "site": {
   "title": "Hemcrop: listing photos that keep collar and hem",
   "description": "For vintage clothing resellers: see how eBay, Poshmark, Depop and Etsy crop each photo, then download a ready folder per shop."

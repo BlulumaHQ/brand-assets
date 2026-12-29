@@ -1,0 +1,740 @@
+<style>
+:root{--ink:#22262b;--paper:#fff;--accent:#1d5c8a;--line:#d5d9de;--soft:#545b64;--err:#a3241a;--head:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.5 var(--body)}
+h1,h2,h3{font-family:var(--head);line-height:1.2;margin:0}
+h1{font-size:30px}h2{font-size:21px;margin:0 0 8px}h3{font-size:16px;margin:16px 0 4px}
+a{color:var(--accent)}
+.top,.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+.top{padding-top:10px}
+.top h1 a{color:var(--ink);text-decoration:none;display:inline-flex;min-height:44px;align-items:center}
+.top p{margin:0 0 4px}
+.early{font-size:14px;color:var(--soft)}
+nav{display:flex;flex-wrap:wrap;gap:0 16px;border-bottom:1px solid var(--line)}
+nav a{display:inline-flex;min-height:44px;align-items:center}
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:0 40px;align-items:start}
+@media(min-width:960px){.cols{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}}
+section{padding:18px 0;border-bottom:1px solid var(--line);min-width:0}
+button,input,select{font:inherit;color:inherit}
+button{min-height:44px;min-width:44px;padding:8px 14px;border:1px solid var(--accent);background:var(--paper);color:var(--accent);border-radius:4px;cursor:pointer}
+button.main{background:var(--accent);color:var(--paper)}
+button.quiet{border-color:var(--line)}
+input[type=text],input[type=email],input[type=file],select{width:100%;min-height:44px;padding:8px 10px;border:1px solid #858d97;border-radius:4px;background:var(--paper);min-width:0}
+input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--accent)}
+:focus-visible{outline:3px solid #e08600;outline-offset:2px}
+label{display:block;font-weight:600;font-size:14px;margin:0 0 3px}
+label.check{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:400}
+.fields{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;margin:8px 0}
+.fields>div{flex:1 1 130px;min-width:0}
+.fields>div.wide{flex-basis:220px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+[aria-invalid=true]{border-color:var(--err)!important;border-width:2px!important}
+.err{color:var(--err);font-size:14px;margin:3px 0 0}.err:empty{display:none}
+.hint{font-size:14px;color:var(--soft);margin:4px 0}
+.note{border-left:4px solid var(--accent);padding:6px 12px;margin:10px 0;background:#f3f6f9}
+.note.bad{border-color:var(--err);background:#fbf1f0}
+.user{overflow-wrap:anywhere}
+.n{white-space:nowrap}
+ul.list{list-style:none;margin:0;padding:0}
+ul.list>li{border-top:1px solid var(--line);padding:10px 0}
+#answer .big{font-size:40px;font-weight:700;font-family:var(--head);line-height:1.15;margin:4px 0}
+#answer .range{font-size:20px;margin:0}
+#answer p{margin:6px 0}
+.axis{position:relative;height:14px;background:#eceff2;border-radius:2px;margin:3px 0}
+.axis i{position:absolute;top:0;bottom:0;background:var(--accent);min-width:4px}
+.axis.openL i{background:linear-gradient(90deg,transparent,var(--accent) 24px)}
+.axis.openR i{background:linear-gradient(270deg,transparent,var(--accent) 24px)}
+.ends{display:flex;justify-content:space-between;font-size:14px;color:var(--soft)}
+.steps li{font-size:14px;margin:8px 0}
+ol.steps{padding-left:20px;margin:8px 0}
+.slot{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.slot b{flex:1 1 140px;min-width:0}
+.tag{font-size:13px;color:var(--soft);border:1px solid var(--line);border-radius:3px;padding:0 5px;white-space:nowrap}
+#toast{position:fixed;left:8px;right:8px;bottom:8px;max-width:640px;margin:0 auto;background:var(--ink);color:#fff;padding:10px 12px;border-radius:6px;display:none;gap:10px;align-items:center;justify-content:space-between;z-index:5;max-height:45vh;overflow:auto}
+#toast.on{display:flex}
+#toast button{background:#fff;color:var(--ink);border-color:#fff}
+#toasttext{min-width:0;overflow-wrap:anywhere}
+dialog{width:min(520px,calc(100vw - 24px));border:1px solid var(--line);border-radius:6px;padding:16px;color:var(--ink);max-height:90vh}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.hp{position:absolute;left:-9999px}
+.wrap>footer{padding:8px 0 110px}
+#printroot{display:none}
+.pv{overflow:hidden;font:8pt/1.2 Arial,Helvetica,sans-serif;color:#000}
+.cell{position:absolute;width:2.625in;height:1in;padding:.07in .12in;overflow:hidden;font:8pt/1.2 Arial,Helvetica,sans-serif;color:#000}
+.cell div{white-space:nowrap;overflow:hidden}
+.cell .l1{font-weight:700;font-size:10pt}
+.cell .l3{white-space:normal;overflow-wrap:anywhere;max-height:2.4em}
+.sheet{position:relative;width:8.5in;height:10.9in;overflow:hidden}
+.sheet+.sheet{break-before:page}
+.shead{position:absolute;top:.15in;left:.2in;font:8pt Arial,sans-serif;color:#000}
+#measure{position:absolute;left:-9999px;top:0;width:2.625in;height:1in}
+@media print{
+ body.pl{background:#fff}
+ body.pl>*:not(#printroot){display:none!important}
+ body.pl #printroot{display:block}
+}
+.doc{font:10.5pt/1.4 Arial,Helvetica,sans-serif;color:#000}
+.doc h2{font-size:15pt}
+.doc table{width:100%;border-collapse:collapse}
+.doc th,.doc td{border:1px solid #888;padding:4px 6px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+.doc td.nw,.doc th.nw{white-space:nowrap;overflow-wrap:normal}
+.doc li{margin:0 0 18px;break-inside:avoid;overflow-wrap:anywhere}
+.doc tr{break-inside:avoid}
+</style>
+
+<header class="top">
+ <h1><a href="/about-1962">About 1962</a></h1>
+ <p>For whoever ended up with the box of family photos: work out roughly what year each one was taken.</p>
+ <p class="early">Early test. Free to use while we test.</p>
+ <nav aria-label="Sections"><a href="#photo">This photo</a><a href="#photos">All photos</a><a href="#family">Family and places</a><a href="#ask">Ask the family</a><a href="#print">Print</a><a href="#backup">Backup</a></nav>
+</header>
+<main class="wrap">
+ <div id="banner"></div>
+ <div class="cols">
+ <div>
+  <section id="photo" aria-label="This photo">
+   <div class="fields"><div class="wide"><label for="pick">Photo</label><select id="pick"></select></div><div><label aria-hidden="true">&nbsp;</label><button type="button" data-act="newphoto" class="main">New photo</button></div></div>
+   <div id="answer" aria-live="polite"></div>
+  </section>
+  <div id="work">
+  <section aria-labelledby="h-who">
+   <h2 id="h-who">Who is in it, left to right</h2>
+   <ul class="list" id="lineup"></ul>
+   <form id="f-slot" novalidate>
+    <div class="fields"><div class="wide"><label for="slot-who">Add a person to this photo</label><select id="slot-who"></select></div><div><label aria-hidden="true">&nbsp;</label><button>Add to photo</button></div></div>
+    <p class="err" id="slot-err" role="alert"></p>
+   </form>
+   <p class="hint">Not in the list yet? Add them under <a href="#family">Family and places</a>.</p>
+  </section>
+  <section aria-labelledby="h-clue">
+   <h2 id="h-clue">Clues</h2>
+   <ul class="list" id="clues"></ul>
+   <form id="f-clue" novalidate>
+    <h3>Add a clue</h3>
+    <div class="fields"><div class="wide"><label for="c-type">What did you notice?</label>
+     <select id="c-type"><option value="age">Someone looks a certain age</option><option value="place">A house, car or thing is in it</option><option value="date">A date written or stamped on it</option><option value="min">It can't be earlier than a year</option><option value="max">It can't be later than a year</option></select></div></div>
+    <div class="fields" data-for="age">
+     <div class="wide"><label for="c-pid">Who?</label><select id="c-pid" aria-describedby="c-pid-err"></select><p class="err" id="c-pid-err"></p></div>
+     <div><label for="c-lo">Looks at least</label><input type="text" id="c-lo" inputmode="numeric" aria-describedby="c-lo-err"><p class="err" id="c-lo-err"></p></div>
+     <div><label for="c-hi">and at most</label><input type="text" id="c-hi" inputmode="numeric" aria-describedby="c-hi-err"><p class="err" id="c-hi-err"></p></div>
+    </div>
+    <div class="fields" data-for="place"><div class="wide"><label for="c-tid">Which one?</label><select id="c-tid" aria-describedby="c-tid-err"></select><p class="err" id="c-tid-err"></p></div></div>
+    <div data-for="date">
+     <div class="fields"><div><label for="c-year">Year (4 digits)</label><input type="text" id="c-year" inputmode="numeric" aria-describedby="c-year-err"><p class="err" id="c-year-err"></p></div>
+     <div class="wide"><label for="c-text">What it says (optional)</label><input type="text" id="c-text" placeholder="JUL 62"></div></div>
+     <label class="check"><input type="checkbox" id="c-later"> It may have been printed later (then it only means "no later than")</label>
+    </div>
+    <div class="fields" data-for="min max">
+     <div><label for="c-byear">Year</label><input type="text" id="c-byear" inputmode="numeric" aria-describedby="c-byear-err"><p class="err" id="c-byear-err"></p></div>
+     <div class="wide"><label for="c-why">Why (optional)</label><input type="text" id="c-why"></div>
+    </div>
+    <button class="main">Add clue</button>
+    <p class="hint">An age clue counts both calendar years: someone born in 1955 who looks 4 could be photographed in 1959 or 1960. If "at most" is blank it is treated as the same age as "at least".</p>
+   </form>
+  </section>
+  <section aria-labelledby="h-photo">
+   <h2 id="h-photo">Number and season</h2>
+   <form id="f-meta" novalidate>
+    <div class="fields">
+     <div><label for="m-num">Photo number</label><input type="text" id="m-num" inputmode="numeric" aria-describedby="m-num-err"><p class="err" id="m-num-err"></p></div>
+     <div><label for="m-season">Season (label only)</label><select id="m-season"><option value="">Not sure</option><option>spring</option><option>summer</option><option>fall</option><option>winter</option></select></div>
+     <div><label aria-hidden="true">&nbsp;</label><button>Save number</button></div>
+    </div>
+    <p class="hint">The photo itself does not go in here. Write its number on the sleeve.</p>
+    <button type="button" class="quiet" data-act="delphoto">Delete this photo</button>
+   </form>
+  </section>
+  </div>
+ </div>
+ <div>
+  <section id="photos" aria-labelledby="h-list">
+   <h2 id="h-list">All photos, oldest first</h2>
+   <div class="fields">
+    <div class="wide"><label for="q">Search by name</label><input type="text" id="q" placeholder="June"></div>
+    <div><label for="filter">Show</label><select id="filter"><option value="all">All photos</option><option value="noyear">No year yet</option><option value="unknown">Has an Unknown person</option></select></div>
+   </div>
+   <p class="hint" id="count" aria-live="polite"></p>
+   <ul class="list" id="plist"></ul>
+  </section>
+  <section id="family" aria-labelledby="h-fam">
+   <h2 id="h-fam">Family</h2>
+   <ul class="list" id="people"></ul>
+   <form id="f-person" novalidate>
+    <h3>Add a family member</h3>
+    <div class="fields">
+     <div class="wide"><label for="p-name">Name</label><input type="text" id="p-name" aria-describedby="p-name-err"><p class="err" id="p-name-err"></p></div>
+     <div><label for="p-born">Birth year</label><input type="text" id="p-born" inputmode="numeric" aria-describedby="p-born-err"><p class="err" id="p-born-err"></p></div>
+     <div><label for="p-pm">Give or take (years)</label><input type="text" id="p-pm" inputmode="numeric" placeholder="0" aria-describedby="p-pm-err"><p class="err" id="p-pm-err"></p></div>
+     <div><label for="p-month">Birth month</label><select id="p-month"></select></div>
+     <div><label for="p-died">Year they died</label><input type="text" id="p-died" inputmode="numeric" aria-describedby="p-died-err"><p class="err" id="p-died-err"></p></div>
+     <div class="wide"><label for="p-rel">Relation to you</label><input type="text" id="p-rel"></div>
+    </div>
+    <p class="hint">Only the name is required. Blank birth year: that person can't narrow any photo yet. Blank "give or take": treated as 0. Blank year of death: treated as still living. Birth month is kept for your notes and does not change years.</p>
+    <button class="main">Add person</button>
+   </form>
+   <h2 style="margin-top:24px">Places and things</h2>
+   <ul class="list" id="things"></ul>
+   <form id="f-thing" novalidate>
+    <h3>Add a house, car or other thing</h3>
+    <div class="fields">
+     <div class="wide"><label for="t-name">Name</label><input type="text" id="t-name" placeholder="Maple St house" aria-describedby="t-name-err"><p class="err" id="t-name-err"></p></div>
+     <div><label for="t-from">From year</label><input type="text" id="t-from" inputmode="numeric" aria-describedby="t-from-err"><p class="err" id="t-from-err"></p></div>
+     <div><label for="t-to">To year</label><input type="text" id="t-to" inputmode="numeric" aria-describedby="t-to-err"><p class="err" id="t-to-err"></p></div>
+    </div>
+    <p class="hint">One of the two years is enough. A blank side is treated as open.</p>
+    <button class="main">Add place or thing</button>
+   </form>
+  </section>
+  <section id="ask" aria-labelledby="h-ask">
+   <h2 id="h-ask">Ask the family</h2>
+   <p class="hint">Questions for photos that are still wide, have no year, have nobody listed, or have someone Unknown. Print them and take the photos along on your next visit.</p>
+   <div id="questions"></div>
+   <button type="button" data-act="printask">Print questions</button>
+  </section>
+  <section id="print" aria-labelledby="h-print">
+   <h2 id="h-print">Print</h2>
+   <p class="note">Put the label on the photo's sleeve or envelope, not on the photo. The Library of Congress says not to use adhesives on photographs: <a href="https://www.loc.gov/preservation/care/photo.html" rel="noopener">Care of photographs</a>.</p>
+   <div class="fields">
+    <div><label for="l-start">Start at label (1 to 30)</label><input type="text" id="l-start" inputmode="numeric" value="1" aria-describedby="l-start-err"><p class="err" id="l-start-err"></p></div>
+    <div class="wide"><label class="check"><input type="checkbox" id="l-only" checked> Only photos that have a year</label></div>
+   </div>
+   <p class="hint">Sized for Avery 5160 (30 labels, 2⅝ × 1 in, Letter). Print at 100% or "Actual size". Test on plain paper first.</p>
+   <p class="hint" id="l-info" aria-live="polite"></p>
+   <div class="row"><button type="button" class="main" data-act="printlabels">Print sleeve labels</button><button type="button" data-act="printlist">Print photo list</button></div>
+  </section>
+  <section id="backup" aria-labelledby="h-back">
+   <h2 id="h-back">Backup</h2>
+   <p class="hint">Everything stays in this browser on this device. Nothing is uploaded. Save a backup file now and then.</p>
+   <div class="row"><button type="button" data-act="export">Export backup</button></div>
+   <label for="imp" style="margin-top:10px">Import a backup (.json)</label><input type="file" id="imp" accept=".json,application/json">
+   <p class="err" id="imp-err" role="alert"></p>
+  </section>
+  <section aria-labelledby="h-fb">
+   <h2 id="h-fb">Tell us what's missing</h2>
+   <form data-signup data-ok="Thanks. We got your note.">
+    <div class="fields"><div class="wide"><label for="fb-email">Email</label><input type="email" id="fb-email" name="email" required autocomplete="email"></div></div>
+    <div class="fields"><div class="wide"><label for="fb-note">Note (optional)</label><input type="text" id="fb-note" name="note"></div></div>
+    <label class="check"><input type="checkbox" name="consent" value="1" required> I agree to receive email updates about this project from Bluluma Design. I can unsubscribe at any time.</label>
+    <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <button>Send</button>
+   </form>
+  </section>
+ </div>
+ </div>
+ <footer class="hint">About 1962 works from what you type. It does not look at your photos.</footer>
+</main>
+
+<dialog id="dlg" aria-labelledby="dlg-h">
+ <form id="f-dlg" novalidate method="dialog">
+  <h2 id="dlg-h"></h2>
+  <div id="dlg-body"></div>
+  <div class="row" style="margin-top:12px"><button class="main" id="dlg-ok">OK</button><button type="button" class="quiet" data-act="dlgclose">Cancel</button></div>
+ </form>
+</dialog>
+<div id="toast" role="status"><span id="toasttext"></span><span class="row" style="flex-wrap:nowrap"><button type="button" id="undo" data-act="undo">Undo</button><button type="button" data-act="hidetoast" aria-label="Close message">Close</button></span></div>
+<div id="printroot"></div>
+<div id="measure" aria-hidden="true"></div>
+
+<script>
+(function(){
+"use strict";
+var KEY='about-1962.v1',MIN=1840;
+var MONTHS=['','January','February','March','April','May','June','July','August','September','October','November','December'];
+function nowYear(){return new Date().getFullYear()}
+function todayStr(){var d=new Date();return d.getDate()+' '+MONTHS[d.getMonth()+1].slice(0,3)+' '+d.getFullYear()}
+
+/* ---------- calculation (see SPEC.md) ---------- */
+function yr(s,now){if(typeof s!=='string'||!/^\d{4}$/.test(s.trim()))return null;var n=+s;return n>=MIN&&n<=now?n:null}
+function intIn(s,max){if(typeof s!=='string'||!/^\d{1,3}$/.test(s.trim()))return null;var n=+s;return n<=max?n:null}
+function pmOf(p){if(!/^\d{1,2}$/.test(String(p.pm).trim()))return 0;var n=+p.pm;return n<=20?n:0}
+function life(p,now){var b=yr(p.born,now),m=pmOf(p),d=yr(p.died,now);if(d!==null&&b!==null&&d<b-m)d=null;return{born:b,pm:m,died:d}}
+function span(t,now){var f=yr(t.from,now),to=yr(t.to,now);if(f!==null&&to!==null&&to<f)return{from:null,to:null};return{from:f,to:to}}
+function byId(a,id){for(var i=0;i<a.length;i++)if(a[i].id===id)return a[i];return null}
+function constraints(data,ph,now){
+ var out=[];
+ ph.people.forEach(function(s,i){
+  var p=s.pid&&byId(data.people,s.pid);if(!p||!s.use)return;var l=life(p,now);
+  var lo=l.born===null?null:l.born-l.pm,hi=l.died;if(lo===null&&hi===null)return;
+  out.push({key:'in:'+i,kind:'in',pid:p.id,lo:lo,hi:hi,label:p.name+' is in the photo ('+(lo===null?'':'born '+(l.pm?'about '+l.born+' ±'+l.pm:l.born))+(lo!==null&&hi!==null?', ':'')+(hi===null?'':'died '+hi)+')'});
+ });
+ ph.clues.forEach(function(c){
+  if(c.off)return;var lo=null,hi=null,label='';
+  if(c.type==='age'){var p=byId(data.people,c.pid);if(!p)return;var l=life(p,now),a=intIn(c.lo,120),b=intIn(c.hi,120);if(l.born===null||a===null||b===null||a>b)return;lo=l.born-l.pm+a;hi=l.born+l.pm+b+1;label=p.name+' looks '+(a===b?a:a+' to '+b)}
+  else if(c.type==='place'){var t=byId(data.things,c.tid);if(!t)return;var s=span(t,now);lo=s.from;hi=s.to;if(lo===null&&hi===null)return;label=t.name+' ('+(lo===null?'until '+hi:hi===null?'from '+lo:lo+' to '+hi)+')'}
+  else if(c.type==='date'){var y=yr(c.year,now);if(y===null)return;lo=c.later?null:y;hi=y;label=(c.text?'"'+c.text+'" on the photo':'Date on the photo: '+y)+(c.later?' (may be printed later: no later than '+y+')':'')}
+  else if(c.type==='min'||c.type==='max'){var v=yr(c.year,now);if(v===null)return;if(c.type==='min')lo=v;else hi=v;label=(c.type==='min'?'Not before ':'Not after ')+v+(c.why?': '+c.why:'')}
+  else return;
+  out.push({key:c.id,kind:c.type,lo:lo,hi:hi,label:label});
+ });
+ return out;
+}
+function solve(cons,now){
+ var r={kind:'none',L:null,H:null,mid:null,lower:[],upper:[],conflicts:[],fix:[]};
+ if(!cons.length)return r;
+ var i,j;
+ for(i=0;i<cons.length;i++)if(cons[i].lo!==null&&cons[i].lo>now)r.conflicts.push([i]);
+ for(i=0;i<cons.length;i++)for(j=i+1;j<cons.length;j++){var a=cons[i],b=cons[j];if((a.lo!==null&&b.hi!==null&&a.lo>b.hi)||(b.lo!==null&&a.hi!==null&&b.lo>a.hi))r.conflicts.push([i,j])}
+ if(r.conflicts.length){r.kind='conflict';for(i=0;i<cons.length;i++)if(r.conflicts.every(function(c){return c.indexOf(i)>=0}))r.fix.push(i);return r}
+ var L=null,H=null;
+ cons.forEach(function(c){if(c.lo!==null&&(L===null||c.lo>L))L=c.lo;if(c.hi!==null&&(H===null||c.hi<H))H=c.hi});
+ if(L!==null)L=Math.max(L,MIN);if(H!==null)H=Math.min(H,now);
+ r.L=L;r.H=H;
+ cons.forEach(function(c,k){if(L!==null&&c.lo!==null&&Math.max(c.lo,MIN)===L)r.lower.push(k);if(H!==null&&c.hi!==null&&Math.min(c.hi,now)===H)r.upper.push(k)});
+ r.kind=L!==null&&H!==null?'range':L!==null?'after':'before';
+ if(r.kind==='range')r.mid=Math.floor((L+H+1)/2);
+ return r;
+}
+function short(r){return r.kind==='range'?(r.L===r.H?String(r.L):'about '+r.mid):r.kind==='after'?r.L+' or later':r.kind==='before'?r.H+' or earlier':r.kind==='conflict'?'year not settled':'year unknown'}
+function full(r){return r.kind==='range'?(r.L===r.H?String(r.L):r.L+' to '+r.H):r.kind==='after'?r.L+' or later':r.kind==='before'?r.H+' or earlier':r.kind==='conflict'?'Clues disagree':'No year yet'}
+function solvePhoto(data,ph,now){var c=constraints(data,ph,now),r=solve(c,now);r.cons=c;return r}
+function isWide(r){return r.kind!=='range'||r.H-r.L>=3}
+function sortKey(r){return r.kind==='range'?r.mid:r.kind==='after'?r.L:r.kind==='before'?r.H:1e9}
+function sorted(data,now){return data.photos.map(function(p,i){return{p:p,i:i,r:solvePhoto(data,p,now)}}).sort(function(a,b){return sortKey(a.r)-sortKey(b.r)||(+a.p.num||0)-(+b.p.num||0)||a.i-b.i})}
+function paginate(n,start){var cells=[];for(var i=0;i<n;i++){var k=start-1+i,page=Math.floor(k/30),row=Math.floor((k%30)/3),col=k%3;cells.push({page:page,row:row,col:col,x:0.1875+2.75*col,y:0.5+row})}return{pages:n?Math.ceil((start-1+n)/30):0,cells:cells}}
+function pname(data,s){var p=s.pid&&byId(data.people,s.pid);return p?p.name:'Unknown'}
+function position(i,n){if(n===1)return'in the picture';if(i===0)return'on the left';if(i===n-1)return'on the right';var k=i+1,suf=k%100>=11&&k%100<=13?'th':['th','st','nd','rd'][k%10]||'th';return k+suf+' from the left'}
+function questions(data,now){
+ var out=[],noBirth={};
+ data.photos.slice().sort(function(a,b){return (+a.num||0)-(+b.num||0)}).forEach(function(ph){
+  var r=solvePhoto(data,ph,now),wide=isWide(r),q=[];
+  if(!ph.people.length)q.push('Who is in it?');
+  ph.people.forEach(function(s,i){if(!(s.pid&&byId(data.people,s.pid)))q.push('Who is the person '+position(i,ph.people.length)+'?')});
+  if(wide){
+   if(r.kind==='conflict')r.conflicts.forEach(function(c){q.push(c.length>1?'These two can\'t both be right: "'+r.cons[c[0]].label+'" and "'+r.cons[c[1]].label+'". Which are you less sure of?':'"'+r.cons[c[0]].label+'" would put this photo in the future. Is it right?')});
+   ph.people.forEach(function(s){var p=s.pid&&byId(data.people,s.pid);if(!p)return;if(life(p,now).born===null){(noBirth[p.id]=noBirth[p.id]||{name:p.name,nums:[]}).nums.push(ph.num);return}
+    if(r.kind!=='conflict'&&!ph.clues.some(function(c){return c.type==='age'&&c.pid===p.id}))q.push('About how old does '+p.name+' look here?')});
+   if(r.kind!=='conflict'){
+    var used={};ph.clues.forEach(function(c){if(c.type==='place')used[c.tid]=1});
+    data.things.forEach(function(t){if(used[t.id])return;var s=span(t,now);if(s.from===null&&s.to===null)return;
+     var lo=r.L===null?MIN:r.L,hi=r.H===null?now:r.H,a=s.from===null?MIN:s.from,b=s.to===null?now:s.to;
+     if(b<lo||a>hi||(a<=lo&&b>=hi))return;
+     var w=s.from===null?'until '+s.to:s.to===null?'from '+s.from:s.from+' to '+s.to;
+     q.push('Was this before, during or after the time of '+t.name+' ('+w+')?')});
+    if(!ph.clues.some(function(c){return c.type==='date'}))q.push('Is there a date or stamp on the back or the border?');
+   }
+  }
+  if(q.length)out.push({num:ph.num,id:ph.id,q:q});
+ });
+ var births=Object.keys(noBirth).map(function(k){var n=noBirth[k];return'What year was '+n.name+' born? (photo'+(n.nums.length>1?'s ':' ')+n.nums.join(', ')+')'});
+ return{photos:out,births:births};
+}
+window.__calc={constraints:constraints,solve:solve,solvePhoto:solvePhoto,paginate:paginate,sorted:sorted,isWide:isWide,short:short,full:full,questions:questions,labelLines:labelLines};
+
+/* ---------- data ---------- */
+var uid=function(){return Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4)};
+function empty(){return{app:'about-1962',v:1,people:[],things:[],photos:[]}}
+function demo(){
+ var d=empty();
+ function P(id,name,born,month,died,rel){d.people.push({id:id,name:name,born:born,month:month,pm:'',died:died,rel:rel,demo:true})}
+ P('x-walter','Walter Hale','1928','','2004','grandfather');P('x-june','June Hale','1931','4','','grandmother');P('x-carol','Carol Hale','1955','','','mother');P('x-danny','Danny Hale','1958','','','uncle');P('x-megan','Megan Hale','1984','','','me');
+ d.things.push({id:'x-alder',name:'Alder Street house',from:'1958',to:'1971',demo:true},{id:'x-rambler',name:'the green Rambler',from:'1963',to:'1970',demo:true});
+ function S(p){return{pid:p,use:true}}
+ function F(num,people,clues,season){clues.forEach(function(c,i){c.id='x-c'+num+'-'+i;c.off=false});d.photos.push({id:'x-f'+num,num:String(num),people:people.map(S),clues:clues,season:season||'',demo:true})}
+ F(1,['x-walter','x-june','x-carol'],[{type:'date',year:'1962',later:false,text:'JUL 62'}],'summer');
+ F(2,['x-june','x-carol','x-danny',null],[{type:'place',tid:'x-alder'},{type:'age',pid:'x-carol',lo:'8',hi:'9'},{type:'place',tid:'x-rambler'}],'summer');
+ F(3,['x-carol'],[{type:'age',pid:'x-carol',lo:'3',hi:'4'},{type:'place',tid:'x-rambler'}]);
+ F(4,['x-walter','x-june'],[{type:'place',tid:'x-alder'}]);
+ F(5,['x-walter','x-carol','x-megan'],[{type:'age',pid:'x-megan',lo:'0',hi:'0'}],'winter');
+ F(6,['x-danny',null],[{type:'date',year:'1968',later:true,text:'Reprint 1968'},{type:'age',pid:'x-danny',lo:'5',hi:'7'}]);
+ return parse(JSON.stringify(d)); /* same key order as stored data: undo compares JSON strings */
+}
+function isObj(o){return o&&typeof o==='object'&&!Array.isArray(o)}
+function str(v){return typeof v==='string'?v:(typeof v==='number'?String(v):'')}
+/* Structure is checked strictly; field contents are kept as typed. */
+function parse(text){
+ var d;try{d=JSON.parse(text)}catch(e){throw new Error('This file is not valid JSON.')}
+ if(!isObj(d)||d.app!=='about-1962'||d.v!==1||!Array.isArray(d.people)||!Array.isArray(d.things)||!Array.isArray(d.photos))throw new Error('This is not an About 1962 backup.');
+ var ids={};
+ function id(o){if(!isObj(o)||typeof o.id!=='string'||!o.id||ids['$'+o.id])throw new Error('The backup has a missing or repeated item id.');ids['$'+o.id]=1;return o.id}
+ function mark(o,n){if(o.demo)n.demo=true;return n}
+ return{app:'about-1962',v:1,
+  people:d.people.map(function(p){return mark(p,{id:id(p),name:str(p.name),born:str(p.born),month:str(p.month),pm:str(p.pm),died:str(p.died),rel:str(p.rel)})}),
+  things:d.things.map(function(t){return mark(t,{id:id(t),name:str(t.name),from:str(t.from),to:str(t.to)})}),
+  photos:d.photos.map(function(f){var pid=id(f);if(!Array.isArray(f.people)||!Array.isArray(f.clues))throw new Error('A photo in the backup is incomplete.');
+   return mark(f,{id:pid,num:str(f.num),season:str(f.season),
+    people:f.people.map(function(s){if(!isObj(s))throw new Error('A photo in the backup is incomplete.');return{pid:typeof s.pid==='string'?s.pid:null,use:s.use!==false}}),
+    clues:f.clues.map(function(c){var o={id:id(c),type:str(c.type),off:!!c.off};
+     if(o.type==='age'){o.pid=str(c.pid);o.lo=str(c.lo);o.hi=str(c.hi)}else if(o.type==='place')o.tid=str(c.tid);
+     else{o.year=str(c.year);if(o.type==='date'){o.later=!!c.later;o.text=str(c.text)}else o.why=str(c.why)}return o})})})};
+}
+var data,broken=null,saveFailed=false,current=null,undoState=null,lastRaw=null;
+function read(){
+ if(saveFailed&&data)return data;
+ var raw=null;try{raw=localStorage.getItem(KEY)}catch(e){saveFailed=true;return data||demo()}
+ if(raw===null)return lastRaw===null&&data?data:demo();
+ try{var d=parse(raw);broken=null;lastRaw=raw;return d}catch(e){broken=raw;lastRaw=raw;return empty()}
+}
+function write(){
+ if(broken!==null)return;
+ var raw=JSON.stringify(data);
+ try{localStorage.setItem(KEY,raw);lastRaw=raw;saveFailed=false}catch(e){saveFailed=true}
+}
+
+/* ---------- helpers ---------- */
+var $=function(s){return document.querySelector(s)};
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function nw(s){return esc(s).replace(/(\d{4}(?: to \d{4})?|about \d{4})/g,'<span class="n">$1</span>')}
+function plural(n,w){return n+' '+w+(n===1?'':'s')}
+function photo(){return byId(data.photos,current)}
+function labelsOf(d){var o={},n=nowYear();d.photos.forEach(function(p){var r=solvePhoto(d,p,n);o[p.id]={num:p.num,t:full(r)}});return o}
+function changes(a,b,skip){var x=labelsOf(a),y=labelsOf(b),out=[];Object.keys(y).forEach(function(k){if(x[k]&&x[k].t!==y[k].t&&k!==skip)out.push('Photo '+y[k].num+': '+x[k].t+' → '+y[k].t)});return out}
+var toastTimer=0;
+function toast(msg,canUndo){$('#toasttext').textContent=msg;$('#undo').style.display=canUndo?'':'none';$('#toast').classList.add('on');clearTimeout(toastTimer);if(!canUndo)toastTimer=setTimeout(hideToast,6000)}
+function hideToast(){$('#toast').classList.remove('on')}
+/* Every data change goes through here: reload first so another tab is never overwritten. */
+function mutate(fn,opt){
+ opt=opt||{};
+ if(broken!==null){toast('Saved data could not be read. Download it and start fresh first.');return false}
+ data=read();
+ var before=JSON.stringify(data),next=JSON.parse(before);
+ if(fn(next)===false){render();toast('That item changed in another tab. Nothing was altered.');return false}
+ next=parse(JSON.stringify(next));var old=data,prevCurrent=current;data=next;write();
+ var ch=changes(old,next,opt.skip);
+ var msg=opt.msg||'';
+ if(ch.length)msg+=(msg?' ':'')+plural(ch.length,'photo')+' changed year. '+ch.join('; ')+'.';
+ if(msg){undoState={before:before,after:JSON.stringify(next),current:prevCurrent};toast(msg,true)}else{undoState=null;hideToast()}
+ render();return true;
+}
+function undo(){
+ if(!undoState)return;data=read();
+ if(JSON.stringify(data)!==undoState.after){undoState=null;toast('Something else changed since then, so Undo was not applied.');return}
+ data=JSON.parse(undoState.before);current=undoState.current;undoState=null;write();render();toast('Undone.');
+}
+
+/* ---------- validation ---------- */
+function setErr(el,msg){var e=document.getElementById(el.id+'-err');if(e)e.textContent=msg;if(msg)el.setAttribute('aria-invalid','true');else el.removeAttribute('aria-invalid');return !msg}
+function yearErr(v,required){var now=nowYear();v=v.trim();if(!v)return required?'Enter a year.':'';if(!/^\d{4}$/.test(v))return'Use a 4-digit year, like 1962.';if(+v<MIN)return'Photos and family dates here start at '+MIN+'.';if(+v>now)return'That is after this year ('+now+').';return''}
+function personCheck(f){
+ var ok=true,b=f.born.value.trim(),d=f.died.value.trim(),pm=f.pm.value.trim();
+ ok=setErr(f.name,f.name.value.trim()?'':'Enter a name.')&&ok;
+ ok=setErr(f.born,yearErr(b,false))&&ok;
+ var pe=pm&&!(/^\d{1,2}$/.test(pm)&&+pm<=20)?'Use a whole number from 0 to 20.':'';
+ ok=setErr(f.pm,pe)&&ok;
+ var de=yearErr(d,false);if(!de&&d&&b&&!yearErr(b)&&+d<+b-(pe?0:+pm))de='That is before the birth year.';
+ ok=setErr(f.died,de)&&ok;
+ return ok&&{name:f.name.value.trim(),born:b,pm:pm,month:f.month.value,died:d,rel:f.rel.value.trim()};
+}
+function thingCheck(f){
+ var a=f.from.value.trim(),b=f.to.value.trim(),ok=true;
+ ok=setErr(f.name,f.name.value.trim()?'':'Enter a name.')&&ok;
+ var ae=yearErr(a,false),be=yearErr(b,false);
+ if(!a&&!b)ae='Enter at least one of the two years.';
+ if(!ae&&!be&&a&&b&&+b<+a)be='"To" is earlier than "From".';
+ ok=setErr(f.from,ae)&&ok;ok=setErr(f.to,be)&&ok;
+ return ok&&{name:f.name.value.trim(),from:a,to:b};
+}
+function fieldsOf(prefix,names){var o={};names.forEach(function(n){o[n]=$('#'+prefix+n)});return o}
+var PF=['name','born','pm','month','died','rel'],TF=['name','from','to'];
+
+/* ---------- rendering ---------- */
+function setOptions(sel,list){var v=sel.value;sel.innerHTML=list.map(function(o){return'<option value="'+esc(o[0])+'">'+esc(o[1])+'</option>'}).join('');if(list.some(function(o){return o[0]===v}))sel.value=v}
+function cut(s){s=String(s);return s.length>60?s.slice(0,59)+'…':s}
+function banner(){
+ var h='';
+ if(broken!==null)h+='<div class="note bad"><p>The data saved in this browser could not be read. Nothing has been overwritten.</p><div class="row"><button type="button" data-act="rawdl">Download the raw data</button><button type="button" data-act="fresh">Start fresh</button></div></div>';
+ if(saveFailed)h+='<div class="note bad">This browser is not letting the page save (private window or full storage). Your changes will be lost when you close it. Export a backup.</div>';
+ var all=data.people.concat(data.things,data.photos),n=all.filter(function(x){return x.demo}).length;
+ if(n){var sample=data.photos.some(function(p){return p.demo});
+  h+='<div class="note"><span>'+(sample?'Example data: a made-up family, so you can see how it works.':plural(n,'made-up example item')+' still in use. The years are invented; edit them to make them yours.')+'</span> <button type="button" data-act="cleardemo">Clear the example</button></div>';}
+ else if(!data.photos.length&&!data.people.length&&!data.things.length&&broken===null)h+='<div class="note">Start by adding a family member, then a photo. <button type="button" data-act="loaddemo">Show the example again</button></div>';
+ $('#banner').innerHTML=h;
+}
+function axisRow(lo,hi,min,max,label){
+ var span=max-min+1,a=lo===null?min:lo,b=hi===null?max:hi;a=Math.max(min,a);b=Math.min(max,b);
+ return'<div class="axis'+(lo===null?' openL':'')+(hi===null?' openR':'')+'" role="img" aria-label="'+esc(label)+'"><i style="left:'+((a-min)/span*100).toFixed(2)+'%;width:'+Math.max(0,(b-a+1)/span*100).toFixed(2)+'%"></i></div>';
+}
+function answer(){
+ var ph=photo(),el=$('#answer');
+ if(!ph){el.innerHTML='<p>No photos yet. Press New photo.</p>';return}
+ var now=nowYear(),r=solvePhoto(data,ph,now),h='',C=r.cons;
+ var demoUse=usesDemo(ph);
+ h+='<p class="hint">Photo <span class="n">'+esc(cut(ph.num))+'</span>'+(ph.season?', '+esc(ph.season):'')+(demoUse?' · example':'')+'</p>';
+ var names=function(ix){return ix.map(function(i){return C[i].label}).join('; ')};
+ if(r.kind==='conflict'){
+  h+='<div class="big">Clues disagree</div><p>No year until one of these is set aside.</p><ul class="list">';
+  r.conflicts.forEach(function(c){h+='<li class="user">'+(c.length>1?nw(C[c[0]].label)+' <b>cannot go with</b> '+nw(C[c[1]].label):nw(C[c[0]].label)+' <b>would be in the future</b>')+'</li>'});
+  h+='</ul>';
+  if(r.fix.length)h+='<p class="user">Setting '+(r.fix.length>1?'either one':'this')+' aside would settle it: '+nw(names(r.fix))+'.</p>';
+  var inv={};r.conflicts.forEach(function(c){c.forEach(function(i){inv[C[i].kind==='in'?'person':'list']=1})});
+  if(inv.person)h+='<p>To set aside someone\'s birth or death year, untick "Count their birth and death years" under their name.</p>';
+  if(inv.list)h+='<p>Other clues can be set aside in the clue list below.</p>';
+ }else if(r.kind==='none'){
+  h+='<div class="big">No year yet</div><p>Add who is in it, or a clue below.</p>';
+ }else{
+  h+='<div class="big">'+(r.kind==='range'?(r.L===r.H?'<span class="n">'+r.L+'</span>':'<span class="n">About '+r.mid+'</span>'):'<span class="n">'+r[r.kind==='after'?'L':'H']+'</span> or '+(r.kind==='after'?'later':'earlier'))+'</div>';
+  if(r.kind==='range'&&r.L!==r.H)h+='<p class="range">Somewhere from <span class="n">'+r.L+' to '+r.H+'</span></p>';
+  if(r.L!==null)h+='<p class="user"><b>Earliest <span class="n">'+r.L+'</span>:</b> '+nw(names(r.lower))+'</p>';
+  if(r.H!==null)h+='<p class="user"><b>Latest <span class="n">'+r.H+'</span>:</b> '+(r.upper.length?nw(names(r.upper)):'it can\'t be later than this year')+'</p>';
+ }
+ if(C.length){
+  var vals=[];C.forEach(function(c){if(c.lo!==null)vals.push(Math.min(c.lo,now));if(c.hi!==null)vals.push(Math.min(c.hi,now))});
+  var min=Math.max(MIN,Math.min.apply(null,vals)-2),max=Math.min(now,Math.max.apply(null,vals)+2);
+  h+='<details'+' id="trail"'+(trailOpen?' open':'')+'><summary style="min-height:44px;padding-top:10px;cursor:pointer">How each clue narrowed it</summary><ol class="steps">';
+  for(var k=1;k<=C.length;k++){var s=solve(C.slice(0,k),now),t=full(s),lab=C[k-1].label;
+   h+='<li class="user">'+nw(lab)+': <b>'+nw(t)+'</b>'+(s.kind==='conflict'?'':axisRow(s.L,s.H,min,max,t))+'</li>'}
+  h+='</ol><div class="ends"><span class="n">'+min+'</span><span class="n">'+max+'</span></div></details>';
+  if(r.kind!=='conflict'&&r.kind!=='none')h+=axisRow(r.L,r.H,min,max,'Timeline '+min+' to '+max+': '+full(r))+'<div class="ends"><span class="n">'+min+'</span><span class="n">'+max+'</span></div>';
+ }
+ el.innerHTML=h;
+}
+var trailOpen=true;
+function usesDemo(ph){return !!(ph.demo||ph.people.some(function(s){var p=byId(data.people,s.pid);return p&&p.demo})||ph.clues.some(function(c){var x=c.type==='age'?byId(data.people,c.pid):c.type==='place'?byId(data.things,c.tid):null;return x&&x.demo}))}
+function work(){
+ var ph=photo();$('#work').style.display=ph?'':'none';if(!ph)return;
+ var now=nowYear(),n=ph.people.length;
+ $('#lineup').innerHTML=ph.people.map(function(s,i){var p=byId(data.people,s.pid),nm=p?p.name:'Unknown';
+  var h='<li><div class="slot"><b class="user">'+(i+1)+'. '+esc(nm)+'</b>'+
+  '<button type="button" class="quiet" data-act="left" data-i="'+i+'" aria-label="Move '+esc(nm)+' left"'+(i===0?' disabled':'')+'>←</button>'+
+  '<button type="button" class="quiet" data-act="right" data-i="'+i+'" aria-label="Move '+esc(nm)+' right"'+(i===n-1?' disabled':'')+'>→</button>'+
+  '<button type="button" class="quiet" data-act="unslot" data-i="'+i+'" aria-label="Remove '+esc(nm)+' from this photo">Remove</button></div>';
+  if(p){var l=life(p,now);if(l.born!==null||l.died!==null)h+='<label class="check"><input type="checkbox" data-use="'+i+'"'+(s.use?' checked':'')+'> Count their birth and death years</label>';else h+='<p class="hint">No birth year yet, so this person does not narrow the photo.</p>'}
+  return h+'</li>'}).join('')||'<li class="hint">Nobody added yet.</li>';
+ var opts=[['','Choose…'],['?','Unknown person']];data.people.forEach(function(p){if(!ph.people.some(function(s){return s.pid===p.id}))opts.push([p.id,cut(p.name)])});
+ setOptions($('#slot-who'),opts);
+ $('#clues').innerHTML=ph.clues.map(function(c){
+  var one={id:ph.id,people:[],clues:[Object.assign({},c,{off:false})]},k=constraints(data,one,now)[0],txt,why='';
+  if(k)txt=k.label+': '+(k.lo===null?k.hi+' or earlier':k.hi===null?k.lo+' or later':k.lo===k.hi?k.lo:k.lo+' to '+k.hi);
+  else{var p=c.type==='age'&&byId(data.people,c.pid);txt=p?p.name+' looks '+c.lo+' to '+c.hi:'Clue';why=p&&life(p,now).born===null?'Waiting for their birth year.':'Not used: something in this clue is not a valid year or age.'}
+  return'<li><div class="user">'+(c.off?'<s>'+nw(txt)+'</s> <span class="tag">set aside</span>':nw(txt))+'</div>'+(why?'<p class="err">'+why+'</p>':'')+
+   '<div class="row"><button type="button" class="quiet" data-act="off" data-id="'+esc(c.id)+'">'+(c.off?'Use again':'Not sure: set aside')+'</button><button type="button" class="quiet" data-act="delclue" data-id="'+esc(c.id)+'">Remove</button></div></li>'}).join('')||'<li class="hint">No clues yet.</li>';
+ var inPh=[];ph.people.forEach(function(s){var p=byId(data.people,s.pid);if(p)inPh.push([p.id,cut(p.name)])});
+ setOptions($('#c-pid'),inPh.length?[['','Choose…']].concat(inPh):[['','Add them to the photo first']]);
+ setOptions($('#c-tid'),data.things.length?[['','Choose…']].concat(data.things.map(function(t){return[t.id,cut(t.name)]})):[['','Add one under Places and things']]);
+}
+var metaFor=null;
+/* Refresh number and season from storage, but never over something the user has changed and not saved. */
+function meta(){var ph=photo();if(!ph)return;var num=$('#m-num'),se=$('#m-season'),same=metaFor&&metaFor.id===ph.id;
+ if(same&&metaFor.num===ph.num&&metaFor.season===ph.season)return;
+ if(!same||num.value===metaFor.num){num.value=ph.num;var dup=data.photos.filter(function(p){return p.num===ph.num}).length>1;setErr(num,dup?'Another photo has this number.':numErr(ph.num))}
+ if(!same||se.value===metaFor.season)se.value=ph.season;
+ metaFor={id:ph.id,num:ph.num,season:ph.season};
+}
+function numErr(v){return/^\d{1,5}$/.test(v)&&+v>0?'':'Use a whole number from 1 to 99999.'}
+function list(){
+ var now=nowYear(),q=$('#q').value.trim().toLowerCase(),f=$('#filter').value;
+ var rows=sorted(data,now).filter(function(o){
+  if(f==='noyear'&&!(o.r.kind==='none'||o.r.kind==='conflict'))return false;
+  if(f==='unknown'&&!o.p.people.some(function(s){return !byId(data.people,s.pid)}))return false;
+  return !q||o.p.people.some(function(s){return pname(data,s).toLowerCase().indexOf(q)>=0})});
+ $('#count').textContent=plural(rows.length,'photo')+' shown';
+ $('#plist').innerHTML=rows.map(function(o){var p=o.p;return'<li><div class="row"><button type="button" data-act="open" data-id="'+esc(p.id)+'" aria-label="Open photo '+esc(p.num)+'">Photo '+esc(cut(p.num))+'</button><b>'+nw(o.r.kind==='range'&&o.r.L!==o.r.H?'about '+o.r.mid+' ('+o.r.L+' to '+o.r.H+')':full(o.r))+'</b></div><div class="user hint">'+esc(p.people.map(function(s){return pname(data,s)}).join(', ')||'Nobody listed')+'</div></li>'}).join('')||'<li class="hint">Nothing matches.</li>';
+}
+function fieldFlag(bad){return bad.length?'<p class="err">Check: '+esc(bad.join(', '))+'. Not used until fixed.</p>':''}
+function family(){
+ var now=nowYear();
+ $('#people').innerHTML=data.people.map(function(p){var bad=[];if(p.born&&yr(p.born,now)===null)bad.push('birth year');if(p.died&&(yr(p.died,now)===null||life(p,now).died===null))bad.push('year of death');if(p.pm&&!(/^\d{1,2}$/.test(p.pm)&&+p.pm<=20))bad.push('give or take');
+  var bits=[];if(p.born)bits.push('born '+(MONTHS[+p.month]?MONTHS[+p.month]+' ':'')+p.born+(pmOf(p)?' ±'+pmOf(p):''));else bits.push('birth year not known');if(p.died)bits.push('died '+p.died);if(p.rel)bits.push(p.rel);
+  return'<li><div class="user"><b>'+esc(p.name)+'</b>'+(p.demo?' <span class="tag">example, made up</span>':'')+'<br>'+esc(bits.join(' · '))+'</div>'+fieldFlag(bad)+(p.name.length>80?'<p class="hint">Long name: labels will cut it.</p>':'')+'<div class="row"><button type="button" class="quiet" data-act="editp" data-id="'+esc(p.id)+'">Edit</button><button type="button" class="quiet" data-act="delp" data-id="'+esc(p.id)+'">Delete</button></div></li>'}).join('')||'<li class="hint">Nobody yet.</li>';
+ $('#things').innerHTML=data.things.map(function(t){var s=span(t,now),bad=[];if(t.from&&s.from===null)bad.push('from year');if(t.to&&s.to===null)bad.push('to year');
+  return'<li><div class="user"><b>'+esc(t.name)+'</b>'+(t.demo?' <span class="tag">example, made up</span>':'')+'<br>'+nw((t.from||'open')+' to '+(t.to||'open'))+'</div>'+fieldFlag(bad)+'<div class="row"><button type="button" class="quiet" data-act="editt" data-id="'+esc(t.id)+'">Edit</button><button type="button" class="quiet" data-act="delt" data-id="'+esc(t.id)+'">Delete</button></div></li>'}).join('')||'<li class="hint">Nothing yet.</li>';
+}
+function qHtml(forPrint){
+ var q=questions(data,nowYear()),h='';
+ if(!q.photos.length&&!q.births.length)return'<p>Nothing to ask right now.</p>';
+ if(q.births.length)h+='<h3>About people</h3><ul>'+q.births.map(function(x){return'<li class="user">'+esc(x)+'</li>'}).join('')+'</ul>';
+ q.photos.forEach(function(p){h+='<h3>Photo '+esc(forPrint?p.num:cut(p.num))+'</h3><ul>'+p.q.map(function(x){return'<li class="user">'+nw(x)+'</li>'}).join('')+'</ul>'});
+ return h;
+}
+function labelPhotos(d,only,now){return sorted(d,now).filter(function(o){return !only||o.r.kind==='range'||o.r.kind==='after'||o.r.kind==='before'})}
+function labelLines(d,ph,r){
+ var l2=[];if(r.kind==='range'&&r.L!==r.H)l2.push(r.L+' to '+r.H);if(ph.season)l2.push(ph.season);
+ var demoUse=ph.demo||ph.people.some(function(s){var p=byId(d.people,s.pid);return p&&p.demo})||ph.clues.some(function(c){var x=c.type==='age'?byId(d.people,c.pid):c.type==='place'?byId(d.things,c.tid):null;return x&&x.demo});
+ if(demoUse)l2.push('Example');
+ return['Photo '+ph.num+' · '+short(r),l2.join(' · '),ph.people.length?'L to R: '+ph.people.map(function(s){return pname(d,s)}).join(', '):''];
+}
+function startVal(){var v=$('#l-start').value.trim();var ok=/^\d{1,2}$/.test(v)&&+v>=1&&+v<=30;setErr($('#l-start'),ok?'':'Use a number from 1 to 30.');return ok?+v:null}
+function labelInfo(){var s=startVal(),n=labelPhotos(data,$('#l-only').checked,nowYear()).length;$('#l-info').textContent=s===null?'':plural(n,'label')+' on '+plural(paginate(n,s).pages,'sheet')+'.'}
+function render(){
+ var a=document.activeElement,keep=null;
+ if(a&&a.dataset&&(a.dataset.act||a.dataset.use!==undefined))keep=a.dataset.use!==undefined?'[data-use="'+a.dataset.use+'"]':'[data-act="'+a.dataset.act+'"]'+(a.dataset.id?'[data-id="'+a.dataset.id.replace(/["\\]/g,'\\$&')+'"]':'')+(a.dataset.i?'[data-i="'+a.dataset.i+'"]':'');
+ if(!byId(data.photos,current)){var s=sorted(data,nowYear()),d=byId(data.photos,'x-f2');current=d?d.id:(s[0]?s[0].p.id:null);resetClue()}
+ banner();
+ setOptions($('#pick'),data.photos.slice().sort(function(a,b){return (+a.num||0)-(+b.num||0)}).map(function(p){return[p.id,'Photo '+cut(p.num)+': '+full(solvePhoto(data,p,nowYear()))]}));
+ $('#pick').value=current||'';
+ answer();work();meta();list();family();$('#questions').innerHTML=qHtml();labelInfo();
+ if(keep&&!a.isConnected){var el=$(keep);if(el&&!el.disabled)el.focus({preventScroll:true})}
+}
+function resetClue(){['c-lo','c-hi','c-year','c-text','c-byear','c-why'].forEach(function(i){var e=$('#'+i);e.value='';setErr(e,'')});$('#c-later').checked=false;['c-pid','c-tid'].forEach(function(i){$('#'+i).value='';setErr($('#'+i),'')});$('#slot-who').value='';$('#slot-err').textContent=''}
+function showType(){var t=$('#c-type').value;document.querySelectorAll('#f-clue [data-for]').forEach(function(e){e.style.display=e.getAttribute('data-for').split(' ').indexOf(t)>=0?'':'none'})}
+function select(id){if(id!==current){current=id;resetClue();metaFor=null}render()}
+
+/* ---------- dialog ---------- */
+var dlgOk=null,dlgWatch=null;
+function openDlg(title,body,ok,label,watch){$('#dlg-h').textContent=title;$('#dlg-body').innerHTML=body;$('#dlg-ok').textContent=label||'OK';dlgOk=ok;dlgWatch=watch||null;$('#dlg').showModal()}
+function closeDlg(){$('#dlg').close()}
+function monthOptions(v){return MONTHS.map(function(m,i){return'<option value="'+(i?i:'')+'"'+(String(i)===v?' selected':'')+'>'+(m||'Not set')+'</option>'}).join('')}
+function field(id,label,val){return'<div><label for="'+id+'">'+label+'</label><input type="text" id="'+id+'" value="'+esc(val)+'" aria-describedby="'+id+'-err"><p class="err" id="'+id+'-err"></p></div>'}
+function applyEdit(x,v,orig){Object.keys(v).forEach(function(k){if(v[k]!==orig[k]&&v[k]!==x[k]){x[k]=v[k];delete x.demo}})}
+function formValues(names){var o={};names.forEach(function(n){o[n]=$('#e-'+n).value.trim()});return o}
+function editPerson(id){
+ var p=byId(data.people,id);if(!p)return;
+ var month=MONTHS[+p.month]?String(+p.month):'';
+ openDlg('Edit person','<div class="fields">'+field('e-name','Name',p.name)+field('e-born','Birth year',p.born)+field('e-pm','Give or take (years)',p.pm)+'<div><label for="e-month">Birth month</label><select id="e-month">'+monthOptions(month)+'</select></div>'+field('e-died','Year they died',p.died)+field('e-rel','Relation to you',p.rel)+'</div>',function(){
+  var v=personCheck(fieldsOf('e-',PF));if(!v)return false;
+  mutate(function(d){var x=byId(d.people,id);if(!x)return false;applyEdit(x,v,orig)},{msg:'Saved.'});
+ },'Save',function(d){return !!byId(d.people,id)});
+ var orig=formValues(PF);
+}
+function editThing(id){
+ var t=byId(data.things,id);if(!t)return;
+ openDlg('Edit place or thing','<div class="fields">'+field('e-name','Name',t.name)+field('e-from','From year',t.from)+field('e-to','To year',t.to)+'</div>',function(){
+  var v=thingCheck(fieldsOf('e-',TF));if(!v)return false;
+  mutate(function(d){var x=byId(d.things,id);if(!x)return false;applyEdit(x,v,orig)},{msg:'Saved.'});
+ },'Save',function(d){return !!byId(d.things,id)});
+ var orig=formValues(TF);
+}
+function affected(fn){var n=data.photos.filter(fn).map(function(p){return p.num});return n.length?'<p class="user">This changes '+plural(n.length,'photo')+': '+esc(n.join(', '))+'.</p>':'<p>No photo uses it.</p>'}
+function delPerson(id){
+ var p=byId(data.people,id);if(!p)return;
+ openDlg('Delete '+cut(p.name)+'?',affected(function(f){return f.people.some(function(s){return s.pid===id})||f.clues.some(function(c){return c.pid===id})})+'<p>Where they appear, they become "Unknown". Their age clues are removed.</p>',function(){
+  mutate(function(d){d.people=d.people.filter(function(x){return x.id!==id});d.photos.forEach(function(f){f.people.forEach(function(s){if(s.pid===id){s.pid=null;s.use=true}});f.clues=f.clues.filter(function(c){return c.pid!==id})})},{msg:'Person deleted.'});resetClue();
+ },'Delete',function(d){return !!byId(d.people,id)});
+}
+function delThing(id){
+ var t=byId(data.things,id);if(!t)return;
+ openDlg('Delete '+cut(t.name)+'?',affected(function(f){return f.clues.some(function(c){return c.tid===id})}),function(){
+  mutate(function(d){d.things=d.things.filter(function(x){return x.id!==id});d.photos.forEach(function(f){f.clues=f.clues.filter(function(c){return c.tid!==id})})},{msg:'Deleted.'});
+ },'Delete',function(d){return !!byId(d.things,id)});
+}
+
+/* ---------- printing ---------- */
+function pageStyle(css){var s=$('#pagecss');if(!s){s=document.createElement('style');s.id='pagecss';document.head.appendChild(s)}s.textContent=css}
+function fitNames(cell){
+ var el=cell.querySelector('.l3'),first=cell.querySelector('.l1'),cutSomething=false;
+ var size=10;while(first.scrollWidth>first.clientWidth&&size>7){size-=0.5;first.style.fontSize=size+'pt'}
+ if(first.scrollWidth>first.clientWidth){first.style.textOverflow='ellipsis';cutSomething=true}
+ function over(){return el.scrollHeight>el.clientHeight+1||cell.scrollHeight>cell.clientHeight+1}
+ var fs=8;while(over()&&fs>6.5){fs-=0.5;el.style.fontSize=fs+'pt'}
+ if(over()){var full_=el.textContent,a=0,b=full_.length;while(a<b){var m=Math.ceil((a+b)/2);el.textContent=full_.slice(0,m)+'…';if(over())b=m-1;else a=m}el.textContent=full_.slice(0,a)+'…';cutSomething=true}
+ return cutSomething;
+}
+function buildLabels(){
+ var start=startVal();if(start===null){$('#l-start').focus();return null}
+ var items=labelPhotos(data,$('#l-only').checked,nowYear());
+ if(!items.length){toast('No photos to make labels for.');return null}
+ var pg=paginate(items.length,start),pages=[],cutNums=[],m=$('#measure');
+ for(var i=0;i<pg.pages;i++)pages.push('');
+ items.forEach(function(o,i){var c=pg.cells[i],L=labelLines(data,o.p,o.r);
+  m.innerHTML='<div class="cell" style="left:0;top:0"><div class="l1">'+esc(L[0])+'</div><div class="l2">'+esc(L[1])+'</div><div class="l3">'+esc(L[2])+'</div></div>';
+  var cell=m.firstChild;if(fitNames(cell))cutNums.push(o.p.num);
+  cell.style.left=c.x+'in';cell.style.top=c.y+'in';pages[c.page]+=cell.outerHTML});
+ m.innerHTML='';
+ var ex=items.some(function(o){return usesDemo(o.p)});
+ var root=$('#printroot');
+ root.innerHTML=pages.map(function(h,i){return'<div class="sheet">'+(i===0?'<div class="shead">About 1962 · sleeve labels · printed '+todayStr()+(ex?' · Example':'')+'</div>':'')+h+'</div>'}).join('');
+ pageStyle('@page{size:letter;margin:0}');
+ $('#l-info').textContent=plural(items.length,'label')+' on '+plural(pg.pages,'sheet')+'.'+(cutNums.length?' Text was cut to fit on photo '+cutNums.join(', ')+'.':'');
+ if(cutNums.length)toast('Some label text was cut to fit: photo '+cutNums.join(', ')+'.');
+ return{pages:pg.pages,cut:cutNums};
+}
+function docHead(title){var ex=data.people.concat(data.things,data.photos).some(function(x){return x.demo});return'<h2>About 1962: '+title+(ex?' (Example)':'')+'</h2><p>Printed '+todayStr()+'</p>'}
+function buildList(){
+ var rows=sorted(data,nowYear());
+ $('#printroot').innerHTML='<div class="doc">'+docHead('photo list')+'<table><thead><tr><th class="nw">Photo</th><th class="nw">Year</th><th>Left to right</th><th>Clues</th></tr></thead><tbody>'+rows.map(function(o){var r=o.r;var yc=(r.kind==='range'&&r.L!==r.H?['about '+r.mid,'('+r.L+' to '+r.H+')']:[full(r)]).concat(o.p.season?[o.p.season]:[]);return'<tr><td'+(o.p.num.length<=6?' class="nw"':'')+'>'+esc(o.p.num)+'</td><td class="nw yc">'+yc.map(function(x){return'<span>'+esc(x.length>40?x.slice(0,39)+'…':x)+'</span>'}).join('<br>')+'</td><td>'+esc(o.p.people.map(function(s){return pname(data,s)}).join(', '))+'</td><td>'+r.cons.map(function(c){return nw(c.label)}).join('<br>')+'</td></tr>'}).join('')+'</tbody></table><p>Where a field was left blank: no year of death counts as still living, no "give or take" counts as 0, and an open side of a place has no limit.</p></div>';
+ pageStyle('@page{size:letter;margin:.5in}');
+}
+function buildAsk(){$('#printroot').innerHTML='<div class="doc">'+docHead('questions for the family')+qHtml(true)+'</div>';pageStyle('@page{size:letter;margin:.6in}')}
+var printMode=false;
+function doPrint(){printMode=true;document.body.classList.add('pl');window.print()}
+window.addEventListener('beforeprint',function(){if(!printMode){buildList();document.body.classList.add('pl')}});
+window.addEventListener('afterprint',function(){printMode=false;document.body.classList.remove('pl')});
+
+/* ---------- files ---------- */
+function download(name,text){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},2000)}
+function stamp(){var d=new Date();function p(n){return(n<10?'0':'')+n}return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())}
+$('#imp').addEventListener('change',function(e){
+ var f=e.target.files[0];if(!f)return;$('#imp-err').textContent='';
+ var rd=new FileReader();
+ rd.onerror=function(){$('#imp-err').textContent='Could not read that file. Nothing was changed.'};
+ rd.onload=function(){var inc;try{inc=parse(String(rd.result))}catch(err){$('#imp-err').textContent=err.message+' Nothing was changed.';return}
+  data=read();
+  openDlg('Replace with this backup?','<p>Your current '+plural(data.photos.length,'photo')+', '+plural(data.people.length,'family member')+' and '+plural(data.things.length,'place or thing')+' will be replaced by '+plural(inc.photos.length,'photo')+', '+plural(inc.people.length,'family member')+' and '+plural(inc.things.length,'place or thing')+' from the file.</p>',function(){
+   if(broken!==null){broken=null;write()}
+   current=null;metaFor=null;mutate(function(d){d.people=inc.people;d.things=inc.things;d.photos=inc.photos},{msg:'Backup loaded.'});
+  },'Replace')};
+ rd.readAsText(f);e.target.value='';
+});
+
+/* ---------- events ---------- */
+var last={};
+/* One physical double-click or double-tap counts once: same action, same spot, within 500 ms. */
+function locked(key,x,y){var t=performance.now(),p=last[key];if(p&&t-p.t<500&&Math.abs(p.x-x)<30&&Math.abs(p.y-y)<30)return true;last[key]={t:t,x:x,y:y};return false}
+function nextNum(d){var m=0;d.photos.forEach(function(p){if(/^\d{1,5}$/.test(p.num))m=Math.max(m,+p.num)});if(m<99999)return String(m+1);var used={};d.photos.forEach(function(p){used[p.num]=1});for(m=1;used[m];m++);return String(m)}
+var ACT={
+ newphoto:function(){var id=uid();if(mutate(function(d){d.photos.push({id:id,num:nextNum(d),people:[],clues:[],season:''})}))select(id)},
+ open:function(b){select(b.dataset.id);$('#photo').scrollIntoView()},
+ delphoto:function(){var ph=photo();if(!ph)return;var id=ph.id;openDlg('Delete photo '+cut(ph.num)+'?','<p>Its people list and clues are removed.</p>',function(){mutate(function(d){d.photos=d.photos.filter(function(p){return p.id!==id})},{msg:'Photo deleted.'})},'Delete',function(d){return !!byId(d.photos,id)})},
+ left:function(b){move(+b.dataset.i,-1)},right:function(b){move(+b.dataset.i,1)},
+ unslot:function(b){var i=+b.dataset.i,id=current,s=photo().people[i];if(!s)return;var pid=s.pid;
+  mutate(function(d){var f=byId(d.photos,id);if(!f||!f.people[i]||f.people[i].pid!==pid)return false;f.people.splice(i,1);if(pid)f.clues=f.clues.filter(function(c){return c.pid!==pid});delete f.demo},{msg:'Removed from this photo.'})},
+ off:function(b){clue(b.dataset.id,function(f,c){c.off=!c.off})},
+ delclue:function(b){var id=b.dataset.id;clue(id,function(f){f.clues=f.clues.filter(function(c){return c.id!==id})},'Clue removed.')},
+ editp:function(b){editPerson(b.dataset.id)},editt:function(b){editThing(b.dataset.id)},delp:function(b){delPerson(b.dataset.id)},delt:function(b){delThing(b.dataset.id)},
+ cleardemo:function(){mutate(function(d){
+   d.photos=d.photos.filter(function(f){return !f.demo});
+   d.people=d.people.filter(function(p){return !p.demo||d.photos.some(function(f){return f.people.some(function(s){return s.pid===p.id})||f.clues.some(function(c){return c.pid===p.id})})});
+   d.things=d.things.filter(function(t){return !t.demo||d.photos.some(function(f){return f.clues.some(function(c){return c.tid===t.id})})});
+  },{msg:'Example cleared. Anything you added or changed is kept.'})},
+ loaddemo:function(){mutate(function(d){var x=demo();d.people=x.people;d.things=x.things;d.photos=x.photos})},
+ undo:undo,hidetoast:hideToast,dlgclose:closeDlg,
+ printlabels:function(){data=read();if(buildLabels())doPrint()},
+ printlist:function(){data=read();buildList();doPrint()},
+ printask:function(){data=read();buildAsk();doPrint()},
+ 'export':function(){data=read();download('about-1962-backup-'+stamp()+'.json',JSON.stringify(data,null,1));toast('Backup file saved to your downloads.')},
+ rawdl:function(){download('about-1962-raw-'+stamp()+'.json',broken)},
+ fresh:function(){openDlg('Start fresh?','<p>The unreadable data in this browser is erased. Download it first if you want to keep it.</p>',function(){broken=null;data=empty();write();current=null;render()},'Erase and start fresh')}
+};
+function move(i,d){var id=current,s=photo().people[i];if(!s)return;var pid=s.pid;mutate(function(x){var f=byId(x.photos,id),j=i+d;if(!f||!f.people[i]||f.people[i].pid!==pid||j<0||j>=f.people.length)return false;var t=f.people[i];f.people[i]=f.people[j];f.people[j]=t;delete f.demo})}
+function clue(cid,fn,msg){var id=current;mutate(function(d){var f=byId(d.photos,id),c=f&&byId(f.clues,cid);if(!c)return false;fn(f,c);delete f.demo},{skip:id,msg:msg})}
+document.addEventListener('click',function(e){
+ var b=e.target.closest('[data-act]');if(!b||!ACT[b.dataset.act])return;
+ var x=e.clientX,y=e.clientY;if(e.detail===0){var rc=b.getBoundingClientRect();x=rc.left;y=rc.top}
+ if(locked(b.dataset.act,x,y))return;
+ ACT[b.dataset.act](b);
+});
+function sig(f){return[].map.call(f.querySelectorAll('input,select'),function(x){return x.type==='checkbox'?String(x.checked):x.value}).join('\u0001')}
+/* A repeated submit within 500 ms counts once when the fields are unchanged or just cleared by the first one. */
+function onSubmit(id,fn){var p=null;$(id).addEventListener('submit',function(e){e.preventDefault();var f=e.target,v=sig(f),t=performance.now();if(p&&t-p.t<500&&(v===p.v||v===p.after))return;fn();p={t:t,v:v,after:sig(f)}})}
+onSubmit('#f-slot',function(){var v=$('#slot-who').value,id=current;if(!v){$('#slot-err').textContent='Choose a person, or Unknown.';return}$('#slot-err').textContent='';
+ if(mutate(function(d){var f=byId(d.photos,id);if(!f||(v!=='?'&&!byId(d.people,v)))return false;if(v!=='?'&&f.people.some(function(s){return s.pid===v}))return false;f.people.push({pid:v==='?'?null:v,use:true});delete f.demo}))$('#slot-who').value=''});
+onSubmit('#f-clue',function(){
+ var t=$('#c-type').value,c={id:uid(),type:t,off:false},ok=true,id=current;
+ if(t==='age'){var p=$('#c-pid'),lo=$('#c-lo'),hi=$('#c-hi');
+  ok=setErr(p,p.value?'':'Choose who (they need to be in the photo).')&&ok;
+  var bad=function(v){return/^\d{1,3}$/.test(v)&&+v<=120?'':'Use a whole age from 0 to 120.'};
+  var a=lo.value.trim(),b=hi.value.trim()||a;
+  var ea=bad(a),eb=bad(b);if(!ea&&!eb&&+b<+a)eb='This is lower than the first age.';
+  ok=setErr(lo,ea)&&ok;ok=setErr(hi,hi.value.trim()?eb:'')&&ok;c.pid=p.value;c.lo=a;c.hi=b}
+ else if(t==='place'){var s=$('#c-tid');ok=setErr(s,s.value?'':'Choose a place or thing.');c.tid=s.value}
+ else{var y=$(t==='date'?'#c-year':'#c-byear');ok=setErr(y,yearErr(y.value,true));c.year=y.value.trim();if(t==='date'){c.later=$('#c-later').checked;c.text=$('#c-text').value.trim()}else c.why=$('#c-why').value.trim()}
+ if(!ok){var first=$('#f-clue [aria-invalid=true]');if(first)first.focus();return}
+ if(mutate(function(d){var f=byId(d.photos,id);if(!f||(c.pid&&!byId(d.people,c.pid))||(c.tid&&!byId(d.things,c.tid)))return false;f.clues.push(c);delete f.demo},{skip:id}))resetClue();
+});
+onSubmit('#f-meta',function(){var v=$('#m-num').value.trim(),se=$('#m-season').value,id=current,was=metaFor,newNum=was&&v!==was.num,newSe=was&&se!==was.season,e=newNum?numErr(v):'';
+ if(newNum&&!e){data=read();if(data.photos.some(function(p){return p.id!==id&&p.num===v}))e='Another photo already has number '+v+'.'}
+ if(e){setErr($('#m-num'),e+' The saved number is unchanged.');return}
+ setErr($('#m-num'),'');metaFor=null;if(mutate(function(d){var f=byId(d.photos,id);if(!f)return false;if(newNum&&f.num!==v){f.num=v;delete f.demo}if(newSe&&f.season!==se){f.season=se;delete f.demo}}))toast('Saved.')});
+onSubmit('#f-person',function(){var f=fieldsOf('p-',PF),v=personCheck(f);if(!v){var x=$('#f-person [aria-invalid=true]');if(x)x.focus();return}
+ v.id=uid();if(mutate(function(d){d.people.push(v)})){PF.forEach(function(n){f[n].value=''});toast('Added '+cut(v.name)+'.')}});
+onSubmit('#f-thing',function(){var f=fieldsOf('t-',TF),v=thingCheck(f);if(!v){var x=$('#f-thing [aria-invalid=true]');if(x)x.focus();return}
+ v.id=uid();if(mutate(function(d){d.things.push(v)})){TF.forEach(function(n){f[n].value=''});toast('Added '+cut(v.name)+'.')}});
+$('#f-dlg').addEventListener('submit',function(e){e.preventDefault();if(!dlgOk)return;var fn=dlgOk;if(dlgWatch&&!dlgWatch(read())){closeDlg();data=read();render();toast('That item was deleted in another tab. Nothing was altered.');return}if(fn()!==false)closeDlg()});
+$('#dlg').addEventListener('close',function(){dlgOk=null});
+$('#pick').addEventListener('change',function(e){select(e.target.value)});
+$('#c-type').addEventListener('change',function(){showType();document.querySelectorAll('#f-clue [aria-invalid]').forEach(function(x){setErr(x,'')})});
+document.addEventListener('input',function(e){var t=e.target;if(t.id!=='l-start'&&t.getAttribute&&t.getAttribute('aria-invalid'))setErr(t,'')});
+document.addEventListener('change',function(e){var i=e.target.getAttribute&&e.target.getAttribute('data-use');if(i===null||i===undefined)return;var id=current,v=e.target.checked;
+ mutate(function(d){var f=byId(d.photos,id);if(!f||!f.people[+i])return false;f.people[+i].use=v;delete f.demo},{skip:id})});
+document.addEventListener('toggle',function(e){if(e.target.id==='trail')trailOpen=e.target.open},true);
+$('#q').addEventListener('input',list);$('#filter').addEventListener('change',list);
+$('#l-start').addEventListener('input',labelInfo);$('#l-only').addEventListener('change',labelInfo);
+window.addEventListener('storage',function(e){if(e.key!==KEY&&e.key!==null)return;lastRaw=e.newValue;data=read();undoState=null;hideToast();render()});
+/* Year limits change at midnight on 31 December; redraw results without touching form fields. */
+var day=stamp();function tick(){if(stamp()!==day){day=stamp();render()}}
+setInterval(tick,20000);document.addEventListener('visibilitychange',tick);
+
+setOptions($('#p-month'),MONTHS.map(function(m,i){return[i?String(i):'',m||'Not set']}));
+document.body.appendChild($('#printroot'));
+data=read();showType();render();
+})();
+</script>

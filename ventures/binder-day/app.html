@@ -1,0 +1,604 @@
+<style>
+:root{--ink:#22262b;--paper:#fff;--accent:#1d5c8f;--line:#c9ced6;--soft:#f3f5f7;--warn:#9b2c1d;--head:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 var(--body)}
+.wrap{max-width:1100px;margin:0 auto;padding:12px 16px 48px}
+h1{font:700 20px var(--head);margin:0}h1 a{color:var(--ink);text-decoration:none;display:inline-block;padding:10px 0}
+h2{font:700 20px var(--head);margin:28px 0 8px}h3{font:700 17px var(--head);margin:16px 0 4px}
+p{margin:4px 0}.small{font-size:14px;color:#4a515a}
+button,input,select,textarea,.btn{font:inherit;color:var(--ink);min-height:44px;border:1px solid #8a929d;border-radius:6px;background:var(--paper);padding:8px 12px}
+button,.btn{cursor:pointer}button.pri{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+a{color:var(--accent)}:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+input,select,textarea{width:100%;max-width:100%}
+input[type=checkbox]{width:22px;height:22px;min-height:0;flex:none}
+label{display:block;font-weight:600;margin:10px 0 4px}
+label.chk{display:flex;gap:10px;align-items:center;font-weight:400;min-height:44px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.u{overflow-wrap:anywhere}.nw{white-space:nowrap}
+.err{color:var(--warn);font-size:14px;font-weight:600}
+.note{border:1px solid var(--line);background:var(--soft);border-radius:6px;padding:8px 12px;margin:8px 0}
+[hidden]{display:none!important}
+#answer{font:700 26px/1.2 var(--head);margin:10px 0 4px}
+.top{display:grid;gap:8px;grid-template-columns:1fr}
+#inspection{max-width:220px}
+ul.list{list-style:none;padding:0;margin:0}
+ul.list li{border-top:1px solid var(--line);padding:10px 0;display:flex;gap:10px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+ul.list li>div{flex:1 1 220px;min-width:0}
+.late{color:var(--warn);font-weight:700}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:4px;padding:0 6px;font-size:13px;background:var(--paper)}
+.grp{border-bottom:2px solid var(--ink);padding-bottom:4px}
+table.mx{width:100%;border-collapse:collapse}
+.mx th,.mx td{border:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}
+.cell{width:100%;text-align:left;border-color:var(--line);font-size:14px;line-height:1.3}
+.cell b{display:block}.cell.now{border:2px solid var(--warn)}.cell.now b{color:var(--warn)}.cell.coming{border:2px dashed var(--accent)}.cell.renew{border:2px double var(--accent);border-width:4px}.cell span{display:block}.cell i{font-style:normal}.cell.na{color:#4a515a;background:var(--soft)}
+.tl{display:none}
+.mx.cards,.mx.cards tbody,.mx.cards th{display:block;width:100%}.mx.cards thead{display:none}
+.mx.cards tr{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;border:1px solid var(--ink);border-radius:8px;padding:8px;margin:0 0 12px}
+.mx.cards th{grid-column:1/-1;border:0;padding:0}.mx.cards td{display:flex;flex-direction:column;border:0;padding:0;min-width:0}.mx.cards .cell{flex:1}
+.mx.cards .tl{display:block;font-size:13px;color:#4a515a;overflow-wrap:anywhere}
+@media(min-width:760px){.top{grid-template-columns:1.6fr 1fr;align-items:start}.two{display:grid;grid-template-columns:1fr 1fr;gap:28px}}
+dialog{border:1px solid var(--ink);border-radius:10px;padding:16px;width:min(520px,calc(100vw - 24px));max-height:92vh;color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+textarea{min-height:200px}
+#toast{position:fixed;left:8px;right:8px;bottom:8px;max-width:640px;margin:0 auto;z-index:5;background:var(--ink);color:#fff;border-radius:8px;padding:8px 12px;display:flex;gap:12px;justify-content:space-between;align-items:center}
+#toast button{flex:none}
+.hp{position:absolute;left:-9999px}
+#feedback{max-width:520px}
+#print{display:none}
+@media print{
+ @page{margin:12mm}
+ body>*{display:none!important}body>.wrap,#app{display:block!important;padding:0;max-width:none}#app>*{display:none!important}#app>#print{display:block!important}
+ #print{font-size:11pt;color:#000}#print table{width:100%;border-collapse:collapse;margin-top:8px;table-layout:fixed}
+ #print th:nth-child(1){width:14%}#print th:nth-child(2){width:16%}#print th:nth-child(3){width:27%}#print th:nth-child(4),#print th:nth-child(5){width:15%}
+ #print td{overflow-wrap:break-word}
+ #print th,#print td{border:1px solid #555;padding:3px 5px;text-align:left;vertical-align:top}#print thead{display:table-header-group}#print tr{break-inside:avoid}
+}
+</style>
+<div class="wrap" id="app">
+<header>
+ <h1><a href="/binder-day">Binder Day</a></h1>
+ <p>For child care directors: see whose staff papers will run out, and the last day to start renewing.</p>
+ <p class="small">Early test. Free to use while we test. Your data stays in this browser on this device.</p>
+</header>
+<div id="broken" class="note" role="alert" hidden><p><b>The saved data could not be read.</b> Nothing has been overwritten. Download it first, then start over or import a backup.</p><div class="row"><button type="button" id="rawDl">Download the raw data</button><button type="button" id="rawReset">Start over with the example</button></div></div>
+<p id="storeErr" class="note err" role="alert" hidden>This browser is not saving data. Changes will be lost when you close the page. Export a backup before you leave.</p>
+<div id="demo" class="note row" hidden><span>Example center with made-up people and dates.</span><button type="button" id="clearDemo">Clear the example</button></div>
+<main>
+<section aria-labelledby="answer">
+ <div class="top">
+  <div>
+   <div aria-live="polite"><h2 id="answer"></h2><p id="urgent"></p><p id="sub"></p></div>
+   <p class="small">These are the dates you typed in. Check your own licensing rules.</p>
+  </div>
+  <div>
+   <label for="inspection">Next inspection day (optional)</label>
+   <div class="row"><input type="date" id="inspection" min="2000-01-01" max="2100-12-31" aria-describedby="inspErr"><button type="button" id="inspClear">Clear date</button></div>
+   <p class="err" id="inspErr" role="alert"></p>
+   <label for="window">"Coming up" looks ahead</label>
+   <select id="window" style="max-width:220px"><option value="30">30 days</option><option value="60">60 days</option><option value="90">90 days</option></select>
+  </div>
+ </div>
+ <details><summary style="min-height:44px;padding:10px 0;cursor:pointer">How the dates are worked out</summary>
+  <p><b>Good on its last day.</b> A paper is good on its expiry date and expired the next day.</p>
+  <p><b>Expiry date</b> = issue date plus how long it is good for. If that month has no such day, the last day of the month is used (Jan 31 plus <span class="nw">1 month</span> = <span class="nw">Feb 28</span>, or <span class="nw">Feb 29</span> in a leap year). A date you type by hand replaces this and is marked "set by hand".</p>
+  <p><b>Start by</b> = expiry date minus the weeks it takes to renew. A Saturday or Sunday moves back to Friday. Missing papers and papers without a date are counted back from inspection day, or are due today if there is no inspection day.</p>
+  <p><b>Not good on inspection day</b> = missing, no date typed, or expiring before that day. With no inspection day, today is used.</p>
+  <p><b>Would arrive too late</b> = starting today, the new one would come after inspection day.</p>
+  <p><b>Renewal in progress</b> = you typed the day it was started. The new one is estimated as that day plus the weeks you typed. It counts as expected in time only if that estimate is not past and is on or before inspection day. It still counts as not good until you record the new paper.</p>
+  <p><b>Start now</b> (not already being renewed): missing, no date, or the start-by day is today or past. <b>Coming up</b>: start-by falls within the days you pick, or it will not be good on inspection day. <b>Fine</b>: everything else.</p>
+  <p>Public holidays are not taken into account.</p>
+ </details>
+ <div id="groups"></div>
+</section>
+<section aria-labelledby="hStaff">
+ <h2 id="hStaff">Everyone at a glance</h2>
+ <p class="small">Tap any box to change dates, status or where the paper is kept.</p>
+ <div id="matrix"></div>
+ <div class="row" style="margin-top:8px"><button type="button" class="pri" id="printSheet">Print inspection sheet</button><button type="button" id="csvOut">Export CSV</button></div>
+</section>
+<div class="two">
+<section aria-labelledby="hPeople">
+ <h2 id="hPeople">People</h2>
+ <ul class="list" id="people"></ul>
+ <form id="addForm" novalidate>
+  <h3>Add a person</h3>
+  <label for="aName">Name</label><input id="aName" autocomplete="off" aria-describedby="aNameErr"><p class="err" id="aNameErr" role="alert"></p>
+  <label for="aTitle">Job title (optional)</label><input id="aTitle" autocomplete="off" aria-describedby="aTitleErr"><p class="err" id="aTitleErr" role="alert"></p>
+  <label for="aHired">Start date (optional)</label><input type="date" id="aHired" min="2000-01-01" max="2100-12-31" aria-describedby="aHiredErr"><p class="err" id="aHiredErr" role="alert"></p>
+  <button class="pri">Add person</button>
+ </form>
+ <h3>Add several from a CSV file</h3>
+ <p class="small">Columns: name, job title, start date (title and hired also work). The first row is the header. Dates as YYYY-MM-DD. You see a preview before anything is added.</p>
+ <label for="csvIn">Staff CSV file</label><input type="file" id="csvIn" accept=".csv,text/csv">
+</section>
+<section aria-labelledby="hTypes">
+ <h2 id="hTypes">Kinds of paper</h2>
+ <p class="small">The ones marked "example setting" are example settings, not the rules where you are.</p>
+ <ul class="list" id="types"></ul>
+ <button type="button" id="addType">Add a kind of paper</button>
+ <h2>Backup</h2>
+ <p class="small">Do not type ID numbers or check results here. This page only needs dates and where the paper is filed.</p>
+ <div class="row"><button type="button" id="jsonOut">Export backup</button></div>
+ <label for="jsonIn">Import a backup file</label><input type="file" id="jsonIn" accept=".json,application/json">
+ <p class="err" id="jsonErr" role="alert"></p>
+</section>
+</div>
+</main>
+<section aria-labelledby="hFb">
+ <h2 id="hFb">Tell us what is missing</h2>
+ <form id="feedback" data-signup data-ok="Thank you. Your note was sent.">
+  <label for="fbEmail">Email</label><input type="email" id="fbEmail" name="email" required>
+  <label for="fbNote">Note (optional)</label><textarea id="fbNote" name="note" style="min-height:90px"></textarea>
+  <label class="chk"><input type="checkbox" name="consent" value="1" required> I agree to receive email updates about this project from Bluluma Design. I can unsubscribe at any time.</label>
+  <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <button class="pri">Send</button>
+ </form>
+</section>
+<div id="toast" role="status" hidden><span id="toastMsg" class="u"></span><button type="button" id="undo">Undo</button></div>
+<div id="print"></div>
+
+<dialog id="dRec" aria-labelledby="rTitle"><form id="rForm" novalidate>
+ <h2 id="rTitle" class="u" style="margin-top:0"></h2>
+ <p id="rNow" class="small"></p>
+ <label for="rStatus">Status</label><select id="rStatus"><option value="onfile">On file</option><option value="missing">Missing</option><option value="na">Not needed</option></select>
+ <div id="rDates">
+  <label for="rIssued">Issue date</label><input type="date" id="rIssued" min="2000-01-01" max="2100-12-31" aria-describedby="rIssuedErr"><p class="err" id="rIssuedErr" role="alert"></p>
+  <p class="small">Fixing a typo? Change it here. Renewed paper? Use "Got the new one" below, so the old dates are kept.</p>
+  <label for="rManual">Expiry date set by hand (leave empty to work it out)</label><input type="date" id="rManual" min="2000-01-01" max="2100-12-31" aria-describedby="rManualErr"><p class="err" id="rManualErr" role="alert"></p>
+  <button type="button" id="rAuto">Remove the hand-set date</button>
+  <p id="rCalc" class="note" aria-live="polite"></p>
+ </div>
+ <label for="rWhere">Where is it filed (optional)</label><input id="rWhere" autocomplete="off" aria-describedby="rWhereErr"><p class="err" id="rWhereErr" role="alert"></p>
+ <label for="rStarted">Renewal started on (leave empty if not started)</label><input type="date" id="rStarted" min="2000-01-01" max="2100-12-31" aria-describedby="rStartedErr"><p class="err" id="rStartedErr" role="alert"></p>
+ <div class="row"><button class="pri">Save</button><button type="button" data-close>Cancel</button></div>
+ <div id="rNewBox" class="note"><label for="rNew" style="margin-top:0">Got the new one? Its issue date</label><input type="date" id="rNew" min="2000-01-01" max="2100-12-31" aria-describedby="rNewErr"><p class="err" id="rNewErr" role="alert"></p><button type="button" id="rNewBtn">Save the new paper</button></div>
+ <div id="rHist" class="small"></div>
+</form></dialog>
+
+<dialog id="dStaff" aria-labelledby="sTitle"><form id="sForm" novalidate>
+ <h2 id="sTitle" style="margin-top:0">Edit person</h2>
+ <label for="sName">Name</label><input id="sName" autocomplete="off"><p class="err" id="sNameErr" role="alert"></p>
+ <label for="sJob">Job title (optional)</label><input id="sJob" autocomplete="off"><p class="err" id="sJobErr" role="alert"></p>
+ <label for="sHired">Start date (optional)</label><input type="date" id="sHired" min="2000-01-01" max="2100-12-31"><p class="err" id="sHiredErr" role="alert"></p>
+ <div class="row"><button class="pri">Save</button><button type="button" data-close>Cancel</button></div>
+</form></dialog>
+
+<dialog id="dType" aria-labelledby="tTitle"><form id="tForm" novalidate>
+ <h2 id="tTitle" style="margin-top:0">Kind of paper</h2>
+ <label for="tName">Name</label><input id="tName" autocomplete="off"><p class="err" id="tNameErr" role="alert"></p>
+ <label for="tMode">Good for</label><select id="tMode"><option value="months">a number of months</option><option value="years">a number of years</option><option value="never">does not expire</option></select>
+ <div id="tNBox"><label for="tN">How many months or years</label><input id="tN" inputmode="numeric" autocomplete="off"><p class="err" id="tNErr" role="alert"></p></div>
+ <label for="tLead">Weeks it takes to renew</label><input id="tLead" inputmode="numeric" autocomplete="off"><p class="err" id="tLeadErr" role="alert"></p>
+ <label class="chk"><input type="checkbox" id="tAll"> Every person needs it</label>
+ <p class="small">If unticked, it shows as "not needed" until you set it for a person.</p>
+ <p id="tWarn" class="note" role="alert" hidden></p>
+ <div class="row"><button class="pri" id="tGo">Save</button><button type="button" data-close>Cancel</button><button type="button" id="tDel">Delete this kind</button></div>
+</form></dialog>
+
+<dialog id="dMsg" aria-labelledby="mTitle">
+ <h2 id="mTitle" style="margin-top:0">Reminder message</h2>
+ <label for="mText">Preview (nothing is sent from here)</label><textarea id="mText" readonly></textarea>
+ <p id="mStat" class="small" role="status"></p>
+ <div class="row"><button type="button" class="pri" id="mCopy">Copy</button><button type="button" data-close>Close</button></div>
+</dialog>
+
+<dialog id="dImp" aria-labelledby="iTitle">
+ <h2 id="iTitle" style="margin-top:0">Check before importing</h2>
+ <div id="iBody"></div>
+ <div class="row"><button type="button" class="pri" id="iGo"></button><button type="button" data-close>Cancel</button></div>
+</dialog>
+</div>
+<script>
+(function(){
+'use strict';
+var KEY='binder-day:v1', DAY=864e5;
+var $=function(id){return document.getElementById(id)};
+var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+/* ---------- dates (whole-day numbers, no time zones involved) ---------- */
+function num(y,m,d){return Math.round(Date.UTC(y,m-1,d)/DAY)}
+function parts(n){var t=new Date(n*DAY);return[t.getUTCFullYear(),t.getUTCMonth()+1,t.getUTCDate(),t.getUTCDay()]}
+function pad(x){return String(x).padStart(2,'0')}
+function str(n){var p=parts(n);return p[0]+'-'+pad(p[1])+'-'+pad(p[2])}
+function parse(s){if(typeof s!=='string')return null;var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s);if(!m)return null;var y=+m[1];if(y<2000||y>2100)return null;var n=num(y,+m[2],+m[3]);return str(n)===s?n:null}
+function addMonths(n,k){var p=parts(n),t=(p[0]*12+p[1]-1)+k,y=Math.floor(t/12),m=t-y*12+1,last=new Date(Date.UTC(y,m,0)).getUTCDate();return num(y,m,Math.min(p[2],last))}
+function todayStr(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function todayNum(){var d=new Date();return num(d.getFullYear(),d.getMonth()+1,d.getDate())}
+function fmt(n){var p=parts(n);return MON[p[1]-1]+' '+p[2]+', '+p[0]}
+function fmtW(n){return WD[parts(n)[3]]+', '+fmt(n)}
+function d$(n){return '<span class="nw">'+fmt(n)+'</span>'}
+function pl(n,a,b){return n+' '+(n===1?a:(b||a+'s'))}
+function isInt(v,lo,hi){return typeof v==='number'&&Number.isInteger(v)&&v>=lo&&v<=hi}
+/* ---------- calculation ---------- */
+function recFor(S,s,t){return Object.prototype.hasOwnProperty.call(S.records,s.id+'|'+t.id)?S.records[s.id+'|'+t.id]:null}
+function expiryOf(t,r){var man=r?parse(r.manual):null;if(man!==null)return{kind:'date',exp:man,manual:true};if(t.mode==='never')return{kind:'never',exp:null,manual:false};var iss=r?parse(r.issued):null;
+ if(iss!==null&&isInt(t.n,1,600)&&(t.mode==='months'||t.mode==='years'))return{kind:'date',exp:addMonths(iss,t.mode==='years'?12*t.n:t.n),manual:false};return{kind:'nodate',exp:null,manual:false}}
+function one(S,s,t,today){
+ var r=recFor(S,s,t),st=r?r.status:(t.all?'missing':'na');if(st!=='onfile'&&st!=='na')st='missing';
+ if(st==='na')return{sid:s.id,tid:t.id,kind:'na'};
+ var insp=parse(S.inspection);if(insp!==null&&insp<today)insp=null;
+ var e=st==='missing'?{kind:'missing',exp:null,manual:false}:expiryOf(t,r);
+ var lead=(isInt(t.lead,0,104)?t.lead:0)*7, ref=insp!==null?insp:today;
+ var o={sid:s.id,tid:t.id,kind:e.kind,exp:e.exp,manual:e.manual,startBy:null,raw:null,shifted:false,late:0,started:null,arrival:null,misses:false};
+ o.notGood=e.kind==='missing'||e.kind==='nodate'||(e.kind==='date'&&e.exp<ref);
+ var raw=null;
+ if(e.kind==='date')raw=e.exp-lead;
+ else if(e.kind!=='never'){if(insp!==null)raw=insp-lead;else o.startBy=today}
+ if(raw!==null){var w=parts(raw)[3];o.raw=raw;o.startBy=w===6?raw-1:w===0?raw-2:raw;o.shifted=o.startBy!==raw}
+ if(o.startBy!==null&&o.startBy<today)o.late=today-o.startBy;
+ var sd=r?parse(r.started):null;if(sd!==null&&sd<=today)o.started=sd;
+ if(e.kind!=='never'){o.arrival=Math.max(today,(o.started!==null?o.started:today)+lead);o.misses=insp!==null&&o.notGood&&o.arrival>insp}
+ o.renewing=o.started!==null&&e.kind!=='never';o.eta=null;o.onTime=false;
+ if(o.renewing){o.eta=o.started+lead;o.arrival=o.eta;o.misses=false;o.onTime=insp!==null&&o.eta>=today&&o.eta<=insp}
+ var win=[30,60,90].indexOf(S.window)>=0?S.window:30;
+ if(o.renewing)o.group='renewing';
+ else if(e.kind==='missing'||e.kind==='nodate'||(o.startBy!==null&&o.startBy<=today))o.group='now';
+ else if((o.startBy!==null&&o.startBy<=today+win)||o.notGood)o.group='coming';else o.group='fine';
+ return o}
+function compute(S,today){
+ var insp=parse(S.inspection);if(insp!==null&&insp<today)insp=null;
+ var items=[],order=[],c={notGood:0,misses:0,renewing:0,renewingBad:0,renewingOnTime:0,now:0,coming:0,fine:0,active:0,left:0};
+ S.staff.forEach(function(s){if(s.active===false){c.left++;return}c.active++;S.types.forEach(function(t,ti){var o=one(S,s,t,today);if(o.kind==='na')return;items.push(o);order.push({o:o,n:String(s.name).toLowerCase(),ti:ti});c[o.group]++;if(o.notGood)c.notGood++;if(o.renewing&&o.notGood){c.renewingBad++;if(o.onTime)c.renewingOnTime++}if(o.misses)c.misses++})});
+ function cmp(a,b){return a<b?-1:a>b?1:0}
+ order.sort(function(a,b){var x=a.o,y=b.o;return cmp(x.startBy===null?1e9:x.startBy,y.startBy===null?1e9:y.startBy)||cmp(x.exp===null?-1e9:x.exp,y.exp===null?-1e9:y.exp)||cmp(a.n,b.n)||cmp(x.sid,y.sid)||cmp(a.ti,b.ti)});
+ return{today:today,insp:insp,days:insp===null?null:insp-today,items:order.map(function(q){return q.o}),counts:c}}
+/* one wording for a renewal in progress, used by the list, people, message and print */
+function renewText(o,c,t,f){
+ var lead=isInt(t.lead,0,104)?t.lead:0, out=['Renewal in progress since '+f(o.started)+'.'];
+ out.push('New one expected about '+f(o.eta)+' (estimated from the '+pl(lead,'week')+' you typed).');
+ if(o.startBy!==null&&!(o.kind!=='date'&&c.insp===null)){var d=o.startBy-o.started;
+  var days=pl(Math.abs(d),'day');if(f===d$)days='<span class="nw">'+days+'</span>';
+  out.push(d===0?'Started on the start-by day ('+f(o.startBy)+').':'Started '+days+(d>0?' before':' after')+' the start-by day ('+f(o.startBy)+').')}
+ if(o.eta<c.today)out.push('That estimate has passed. Record the new issue date if it has arrived.');
+ if(c.insp!==null)out.push(!o.notGood?'The current paper is still good on inspection day.':o.onTime?'Expected in time for inspection day.':o.eta<c.today?'Not counted as arriving in time for inspection day.':'Expected after inspection day.');
+ return out.join(' ')}
+/* ---------- example data ---------- */
+var EX={insp:24,types:[['cpr','CPR and first aid','years',2,4,true],['crc','Criminal record check','years',5,8,true],['ece','Early childhood certificate','years',5,12,false],['hlth','Yearly health form','months',12,2,true]],
+ staff:[['s1','Priya Raman','Lead teacher',1500],['s2','Marcus Bell','Teacher',900],['s3','Lucía Herrera','Teacher',700],['s4','Wei Zhang','Assistant',320],['s5','Amara Okafor','Lead teacher',2100],['s6','Daniel Kowalski','Assistant',200],['s7','Noor Haddad','Cook',460]],
+ /* days from today until each example paper runs out; "m" = missing; blank ece = not needed */
+ exp:{s1:{cpr:10,crc:900,ece:620,hlth:200},s2:{cpr:400,crc:15,ece:800,hlth:150},s3:{cpr:300,crc:1200,ece:20,hlth:250},s4:{cpr:76,crc:700,hlth:22},s5:{cpr:520,crc:1000,ece:1400,hlth:300},s6:{cpr:600,crc:1500,hlth:'m'},s7:{cpr:450,crc:1100,hlth:180}},
+ where:{cpr:'Blue binder, tab CPR',crc:'Locked cabinet, top drawer',ece:'Staff folder',hlth:'Staff folder'}};
+function monthsOf(t){return t.mode==='years'?12*t.n:t.n}
+function example(today){
+ var S={app:'binder-day',v:1,rev:0,inspection:str(today+EX.insp),inspDemo:true,window:60,types:[],staff:[],records:{}};
+ EX.types.forEach(function(a){S.types.push({id:a[0],name:a[1],mode:a[2],n:a[3],lead:a[4],all:a[5],demo:true})});
+ EX.staff.forEach(function(a){S.staff.push({id:a[0],name:a[1],title:a[2],hired:str(today-a[3]),active:true,demo:true,ex:true,hiredBack:a[3]});
+  S.types.forEach(function(t){var x=EX.exp[a[0]][t.id];if(x===undefined)return;var r={status:x==='m'?'missing':'onfile',issued:'',manual:'',where:x==='m'?'':EX.where[t.id],started:'',hist:[],demo:true};
+   if(x!=='m'){var iss=addMonths(today+x,-monthsOf(t));r.back=today-iss;r.issued=str(iss)}S.records[a[0]+'|'+t.id]=r})});
+ var k=S.records['s2|crc'];k.started=str(today-10);k.startBack=10;
+ return S}
+function rebase(S,today){ /* untouched example entries move with the calendar */
+ if(S.inspDemo)S.inspection=str(today+EX.insp);
+ S.staff.forEach(function(s){if(s.demo&&isInt(s.hiredBack,0,40000))s.hired=str(today-s.hiredBack)});
+ Object.keys(S.records).forEach(function(k){var r=S.records[k];if(!r.demo)return;if(isInt(r.back,0,40000))r.issued=str(today-r.back);if(isInt(r.startBack,0,40000))r.started=str(today-r.startBack)})}
+/* ---------- storage ---------- */
+function isObj(x){return x!==null&&typeof x==='object'&&!Array.isArray(x)}
+function idOk(x){return typeof x==='string'&&x.length>0&&x.indexOf('|')<0&&x!=='__proto__'}
+function check(o){ /* structure only; odd field values are kept and flagged on screen */
+ if(!isObj(o)||o.app!=='binder-day'||o.v!==1||!Array.isArray(o.types)||!Array.isArray(o.staff)||!isObj(o.records))return false;
+ var ids={};function list(a){var seen={};return a.every(function(x){if(!isObj(x)||!idOk(x.id)||seen['k'+x.id])return false;seen['k'+x.id]=1;return true})}
+ return list(o.types)&&list(o.staff)&&Object.keys(o.records).every(function(k){return isObj(o.records[k])})}
+function tidy(o){
+ function s(v){return typeof v==='string'?v:v==null?'':String(v)}
+ o.types.forEach(function(t){t.name=s(t.name);if(['months','years','never'].indexOf(t.mode)<0)t.mode='months'});
+ o.staff.forEach(function(p){p.name=s(p.name);p.title=s(p.title);p.hired=s(p.hired)});
+ Object.keys(o.records).forEach(function(k){var r=o.records[k];['issued','manual','where','started'].forEach(function(f){r[f]=s(r[f])});if(!Array.isArray(r.hist))r.hist=[];r.hist=r.hist.filter(isObj)});
+ o.inspection=s(o.inspection);if([30,60,90].indexOf(o.window)<0)o.window=60;if(!isInt(o.rev,0,1e15))o.rev=0;return o}
+var S,storedRaw=null,broken=false,undoState=null,lastDay=todayStr(),locks={};
+function readRaw(){try{return localStorage.getItem(KEY)}catch(e){$('storeErr').hidden=false;return null}}
+function load(){
+ var raw=readRaw();broken=false;
+ if(raw===null){S=example(todayNum());storedRaw=null;return}
+ try{var o=JSON.parse(raw);if(!check(o))throw 0;S=tidy(o);rebase(S,todayNum());storedRaw=raw}
+ catch(e){broken=true;storedRaw=raw;S={app:'binder-day',v:1,rev:0,inspection:'',inspDemo:false,window:60,types:[],staff:[],records:{}}}}
+function save(){
+ S.rev++;var raw=JSON.stringify(S);
+ try{localStorage.setItem(KEY,raw);storedRaw=raw;$('storeErr').hidden=true}catch(e){$('storeErr').hidden=false}}
+var tap=null,guard=null;
+document.addEventListener('click',function(e){if(!e.detail)return;var t=e.target.closest('button,input,select,summary,a,label')||e.target;
+ if(guard&&t!==guard.el&&performance.now()-guard.t<500&&Math.abs(e.clientX-guard.x)<25&&Math.abs(e.clientY-guard.y)<25){e.preventDefault();e.stopPropagation();return}
+ tap={x:e.clientX,y:e.clientY,el:t,t:performance.now()}},true);
+function mark(){if(tap&&performance.now()-tap.t<200)guard=tap}
+function lock(k){var n=performance.now();if(locks[k]&&n-locks[k]<600){locks[k]=n;return false}locks[k]=n;return true}
+/* every data change goes through here */
+function change(msg,fn){
+ if(broken){toast('Deal with the unreadable data first (see the top of the page).');return false}
+ var cur=readRaw();
+ if(cur!==null&&cur!==storedRaw){reloadFromOther();return false}
+ mark();inspBase=null;var before=JSON.stringify(S);fn();save();undoState=before;toast(msg,true);render();return true}
+var toastTimer=null;
+function room(){var h=$('toast').hidden?0:$('toast').offsetHeight+16;$('app').style.paddingBottom=h?(h+32)+'px':'';document.documentElement.style.scrollPaddingBottom=h?h+'px':''}
+function armToast(ms){clearTimeout(toastTimer);toastTimer=setTimeout(function(){var el=$('toast');if(el.contains(document.activeElement)||el.matches(':hover')){armToast(3000);return}el.hidden=true;room()},ms)}
+function toast(msg,canUndo){$('toastMsg').textContent=msg;$('undo').hidden=!canUndo;$('toast').hidden=false;room();armToast(12000)}
+function reloadFromOther(){closeAll();load();undoState=null;syncInputs();render();toast('This page changed in another tab. It now shows the latest; please do your last step again.')}
+function closeAll(){[].forEach.call(document.querySelectorAll('dialog[open]'),function(d){d.close()})}
+function uid(p){return p+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function byId(a,id){return a.filter(function(x){return x.id===id})[0]}
+/* ---------- render ---------- */
+function c_late(o){var i=parse(S.inspection);return i!==null&&i>=todayNum()&&o.notGood&&!o.onTime?'Not in time':''}
+function statusWords(o){
+ if(o.kind==='na')return['–','Not needed',''];
+ if(o.renewing)return['↻','Renewing',o.kind==='missing'?'Missing':o.kind==='nodate'?'No date':(o.exp<todayNum()?'Ran out ':'Good to ')+fmt(o.exp)+(o.manual?' (set by hand)':''),'New one about '+fmt(o.eta),c_late(o)];
+ if(o.kind==='missing')return['✕','Missing','Start now'];
+ if(o.kind==='nodate')return['?','No date','Start now'];
+ if(o.kind==='never')return['✓','On file','Does not expire'];
+ var w=o.group==='now'?['!','Start now']:o.group==='coming'?['→','Coming up']:['✓','Fine'];
+ if(o.exp<todayNum())w=['✕','Expired'];
+ return[w[0],w[1],(o.exp<todayNum()?'Ran out ':'Good to ')+fmt(o.exp)+(o.manual?' (set by hand)':'')]}
+function lineHtml(o,c){
+ var p=byId(S.staff,o.sid),t=byId(S.types,o.tid),r=recFor(S,p,t),bits=[];
+ if(o.kind==='missing')bits.push('<b>Missing.</b>');
+ else if(o.kind==='nodate')bits.push('<b>On file, but no usable date.</b> Type the issue or expiry date.');
+ else if(o.kind==='never')bits.push('On file. Does not expire.');
+ else bits.push((o.exp<c.today?'Expired. Last good day was ':'Last good day ')+d$(o.exp)+(o.manual?' <span class="tag">set by hand</span>':'')+'.');
+ if(o.renewing)bits.push('<span class="tag">Renewal in progress</span> '+renewText(o,c,t,d$));
+ else{
+  if(o.kind==='missing'||o.kind==='nodate')bits.push('<b>Start now.</b>');
+  if(o.startBy!==null){
+   if(o.kind!=='date'&&c.insp===null)bits.push('Start today (no inspection day set).');
+   else{var s='Start by '+d$(o.startBy)+(o.shifted?' (moved to Friday from the weekend)':'')+'.';if(o.late>0)s+=' <span class="late">'+pl(o.late,'day')+' past that.</span>';else if(o.startBy===c.today)s+=' <b>That is today.</b>';bits.push(s)}}
+  if(o.misses)bits.push('<span class="late">Would arrive too late for inspection day.</span>')}
+ if(!isInt(t.lead,0,104))bits.push('<span class="err">Renewal weeks unreadable, counted as 0.</span>');
+ if(r&&r.where)bits.push('<span class="u">Filed: '+esc(r.where)+'</span>');
+ return '<li><div><b class="u">'+esc(p.name)+'</b> · <span class="u">'+esc(t.name)+'</span><br>'+bits.join(' ')+'</div><button type="button" data-rec="'+esc(o.sid+'|'+o.tid)+'" aria-label="Update '+esc(t.name)+' for '+esc(p.name)+'">Update</button></li>'}
+function hasDemo(){return S.inspDemo||S.staff.some(function(s){return s.demo})||Object.keys(S.records).some(function(k){return S.records[k].demo})}
+function render(){
+ var keep=document.activeElement&&document.activeElement.getAttribute&&(['data-rec','data-edit','data-type','data-msg','data-plist','data-act','data-del'].map(function(a){var v=document.activeElement.getAttribute(a);return v===null?null:[a,v,document.activeElement.parentNode.closest('[id]').id]}).filter(Boolean)[0]);
+ var c=compute(S,todayNum()),n=c.counts.notGood;
+ $('broken').hidden=!broken;$('demo').hidden=!hasDemo();
+ $('answer').textContent=broken?'Saved data could not be read':!c.counts.active?'Add your first person below':!c.items.length?'No papers are being tracked yet':c.insp===null?(n?pl(n,'paper is','papers are')+' not good today':'All tracked papers are good today'):(n?pl(n,'paper')+' will not be good on inspection day':'All tracked papers will be good on inspection day');
+ var sub=[];
+ if(c.insp!==null)sub.push('Inspection: <b class="nw">'+fmtW(c.insp)+'</b> ('+(c.days===0?'today':'in '+pl(c.days,'day'))+').');
+ else if(parse(S.inspection)!==null)sub.push('Your inspection day ('+d$(parse(S.inspection))+') has passed. Type the next one.');
+ else if(S.inspection)sub.push('<span class="err">The saved inspection day cannot be read: <span class="u">'+esc(S.inspection)+'</span></span>');
+ else sub.push('No inspection day set, so papers are checked against today.');
+ var k=c.counts.renewingBad,m=c.counts.misses;
+ if(m)sub.push('<span class="late">'+m+(k?' of the others would arrive too late even if started today.':' of them would arrive too late.')+'</span>');
+ if(k)sub.push(k+' of them '+(k===1?'is':'are')+' already being renewed'+(c.insp!==null?'; '+c.counts.renewingOnTime+' expected in time.':'.'));
+ $('sub').innerHTML=sub.join(' ');
+ var u=c.items.filter(function(o){return o.group==='now'})[0]||c.items.filter(function(o){return o.group==='coming'})[0],ut='';
+ if(u&&!broken){var up=byId(S.staff,u.sid),uty=byId(S.types,u.tid);
+  ut='Most urgent: <b class="u">'+esc(up.name)+'</b>, <span class="u">'+esc(uty.name)+'</span>. '+(u.startBy===null||(u.kind!=='date'&&c.insp===null)||u.startBy===c.today?'<b>Start today.</b>':u.startBy<c.today?'<b class="late">Start now</b>; the start-by day was '+d$(u.startBy)+'.':u.group==='now'?'<b>Start now</b>; the latest start day is '+d$(u.startBy)+'.':'<b>Start by '+d$(u.startBy)+'.</b>')}
+ $('urgent').innerHTML=ut;
+ var names={now:'Start now',renewing:'Renewal in progress',coming:'Coming up',fine:'Fine'},h='';
+ ['now','renewing','coming','fine'].forEach(function(g){
+  var list=c.items.filter(function(o){return o.group===g}),head=names[g]+' ('+list.length+')';
+  if(g==='renewing'&&!list.length)return;
+  var body=list.length?'<ul class="list">'+list.map(function(o){return lineHtml(o,c)}).join('')+'</ul>':'<p class="small">Nothing here.</p>';
+  if(g==='fine')h+='<details id="fine"'+(($('fine')&&$('fine').open)?' open':'')+'><summary class="grp" style="min-height:44px;padding-top:10px;cursor:pointer;font-weight:700">'+head+'</summary>'+body+'</details>';
+  else h+='<div id="g-'+g+'"><h3 class="grp">'+head+'</h3>'+body+'</div>'});
+ $('groups').innerHTML=h;
+ var act=S.staff.filter(function(s){return s.active!==false});
+ $('matrix').innerHTML=!act.length||!S.types.length?'<p class="small">Add people and at least one kind of paper.</p>':'<table class="mx'+(narrow()?' cards':'')+'"><thead><tr><th scope="col">Person</th>'+S.types.map(function(t){return '<th scope="col" class="u">'+esc(t.name)+'</th>'}).join('')+'</tr></thead><tbody>'+act.map(function(s){
+  return '<tr><th scope="row"><span class="u">'+esc(s.name)+'</span></th>'+S.types.map(function(t){var o=one(S,s,t,c.today),w=statusWords(o),cls=o.kind==='na'?'na':o.renewing?'renew':(o.kind==='missing'||o.kind==='nodate'||o.group==='now')?'now':o.group;
+   return '<td><span class="tl">'+esc(t.name)+'</span><button type="button" class="cell '+cls+'" data-rec="'+esc(s.id+'|'+t.id)+'" aria-label="'+esc([s.name+', '+t.name+': '+w[1],w[2],w[3],w[4]].filter(Boolean).join('. '))+'"><b>'+w[0]+' '+w[1]+'</b>'+(w[2]?'<span class="nw">'+w[2].replace(' (set by hand)','')+'</span>'+(o.manual?' (set by hand)':''):'&nbsp;')+(w[3]?'<span>New one about <i class="nw">'+fmt(o.eta)+'</i></span>':'')+(w[4]?'<span class="late">'+w[4]+'</span>':'')+'</button></td>'}).join('')+'</tr>'}).join('')+'</tbody></table>';
+ $('people').innerHTML=S.staff.map(function(s){var left=s.active===false,bad=s.hired&&parse(s.hired)===null;
+  var cnt=c.items.filter(function(o){return o.sid===s.id&&o.notGood}).length;
+  return '<li><div><b class="u">'+esc(s.name||'(no name)')+'</b>'+(s.title?' · <span class="u">'+esc(s.title)+'</span>':'')+(left?' <span class="tag">Left</span>':'')+(s.check&&!s.demo?' <span class="tag">From the example: check name, title, start date</span>':'')+'<br><span class="small">'+(bad?'<span class="err">Start date unreadable: <span class="u">'+esc(s.hired)+'</span></span>':parse(s.hired)!==null?'Started '+d$(parse(s.hired))+'. ':'')+(left?'Not counted. Records are kept.':pl(cnt,'paper')+' not good'+(c.insp!==null?' on inspection day.':' today.'))+c.items.filter(function(o){return o.sid===s.id&&o.renewing}).map(function(o){var t=byId(S.types,o.tid);return '<br><span class="u">'+esc(t.name)+'</span>: '+renewText(o,c,t,d$)}).join('')+'</span></div><div class="row" style="flex:0 1 auto">'+
+  '<button type="button" data-edit="'+esc(s.id)+'">Edit</button>'+(left?'<button type="button" data-act="'+esc(s.id)+'">Bring back</button><button type="button" data-del="'+esc(s.id)+'">Delete for good</button>':'<button type="button" data-msg="'+esc(s.id)+'">Message</button><button type="button" data-plist="'+esc(s.id)+'">Print list</button><button type="button" data-act="'+esc(s.id)+'">Mark as left</button>')+'</div></li>'}).join('')||'<li><div class="small">No one yet.</div></li>';
+ $('types').innerHTML=S.types.map(function(t){var good=t.mode==='never'?'Does not expire':isInt(t.n,1,600)?'Good for '+pl(t.n,t.mode==='years'?'year':'month'):'<span class="err">Length unreadable</span>';
+  return '<li><div><b class="u">'+esc(t.name)+'</b>'+(t.demo?' <span class="tag">example setting</span>':'')+'<br><span class="small">'+good+'. '+(isInt(t.lead,0,104)?pl(t.lead,'week')+' to renew':'<span class="err">Renewal weeks unreadable</span>')+'. '+(t.all?'Everyone needs it':'Only some people')+'.</span></div><button type="button" data-type="'+esc(t.id)+'" aria-label="Edit '+esc(t.name)+'">Edit</button></li>'}).join('')||'<li><div class="small">None yet.</div></li>';
+ if(keep){var el=[].filter.call($(keep[2])?$(keep[2]).querySelectorAll('['+keep[0]+']'):[],function(x){return x.getAttribute(keep[0])===keep[1]})[0];if(el)el.focus({preventScroll:true})}
+}
+function narrow(){return window.innerWidth<900||S.types.length>5}
+window.addEventListener('resize',function(){var m=$('matrix').querySelector('.mx');if(m)m.classList.toggle('cards',narrow())});
+var shownInsp='';
+function syncInputs(){shownInsp=$('inspection').value=parse(S.inspection)!==null?S.inspection:'';$('window').value=String(S.window);$('inspErr').textContent=''}
+/* ---------- inspection day ---------- */
+function inspInput(){
+ var el=$('inspection'),v=el.value,n=parse(v),cur=parse(S.inspection),still=cur!==null?' Not saved; still using '+fmt(cur)+'.':' Not saved.';
+ if(el.validity.badInput){$('inspErr').textContent='Finish the date.'+still;return}
+ if(v!==''&&n===null){$('inspErr').textContent='Use a year from 2000 to 2100.'+still;return}
+ if(n!==null&&n<todayNum()){$('inspErr').textContent='That day has passed.'+still;return}
+ $('inspErr').textContent='';if(v===S.inspection||v===shownInsp)return;
+ shownInsp=v;
+ var base=inspBase;
+ if(change(v?'Inspection day saved.':'Inspection day cleared.',function(){S.inspection=v;S.inspDemo=false})){inspBase=base||undoState;undoState=inspBase}}
+var inspBase=null;
+$('inspection').addEventListener('blur',function(){inspBase=null});$('inspection').addEventListener('focus',function(){inspBase=null});
+$('inspection').addEventListener('input',inspInput);$('inspection').addEventListener('change',inspInput);$('inspection').addEventListener('blur',inspInput);
+$('inspClear').onclick=function(){if(!lock('inspClear'))return;$('inspection').value='';$('inspErr').textContent='';if(S.inspection)change('Inspection day cleared.',function(){S.inspection='';S.inspDemo=false})};
+$('window').onchange=function(){var v=+this.value;change('"Coming up" now looks '+v+' days ahead.',function(){S.window=v})};
+/* ---------- field checks ---------- */
+function formSig(f){return [].map.call($(f).elements,function(x){return x.type==='checkbox'?x.checked:x.value}).join('\u0001')}
+function setErr(id,msg){$(id+'Err').textContent=msg;var f=$(id);if(msg)f.setAttribute('aria-invalid','true');else f.removeAttribute('aria-invalid');return!msg}
+function textErr(v,max,req,what){v=v.trim();if(req&&!v)return 'Type '+what+'.';if(v.length>max)return 'Keep it to '+max+' characters or fewer (now '+v.length+').';return ''}
+function dateErr(id,opt){var el=$(id),v=el.value;if(el.validity.badInput)return 'Finish the date or clear it.';if(!v)return '';var n=parse(v);if(n===null)return 'Use a year from 2000 to 2100.';if(opt&&opt.past&&n>todayNum())return 'This date cannot be in the future.';return ''}
+document.addEventListener('input',function(e){var el=e.target;if(el.id&&el.id!=='inspection'&&$(el.id+'Err'))setErr(el.id,'')});
+function staffDup(name,title,skip){var k=(name.trim()+'|'+title.trim()).toLowerCase();return S.staff.some(function(s){return s.id!==skip&&(s.name.trim()+'|'+s.title.trim()).toLowerCase()===k})}
+function staffFields(n,t,h,skip){var ok=setErr(n,textErr($(n).value,80,true,'a name'));ok=setErr(t,textErr($(t).value,80,false))&&ok;ok=setErr(h,dateErr(h))&&ok;
+ if(ok&&staffDup($(n).value,$(t).value,skip))ok=setErr(n,'Someone with this name and job title is already on the list.');return ok}
+$('addForm').addEventListener('submit',function(e){e.preventDefault();if(!lock('add|'+$('aName').value.trim()+'|'+$('aTitle').value.trim()))return;if(!staffFields('aName','aTitle','aHired'))return;
+ var p={id:uid('s'),name:$('aName').value.trim(),title:$('aTitle').value.trim(),hired:$('aHired').value,active:true,demo:false};
+ if(change('Added '+p.name+'.',function(){S.staff.push(p)})){$('addForm').reset();locks['add||']=performance.now();$('aName').focus()}});
+/* ---------- edit person ---------- */
+var editing=null,orig=null;
+function openStaff(id){var s=byId(S.staff,id);if(!s)return;editing=id;$('sForm').reset();['sName','sJob','sHired'].forEach(function(f){setErr(f,'')});$('sName').value=s.name;$('sJob').value=s.title;$('sHired').value=parse(s.hired)!==null?s.hired:'';orig={hired:$('sHired').value};mark();$('dStaff').showModal()}
+$('sForm').addEventListener('submit',function(e){e.preventDefault();if(!lock('sSave'+editing+formSig('sForm')))return;var s=byId(S.staff,editing);if(!s){$('dStaff').close();return}
+ var ok=staffFields('sName','sJob','sHired',editing);if(!ok)return;var h=$('sHired').value,nm=$('sName').value.trim(),jb=$('sJob').value.trim();
+ var id=editing;if(nm===s.name&&jb===s.title&&h===orig.hired){$('dStaff').close();return}
+ if(change('Saved '+nm+'.',function(){var s=byId(S.staff,id);s.name=nm;s.title=jb;if(h!==orig.hired)s.hired=h;s.demo=false;s.check=false}))$('dStaff').close()});
+/* ---------- one paper ---------- */
+var rk=null,rOrig=null,oldOk=null;
+function openRec(key){oldOk=null;var k=key.split('|'),s=byId(S.staff,k[0]),t=byId(S.types,k[1]);if(!s||!t)return;rk=key;
+ var r=recFor(S,s,t)||{status:t.all?'missing':'na',issued:'',manual:'',where:'',started:'',hist:[]};
+ $('rForm').reset();['rIssued','rManual','rWhere','rStarted','rNew'].forEach(function(f){setErr(f,'')});
+ $('rTitle').textContent=t.name+' · '+s.name;
+ $('rStatus').value=r.status==='onfile'||r.status==='na'?r.status:'missing';
+ ['issued','manual','started'].forEach(function(f){$('r'+f[0].toUpperCase()+f.slice(1)).value=parse(r[f])!==null?r[f]:''});
+ $('rWhere').value=r.where;rOrig={issued:$('rIssued').value,manual:$('rManual').value,started:$('rStarted').value};
+ var bad=['issued','manual','started'].filter(function(f){return r[f]&&parse(r[f])===null});
+ $('rNow').innerHTML=bad.map(function(f){return '<span class="err">Saved '+f+' date cannot be read: <span class="u">'+esc(r[f])+'</span></span>'}).join(' ');
+ $('rHist').innerHTML=r.hist.length?'<h3>Earlier papers</h3><ul>'+r.hist.map(function(h){var i=parse(h.issued),x=parse(h.expires);return '<li>Issued '+(i!==null?fmt(i):'not typed')+', last good day '+(x!==null?fmt(x):'none')+'</li>'}).join('')+'</ul>':'';
+ recPreview();mark();rOrig.status=$('rStatus').value;rOrig.where=$('rWhere').value;$('dRec').showModal()}
+function recPreview(){
+ if(!rk)return;var k=rk.split('|'),t=byId(S.types,k[1]);if(!t)return;
+ var st=$('rStatus').value;$('rDates').hidden=st!=='onfile';$('rNewBox').hidden=st==='na';
+ $('rAuto').hidden=!$('rManual').value;
+ var i=$('rIssued').value,m=$('rManual').value,bad=$('rIssued').validity.badInput||$('rManual').validity.badInput||(i&&parse(i)===null)||(m&&parse(m)===null)||(i&&parse(i)>todayNum())||(i&&m&&m<i);
+ var e=expiryOf(t,{issued:i,manual:m});
+ $('rCalc').textContent=bad?'Fix the dates to see the expiry date.':e.kind==='date'?'Last good day: '+fmt(e.exp)+(e.manual?' (set by hand)':' (worked out from the issue date)'):e.kind==='never'?'Does not expire.':'No expiry date yet. Type the issue date, or set the expiry date by hand.'}
+$('rForm').addEventListener('input',recPreview);$('rForm').addEventListener('change',recPreview);
+$('rAuto').onclick=function(){$('rManual').value='';setErr('rManual','');recPreview();$('rManual').focus()};
+function putRec(fn,msg){var k=rk.split('|');if(!byId(S.staff,k[0])||!byId(S.types,k[1])){closeAll();return}
+ if(change(msg,function(){var s=byId(S.staff,k[0]),t=byId(S.types,k[1]),r=recFor(S,s,t)||{status:t.all?'missing':'na',issued:'',manual:'',where:'',started:'',hist:[]};
+  fn(r,t);r.demo=false;delete r.back;delete r.startBack;S.records[rk]=r;if(s.demo){s.demo=false;s.check=true}}))$('dRec').close()}
+$('rForm').addEventListener('submit',function(e){e.preventDefault();if($('rNew').value&&!$('rNewBox').hidden){$('rNewBtn').click();return}
+ if(!lock('rSave'+formSig('rForm')))return;
+ var st=$('rStatus').value,ok=setErr('rWhere',textErr($('rWhere').value,120,false));
+ if(st==='onfile'){ok=setErr('rIssued',dateErr('rIssued',{past:true}))&&ok;ok=setErr('rManual',dateErr('rManual'))&&ok;
+  var i=$('rIssued').value,m=$('rManual').value;if(ok&&i&&m&&m<i)ok=setErr('rManual','The expiry date cannot be before the issue date.')}
+ ok=setErr('rStarted',dateErr('rStarted',{past:true}))&&ok;if(!ok)return;
+ if(st===rOrig.status&&$('rWhere').value===rOrig.where&&$('rStarted').value===rOrig.started&&(st!=='onfile'||($('rIssued').value===rOrig.issued&&$('rManual').value===rOrig.manual))){$('dRec').close();return}
+ putRec(function(r){r.status=st;r.where=$('rWhere').value.trim();['issued','manual','started'].forEach(function(f){var v=$('r'+f[0].toUpperCase()+f.slice(1)).value;if(v!==rOrig[f]&&(f==='started'||st==='onfile'))r[f]=v})},'Saved.')});
+$('rNewBtn').onclick=function(){var v=$('rNew').value;if(!lock('rNew'+rk+v))return;var msg=dateErr('rNew',{past:true})||(v?'':'Type the issue date of the new paper.');if(!setErr('rNew',msg))return;
+ if(!setErr('rWhere',textErr($('rWhere').value,120,false)))return;
+ var k=rk.split('|'),rs=S.records[rk],cur=rs&&rs.status==='onfile'?parse(rs.issued):null;
+ if(cur!==null&&parse(v)<cur&&oldOk!==v){oldOk=v;setErr('rNew','This is older than the issue date on file ('+fmt(cur)+'). Press the button again to save it anyway.');mark();return}
+ putRec(function(r,t){if(r.status==='onfile'&&(r.issued||r.manual)){var e=expiryOf(t,r);r.hist.push({issued:r.issued,expires:e.exp!==null?str(e.exp):''})}r.status='onfile';r.issued=v;r.manual='';r.started='';r.where=$('rWhere').value.trim()},'New paper saved. The old one is in the history.')};
+/* ---------- kinds of paper ---------- */
+var tid=null,delArm=false;
+var tOk=null;
+function tReset(){tOk=null;$('tWarn').hidden=true;$('tGo').textContent='Save'}
+$('tForm').addEventListener('input',tReset);$('tForm').addEventListener('change',tReset);
+function recalc(id,v){var t=byId(S.types,id),n={mode:v.mode,n:v.n},td=todayNum(),count=0,gone=0;
+ S.staff.forEach(function(p){if(p.active===false)return;var r=recFor(S,p,t);if(!r||r.status!=='onfile'||parse(r.manual)!==null||parse(r.issued)===null)return;var a=expiryOf(t,r),b=expiryOf(n,r);count++;if(!(a.exp!==null&&a.exp<td)&&b.exp!==null&&b.exp<td)gone++});
+ return{count:count,gone:gone}}
+function openType(id){tReset();var t=id?byId(S.types,id):{name:'',mode:'years',n:'',lead:'',all:true};if(!t)return;tid=id;delArm=false;$('tForm').reset();['tName','tN','tLead'].forEach(function(f){setErr(f,'')});
+ $('tName').value=t.name;$('tMode').value=t.mode;$('tN').value=t.n==null?'':t.n;$('tLead').value=t.lead==null?'':t.lead;$('tAll').checked=!!t.all;$('tNBox').hidden=t.mode==='never';$('tDel').hidden=!id;$('tDel').textContent='Delete this kind';mark();$('dType').showModal()}
+$('tMode').onchange=function(){$('tNBox').hidden=this.value==='never';setErr('tN','')};
+function intErr(v,lo,hi){v=v.trim();return /^\d{1,4}$/.test(v)&&+v>=lo&&+v<=hi?'':'Type a whole number from '+lo+' to '+hi+'.'}
+$('tForm').addEventListener('submit',function(e){e.preventDefault();if(!lock('tSave'+tid+formSig('tForm')))return;var mode=$('tMode').value,name=$('tName').value.trim();
+ var ok=setErr('tName',textErr(name,80,true,'a name'));if(ok&&S.types.some(function(t){return t.id!==tid&&t.name.trim().toLowerCase()===name.toLowerCase()}))ok=setErr('tName','There is already a kind with this name.');
+ if(mode!=='never')ok=setErr('tN',intErr($('tN').value,1,mode==='years'?50:600))&&ok;
+ ok=setErr('tLead',intErr($('tLead').value,0,104))&&ok;if(!ok)return;
+ var v={name:name,mode:mode,n:mode==='never'?0:+$('tN').value,lead:+$('tLead').value,all:$('tAll').checked,demo:false},id=tid;
+ var old=id&&byId(S.types,id);if(old&&old.name===v.name&&old.mode===v.mode&&(mode==='never'||old.n===v.n)&&old.lead===v.lead&&!!old.all===v.all){$('dType').close();return}
+ if(old&&(old.mode!==v.mode||(mode!=='never'&&old.n!==v.n))){var rc=recalc(id,v),sig=formSig('tForm');
+  if(rc.count&&tOk!==sig){tOk=sig;$('tWarn').textContent='Saving will recalculate '+pl(rc.count,'expiry date')+'. '+pl(rc.gone,'paper')+' will become expired.';$('tWarn').hidden=false;$('tGo').textContent='Save and recalculate';mark();return}}
+ if(change('Saved '+name+'.',function(){if(id){var t=byId(S.types,id);if(t)Object.assign(t,v)}else{v.id=uid('t');S.types.push(v)}}))$('dType').close()});
+$('tDel').onclick=function(){if(!delArm){delArm=true;this.textContent='Tap again to delete it and its dates';locks.tDel=performance.now();return}if(!lock('tDel'))return;var id=tid,t=byId(S.types,id);if(!t)return;
+ if(change('Deleted '+t.name+'.',function(){S.types=S.types.filter(function(x){return x.id!==id});Object.keys(S.records).forEach(function(k){if(k.split('|')[1]===id)delete S.records[k]})}))$('dType').close()};
+/* ---------- reminder ---------- */
+var msgFor=null;
+function message(sid){var s=byId(S.staff,sid);if(!s)return '';var c=compute(S,todayNum()),l=c.items.filter(function(o){return o.sid===sid&&(o.group!=='fine'||o.notGood)});
+ var out=['Hi '+s.name+',',''];
+ if(!l.length)out.push('Nothing of yours needs renewing right now, going by the dates we have.');
+ else{out.push(l.length===1?'This paper needs your attention:':'These papers need your attention:','');l.forEach(function(o){var t=byId(S.types,o.tid),x=o.kind==='missing'?'we do not have it on file':o.kind==='nodate'?'we have no date for it':(o.exp<c.today?'expired, last good day was ':'last good day ')+fmt(o.exp);
+  if(o.renewing){out.push('- '+t.name+': '+x+'. '+renewText(o,c,t,fmt));return}
+  var by='';
+  if(o.startBy!==null){
+   if(o.kind!=='date')by='please start now'+(c.insp===null?'':o.startBy<c.today?'. The start-by day was '+fmt(o.startBy):'. The latest start day is '+fmt(o.startBy));
+   else by=o.startBy<=c.today?'please start now':'please start by '+fmt(o.startBy)}
+  out.push('- '+t.name+': '+x+(by?'; '+by:'')+'.'+(o.misses?' Even if started today, the new one would arrive after inspection day.':''))})}
+ if(c.insp!==null)out.push('','Our next inspection is '+fmtW(c.insp)+'.');
+ out.push('','These are the dates typed into our records. Please tell me if any are wrong.');return out.join('\n')}
+function openMsg(sid){msgFor=sid;$('mText').value=message(sid);$('mStat').textContent=hasDemo()?'This includes example data.':'';mark();$('dMsg').showModal()}
+$('mCopy').onclick=function(){if(!lock('copy'))return;var t=$('mText');function no(){t.focus();t.select();$('mStat').textContent='Could not copy by itself. The text is selected; copy it with your keyboard or menu.'}
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t.value).then(function(){$('mStat').textContent='Copied.'},no);else no()};
+/* ---------- print ---------- */
+var printFor=null;
+function buildPrint(sid){
+ var c=compute(S,todayNum()),who=sid?byId(S.staff,sid):null,people=who?[who]:S.staff.filter(function(s){return s.active!==false});
+ var h='<h2>Binder Day: '+(who?'list for <span class="u">'+esc(who.name)+'</span>':'inspection sheet')+(hasDemo()?' (Example)':'')+'</h2><p>Printed '+fmt(c.today)+'. '+(c.insp!==null?'Inspection day: '+fmtW(c.insp)+'.':'No inspection day set; checked against today.')+'</p><p>These are the dates you typed in. Check your own licensing rules. A paper is good on its last good day. Weekend start-by days move to Friday. Blank "Start by" means it does not expire. Missing or undated papers are counted '+(c.insp!==null?'back from inspection day.':'as due today.')+'</p>';
+ var rows='',bad=0,ren=0,ontime=0,used=[];
+ people.forEach(function(s){S.types.forEach(function(t){var o=one(S,s,t,c.today),r=recFor(S,s,t);if(o.kind==='na')return;if(o.notGood)bad++;if(o.renewing&&o.notGood){ren++;if(o.onTime)ontime++}if(used.indexOf(t)<0)used.push(t);
+  var st=o.kind==='missing'?'Missing':o.kind==='nodate'?'No date typed':!o.notGood?'Good':o.exp<c.today?'Expired':'Expires before inspection';
+  rows+='<tr><td class="u">'+esc(s.name)+'</td><td class="u">'+esc(t.name)+'</td><td>'+st+(o.renewing?'. '+renewText(o,c,t,d$):'')+(isInt(t.lead,0,104)?'':' Renewal weeks unreadable (counted as 0).')+'</td><td>'+(o.exp!==null?d$(o.exp)+(o.manual?' (by hand)':''):o.kind==='never'?'Does not expire':'—')+'</td><td>'+(o.renewing?'Started '+d$(o.started):o.startBy!==null?d$(o.startBy):'')+'</td><td class="u">'+esc(r?r.where:'')+'</td></tr>'})});
+ var set='<p>How long each paper is good for, and the weeks to renew it, are settings typed into this page:</p><ul>'+used.map(function(t){return '<li><span class="u">'+esc(t.name)+'</span>: '+(t.mode==='never'?'does not expire':isInt(t.n,1,600)?'good for '+pl(t.n,t.mode==='years'?'year':'month'):'length unreadable')+', '+(isInt(t.lead,0,104)?pl(t.lead,'week'):'unreadable weeks')+' to renew'+(t.demo?' (example setting, not the rules where you are)':'')+'</li>'}).join('')+'</ul>';
+ h+='<p><b>'+pl(bad,'paper')+' not good '+(c.insp!==null?'on inspection day':'today')+'.</b>'+(ren?' '+ren+' of them '+(ren===1?'is':'are')+' already being renewed'+(c.insp!==null?'; '+ontime+' expected in time.':'.'):'')+'</p><table><thead><tr><th>Person</th><th>Paper</th><th>'+(c.insp!==null?'On inspection day':'Today')+'</th><th>Last good day</th><th>Start by</th><th>Filed</th></tr></thead><tbody>'+rows+'</tbody></table>';
+ $('print').innerHTML=h+set}
+/* phones may run print() later than the call returns, so remember what was asked until afterprint or the next action */
+function doPrint(sid){printFor=sid;buildPrint(sid);window.print()}
+window.addEventListener('beforeprint',function(){buildPrint(printFor)});
+window.addEventListener('afterprint',function(){printFor=null});
+['pointerdown','keydown'].forEach(function(n){document.addEventListener(n,function(){printFor=null},true)});
+$('printSheet').onclick=function(){if(lock('print'))doPrint(null)};
+/* ---------- CSV ---------- */
+function download(name,text,type){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},1000)}
+function cell(v){v=String(v);if(/^\s*[=+\-@]/.test(v)||/^[\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'}
+function csv(){var c=compute(S,todayNum()),rows=[['Name','Job title','Start date','Working here','Paper','Status','Issued','Last good day','Expiry set','Good on '+(c.insp!==null?str(c.insp):'today ('+str(c.today)+')'),'Start by','Filed','Renewal started','Example data','Example setting']];
+ S.staff.forEach(function(s){S.types.forEach(function(t){var o=one(S,s,t,c.today),r=recFor(S,s,t)||{};var na=o.kind==='na';
+  rows.push([s.name,s.title,s.hired||'',s.active===false?'left':'yes',t.name,na?'not needed':o.kind==='missing'?'missing':'on file',na?'':r.issued||'',na||o.exp===null?(o.kind==='never'?'does not expire':''):str(o.exp),na||o.exp===null?'':o.manual?'by hand':'worked out',na?'':o.notGood?'no':'yes',na||o.startBy===null?'':str(o.startBy),r.where||'',r.started||'',(s.demo||r.demo)?'includes example':'',t.demo?'example setting':''])})});
+ return '\ufeff'+rows.map(function(r){return r.map(cell).join(',')}).join('\r\n')+'\r\n'}
+$('csvOut').onclick=function(){if(lock('csv'))download('binder-day-'+todayStr()+'.csv',csv(),'text/csv;charset=utf-8')};
+function parseCsv(text){
+ text=text.replace(/^\ufeff/,'');var rows=[],row=[],f='',q=false,line=1,start=1,i,ch;
+ for(i=0;i<text.length;i++){ch=text[i];
+  if(q){if(ch==='"'){if(text[i+1]==='"'){f+='"';i++}else q=false}else{if(ch==='\n')line++;f+=ch}}
+  else if(ch==='"'&&f==='')q=true;
+  else if(ch===','){row.push(f);f=''}
+  else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&text[i+1]==='\n')i++;row.push(f);rows.push({c:row,line:start});row=[];f='';line++;start=line}
+  else f+=ch}
+ if(q)return{error:'A quoted value starting near line '+start+' is never closed. Nothing was imported.'};
+ if(f!==''||row.length){row.push(f);rows.push({c:row,line:start})}
+ return{rows:rows.filter(function(r){return r.c.some(function(x){return x.trim()!==''})})}}
+function readStaffCsv(text){
+ var p=parseCsv(text);if(p.error)return p;if(!p.rows.length)return{error:'The file is empty.'};
+ var head=p.rows[0].c.map(function(x){return x.trim().toLowerCase()}),col=function(a){for(var j=0;j<a.length;j++){var k=head.indexOf(a[j]);if(k>=0)return k}return -1},ni=col(['name']),ti=col(['title','job title']),hi=col(['hired','start date','hire date']),wi=col(['working here']);
+ var skipped=p.rows[0].c.map(function(x){return x.trim()}).filter(function(x,j){return j!==ni&&j!==ti&&j!==hi&&j!==wi}),ours=col(['paper'])>=0,merged=0;
+ if(ni<0)return{error:'The first row must be a header with a "name" column (name, job title, start date).'};
+ var seen={},out=[];
+ p.rows.slice(1).forEach(function(r){function g(i){var v=i<0?'':(r.c[i]||'').trim();return /^'[=+\-@]/.test(v)?v.slice(1):v}
+  var o={line:r.line,name:g(ni),title:g(ti),hired:g(hi),err:[]},k=(o.name+'|'+o.title).toLowerCase();
+  if(ours){if(seen['r'+k]){merged++;return}seen['r'+k]=1}
+  if(g(wi).toLowerCase()==='left')o.err.push('marked as left in this file');
+  if(r.c.length>head.length&&r.c.slice(head.length).some(function(x){return x.trim()}))o.err.push('more values than columns (put quotes around commas)');
+  if(!o.name)o.err.push('no name');if(o.name.length>80)o.err.push('name over 80 characters');if(o.title.length>80)o.err.push('title over 80 characters');
+  if(o.hired&&parse(o.hired)===null)o.err.push('date must be YYYY-MM-DD, years 2000 to 2100');
+  if(!o.err.length){if(staffDup(o.name,o.title))o.err.push('already on the list');else if(seen['k'+k])o.err.push('repeated in this file');else seen['k'+k]=1}
+  out.push(o)});
+ return{list:out,skipped:skipped,merged:merged}}
+var imp=null;
+function readFile(input,cb){var f=input.files[0];if(!f)return;var fr=new FileReader();fr.onload=function(){cb(String(fr.result));input.value=''};fr.onerror=function(){$('jsonErr').textContent='Could not read that file.';input.value=''};fr.readAsText(f)}
+$('csvIn').onchange=function(){readFile(this,function(text){var r=readStaffCsv(text),good=r.list?r.list.filter(function(o){return!o.err.length}):[];
+ $('iBody').innerHTML=r.error?'<p class="err">'+esc(r.error)+'</p>':(r.skipped.length?'<p class="u"><b>Columns not imported:</b> '+esc(r.skipped.join(', '))+'. Only name, job title and start date are read.</p>':'')+(r.merged?'<p>'+pl(r.merged,'more row')+' for people already listed in this file were merged.</p>':'')+'<p>'+pl(good.length,'person','people')+' can be added. '+pl(r.list.length-good.length,'row')+' will be skipped.</p><ul>'+r.list.map(function(o){return '<li class="u">Line '+o.line+': '+esc(o.name||'(blank)')+(o.title?', '+esc(o.title):'')+(o.hired?', '+esc(o.hired):'')+(o.err.length?' <span class="err">Skipped: '+esc(o.err.join('; '))+'</span>':'')+'</li>'}).join('')+'</ul>';
+ imp=good.length?{kind:'csv',list:good}:null;$('iGo').hidden=!imp;$('iGo').textContent='Add '+pl(good.length,'person','people');$('iTitle').textContent='Check before adding';$('dImp').showModal()})};
+/* ---------- backup ---------- */
+$('jsonOut').onclick=function(){if(lock('json'))download('binder-day-backup-'+todayStr()+'.json',JSON.stringify(S),'application/json')};
+$('jsonIn').onchange=function(){$('jsonErr').textContent='';readFile(this,function(text){var o=null;try{o=JSON.parse(text.replace(/^\ufeff/,''));if(!check(o))o=null}catch(e){o=null}
+ if(!o){$('jsonErr').textContent='That file is not a Binder Day backup. Nothing was changed.';return}
+ o=tidy(o);imp={kind:'json',data:o};
+ $('iTitle').textContent='Replace everything?';
+ $('iBody').innerHTML='<p>This replaces what is here now ('+pl(S.staff.length,'person','people')+', '+pl(S.types.length,'kind')+' of paper) with the file ('+pl(o.staff.length,'person','people')+', '+pl(o.types.length,'kind')+' of paper).</p>';
+ $('iGo').hidden=false;$('iGo').textContent='Replace with the file';$('dImp').showModal()})};
+$('iGo').onclick=function(){if(!lock('iGo')||!imp)return;var m=imp;imp=null;
+ if(m.kind==='csv'){change('Added '+pl(m.list.length,'person','people')+'.',function(){m.list.forEach(function(o){S.staff.push({id:uid('s'),name:o.name,title:o.title,hired:o.hired,active:true,demo:false})})})}
+ else{if(broken){broken=false;storedRaw=readRaw()}change('Backup imported.',function(){var rev=S.rev;S=m.data;S.rev=Math.max(rev,S.rev);rebase(S,todayNum())});syncInputs()}
+ $('dImp').close()};
+/* ---------- buttons in lists ---------- */
+var armDel=null;
+document.addEventListener('click',function(e){
+ var b=e.target.closest('button');if(!b)return;
+ if(b.hasAttribute('data-close')){b.closest('dialog').close();return}
+ var a;
+ if((a=b.getAttribute('data-rec'))!==null)openRec(a);
+ else if((a=b.getAttribute('data-edit'))!==null)openStaff(a);
+ else if((a=b.getAttribute('data-type'))!==null)openType(a);
+ else if((a=b.getAttribute('data-msg'))!==null)openMsg(a);
+ else if((a=b.getAttribute('data-plist'))!==null){if(lock('pl'+a))doPrint(a)}
+ else if((a=b.getAttribute('data-act'))!==null){var s=byId(S.staff,a);if(!s)return;var left=s.active===false,id=a;if(!lock('act'+a+left))return;
+  change(left?'Brought back '+s.name+'.':'Marked '+s.name+' as left.',function(){var p=byId(S.staff,id);p.active=left;if(p.demo){p.demo=false;p.check=true}})}
+ else if((a=b.getAttribute('data-del'))!==null){var p=byId(S.staff,a);if(!p||!lock('del'+a))return;var pid=a;
+  change('Deleted '+p.name+' and their dates.',function(){S.staff=S.staff.filter(function(x){return x.id!==pid});Object.keys(S.records).forEach(function(k){if(k.split('|')[0]===pid)delete S.records[k]})})}
+});
+$('addType').onclick=function(){openType(null)};
+$('clearDemo').onclick=function(){if(!lock('clear'))return;
+ change('Example cleared. Anything you changed was kept.',function(){
+  Object.keys(S.records).forEach(function(k){if(S.records[k].demo)delete S.records[k]});
+  S.staff=S.staff.filter(function(s){return!s.demo});
+  if(S.inspDemo){S.inspection='';S.inspDemo=false}});
+ syncInputs()};
+$('undo').onclick=function(){if(!lock('undo')||!undoState)return;var cur=readRaw();if(cur!==null&&cur!==storedRaw){reloadFromOther();return}
+ var rev=S.rev;S=JSON.parse(undoState);S.rev=rev;rebase(S,todayNum());undoState=null;save();syncInputs();render();toast('Undone.')};
+$('toast').addEventListener('focusout',function(){armToast(12000)});
+$('rawDl').onclick=function(){if(lock('raw'))download('binder-day-raw.txt',storedRaw||'','text/plain')};
+$('rawReset').onclick=function(){if(!lock('reset'))return;broken=false;S=example(todayNum());save();syncInputs();render()};
+window.addEventListener('storage',function(e){if(e.key!==KEY&&e.key!==null)return;if(readRaw()!==storedRaw)reloadFromOther()});
+/* ---------- the day can change while the page is open ---------- */
+function tick(){var t=todayStr();if(t===lastDay)return;lastDay=t;if(!broken){rebase(S,todayNum());if(document.activeElement!==$('inspection'))syncInputs()}render();if($('dRec').open)recPreview();if($('dMsg').open)$('mText').value=message(msgFor)}
+setInterval(tick,5000);document.addEventListener('visibilitychange',tick);window.addEventListener('focus',tick);
+window.__calc={compute:compute,addMonths:addMonths,parse:parse,str:str,num:num,fmt:fmt,example:example,csv:csv,parseCsv:parseCsv,readStaffCsv:readStaffCsv,message:message};
+load();syncInputs();render();
+})();
+</script>

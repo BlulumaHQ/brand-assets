@@ -1,0 +1,789 @@
+<style>
+:root{--ink:#1d2329;--paper:#ffffff;--accent:#0b6583;--line:#c9d1d8;--head:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--muted:#515b65;--bad:#a3261b;--u:30px;--deck:#eef1f4;--i1:#d6ecf5;--i2:#fbe7bd;--i3:#dcefd5;--i4:#f6dbe4;--i5:#e4ddf5}
+html,body{margin:0;padding:0;background:var(--paper);color:var(--ink)}
+body{font:16px/1.35 var(--body);-webkit-text-size-adjust:100%}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+#app{max-width:520px;margin:0 auto;padding:6px 12px 8px;min-height:100vh;min-height:100svh;display:flex;flex-direction:column}
+h1{font:700 20px/1.2 var(--head);margin:0}
+h1 a{color:inherit;text-decoration:none;display:inline-block}
+h2{font:700 18px/1.3 var(--head);margin:18px 0 8px}
+p{margin:6px 0}
+.sub{font-size:13px;margin:1px 0;color:var(--ink)}
+.early{font-size:12px;color:var(--muted);margin:0}
+a{color:var(--accent)}
+button,input,textarea,.filebtn{font:inherit;color:inherit}
+button,.filebtn{min-height:44px;min-width:44px;border:1px solid #8b959f;background:var(--paper);border-radius:8px;padding:0 12px;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button:disabled{color:#6b737c;border-color:var(--line);cursor:default;background:#f5f6f7}
+button.primary:not(:disabled){background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible,.filebtn:focus-within{outline:3px solid var(--accent);outline-offset:2px}
+nav{display:grid;grid-template-columns:repeat(4,1fr);margin:4px 0 2px;border-bottom:1px solid var(--line)}
+nav button{border:0;border-bottom:3px solid transparent;border-radius:0;padding:0 2px;font-size:15px;background:none}
+nav button[aria-pressed=true]{border-bottom-color:var(--accent);color:var(--accent);font-weight:700}
+.banner{border:1px solid var(--accent);border-radius:8px;padding:6px 10px;margin:4px 0;font-size:14px;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#play{flex:1;display:flex;flex-direction:column;min-height:0}
+#picker{margin:6px 0 0}
+#picker .row{display:flex;gap:4px;align-items:center}
+#picker button{padding:0 6px;font-size:14px}
+#picker button[aria-pressed=true]{border:2px solid var(--accent);color:var(--accent);font-weight:700}
+#pnum{flex:1;min-width:48px;width:48px;margin-left:4px;min-height:44px;border:1px solid #8b959f;border-radius:8px;padding:0 6px}
+.err{color:var(--bad);font-size:14px;margin:2px 0}
+.err:empty{margin:0}
+#meta{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin:6px 0 4px;flex-wrap:wrap}
+#title{font-weight:700}
+#clock{white-space:nowrap;font-variant-numeric:tabular-nums}
+#queuebox{margin:0}
+.lab{font-size:12px;color:var(--muted);margin:0}
+.labrow{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:0 0 3px}
+#legend{display:flex;gap:7px;font-size:12px;color:var(--muted);white-space:nowrap}
+#legend span{display:flex;align-items:center;gap:3px}
+#legend i{display:block;height:11px;width:11px;border:1.5px solid var(--ink);border-radius:4px 2px 2px 4px;box-shadow:inset 2px 0 0 var(--ink)}
+#legend i.van{width:19px}
+#legend i.truck{width:27px;border-radius:2px;box-shadow:inset 7px 0 0 var(--ink),inset 9px 0 0 var(--paper),inset 10.5px 0 0 var(--ink)}
+#queue{display:flex;flex-wrap:wrap;gap:8px 4px;padding:3px;list-style:none;margin:0}
+#queue li{display:flex}
+#queue li.next .car{outline:3px solid var(--accent);outline-offset:2px}
+#queue li.next{margin-right:6px}
+.car{position:relative;height:34px;border:2px solid var(--ink);border-radius:9px 6px 6px 9px;display:flex;align-items:center;justify-content:center;flex:none;background:var(--i1)}
+.car::before{content:"";position:absolute;left:3px;top:5px;bottom:5px;width:3px;border-radius:2px;background:var(--ink);opacity:.55}
+.car.len3::before{left:0;top:0;bottom:0;width:10px;border-radius:6px 0 0 6px;opacity:1}
+.car.len3::after{content:"";position:absolute;left:10px;top:-1px;bottom:-1px;width:3px;background:var(--paper);border-right:2px solid var(--ink)}
+@media (max-width:420px){:root{--u:25px}}
+.to2{background:var(--i2)}.to3{background:var(--i3)}.to4{background:var(--i4)}.to5{background:var(--i5)}
+.car svg,.stop svg{display:block;flex:none}
+.car svg{width:25px;height:25px}
+.len3 svg{margin-left:13px}
+.len1 svg{margin-left:4px;width:22px;height:22px}
+#bottom{margin-top:auto;padding-top:6px}
+#stops{display:flex;align-items:center;gap:5px;font-size:13px;color:var(--muted);margin:2px 0 4px;flex-wrap:wrap}
+.stop svg{width:22px;height:22px}
+.stop.now{outline:3px solid var(--accent);border-radius:6px}
+#say{min-height:56px;font-size:14px;margin:2px 0 4px;display:flex;align-items:center}
+#say.bad{color:var(--bad);font-weight:600}
+.ends{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+#deck{display:grid;gap:6px;margin:2px 0 8px}
+.lane{display:flex;align-items:center;gap:6px;width:100%;height:52px;padding:0 0 0 8px;background:var(--deck);border-color:#8b959f;overflow:hidden}
+.lane:disabled{background:var(--deck)}
+.lane b{width:12px;flex:none;font-size:15px}
+.track{position:relative;flex:1;height:100%;display:block}
+.slot{position:absolute;top:8px;padding:0 1px;transition:transform .5s ease,opacity .5s ease}
+.slot .car{width:100%}
+.slot.fresh .car{animation:drive .2s ease-out}
+.slot.gone{transform:translateX(400px);opacity:0}
+.slot.stuck .car{border:3px dashed var(--bad)}
+.slot.blocker .car{border:3px solid var(--bad);box-shadow:0 0 0 2px var(--bad)}
+.tag{position:absolute;left:0;right:0;bottom:-8px;font-size:9px;font-weight:700;background:var(--bad);color:#fff;text-align:center;line-height:10px;white-space:nowrap}
+.note{position:absolute;right:6px;top:0;bottom:0;display:flex;align-items:center;font-size:12px;color:var(--muted);white-space:nowrap}
+.ramp{flex:none;width:14px;height:100%;background:repeating-linear-gradient(135deg,var(--ink) 0 3px,var(--paper) 3px 7px);opacity:.45}
+.lane.hint{border:3px solid var(--accent);background:#dbeef5}
+@keyframes drive{from{transform:translateX(60px);opacity:.3}to{transform:none;opacity:1}}
+#ctrl{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#ctrl button{padding:0 4px}
+#result{border-top:2px solid var(--accent);padding-top:6px;margin-top:2px}
+#bottom.finished>:not(#result){display:none}
+#result .big{font:700 20px/1.25 var(--head);margin:2px 0}
+#result p{font-size:14px;margin:3px 0}
+#result .row{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+#result b,.num{white-space:nowrap}
+#tut{display:flex;align-items:center;gap:8px;border:2px solid var(--accent);border-radius:8px;padding:6px 8px;margin:6px 0 2px;font-size:14px}
+#tut p{margin:0;flex:1}
+#days{list-style:none;padding:0;margin:0}
+#days button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;margin:0 0 6px;font-size:15px}
+#days button span{white-space:nowrap}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.filebtn{display:inline-flex;align-items:center;position:relative}
+.filebtn input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+form[data-signup] label{display:block;margin:10px 0 3px;font-size:14px}
+form[data-signup] input[type=email],form[data-signup] textarea{width:100%;min-height:44px;border:1px solid #8b959f;border-radius:8px;padding:8px}
+form[data-signup] .check{display:flex;gap:10px;align-items:flex-start;min-height:44px}
+form[data-signup] .check input{width:22px;height:22px;flex:none;margin:0}
+.hp{position:absolute;left:-9999px}
+dialog{border:1px solid var(--ink);border-radius:10px;max-width:min(92vw,420px);width:100%;padding:14px;color:var(--ink);background:var(--paper)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog textarea{width:100%;height:130px;border:1px solid var(--line);border-radius:8px;padding:8px;font-size:14px;resize:none}
+dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap}
+@media (min-width:700px) and (min-height:760px){#queuebox{min-height:128px}}
+@media (min-width:700px){#app{min-height:0;padding-top:24px}#bottom{margin-top:16px}h1{font-size:28px}.sub{font-size:16px}}
+@media (max-height:640px){#app{padding-top:3px;padding-bottom:4px}nav{margin-top:2px}#meta{margin:3px 0 2px}#say{min-height:40px;margin:0}#stops{margin:0 0 2px}.lane{height:46px}.slot{top:5px}#deck{gap:4px;margin-bottom:5px}#queue{gap:5px 4px}#bottom{padding-top:2px}.lab{margin:0 0 1px}.car{height:32px}#picker{margin-top:4px}.banner{margin:2px 0;padding:3px 8px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<div id="app">
+<header>
+<h1><a href="/small-ferry">Small Ferry</a></h1>
+<p class="sub">A short daily ferry-loading puzzle for people waiting in line.</p>
+<p class="early">Early test. Free to use while we test.</p>
+</header>
+<nav aria-label="Sections">
+<button type="button" data-view="today" aria-pressed="true">Today</button>
+<button type="button" data-view="practice" aria-pressed="false">Practice</button>
+<button type="button" data-view="past" aria-pressed="false">Past days</button>
+<button type="button" data-view="about" aria-pressed="false">About</button>
+</nav>
+<div id="warnbox" class="banner" role="alert" hidden><span id="warntext"></span><span class="tools"><button type="button" id="rawbtn">Download raw data</button><button type="button" id="freshbtn" hidden>Start fresh</button></span></div>
+<div id="newday" class="banner" hidden><span>A new day's puzzle is ready.</span><button type="button" id="gonew">Open today's</button></div>
+
+<main id="play">
+<div id="picker" hidden>
+<form id="pform" novalidate class="row">
+<button type="button" data-level="easy">Easy</button><button type="button" data-level="medium">Medium</button><button type="button" data-level="hard">Hard</button>
+<label for="pnum" class="hp">Puzzle number</label><input id="pnum" inputmode="numeric" autocomplete="off" enterkeyhint="go" aria-describedby="perr"><button type="submit">Go</button><button type="button" id="pnext" aria-label="Next puzzle">Next</button>
+</form>
+<p id="perr" class="err" aria-live="polite"></p>
+</div>
+<div id="tut" hidden><p id="tuttext"></p><button type="button" id="skip">Skip</button></div>
+<div id="meta"><span id="title"></span><span><span id="streak" class="num"></span> <span id="clock"></span></span></div>
+<div id="queuebox"><div class="labrow"><p class="lab" id="qlab"></p><span id="legend" aria-label="A car takes 1 space, a van 2, a truck 3"><span><i></i>car</span><span><i class="van"></i>van</span><span><i class="truck"></i>truck</span></span></div><ol id="queue" aria-label="Cars waiting, next car first"></ol></div>
+<div id="bottom">
+<div id="result" aria-live="polite" hidden></div>
+<div id="stops"></div>
+<div id="say" aria-live="polite"></div>
+<div class="ends"><span id="frontlab">Front of ferry</span><span>Ramp: cars get on and off here &rarr;</span></div>
+<div id="deck">
+<button type="button" class="lane" data-lane="0"></button>
+<button type="button" class="lane" data-lane="1"></button>
+<button type="button" class="lane" data-lane="2"></button>
+</div>
+<div id="ctrl">
+<button type="button" id="undo">Undo</button>
+<button type="button" id="hintbtn">Hint</button>
+<button type="button" id="restart">Restart</button>
+<button type="button" id="sail" class="primary">Sail</button>
+</div>
+</div>
+</main>
+
+<section id="past" hidden>
+<h2>Past 30 days</h2>
+<p>Catching up saves your result but does not add to your streak.</p>
+<ul id="days"></ul>
+</section>
+
+<section id="about" hidden>
+<h2>How to play</h2>
+<p>Tap a lane to load the next car. The ferry calls at island 1, then 2, and so on. A car cannot drive off if a car for a later island sits between it and the ramp. Cars for the same island never block each other.</p>
+<p>A car takes 1 space, a van 2, a truck 3. On Hard practice, trucks fit only in lane 2.</p>
+<p>Keyboard: 1, 2, 3 load a lane, U undoes, R restarts, H gives a hint, S sails.</p>
+<p><button type="button" id="replaytut">Replay the practice round</button></p>
+<h2>Your numbers</h2>
+<p id="stats"></p>
+<p>The streak counts days in a row on which you solved that day's puzzle before midnight on this device's clock. A past day solved later does not count. Using Hint does not break the streak, and the share text says when Hint was used. Today stays open until midnight, so an unsolved today does not break the streak yet.</p>
+<p>The timer runs while the puzzle is on screen and pauses when you switch away. Undo, Restart and Hint counts are kept when you restart.</p>
+<h2>Your data</h2>
+<p>Results are stored only in this browser on this device. No account.</p>
+<div class="tools">
+<button type="button" id="export">Export backup</button>
+<label class="filebtn">Import backup<input type="file" id="import" accept=".json,application/json"></label>
+<button type="button" id="clear">Clear records</button>
+</div>
+<p id="datamsg" aria-live="polite"></p>
+<h2>Tell us what you think</h2>
+<form data-signup data-ok="Thanks. We got your note.">
+<label for="fb-email">Email</label><input id="fb-email" type="email" name="email" required autocomplete="email">
+<label for="fb-note">Note (optional)</label><textarea id="fb-note" name="note" rows="3"></textarea>
+<label class="check" for="fb-consent"><input id="fb-consent" type="checkbox" name="consent" value="1" required><span>I agree to receive email updates about this project from Bluluma Design. I can unsubscribe at any time.</span></label>
+<input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+<p><button type="submit">Send</button></p>
+</form>
+</section>
+
+<dialog id="sharedlg" aria-labelledby="shh"><h2 id="shh" style="margin-top:0">Share your result</h2>
+<label for="sharetext" class="lab">This text is what gets copied. It does not show the solution.</label>
+<textarea id="sharetext" readonly></textarea>
+<p id="copymsg" aria-live="polite"></p>
+<div class="row"><button type="button" id="shclose">Close</button><button type="button" id="copy" class="primary">Copy</button></div></dialog>
+<dialog id="askdlg" aria-labelledby="asktext"><p id="asktext"></p><div class="row"><button type="button" id="askno">Cancel</button><button type="button" id="askyes" class="primary">OK</button></div></dialog>
+</div>
+<script>
+/*CALC-START*/
+var C = (function () {
+  var LEVELS = {
+    easy:   { cap: 5, cars: [7, 8],   islands: 3, maxLen: 2, total: [11, 13], sols: [12, 100000], naive: 0, trucksMid: false },
+    medium: { cap: 6, cars: [9, 11],  islands: 4, maxLen: 3, total: [15, 17], sols: [4, 48],      naive: 2, trucksMid: false },
+    hard:   { cap: 6, cars: [10, 12], islands: 5, maxLen: 3, total: [16, 18], sols: [1, 6],       naive: 3, trucksMid: true }
+  };
+  function hash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function rng(seed) { var a = seed >>> 0; return function (n) { a = (a + 0x6D2B79F5) | 0; var t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) % n; }; }
+  function emptyLanes() { return [[], [], []]; }
+  function used(p, lane) { var s = 0; for (var i = 0; i < lane.length; i++) s += p.cars[lane[i]].len; return s; }
+  function fits(p, lanes, car, l) { var c = p.cars[car]; if (p.trucksMid && c.len === 3 && l !== 1) return false; return used(p, lanes[l]) + c.len <= p.cap; }
+  function blocks(p, lanes, car, l) { var L = lanes[l]; for (var i = 0; i < L.length; i++) if (p.cars[L[i]].to < p.cars[car].to) return true; return false; }
+  /* moves: lane index per car in queue order. Returns lanes, or null if a move is illegal (no room). */
+  function place(p, moves) {
+    var lanes = emptyLanes();
+    if (moves.length > p.cars.length) return null;
+    for (var i = 0; i < moves.length; i++) { var l = moves[i]; if ((l !== 0 && l !== 1 && l !== 2) || !fits(p, lanes, i, l)) return null; lanes[l].push(i); }
+    return lanes;
+  }
+  function solver(p) {
+    var memo = new Map();
+    function count(i, u, last) {
+      if (i === p.cars.length) return 1;
+      var key = i;
+      for (var k = 0; k < 3; k++) key = key * 100 + u[k] * 10 + last[k];
+      var v = memo.get(key); if (v !== undefined) return v;
+      var c = p.cars[i], s = 0;
+      for (var l = 0; l < 3; l++) {
+        if (p.trucksMid && c.len === 3 && l !== 1) continue;
+        if (u[l] + c.len > p.cap || c.to > last[l]) continue;
+        var ou = u[l], ol = last[l]; u[l] += c.len; last[l] = c.to;
+        s += count(i + 1, u, last);
+        u[l] = ou; last[l] = ol;
+      }
+      memo.set(key, s); return s;
+    }
+    /* number of ways to finish from a partial load; 0 if something is already blocked or the move list is illegal */
+    return function (moves) {
+      var lanes = place(p, moves); if (!lanes) return 0;
+      var u = [0, 0, 0], last = [9, 9, 9];
+      for (var l = 0; l < 3; l++) for (var j = 0; j < lanes[l].length; j++) {
+        var c = p.cars[lanes[l][j]]; if (c.to > last[l]) return 0; u[l] += c.len; last[l] = c.to;
+      }
+      return count(moves.length, u, last);
+    };
+  }
+  function countFrom(p, moves) { return solver(p)(moves); }
+  function hint(p, moves) {
+    var f = solver(p);
+    if (f(moves) > 0) {
+      if (moves.length === p.cars.length) return { ok: true, lane: null };
+      for (var l = 0; l < 3; l++) if (f(moves.concat(l)) > 0) return { ok: true, lane: l };
+    }
+    for (var k = 1; k <= moves.length; k++) if (f(moves.slice(0, moves.length - k)) > 0) return { ok: false, back: k };
+    return { ok: false, back: moves.length };
+  }
+  /* First island where somebody cannot drive off. Lanes list cars from the deep end to the ramp. */
+  function sail(p, moves) {
+    var lanes = place(p, moves); if (!lanes || moves.length !== p.cars.length) return null;
+    for (var isl = 1; isl <= p.islands; isl++)
+      for (var l = 0; l < 3; l++) {
+        var L = lanes[l];
+        for (var j = L.length - 1; j >= 0; j--) {
+          if (p.cars[L[j]].to !== isl) continue;
+          for (var m = j + 1; m < L.length; m++) if (p.cars[L[m]].to > isl) return { ok: false, island: isl, lane: l, stuck: L[j], blocker: L[m] };
+        }
+      }
+    return { ok: true };
+  }
+  /* Three "obvious" strategies. true = the strategy loads everyone with nobody blocked. */
+  function naive(p, kind) {
+    var moves = [], lanes = emptyLanes();
+    for (var i = 0; i < p.cars.length; i++) {
+      var pick = -1, best = 100;
+      for (var l = 0; l < 3; l++) {
+        if (!fits(p, lanes, i, l)) continue;
+        if (kind > 1 && blocks(p, lanes, i, l)) continue;
+        var L = lanes[l], last = L.length ? p.cars[L[L.length - 1]].to : 99;
+        if (kind < 3) { pick = l; break; }
+        if (last < best) { best = last; pick = l; }
+      }
+      if (pick < 0) return false;
+      lanes[pick].push(i); moves.push(pick);
+    }
+    return sail(p, moves).ok;
+  }
+  function candidate(level, r) {
+    var cf = LEVELS[level], lanes = [[], [], []], total = cf.total[0] + r(cf.total[1] - cf.total[0] + 1);
+    var u = [0, 0, 0], sum = 0, tries = 0;
+    while (sum < total && tries++ < 200) {
+      var l = r(3), x = r(20), len = cf.maxLen === 2 ? (x < 11 ? 1 : 2) : (x < 7 ? 1 : x < 14 ? 2 : 3);
+      if (cf.trucksMid && len === 3 && l !== 1) continue;
+      if (u[l] + len > cf.cap || sum + len > total) continue;
+      u[l] += len; sum += len; lanes[l].push({ len: len, to: 1 + r(cf.islands) });
+    }
+    var n = lanes[0].length + lanes[1].length + lanes[2].length;
+    if (sum !== total || n < cf.cars[0] || n > cf.cars[1]) return null;
+    for (var k = 0; k < 3; k++) lanes[k].sort(function (a, b) { return b.to - a.to; });
+    var cars = [], at = [0, 0, 0];
+    while (cars.length < n) {
+      var pickN = r(n - cars.length), q = 0;
+      while (pickN >= lanes[q].length - at[q]) { pickN -= lanes[q].length - at[q]; q++; }
+      var car = lanes[q][at[q]++]; cars.push({ len: car.len, to: car.to });
+    }
+    return { level: level, cap: cf.cap, islands: cf.islands, trucksMid: cf.trucksMid, cars: cars };
+  }
+  function qualifies(p) {
+    var cf = LEVELS[p.level], seen = {}, trucks = 0;
+    p.cars.forEach(function (c) { seen[c.to] = 1; if (c.len === 3) trucks++; });
+    if (Object.keys(seen).length !== cf.islands) return false;
+    if (cf.trucksMid && !trucks) return false;
+    for (var k = 1; k <= cf.naive; k++) if (naive(p, k)) return false;
+    var n = countFrom(p, []);
+    return n >= cf.sols[0] && n <= cf.sols[1];
+  }
+  var cache = {};
+  function make(level, seed) {
+    var key = level + '|' + seed; if (cache[key]) return cache[key];
+    var r = rng(hash(key));
+    for (var a = 1; ; a++) { var p = candidate(level, r); if (p && qualifies(p)) { p.attempts = a; return (cache[key] = p); } }
+  }
+  function daily(date) { return make('medium', 'sf1-daily-' + date); }
+  function practice(level, n) { return make(level, 'sf1-practice-' + n); }
+  /* calendar maths on YYYY-MM-DD text, no time zones involved */
+  function dayNum(s) { var a = s.split('-'); return Math.round(Date.UTC(+a[0], +a[1] - 1, +a[2]) / 864e5); }
+  function dayText(n) { var d = new Date(n * 864e5); function z(v) { return (v < 10 ? '0' : '') + v; } return d.getUTCFullYear() + '-' + z(d.getUTCMonth() + 1) + '-' + z(d.getUTCDate()); }
+  function localDate(d) { function z(v) { return (v < 10 ? '0' : '') + v; } return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()); }
+  /* onDay: list of dates whose daily puzzle was solved on that same date */
+  function streaks(onDay, today) {
+    var set = {}; onDay.forEach(function (d) { set[dayNum(d)] = 1; });
+    var t = dayNum(today), n = set[t] ? t : t - 1, cur = 0; while (set[n]) { cur++; n--; }
+    var best = 0; Object.keys(set).forEach(function (k) { k = +k; if (k > t || set[k - 1]) return; var len = 0; while (set[k + len] && k + len <= t) len++; if (len > best) best = len; });
+    return { current: cur, best: best };
+  }
+  function clock(ms) { var s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); s %= 60; return (h ? h + ':' + (m < 10 ? '0' : '') : '') + m + ':' + (s < 10 ? '0' : '') + s; }
+  return { LEVELS: LEVELS, hash: hash, make: make, daily: daily, practice: practice, countFrom: countFrom, hint: hint, sail: sail, naive: naive, place: place, qualifies: qualifies, dayNum: dayNum, dayText: dayText, localDate: localDate, streaks: streaks, clock: clock };
+})();
+/*CALC-END*/
+
+window.__calc = C;
+(function () {
+'use strict';
+var KEY = 'small-ferry:v1';
+var $ = function (id) { return document.getElementById(id); };
+var DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+var KIND = { 1: 'car', 2: 'van', 3: 'truck' };
+var TUT = { cap: 3, islands: 2, trucksMid: false, level: 'tutorial', cars: [{ len: 1, to: 1 }, { len: 1, to: 2 }, { len: 1, to: 1 }] };
+
+function plural(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
+var oddClock = false;
+function today() { var t = C.localDate(new Date()); oddClock = !/^\d{4}-/.test(t) || t < '2000-01-01' || t > '2100-12-31'; return !oddClock ? t : t < '2000-01-01' ? '2000-01-01' : '2100-12-31'; }
+function niceDate(s) { var n = C.dayNum(s), d = new Date(n * 864e5); return DOW[d.getUTCDay()] + ', ' + MON[d.getUTCMonth()] + ' ' + d.getUTCDate(); }
+function validDate(s) { return typeof s === 'string' && /^\d{4}-\d\d-\d\d$/.test(s) && +s.slice(0, 4) >= 2000 && +s.slice(0, 4) <= 2100 && C.dayText(C.dayNum(s)) === s; }
+function isObj(o) { return !!o && typeof o === 'object' && !Array.isArray(o); }
+function isCount(n) { return typeof n === 'number' && n >= 0 && n <= 1e12 && Math.floor(n) === n; }
+
+/* ---------- records ---------- */
+function puzzleFor(key) {
+  var m;
+  if ((m = /^d:(.{10})$/.exec(key))) return validDate(m[1]) ? C.daily(m[1]) : null;
+  if ((m = /^p:(easy|medium|hard):([1-9]\d{0,5})$/.exec(key))) return C.practice(m[1], +m[2]);
+  return null;
+}
+function blank() { return { m: [], ms: 0, u: 0, rs: 0, h: 0, hk: null, done: null, replay: false }; }
+var checked = new Map();
+function cleanRec(key, r) {
+  var sig = key + JSON.stringify(r);
+  if (checked.has(sig)) return checked.get(sig) && JSON.parse(checked.get(sig));
+  var out = null, p = isObj(r) && puzzleFor(key);
+  if (p && Array.isArray(r.m) && C.place(p, r.m) && isCount(r.ms) && isCount(r.u) && isCount(r.h) && (r.rs === undefined || isCount(r.rs))) {
+    var d = r.done, okDone = d === null || (isObj(d) && validDate(d.on) && isCount(d.ms) && isCount(d.u) && isCount(d.h) && (d.rs === undefined || isCount(d.rs)));
+    if (okDone) out = { m: r.m.slice(), ms: r.ms, u: r.u, rs: r.rs || 0, h: r.h, hk: typeof r.hk === 'string' && r.hk.length < 20 ? r.hk : null, done: d === null ? null : { on: d.on, ms: d.ms, u: d.u, rs: d.rs || 0, h: d.h }, replay: r.replay === true };
+  }
+  if (checked.size > 3000) checked.clear();
+  checked.set(sig, out && JSON.stringify(out));
+  return out;
+}
+var broken = false, raw = '', saveFailed = false;
+var data = { records: {}, tutorial: false, practice: { level: 'medium', n: 1 } };
+function cleanPractice(p) { return isObj(p) && C.LEVELS.hasOwnProperty(p.level) && isCount(p.n) && p.n >= 1 && p.n <= 999999 ? { level: p.level, n: p.n } : { level: 'medium', n: 1 }; }
+function load() {
+  var s;
+  try { s = localStorage.getItem(KEY); } catch (e) { saveFailed = true; return; }
+  if (s === null) { if (!saveFailed) { data = { records: {}, tutorial: data.tutorial && broken, practice: data.practice }; broken = false; raw = ''; } return; }
+  try {
+    var o = JSON.parse(s);
+    if (!isObj(o) || !isObj(o.records)) throw 0;
+    data = { records: o.records, tutorial: o.tutorial === true, practice: cleanPractice(o.practice) };
+    broken = false; raw = s;
+  } catch (e) { broken = true; raw = s; }
+}
+function save() {
+  if (broken) return;
+  try { localStorage.setItem(KEY, JSON.stringify(data)); saveFailed = false; raw = JSON.stringify(data); } catch (e) { saveFailed = true; }
+}
+/* Every change re-reads storage first, so a second open tab is not overwritten. */
+function change(fn) { if (!saveFailed && !broken) load(); fn(data); save(); warn(); }
+function rec(key) { var r = Object.prototype.hasOwnProperty.call(data.records, key) ? cleanRec(key, data.records[key]) : null; return r || blank(); }
+function update(key, fn) { change(function (d) { var r = rec(key); fn(r); d.records[key] = r; }); }
+function goodRecords() { var out = {}; Object.keys(data.records).sort().forEach(function (k) { var r = cleanRec(k, data.records[k]); if (r) out[k] = r; }); return out; }
+function badCount() { return Object.keys(data.records).filter(function (k) { return !cleanRec(k, data.records[k]); }).length; }
+function warn() {
+  var t = '';
+  if (oddClock) t = 'This device\'s date is outside 2000 to 2100. Check the clock. The puzzle shown may not be today\'s.';
+  else if (broken) t = 'Saved data on this device could not be read. Nothing has been changed, and new results are not being saved. Download the data, then start fresh.';
+  else if (saveFailed) t = 'This browser is not letting the page save. Your results will be lost when you close it.';
+  else { var n = badCount(); if (n) t = n + (n === 1 ? ' saved entry' : ' saved entries') + ' could not be read and ' + (n === 1 ? 'is' : 'are') + ' being ignored.'; }
+  $('warnbox').hidden = !t; $('warntext').textContent = t;
+  $('rawbtn').hidden = !(broken || (!saveFailed && !oddClock && t)); $('freshbtn').hidden = !broken;
+}
+function onTimeDates() { var out = []; Object.keys(data.records).forEach(function (k) { if (k.charAt(0) !== 'd') return; var r = cleanRec(k, data.records[k]); if (r && r.done && 'd:' + r.done.on === k) out.push(r.done.on); }); return out; }
+
+/* ---------- screen state ---------- */
+var tutHold = null, fresh = -1, view = 'today', curDay = today(), dayKey = 'd:' + curDay, tut = null, sailing = null, hintLane = null, say = '', sayBad = false, blockInfo = null, quietUntil = 0;
+function key() { return view === 'practice' ? 'p:' + data.practice.level + ':' + data.practice.n : dayKey; }
+function onBoard() { return view === 'today' || view === 'practice'; }
+function puzzle() { return tut ? TUT : puzzleFor(key()); }
+function state() { return tut || rec(key()); }
+function solvedShown(s) { return !tut && !!s.done && !s.replay; }
+function reset() { if (sailing) { clearTimeout(sailing.timer); sailing = null; } hintLane = null; say = ''; sayBad = false; blockInfo = null; }
+
+/* ---------- drawing ---------- */
+var SHAPES = { 1: '<circle cx="14" cy="14" r="13"/>', 2: '<path d="M14 0L28 26H0Z"/>', 3: '<rect x="2" y="2" width="24" height="24" rx="2"/>', 4: '<path d="M14 0L28 14L14 28L0 14Z"/>', 5: '<path d="M7 1.5H21L28 14L21 26.5H7L0 14Z"/>' };
+function badge(n) { return '<svg viewBox="0 0 28 28" aria-hidden="true"><g style="fill:var(--ink)">' + SHAPES[n] + '</g><text x="14" y="' + (n === 2 ? 23 : 20) + '" text-anchor="middle" style="fill:var(--paper);font:700 ' + (n === 2 || n === 4 ? 15 : 18) + 'px var(--head)">' + n + '</text></svg>'; }
+function carHtml(c, style) { return '<span class="car len' + c.len + ' to' + c.to + '"' + (style || '') + '>' + badge(c.to) + '</span>'; }
+function label(c) { return KIND[c.len] + ' for island ' + c.to; }
+
+function drawBoard() {
+  var p = puzzle(), s = state(), solved = solvedShown(s), n = s.m.length, lanes = C.place(p, s.m);
+  var gone = sailing ? sailing.island : (blockInfo ? blockInfo.island - 1 : (solved ? p.islands : 0));
+  var next = p.cars[n];
+  $('picker').hidden = view !== 'practice' || !!tut;
+  $('tut').hidden = !tut || (tut.over && !sailing);
+  if (view === 'practice') {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-level]'), function (b) { b.setAttribute('aria-pressed', b.dataset.level === data.practice.level); });
+  }
+  var t;
+  if (tut) t = 'Learn the rule';
+  else if (view === 'practice') t = data.practice.level.charAt(0).toUpperCase() + data.practice.level.slice(1) + ' practice no. ' + data.practice.n;
+  else { var d = dayKey.slice(2); t = (d === curDay ? 'Today, ' : 'Past puzzle, ') + niceDate(d); }
+  $('title').textContent = t;
+  drawClock();
+  $('streak').textContent = (!tut && view === 'today') ? 'Streak ' + C.streaks(onTimeDates(), curDay).current + ($('clock').textContent ? ' \u00b7' : '') : '';
+  /* queue */
+  $('queuebox').hidden = solved;
+  var left = p.cars.length - n;
+  $('qlab').textContent = left ? 'Waiting: ' + left + '. Next is outlined.' : 'Nobody left waiting.';
+  $('queue').innerHTML = p.cars.slice(n).map(function (c, i) {
+    return '<li class="' + (i ? '' : 'next') + '" aria-label="' + (i ? '' : 'Next: ') + label(c) + '">' + carHtml(c, ' style="width:calc(var(--u) * ' + c.len + ' + ' + (c.len === 1 ? 4 : 0) + 'px)"') + '</li>';
+  }).join('');
+  /* islands */
+  var st = '<span>Stops in order:</span>';
+  for (var k = 1; k <= p.islands; k++) st += (k > 1 ? '<span aria-hidden="true">&rsaquo;</span>' : '') + '<span class="stop' + ((sailing && sailing.island === k) || (blockInfo && blockInfo.island === k) ? ' now' : '') + '" role="img" aria-label="island ' + k + '">' + badge(k) + '</span>';
+  $('stops').innerHTML = st;
+  /* lanes */
+  $('frontlab').textContent = p.trucksMid ? 'Trucks: lane 2 only' : 'Front of ferry';
+  Array.prototype.forEach.call(document.querySelectorAll('.lane'), function (b) {
+    var l = +b.dataset.lane, L = lanes[l], at = 0, html = '', words = [];
+    L.forEach(function (ci) {
+      var c = p.cars[ci], cls = 'slot', tag = '';
+      if (ci === fresh) cls += ' fresh';
+      if (c.to <= gone) cls += ' gone';
+      if (blockInfo && blockInfo.stuck === ci) { cls += ' stuck'; tag = '<span class="tag">STUCK</span>'; }
+      if (blockInfo && blockInfo.blocker === ci) { cls += ' blocker'; tag = '<span class="tag">BLOCKS</span>'; }
+      html += '<span class="' + cls + '" data-car="' + ci + '" style="left:' + (at / p.cap * 100) + '%;width:' + (c.len / p.cap * 100) + '%">' + carHtml(c) + tag + '</span>';
+      at += c.len; words.push(label(c));
+    });
+    var free = p.cap - at, note = '';
+    if (!solved && next && !sailing) {
+      if (p.trucksMid && next.len === 3 && l !== 1) note = 'No trucks';
+      else if (next.len > free) note = free ? 'No room' : 'Full';
+    }
+    var noteOk = note && free >= (note === 'No trucks' ? 2 : 1.2);
+    b.innerHTML = '<b>' + (l + 1) + '</b><span class="track">' + html + (noteOk ? '<span class="note">' + note + '</span>' : '') + '</span><span class="ramp" aria-hidden="true"></span>';
+    b.disabled = solved || !!sailing || !!blockInfo || !next || !!note;
+    b.classList.toggle('hint', hintLane === l);
+    b.setAttribute('aria-label', 'Lane ' + (l + 1) + (note ? ', ' + note.toLowerCase() : '') + '. From the front: ' + (words.join(', ') || 'empty') + '. ' + free + ' of ' + p.cap + ' spaces free.' + (hintLane === l ? ' Hint: next car here.' : ''));
+  });
+  /* message */
+  var msg = say, bad = sayBad;
+  if (!msg && !solved && !sailing) {
+    if (!next) msg = 'All aboard. Press Sail.';
+    else {
+      var room = [0, 1, 2].some(function (l) { return !$('deck').children[l].disabled; });
+      if (!room && !blockInfo) { msg = 'No lane has room for this ' + KIND[next.len] + '. Press Undo or Restart.'; bad = true; }
+      else msg = 'Next: ' + label(next) + '. Tap a lane.';
+    }
+  }
+  $('say').className = bad ? 'bad' : '';
+  if ($('say').textContent !== msg) $('say').textContent = msg;
+  $('undo').disabled = solved || !!sailing || !n;
+  $('restart').disabled = solved || !!sailing || !n;
+  $('hintbtn').disabled = solved || !!sailing || !!tut;
+  $('sail').disabled = solved || !!sailing || !!blockInfo || !!next;
+  if (tut) $('tuttext').textContent = n === 0 ? 'Load the ferry so nobody gets blocked. Tap a lane. The number is the island where that car gets off.' : next ? 'The ferry stops at 1, then 2. A car cannot get off if a car for a later island is between it and the ramp.' : 'Everyone is aboard. Press Sail.';
+  $('bottom').classList.toggle('finished', (solved || !!(tut && tut.over)) && !sailing);
+  drawResult(s, solved);
+}
+function drawResult(s, solved) {
+  var box = $('result');
+  if (tut && tut.over) {
+    box.hidden = false;
+    if (box.dataset.sig !== 'tut') { box.dataset.sig = 'tut'; box.innerHTML = '<p class="big">Everyone got off.</p><p>That is the whole rule.</p><div class="row"><button type="button" class="primary" id="tutdone">Play today\'s puzzle</button></div>'; }
+    $('queuebox').hidden = true; return;
+  }
+  if (!solved) { box.hidden = true; box.innerHTML = ''; box.dataset.sig = ''; return; }
+  box.hidden = !!sailing;
+  var k = key(), daily = k.charAt(0) === 'd', d = s.done, st = C.streaks(onTimeDates(), curDay);
+  var sig = [k, d.on, d.ms, d.u, d.rs, d.h, st.current, curDay].join('|');
+  if (box.dataset.sig === sig) return;
+  box.dataset.sig = sig;
+  var line = !daily ? 'Practice does not count toward the streak.' : d.on === k.slice(2) ? 'Current streak: <b>' + plural(st.current, 'day') + '</b>.' : 'Solved on a later day, so it does not count toward the streak.';
+  box.innerHTML = '<p class="big">Sailed in <b>' + C.clock(d.ms) + '</b></p><p><b>' + plural(d.u, 'undo') + '</b>, <b>' + plural(d.rs, 'restart') + '</b>, <b>' + plural(d.h, 'hint') + '</b>. ' + line + '</p><div class="row"><button type="button" class="primary" id="share">Share result</button><button type="button" id="again">Play again</button>' + (daily ? '<button type="button" id="topractice">Practice</button>' : '<button type="button" id="nextp">Next puzzle</button>') + '</div>';
+}
+function drawClock() {
+  if (tut) { $('clock').textContent = ''; return; }
+  var s = state();
+  $('clock').textContent = s.done ? (s.replay ? 'Replay, first result kept' : '') : C.clock(s.ms);
+}
+function drawPast() {
+  var h = '', t = C.dayNum(curDay);
+  for (var i = 1; i <= 30; i++) {
+    var d = C.dayText(t - i), r = Object.prototype.hasOwnProperty.call(data.records, 'd:' + d) ? cleanRec('d:' + d, data.records['d:' + d]) : null;
+    var st = !r ? 'Not played' : r.done ? (r.done.on === d ? 'Solved that day ' : 'Solved later ') + C.clock(r.done.ms) : (r.m.length || r.u || r.rs || r.h) ? 'In progress' : 'Not played';
+    h += '<li><button type="button" data-day="' + d + '">' + niceDate(d) + '<span>' + st + '</span></button></li>';
+  }
+  $('days').innerHTML = h;
+}
+function drawStats() {
+  var st = C.streaks(onTimeDates(), curDay), good = goodRecords(), n = Object.keys(good).filter(function (k) { return good[k].done; }).length;
+  $('stats').textContent = 'Current streak: ' + plural(st.current, 'day') + '. Best streak: ' + plural(st.best, 'day') + '. Puzzles solved: ' + n + '.';
+}
+function render() {
+  Array.prototype.forEach.call(document.querySelectorAll('nav button'), function (b) { b.setAttribute('aria-pressed', b.dataset.view === view); });
+  $('play').hidden = !onBoard(); $('past').hidden = view !== 'past'; $('about').hidden = view !== 'about';
+  var s = dayKey !== 'd:' + curDay && dayIsStale;
+  $('newday').hidden = !(view === 'today' && s);
+  if (onBoard()) drawBoard(); else if (view === 'past') drawPast(); else drawStats();
+  warn();
+}
+var dayIsStale = false;
+
+/* ---------- actions ---------- */
+function load1(l) {
+  if (!onBoard() || sailing || blockInfo || (tut && tut.over)) return;
+  var p = puzzle(), s = state(), i = s.m.length;
+  if (solvedShown(s) || i >= p.cars.length || !C.place(p, s.m.concat(l))) return;
+  if (tut) {
+    var lanes = C.place(p, tut.m);
+    if (lanes[l].some(function (c) { return p.cars[c].to < p.cars[i].to; })) { say = 'That would trap the island 1 car behind an island 2 car. Pick another lane.'; sayBad = true; render(); return; }
+    tut.m.push(l);
+  } else update(key(), function (r) { if (r.m.length === i) r.m.push(l); });
+  hintLane = null; say = ''; sayBad = false; fresh = i; render(); fresh = -1;
+}
+function undo() {
+  var s = state();
+  if (!onBoard() || sailing || solvedShown(s) || (tut && tut.over) || !s.m.length) return;
+  if (tut) { tut.m.pop(); tut.over = false; }
+  else update(key(), function (r) { if (!r.m.length) return; r.m.pop(); if (!r.done) r.u++; });
+  reset(); render();
+}
+function restart() {
+  var s = state();
+  if (!onBoard() || sailing || solvedShown(s) || (tut && tut.over) || !s.m.length) return;
+  if (tut) { tut.m = []; tut.over = false; } else update(key(), function (r) { if (!r.m.length) return; r.m = []; if (!r.done) r.rs++; });
+  reset(); render();
+}
+function hint() {
+  var s = state();
+  if (!onBoard() || tut || sailing || solvedShown(s)) return;
+  var p = puzzle(), h = C.hint(p, s.m), at = s.m.join('');
+  blockInfo = null;
+  if (h.ok && h.lane === null) { say = 'This load works. Press Sail.'; sayBad = false; hintLane = null; }
+  else {
+    update(key(), function (r) { if (!r.done && r.hk !== at) { r.h++; r.hk = at; } });
+    if (h.ok) { hintLane = h.lane; say = 'Hint: put the next one in lane ' + (h.lane + 1) + '.'; sayBad = false; }
+    else { hintLane = null; say = 'No way to finish from here. Undo ' + plural(h.back, 'step') + '.'; sayBad = true; }
+  }
+  render();
+}
+function still() { return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
+function sail(at) {
+  var s = state(), p = puzzle();
+  if (!onBoard() || sailing || blockInfo || solvedShown(s) || s.m.length !== p.cars.length) return;
+  var k = key(), res = C.sail(p, s.m), t = tut;
+  if (!t) flush();
+  if (res.ok) {
+    if (!t) update(k, function (r) { if (!r.done) r.done = { on: today(), ms: r.ms, u: r.u, rs: r.rs, h: r.h }; r.replay = false; });
+  }
+  hintLane = null; sayBad = false;
+  var last = res.ok ? p.islands : res.island - 1, isl = 0;
+  function finish() {
+    sailing = null;
+    if (res.ok) { say = 'Everyone got off.'; if (t) t.over = true; }
+    else {
+      blockInfo = res; sayBad = true;
+      say = 'Stopped at island ' + res.island + ': the ' + label(p.cars[res.stuck]) + ' in lane ' + (res.lane + 1) + ' is stuck behind the ' + label(p.cars[res.blocker]) + '. Undo or Restart.';
+    }
+    render();
+    var main = res.ok && $(t ? 'tutdone' : 'share'); if (main) main.focus({ preventScroll: true });
+  }
+  if (still()) { if (at) quietUntil = at + 300; finish(); return; }
+  sailing = { island: 0, key: k };
+  (function step() {
+    if (isl >= last) { sailing.timer = setTimeout(finish, 300); return; }
+    isl++; sailing.island = isl; say = 'Island ' + isl + '.';
+    Array.prototype.forEach.call(document.querySelectorAll('.slot'), function (el) { if (p.cars[+el.dataset.car].to <= isl) el.classList.add('gone'); });
+    $('say').textContent = say; $('say').className = '';
+    Array.prototype.forEach.call(document.querySelectorAll('#stops .stop'), function (el, i) { el.classList.toggle('now', i === isl - 1); });
+    sailing.timer = setTimeout(step, 600);
+  })();
+  drawControlsOff();
+}
+function drawControlsOff() { ['undo', 'restart', 'hintbtn', 'sail'].forEach(function (id) { $(id).disabled = true; }); Array.prototype.forEach.call(document.querySelectorAll('.lane'), function (b) { b.disabled = true; }); }
+function setView(v) {
+  flush(); reset(); view = v; $('perr').textContent = '';
+  if (v === 'today') { dayKey = 'd:' + curDay; dayIsStale = false; }
+  if (v !== 'today' && tut) { tutHold = tut; tut = null; }
+  else if (v === 'today' && !tut && tutHold) { tut = tutHold; tutHold = null; }
+  if (v === 'practice') $('pnum').value = data.practice.n;
+  if (v === 'about') $('datamsg').textContent = '';
+  render(); window.scrollTo(0, 0);
+}
+function setPractice(level, n) {
+  flush(); reset(); $('perr').textContent = '';
+  change(function (d) { d.practice = { level: level, n: n }; });
+  $('pnum').value = n; render();
+}
+function startTut() { flush(); reset(); tutHold = null; view = 'today'; tut = { m: [], over: false }; render(); window.scrollTo(0, 0); }
+function endTut() { reset(); tut = null; tutHold = null; change(function (d) { d.tutorial = true; }); view = 'today'; dayKey = 'd:' + curDay; lastTick = null; render(); }
+
+/* ---------- timer and midnight ---------- */
+var lastTick = null, carry = 0;
+function running() {
+  if (!onBoard() || tut || document.visibilityState === 'hidden') return false;
+  return !rec(key()).done;
+}
+function flush() {
+  var now = Date.now();
+  if (lastTick && lastTick.key === key() && onBoard() && !tut) {
+    var d = Math.max(0, Math.min(now - lastTick.t, 5000));
+    if (d) update(lastTick.key, function (r) { if (!r.done) r.ms += d; });
+  }
+  lastTick = running() ? { t: now, key: key() } : null;
+}
+function newDayCheck() {
+  var t = today(); if (t === curDay) return;
+  var old = 'd:' + curDay, wasToday = dayKey === old;
+  flush(); curDay = t;
+  if (wasToday) {
+    var r = rec(old);
+    if (!r.done && r.m.length && view === 'today' && !tut) dayIsStale = true;
+    else { if (view === 'today') reset(); dayKey = 'd:' + t; dayIsStale = false; }
+  } else if (dayKey === 'd:' + t) dayIsStale = false;
+  if (!sailing) render();
+  if ($('sharedlg').open) fillShare();
+}
+function tick() { newDayCheck(); var was = lastTick; flush(); if (was && onBoard() && !tut) drawClock(); }
+setInterval(tick, 500);
+document.addEventListener('visibilitychange', function () {
+  if (document.visibilityState === 'hidden') { flushHidden(); } else { lastTick = null; newDayCheck(); flush(); }
+});
+function flushHidden() {
+  if (lastTick && !tut) { var d = Math.max(0, Math.min(Date.now() - lastTick.t, 5000)), k = lastTick.key; if (d) update(k, function (r) { if (!r.done) r.ms += d; }); }
+  lastTick = null;
+}
+window.addEventListener('pagehide', flushHidden);
+window.addEventListener('storage', function (e) {
+  if (e.key !== KEY && e.key !== null) return;
+  var before = tut ? '' : key() + JSON.stringify(rec(key()).m);
+  if (e.newValue === null) { data = { records: {}, tutorial: data.tutorial, practice: data.practice }; broken = false; }
+  else load();
+  if (!tut && key() + JSON.stringify(rec(key()).m) !== before) reset();
+  if (!sailing) render();
+});
+
+/* ---------- share, backup ---------- */
+function shareText() {
+  var k = shareKey, r = rec(k), d = r.done; if (!d) return '';
+  var daily = k.charAt(0) === 'd', p = k.split(':');
+  var lines = [daily ? 'Small Ferry ' + p[1] : 'Small Ferry practice, ' + p[1] + ' no. ' + p[2], 'Sailed in ' + C.clock(d.ms) + ', ' + plural(d.u, 'undo') + ', ' + plural(d.rs, 'restart') + ', ' + plural(d.h, 'hint')];
+  if (d.h) lines.push('Solved with help from Hint');
+  if (daily) lines.push(d.on === p[1] ? 'Streak: ' + plural(C.streaks(onTimeDates(), curDay).current, 'day') : 'Solved on a later day');
+  if (/^https?:$/.test(location.protocol)) lines.push(location.origin + location.pathname);
+  return lines.join('\n');
+}
+var shareKey = '', openedAt = 0;
+function fillShare() { $('sharetext').value = shareText(); }
+function openDlg(d, ev) { openedAt = ev ? ev.timeStamp : performance.now(); if (d.showModal) d.showModal(); else d.setAttribute('open', ''); }
+function closeDlg(d) { if (d.close) d.close(); else d.removeAttribute('open'); }
+var askFn = null;
+function ask(text, ok, fn, ev) { $('asktext').textContent = text; $('askyes').textContent = ok; askFn = fn; openDlg($('askdlg'), ev); $('askno').focus(); }
+function download(name, text) {
+  var a = document.createElement('a'), url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+}
+function exportText() { if (!saveFailed && !broken) load(); return JSON.stringify({ app: 'small-ferry', v: 1, records: goodRecords(), tutorial: data.tutorial, practice: data.practice }, null, 1); }
+function readBackup(text) {
+  var o = JSON.parse(text);
+  if (!isObj(o) || o.app !== 'small-ferry' || o.v !== 1 || !isObj(o.records)) throw new Error('format');
+  var good = {}, bad = 0;
+  Object.keys(o.records).forEach(function (k) { var r = cleanRec(k, o.records[k]); if (r) good[k] = r; else bad++; });
+  return { records: good, bad: bad, tutorial: o.tutorial === true, practice: cleanPractice(o.practice) };
+}
+$('import').addEventListener('change', function () {
+  var input = this, f = input.files && input.files[0]; if (!f) return;
+  var msg = $('datamsg');
+  function fail(t) { msg.textContent = t + ' Nothing was changed.'; msg.className = 'err'; }
+  msg.textContent = ''; msg.className = '';
+  if (f.size > 5e6) { fail('That file is too large to be a Small Ferry backup.'); input.value = ''; return; }
+  var fr = new FileReader();
+  fr.onload = function () {
+    input.value = '';
+    var b;
+    try { b = readBackup(String(fr.result)); } catch (e) { fail('That file is not a Small Ferry backup.'); return; }
+    var have = Object.keys(data.records).length, n = Object.keys(b.records).length;
+    ask('Replace the ' + plural(have, 'puzzle record') + ' on this device with the ' + plural(n, 'record') + ' in this file?' + (b.bad ? ' ' + b.bad + (b.bad === 1 ? ' entry' : ' entries') + ' in the file could not be read and will be left out.' : ''), 'Replace', function () {
+      broken = false; data = { records: b.records, tutorial: b.tutorial || data.tutorial, practice: b.practice }; save(); lastTick = null; reset(); render();
+      msg.textContent = saveFailed ? 'Loaded, but this browser will not save it.' : 'Backup loaded: ' + plural(n, 'record') + '.';
+    });
+  };
+  fr.onerror = function () { input.value = ''; fail('The file could not be opened.'); };
+  fr.readAsText(f);
+});
+
+/* ---------- input ---------- */
+var lastClick = { key: '', t: -1e9 };
+document.addEventListener('click', function (ev) {
+  var b = ev.target.closest && ev.target.closest('button'); if (!b || b.type === 'submit') return;
+  var k = b.id || (b.dataset.lane !== undefined ? 'lane' + b.dataset.lane : '') || b.dataset.view || b.dataset.level || b.dataset.day || b.textContent;
+  /* Lanes: only a duplicate event from one touch (under 80 ms) is dropped, so two cars in quick succession both board.
+     Other buttons: a double tap counts once. A different button in between is never swallowed. */
+  if ((k === lastClick.key && ev.timeStamp - lastClick.t < (b.dataset.lane !== undefined ? 80 : 300)) || ev.timeStamp < quietUntil || (b.closest('dialog') && ev.timeStamp - openedAt < 300)) { ev.preventDefault(); return; }
+  lastClick = { key: k, t: ev.timeStamp };
+  if (b.dataset.lane !== undefined) load1(+b.dataset.lane);
+  else if (b.dataset.view) { if (b.dataset.view === 'today' && tut) return; setView(b.dataset.view); }
+  else if (b.dataset.level) setPractice(b.dataset.level, data.practice.n);
+  else if (b.dataset.day) { flush(); reset(); view = 'today'; if (tut) { tutHold = tut; tut = null; } dayKey = 'd:' + b.dataset.day; dayIsStale = false; quietUntil = ev.timeStamp + 300; render(); window.scrollTo(0, 0); }
+  else if (b.id === 'undo') undo();
+  else if (b.id === 'hintbtn') hint();
+  else if (b.id === 'restart') restart();
+  else if (b.id === 'sail') sail(ev.timeStamp);
+  else if (b.id === 'skip') { quietUntil = ev.timeStamp + 300; endTut(); }
+  else if (b.id === 'tutdone') { quietUntil = ev.timeStamp + 300; endTut(); }
+  else if (b.id === 'replaytut') { quietUntil = ev.timeStamp + 300; startTut(); }
+  else if (b.id === 'gonew') { quietUntil = ev.timeStamp + 300; setView('today'); }
+  else if (b.id === 'pnext' || b.id === 'nextp') setPractice(data.practice.level, data.practice.n >= 999999 ? 1 : data.practice.n + 1);
+  else if (b.id === 'topractice') { quietUntil = ev.timeStamp + 300; setView('practice'); }
+  else if (b.id === 'again') { update(key(), function (r) { r.m = []; r.replay = true; }); reset(); quietUntil = ev.timeStamp + 300; render(); }
+  else if (b.id === 'share') { shareKey = key(); $('copymsg').textContent = ''; fillShare(); openDlg($('sharedlg'), ev); }
+  else if (b.id === 'shclose') closeDlg($('sharedlg'));
+  else if (b.id === 'copy') {
+    var ta = $('sharetext'), fallback = function () { ta.focus(); ta.select(); $('copymsg').textContent = 'Could not copy automatically. The text is selected, so copy it by hand.'; };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ta.value).then(function () { $('copymsg').textContent = 'Copied.'; }, fallback); else fallback();
+  }
+  else if (b.id === 'export') { flush(); download('small-ferry-backup-' + today() + '.json', exportText()); $('datamsg').className = ''; $('datamsg').textContent = 'Backup file created.'; }
+  else if (b.id === 'clear') {
+    ask('Delete all results, streaks and unfinished puzzles on this device? This cannot be undone. Export a backup first if you want to keep them.', 'Delete', function () {
+      change(function (d) { d.records = {}; }); reset(); lastTick = null; render(); $('datamsg').className = ''; $('datamsg').textContent = 'Records cleared.';
+    }, ev);
+  }
+  else if (b.id === 'askno') closeDlg($('askdlg'));
+  else if (b.id === 'askyes') { var fn = askFn; askFn = null; closeDlg($('askdlg')); if (fn) fn(); }
+  else if (b.id === 'rawbtn') download('small-ferry-raw-data.txt', raw);
+  else if (b.id === 'freshbtn') ask('Replace the unreadable data with an empty record? Download it first if you want a copy.', 'Start fresh', function () { broken = false; data = { records: {}, tutorial: true, practice: { level: 'medium', n: 1 } }; save(); reset(); render(); }, ev);
+});
+$('pform').addEventListener('submit', function (ev) {
+  ev.preventDefault();
+  var v = $('pnum').value.trim();
+  if (!/^\d{1,6}$/.test(v) || +v < 1) { $('perr').textContent = 'Enter a whole number from 1 to 999999. Still showing no. ' + data.practice.n + '.'; $('pnum').setAttribute('aria-invalid', 'true'); return; }
+  $('pnum').removeAttribute('aria-invalid'); setPractice(data.practice.level, +v);
+});
+$('pnum').addEventListener('input', function () { $('perr').textContent = ''; this.removeAttribute('aria-invalid'); });
+document.addEventListener('keydown', function (e) {
+  if (e.repeat && (e.key === 'Enter' || e.key === ' ') && e.target.tagName === 'BUTTON') { e.preventDefault(); return; }
+  if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || !onBoard()) return;
+  if ($('sharedlg').open || $('askdlg').open || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+  var k = e.key.toLowerCase();
+  if (k === '1' || k === '2' || k === '3') { e.preventDefault(); load1(+k - 1); }
+  else if (k === 'u') { e.preventDefault(); undo(); }
+  else if (k === 'h') { e.preventDefault(); hint(); }
+  else if (k === 'r') { e.preventDefault(); restart(); }
+  else if (k === 's') { e.preventDefault(); sail(); }
+});
+
+load();
+/* A refresh in the middle of a puzzle keeps the load; the first visit starts with the practice round. */
+if (!data.tutorial && !broken) tut = { m: [], over: false };
+$('pnum').value = data.practice.n;
+render(); flush();
+})();
+</script>

@@ -161,40 +161,75 @@ function nice(s){var p=parts(s);return p?['Jan','Feb','Mar','Apr','May','Jun','J
 function dateError(s,label,noFuture){if(!s)return'';var p=parts(s);if(!p)return label+' is not a real date.';if(p[0]<2000||p[0]>2100)return label+' needs a year from 2000 to 2100.';if(noFuture&&dayNo(s)>dayNo(today()))return label+' cannot be in the future.';return''}
 /* A best-effort filter, not a guarantee: refuses what looks like a card, ID or account number or a password. */
 function secretError(text,allowPhone){
- var NUM='That looks like a card, ID or account number, so it was not saved.',PW='That looks like a password or PIN, so it was not saved. Write where to find it, never the code itself.';
- var t=String(text).normalize('NFKC').replace(/[\u2010-\u2015\u2212]/g,'-').replace(/[\u200b-\u200d\ufeff]/g,'');
- var low=t.toLowerCase();
- var PLACE=/^(in|on|at|inside|under|behind|near|with|by|book|notebook|list|manager|keeper|envelope|card|sheet|file|folder|binder|box|drawer|app|safe|word|words|hint|note|notes|page|reset|protected|kept|stored|written|lives|not|and|or|from|see|ask|located|somewhere|there|here|unknown)\b/;
- var FILL=/^(is|are|was|for|to|the|a|an|of|her|his|their|my|our|mom's|dad's|wifi|wi-fi|email|laptop|phone|computer|ipad|bank|alarm|gate|door)\b[\s]*/;
- /* password words: any value after them is refused */
- var re=/\b(passwords?|passwd|passcodes?|passphrase|pwd|pw)(?![a-z])/g,m,rest,r,v;
- while((m=re.exec(low))){
-  rest=low.slice(m.index+m[0].length).split(/[;.,](?:\s|$)|\n/)[0];
-  r=/(?:\bis\b|:|=)\s*(\S+)/.exec(rest);
-  if(r&&!PLACE.test(r[1])&&!FILL.test(r[1]))return PW;
-  v=rest.replace(/^[\s:=#\-"'(]+/,'');while(FILL.test(v))v=v.replace(FILL,'').replace(/^[\s:=#\-"'(]+/,'');
-  if(v&&!PLACE.test(v)&&/^[a-z0-9!@#$%^&*]/.test(v))return PW;
- }
- /* pin and code: refused when a number follows, or "is / :" and then a value */
- re=/\b(pins?|codes?|combo|combination)(?![a-z])/g;
- while((m=re.exec(low))){
-  if(/(postal|zip|area|dress)[\s\-]*$/.test(low.slice(0,m.index)))continue;
-  r=/^\s*(?:(?:no\.?|number)(?![a-z]))?\s*(is\b|:|=|#|-)?\s*(\S+)/.exec(low.slice(m.index+m[0].length));
-  if(r&&(/\d/.test(r[2])||(r[1]&&r[1]!=='-'&&!PLACE.test(r[2])&&!FILL.test(r[2]))))return PW;
- }
- if(/(密碼|密码)\s*(?:是|為|为|:|=)\s*(?![在放寫写收藏])\S/.test(t)||/(密碼|密码|帳號|账号|帐号|帳戶|账户|身分證|身份證|身分证|身份证|護照|护照|卡號|卡号)(?:字號|字号|號碼|号码|號|号)?\s*(?:是|為|为|:|=|#)?\s*[A-Za-z0-9!@#$%^&*]{3,}/.test(t))return PW;
- /* ID words followed by a long value, and letter-plus-digit ID shapes */
- if(/\b(passport|licen[cs]e|sin|ssn|id|account|acct|a\/c|health card|medicare|policy|card)\b\s*(?:(?:no\.?|number)(?![a-z]))?\s*(?:is\b|:|=|#)?\s*(?=[a-z]{0,3}[\s\-]?\d)[a-z]{0,3}[\s\-]?\d(?:[\s\-]?\d){4,}/.test(low))return NUM;
- if(/(^|[^a-z])[a-z]{1,3}\d{6,}/.test(low)||/\b[A-Z]{1,2}[ \-]\d{6,}/.test(t))return NUM;
+ var NUM='That looks like a card, ID or account number, so it was not saved. Write where the card or paper is kept, e.g. "blue tin, hall closet".',PW='That looks like a password or access code, so it was not saved. Write where the code is kept instead, e.g. "ask Jen" or "notebook in kitchen drawer".';
+ var t=String(text).normalize('NFKC').replace(/[\u2010-\u2015\u2212]/g,'-').replace(/[\u200b-\u200d\ufeff]/g,'').replace(/\u2019/g,"'");
  /* phone numbers, only where a phone belongs */
  var bare=false;
  if(allowPhone)t=t.replace(/\+?\(?\d(?:[\d \t.\-()]*\d)?/g,function(c){
   var n=c.replace(/\D/g,'').length,sep=/\d[\s.\-()]+\d|\)/.test(c);
   if(c.charAt(0)==='+'&&c.charAt(1)!=='0'&&n>=8&&n<=15)return' phone ';
   if(sep&&/^(1[\s.\-]?)?(\([2-9]\d\d\)|[2-9]\d\d)[\s.\-]?[2-9]\d\d[\s.\-]?\d{4}$/.test(c))return' phone ';
-  if(sep&&/^\(?0\d{1,3}\)?[\s.\-]/.test(c)&&n>=9&&n<=11&&!/^\d{3}[\s.\-]\d{3}[\s.\-]\d{3}$/.test(c))return' phone ';
+  if(sep&&/^\(?0\d{1,4}\)?[\s.\-]/.test(c)&&n>=9&&n<=11&&!/^\d{3}[\s.\-]\d{3}[\s.\-]\d{3}$/.test(c))return' phone ';
   if(/^\d+$/.test(c)&&(n===10||(n===11&&c.charAt(0)==='1')))bare=true;
   return c});
+ var low=t.toLowerCase().replace(/\b(log|sign)[ \-]?(in|on)\b(?=\s*[:=]|\s+\S*[\d@!])/g,'login').replace(/\block box\b/g,'lockbox').replace(/\bkey ?code\b/g,'code').replace(/\bwi[ \-]fi\b/g,'wifi');
+ /* words that only say where something is, or who to ask */
+ var PLACE=/^(in|on|at|under|behind|inside|near|with|by|from|and|or|not|none|no|yes|ask|see|call|book|notebook|folder|drawer|cabinet|closet|box|envelope|card|shelf|shelves|top|bottom|kitchen|hall|hallway|den|office|bedroom|bathroom|basement|attic|desk|file|binder|tin|list|manager|keeper|kept|stored|written|located|somewhere|there|here|unknown|grey|gray|blue|red|green|black|white|brown|small|big|old|new|front|back|side|upstairs|downstairs|company|bill|bills|manual|app|apps|guide|guides|details|info|information|sheet|page|note|notes|hook|hooks|wall|floor|room|unit|bank|deposit|protected|reset|hint|letter|paper|papers|wallet|purse|glovebox|car|house|home|shed|porch|painting|cupboard|pantry|fridge|taped|listed|phone|contact|knows|has|have|held|instructions|contract|receipt|warranty|sticker|mom|dad|same|drawers|boxes|where)$/;
+ var FILL=/^(key|keys|code|codes|number|no\.?|word|for|to|the|a|an|my|our|her|his|their|mom's|dad's|it|of|wifi|email|online|account|left|right|l|r|panel|system|lock|door|opens|use|uses|combo|combination|then)$/;
+ var CRED=/^(passwords?|passwd|passcodes?|passphrase|pwd|pw|pass|login|logon|user|username|userid)$/;
+ var CODE=/^(pins?|codes?|wifi|safe|alarm|lockbox|gate|garage|keypad|combo|combination|vault)$/;
+ var k=low.replace(/([:=|,;\/()"\[\]])/g,' $1 ').replace(/\.(?=\s|$)/g,' . ').replace(/([a-z])-(?=\s)/g,'$1 - ').replace(/(\s)-+(?=\s)/g,'$1- ').split(/\s+/).filter(Boolean),i,j,w,v,sep,viaCode,n,q;
+ for(i=0;i<k.length;i++){
+  w=k[i];if(!CRED.test(w)&&!CODE.test(w))continue;
+  if(/^codes?$/.test(w)&&/^(postal|zip|area|dress)$/.test(k[i-1]||''))continue;
+  sep=false;viaCode=/^codes?$/.test(w);
+  for(j=i+1;j<k.length;j++){
+   v=k[j];
+   if(v==='.'||v===';')break;
+   if(v===':'||v==='='||v==='is'||v==='are'){sep=true;continue}
+   if(/^[,\/|()\[\]"\-#]+$/.test(v))continue;
+   if(FILL.test(v)){if(/^codes?$/.test(v)||(v==='key'&&w==='wifi'))viaCode=true;continue}
+   if(/^\d+(st|nd|rd|th)$/.test(v))break;
+   if(CRED.test(v))break;
+   if(CRED.test(w)){if(!sep&&/^[a-z']+$/.test(v)&&/^(in|on|at|binder|folder|manual|receipt|letter|contract|book|card|sheet|has|knows)$/.test(k[j+1]||''))break;if(!PLACE.test(v))return PW;q=/(?:\sis|\sare|:|=)\s+([^\s.;,]+)/.exec(k.slice(j).join(' ').split(/ [.;,] /)[0]);if(q&&!PLACE.test(q[1])&&!FILL.test(q[1]))return PW;break}
+   for(n=0,q=j;q<k.length&&/^([#*]?\d[\d\-#*.]*|left|right|l|r|-|\/|,|then)$/.test(k[q]);q++)n+=k[q].replace(/\D/g,'').length;
+   if(n>=3||(/[a-z]/.test(v)&&/\d/.test(v))||/[a-z0-9][!@$%^&*]|[!@$%^&*][a-z0-9]/.test(v))return PW;
+   if(!sep&&/^[a-z']+$/.test(v)&&/^(in|on|at|binder|folder|manual|receipt|letter|contract|book|card|sheet|has|knows)$/.test(k[j+1]||''))break;
+   if((sep||viaCode)&&!PLACE.test(v)&&!/^\d{1,2}$/.test(v))return PW;
+   break;
+  }
+ }
+ /* a code-shaped number anywhere later in a sentence that mentions a lock or login */
+ var seen=false;
+ for(i=0;i<k.length;i++){
+  v=k[i];
+  if(v==='.'||v===';'){seen=false;continue}
+  if(CRED.test(v)||(CODE.test(v)&&!(/^codes?$/.test(v)&&/^(postal|zip|area|dress)$/.test(k[i-1]||'')))){seen=true;continue}
+  if(seen&&!/^(unit|box|apt|suite|room|shelf|hook|folder|drawer|floor|#)$/.test(k[i-1]||'')&&!/^(19|20)\d\d$/.test(v)&&(/^[#*]?\d{4,}#?$/.test(v)||/^[#*]\d{3,}$|^\d{3,}#$/.test(v)||/^\d{1,3}(-\d{1,3}){2,}$/.test(v)))return PW;
+ }
+ /* an email address followed by a second thing */
+ var em=/[^\s@\/:|=,]+@[^\s@\/:|=,]+\.[a-z]{2,}(?:\s*[\/:|=]\s*|\s+-\s+)([^\s]+)/.exec(low);
+ if(em&&!PLACE.test(em[1])&&em[1].indexOf('@')<0&&em[1]!=='phone')return PW;
+ /* a single word that mixes letters, digits and symbols, or letters and a long number */
+ var words=t.split(/[\s,;:=\/|()"\[\]]+/),x;
+ for(i=0;i<words.length;i++){
+  x=words[i].replace(/\.+$/,'');
+  if(!/[a-z]/i.test(x)||!/\d/.test(x)||/^[^@]+@[^@]+\.[a-z]{2,}$/i.test(x)||/^(https?:|www\.)/i.test(x))continue;
+  if(/^(box|unit|apt|no\.?|folder|drawer|shelf|suite|room)#?\d+[a-z]?$/i.test(x))continue;
+  if(/[!@#$%^&*?_+=~]/.test(x))return PW;
+  if(x.replace(/[^a-z]/gi,'').length>=3&&x.replace(/\D/g,'').length>=4&&!/^(unit|box|apt|suite|room|shelf|tax|since|hwy|route|fy)\-?\d+$/i.test(x)&&!/^\d{4}(s|tax|taxes)$/i.test(x))return PW;
+ }
+ /* Chinese access and ID words */
+ var zh=/(密碼|密码|帳號|账号|帐号|帳戶|账户|保險箱|保险箱|門鎖|门锁|警報|警报|大門|大门|鐵門|身分證|身份證|身分证|身份证|護照|护照|卡號|卡号)(?:的)?(?:密碼|密码|代碼|代码|字號|字号|號碼|号码|號|号)?\s*(是|為|为|:|=|#)?\s*([^\s,。;]*)/g,z;
+ while((z=zh.exec(t))){
+  var after=z[3];
+  if(/^[#*]?\d[\d\s\-#*]{2,}/.test(t.slice(z.index+z[0].length-after.length)))return PW;
+  if(/^[A-Za-z0-9!@#$%^&*]*[A-Za-z!@#$%^&*][A-Za-z0-9!@#$%^&*]*$/.test(after)&&after.length>=3&&!/^(wifi|app|ipad)$/i.test(after))return PW;
+  if(z[2]&&after&&!/^[在放寫写收藏問问跟找貼贴夾夹]/.test(after))return PW;
+ }
+ /* ID words followed by a long value, and letter-plus-digit ID shapes */
+ if(/\b(passport|licen[cs]e|sin|ssn|id|account|acct|a\/c|health card|medicare|policy|card)\b\s*(?:(?:no\.?|number)(?![a-z]))?\s*(?:is\b|:|=|#)?\s*(?=[a-z]{0,3}[\s\-]?\d)[a-z]{0,3}[\s\-]?\d(?:[\s\-]?\d){4,}/.test(low))return NUM;
+ if(/(^|[^a-z])[a-z]{1,3}\d{6,}/.test(low)||/\b[A-Z]{1,2}[ \-]\d{6,}/.test(t))return NUM;
  if(bare)return'Is this a phone number? Add spaces or dashes, like 604-555-0188 or 0912-345-678, and it can be saved.';
  /* dates and year lists are not numbers to hide */
  t=t.replace(/\b(19|20)\d\d[\-\/.](0?[1-9]|1[0-2])[\-\/.](0?[1-9]|[12]\d|3[01])\b/g,' date ').replace(/\b\d{1,2}[\-\/.]\d{1,2}[\-\/.](19|20)\d\d\b/g,' date ').replace(/\b(19|20)\d\d(?:\s*(?:,|-|\/|&|to|and)\s*(19|20)\d\d\b)+/g,' years ');

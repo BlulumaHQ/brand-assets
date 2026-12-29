@@ -450,7 +450,7 @@ var CSSPCT=/(^|;)\s*(x|y|width|height|cx|cy|r|rx|ry|stroke-width|font-size)\s*:[
 function hasPercent(el){
   var list=el.getElementsByTagName('*');
   var css=Array.prototype.some.call(el.getElementsByTagNameNS(SVGNS,'style'),function(st){
-    var m,re=/([^{}]+)\{([^{}]*)\}/g,t=dropAtRules(st.textContent);
+    var m,re=/([^{}]+)\{([^{}]*)\}/g,t=st.textContent.replace(/\/\*[\s\S]*?\*\//g,' ');
     while((m=re.exec(t)))if(!/^\s*(svg|:root)\s*$/.test(m[1])&&CSSPCT.test(m[2]))return true;
     return false;
   });
@@ -513,6 +513,7 @@ function scan(el,box,long,thr){
 }
 /* shape outlines from a sandboxed, script-free frame, in root user units: finds what a pixel scan can miss */
 function geometry(el){
+  var t0=performance.now();function late(){if(performance.now()-t0>1200)throw new Error('too slow')}
   var f=document.createElement('iframe');f.setAttribute('sandbox','allow-same-origin');f.setAttribute('aria-hidden','true');f.tabIndex=-1;
   f.style.cssText='position:absolute;left:-10000px;top:0;width:600px;height:600px;border:0;visibility:hidden';
   document.body.appendChild(f);
@@ -520,25 +521,28 @@ function geometry(el){
     var d=f.contentDocument,root=d.importNode(el,true),vb=viewBox(el.getAttribute('viewBox'));
     stripRootStyle(root);d.body.appendChild(root);
     root.setAttribute('width','600');root.setAttribute('height','600');pinSize(root,'600px','600px');
-    var inv=root.getScreenCTM().inverse(),out=[],list=root.querySelectorAll('path,rect,circle,ellipse,line,polyline,polygon,text,image,use');
-    for(var i=0;i<list.length&&i<3000;i++){
+    var inv=root.getScreenCTM().inverse(),out=[],list=root.querySelectorAll('path,rect,circle,ellipse,line,polyline,polygon,image,use');
+    if(list.length>3000)return null;
+    for(var i=0;i<list.length;i++){
+      late();
       var e=list[i],p=e,shown=true;
       if(e.closest('defs,clipPath,mask,pattern,marker,symbol'))continue;
       var cs=f.contentWindow.getComputedStyle(e);
-      if(cs.visibility!=='visible')continue;
+      if(cs.visibility!=='visible'||!e.getClientRects().length)continue;
       for(;p&&p!==d.body;p=p.parentNode){var q=f.contentWindow.getComputedStyle(p);if(q.display==='none'||parseFloat(q.opacity)===0){shown=false;break}}
       if(!shown)continue;
       var ln=e.localName;
-      if(!/^(text|image|use)$/.test(ln)&&(ln==='line'||cs.fill==='none'||parseFloat(cs.fillOpacity)===0)&&(cs.stroke==='none'||parseFloat(cs.strokeOpacity)===0||parseFloat(cs.strokeWidth)===0))continue;
+      if(!/^(image|use)$/.test(ln)&&(ln==='line'||cs.fill==='none'||parseFloat(cs.fillOpacity)===0)&&(cs.stroke==='none'||parseFloat(cs.strokeOpacity)===0||parseFloat(cs.strokeWidth)===0))continue;
       try{
         var m=e.getScreenCTM();if(!m)continue;m=inv.multiply(m);
-        var pts=[],len=e.getTotalLength?e.getTotalLength():0;
-        if(len>0)for(var j=0;j<=200;j++)pts.push(e.getPointAtLength(len*j/200));
+        /* the plain box is exact unless the shape is turned or slanted; only then walk its outline */
+        var pts=[],flat=(Math.abs(m.b)+Math.abs(m.c)<1e-9)||(Math.abs(m.a)+Math.abs(m.d)<1e-9),len=!flat&&e.getTotalLength?e.getTotalLength():0;
+        if(len>0)for(var j=0;j<=200;j++){late();pts.push(e.getPointAtLength(len*j/200))}
         else{var b=e.getBBox();if(!b.width&&!b.height)continue;pts=[{x:b.x,y:b.y},{x:b.x+b.width,y:b.y},{x:b.x,y:b.y+b.height},{x:b.x+b.width,y:b.y+b.height}]}
         var x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
         pts.forEach(function(pt){var x=m.a*pt.x+m.c*pt.y+m.e,y=m.b*pt.x+m.d*pt.y+m.f;x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)});
         out.push([x0,y0,x1,y1]);
-      }catch(err){}
+      }catch(err){if(err.message==='too slow')throw err}
     }
     return out;
   }catch(err){return null}

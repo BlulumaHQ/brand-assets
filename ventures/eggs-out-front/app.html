@@ -322,7 +322,7 @@ function guardedOutput(what,fn){
 /* A button or checkbox press must not move under the pointer: keep focus on mousedown, then commit the focused field inside the click. */
 var root=document.querySelector('.eof');
 root.addEventListener('mousedown',function(e){if(e.target.closest('button,.tick'))e.preventDefault()});
-root.addEventListener('click',function(e){var a=document.activeElement,t=e.target.closest('button,.tick');if(t&&a&&a!==t&&root.contains(a)&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)&&!t.contains(a)&&!a.form)a.blur()},true);
+root.addEventListener('click',function(e){var a=document.activeElement,t=e.target.closest('button,.tick');if(t&&a&&a!==t&&root.contains(a)&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)&&!t.contains(a)&&!a.form){var c=e.target.type==='checkbox'?e.target:null,v=c&&c.checked;a.blur();if(c)c.checked=v}},true); /* the box has already flipped when click fires; the redraw must not undo it */
 
 /* The first edit makes all seven days the user's. Other example days go back to closed, so no made-up time stays. */
 function ownHours(s,i){s.ex.days.forEach(function(x,j){if(!x)return;if(j===i)s.hours[j].o=s.hours[j].c='';else s.hours[j]={m:'closed',o:'',c:''};s.ex.days[j]=false})}

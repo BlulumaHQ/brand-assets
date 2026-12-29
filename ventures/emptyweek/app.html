@@ -462,6 +462,9 @@ document.addEventListener('input',function(e){
  if(el.id==='week'){var u=cur();view.week=+el.value;$('weektext').textContent=slideText(u,pick(u),view.week)}
 });
 document.addEventListener('focusout',function(e){commit(e.target)});
+/* leaving the page does not blur the field: store what is on screen (invalid text is still refused) */
+function leave(){var el=document.activeElement;if(el&&el.dataset)commit(el)}
+window.addEventListener('pagehide',leave);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')leave()});
 document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.f)commit(e.target)});
 document.addEventListener('change',function(e){
  var el=e.target;

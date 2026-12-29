@@ -79,8 +79,8 @@ Break-even for $2,500 against $2,350: moving in 2027-01-23 (d*=22) gives 11 full
 9 of 31 days (725.81) = 28,225.81. One day later gives 8 days (645.16) = 28,145.16, under 28,200.
 
 ## Saving, names and wording (added after acceptance review)
-- A typed value is previewed but stored only when the field is left (or Enter). Invalid or half-typed values are
-  never stored; if the page is rebuilt while typing, the half-typed value is dropped.
+- A typed value is previewed but stored only when the field is left, on Enter, or when the page is left, reloaded or hidden. Invalid values are
+  never stored; if another tab saves and the page is rebuilt while typing, the value being typed is dropped.
 - The first change to the sample vacancy removes " (sample)" from its default name (not from a name the user typed).
 - A new waiting option is named "Wait option n", n >= its position, not already used. Card title = that name.
   Offers with the same name are shown with " (#position)".

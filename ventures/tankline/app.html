@@ -1,0 +1,990 @@
+<style>
+:root{--bg:#ffffff;--surface:#f4f5f6;--ink:#17191c;--muted:#50565e;--line:#cdd1d6;--field:#7b828c;--accent:#14636b;--accent-ink:#ffffff;--water:#14636b;--bad:#a4271b;--warn-bg:#fdf0d5;--warn-ink:#4f3500;
+--font:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--num:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--font);overflow-wrap:anywhere}
+h1,h2,h3{text-wrap:balance;margin:0;line-height:1.2}
+h2{font-size:19px;margin-bottom:8px}h3{font-size:16px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;min-width:44px;border:1px solid var(--field);background:var(--bg);border-radius:6px;padding:8px 14px;font-weight:600;cursor:pointer}
+button.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+button:disabled,button[aria-disabled=true]{opacity:.45;cursor:default}
+input,select,textarea{width:100%;min-height:44px;border:1px solid var(--field);border-radius:6px;background:var(--bg);padding:8px 10px}
+input[type=checkbox]{width:22px;height:22px;min-height:0;flex:none;margin:0;accent-color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+label{display:block;font-size:14px;color:var(--muted);font-weight:600}
+label>input,label>select,label>textarea{display:block;margin-top:4px;font-size:16px;font-weight:400;color:var(--ink)}
+label.check{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px;font-weight:400;color:var(--ink)}
+.strip{background:var(--ink);color:var(--bg);font-size:13px;padding:6px 16px;text-align:center}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px 96px}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 0 8px}
+h1{font-size:22px;flex:none;overflow-wrap:normal}
+.nw{white-space:nowrap}
+header span{font-size:13px;color:var(--muted)}
+.warn{background:var(--warn-bg);color:var(--warn-ink);padding:10px 12px;margin:0 0 8px;border:1px solid var(--warn-ink)}
+.demo{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--surface);border:1px solid var(--line);padding:6px 8px 6px 12px;margin-bottom:8px;font-size:14px}
+.demo button{flex:none}
+.datebar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center}
+.datebar input{text-align:center}
+.dayname{margin:6px 0 0;font-size:14px;color:var(--muted)}
+.dayname button{margin-left:8px}
+#answer{border-top:3px solid var(--ink);border-bottom:1px solid var(--line);padding:14px 0;margin-top:10px}
+#main-answer{font-size:24px;font-weight:700;line-height:1.25;margin:0;text-wrap:balance}
+#answer.bad #main-answer{color:var(--bad)}
+#answer p.more{margin:8px 0 0;font-size:15px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:28px;margin-top:16px}
+@media(min-width:900px){.cols{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:40px}#main-answer{font-size:32px}}
+.col{min-width:0;display:flex;flex-direction:column;gap:24px}
+.jobs{list-style:none;margin:0;padding:0}
+.job{border-top:1px solid var(--line);padding:12px 0}
+.job.done h3{color:var(--muted)}
+.jobhead{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.meta{font-size:14px;color:var(--muted);margin:2px 0}
+.lv{font-family:var(--num);font-size:14px;margin:6px 0 4px}
+.bar{position:relative;height:12px;background:var(--surface);border:1px solid var(--field);margin:4px 0}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--water)}
+.bar b{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+.bar.low i{background:var(--bad)}
+.refill{border-top:1px solid var(--line);background:var(--surface);padding:10px 12px;font-weight:600}
+.badtext{color:var(--bad);font-weight:600}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.donebox{margin-top:8px;max-width:360px}
+.err{color:var(--bad);font-size:14px;font-weight:600;margin:4px 0 0;min-height:0}
+.err:empty{display:none}
+.hint{font-size:13px;color:var(--muted);margin:4px 0}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.grid>.full{grid-column:1/-1}
+form.box{border:1px solid var(--field);padding:12px;border-radius:6px}
+.urow{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:4px 10px;align-items:center;margin-bottom:6px}
+.urow label{color:var(--ink);font-weight:400;font-size:15px}
+.urow .hint,.urow .err,.urow .avg{grid-column:1/-1;margin:0}
+.avg{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:13px}
+.urow:has(.avg){margin-bottom:20px}
+.vgroup{border-top:1px solid var(--line);padding:10px 0}
+.vhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.addrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end;margin-top:8px}
+.stale .calc{visibility:hidden}
+details>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+textarea#copytext{font:13px/1.4 var(--num);height:180px}
+#toast{position:fixed;left:8px;right:8px;bottom:8px;max-width:520px;margin:0 auto;background:var(--ink);color:var(--bg);border-radius:6px;padding:8px 8px 8px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+#toast[hidden]{display:none}
+#toast button{background:transparent;color:var(--bg);border-color:var(--bg)}
+.hp{position:absolute;left:-9999px;width:1px;height:1px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+[hidden]{display:none!important}
+</style>
+<div class="strip">Early test. Free to use while we test.</div>
+<div class="wrap" id="app">
+<header><h1>Tankline</h1><span>Today's jobs against the water in your tank</span></header>
+<div id="storewarn" class="warn" role="alert" hidden></div>
+<div id="demo"></div>
+<div class="datebar">
+<button type="button" id="prev" aria-label="Previous day">&larr;</button>
+<label><span class="sr">Day shown</span><input type="date" id="date" min="2000-01-01" max="2100-12-31"></label>
+<button type="button" id="next" aria-label="Next day">&rarr;</button>
+</div>
+<p class="err" id="date-err" aria-live="polite"></p>
+<div class="dayname" id="dayname"></div>
+<section id="answer" aria-live="polite"></section>
+<div class="cols">
+<div class="col">
+<section aria-labelledby="h-jobs">
+<h2 id="h-jobs">Jobs, in the order you do them</h2>
+<div id="daytop"></div>
+<div id="joblist"></div>
+<div class="acts" id="jobacts"></div>
+<div id="formslot"></div>
+<div id="copyslot"></div>
+</section>
+</div>
+<div class="col">
+<section aria-labelledby="h-tank"><h2 id="h-tank">Your tank</h2>
+<form id="tankform" class="grid" novalidate>
+<label class="full">Units<select id="unit"><option value="gal">US gallons</option><option value="L">Litres</option></select></label>
+<label><span id="l-cap">Tank size</span><input id="cap" inputmode="decimal" autocomplete="off" aria-describedby="cap-err"><span class="err" id="cap-err" aria-live="polite"></span></label>
+<label><span id="l-res">Keep in reserve</span><input id="res" inputmode="decimal" autocomplete="off" aria-describedby="res-err"><span class="err" id="res-err" aria-live="polite"></span></label>
+<label class="full"><span id="l-flow">Fill hose flow (optional)</span><input id="flow" inputmode="decimal" autocomplete="off" aria-describedby="flow-err"><span class="err" id="flow-err" aria-live="polite"></span></label>
+<button class="pri full" type="submit">Save tank</button>
+</form>
+<div id="weight"></div>
+</section>
+<section aria-labelledby="h-use"><h2 id="h-use">Water per job</h2><div id="usage"></div>
+<form class="addrow" id="addveh" novalidate><label>New vehicle type<input id="newveh" maxlength="30" autocomplete="off"></label><button type="submit">Add vehicle</button></form><p class="err" id="newveh-err" aria-live="polite"></p>
+<form class="addrow" id="addsvc" novalidate><label>New service<input id="newsvc" maxlength="30" autocomplete="off"></label><button type="submit">Add service</button></form><p class="err" id="newsvc-err" aria-live="polite"></p>
+</section>
+<section aria-labelledby="h-back"><h2 id="h-back">Undo and backup</h2>
+<button type="button" id="undolast">Undo last change</button><div id="history"></div>
+<p class="hint">Your data stays in this browser on this device only. Download a backup if you do not want to lose it.</p>
+<div class="acts"><button type="button" id="export">Download backup</button><button type="button" id="importbtn">Import backup</button><input type="file" id="file" accept=".json,application/json" hidden></div>
+<p class="err" id="file-err" aria-live="polite"></p><div id="importask"></div>
+</section>
+<section aria-labelledby="h-out"><h2 id="h-out">What this leaves out</h2>
+<ul>
+<li>No map and no route planning. You set the order.</li>
+<li>No advice on local drainage or wash water rules. Ask your city or county.</li>
+<li>No check that your vehicle can legally or safely carry the water.</li>
+<li>No tank sensor. The numbers come from what you type.</li>
+<li>Spills, leaks, pre-rinse on a very dirty car and water stuck below the outlet are not counted. Your reserve is there for that.</li>
+</ul></section>
+<section aria-labelledby="h-fb"><h2 id="h-fb">Tell us what is missing</h2>
+<form data-signup data-ok="Thanks. We read every note.">
+<label>Your email<input type="email" name="email" required autocomplete="email"></label>
+<label style="margin-top:8px">Note (optional)<textarea name="note" rows="3"></textarea></label>
+<label class="check"><input type="checkbox" name="consent" value="1" required><span>I agree to receive email updates about this project from Bluluma Design. I can unsubscribe at any time.</span></label>
+<input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+<button type="submit">Send note</button><p data-msg role="status"></p>
+</form></section>
+</div>
+</div>
+</div>
+<div id="toast" role="status" hidden><span id="toasttext"></span><button type="button" id="undo">Undo</button></div>
+<script>
+(function(){
+'use strict';
+var KEY='tankline-v1',GAL=37854117840,LIT=1e10,MAXCAP=5000*GAL,MAXFLOW=100*GAL;
+var $=function(i){return document.getElementById(i)};
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function has(o,k){return Object.prototype.hasOwnProperty.call(o,k)}
+function copy(o){return JSON.parse(JSON.stringify(o))}
+
+/* ---- units: every volume is an integer number of 1e-10 litre, so switching units never changes a stored value ---- */
+function tenth(unit){return unit==='L'?LIT/10:GAL/10}
+function fmt(u,unit,mode){var t=tenth(unit),n=mode==='floor'?Math.floor(u/t):mode==='ceil'?Math.ceil(u/t):Math.floor((u+t/2)/t);return (n%10?(n/10).toFixed(1):String(n/10))}
+function vol(u,unit,mode){return fmt(u,unit,mode)+' '+unit}
+/* returns {v} or {e} */
+function parseVol(text,unit,max,o){
+  o=o||{};var s=String(text).trim();
+  if(s===''){return o.blank?{v:null}:{e:'Type a number.'}}
+  if(/^-/.test(s))return{e:'This cannot be negative.'};
+  if(!/^(\d+(\.\d?)?|\.\d)$/.test(s))return{e:'Numbers only, with at most one decimal.'};
+  var v=Math.round(Number(s)*10)*tenth(unit);
+  if(v>max)return{e:'Too large. The most is '+fmt(max,unit,'floor')+' '+unit+'.'};
+  if(o.positive&&v===0)return{e:'Must be more than 0.'};
+  return{v:v}
+}
+
+/* ---- water plan (see the spec) ---- */
+function compute(cap,reserve,start,jobs){
+  var level=start==null?cap:Math.min(start,cap),rows=[],i,j,now,refills=[],order=[];
+  jobs.forEach(function(x,k){if(x.done)order.push(k)});
+  jobs.forEach(function(x,k){if(!x.done)order.push(k)});
+  var doneCount=order.length-jobs.filter(function(x){return !x.done}).length;
+  /* null = unknown: a job with no water amount makes every level after it unknown until a fill or a reading */
+  function down(l,n){return l===null||n===null?null:Math.max(0,l-n)}
+  for(i=0;i<doneCount;i++){
+    j=jobs[order[i]];var b=j.filled?cap:level,a,out=false;
+    if(j.reading!=null)a=Math.min(j.reading,cap);else{a=down(b,j.need);out=a!==null&&j.need>b}
+    rows[order[i]]={before:b,after:a,out:out,done:true};level=a;
+  }
+  now=level;
+  var asis=level,firstShort=null,firstOver=null;
+  for(i=doneCount;i<order.length;i++){
+    var k=order[i];j=jobs[k];
+    if(j.canFill){level=cap;asis=cap}
+    var over=j.need!==null&&j.need>0&&j.need>cap-reserve,refill=false;
+    if(j.need>0&&level!==null){
+      refill=over?level<cap:level-j.need<reserve;
+      if(firstShort===null&&asis-j.need<reserve)firstShort=k;
+    }
+    if(refill){level=cap;refills.push({at:k,pos:i})}
+    if(over&&firstOver===null)firstOver=k;
+    rows[k]={before:level,after:down(level,j.need),over:over,refill:refill,short:level===null||j.need===null?0:Math.max(0,j.need-level),done:false};
+    level=rows[k].after;asis=down(asis,j.need);
+  }
+  /* smallest amount to add at each planned refill, assuming you add only that much each time */
+  var m=now,r=0;
+  for(i=doneCount;i<order.length;i++){
+    k=order[i];j=jobs[k];
+    if(j.canFill)m=cap;
+    if(r<refills.length&&refills[r].pos===i){
+      var seg=0,p,unsure=false;
+      for(p=i;p<order.length;p++){
+        if(p>i&&(jobs[order[p]].canFill||(r+1<refills.length&&refills[r+1].pos===p)))break;
+        if(jobs[order[p]].need===null)unsure=true;else seg+=jobs[order[p]].need;
+      }
+      var add=rows[k].over||unsure?cap-m:Math.max(0,reserve+seg-m);
+      refills[r].add=add;refills[r].full=unsure;refills[r].toFull=cap-m;m+=add;r++;
+    }
+    m=down(m,j.need);
+  }
+  return{rows:rows,order:order,doneCount:doneCount,now:now,end:level,refills:refills,firstShort:firstShort,firstOver:firstOver}
+}
+
+/* ---- data ---- */
+function pad(n){return (n<10?'0':'')+n}
+function dkey(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function today(){return dkey(new Date())}
+function parts(s){return s.split('-').map(Number)}
+function toDate(s){var p=parts(s);return new Date(p[0],p[1]-1,p[2],12)}
+function addDays(s,n){var d=toDate(s);d.setDate(d.getDate()+n);return dkey(d)}
+function validDate(s){return typeof s==='string'&&/^\d{4}-\d\d-\d\d$/.test(s)&&s>='2000-01-01'&&s<='2100-12-31'&&dkey(toDate(s))===s}
+var seq=0;
+function uid(p){seq++;return p+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36)+seq}
+var VEH=[['car','Car'],['suv','SUV'],['truck','Truck'],['van','Van']],SVC=[['wash','Maintenance wash'],['full','Full detail'],['rinseless','Rinseless wash']];
+var EXAMPLE={car:[12,25,3],suv:[16,32,4],truck:[18,38,5],van:[20,40,5]};
+function job(o){var j={id:o.id||uid('j'),time:'09:00',nextDay:false,note:'',veh:'car',svc:'wash',use:null,supply:'tank',canFill:false,done:false,filled:false,reading:null,used:null,frozen:null,sample:false,off:0};for(var k in o)j[k]=o[k];return j}
+function fresh(){
+  var table={};VEH.forEach(function(v){SVC.forEach(function(s,i){table[v[0]+'|'+s[0]]=EXAMPLE[v[0]][i]*GAL})});
+  return{settings:{unit:'gal',cap:100*GAL,reserve:20*GAL,flow:5*GAL,sample:true},
+    vehicles:VEH.map(function(v){return{id:v[0],name:v[1]}}),services:SVC.map(function(s){return{id:s[0],name:s[1]}}),table:table,edited:[],days:{}}
+}
+function demo(){
+  var S=fresh(),t=today(),y=addDays(t,-1);
+  S.days[t]={start:null,jobs:[
+    job({id:'s1',time:'08:00',note:'Oak Ave, RAV4',veh:'suv',svc:'full',sample:true}),
+    job({id:'s2',time:'10:00',note:'Birch Ct, Civic',veh:'car',svc:'wash',sample:true}),
+    job({id:'s3',time:'11:30',note:'Cedar Dr, Highlander',veh:'suv',svc:'wash',sample:true}),
+    job({id:'s4',time:'13:30',note:'Maple St, F-150',veh:'truck',svc:'full',sample:true}),
+    job({id:'s5',time:'16:00',note:'Elm St, Corolla',veh:'car',svc:'rinseless',sample:true})]};
+  if(validDate(y))S.days[y]={start:null,jobs:[
+    job({id:'s6',time:'09:00',note:'Pine Rd, CR-V',veh:'suv',svc:'wash',done:true,frozen:16*GAL,reading:83*GAL,used:17*GAL,sample:true,off:-1}),
+    job({id:'s7',time:'11:00',note:'Ash Ln, Tacoma',veh:'truck',svc:'wash',done:true,frozen:18*GAL,reading:62*GAL,used:21*GAL,sample:true,off:-1})]};
+  return S
+}
+/* move untouched example days so they stay on today and yesterday */
+function roll(S){
+  var t=today(),move=[];
+  Object.keys(S.days).forEach(function(d){
+    var day=S.days[d];
+    if(!day.jobs.length||day.start!=null||!day.jobs.every(function(j){return j.sample&&j.off===day.jobs[0].off}))return;
+    var to=addDays(t,day.jobs[0].off);
+    if(to!==d&&validDate(to))move.push([d,to]);
+  });
+  if(!move.length)return false;
+  var held=move.map(function(m){var x=S.days[m[0]];delete S.days[m[0]];return x});
+  move.forEach(function(m,i){
+    var there=S.days[m[1]];
+    if(there&&(there.jobs.length||there.start!=null))S.days[m[0]]=held[i];else S.days[m[1]]=held[i];
+  });
+  return true
+}
+/* strict check of saved or imported data; throws a sentence on anything odd */
+function clean(d){
+  function no(w){throw new Error(w)}
+  function obj(x,w){if(!x||typeof x!=='object'||Array.isArray(x))no(w+' is missing or not valid.');return x}
+  function num(x,max,w,nul){if(x===null&&nul)return null;if(typeof x!=='number'||!Number.isInteger(x)||x<0||x>max)no(w+' is not a valid number.');return x}
+  function str(x,max,w){if(typeof x!=='string'||x.length>max)no(w+' is not valid text.');return x.replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g,' ')}
+  function bool(x,w){if(typeof x!=='boolean')no(w+' is not true or false.');return x}
+  function id(x){if(typeof x!=='string'||!/^[A-Za-z0-9_-]{1,40}$/.test(x)||x in Object.prototype||x==='prototype')no('An id is not valid.');return x}
+  function list(x,max,w){if(!Array.isArray(x)||x.length>max)no(w+' is not a valid list.');return x}
+  obj(d,'The data');var s=obj(d.settings,'Tank settings');
+  if(s.unit!=='gal'&&s.unit!=='L')no('The unit is not gal or L.');
+  var out={settings:{unit:s.unit,cap:num(s.cap,MAXCAP,'Tank size',true),reserve:num(s.reserve,MAXCAP,'Reserve'),flow:num(s.flow,MAXFLOW,'Hose flow',true),sample:bool(s.sample,'Example flag')},vehicles:[],services:[],table:{},edited:[],days:{}};
+  if(out.settings.cap!==null&&(out.settings.cap===0||out.settings.reserve>=out.settings.cap))no('The reserve must be smaller than the tank.');
+  if(out.settings.flow===0)no('Hose flow cannot be 0.');
+  ['vehicles','services'].forEach(function(k){
+    var seen={};list(d[k],30,k).forEach(function(v){obj(v,k);var i=id(v.id);if(seen[i])no('Two '+k+' share an id.');seen[i]=1;var n=str(v.name,30,'A name').trim();if(!n)no('A name is empty.');out[k].push({id:i,name:n})});
+    if(!out[k].length)no('There are no '+k+'.');
+  });
+  var tb=obj(d.table,'The water table'),ed=list(d.edited,900,'Edited list');
+  out.vehicles.forEach(function(v){out.services.forEach(function(sv){var k=v.id+'|'+sv.id;if(!has(tb,k))no('A water amount is missing.');out.table[k]=num(tb[k],MAXCAP,'A water amount',true)})});
+  ed.forEach(function(k){if(typeof k==='string'&&has(out.table,k)&&out.edited.indexOf(k)<0)out.edited.push(k)});
+  var days=obj(d.days,'Days'),keys=Object.keys(days),ids={};
+  if(keys.length>4000)no('Too many days.');
+  keys.sort().forEach(function(k){
+    if(!validDate(k))no('A date is not valid.');
+    var day=obj(days[k],'A day'),jobs=[];
+    list(day.jobs,40,'Jobs').forEach(function(j){
+      obj(j,'A job');var i=id(j.id);if(has(ids,i))no('Two jobs share an id.');ids[i]=1;
+      if(typeof j.time!=='string'||!/^([01]\d|2[0-3]):[0-5]\d$/.test(j.time))no('A start time is not valid.');
+      var veh=id(j.veh),svc=id(j.svc);
+      if(!has(out.table,veh+'|'+svc))no('A job uses a vehicle or service that is not in the list.');
+      if(j.supply!=='tank'&&j.supply!=='customer')no('A water source is not valid.');
+      if(j.off!==0&&j.off!==-1)no('An example day is not valid.');
+      jobs.push({id:i,time:j.time,nextDay:bool(j.nextDay,'Next day'),note:str(j.note,80,'A note'),veh:veh,svc:svc,use:num(j.use,MAXCAP,'Job water',true),supply:j.supply,canFill:bool(j.canFill,'Fill flag'),done:bool(j.done,'Done flag'),filled:bool(j.filled,'Filled flag'),reading:num(j.reading,MAXCAP,'A tank reading',true),used:num(j.used,MAXCAP,'Used water',true),frozen:num(j.frozen,MAXCAP,'Job water',true),sample:bool(j.sample,'Example flag'),off:j.off});
+    });
+    out.days[k]={start:num(day.start,MAXCAP,'Starting water',true),jobs:jobs};
+  });
+  return out
+}
+
+var S,canStore=true,brokenRaw=null;
+function readStore(){
+  var raw;
+  try{raw=localStorage.getItem(KEY)}catch(e){canStore=false;return null}
+  if(raw===null)return null;
+  try{return clean(JSON.parse(raw))}catch(e){brokenRaw=raw;return null}
+}
+function warn(t){var w=$('storewarn');w.textContent=t;w.hidden=!t}
+function save(){
+  try{
+    if(brokenRaw!==null){localStorage.setItem('tankline-unreadable',brokenRaw);brokenRaw=null}
+    localStorage.setItem(KEY,JSON.stringify(S));canStore=true;warn('');
+  }catch(e){canStore=false;warn('This browser is not saving your changes. They will be lost when you close this page. Download a backup now.')}
+}
+S=readStore();
+if(!S){S=demo();if(brokenRaw!==null)warn('Your saved data could not be read, so the example is shown. The old data is kept in this browser.');else if(canStore)save();else warn('This browser is not saving your changes. They will be lost when you close this page.')}
+else if(roll(S))save();
+
+/* ---- view state ---- */
+var pinned=null,lastToday=today(),editing=null,tankDirty=false,tankExact={},drafts={},hist=[],locked=false,armed=null,lastPoint={x:0,y:0,kb:false},addedAt=0,pendingImport=null,copyOpen=false;
+function cur(){return pinned||today()}
+function dayOf(d){return S.days[d]||{start:null,jobs:[]}}
+function vname(id){var v=S.vehicles.filter(function(x){return x.id===id})[0];return v?v.name:''}
+function sname(id){var v=S.services.filter(function(x){return x.id===id})[0];return v?v.name:''}
+/* null = no water amount yet */
+function effUse(j){return j.use!=null?j.use:(j.done&&j.frozen!=null?j.frozen:S.table[j.veh+'|'+j.svc])}
+function engineJobs(day){return day.jobs.map(function(j){return{need:j.supply==='customer'?0:effUse(j),canFill:j.canFill,done:j.done,filled:j.filled,reading:j.reading}})}
+function plan(d){var day=dayOf(d),s=S.settings;return compute(s.cap,s.reserve,day.start,engineJobs(day))}
+/* measured use: only when the level before the job is known from a fill, the day start or the last reading */
+function recordUse(day){
+  if(S.settings.cap==null)return;
+  var cap=S.settings.cap,solid=day.start==null?cap:Math.min(day.start,cap);
+  day.jobs.forEach(function(j){
+    if(!j.done){j.used=null;return}
+    var b=j.filled?cap:solid,r=j.reading==null?null:Math.min(j.reading,cap);
+    j.used=(j.supply==='tank'&&r!=null&&b!=null&&b-r>0)?b-r:null;
+    solid=r;
+  });
+}
+function average(veh,svc){
+  var got=[];
+  Object.keys(S.days).sort().reverse().forEach(function(d){
+    S.days[d].jobs.slice().reverse().forEach(function(j){if(got.length<5&&j.veh===veh&&j.svc===svc&&j.done&&j.used!=null)got.push(j.used)});
+  });
+  if(!got.length)return null;
+  return{n:got.length,v:Math.round(got.reduce(function(a,b){return a+b},0)/got.length)}
+}
+
+/* submit lock for Enter and double clicks on forms */
+function guard(){if(locked)return false;locked=true;setTimeout(function(){locked=false},400);return true}
+/* after a change, the same spot (or a repeated key) is ignored until the pointer moves away or 1.2 s pass */
+function arm(){armed={x:lastPoint.x,y:lastPoint.y,kb:lastPoint.kb,t:Date.now()}}
+function reload(){var r=canStore?readStore():null;if(r)S=r}
+
+/* history: every step remembers only the items it changed, so undoing it leaves the rest alone */
+function items(st){
+  var m={unit:st.settings.unit,tank:{cap:st.settings.cap,reserve:st.settings.reserve,flow:st.settings.flow,sample:st.settings.sample}};
+  m['o:veh']=st.vehicles.map(function(v){m['veh:'+v.id]=v;return v.id});
+  m['o:svc']=st.services.map(function(v){m['svc:'+v.id]=v;return v.id});
+  Object.keys(st.table).forEach(function(k){m['tb:'+k]=st.table[k]});
+  st.edited.forEach(function(k){m['ed:'+k]=true});
+  Object.keys(st.days).forEach(function(d){
+    if(st.days[d].start!=null)m['start:'+d]=st.days[d].start;
+    m['o:'+d]=st.days[d].jobs.map(function(j){m['job:'+j.id]={d:d,j:j};return j.id});
+  });
+  return copy(m)
+}
+function same(a,b){
+  function n(x){if(x&&x.j){x=copy(x);delete x.j.used;if(x.j.sample)delete x.d}return x===undefined?'-':JSON.stringify(x)}
+  return n(a)===n(b)
+}
+function diff(a,b){
+  var out={},keys={};Object.keys(a).concat(Object.keys(b)).forEach(function(k){keys[k]=1});
+  Object.keys(keys).forEach(function(k){if(JSON.stringify(a[k])!==JSON.stringify(b[k]))out[k]=[a[k],b[k]]});
+  return out
+}
+/* keep the old order for what was there, and keep anything added elsewhere next to its neighbour */
+function mergeOrder(old,now,alive){
+  var res=(old||[]).filter(alive);
+  (now||[]).forEach(function(id,i){if(res.indexOf(id)<0&&alive(id))res.splice(i?res.indexOf(now[i-1])+1:0,0,id)});
+  return res
+}
+function revert(entry){
+  var m=items(S),ch=entry.changes,skipped=false;
+  Object.keys(ch).forEach(function(k){
+    if(k.indexOf('o:')===0)return;
+    if(!same(m[k],ch[k][1])){skipped=true;return}
+    if(ch[k][0]===undefined)delete m[k];else m[k]=ch[k][0];
+  });
+  function list(o,p){return mergeOrder(ch[o]?ch[o][0]:m[o],m[o],function(id){return has(m,p+id)}).map(function(id){return m[p+id]})}
+  var vs=list('o:veh','veh:'),sv=list('o:svc','svc:'),table={},days={},byDay={};
+  vs.forEach(function(v){sv.forEach(function(x){var k=v.id+'|'+x.id;table[k]=has(m,'tb:'+k)?m['tb:'+k]:null})});
+  Object.keys(m).forEach(function(k){
+    if(k.indexOf('job:')===0){var e=m[k];if(has(table,e.j.veh+'|'+e.j.svc))(byDay[e.d]=byDay[e.d]||{})[e.j.id]=e.j;else skipped=true}
+    if(k.indexOf('start:')===0){var d=k.slice(6);(days[d]=days[d]||{start:null,jobs:[]}).start=m[k]}
+  });
+  Object.keys(byDay).forEach(function(d){
+    var day=days[d]=days[d]||{start:null,jobs:[]},got=byDay[d],o='o:'+d,now=(m[o]||[]).slice();
+    Object.keys(got).forEach(function(id){if(now.indexOf(id)<0)now.push(id)});
+    day.jobs=mergeOrder(ch[o]?ch[o][0]:now,now,function(id){return has(got,id)}).map(function(id){return got[id]});
+  });
+  var t=m.tank;
+  S={settings:{unit:m.unit,cap:t.cap,reserve:t.reserve,flow:t.flow,sample:t.sample},vehicles:vs,services:sv,table:table,
+    edited:Object.keys(table).filter(function(k){return m['ed:'+k]}),days:days};
+  return skipped
+}
+function commit(msg,fn){
+  reload();var before=items(S);
+  if(fn(S)===false){render();return false}
+  Object.keys(S.days).forEach(function(d){var x=S.days[d];if(!x.jobs.length&&x.start==null)delete S.days[d]});
+  var changes=diff(before,items(S));
+  if(!Object.keys(changes).length){render();return false}
+  hist.push({label:msg,changes:changes});if(hist.length>50)hist.shift();
+  save();toast(msg);render();return true
+}
+function undo(){
+  if(!hist.length){toast('Nothing to undo');return}
+  reload();var e=hist.pop(),skipped=revert(e);
+  save();toast('Undone: '+e.label+(skipped?'. Part of it was changed since, so that part was left as it is':''));
+  renderTank();render();
+}
+function toast(msg){$('toasttext').textContent=msg+(canStore?'':' (not saved in this browser)');$('toast').hidden=false;$('undo').hidden=!hist.length}
+function renderHistory(){
+  var last=hist.slice(-5).reverse();
+  $('undolast').setAttribute('aria-disabled',hist.length?'false':'true');
+  morph($('history'),hist.length?'<p class="hint">'+hist.length+(hist.length===1?' change':' changes')+' can be undone, newest first, until you close or reload this page.</p><ol class="hint">'+last.map(function(e){return '<li>'+esc(e.label)+'</li>'}).join('')+'</ol>':'<p class="hint">Nothing to undo yet.</p>');
+}
+function ensureDay(s,d){return s.days[d]||(s.days[d]={start:null,jobs:[]})}
+function findJob(s,d,id){var x=s.days[d];return x&&x.jobs.filter(function(j){return j.id===id})[0]}
+function touch(j){j.sample=false}
+/* move the keyboard to the first of these that exists */
+function focusOn(){
+  for(var i=0;i<arguments.length;i++){var el=document.querySelector(arguments[i]);if(el&&!el.disabled&&!el.hidden&&el.getClientRects().length){el.focus();return}}
+}
+
+/* ---- inline drafts: what is typed but not saved yet ---- */
+function dkeyOf(id){return id==='start'?'start|'+cur():id}
+function inline(id){
+  if(id==='start')return{max:S.settings.cap,blank:true};
+  if(id.indexOf('rd-')===0)return{max:S.settings.cap,blank:true};
+  return{max:MAXCAP,blank:true}
+}
+function draftError(id,text){
+  var o=inline(id),p=parseVol(text,S.settings.unit,o.max==null?MAXCAP:o.max,{blank:true});
+  if(!p.e)return '';
+  return p.e.indexOf('Too large')===0&&o.max!==MAXCAP?'That is more than your tank holds ('+vol(o.max,S.settings.unit)+').':p.e
+}
+function visibleKeys(){
+  var out=[];
+  dayOf(cur()).jobs.forEach(function(j){out.push('rd-'+j.id,'nv-'+j.id)});
+  out.push('start|'+cur());
+  S.vehicles.forEach(function(v){S.services.forEach(function(x){out.push('u-'+v.id+'-'+x.id)})});
+  return out.filter(function(k){return has(drafts,k)})
+}
+function shownError(key){var d=drafts[key];return d&&d.shown?draftError(key.indexOf('start|')===0?'start':key,d.text):''}
+
+/* ---- text ---- */
+function clock(j){var p=j.time.split(':').map(Number),h=p[0]%12||12;return h+':'+pad(p[1])+' '+(p[0]<12?'AM':'PM')}
+function when(j){return clock(j)+(j.nextDay?' (after midnight)':'')}
+function label(j){return j.note.trim()||vname(j.veh)}
+function jobRef(day,k){return 'job '+(k+1)+' ('+label(day.jobs[k])+')'}
+function cap1(s){return s.charAt(0).toUpperCase()+s.slice(1)}
+/* levels round down, except amounts you typed yourself, so a full 65 gal tank reads 246.1 L everywhere */
+function levelVol(u,day){
+  var typed=[S.settings.cap,day.start].concat(day.jobs.map(function(j){return j.reading}));
+  return vol(u,S.settings.unit,typed.indexOf(u)>-1?'near':'floor')
+}
+function leftover(end,reserve,unit){
+  var d=end-reserve;
+  if(d>=0)return fmt(d,unit,'floor')==='0'?'right at your reserve':vol(d,unit,d===S.settings.cap?'near':'floor')+' above your reserve';
+  return vol(-d,unit,'ceil')+' below your reserve'
+}
+function fillTime(u){var f=S.settings.flow;if(!f)return '';var m=Math.ceil(u/f);return 'About '+m+(m===1?' minute':' minutes')+' at your hose flow.'}
+function what(j){return vname(j.veh)+', '+sname(j.svc)}
+function refillWords(f,day,U){
+  var j=day.jobs[f.at];
+  return 'efill before '+when(j)+' for '+jobRef(day,f.at)+(f.full?': fill to full.':', at least '+vol(f.add,U,'ceil')+'.')
+}
+function answer(d){
+  var day=dayOf(d),s=S.settings,U=s.unit,r={bad:false,main:'',more:[]};
+  if(s.cap==null){r.main='Set your tank size to see whether today’s water is enough.';return r}
+  var p=plan(d),n=day.jobs.length,E=engineJobs(day);
+  if(!n){r.main='No jobs on this day yet. You have '+levelVol(p.now,day)+' in the tank.';return r}
+  var miss=p.order.filter(function(k){return E[k].need===null&&(!day.jobs[k].done||p.now===null)});
+  var f=p.refills[0],o=p.firstOver,pos=function(k){return p.order.indexOf(k)};
+  if(miss.length){
+    r.bad=true;var names=[];miss.forEach(function(k){var w=what(day.jobs[k]);if(names.indexOf(w)<0)names.push(w)});
+    r.main=(p.doneCount===n?'All jobs are done, but the water left is unknown. ':'')+'No water amount yet for '+names[0]+', at '+jobRef(day,miss[0])+', so this cannot say if your water lasts.';
+    if(f)r.more.push('Either way, r'+refillWords(f,day,U));
+    if(o!=null)r.more.push(cap1(jobRef(day,o))+' needs more than a full tank can give above your reserve.');
+    if(names.length>1)r.more.push('Also no amount for '+names.slice(1).join(' and ')+'.');
+    r.more.push('Type it in the box next to that job. Type 0 only if it takes nothing from your tank.');
+  }else if(p.doneCount===n){
+    r.main=(n===1?'Your 1 job is done. ':'All '+n+' jobs are done. ')+levelVol(p.now,day)+' left in the tank, '+leftover(p.now,s.reserve,U)+'.';
+    r.bad=p.now<s.reserve;
+  }else if(o!=null&&(!f||pos(o)<=f.pos)){
+    var need=E[o].need;r.bad=true;
+    r.main=cap1(jobRef(day,o))+' needs '+vol(need,U)+'. '+(need>s.cap?'Your tank holds '+vol(s.cap,U)+', so one fill cannot cover it.':'A full tank has only '+levelVol(s.cap-s.reserve,day)+' above your reserve, so refilling first is not enough.');
+    var rest=p.refills;
+    if(f&&f.at===o){r.more.push('Still fill to full before '+when(day.jobs[o])+': add '+vol(f.toFull,U,'ceil')+'.');rest=p.refills.slice(1)}
+    if(rest.length){r.more.push((f&&f.at===o?'Then r':'R')+refillWords(rest[0],day,U));
+      if(rest.length>1)r.more.push((rest.length-1)+' more '+(rest.length===2?'refill':'refills')+' after that, marked in the list.')}
+    var others=p.order.slice(pos(o)+1).filter(function(k){return p.rows[k].over});
+    if(others.length)r.more.push(others.map(function(k){return cap1(jobRef(day,k))}).join(' and ')+(others.length===1?' is':' are')+' also too big for one tank above your reserve.');
+    r.more.push('Plan another water source for that job, or change the job.');
+  }else if(f){
+    r.bad=true;var j=day.jobs[f.at];
+    r.main='You run short at '+jobRef(day,f.at)+'. Refill before '+when(j)+', at least '+vol(f.add,U,'ceil')+'.';
+    r.more.push('Filling to full there adds '+vol(f.toFull,U,'ceil')+'. '+fillTime(f.add).replace('About','The minimum takes about'));
+    if(p.refills.length>1){var x=p.refills.length-1;r.more.push(x+' more '+(x===1?'refill':'refills')+' after that, marked in the list.')}
+    if(o!=null)r.more.push(cap1(jobRef(day,o))+' needs more than a full tank can give above your reserve.');
+  }else{
+    r.main='You finish the day with '+levelVol(p.end,day)+', '+leftover(p.end,s.reserve,U)+'.';
+    r.bad=p.end<s.reserve;
+  }
+  if(p.doneCount<n){
+    var fills=p.order.slice(p.doneCount).filter(function(k){return day.jobs[k].canFill});
+    if(fills.length)r.more.push('This counts on filling up at '+fills.map(function(k){return jobRef(day,k)}).join(' and ')+'.');
+  }
+  if(p.rows.some(function(x){return x.out}))r.more.push('A finished job used more than the tank had by these numbers. Type what is left now on that job.');
+  return r
+}
+function summary(d){
+  var day=dayOf(d),s=S.settings,U=s.unit,p=s.cap==null?null:plan(d),a=answer(d);
+  var out=['Tankline, '+longDate(d),a.main].concat(a.more);
+  if(day.jobs.length)out.push('');
+  var L=function(u){return u===null?'unknown':levelVol(u,day)};
+  day.jobs.forEach(function(j,k){
+    if(p)p.refills.forEach(function(f){if(f.at===k)out.push('  REFILL: '+(f.full?'fill to full':'add at least '+vol(f.add,U,'ceil')))});
+    var w=j.supply==='customer'?'customer water':effUse(j)===null?'water not set':vol(effUse(j),U);
+    out.push((k+1)+'. '+when(j)+', '+label(j)+', '+vname(j.veh)+', '+sname(j.svc)+', '+w+(j.canFill?', can fill here':'')+(j.done?', done':'')+(p?' | '+L(p.rows[k].before)+' before, '+L(p.rows[k].after)+' after':''));
+  });
+  return out.join('\n')
+}
+function longDate(d){return toDate(d).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'})}
+
+/* ---- render ---- */
+function morph(el,html){var t=document.createElement(el.nodeName);t.innerHTML=html;patch(el,t)}
+function key(n){return n.nodeType===1&&n.getAttribute('data-k')}
+function patch(a,b){
+  var i=0;
+  while(i<b.childNodes.length){
+    var n=b.childNodes[i],o=a.childNodes[i];
+    if(o&&key(n)&&key(o)!==key(n)){var found=[].slice.call(a.childNodes,i+1).filter(function(c){return key(c)===key(n)})[0];if(found){a.insertBefore(found,o);o=found}else{a.insertBefore(n.cloneNode(true),o);i++;continue}}
+    if(!o){a.appendChild(n.cloneNode(true))}
+    else if(o.nodeName!==n.nodeName||key(o)!==key(n)){a.replaceChild(n.cloneNode(true),o)}
+    else if(n.nodeType===3){if(o.nodeValue!==n.nodeValue)o.nodeValue=n.nodeValue}
+    else if(n.nodeType===1){
+      var changedValue=n.getAttribute('value')!==o.getAttribute('value');
+      [].slice.call(o.attributes).forEach(function(at){if(!n.hasAttribute(at.name)&&at.name!=='open')o.removeAttribute(at.name)});
+      [].slice.call(n.attributes).forEach(function(at){if(o.getAttribute(at.name)!==at.value)o.setAttribute(at.name,at.value)});
+      if(o.nodeName==='INPUT'){if(o.type==='checkbox')o.checked=n.hasAttribute('checked');else if(changedValue&&o.value!==(n.getAttribute('value')||''))o.value=n.getAttribute('value')||''}
+      patch(o,n);
+    }
+    i++;
+  }
+  while(a.childNodes.length>b.childNodes.length)a.removeChild(a.lastChild);
+}
+function whole(t){return esc(t).replace(/[A-Za-z0-9]{1,12}-[A-Za-z0-9]{1,12}/g,'<span class="nw">$&</span>')}
+function bar(level){
+  var s=S.settings,pc=function(x){return (Math.min(1,x/s.cap)*100).toFixed(2)+'%'};
+  return '<div class="bar calc'+(level<s.reserve?' low':'')+'" aria-hidden="true"><i style="width:'+pc(level)+'"></i><b style="left:'+pc(s.reserve)+'"></b></div>'
+}
+function errP(k){return '<p class="err" id="'+k+'-err" aria-live="polite">'+esc(shownError(dkeyOf(k)))+'</p>'}
+function inputAttr(k){return ' id="'+k+'" data-f="'+k+'" aria-describedby="'+k+'-err" inputmode="decimal" autocomplete="off"'+(shownError(dkeyOf(k))?' aria-invalid="true"':'')}
+function shownValue(k,saved){var d=drafts[dkeyOf(k)];return esc(d?d.text:saved)}
+function formDirty(){return !!(editing&&$('jobform')&&formState()!==editing.snap)}
+function staleInfo(){
+  var keys=visibleKeys();
+  if(keys.some(shownError)||tankDirty&&['cap','res','flow'].some(function(i){return $(i+'-err').textContent}))return 'Fix the marked field to see the answer.';
+  if(editing&&editing.id&&editing.date===cur()&&formDirty())return 'Save the job or cancel to update the answer.';
+  if(keys.length)return 'Leave the field to update the answer.';
+  return tankDirty?'Save the tank to update the answer.':''
+}
+function renderDay(){
+  var d=cur(),day=dayOf(d),s=S.settings,U=s.unit,p=s.cap==null?null:plan(d),t=today();
+  if($('date').value!==d&&document.activeElement!==$('date'))$('date').value=d;
+  $('prev').disabled=d<='2000-01-01';$('next').disabled=d>='2100-12-31';
+  var rel=d===t?'Today, ':d===addDays(t,-1)?'Yesterday, ':d===addDays(t,1)?'Tomorrow, ':'';
+  var y=addDays(d,-1),left=d===t?dayOf(y).jobs.filter(function(j){return !j.done&&j.nextDay}).length:0;
+  var other=Object.keys(drafts).filter(function(k){return k.indexOf('start|')===0&&k!=='start|'+d})[0];
+  morph($('dayname'),'<span>'+rel+esc(longDate(d))+'</span>'+(d!==t?'<button type="button" data-act="today">Back to today</button>':'')+(left?'<p class="badtext">Yesterday still has '+left+(left===1?' job':' jobs')+' after midnight not marked done.</p>':'')+
+    (other?'<p>Unsaved typing is kept on '+esc(longDate(other.slice(6)))+'.<button type="button" data-goto="'+other.slice(6)+'">Show that day</button></p>':''));
+  var a=answer(d),stale=staleInfo();
+  $('answer').className=a.bad&&!stale?'bad':'';
+  morph($('answer'),stale?'<p id="main-answer">'+stale+'</p>':'<p id="main-answer">'+whole(a.main)+'</p>'+a.more.map(function(x){return '<p class="more">'+whole(x)+'</p>'}).join(''));
+  $('app').classList.toggle('stale',!!stale);
+  var head='';
+  if(s.cap!=null){
+    head='<label>Water in the tank when you leave ('+U+')<input'+inputAttr('start')+' data-k="start-'+d+'-'+U+'" value="'+shownValue('start',day.start==null?'':fmt(Math.min(day.start,s.cap),U))+'" placeholder="Full: '+fmt(s.cap,U)+'"></label>'+errP('start')+
+      '<p class="hint">Blank means a full tank. The line on each bar is your reserve. Numbers below assume you follow the refills shown, filling to full.</p>';
+  }
+  morph($('daytop'),head);
+  var notes=[],seen={},prev='';
+  day.jobs.forEach(function(j){var k=(j.nextDay?'1':'0')+j.time;if(seen[k])notes.push('Two jobs start at '+when(j)+'. They are counted in the order listed.');seen[k]=1;if(prev>k)notes.push('The jobs are not in time order. Water is counted in the order listed, finished jobs first.');prev=k});
+  notes=notes.filter(function(x,i){return notes.indexOf(x)===i});
+  var h=notes.map(function(x){return '<p class="hint">'+esc(x)+'</p>'}).join('')+'<ol class="jobs">';
+  var L=function(u){return u===null?'unknown':levelVol(u,day)};
+  day.jobs.forEach(function(j,k){
+    var row=p&&p.rows[k],use=effUse(j),nk='nv-'+j.id;
+    if(p)p.refills.forEach(function(f){if(f.at===k)h+='<li class="refill calc" data-k="r-'+j.id+'">Refill before '+esc(when(j))+': '+(f.full?'fill to full ('+vol(f.toFull,U,'ceil')+'). A later job has no water amount yet.':'add at least '+vol(f.add,U,'ceil')+(f===p.refills[0]?' (to full: '+vol(f.toFull,U,'ceil')+')':', enough even if you only added the minimum before')+'. '+esc(fillTime(f.add)))+'</li>'});
+    var nm=esc(label(j));
+    h+='<li class="job'+(j.done?' done':'')+'" data-k="'+j.id+'" data-id="'+j.id+'"><div class="jobhead"><h3>'+(k+1)+'. '+esc(when(j))+', '+nm+'</h3>'+(j.done?'<span>Done</span>':'')+'</div>'+
+      '<p class="meta">'+esc(vname(j.veh))+', '+esc(sname(j.svc))+', '+(j.supply==='customer'?'customer’s water':use===null?'water not set':vol(use,U)+(j.use!=null?' (set for this job)':''))+(j.canFill?'. Can fill up here':'')+(j.sample?'. Example':'')+'</p>';
+    if(j.supply==='tank'&&use===null){
+      h+='<div class="donebox"><label>Water for '+esc(what(j))+' ('+U+')<input'+inputAttr(nk)+' data-nv="'+j.veh+'|'+j.svc+'" data-k="'+nk+'-'+U+'" value="'+shownValue(nk,'')+'"></label>'+errP(nk)+'<p class="hint">Saved to your water table.</p></div>';
+    }
+    if(row){
+      h+='<p class="lv calc">'+(row.before===null&&row.after===null?'Water level unknown':L(row.before)+' before &rarr; '+L(row.after)+' after')+'</p>'+(row.after===null?'':bar(row.after));
+      if(row.over)h+='<p class="badtext calc">Needs more than a full tank gives above your reserve.'+(row.short>0?' Short by '+vol(row.short,U,'ceil')+'.':'')+'</p>';
+      else if(row.after!==null&&row.after<s.reserve)h+='<p class="badtext calc">Ends below your reserve.</p>';
+    }
+    if(j.done&&s.cap!=null){
+      var rk='rd-'+j.id;
+      h+='<div class="donebox"><label>Left in tank after this job ('+U+', optional)<input'+inputAttr(rk)+' data-k="'+rk+'-'+U+'" value="'+shownValue(rk,j.reading==null?'':fmt(Math.min(j.reading,s.cap),U))+'"></label>'+errP(rk)+
+        '<label class="check"><input type="checkbox" data-filled="'+j.id+'" id="fl-'+j.id+'"'+(j.filled?' checked':'')+'>I filled up before this job</label>'+
+        (j.used!=null?'<p class="hint">Measured use: '+vol(j.used,U)+'</p>':'')+'</div>';
+    }
+    var al=function(w){return ' aria-label="'+w+' job '+(k+1)+'"'};
+    h+='<div class="acts"><button type="button" data-act="done"'+al(j.done?'Undo done for':'Mark done')+'>'+(j.done?'Not done':'Done')+'</button><button type="button" data-act="edit"'+al('Edit')+'>Edit</button><button type="button" data-act="up"'+al('Move up')+(k===0?' disabled':'')+'>&uarr;</button><button type="button" data-act="down"'+al('Move down')+(k===day.jobs.length-1?' disabled':'')+'>&darr;</button><button type="button" data-act="del"'+al('Delete')+'>Delete</button></div></li>';
+  });
+  morph($('joblist'),h+'</ol>'+(day.jobs.length?'':'<p>Add the first job, or copy the day before.</p>'));
+  var py=dayOf(y);
+  morph($('jobacts'),'<button type="button" class="pri" data-act="add">Add job</button>'+(!day.jobs.length&&py.jobs.length?'<button type="button" data-act="copyday">Copy '+py.jobs.length+(py.jobs.length===1?' job':' jobs')+' from the day before</button>':'')+(day.jobs.length?'<button type="button" data-act="copytext">Copy day as text</button>':''));
+  morph($('copyslot'),copyOpen&&!stale?'<label>Day summary. Select all and copy.<textarea id="copytext" readonly>'+esc(summary(d))+'</textarea></label><button type="button" data-act="closecopy">Close</button>':'');
+  if(copyOpen&&!stale)$('copytext').value=summary(d);
+  var w='';
+  if(p){
+    var G=BigInt(GAL),lb=function(u){return String((BigInt(u)*834n*2n+G*100n)/(G*200n))},kg=function(u){var den=G*100n*100000000n;return String((BigInt(u)*834n*45359237n*2n+den)/(den*2n))};
+    w='<p class="calc">Water in the tank now: <strong>'+(p.now===null?'unknown':levelVol(p.now,day))+'</strong>'+(p.now===null?'':', about '+lb(p.now)+' lb ('+kg(p.now)+' kg)')+'.<br>A full tank of water: about '+lb(s.cap)+' lb ('+kg(s.cap)+' kg).</p><p class="hint">Water only, at 8.34 lb per US gallon. Not the tank, pump or gear. This does not say your vehicle is legal or safe to drive at that load. Check the tire and loading label on the driver’s door pillar.</p>';
+  }
+  morph($('weight'),w);
+}
+var tankBase='';
+function tankNow(){var s=S.settings;return JSON.stringify([s.cap,s.reserve,s.flow])}
+function renderTank(){
+  var s=S.settings,U=s.unit;
+  $('unit').value=U;
+  $('l-cap').textContent='Tank size ('+U+')';$('l-res').textContent='Keep in reserve ('+U+')';$('l-flow').textContent='Fill hose flow ('+U+'/min, optional)';
+  if(tankDirty)return;
+  tankExact={};['cap','res','flow'].forEach(function(i){$(i+'-err').textContent=''});
+  $('cap').value=s.cap==null?'':fmt(s.cap,U);$('res').value=s.cap==null?'':fmt(s.reserve,U);$('flow').value=s.flow==null?'':fmt(s.flow,U);
+}
+function renderUsage(){
+  var U=S.settings.unit,total=S.vehicles.length*S.services.length,unset=Object.keys(S.table).filter(function(k){return S.table[k]===null}).length,ex=Object.keys(S.table).filter(function(k){return S.table[k]!==null&&S.edited.indexOf(k)<0}).length;
+  var h=ex?'<p class="hint">'+(ex===total?'All '+total+' amounts are':ex+' of '+total+' amounts '+(ex===1?'is':'are'))+' made-up examples. Replace them with your own.</p>':'';
+  if(unset)h+='<p class="hint">'+unset+(unset===1?' amount is':' amounts are')+' not set yet.</p>';
+  S.vehicles.forEach(function(v){
+    h+='<div class="vgroup" data-k="v-'+v.id+'"><div class="vhead"><h3>'+esc(v.name)+'</h3><button type="button" data-delv="'+v.id+'" aria-label="Remove vehicle type '+esc(v.name)+'">Remove</button></div>';
+    S.services.forEach(function(sv){
+      var k=v.id+'|'+sv.id,f='u-'+v.id+'-'+sv.id,a=average(v.id,sv.id);
+      h+='<div class="urow" data-k="'+f+'"><label for="'+f+'">'+esc(sv.name)+' ('+U+')'+(S.table[k]===null?' <span class="hint">Not set</span>':S.edited.indexOf(k)<0?' <span class="hint">Example</span>':'')+'</label><input'+inputAttr(f)+' data-use="'+k+'" data-k="'+f+'-'+U+'" value="'+shownValue(f,S.table[k]===null?'':fmt(S.table[k],U))+'" placeholder="Not set">'+
+        errP(f)+
+        (a?'<div class="avg"><span>Your '+(a.n===1?'1 measured job':'last '+a.n+' average')+': '+vol(a.v,U)+'</span><button type="button" data-avg="'+k+'" aria-label="Use '+vol(a.v,U)+' for '+esc(v.name+' '+sv.name)+'">Use it</button></div>':'')+'</div>';
+    });
+    h+='</div>';
+  });
+  h+='<details data-k="svcs"><summary>Remove a service</summary>'+S.services.map(function(sv){return '<div class="vhead"><span>'+esc(sv.name)+'</span><button type="button" data-dels="'+sv.id+'" aria-label="Remove service '+esc(sv.name)+'">Remove</button></div>'}).join('')+'</details>';
+  morph($('usage'),h);
+}
+function renderDemo(){
+  var any=S.settings.sample||Object.keys(S.days).some(function(d){return S.days[d].jobs.some(function(j){return j.sample})});
+  morph($('demo'),any?'<div class="demo"><span>Example data: made-up jobs and tank.</span><button type="button" data-act="clear">Clear example data</button></div>':'');
+}
+function options(list,sel){return (sel?'':'<option value="">Choose…</option>')+list.map(function(x){return '<option value="'+x.id+'"'+(x.id===sel?' selected':'')+'>'+esc(x.name)+'</option>'}).join('')}
+var viewUnit=null;
+function render(){
+  if(viewUnit&&viewUnit!==S.settings.unit)carryDrafts(viewUnit,S.settings.unit);
+  viewUnit=S.settings.unit;
+  renderDemo();renderDay();renderTank();renderUsage();renderForm();renderHistory();
+}
+function renderForm(){
+  if(!editing)return;
+  var f=$('jobform'),h=f.querySelector('h3');
+  if(editing.id&&!findJob(S,editing.date,editing.id)){
+    if(!formDirty()){closeForm();return}
+    editing.goneId=editing.id;editing.id=null;$('f-err').textContent='That job was removed or moved. What you typed is kept, and Save adds it as a new job.';
+  }else if(!editing.id&&editing.goneId&&findJob(S,editing.date,editing.goneId)){editing.id=editing.goneId;editing.goneId=null;$('f-err').textContent=''}
+  h.textContent=(editing.id?'Edit job':'New job')+' on '+longDate(editing.date);
+  $('f-other').textContent=editing.date===cur()?'':'You are looking at another day. Saving still puts this job on '+longDate(editing.date)+'.';
+  var v=$('f-veh'),s=$('f-svc'),a=v.value,b=s.value;
+  v.innerHTML=options(S.vehicles,S.vehicles.some(function(x){return x.id===a})?a:'');
+  s.innerHTML=options(S.services,S.services.some(function(x){return x.id===b})?b:'');
+  hintUse();
+}
+
+/* ---- job form ---- */
+function formState(){return JSON.stringify(['f-time','f-note','f-veh','f-svc','f-use'].map(function(i){return $(i).value}).concat(['f-next','f-cust','f-fill'].map(function(i){return $(i).checked})))}
+/* true when the form may be replaced; otherwise keeps it and says why */
+function formFree(){
+  if(!formDirty())return true;
+  $('f-err').textContent='Save or cancel this job first. What you typed is still here.';focusOn('#f-time');return false
+}
+function openForm(j){
+  var U=S.settings.unit,d=cur(),day=dayOf(d),last=day.jobs[day.jobs.length-1];
+  editing={date:d,id:j?j.id:null,base:j?JSON.stringify(j):'',exact:null,snap:''};
+  var v=j||{time:'',nextDay:false,note:'',veh:last?last.veh:S.vehicles[0].id,svc:last?last.svc:S.services[0].id,use:null,supply:'tank',canFill:false};
+  $('formslot').innerHTML='<form id="jobform" class="box grid" novalidate aria-label="'+(j?'Edit job':'New job')+'"><h3 class="full"></h3><p class="hint full" id="f-other"></p>'+
+   '<label>Start time<input type="time" id="f-time" value="'+v.time+'"><span class="err" id="f-time-err" aria-live="polite"></span></label>'+
+   '<label class="check"><input type="checkbox" id="f-next"'+(v.nextDay?' checked':'')+'>Starts after midnight</label>'+
+   '<label class="full">Customer or place<input id="f-note" maxlength="80" value="'+esc(v.note)+'" placeholder="Maple St, F-150"></label>'+
+   '<label>Vehicle<select id="f-veh">'+options(S.vehicles,v.veh)+'</select><span class="err" id="f-veh-err" aria-live="polite"></span></label>'+
+   '<label>Service<select id="f-svc">'+options(S.services,v.svc)+'</select><span class="err" id="f-svc-err" aria-live="polite"></span></label>'+
+   '<label class="full"><span id="f-use-label">Water for this job ('+U+', blank = from your table)</span><input id="f-use" inputmode="decimal" autocomplete="off" value="'+(v.use==null?'':fmt(v.use,U))+'"><span class="err" id="f-use-err" aria-live="polite"></span></label>'+
+   '<label class="check full"><input type="checkbox" id="f-cust"'+(v.supply==='customer'?' checked':'')+'>I use the customer’s water (none from my tank)</label>'+
+   '<label class="check full"><input type="checkbox" id="f-fill"'+(v.canFill?' checked':'')+'>I can fill my tank here before I start</label>'+
+   '<p class="err full" id="f-err" aria-live="polite"></p><div class="acts full" id="f-ask"></div><button type="submit" class="pri">Save job</button><button type="button" data-act="cancel">Cancel</button></form>';
+  editing.snap=formState();renderForm();$('f-time').focus();
+}
+function hintUse(){
+  var k=$('f-veh').value+'|'+$('f-svc').value;
+  $('f-use').placeholder=!has(S.table,k)?'':S.table[k]===null?'Not set in your table':fmt(S.table[k],S.settings.unit)+' from your table'
+}
+function closeForm(){editing=null;$('formslot').innerHTML=''}
+/* leave the form and put the keyboard back where it came from */
+function dropForm(){
+  var id=editing.id;closeForm();render();
+  if(id)focusOn('li[data-id="'+id+'"] [data-act="edit"]','#jobacts [data-act="add"]');else focusOn('#jobacts [data-act="add"]');
+}
+function submitJob(){
+  var U=S.settings.unit,ok=true,set=function(i,t){$(i+'-err').textContent=t||'';if(t)ok=false};
+  var time=$('f-time').value,veh=$('f-veh').value,svc=$('f-svc').value,vf=$('f-use').value.trim();
+  var u=editing.exact&&editing.exact.shown===vf?{v:editing.exact.u}:parseVol(vf,U,MAXCAP,{blank:true});
+  set('f-time',/^\d\d:\d\d$/.test(time)?'':'Pick a start time.');set('f-veh',veh?'':'Choose a vehicle.');set('f-svc',svc?'':'Choose a service.');set('f-use',u.e);$('f-err').textContent='';
+  if(!ok){var bad=document.querySelector('#jobform .err:not(:empty)');var inp=bad&&bad.parentNode.querySelector('input,select');if(inp)inp.focus();return}
+  if(!guard())return;
+  var ed=editing,vals={time:time,nextDay:$('f-next').checked,note:$('f-note').value.trim().slice(0,80),veh:veh,svc:svc,supply:$('f-cust').checked?'customer':'tank',canFill:$('f-fill').checked};
+  reload();
+  if(ed.id){
+    var now=findJob(S,ed.date,ed.id);
+    if(!now){renderForm();return}
+    if(JSON.stringify(now)!==ed.base){ed.base=JSON.stringify(now);$('f-err').textContent='This job was changed elsewhere since you opened it. Press Save job again to keep what is in this form.';return}
+  }else if(dayOf(ed.date).jobs.length>=40){$('f-err').textContent='A day can hold 40 jobs.';return}
+  arm();closeForm();
+  var saved=ed.id;
+  commit((ed.id?'Changed job ':'Added job ')+(vals.note||vname(veh)),function(s){
+    var day=ensureDay(s,ed.date),j;
+    if(ed.id){
+      j=findJob(s,ed.date,ed.id);
+      /* unchanged text keeps the stored amount, so a unit switch never shifts it */
+      var use=vf!==''&&j.use!=null&&fmt(j.use,U)===vf?j.use:u.v;
+      var changed=Object.keys(vals).some(function(k){return j[k]!==vals[k]})||use!==j.use;
+      if(!changed)return false;
+      if(j.veh!==vals.veh||j.svc!==vals.svc)j.frozen=j.done?s.table[vals.veh+'|'+vals.svc]:null;
+      for(var k in vals)j[k]=vals[k];j.use=use;touch(j);
+    }else{
+      j=job(vals);j.use=u.v;saved=j.id;
+      var at=0;day.jobs.forEach(function(x,i){if((x.nextDay?'1':'0')+x.time<=(j.nextDay?'1':'0')+j.time)at=i+1});
+      day.jobs.splice(at,0,j);
+    }
+    recordUse(day);
+  });
+  focusOn('li[data-id="'+saved+'"] [data-act="edit"]','#jobacts [data-act="add"]');
+}
+
+/* ---- events ---- */
+window.addEventListener('click',function(e){
+  var kb=e.detail===0,now=Date.now();
+  if(armed&&now-armed.t<1200&&kb===armed.kb&&(kb||Math.abs(e.clientX-armed.x)<30&&Math.abs(e.clientY-armed.y)<30)){armed.t=now;e.preventDefault();e.stopImmediatePropagation();return}
+  lastPoint={x:e.clientX,y:e.clientY,kb:kb};
+},true);
+window.addEventListener('pointermove',function(e){if(armed&&!armed.kb&&(Math.abs(e.clientX-armed.x)>=30||Math.abs(e.clientY-armed.y)>=30))armed=null},true);
+window.addEventListener('keydown',function(e){
+  if(e.key!=='Enter'&&e.key!==' '){if(armed&&armed.kb)armed=null;return}
+  if(e.repeat&&(e.key==='Enter'||e.target.nodeName==='BUTTON'))e.preventDefault();
+},true);
+function go(d){pinned=d===today()?null:d;copyOpen=false;$('date-err').textContent='';render();if($('date').value!==cur())$('date').value=cur()}
+$('prev').onclick=function(){if(cur()>'2000-01-01')go(addDays(cur(),-1))};
+$('next').onclick=function(){if(cur()<'2100-12-31')go(addDays(cur(),1))};
+$('date').onchange=function(){var v=this.value;if(validDate(v))go(v);else{$('date-err').textContent='Pick a date from 2000 to 2100.';morph($('answer'),'<p id="main-answer">Fix the date to see the answer.</p>');$('joblist').innerHTML='';$('jobacts').innerHTML='';$('daytop').innerHTML='';$('dayname').innerHTML=''}};
+function jobName(j){return j.note.trim()||vname(j.veh)}
+document.addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;
+  var act=b.getAttribute('data-act'),li=b.closest('li[data-id]'),id=li&&li.getAttribute('data-id'),d=cur();
+  if(b.hasAttribute('data-goto'))return go(b.getAttribute('data-goto'));
+  if(act==='today'){go(today());focusOn('#next');return}
+  if(act==='add'){if(formFree())openForm(null);return}
+  if(act==='edit'){reload();var j=findJob(S,d,id);if(j&&!(editing&&editing.id===id&&formDirty())&&formFree())openForm(j);else if(editing&&editing.id===id)focusOn('#f-time');return}
+  if(act==='cancel'){
+    if(!formDirty()){arm();dropForm();return}
+    $('f-ask').innerHTML='<p class="full">Discard what you typed?</p><button type="button" data-act="discard">Discard</button><button type="button" data-act="keepform">Keep editing</button>';
+    arm();focusOn('[data-act="keepform"]');return
+  }
+  if(act==='keepform'){arm();$('f-ask').innerHTML='';focusOn('#f-time');return}
+  if(act==='discard'){arm();dropForm();return}
+  if(act==='closecopy'){arm();copyOpen=false;render();focusOn('#jobacts [data-act="copytext"]');return}
+  if(act==='copytext'){
+    var text=summary(d),show=function(){copyOpen=true;render();var t=$('copytext');if(t){t.focus();t.select()}};
+    try{navigator.clipboard.writeText(text).then(function(){show();toast('Copied')},show)}catch(x){show()}
+    return;
+  }
+  if(b.id==='export')return exportFile();
+  if(b.id==='importbtn'){$('file').value='';$('file').click();return}
+  if(act==='noimport'){pendingImport=null;$('importask').innerHTML='';arm();focusOn('#importbtn');return}
+  if(b.id==='undo'||b.id==='undolast'){
+    arm();undo();
+    if(b.id==='undo')focusOn('#undo','#undolast');else focusOn('#undolast');
+    return
+  }
+  if(act==='doimport'){if(pendingImport){var data=pendingImport;pendingImport=null;$('importask').innerHTML='';arm();commit('Imported a backup',function(){S=data;roll(S)});focusOn('#importbtn')}return}
+  if(act==='clear'){arm();commit('Cleared example data',function(s){
+    Object.keys(s.days).forEach(function(k){var x=s.days[k];x.jobs=x.jobs.filter(function(j){return !j.sample})});
+    if(s.settings.sample){s.settings.cap=null;s.settings.reserve=0;s.settings.flow=null;s.settings.sample=false}
+  });focusOn('#jobacts [data-act="add"]');return}
+  if(act==='copyday'){arm();commit('Copied the day before',function(s){
+    var src=s.days[addDays(d,-1)];if(!src||dayOf(d).jobs.length)return false;var day=ensureDay(s,d);
+    src.jobs.forEach(function(j){day.jobs.push(job({time:j.time,nextDay:j.nextDay,note:j.note,veh:j.veh,svc:j.svc,use:j.use,supply:j.supply,canFill:j.canFill}))});
+  });focusOn('#jobacts [data-act="add"]');return}
+  if(act==='done'||act==='del'||act==='up'||act==='down'){
+    reload();var jj=findJob(S,d,id);if(!jj){render();return}
+    var idx=dayOf(d).jobs.map(function(x){return x.id}).indexOf(id);
+    arm();
+    commit((act==='del'?'Deleted job ':act==='done'?(jj.done?'Marked not done: ':'Marked done: '):'Moved job ')+jobName(jj),function(s){
+      var day=s.days[d],i=day?day.jobs.map(function(x){return x.id}).indexOf(id):-1;if(i<0)return false;var j=day.jobs[i];
+      if(act==='del')day.jobs.splice(i,1);
+      else if(act==='done'){j.done=!j.done;if(j.done){j.frozen=j.use!=null?j.use:s.table[j.veh+'|'+j.svc];j.filled=j.canFill}else{j.frozen=null;j.reading=null;j.filled=false}touch(j)}
+      else{var t=i+(act==='up'?-1:1);if(t<0||t>=day.jobs.length)return false;day.jobs[i]=day.jobs[t];day.jobs[t]=j;touch(j)}
+      recordUse(day);
+    });
+    if(act==='del'){
+      var rest=dayOf(d).jobs,next=rest[Math.min(idx,rest.length-1)];
+      focusOn(next?'li[data-id="'+next.id+'"] [data-act="edit"]':'#jobacts [data-act="add"]','#jobacts [data-act="add"]');
+    }else{var q='li[data-id="'+id+'"] ';focusOn(q+'[data-act="'+act+'"]',q+'[data-act="'+(act==='up'?'down':'up')+'"]',q+'[data-act="edit"]')}
+    return;
+  }
+  var avg=b.getAttribute('data-avg');
+  if(avg){var pr=avg.split('|');arm();delete drafts['u-'+pr[0]+'-'+pr[1]];commit('Used your average for '+vname(pr[0])+', '+sname(pr[1]),function(s){var a=average(pr[0],pr[1]);if(!a)return false;var t=tenth(s.settings.unit);s.table[avg]=Math.floor((a.v+t/2)/t)*t;if(s.edited.indexOf(avg)<0)s.edited.push(avg)});focusOn('#u-'+pr[0]+'-'+pr[1]);return}
+  var dv=b.getAttribute('data-delv'),ds=b.getAttribute('data-dels'),which=dv?'veh':'svc',coll=dv?'vehicles':'services',rid=dv||ds;
+  if(rid){
+    reload();
+    var used=Object.keys(S.days).some(function(k){return S.days[k].jobs.some(function(j){return j[which]===rid})}),msg=used?'Some jobs still use it. Change or delete those jobs first.':S[coll].length<2?'Keep at least one.':'';
+    arm();
+    if(msg){toast(msg);$('undo').hidden=true;return}
+    commit('Removed '+(dv?'vehicle '+vname(rid):'service '+sname(rid)),function(s){s[coll]=s[coll].filter(function(x){return x.id!==rid});Object.keys(s.table).forEach(function(k){if(k.split('|')[dv?0:1]===rid)delete s.table[k]});s.edited=s.edited.filter(function(k){return has(s.table,k)})});
+    focusOn(dv?'#addveh button':'#addsvc button');
+  }
+});
+function addType(inp,coll,e){
+  e.preventDefault();var el=$(inp),n=el.value.trim().slice(0,30),err=$(inp+'-err');
+  if(!n&&Date.now()-addedAt<1200)return;
+  reload();
+  err.textContent=!n?'Type a name.':S[coll].length>=30?'That is the most you can add.':S[coll].some(function(x){return x.name.toLowerCase()===n.toLowerCase()})?'That name is already in the list.':'';
+  if(err.textContent){el.focus();return}
+  if(!guard())return;
+  arm();el.value='';addedAt=Date.now();
+  commit('Added '+n,function(s){
+    var id=uid(coll==='vehicles'?'v':'s');s[coll].push({id:id,name:n});
+    s.vehicles.forEach(function(v){s.services.forEach(function(sv){var k=v.id+'|'+sv.id;if(!has(s.table,k))s.table[k]=null})});
+  });
+  toast('Added '+n+'. Its water amounts are not set yet.');
+}
+$('addveh').onsubmit=function(e){addType('newveh','vehicles',e)};
+$('addsvc').onsubmit=function(e){addType('newsvc','services',e)};
+document.addEventListener('input',function(e){
+  var t=e.target;
+  if(armed&&armed.kb)armed=null;
+  if(t.hasAttribute('data-f')){drafts[dkeyOf(t.id)]={text:t.value,shown:false};renderDay();return}
+  if(t.closest('#tankform')&&t.id!=='unit'){if(!tankDirty)tankBase=tankNow();tankDirty=true;renderDay();return}
+  if(t.closest('#jobform'))renderDay();
+});
+function switchUnit(u){
+  if(u===S.settings.unit)return;
+  commit('Changed units to '+(u==='L'?'litres':'US gallons'),function(s){s.settings.unit=u});
+}
+/* carry what is typed but not saved into the new unit, remembering the exact amount */
+function carryDrafts(old,u){
+  function carry(text,exact){
+    var x=exact&&exact.shown===text?{v:exact.u}:parseVol(text,old,1e18);
+    return x.e||x.v===null?null:{shown:fmt(x.v,u),u:x.v}
+  }
+  if(tankDirty)['cap','res','flow'].forEach(function(i){
+    var c=carry($(i).value.trim(),tankExact[i]);if(c){$(i).value=c.shown;tankExact[i]=c}$(i+'-err').textContent='';
+  });
+  if(editing&&$('jobform')){
+    var pristine=!formDirty(),c=carry($('f-use').value.trim(),editing.exact);
+    if(c){$('f-use').value=c.shown;editing.exact=c}
+    $('f-use-label').textContent='Water for this job ('+u+', blank = from your table)';
+    if(pristine)editing.snap=formState();
+  }
+  Object.keys(drafts).forEach(function(k){var c=carry(drafts[k].text.trim());if(c)drafts[k].text=c.shown});
+}
+document.addEventListener('change',function(e){
+  var t=e.target,d=cur();
+  if(t.closest('#jobform')){if(t.id==='f-veh'||t.id==='f-svc')hintUse();renderDay();return}
+  if(t.id==='unit'){switchUnit(t.value);return}
+  var filled=t.getAttribute('data-filled');
+  if(filled){var on=t.checked;arm();commit('Changed the fill mark on a job',function(s){var j=findJob(s,d,filled);if(!j)return false;j.filled=on;touch(j);recordUse(s.days[d])});return}
+  var f=t.getAttribute('data-f');
+  if(!f)return;
+  var U=S.settings.unit,use=t.getAttribute('data-use'),nv=t.getAttribute('data-nv'),key=dkeyOf(f);
+  if(draftError(f,t.value)){drafts[key]={text:t.value,shown:true};renderDay();renderUsage();return}
+  var p=parseVol(t.value,U,MAXCAP,{blank:true});
+  delete drafts[key];
+  var unchanged=function(old){return old!=null&&p.v!=null?fmt(old,U)===fmt(p.v,U):old==null&&p.v==null};
+  if(use||nv){
+    var k=use||nv;
+    if(!has(S.table,k)||unchanged(S.table[k])){render();return}
+    var pr=k.split('|');
+    commit('Water amount for '+vname(pr[0])+', '+sname(pr[1]),function(s){
+      if(!has(s.table,k))return false;s.table[k]=p.v;var i=s.edited.indexOf(k);
+      if(p.v!==null&&i<0)s.edited.push(k);if(p.v===null&&i>-1)s.edited.splice(i,1);
+    });
+    if(nv&&!$(f))focusOn('li[data-id="'+f.slice(3)+'"] [data-act="edit"]');
+  }else if(f==='start'){
+    if(unchanged(dayOf(d).start)){render();return}
+    commit('Starting water',function(s){var day=ensureDay(s,d);day.start=p.v;recordUse(day)});
+  }else{
+    var id=f.slice(3),j0=findJob(S,d,id);
+    if(!j0||unchanged(j0.reading)){render();return}
+    commit('Tank reading on '+jobName(j0),function(s){var j=findJob(s,d,id);if(!j)return false;j.reading=p.v;touch(j);recordUse(s.days[d])});
+  }
+});
+/* leaving a field without changing its value drops the draft */
+document.addEventListener('focusout',function(e){
+  var t=e.target;if(!t.hasAttribute||!t.hasAttribute('data-f'))return;
+  var key=dkeyOf(t.id);
+  setTimeout(function(){var x=drafts[key];if(x&&!x.shown&&document.activeElement!==t&&!draftError(t.id,x.text)){delete drafts[key];render()}},0)
+});
+document.addEventListener('submit',function(e){
+  if(e.target.id==='jobform'){e.preventDefault();submitJob();return}
+  if(e.target.id!=='tankform')return;
+  e.preventDefault();
+  var U=S.settings.unit;
+  function read(i,max,o,empty){
+    var text=$(i).value.trim()||empty||'',x=tankExact[i];
+    if(x&&x.shown===text&&x.u<=max&&!(o.positive&&x.u===0))return{v:x.u};
+    return parseVol(text,U,max,o)
+  }
+  var c=read('cap',MAXCAP,{positive:true}),r=read('res',MAXCAP,{},'0'),f=read('flow',MAXFLOW,{blank:true,positive:true});
+  if(!c.e&&!r.e&&r.v>=c.v)r={e:'The reserve must be less than the tank size.'};
+  $('cap-err').textContent=c.e||'';$('res-err').textContent=r.e||'';$('flow-err').textContent=f.e||'';
+  var bad=c.e?'cap':r.e?'res':f.e?'flow':'';
+  if(bad){tankDirty=true;renderDay();$(bad).focus();return}
+  if(!guard())return;
+  var keep=function(old,v){return old!=null&&v!=null&&fmt(old,U)===fmt(v,U)?old:v};
+  reload();
+  if(tankDirty&&tankNow()!==tankBase){tankBase=tankNow();$('cap-err').textContent='The saved tank was changed elsewhere while you typed. Press Save tank again to use these numbers.';renderDay();return}
+  arm();
+  var s0=S.settings,nc=keep(s0.cap,c.v),nr=keep(s0.reserve,r.v),nf=keep(s0.flow,f.v);
+  if(nr>=nc){nr=r.v;nc=c.v}
+  tankDirty=false;
+  if(!s0.sample&&nc===s0.cap&&nr===s0.reserve&&nf===s0.flow){render();return}
+  commit('Saved tank settings',function(s){s.settings.cap=nc;s.settings.reserve=nr;s.settings.flow=nf;s.settings.sample=false});
+});
+function exportFile(){
+  reload();
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'tankline',version:1,data:S},null,1)],{type:'application/json'}));
+  a.download='tankline-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},1000);
+}
+function readBackup(text){
+  var o;try{o=JSON.parse(text)}catch(e){throw new Error('That file is not a readable backup.')}
+  if(!o||o.app!=='tankline'||o.version!==1)throw new Error('That file is not a Tankline backup.');
+  return clean(o.data)
+}
+$('file').onchange=function(){
+  var f=this.files[0];if(!f)return;pendingImport=null;$('importask').innerHTML='';$('file-err').textContent='';armed=null;
+  if(f.size>4e6){$('file-err').textContent='That file is too large to be a Tankline backup.';return}
+  var rd=new FileReader();
+  rd.onload=function(){
+    try{pendingImport=readBackup(rd.result)}catch(e){$('file-err').textContent=e.message+' Nothing was changed.';return}
+    var n=0;Object.keys(pendingImport.days).forEach(function(k){n+=pendingImport.days[k].jobs.length});
+    $('importask').innerHTML='<div class="warn"><p>This backup has '+n+(n===1?' job':' jobs')+'. Importing replaces everything on this device. You can undo right after.</p><div class="acts"><button type="button" class="pri" data-act="doimport">Replace my data</button><button type="button" data-act="noimport">Keep what I have</button></div></div>';
+  };
+  rd.onerror=function(){$('file-err').textContent='Could not read that file.'};
+  rd.readAsText(f);
+};
+window.addEventListener('storage',function(e){
+  if(e.key!==KEY&&e.key!==null)return;
+  /* if this page holds changes it could not save, another tab must not replace them */
+  if(!canStore)return;
+  var r=readStore();if(!r)return;
+  S=r;render();
+});
+function tick(){
+  var t=today();if(t===lastToday)return;var was=lastToday;lastToday=t;
+  reload();
+  /* half-typed fields on the day you are looking at keep you on that day */
+  if(!pinned&&visibleDraftOn(was))pinned=was;
+  if(!Object.keys(drafts).some(function(k){return k.indexOf('u-')!==0})&&!(editing&&editing.id&&formDirty())&&roll(S))save();
+  if(pinned===t)pinned=null;
+  if(!pinned){copyOpen=false;$('date').value=t}
+  render();
+}
+function visibleDraftOn(d){return !!drafts['start|'+d]||dayOf(d).jobs.some(function(j){return drafts['rd-'+j.id]||drafts['nv-'+j.id]})}
+setInterval(tick,15000);
+document.addEventListener('visibilitychange',tick);window.addEventListener('focus',tick);window.addEventListener('pageshow',tick);
+window.Tankline={compute:compute,fmt:fmt,parseVol:parseVol,clean:clean,readBackup:readBackup,answer:answer,summary:summary,plan:plan,average:average,state:function(){return S},GAL:GAL,LIT:LIT};
+render();
+})();
+</script>

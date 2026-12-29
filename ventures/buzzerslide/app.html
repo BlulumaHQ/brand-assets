@@ -1,0 +1,729 @@
+<style>
+:root{--bg:#fff;--panel:#f4f5f6;--ink:#17191c;--mut:#50565e;--line:#d5d8dc;--field:#80868f;--accent:#1f5560;--accent-ink:#fff;--bad:#9d2015;--bad-bg:#fbeae8;--focus:#c26a00;
+--font:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;--num:ui-monospace,SFMono-Regular,Consolas,'Liberation Mono',monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--font)}
+h1,h2,h3{margin:0;text-wrap:balance;line-height:1.2}
+h2{font-size:20px;margin-bottom:8px}h3{font-size:16px}
+[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;min-width:44px;padding:8px 14px;border:1px solid var(--field);border-radius:4px;background:var(--bg);cursor:pointer;font-weight:600}
+button.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+input,select,textarea{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--field);border-radius:4px;background:var(--bg);font-size:16px}
+textarea{min-height:96px;resize:vertical}
+input[type=checkbox]{width:22px;height:22px;min-height:0;flex:none;margin:0;accent-color:var(--accent)}
+input[aria-invalid=true],textarea[aria-invalid=true]{border:2px solid var(--bad)}
+label{display:block;font-size:14px;color:var(--mut);min-width:0}
+label>input,label>select,label>textarea{margin-top:4px;color:var(--ink)}
+.err{color:var(--bad);font-size:14px;font-weight:600;display:block}
+.err:empty{display:none}
+.note{font-size:14px;color:var(--mut);margin:6px 0}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+.strip{background:var(--panel);border-bottom:1px solid var(--line);font-size:13px;color:var(--mut);padding:5px 16px;text-align:center}
+#warn{background:var(--bad-bg);color:var(--bad);padding:8px 16px;font-weight:600}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{font-weight:700;font-size:18px}
+#sample{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;justify-content:space-between;font-size:14px;color:var(--mut);padding:6px 0;border-bottom:1px solid var(--line)}
+.bar{display:flex;gap:8px;align-items:end;flex-wrap:wrap;padding:8px 0}
+.bar label{flex:1 1 180px}
+.main{display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
+@media(min-width:960px){.main{grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:40px}}
+h1{font-size:14px;font-weight:600;color:var(--mut);margin:6px 0}
+#answer{font-size:24px;line-height:1.25;font-weight:700;margin:0;text-wrap:balance;overflow-wrap:anywhere}
+#answer.over{color:var(--bad)}
+@media(min-width:960px){#answer{font-size:32px}}
+#sub{margin:8px 0;font-size:16px;overflow-wrap:anywhere}
+.facts{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;color:var(--mut);margin:8px 0}
+.facts b{color:var(--ink);font-family:var(--num)}
+#track{position:relative;height:40px;margin:22px 0 6px;background:var(--panel)}
+#track .seg{position:absolute;top:0;bottom:0;background:var(--line);border-right:2px solid var(--bg);overflow:hidden;font:12px/40px var(--num);text-align:center}
+#track .seg.past{background:var(--bad-bg);color:var(--bad)}
+#track .mark{position:absolute;top:-8px;bottom:-4px;width:3px;margin-left:-2px;background:var(--ink)}
+#track .mlab{position:absolute;top:-22px;font-size:12px;font-weight:700;white-space:nowrap}
+#where{margin:12px 0;padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+#where p{margin:4px 0;white-space:pre-wrap;overflow-wrap:anywhere;max-height:200px;overflow:auto}
+#where mark{background:var(--ink);color:var(--bg);padding:0 4px;font-size:12px;font-weight:700;white-space:nowrap}
+#where .lost{color:var(--bad);text-decoration:line-through}
+table{width:100%;border-collapse:collapse;font-size:14px;table-layout:fixed}
+th,td{text-align:right;padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top;font-family:var(--num);font-size:13px}
+th{font-family:var(--font);color:var(--mut);font-weight:600}
+th:nth-child(1),td:nth-child(1){width:30px;text-align:left}
+th:nth-child(2),td:nth-child(2){width:auto;text-align:left;font-family:var(--font);font-size:14px;overflow-wrap:anywhere}
+th:nth-child(n+3),td:nth-child(n+3){width:58px}
+tr.hit td{background:var(--bad-bg);font-weight:700}
+tr.gone td{color:var(--bad)}
+.tag{font-size:12px;border:1px solid var(--field);border-radius:2px;padding:0 4px;color:var(--mut);white-space:nowrap}
+ul.plain{list-style:none;padding:0;margin:0}
+ul.plain li{border-bottom:1px solid var(--line);padding:8px 0;overflow-wrap:anywhere}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.full{grid-column:1/-1}
+.slide{border-top:2px solid var(--ink);padding:10px 0 14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.check{display:flex;gap:8px;align-items:center;min-height:44px;color:var(--ink);font-size:15px}
+.check input{margin:0}
+a{color:var(--accent)}
+.facts a{display:inline-flex;align-items:center;min-height:44px}
+#pleave{border:2px solid var(--ink);padding:12px;margin:12px 0}
+#setup>button{margin-bottom:16px}
+summary{min-height:44px;cursor:pointer;font-weight:700;padding:10px 0}
+section.block,details.block{border-top:1px solid var(--line);padding:16px 0}
+.narrow{max-width:680px}
+#clock{font:700 56px/1.1 var(--num)}
+#practice{position:fixed;inset:0;background:var(--bg);z-index:20;overflow:auto;padding:16px}
+#practice .inner{max-width:720px;margin:0 auto}
+#practice h2{font-size:28px;margin:10px 0;overflow-wrap:anywhere}
+#pnext{width:100%;min-height:96px;font-size:24px;margin:12px 0}
+#pscript{white-space:pre-wrap;overflow-wrap:anywhere;font-size:18px;max-height:34vh;overflow:auto}
+#passage{font-size:19px;line-height:1.6;background:var(--panel);padding:14px}
+#toast{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:4px;padding:6px 8px 6px 14px;display:flex;gap:12px;align-items:center;z-index:30;width:max-content;max-width:calc(100vw - 24px)}
+#toast button{background:var(--ink);color:var(--bg);border-color:var(--bg)}
+.hp{position:absolute;left:-9999px}
+#paper{display:none}
+@media print{body>*:not(#paper),#app{display:none!important}#paper{display:block!important;color:#000}#paper table{font-size:13pt}}
+</style>
+<div id="app">
+<div class="strip">Early test. Free to use while we test.</div>
+<div id="warn" role="alert" hidden></div>
+<div class="wrap">
+<header><span class="brand">Buzzerslide</span><span class="row"><button id="gopaste">Paste your script</button><button id="startp" class="pri" data-kill="run">Practice out loud</button></span></header>
+<div id="sample" hidden><span>Example talk, made up to show how it works.</span><button id="clear" data-kill="clear">Clear example data</button></div>
+<div id="resume" class="bar" hidden></div>
+<div class="bar"><label>Talk<select id="pick"></select></label><button id="newdeck">New talk</button></div>
+<main class="main">
+<div>
+<h1>Where will the buzzer catch you?</h1>
+<div aria-live="polite"><p id="answer" tabindex="-1"></p><p id="sub"></p></div>
+<div class="facts" id="facts"></div>
+<div id="track" aria-hidden="true"></div>
+<div id="where" hidden></div>
+<section id="timing"><h2>Slide by slide</h2><div id="tablebox"></div></section>
+<section class="block" id="trim"></section>
+</div>
+<div>
+<section id="setup"><h2>This talk</h2><div id="settings"></div></section>
+<section class="block"><h2>Slides and script</h2>
+<p class="note">Text in [square brackets] is a note to yourself. It is not counted. Extra seconds happen after that slide's words.</p>
+<div id="slides"></div>
+<div class="row"><button id="addslide">Add slide</button></div>
+<details class="block" id="pastebox"><summary>Paste a whole script</summary>
+<label>Script<textarea id="paste" rows="8" aria-describedby="pasteerr"></textarea></label>
+<p class="note">A blank line starts a new slide. If you use lines of --- instead, only those lines split. A first line starting with # becomes the slide title.</p>
+<div class="row"><button id="preview">Preview slides</button></div>
+<span class="err" id="pasteerr" aria-live="polite"></span>
+<div id="pv"></div>
+</details>
+</section>
+</div>
+</main>
+<div class="narrow">
+<section class="block" id="speed"><h2>Measure your speaking speed</h2>
+<p class="note">Press Start, read out loud at your stage pace, press Stop. This is only a stopwatch: nothing is recorded and the microphone is never used.</p>
+<label>What will you read?<select id="mwhat"></select></label>
+<p id="passage"></p>
+<div class="row"><button class="pri" id="mbtn">Start reading</button><span id="mclock" class="note"></span></div>
+<span class="err" id="merr" aria-live="polite"></span>
+<div id="mres" aria-live="polite"></div>
+</section>
+<section class="block" id="runs"><h2>Recent practice runs</h2><div id="runlist"></div></section>
+<section class="block"><h2>Speaker card</h2><p class="note">When each slide should start, at your speed.</p><div id="card"></div>
+<div class="row"><button id="copy">Copy card</button><button id="print">Print card</button></div>
+<textarea id="copytext" hidden readonly aria-label="Card text to copy by hand"></textarea></section>
+<details class="block"><summary>How words and time are counted</summary>
+<ul class="plain">
+<li>Words are split at spaces and long dashes. "follow-up", "don't" and "e.g." are one word each.</li>
+<li>A number such as 2026 or $4.5M is one word, though you may say several. Write it the way you will say it.</li>
+<li>Each Chinese character counts as one word. Measure your speed on your own Chinese script, not the English text.</li>
+<li>Punctuation and emoji on their own count as nothing. "&amp;" counts as one word.</li>
+<li>Time for a slide = words ÷ your speed, then its extra seconds. A slide change pause is added between slides, and the length shown for a slide includes that pause.</li>
+<li>A time limit is minutes:seconds. A number on its own up to 20 means minutes.</li>
+<li>"Right after" means the last word you finish before the limit. A word you are halfway through does not count.</li>
+<li>Real talks vary. Practise out loud before you trust the number.</li>
+</ul></details>
+<section class="block"><h2>Your data</h2>
+<p class="note">Everything stays in this browser on this device. Download a backup to keep it or move it.</p>
+<div class="row"><button id="export">Download backup</button><button id="importbtn">Import backup</button><input type="file" id="file" accept=".json,application/json" hidden aria-label="Backup file"></div>
+<span class="err" id="imperr" aria-live="polite"></span><div id="confirm"></div>
+<h3>Undo</h3><p class="note">Up to 20 steps, newest first. The list starts again if you reload the page.</p><button id="undoall" data-kill="undo">Undo last change</button><ol id="undolist" class="note"></ol></section>
+<section class="block"><h2>Tell us what's missing</h2>
+<form data-signup data-ok="Thanks. We read every note.">
+<label>Your email<input type="email" name="email" required autocomplete="email"></label>
+<label>Note (optional)<textarea name="note" rows="3"></textarea></label>
+<label class="check"><input type="checkbox" name="consent" value="1" required><span>I agree to receive email updates about this project from Bluluma Design. I can unsubscribe at any time.</span></label>
+<input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+<button type="submit">Send</button></form></section>
+</div>
+</div>
+<div id="practice" role="dialog" aria-modal="true" aria-label="Practice" hidden></div>
+<div id="toast" role="status" hidden><span id="tmsg"></span><button id="undo" data-kill="undo">Undo</button></div>
+</div>
+<div id="paper"></div>
+<script>
+'use strict';
+const KEY='buzzerslide-data', RUNKEY='buzzerslide-run';
+const PASSAGE="Every founder knows the feeling. You have rehearsed the story in your head a hundred times, and it sounded perfectly smooth. Then you stand up in front of real people, your mouth goes a little dry, and the second slide takes twice as long as you planned. Nothing is wrong with your idea. You simply never heard yourself say it at full volume, with pauses, from start to finish. So read this short paragraph the way you would speak on stage. Do not rush to look fast, and do not slow down to sound important. Just talk as you normally would to a room.";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36).slice(-6)+Math.random().toString(36).slice(2,8);
+const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+const stripCtl=s=>s.replace(/\r\n?/g,'\n').replace(/[\u0000-\u0008\u000B-\u001F\u007F]/g,'');
+
+/* ---------- counting and timing (all time in units of 1/wpm second: one word = 60 units) ---------- */
+const HAN='\\u3400-\\u4DBF\\u4E00-\\u9FFF\\uF900-\\uFAFF\\u{20000}-\\u{3FFFF}';
+const SP='\\t\\n\\v\\f\\r \\u0085\\u00A0\\u1680\\u2000-\\u200B\\u2028\\u2029\\u202F\\u205F\\u3000\\uFEFF\\u2013\\u2014\\u2026';
+const TOK=new RegExp('['+HAN+']|[^'+HAN+SP+']+','gu');
+const COUNTS=new RegExp('[\\p{L}\\p{N}]|^&$','u');
+function tokens(text){
+  const masked=text.replace(/\[[^\[\]]*\]/g,m=>' '.repeat(m.length));
+  const out=[];for(const m of masked.matchAll(TOK)){const part=m[0].replace(/\.{3,}/g,x=>' '.repeat(x.length));
+    for(const q of part.matchAll(/[^ ]+/g))if(COUNTS.test(q[0]))out.push([m.index+q.index,m.index+q.index+q[0].length]);}
+  return out;
+}
+function snippet(text,toks,k){ // the last up-to-5 words ending at word k (1-based)
+  const from=Math.max(0,k-5);
+  let s=text.slice(toks[from][0],toks[k-1][1]).replace(/\[[^\[\]]*\]/g,' ').replace(/\s+/g,' ').replace(/[.,;:!?"'”’)\]。，！？；：、」』）]+$/u,'');
+  let c=Array.from(s);if(c.length>80)c=c.slice(-80);
+  return (from>0||c.length<Array.from(s).length?'…':'')+c.join('');
+}
+function compute(d){
+  const w=d.wpm,n=d.slides.length;let t=0,words=0;
+  const rows=d.slides.map((s,i)=>{const toks=tokens(s.script),nw=toks.length,dur=nw*60+s.extra*w;const r={i,s,toks,words:nw,start:t,dur};t+=dur+(i<n-1?d.pause*w:0);words+=nw;return r;});
+  const total=t,limit=d.limit*w,target=(d.limit-d.reserve)*w;
+  const cut=total>target?Math.ceil((total-target)/60):0;
+  const res={w,n,rows,total,limit,target,words,cut,impossible:cut>words,
+    finish:Math.ceil(total/w),spare:total<=limit?Math.floor((limit-total)/w):0,over:total>limit?Math.ceil((total-limit)/w):0,
+    state:total>limit?'over':total===limit?'exact':'spare',hit:null,unsaid:0};
+  rows.forEach((r,i)=>{r.at=Math.floor(r.start/w);r.len=(i<n-1?Math.floor(rows[i+1].start/w):res.finish)-r.at;});
+  if(total>limit){
+    let r=rows[0];for(const x of rows)if(x.start<limit)r=x;
+    const into=limit-r.start,done=Math.min(r.words,Math.floor(into/60));
+    const where=into>r.dur?'change':done===r.words&&into>r.words*60?'extra':'words';
+    res.hit={i:r.i,done,where,quote:done?snippet(r.s.script,r.toks,done):''};
+    res.unsaid=words-rows.slice(0,r.i).reduce((a,x)=>a+x.words,0)-done;
+  }
+  res.optional=rows.filter(r=>!r.s.must&&r.dur>0).sort((a,b)=>b.dur-a.dur||a.i-b.i).map(r=>{const t2=n>1?total-r.dur-d.pause*w:0;return{i:r.i,len:r.len,finish:Math.ceil(t2/w),fits:t2<=target};});
+  res.optionalWords=rows.filter(r=>!r.s.must).reduce((a,r)=>a+r.words,0);
+  return res;
+}
+const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+const roundDiv=(a,b)=>Math.floor((2*a+b)/(2*b));
+function wpmFrom(words,ms){return ms>0?roundDiv(words*60000,ms):Infinity;}
+function speedProblem(wpm,words){
+  if(words<30)return 'That text has only '+plural(words,'word')+'. Read at least 30 words to get a fair number.';
+  if(wpm<60)return 'That works out to under 60 words per minute, which is too slow to be a talk. Did you stop part way, or press Stop late? Nothing was saved.';
+  if(wpm>400)return 'That works out to over 400 words per minute. Did you press Stop before finishing? Nothing was saved.';
+  return '';
+}
+function splitScript(text){
+  const t=stripCtl(text),dash=/^[ \t]*-{3,}[ \t]*$/m.test(t),HEAD=/^#{1,6}[ \t]+([^\n]*)/;
+  const raw=(dash?t.split(/^[ \t]*-{3,}[ \t]*$/m):t.replace(/\n(?=#{1,6}[ \t])/g,'\n\n').split(/\n[ \t]*\n/)).map(b=>b.trim()).filter(Boolean);
+  const list=[],skipped=[];let held=null;
+  for(let b of raw){let title='';const m=b.match(HEAD);if(m){title=m[1].trim().slice(0,80);b=b.slice(m[0].length).trim();}
+    if(held!==null){if(m)skipped.push(held);else title=held;held=null;}
+    if(m&&!b){held=title;continue;}
+    list.push({title,script:b});}
+  if(held!==null)skipped.push(held);
+  list.skipped=skipped;return list;
+}
+
+/* ---------- dates ---------- */
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+function parseDate(s){const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s);if(!m)return null;const y=+m[1],mo=+m[2],d=+m[3];if(y<2000||y>2100)return null;const u=new Date(Date.UTC(y,mo-1,d));return u.getUTCMonth()===mo-1&&u.getUTCDate()===d?Date.UTC(y,mo-1,d):null;}
+function daysUntil(s){const n=new Date();return Math.round((parseDate(s)-Date.UTC(n.getFullYear(),n.getMonth(),n.getDate()))/864e5);}
+function deckDate(d){if(d.sampleDays===null)return d.date;const n=new Date();return iso(new Date(n.getFullYear(),n.getMonth(),n.getDate()+d.sampleDays,12));}
+function dayText(s){if(!s)return '';const n=daysUntil(s);return n===0?'The event is today':n===1?'The event is tomorrow':n>1?n+' days to the event':n===-1?'The event was yesterday':'The event was '+(-n)+' days ago';}
+
+/* ---------- example data ---------- */
+function exampleData(){
+  const S=[['Hook','Last spring a florist in our town threw away four hundred roses on a single Monday. The cooler had failed on Saturday night, and nobody knew until the shop opened again. That one morning cost her more than a month of rent, and a wedding client.',1,0],
+  ['Problem','Small flower shops live and die by one refrigerator. Big grocers pay for monitoring systems with installers and yearly contracts. A corner shop with three employees gets a cheap thermometer on the wall, and it only helps if somebody is standing there to read it.',1,0],
+  ['Who has it','We visited shops on weekends and asked a simple question: when did your cooler last let you down? Almost every single owner had a story to tell. Several told us they drive back at night, just to check on it.',0,0],
+  ['Solution','Our sensor sticks to the inside wall of the cooler. If the temperature climbs for more than a few minutes, the owner gets a phone call, not a silent notification. Setup takes about five minutes and needs no installer and no wiring.',1,0],
+  ['Demo','Here is what that call sounds like. [play the recording] The owner presses just one key to say she is on her way. If she does not answer, we call the next person on her list right away.',1,20],
+  ['Market','We are starting with independent florists because their stock spoils fast and their margins are thin. The same problem sits in bakeries, cheese counters and small pharmacies, so there is a natural second and third step once florists trust us.',0,0],
+  ['Business model','Each shop buys the sensor once and then pays a small monthly fee for the calling service. There is no contract. If it is not useful, they unplug it and stop paying, so we have to earn every month.',1,0],
+  ['Traction','We built twelve units by hand this autumn and put them in real coolers. In November one of them called an owner at two in the morning. She saved the whole wedding order. She and the shop next door became our first two customers, and both still pay today.',1,0],
+  ['Team','I spent six years repairing commercial refrigeration before this. My co-founder built alarm software for a hospital lab. We know how coolers break and we know how to make a phone ring when it matters.',0,0],
+  ['Ask','We are looking for introductions to flower wholesalers and for a first round to build two hundred units. If you know a florist who worries on weekends, please send them our way. Thank you.',1,0]];
+  return{app:'buzzerslide',v:1,myWpm:130,current:'example',decks:[{id:'example',name:'Example: cooler alarm for florists',date:'',sampleDays:12,limit:180,wpm:130,pause:1,reserve:5,sample:true,
+    slides:S.map((s,i)=>({id:'ex'+(i+1),title:s[0],script:s[1],extra:s[3],must:!!s[2],sample:true})),runs:[]}]};
+}
+const blankSlide=()=>({id:uid(),title:'',script:'',extra:0,must:false,sample:false});
+
+/* ---------- storage and validation ---------- */
+const FAST='That is faster than most talks. Check it before you trust the answer.';
+const isInt=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;
+const isStr=(v,max)=>typeof v==='string'&&v.length<=max&&stripCtl(v)===v;
+const isId=v=>typeof v==='string'&&/^[a-z0-9]{1,24}$/.test(v);
+function clean(o){
+  const bad=m=>{throw new Error(m)};
+  if(!o||typeof o!=='object'||o.app!=='buzzerslide'||o.v!==1)bad('This is not a Buzzerslide backup.');
+  if(!isInt(o.myWpm,60,400)||!Array.isArray(o.decks)||o.decks.length>50)bad('The backup has a wrong speed or list of talks.');
+  const ids=new Set(),uniq=id=>{if(!isId(id)||ids.has(id))bad('The backup has a missing or repeated id.');ids.add(id);return id;};
+  const decks=o.decks.map(d=>{
+    if(!d||typeof d!=='object')bad('A talk is damaged.');
+    const sd=d.sampleDays;
+    if(!isStr(d.name,80)||typeof d.date!=='string'||(d.date&&parseDate(d.date)===null)||!(sd===null||isInt(sd,0,400))||!isInt(d.limit,1,7200)||!isInt(d.wpm,60,400)||!isInt(d.pause,0,60)||!isInt(d.reserve,0,7199)||typeof d.sample!=='boolean'||!Array.isArray(d.slides)||d.slides.length>100||!Array.isArray(d.runs)||d.runs.length>5)bad('A talk has a wrong or out-of-range value.');
+    return{id:uniq(d.id),name:d.name,date:d.date,sampleDays:sd,limit:d.limit,wpm:d.wpm,pause:d.pause,reserve:d.reserve,sample:d.sample,
+      slides:d.slides.map(s=>{if(!s||typeof s!=='object'||!isStr(s.title,80)||!isStr(s.script,80000)||!isInt(s.extra,0,3600)||typeof s.must!=='boolean'||typeof s.sample!=='boolean')bad('A slide has a wrong or out-of-range value.');
+        return{id:uniq(s.id),title:s.title,script:s.script,extra:s.extra,must:s.must,sample:s.sample};}),
+      runs:d.runs.map(cleanRun)};
+  });
+  const current=decks.some(d=>d.id===o.current)?o.current:(decks[0]?decks[0].id:'');
+  return{app:'buzzerslide',v:1,myWpm:o.myWpm,current,decks};
+}
+function cleanRun(r){
+  if(!r||!isInt(r.at,0,4102444800000)||!isInt(r.total,0,864e5)||typeof r.finished!=='boolean'||!isInt(r.words,0,2e6)||!isInt(r.fixed,0,1e6)||!Array.isArray(r.slides)||r.slides.length>100)throw new Error('A practice run is damaged.');
+  return{at:r.at,total:r.total,finished:r.finished,words:r.words,fixed:r.fixed,slides:r.slides.map(s=>{if(!s||!isStr(s.title,80)||!isInt(s.plan,0,1e6)||!isInt(s.actual,0,864e5))throw new Error('A practice run is damaged.');return{title:s.title,plan:s.plan,actual:s.actual};})};
+}
+let memory=null,lastRaw=null;
+function warn(m){const el=$('#warn');el.textContent=m;el.hidden=!m;}
+function load(){
+  if(memory&&memory.unsaved)return memory;
+  let raw=null;
+  try{raw=localStorage.getItem(KEY);}catch(e){warn('This browser will not let us save. Your changes will be lost when you close the page.');return memory||(memory=exampleData());}
+  if(memory&&raw===lastRaw)return memory;
+  lastRaw=raw;
+  if(raw===null)return memory=exampleData();
+  try{return memory=clean(JSON.parse(raw));}
+  catch(e){try{localStorage.setItem('buzzerslide-damaged',raw);}catch(_){}
+    warn('Your saved data could not be read, so the example is shown. A copy of the damaged data was kept in this browser.');return memory=exampleData();}
+}
+function save(){
+  const raw=JSON.stringify(memory);
+  try{localStorage.setItem(KEY,raw);lastRaw=raw;delete memory.unsaved;}
+  catch(e){memory.unsaved=true;warn('Could not save: storage is full or blocked. Download a backup now or your changes will be lost.');}
+}
+let data=load();
+/* every change: re-read what is stored (another tab may have saved), apply, save */
+function change(fn){data=load();const r=fn(data);memory=data;if(data.unsaved){try{lastRaw=localStorage.getItem(KEY);}catch(e){}}save();return r;}
+const deck=()=>data.decks.find(d=>d.id===data.current)||data.decks[0]||null;
+let lockAt=-1e9;
+function once(){const t=performance.now();if(t-lockAt<400)return false;lockAt=t;return true;}
+function touch(d){d.sample=false;if(d.sampleDays!==null){d.date=deckDate(d);d.sampleDays=null;}}
+function editDeck(id,fn){return change(x=>{const d=x.decks.find(k=>k.id===id);if(!d)return false;fn(d);return true;});}
+
+/* ---------- repeated taps ----------
+   After a button that removes something (or removes itself), a second tap on the same spot is swallowed
+   until the pointer really moves away or 1.2 s pass, so it cannot hit whatever slid into that place. */
+let hot=null;
+const near_=(e)=>hot&&hot.x!==null&&Math.hypot(e.clientX-hot.x,e.clientY-hot.y)<=28;
+const live=()=>hot&&performance.now()-hot.t<1200;
+function arm(kind,e){hot={kind,t:performance.now(),x:e&&e.detail?e.clientX:null,y:e&&e.detail?e.clientY:null};}
+function swallow(e){e.preventDefault();e.stopImmediatePropagation();}
+window.addEventListener('click',e=>{
+  const k=e.target.closest&&e.target.closest('[data-kill]'),kind=k&&k.dataset.kill;
+  if(live()&&(e.detail?near_(e):kind===hot.kind))return swallow(e);
+  if(kind&&!k.disabled)arm(kind,e);
+},true);
+for(const n of ['mousedown','dblclick'])window.addEventListener(n,e=>{if(live()&&near_(e))swallow(e);},true);
+window.addEventListener('pointermove',e=>{if(hot&&hot.x!==null&&!near_(e))hot.x=null;},true);
+
+const undos=[];let toastTimer=0;
+function focusOn(el){if(el&&!el.disabled)el.focus({preventScroll:true});}
+function toast(msg,canUndo){$('#tmsg').textContent=msg;$('#undo').hidden=!canUndo;$('#toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(hideToast,9000);}
+function hideToast(){$('#toast').hidden=true;}
+function renderUndo(){$('#undolist').innerHTML=undos.map(u=>'<li>'+esc(u.label)+'</li>').reverse().join('');$('#undoall').disabled=!undos.length;}
+function remember(label,fn){undos.push({label,fn});if(undos.length>20)undos.shift();renderUndo();}
+function doUndo(e){
+  const u=undos.pop();if(!u)return;const problem=u.fn();renderAll();renderUndo();
+  toast(problem||'Undone: '+u.label+'.',undos.length>0);
+  const from=e.target.id;focusOn(from==='undo'?(undos.length?$('#undo'):$('#pick')):(undos.length?$('#undoall'):$('#importbtn')));
+}
+$('#undo').onclick=doUndo;$('#undoall').onclick=doUndo;
+const copyOf=o=>o===undefined?o:JSON.parse(JSON.stringify(o));
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const findDeck=(x,id)=>x.decks.find(d=>d.id===id);
+/* put a talk back as it was, but only if nothing else has changed it since */
+function restoreIfSame(x,before,after){const i=x.decks.findIndex(d=>d.id===before.id);if(i<0||!same(x.decks[i],after))return false;x.decks[i]=copyOf(before);return true;}
+
+/* ---------- answer ---------- */
+const drafts=new Map(); // half-typed or wrong values, kept through every redraw
+const draftKey=(kind,id,k)=>kind+':'+id+':'+k;
+function blocked(d){return !!d&&(d.reserve>=d.limit||['name','limit','wpm','pause','reserve','date'].some(k=>drafts.has(draftKey('d',d.id,k)))||d.slides.some(s=>['title','script','extra'].some(k=>drafts.has(draftKey('s',s.id,k)))));}
+const sname=(d,i)=>d.slides[i].title||'Slide '+(i+1);
+function answerText(d,c){
+  if(!c.n)return['Add your first slide to see where you will be when time runs out.',''];
+  if(!c.total)return['Your slides are empty. Write or paste your script to get an answer.',''];
+  if(c.state==='over'){
+    const h=c.hit,at='slide '+(h.i+1)+' of '+c.n;let a;
+    if(h.where==='change')a='The buzzer goes as you leave '+at+(h.quote?', after “'+h.quote+'”.':'.');
+    else if(h.where==='extra')a='The buzzer goes on '+at+', during its extra time'+(h.quote?' after “'+h.quote+'”.':'.');
+    else if(h.quote)a='The buzzer goes on '+at+', right after “'+h.quote+'”.';
+    else a='The buzzer goes on '+at+', before you finish its first word.';
+    return[a,fixText(d,c)];
+  }
+  const a=c.state==='exact'?'You finish exactly as the buzzer goes, on slide '+c.n+' of '+c.n+'.':'You finish on slide '+c.n+' of '+c.n+' with '+(c.spare?mmss(c.spare):'under a second')+' to spare.';
+  return[a,fixText(d,c)];
+}
+function fixText(d,c){
+  const keep=d.reserve?' with '+plural(d.reserve,'second')+' spare':' on time';
+  if(!c.cut)return c.state==='over'?'':d.reserve?'That keeps your '+plural(d.reserve,'second')+' of spare time. Nothing to cut.':'Nothing to cut.';
+  if(c.impossible)return 'Cutting words cannot fix this. Pauses and extra time alone are too long to finish'+keep+'. Shorten them or drop a slide.';
+  let s='Cut '+plural(c.cut,'word')+' to finish'+keep+'.';
+  if(c.cut>c.optionalWords)s+=' That is more than the '+plural(c.optionalWords,'word')+' on slides not marked must say.';
+  return s;
+}
+function renderAnswer(){
+  const d=deck(),A=$('#answer'),S=$('#sub');
+  const hide=m=>{A.textContent=m;A.className='';S.textContent='';for(const id of ['facts','track','tablebox','trim','card','paper','where'])$('#'+id).innerHTML='';$('#where').hidden=true;$('#track').hidden=true;$('#copytext').hidden=true;$('#copy').disabled=$('#print').disabled=true;};
+  $('#startp').disabled=!d||!d.slides.length;
+  if(!d)return hide('Make a talk to begin.');
+  if(blocked(d))return hide('Fix the field marked in red to see your answer.');
+  const c=compute(d),[a,b]=answerText(d,c);
+  if(!c.n||!c.total){hide(a);return;}
+  A.textContent=a;A.className=c.state==='over'?'over':'';
+  S.textContent=(c.state==='over'?'You would finish at '+mmss(c.finish)+', '+mmss(c.over)+' over'+(c.unsaid?', with '+plural(c.unsaid,'word')+' unsaid':'')+'. ':'')+b;
+  const date=deckDate(d);
+  $('#facts').innerHTML='<span>Limit <b>'+mmss(d.limit)+'</b></span><span>Your speed <b>'+d.wpm+'</b> words a minute (<a href="#speed">measure yours</a>)</span><span>Script <b>'+c.words+'</b> '+(c.words===1?'word':'words')+'</span><span>Finish <b>'+mmss(c.finish)+'</b></span>'+(date?'<span>'+esc(dayText(date))+'</span>':'');
+  const T=$('#track');T.hidden=false;const span=Math.max(c.total,c.limit),pc=v=>(v*100/span).toFixed(3)+'%';
+  const mp=c.limit*100/span;
+  T.innerHTML=c.rows.filter(r=>r.dur).map(r=>'<span class="seg'+(c.hit&&r.i>c.hit.i?' past':'')+'" style="left:'+pc(r.start)+';width:'+pc(r.dur)+'">'+(r.dur/span>.045?r.i+1:'')+'</span>').join('')+'<span class="mark" style="left:'+pc(c.limit)+'"></span><span class="mlab" style="'+(mp>60?'right:'+(100-mp).toFixed(3)+'%':'left:'+mp.toFixed(3)+'%')+'">Buzzer '+mmss(d.limit)+'</span>';
+  const W=$('#where');
+  if(c.hit){const r=c.rows[c.hit.i],s=r.s.script,end=c.hit.done?r.toks[c.hit.done-1][1]:0,at=c.hit.where==='words'?end:s.length;
+    W.hidden=false;W.innerHTML='<h3>Slide '+(r.i+1)+': '+esc(sname(d,r.i))+'</h3><p tabindex="0">'+esc(s.slice(0,at))+' <mark>BUZZER</mark> <span class="lost">'+esc(s.slice(at))+'</span></p>';
+    const p=W.querySelector('p'),m=p.querySelector('mark');p.scrollTop=Math.max(0,m.offsetTop-p.offsetTop-80);
+  }else{W.hidden=true;W.innerHTML='';}
+  $('#tablebox').innerHTML='<table><thead><tr><th scope="col">#</th><th scope="col">Slide</th><th scope="col">Starts</th><th scope="col">Length</th><th scope="col">Words</th></tr></thead><tbody>'+c.rows.map(r=>{
+    const cls=c.hit&&r.i===c.hit.i?'hit':c.hit&&r.i>c.hit.i?'gone':'';
+    return '<tr class="'+cls+'"><td>'+(r.i+1)+'</td><td>'+esc(sname(d,r.i))+(r.s.must?' <span class="tag">must say</span>':'')+(cls==='hit'?' <span class="tag">buzzer here</span>':cls==='gone'?' <span class="tag">not reached</span>':'')+'</td><td>'+mmss(r.at)+'</td><td>'+mmss(r.len)+'</td><td>'+r.words+'</td></tr>';}).join('')+'</tbody></table><p class="note">Length includes the pause to the next slide, so the lengths add up to your finish time.</p>';
+  $('#trim').innerHTML='<h2>If you drop a whole slide</h2>'+(c.optional.length?'<p class="note">Slides not marked must say, longest first. Your call which one goes.</p><ul class="plain">'+c.optional.map(o=>'<li>Without slide '+(o.i+1)+', '+esc(sname(d,o.i))+' ('+mmss(o.len)+'): you finish at <b>'+mmss(o.finish)+'</b>'+(o.fits?', which fits.':', still too long.')+'</li>').join('')+'</ul>':'<p class="note">Every slide with any time on it is marked must say.</p>');
+  const lines=c.rows.map(r=>[r.i+1,mmss(r.at),sname(d,r.i),r.s.must]);
+  const foot='Limit '+mmss(d.limit)+'. Planned finish '+mmss(c.finish)+' at '+d.wpm+' words a minute.';
+  const tbl='<table><thead><tr><th scope="col">#</th><th scope="col">Slide</th><th scope="col">Starts</th></tr></thead><tbody>'+lines.map(l=>'<tr><td>'+l[0]+'</td><td>'+esc(l[2])+(l[3]?' (must say)':'')+'</td><td>'+l[1]+'</td></tr>').join('')+'</tbody></table><p class="note">'+foot+'</p>';
+  $('#card').innerHTML=tbl;$('#paper').innerHTML='<h2>'+esc(d.name||'Untitled talk')+'</h2>'+tbl;
+  cardText=(d.name||'Untitled talk')+'\n'+lines.map(l=>l[1]+'  '+l[0]+'. '+l[2]+(l[3]?' (must say)':'')).join('\n')+'\n'+foot;
+  $('#copy').disabled=$('#print').disabled=false;$('#copytext').hidden=true;
+}
+let cardText='';
+
+/* ---------- settings and slides ---------- */
+const RESERVE_MSG='Spare time must be shorter than the time limit.';
+function sayLimit(sec){const m=Math.floor(sec/60),s=sec%60;return '= '+[m?plural(m,'minute'):'',s?plural(s,'second'):''].filter(Boolean).join(' ');}
+function field(d,label,key,val,extra){
+  const q=drafts.get(draftKey('d',d.id,key)),msg=q?q.msg:key==='reserve'&&d.reserve>=d.limit?RESERVE_MSG:'';
+  const note=key==='limit'?sayLimit(d.limit):key==='wpm'&&d.wpm>260?FAST:'';
+  return '<label'+(extra&&extra.full?' class="full"':'')+'>'+label+'<input data-k="'+key+'" id="f-'+key+'" value="'+esc(q?q.value:val)+'" aria-invalid="'+!!msg+'" aria-describedby="e-'+key+'" '+(extra&&extra.attr||'')+'>'+(key==='limit'||key==='wpm'?'<span class="note" id="n-'+key+'">'+(q?'':note)+'</span>':'')+'<span class="err" id="e-'+key+'" aria-live="polite">'+esc(msg)+'</span></label>';
+}
+function renderSettings(){
+  const d=deck();
+  $('#settings').innerHTML=d?'<div class="grid">'+field(d,'Talk name','name',d.name,{full:1,attr:'maxlength="80"'})+field(d,'Time limit (min:sec)','limit',mmss(d.limit),{attr:'inputmode="text"'})+field(d,'Speed (words a minute)','wpm',d.wpm,{attr:'inputmode="numeric"'})+field(d,'Pause per slide change (seconds)','pause',d.pause,{attr:'inputmode="numeric"'})+field(d,'Keep spare (seconds)','reserve',d.reserve,{attr:'inputmode="numeric"'})+field(d,'Event date (optional)','date',deckDate(d),{full:1,attr:'type="date" min="2000-01-01" max="2100-12-31"'})+'</div><p class="note" id="days">'+esc(dayText(deckDate(d)))+'</p><button id="deldeck" data-kill="deck">Delete this talk</button>':'<p class="note">No talk yet.</p>';
+  $('#addslide').disabled=!d;
+}
+function renderSlides(){
+  const d=deck(),el=$('#slides');
+  const q=(s,k,v)=>{const x=drafts.get(draftKey('s',s.id,k));return{v:x?x.value:v,msg:x?x.msg:''};};
+  el.innerHTML=!d?'':!d.slides.length?'<p class="note">No slides yet. Add one, or paste your whole script below.</p>':d.slides.map((s,i)=>{const k=s.id,sc=q(s,'script',s.script),ex=q(s,'extra',s.extra);return '<div class="slide" data-id="'+k+'"><div class="grid"><label class="full">Slide '+(i+1)+' title<input data-s="title" value="'+esc(s.title)+'" maxlength="80"></label><label class="full">What you say<textarea data-s="script" aria-invalid="'+!!sc.msg+'" aria-describedby="e-sc-'+k+'" rows="4">\n'+esc(sc.v)+'</textarea><span class="err" id="e-sc-'+k+'" aria-live="polite">'+esc(sc.msg)+'</span></label><label>Extra seconds<input data-s="extra" value="'+esc(ex.v)+'" inputmode="numeric" aria-invalid="'+!!ex.msg+'" aria-describedby="e-ex-'+k+'"><span class="err" id="e-ex-'+k+'" aria-live="polite">'+esc(ex.msg)+'</span></label><label class="check"><input type="checkbox" data-s="must"'+(s.must?' checked':'')+'>Must say</label></div><div class="row"><span class="note" data-wc>'+plural(tokens(sc.v).length,'word')+'</span><button data-act="up" aria-label="Move slide '+(i+1)+' up"'+(i===0?' disabled':'')+'>Up</button><button data-act="down" aria-label="Move slide '+(i+1)+' down"'+(i===d.slides.length-1?' disabled':'')+'>Down</button><button data-act="del" data-kill="slide" aria-label="Delete slide '+(i+1)+'">Delete</button></div></div>';}).join('');
+}
+function renderPick(){
+  $('#pick').innerHTML=data.decks.map(d=>'<option value="'+d.id+'"'+(d.id===(deck()||{}).id?' selected':'')+'>'+esc(d.name||'Untitled talk')+'</option>').join('');
+  $('#sample').hidden=!data.decks.some(d=>d.sample||d.slides.some(s=>s.sample));
+}
+function renderMeasureList(){
+  const d=deck(),sel=$('#mwhat'),old=sel.value;
+  if(meas)return;
+  sel.innerHTML='<option value="">Our short English paragraph</option>'+(d?d.slides.map((s,i)=>'<option value="'+s.id+'">Your slide '+(i+1)+': '+esc(sname(d,i))+'</option>').join(''):'');
+  sel.value=[...sel.options].some(o=>o.value===old)?old:'';
+  $('#passage').textContent=passageText();
+}
+function passageText(){const d=deck(),id=$('#mwhat').value,s=id&&d&&d.slides.find(x=>x.id===id);return s?s.script:PASSAGE;}
+function renderRuns(){
+  const d=deck(),el=$('#runlist');
+  if(!d||!d.runs.length){el.innerHTML='<p class="note">No runs yet. Press Practice out loud and tap through your slides.</p>';return;}
+  el.innerHTML=d.runs.map((r,n)=>{
+    const sp=r.finished&&r.total-r.fixed*1000>0?wpmFrom(r.words,r.total-r.fixed*1000):0,ok=sp&&!speedProblem(sp,r.words);
+    const planTotal=r.slides.reduce((a,s)=>a+s.plan,0);
+    return '<details'+(n===0?' open':'')+'><summary>'+esc(new Date(r.at).toLocaleString('en-CA',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))+': '+mmss(Math.round(r.total/1000))+(r.finished?'':' (stopped early)')+'</summary><ul class="plain">'+r.slides.map((s,i)=>{const diff=Math.round(s.actual/1000)-s.plan;return '<li>'+(i+1)+'. '+esc(s.title)+': '+mmss(Math.round(s.actual/1000))+', planned '+mmss(s.plan)+(diff>0?' ('+diff+' s longer)':diff<0?' ('+(-diff)+' s shorter)':' (on plan)')+'</li>';}).join('')+'</ul>'+(r.finished?'<p class="note">Planned for these slides: '+mmss(planTotal)+'.</p>':'')+(ok?'<p class="note">If you said the whole script and kept the planned pauses, you spoke at '+sp+' words a minute.'+(sp>260?' '+FAST:'')+'</p><button data-use="'+sp+'">Use '+sp+' for this talk</button>':'')+'</details>';}).join('');
+}
+/* redraw everything, keeping the cursor where it was */
+function renderAll(){
+  const a=document.activeElement,id=a&&a.id,slide=a&&a.closest&&a.closest('.slide'),sid=slide&&slide.dataset.id,ds=a&&a.dataset&&a.dataset.s;
+  let sel=null;try{sel=[a.selectionStart,a.selectionEnd];}catch(_){}
+  data=load();
+  renderPick();renderSettings();renderSlides();renderMeasureList();renderRuns();renderResume();renderAnswer();
+  let back=null;if(sid&&ds)back=document.querySelector('.slide[data-id="'+sid+'"] [data-s="'+ds+'"]');else if(a&&!a.isConnected&&id)back=document.getElementById(id);
+  if(back&&back!==document.activeElement){focusOn(back);if(sel&&sel[0]!==null)try{back.setSelectionRange(sel[0],sel[1]);}catch(_){}}
+}
+
+/* field editing */
+function parseLimit(v){const m=/^\s*(\d{1,3}):([0-5]\d)\s*$/.exec(v),b=/^\s*(\d{1,3})\s*$/.exec(v);if(!m&&!(b&&+b[1]<=20))return null;const s=m?+m[1]*60+ +m[2]:+b[1]*60;return s>=1&&s<=7200?s:null;}
+function limitProblem(v){const b=/^\s*(\d{1,6})\s*$/.exec(v);return b&&+b[1]>20?'Write it as minutes:seconds. '+b[1]+' on its own is not clear: 1:30 is ninety seconds, 20:00 is twenty minutes.':'Use minutes:seconds from 0:01 to 120:00, such as 3:00.';}
+const intIn=(v,a,b)=>/^\s*\d{1,6}\s*$/.test(v)&&+v>=a&&+v<=b?+v:null;
+function mark(input,errId,msg){input.setAttribute('aria-invalid',msg?'true':'false');const e=document.getElementById(errId);if(e)e.textContent=msg;}
+$('#settings').addEventListener('input',e=>{
+  const el=e.target,k=el.dataset.k,d=deck();if(!k||!d)return;
+  let v=el.value,msg='';
+  if(k==='name')v=stripCtl(v).slice(0,80);
+  else if(k==='limit'){v=parseLimit(el.value);if(v===null)msg=limitProblem(el.value);}
+  else if(k==='wpm'){v=intIn(el.value,60,400);if(v===null)msg='Enter a whole number from 60 to 400.';}
+  else if(k==='pause'){v=intIn(el.value,0,60);if(v===null)msg='Enter whole seconds from 0 to 60.';}
+  else if(k==='reserve'){v=intIn(el.value,0,7199);if(v===null)msg='Enter whole seconds, 0 or more.';}
+  else if(k==='date'){if(el.validity.badInput||(v&&parseDate(v)===null))msg='Pick a real date between 2000 and 2100.';}
+  const key=draftKey('d',d.id,k);
+  if(msg){drafts.set(key,{value:el.value,msg});editDeck(d.id,touch);}
+  else{drafts.delete(key);
+    editDeck(d.id,x=>{touch(x);x[k]=v;});
+    if(k==='date')$('#days').textContent=dayText(v);
+    else if(!drafts.has(draftKey('d',d.id,'date')))$('#f-date').value=deckDate(deck());
+    if(k==='wpm')change(x=>{x.myWpm=v;});
+  }
+  const x=deck();
+  if(k==='limit')$('#n-limit').textContent=msg?'':sayLimit(v);
+  if(k==='wpm')$('#n-wpm').textContent=!msg&&v>260?FAST:'';
+  mark(el,'e-'+k,msg||(k==='reserve'&&x.reserve>=x.limit?RESERVE_MSG:''));
+  if(k==='limit'&&!drafts.has(draftKey('d',d.id,'reserve')))mark($('#f-reserve'),'e-reserve',x.reserve>=x.limit?RESERVE_MSG:'');
+  renderPick();renderAnswer();renderRuns();
+});
+function slideEdit(e){
+  const el=e.target,k=el.dataset.s,box=el.closest('.slide'),d=deck();if(!k||!box||!d)return;
+  const id=box.dataset.id,key=draftKey('s',id,k);let v,msg='';
+  if(k==='title')v=stripCtl(el.value).slice(0,80);
+  else if(k==='script'){v=stripCtl(el.value);if(v.length>80000){msg='This is over 80,000 characters. Split it into more slides.';}}
+  else if(k==='extra'){v=el.value.trim()===''?null:intIn(el.value,0,3600);if(v===null)msg='Enter whole seconds from 0 to 3600.';}
+  else v=el.checked;
+  if(k==='script')mark(el,'e-sc-'+id,msg);if(k==='extra')mark(el,'e-ex-'+id,msg);
+  if(msg)drafts.set(key,{value:el.value,msg});else drafts.delete(key);
+  editDeck(d.id,x=>{const s=x.slides.find(s=>s.id===id);if(!s)return;if(!msg)s[k]=v;s.sample=false;touch(x);});
+  if(!msg){
+    if(k==='script'){box.querySelector('[data-wc]').textContent=plural(tokens(v).length,'word');if($('#mwhat').value===id&&!meas)$('#passage').textContent=v;}
+    if(k==='title')renderMeasureList();
+  }
+  renderPick();renderAnswer();
+}
+$('#slides').addEventListener('input',slideEdit);
+$('#slides').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-act]');if(!b)return;
+  const act=b.dataset.act;if(act!=='del'&&!once())return;
+  const d=deck(),id=b.closest('.slide').dataset.id,did=d.id,n=d.slides.findIndex(s=>s.id===id);if(n<0)return;
+  if(act==='del'){
+    let gone,idx;const before=copyOf(d);editDeck(did,x=>{idx=x.slides.findIndex(s=>s.id===id);if(idx<0)return;gone=x.slides.splice(idx,1)[0];});
+    if(!gone)return renderAll();
+    remember('delete slide '+(n+1)+(gone.title?' “'+gone.title+'”':''),()=>{let p='';change(x=>{const k=findDeck(x,did);if(!k)p='That talk is gone, so the slide could not be put back.';else if(k.slides.length>=100)p='That talk is full, so the slide could not be put back.';else if(!k.slides.some(s=>s.id===gone.id))k.slides.splice(Math.min(idx,k.slides.length),0,gone);});return p;});
+    renderAll();toast('Slide deleted.',true);
+    const next=deck().slides[Math.min(idx,deck().slides.length-1)];focusOn(next?document.querySelector('.slide[data-id="'+next.id+'"] button:not(:disabled)'):$('#addslide'));
+  }else{
+    const before=copyOf(d);let moved=false;
+    editDeck(did,x=>{const i=x.slides.findIndex(s=>s.id===id),j=i+(act==='up'?-1:1);if(i<0||j<0||j>=x.slides.length)return;const s=x.slides[i];s.sample=false;x.slides[i]=x.slides[j];x.slides[j]=s;touch(x);moved=true;});
+    const after=copyOf(findDeck(data,did));
+    if(moved)remember('move slide '+(n+1)+' '+act,()=>{change(x=>{if(restoreIfSame(x,before,after))return;const k=findDeck(x,did);if(!k)return;const i=k.slides.findIndex(s=>s.id===id);if(i<0)return;const s=k.slides.splice(i,1)[0];k.slides.splice(Math.min(n,k.slides.length),0,s);});});
+    hideToast();renderAll();
+    const q=document.querySelector('.slide[data-id="'+id+'"] [data-act="'+act+'"]');if(q)focusOn(q.disabled?q.parentElement.querySelector('[data-act="'+(act==='up'?'down':'up')+'"]'):q);
+  }
+});
+/* undo an addition only while it is untouched, so typing is never thrown away */
+function dropDeck(id,made){let p='';change(x=>{const i=x.decks.findIndex(d=>d.id===id);if(i<0)return;if(!same(x.decks[i],made)){p='That talk has changed since you made it, so it was kept. Use Delete this talk if you want it gone.';return;}x.decks.splice(i,1);if(x.current===id)x.current=x.decks[0]?x.decks[0].id:'';});return p;}
+$('#addslide').onclick=()=>{
+  const d=deck();if(!d||!once())return;
+  if(d.slides.length>=100)return toast('A talk can hold 100 slides.');
+  const s=blankSlide(),did=d.id;editDeck(did,x=>{x.slides.push(s);touch(x);});
+  remember('add a slide',()=>{let p='';change(x=>{const k=findDeck(x,did);if(!k)return;const i=k.slides.findIndex(q=>q.id===s.id);if(i<0)return;if(!same(k.slides[i],s))p='That slide has your words now, so it was kept. Use Delete if you want it gone.';else k.slides.splice(i,1);});return p;});
+  hideToast();renderAll();
+  document.querySelector('.slide[data-id="'+s.id+'"] input').focus();
+};
+$('#pick').onchange=e=>{change(x=>{x.current=e.target.value;});hideToast();cancelMeasure('you switched talks');renderAll();if(pv)showPreview();};
+const newDeck=(x,o)=>({id:uid(),name:'New talk',date:'',sampleDays:null,limit:180,wpm:x.myWpm,pause:1,reserve:0,sample:false,slides:[blankSlide()],runs:[],...o});
+$('#newdeck').onclick=()=>{
+  if(!once())return;
+  if(data.decks.length>=50)return toast('You can keep up to 50 talks.');
+  let made;change(x=>{made=newDeck(x,{});x.decks.push(made);x.current=made.id;});const copy=copyOf(made);
+  remember('make a new talk',()=>dropDeck(copy.id,copy));
+  hideToast();cancelMeasure('you made a new talk');renderAll();if(pv)showPreview();$('#f-name').focus();$('#f-name').select();
+};
+$('#settings').addEventListener('click',e=>{
+  if(e.target.id!=='deldeck')return;
+  const d=deck();if(!d)return;let gone,idx;change(x=>{idx=x.decks.findIndex(k=>k.id===d.id);if(idx<0)return;gone=x.decks.splice(idx,1)[0];x.current=x.decks[0]?x.decks[0].id:'';});
+  if(gone)remember('delete the talk “'+(gone.name||'Untitled talk')+'”',()=>{let p='';change(x=>{if(findDeck(x,gone.id))return;if(x.decks.length>=50){p='You already have 50 talks, so it could not be put back.';return;}x.decks.splice(Math.min(idx,x.decks.length),0,gone);x.current=gone.id;});return p;});
+  cancelMeasure('the talk was deleted');renderAll();if(pv)showPreview();toast('Talk deleted.',true);focusOn(data.decks.length?$('#pick'):$('#newdeck'));
+});
+$('#clear').onclick=()=>{
+  let slides=[],decks=[],touched=[];
+  change(x=>{const before=copyOf(x.decks);
+    x.decks.forEach(d=>{const keep=[];d.slides.forEach((s,i)=>{if(s.sample)slides.push({d:d.id,i,s});else keep.push(s);});d.slides=keep;});
+    x.decks=x.decks.filter((d,i)=>{if(d.sample&&!d.slides.length&&!d.runs.length){decks.push({i,d:before[i]});return false;}return true;});
+    x.decks.forEach(d=>{const changed=d.sample||slides.some(o=>o.d===d.id);if(d.sample)touch(d);if(changed)touched.push({before:before.find(b=>b.id===d.id),after:copyOf(d)});});
+    if(!x.decks.some(d=>d.id===x.current))x.current=x.decks[0]?x.decks[0].id:'';});
+  remember('clear the example data',()=>{change(x=>{
+    decks.forEach(o=>{if(!findDeck(x,o.d.id)){x.decks.splice(Math.min(o.i,x.decks.length),0,copyOf(o.d));x.current=o.d.id;}});
+    touched.forEach(t=>{if(restoreIfSame(x,t.before,t.after))return;const k=findDeck(x,t.before.id);if(!k)return;slides.filter(o=>o.d===k.id).forEach(o=>{if(k.slides.length<100&&!k.slides.some(s=>s.id===o.s.id))k.slides.splice(Math.min(o.i,k.slides.length),0,o.s);});});});});
+  renderAll();toast('Example data cleared.',true);focusOn(data.decks.length?$('#pick'):$('#newdeck'));
+};
+
+/* paste a script. On the example talk (or with no talk) it becomes a new talk of its own. */
+let pv=null,pvName='';
+function showPreview(){
+  const d=deck(),list=splitScript($('#paste').value),err=$('#pasteerr');$('#pv').innerHTML='';pv=null;
+  if(!list.length)return err.textContent='Paste some text first.';
+  const fresh=!d||d.slides.some(s=>s.sample),room=fresh?100:100-d.slides.filter(s=>s.title||s.script||s.extra||s.must).length;
+  if(list.length>room)return err.textContent='That makes '+plural(list.length,'slide')+', and this talk has room for '+room+' more.';
+  if(list.some(s=>s.script.length>80000))return err.textContent='One slide is over 80,000 characters. Add blank lines to split it.';
+  err.textContent='';pv={deck:d?d.id:'',list,fresh};
+  $('#pv').innerHTML='<ul class="plain">'+list.map((s,i)=>'<li><b>'+(i+1)+'. '+esc(s.title||'(no title)')+'</b> '+plural(tokens(s.script).length,'word')+'<br>'+esc(Array.from(s.script).slice(0,90).join(''))+'</li>').join('')+'</ul>'+
+    (list.skipped.length?'<p class="note">Headings with no text under them are left out: '+esc(list.skipped.join(', '))+'.</p>':'')+
+    (fresh?'<label>Name of your new talk<input id="pvname" maxlength="80" value="'+esc(pvName)+'" aria-describedby="pvnameerr"></label><span class="err" id="pvnameerr" aria-live="polite"></span><p class="note">Your script goes into its own talk, with no event date. The example stays as it is. Check the time limit afterwards.</p><div class="row"><button class="pri" id="addpv" data-kill="add">Create talk with '+plural(list.length,'slide')+'</button>'+(d?'<button id="addhere" data-kill="add">Add to the example instead</button>':'')+'</div>'
+          :'<button class="pri" id="addpv" data-kill="add">Add '+plural(list.length,'slide')+'</button>');
+}
+$('#paste').addEventListener('input',()=>{pv=null;$('#pv').innerHTML='';$('#pasteerr').textContent='';});
+$('#preview').onclick=showPreview;
+$('#gopaste').onclick=()=>{$('#pastebox').open=true;$('#pastebox').scrollIntoView();$('#paste').focus({preventScroll:true});};
+$('#pv').addEventListener('input',e=>{if(e.target.id==='pvname'){pvName=e.target.value;$('#pvnameerr').textContent='';e.target.setAttribute('aria-invalid','false');}});
+$('#pv').addEventListener('click',e=>{
+  const id=e.target.id;if((id!=='addpv'&&id!=='addhere')||!pv||!once())return;
+  const p=pv,added=p.list.map(s=>({...blankSlide(),title:s.title,script:s.script})),fresh=p.fresh&&id==='addpv';
+  data=load();
+  if(!fresh&&!findDeck(data,p.deck))return showPreview();
+  if(fresh){
+    const name=stripCtl(pvName).trim().slice(0,80);
+    if(!name){$('#pvnameerr').textContent='Give your talk a name.';$('#pvname').setAttribute('aria-invalid','true');$('#pvname').focus();hot=null;lockAt=-1e9;return;}
+    if(data.decks.length>=50)return toast('You can keep up to 50 talks.');
+    let made;change(x=>{const from=findDeck(x,p.deck);made=newDeck(x,{name,slides:added,...(from?{limit:from.limit,pause:from.pause,reserve:from.reserve}:{})});x.decks.push(made);x.current=made.id;});
+    const copy=copyOf(made);remember('create the talk “'+name+'”',()=>dropDeck(copy.id,copy));
+  }else{
+    let replaced=[];
+    editDeck(p.deck,x=>{replaced=x.slides.map((s,i)=>({s,i})).filter(o=>!o.s.title&&!o.s.script&&!o.s.extra&&!o.s.must);x.slides=x.slides.filter(s=>!replaced.some(o=>o.s===s)).concat(added).slice(0,100);touch(x);});
+    change(x=>{x.current=p.deck;});
+    remember('add '+plural(added.length,'slide'),()=>{let kept=0;editDeck(p.deck,x=>{const mine=new Map(added.map(s=>[s.id,s]));x.slides=x.slides.filter(s=>{const m=mine.get(s.id);if(!m)return true;if(same(m,s))return false;kept++;return true;});replaced.forEach(o=>{if(x.slides.length<100&&!x.slides.some(s=>s.id===o.s.id))x.slides.splice(Math.min(o.i,x.slides.length),0,o.s);});});return kept?plural(kept,'slide')+' you have edited since were kept.':'';});
+  }
+  pv=null;pvName='';$('#pv').innerHTML='';$('#paste').value='';$('#pastebox').open=false;
+  renderAll();toast(fresh?'New talk created.':'Added '+plural(added.length,'slide')+'.',true);
+  $('#answer').focus({preventScroll:true});$('#answer').scrollIntoView({block:'center'});
+});
+
+/* measure speed */
+let meas=null,measTimer=0;const MKEY='buzzerslide-measuring';
+const flag=v=>{try{v?sessionStorage.setItem(MKEY,'1'):sessionStorage.removeItem(MKEY);}catch(e){}};
+function stopMeasure(){meas=null;flag(0);delete $('#mbtn').dataset.kill;clearInterval(measTimer);$('#mbtn').textContent='Start reading';$('#mclock').textContent='';$('#mwhat').disabled=false;$('#mres').innerHTML='';$('#merr').textContent='';}
+function cancelMeasure(why){const on=!!meas;stopMeasure();if(on)$('#merr').textContent='Your speed reading was cancelled because '+why+'. Press Start to try again.';}
+$('#mwhat').onchange=()=>{stopMeasure();$('#passage').textContent=passageText();};
+$('#mbtn').onclick=()=>{
+  if(!once())return;
+  if(!meas){const text=passageText(),n=tokens(text).length;stopMeasure();
+    if(n<30){$('#merr').textContent=speedProblem(0,n);return;}
+    meas={at:Date.now(),words:n};flag(1);$('#mbtn').dataset.kill='stop';$('#passage').textContent=text;$('#mbtn').textContent='Stop';$('#mwhat').disabled=true;
+    measTimer=setInterval(()=>{if(meas)$('#mclock').textContent=mmss(Math.floor((Date.now()-meas.at)/1000));},250);$('#mclock').textContent='0:00';return;}
+  const ms=Date.now()-meas.at,n=meas.words,wpm=wpmFrom(n,ms);stopMeasure();
+  const p=speedProblem(wpm,n);if(p){$('#merr').textContent=p;return;}
+  $('#mres').innerHTML='<p><b>'+wpm+' words a minute</b> ('+n+' words in '+(ms/1000).toFixed(1)+' seconds).</p>'+(wpm>260?'<p class="err">'+FAST+'</p>':'')+(deck()?'<button class="pri" data-use="'+wpm+'">Use '+wpm+' for this talk</button>':'');
+};
+function useSpeed(e){
+  const b=e.target.closest('button[data-use]');if(!b||!once())return;const d=deck();if(!d)return;const v=+b.dataset.use,id=d.id,before=copyOf(d),mine=data.myWpm,key=draftKey('d',id,'wpm'),draft=drafts.get(key);
+  drafts.delete(key);editDeck(id,x=>{x.wpm=v;touch(x);});change(x=>{x.myWpm=v;});const after=copyOf(findDeck(data,id));
+  remember('set speed to '+v,()=>{change(x=>{if(x.myWpm===v)x.myWpm=mine;if(!restoreIfSame(x,before,after)){const k=findDeck(x,id);if(k&&k.wpm===v)k.wpm=before.wpm;}});if(draft)drafts.set(key,draft);});
+  renderAll();toast('Speed set to '+v+'.',true);if(!b.isConnected)focusOn($('#runlist summary'));
+}
+$('#mres').addEventListener('click',useSpeed);$('#runlist').addEventListener('click',useSpeed);
+
+/* practice. The run is kept in storage so a reload does not lose it, and in memory if storage fails. */
+let run=null,pTimer=0,runMem=null,runStored=true,nextAt=-1e9;
+function validRun(r){return !!r&&isId(r.deck)&&isInt(r.start,0,4102444800000)&&Array.isArray(r.marks)&&Array.isArray(r.slides)&&r.slides.length>0&&r.slides.length<=100&&r.marks.length<r.slides.length&&r.marks.every(m=>isInt(m,0,4102444800000))&&r.slides.every(s=>s&&isStr(s.title,80)&&isStr(s.script,80000)&&isInt(s.plan,0,1e6)&&isInt(s.words,0,1e5)&&isInt(s.fixed,0,1e5))&&isInt(r.limit,1,7200);}
+function readRun(){if(!runStored)return copyOf(runMem);try{const r=JSON.parse(localStorage.getItem(RUNKEY));return validRun(r)?r:null;}catch(e){return copyOf(runMem);}}
+function keepRun(){runMem=copyOf(run);try{run?localStorage.setItem(RUNKEY,JSON.stringify(run)):localStorage.removeItem(RUNKEY);runStored=true;}catch(e){runStored=false;if(run)warn('This browser is not saving. Practice still works, but do not reload or close the page.');}}
+function ago(ms){const s=Math.max(0,Math.floor(ms/1000));return s<3600?mmss(s):s<86400?plural(Math.floor(s/3600),'hour'):plural(Math.floor(s/86400),'day');}
+function renderResume(){
+  const r=!run&&readRun(),el=$('#resume');el.hidden=!r;
+  el.innerHTML=r?'<span>A practice run started '+ago(Date.now()-r.start)+' ago is still open.</span><button class="pri" data-r="go" data-kill="open">Return to it</button><button data-r="ask" data-kill="run">Throw it away</button><span id="rsure" hidden>Throw that run away? <button data-r="drop" data-kill="run">Yes, throw it away</button> <button data-r="no">Keep it</button></span>':'';
+}
+$('#resume').addEventListener('click',e=>{const k=e.target.dataset.r;if(!k)return;
+  if(k==='go'){run=readRun();if(run)openPractice();renderResume();}
+  else if(k==='ask'){$('#rsure').hidden=false;focusOn($('#rsure [data-r="no"]'));}
+  else if(k==='no'){$('#rsure').hidden=true;focusOn($('#resume [data-r="go"]'));}
+  else{const old=readRun();run=null;keepRun();if(old)remember('throw away a practice run',()=>{if(readRun())return 'Another practice run is open now, so the old one could not be put back.';run=old;keepRun();run=null;});renderResume();toast('Run thrown away.',true);focusOn($('#startp'));}
+});
+$('#startp').onclick=()=>{
+  if(!once())return;const d=deck();if(!d||!d.slides.length)return;
+  if(blocked(d))return toast('Fix the field marked in red first.');
+  if(readRun()){renderResume();$('#resume').scrollIntoView();return toast('A practice run is already open.');}
+  const c=compute(d);cancelMeasure('practice started');
+  run={deck:d.id,start:Date.now(),marks:[],limit:d.limit,slides:c.rows.map(r=>({title:sname(d,r.i),script:r.s.script,words:r.words,fixed:r.s.extra+(r.i<c.n-1?d.pause:0),plan:r.len}))};
+  keepRun();openPractice();renderResume();
+};
+function openPractice(){
+  const P=$('#practice');P.hidden=false;document.body.style.overflow='hidden';nextAt=performance.now()-500;
+  P.innerHTML='<div class="inner"><div id="clock" aria-live="off">0:00</div><p id="pleft" class="note"></p><p id="ppos" class="note" aria-live="polite"></p><h2 id="ptitle"></h2><p id="pscript" tabindex="0"></p><button class="pri" id="pnext"></button><p class="note">Tap the button or press the space bar to move on.</p><div class="row"><button id="pprev" data-kill="back">Previous slide</button><button id="pstop" data-kill="run">Stop and save</button><button id="pquit" data-kill="run">Discard</button></div>'+
+    '<div id="pleave" role="alertdialog" aria-label="Leave practice" hidden><p><b>Leave this run?</b> The clock is still going.</p><div class="row"><button class="pri" id="pkeep" data-kill="keep">Keep going</button><button id="psave" data-kill="run">Stop and save</button><button id="pdrop" data-kill="run">Yes, throw it away</button></div></div></div>';
+  showSlide();clearInterval(pTimer);pTimer=setInterval(tick,200);tick();$('#pnext').focus();
+}
+function showSlide(){const i=run.marks.length,s=run.slides[i],n=$('#pnext');$('#ppos').textContent='Slide '+(i+1)+' of '+run.slides.length+' · planned '+mmss(s.plan);$('#ptitle').textContent=s.title;$('#pscript').textContent=s.script;$('#pscript').scrollTop=0;
+  const last=i===run.slides.length-1;n.textContent=last?'Finish':'Next slide';last?n.dataset.kill='run':delete n.dataset.kill;$('#pprev').disabled=i===0;}
+function tick(){if(!run)return;const s=Math.floor((Date.now()-run.start)/1000),left=run.limit-s;$('#clock').textContent=mmss(Math.max(0,s));const l=$('#pleft');l.textContent=left>0?mmss(left)+' left':'Buzzer. '+mmss(-left)+' over';l.className=left>0?'note':'err';}
+function closePractice(){clearInterval(pTimer);run=null;keepRun();$('#practice').hidden=true;$('#practice').innerHTML='';document.body.style.overflow='';renderAll();focusOn($('#startp'));}
+function ask(on){$('#pleave').hidden=!on;if(on){$('#pkeep').focus();$('#pleave').scrollIntoView({block:'nearest'});}else focusOn($('#pnext'));}
+function current(){ // the run as stored now; null if another tab closed it
+  if(!run)return null;const stored=readRun();
+  if(!runStored)return run;
+  return stored&&stored.start===run.start?(run=stored):null;
+}
+function gone(){closePractice();toast('That run was already closed in another tab.');}
+function finishRun(finished){
+  if(!current())return gone();
+  const r=run,now=Date.now(),ends=r.marks.concat([Math.max(now,r.marks[r.marks.length-1]||r.start)]);
+  let prev=r.start;const slides=ends.map((t,i)=>{const a=Math.min(864e5,Math.max(0,t-prev));prev=t;return{title:r.slides[i].title,plan:r.slides[i].plan,actual:a};});
+  const rec={at:r.start,total:Math.min(864e5,slides.reduce((a,s)=>a+s.actual,0)),finished,words:r.slides.reduce((a,s)=>a+s.words,0),fixed:r.slides.reduce((a,s)=>a+s.fixed,0),slides};
+  const ok=editDeck(r.deck,x=>{x.runs.unshift(rec);x.runs.length=Math.min(5,x.runs.length);touch(x);});
+  toast(!ok?'That talk was deleted, so the run was not saved.':data.unsaved?'Practice is on this page only: '+mmss(Math.round(rec.total/1000))+'. It could not be saved, so download a backup.':'Practice saved: '+mmss(Math.round(rec.total/1000))+'.');
+  closePractice();if(!live())arm('run');
+}
+function next(){
+  if(!run||!$('#pleave').hidden||performance.now()-nextAt<900)return;
+  if(!current())return gone();
+  nextAt=performance.now();
+  if(run.marks.length>=run.slides.length-1)return finishRun(true);
+  run.marks.push(Date.now());keepRun();showSlide();
+}
+$('#practice').addEventListener('click',e=>{const id=e.target.id;
+  if(id==='pnext')next();
+  else if(id==='pprev'){if(!once()||!current()||!run.marks.length)return gone_();run.marks.pop();keepRun();nextAt=-1e9;showSlide();if($('#pprev').disabled)$('#pnext').focus();}
+  else if(id==='pstop'||id==='psave')finishRun(false);
+  else if(id==='pquit')ask(true);
+  else if(id==='pkeep')ask(false);
+  else if(id==='pdrop'){if(!current())return gone();closePractice();toast('Run thrown away.');}
+});
+function gone_(){if(run&&!current())gone();}
+document.addEventListener('keydown',e=>{
+  if(!run)return;const asking=!$('#pleave').hidden;
+  if(e.key==='Escape'){e.preventDefault();if(!e.repeat)ask(!asking);}
+  else if(e.key===' '||e.key==='Enter'){const t=e.target;if(asking||(t.tagName==='BUTTON'&&t.id!=='pnext'))return;e.preventDefault();if(!e.repeat)next();}
+  else if(e.key==='Tab'){const f=[...$('#practice').querySelectorAll(asking?'#pleave button':'button:not(:disabled),[tabindex]')].filter(x=>x.offsetParent),i=f.indexOf(document.activeElement);e.preventDefault();f[(i+(e.shiftKey?-1:1)+f.length)%f.length].focus();}
+});
+document.addEventListener('keyup',e=>{if(run&&e.key===' '&&e.target.id==='pnext')e.preventDefault();});
+document.addEventListener('keydown',e=>{if(e.repeat&&e.key==='Enter'&&e.target.tagName==='BUTTON')e.preventDefault();},true);
+window.addEventListener('beforeunload',e=>{if(run){e.preventDefault();e.returnValue='';}});
+
+/* card, backup */
+$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(cardText);toast('Card copied.');}catch(e){const t=$('#copytext');t.hidden=false;t.value=cardText;t.focus();t.select();toast('Select and copy the text below the button.');}};
+$('#print').onclick=()=>window.print();
+$('#export').onclick=()=>{
+  if(!once())return;data=load();const copy={...data};delete copy.unsaved;
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(copy,null,1)],{type:'application/json'}));a.download='buzzerslide-backup-'+iso(new Date())+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+};
+$('#importbtn').onclick=()=>$('#file').click();
+$('#file').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;const err=$('#imperr'),box=$('#confirm');err.textContent='';box.innerHTML='';
+  let next_;
+  try{if(f.size>2e7)throw new Error('That file is too big to be a Buzzerslide backup.');let o;try{o=JSON.parse(await f.text());}catch(_){throw new Error('That file is not readable JSON.');}next_=clean(o);}
+  catch(x){err.textContent=x.message+' Nothing was changed.';return;}
+  box.innerHTML='<p>This replaces everything here with '+plural(next_.decks.length,'talk')+' from the file, including anything half typed. You can undo it.</p><div class="row"><button class="pri" id="doimport" data-kill="import">Replace my data</button><button id="noimport" data-kill="keep">Cancel</button></div>';focusOn($('#noimport'));
+  $('#noimport').onclick=()=>{box.innerHTML='';focusOn($('#importbtn'));};
+  $('#doimport').onclick=()=>{
+    box.innerHTML='';data=load();const before=copyOf(data);
+    change(x=>{Object.assign(x,clean(next_));});const after=copyOf(data);
+    remember('import a backup',()=>{let kept=0;change(x=>{
+      const made=x.decks.filter(d=>!after.decks.some(a=>same(a,d))); // talks made or edited since the import are kept
+      const list=copyOf(before.decks);
+      made.forEach(d=>{if(list.length>=50)return;const k=copyOf(d);if(list.some(o=>o.id===k.id)){k.id=uid();k.name=(k.name||'Untitled talk').slice(0,60)+' (after import)';k.slides.forEach(s=>s.id=uid());}list.push(k);kept++;});
+      x.decks=list;if(x.myWpm===after.myWpm)x.myWpm=before.myWpm;x.current=before.current;});
+      return kept?'Undone. '+plural(kept,'talk')+' you changed after the import '+(kept===1?'is':'are')+' kept as well.':'';});
+    drafts.clear();cancelMeasure('a backup was imported');renderAll();toast('Backup imported.',true);focusOn($('#importbtn'));
+  };
+};
+
+/* keep in step with other tabs and with midnight */
+window.addEventListener('storage',e=>{if(e.key===KEY||e.key===null){renderAll();}if(e.key===RUNKEY){if(run&&!readRun())closePractice();else renderResume();}});
+let day=iso(new Date());
+function checkDay(){const t=iso(new Date());if(t===day)return;day=t;const d=deck();if(!d)return;const f=$('#f-date');if(f&&!drafts.has(draftKey('d',d.id,'date'))){if(d.sampleDays!==null&&f!==document.activeElement)f.value=deckDate(d);$('#days').textContent=dayText(deckDate(d));}renderAnswer();}
+setInterval(checkDay,15000);document.addEventListener('visibilitychange',checkDay);window.addEventListener('focus',checkDay);
+document.body.appendChild($('#paper'));
+renderAll();renderUndo();
+try{if(sessionStorage.getItem(MKEY)){flag(0);const m='Your speed reading was cancelled because the page reloaded.';$('#merr').textContent=m+' Press Start to try again.';toast(m);}}catch(e){}
+</script>

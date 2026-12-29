@@ -1,0 +1,887 @@
+<style>
+:root{
+  --bg:#ffffff;--panel:#f4f5f5;--ink:#171a1b;--muted:#535a5c;--line:#d5d9da;--strong:#70787a;
+  --accent:#1f5359;--accent-ink:#ffffff;--bad:#a02318;--empty-a:#dfe2e3;--empty-b:#9aa1a3;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--font)}
+.top{background:var(--panel);border-bottom:1px solid var(--line);color:var(--muted);font-size:13px;padding:5px 16px;text-align:center}
+.wrap{max-width:1120px;margin:0 auto;padding:12px 16px 56px}
+h1,h2,h3{text-wrap:balance;line-height:1.25;margin:0}
+h1{font-size:20px}
+h2{font-size:18px;margin:0 0 10px}
+h3{font-size:16px}
+p{margin:0 0 8px}
+.lede{color:var(--muted);font-size:14px;margin:2px 0 10px}
+.muted{color:var(--muted);font-size:14px}
+label{display:block;font-size:14px;font-weight:600;margin:0 0 3px}
+input,select,textarea{font:16px var(--font);color:var(--ink);background:var(--bg);border:1px solid var(--strong);border-radius:4px;min-height:44px;width:100%;padding:8px 10px}
+textarea{min-height:88px;resize:vertical}
+input[aria-invalid="true"]{border:2px solid var(--bad)}
+button{font:600 15px var(--font);min-height:44px;padding:8px 16px;border-radius:4px;border:1px solid var(--strong);background:var(--bg);color:var(--ink);cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+button.quiet{border-color:transparent;text-decoration:underline;text-underline-offset:3px;padding:8px 6px}
+button[aria-disabled="true"]{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.err{color:var(--bad);font-size:14px;margin:3px 0 0}
+.err:empty,.note:empty{display:none}
+.note{color:var(--muted);font-size:14px;margin:3px 0 0}
+.bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.sample{border-bottom:1px solid var(--line);margin:0 0 8px;padding:0 0 4px;font-size:14px;justify-content:space-between;flex-wrap:nowrap}
+.sample span{color:var(--muted)}
+.sample button{white-space:nowrap}
+[hidden]{display:none!important}
+.unitpick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
+.unitpick label{margin:0}
+.unitpick select{flex:1 1 250px;min-width:0;max-width:420px}
+.answer{border-top:3px solid var(--ink);padding:10px 0 4px}
+.main{font-size:23px;line-height:1.3;font-weight:700;text-wrap:balance;margin:0 0 10px;overflow-wrap:anywhere}
+.answer p{overflow-wrap:anywhere}
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:28px;margin-top:20px}
+@media(min-width:960px){.cols{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:48px}.main{font-size:30px}h1{font-size:24px}}
+.offer{border-top:1px solid var(--line);padding:14px 0}
+.offerhead{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.offerhead h3{min-width:0;overflow-wrap:anywhere}
+.total{font-size:20px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.track{display:flex;height:16px;margin:8px 0 4px;border:1px solid var(--strong);overflow:hidden}
+.seg-empty{background:repeating-linear-gradient(135deg,var(--empty-a) 0 4px,var(--empty-b) 4px 6px)}
+.seg-rent{background:var(--accent)}
+.axis{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:6px;font-weight:600;font-size:15px}
+details summary::before{content:"+";width:14px}
+details[open] summary::before{content:"\2212"}
+.tablebox{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:5px 0 5px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+td{white-space:nowrap;letter-spacing:-.01em}
+@media(max-width:520px){
+  table,tbody,tfoot{display:block}thead{display:none}
+  tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px;border-bottom:1px solid var(--line);padding:5px 0}
+  th,td{display:block;border:0;padding:0;text-align:left;white-space:normal;overflow-wrap:anywhere}
+  .mrow td:first-child{font-weight:700;grid-area:1/1}
+  .mrow td:last-child{font-weight:700;grid-area:1/2;text-align:right}
+  .mrow td[data-l]::before{content:attr(data-l) " ";color:var(--muted)}
+  .xrow td:first-child,tfoot th{grid-column:1}
+  .xrow td:last-child,tfoot td{grid-column:2;text-align:right}
+  tfoot td,tfoot th{border:0}tfoot tr{border-bottom:2px solid var(--ink)}
+}
+.exnote{color:var(--bad);font-size:14px;margin:3px 0 0}
+#undonext{min-height:4.5em;overflow-wrap:anywhere}
+#changes ol{padding-left:20px;margin:0;font-size:14px;color:var(--muted)}
+tfoot td,tfoot th{font-weight:700;border-bottom:2px solid var(--ink)}
+.box{background:var(--panel);padding:14px;margin:0 0 14px}
+fieldset{border:0;border-top:1px solid var(--strong);margin:0 0 16px;padding:12px 0 0;min-width:0}
+legend{font-weight:700;padding:0 8px 0 0;overflow-wrap:anywhere}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.grid .wide{grid-column:1/-1}
+@media(max-width:359px){.grid{grid-template-columns:minmax(0,1fr)}.unitpick label{flex-basis:100%}}
+section{margin:0 0 30px}
+.foot{border-top:1px solid var(--line);padding-top:20px;margin-top:10px;max-width:640px}
+.foot ul{padding-left:20px;margin:0 0 8px}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:400;min-height:44px}
+.check input{width:22px;min-height:22px;height:22px;flex:none;margin:1px 0 0}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.toast{position:fixed;left:12px;right:12px;bottom:12px;max-width:520px;margin:0 auto;background:var(--ink);color:var(--bg);padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;z-index:5}
+.toast button{background:var(--bg);border-color:var(--bg);white-space:nowrap}
+.warn{border:2px solid var(--bad);color:var(--bad);padding:8px 12px;margin:0 0 10px;font-size:14px}
+</style>
+
+<div class="top">Early test. Free to use while we test.</div>
+<main class="wrap">
+  <h1>Emptyweek</h1>
+  <p class="lede">For small landlords: a lower rent sooner, or a higher rent later? Counted to the same date.</p>
+  <div id="storewarn" class="warn" role="alert" hidden></div>
+  <div id="samplebar" class="bar sample" hidden><span>Example data, not real offers.</span><button type="button" class="quiet" data-act="clear">Clear example data</button></div>
+  <div class="unitpick" id="unitpick"><label for="unitsel">Unit</label><select id="unitsel"></select><button type="button" data-act="newunit" id="newunitbtn">Add unit</button></div>
+  <div id="newunit"></div>
+  <div id="answer" class="answer" aria-live="polite"></div>
+  <div class="cols">
+    <div>
+      <section id="compare" aria-label="Offers side by side"></section>
+      <section id="summarysec">
+        <h2>Summary to send</h2>
+        <label for="summary">Plain text for a partner</label>
+        <textarea id="summary" rows="7" readonly></textarea>
+        <div class="bar" style="margin-top:8px"><button type="button" data-act="copy">Copy summary</button><span id="copied" class="muted" aria-live="polite"></span></div>
+      </section>
+    </div>
+    <div>
+      <section id="editor" aria-label="Unit and offers"></section>
+      <section id="changes">
+        <h2>Changes</h2>
+        <button type="button" id="undolast" data-act="undo" aria-describedby="undonext">Undo last change</button>
+        <p id="undonext" class="muted" style="margin-top:6px"></p>
+        <details id="histbox"><summary>Recent changes</summary><ol id="histlist"></ol></details>
+      </section>
+      <section>
+        <h2>Backup</h2>
+        <p class="muted">Your data stays on this device, in this browser. Save a backup file if you want to keep it.</p>
+        <div class="bar"><button type="button" data-act="export">Export backup</button><button type="button" data-act="import" id="importbtn">Import backup</button></div>
+        <input type="file" id="file" accept=".json,application/json" hidden aria-label="Backup file">
+        <p id="importmsg" class="err" role="alert"></p>
+        <div id="importask" class="box" hidden><p id="importtext"></p><div class="bar"><button type="button" class="primary" data-act="doimport">Replace my data</button><button type="button" data-act="noimport">Cancel</button></div></div>
+      </section>
+    </div>
+  </div>
+
+  <div class="foot">
+    <section>
+      <h2>How this is counted</h2>
+      <ul>
+        <li>Every offer is counted through the same date. Unless you set one, that is 12 months after the earliest move-in, minus one day.</li>
+        <li>Rent is billed by calendar month, due on the 1st. A full month is the monthly rent. A part month is the rent times the days rented, divided by the days in that month, rounded to the cent.</li>
+        <li>Monthly costs while empty are split by day the same way, up to the day before move-in.</li>
+        <li>One-time costs are subtracted once. A one-time discount is subtracted once, and never more than the rent counted.</li>
+        <li>Break-even tries each move-in date, one day at a time. An equal total counts as matching.</li>
+        <li>Cost of one more week is the average over the next 8 weeks of delay, or fewer if the compare date is closer.</li>
+      </ul>
+      <p class="muted">This is one way to count. Your lease or local rules may count days differently.</p>
+    </section>
+    <section>
+      <h2>What this leaves out</h2>
+      <p>Rent control, security deposits, taxes, unpaid rent, mortgage, insurance, rent increases, early move-outs, renewals, and how likely an offer is to fall through. It does not judge any applicant.</p>
+      <p>This is arithmetic only. It is not investment, tax or legal advice.</p>
+    </section>
+    <section>
+      <h2>Tell us what is missing</h2>
+      <form data-signup data-ok="Thanks. We read every note.">
+        <p><label for="fb-email">Email</label><input id="fb-email" name="email" type="email" autocomplete="email" required></p>
+        <p><label for="fb-note">Note (optional)</label><textarea id="fb-note" name="note" rows="3"></textarea></p>
+        <label class="check"><input type="checkbox" name="consent" value="1" required><span>I agree to receive email updates about this project from Bluluma Design. I can unsubscribe at any time.</span></label>
+        <div class="hp" aria-hidden="true"><label for="fb-web">Website</label><input id="fb-web" name="website" tabindex="-1" autocomplete="off"></div>
+        <p><button type="submit" class="primary">Send note</button></p>
+      </form>
+    </section>
+  </div>
+</main>
+<div id="toast" class="toast" role="status" hidden><span id="toasttext"></span><button type="button" data-act="undo" id="undobtn">Undo</button></div>
+
+<script>
+(function(){
+'use strict';
+var KEY='emptyweek-data-v1', MAXM=100000000, MAXU=12, MAXO=5, DAY=86400000;
+var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+/* ---------- dates: a day is an integer, so clocks and time zones cannot shift it ---------- */
+function dnum(y,m,d){var t=new Date(0);t.setUTCFullYear(y,m-1,d);return Math.round(t.getTime()/DAY)}
+function parts(n){var t=new Date(n*DAY);return [t.getUTCFullYear(),t.getUTCMonth()+1,t.getUTCDate()]}
+function iso(n){var p=parts(n);return p[0]+'-'+String(p[1]).padStart(2,'0')+'-'+String(p[2]).padStart(2,'0')}
+function parseDate(s){
+  var m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(typeof s==='string'?s:'');if(!m)return null;
+  var y=+m[1];if(y<2000||y>2100)return null;
+  var n=dnum(y,+m[2],+m[3]);return iso(n)===s?n:null;
+}
+function fmtD(n){var p=parts(n);return MON[p[1]-1]+' '+p[2]+', '+p[0]}
+function todayNum(){var t=new Date();return dnum(t.getFullYear(),t.getMonth()+1,t.getDate())}
+
+/* ---------- money in cents ---------- */
+function money(c){
+  var neg=c<0,a=Math.abs(c),d=Math.floor(a/100),r=a%100;
+  return (neg?'\u2212':'')+'$'+String(d).replace(/\B(?=(\d{3})+(?!\d))/g,',')+(r?'.'+String(r).padStart(2,'0'):'');
+}
+function parseMoney(s){
+  var t=String(s).trim().replace(/^\$\s*/,'');
+  if(t==='')return {err:'Enter an amount. Use 0 if there is none.'};
+  if(/^-/.test(t))return {err:'Amounts cannot be negative.'};
+  if(!/^(\d+|\d{1,3}(,\d{3})+)(\.\d{0,2})?$|^\.\d{1,2}$/.test(t))return {err:'Use numbers only, like 2150 or 2150.50.'};
+  var p=t.replace(/,/g,'').split('.'),c=(+(p[0]||0))*100+(+((p[1]||'')+'00').slice(0,2));
+  if(!(c<=MAXM))return {err:'Enter $1,000,000 or less.'};
+  return {v:c};
+}
+function moneyInput(c){return (c%100?(c/100).toFixed(2):String(c/100))}
+function share(amount,d,D){return Math.floor((2*amount*d+D)/(2*D))}
+
+/* ---------- the calculation (see "How this is counted") ---------- */
+function months(a,b){ /* calendar months covering days a..b */
+  var out=[];if(b<a)return out;
+  var p=parts(a),y=p[0],m=p[1];
+  for(;;){
+    var first=dnum(y,m,1),next=dnum(m===12?y+1:y,m===12?1:m+1,1);
+    if(first>b)break;
+    var from=Math.max(a,first),to=Math.min(b,next-1);
+    out.push({y:y,m:m,D:next-first,d:to-from+1});
+    m++;if(m>12){m=1;y++}
+  }
+  return out;
+}
+function sumShare(amount,a,b){return months(a,b).reduce(function(s,x){return s+share(amount,x.d,x.D)},0)}
+function total(vacant,carry,o,start,C){
+  var rent=sumShare(o.rent,start,C);
+  var credit=Math.min(o.credit,rent);
+  var cost=sumShare(carry,vacant,Math.min(start-1,C));
+  return {rent:rent,credit:credit,fees:o.fees,carry:cost,net:rent-credit-o.fees-cost,
+    emptyDays:Math.max(0,Math.min(start-1,C)-vacant+1),rentedDays:Math.max(0,C-start+1)};
+}
+function autoThrough(start){var p=parts(start);return Math.min(dnum(p[0]+1,p[1],p[2])-1,dnum(2100,12,31))}
+function analyze(unit){
+  var errors=[],vacant=parseDate(unit.vacant),offers=unit.offers;
+  var starts=offers.map(function(o){return parseDate(o.start)});
+  offers.forEach(function(o,i){
+    if(starts[i]<vacant)errors.push({key:o.id+'.start',msg:'Move-in cannot be before the unit is empty ('+fmtD(vacant)+').'});
+    else if(starts[i]-vacant>3660)errors.push({key:o.id+'.start',msg:'Move-in must be within 10 years of the empty date.'});
+  });
+  var manual=unit.through?parseDate(unit.through):null,C=manual;
+  if(manual===null&&offers.length)C=autoThrough(Math.min.apply(null,starts));
+  if(manual!==null&&manual<vacant)errors.push({key:'u.through',msg:'The compare date cannot be before the unit is empty ('+fmtD(vacant)+').'});
+  else if(manual!==null&&manual-vacant>4025)errors.push({key:'u.through',msg:'Pick a compare date within 11 years of the empty date.'});
+  if(errors.length||!offers.length)return {errors:errors,vacant:vacant,C:C,rows:[]};
+  var rows=offers.map(function(o,i){
+    var r=total(vacant,unit.carry,o,starts[i],C);r.o=o;r.i=i;r.start=starts[i];
+    var n=Math.max(0,Math.min(8,Math.floor((C-r.start+1)/7)));
+    r.weeks=n;
+    r.week=n?share(r.net-total(vacant,unit.carry,o,r.start+7*n,C).net,1,n):null;
+    return r;
+  });
+  var ordered=rows.slice().sort(function(a,b){return a.start-b.start||a.o.rent-b.o.rent||a.i-b.i});
+  var base=ordered[0];
+  var max=Math.max.apply(null,rows.map(function(r){return r.net}));
+  var top=ordered.filter(function(r){return r.net===max});
+  var other=null;
+  if(top.length===1&&rows.length>1)ordered.forEach(function(r){if(r!==top[0]&&(!other||r.net>other.net))other=r});
+  var evens=ordered.filter(function(r){return r.o.rent>base.o.rent}).map(function(r){
+    var at=function(s){return total(vacant,unit.carry,r.o,s,C).net};
+    if(at(vacant)<base.net)return {r:r,kind:'never',short:base.net-at(vacant)};
+    if(at(C+1)>=base.net)return {r:r,kind:'always'};
+    var s=vacant;while(at(s+1)>=base.net)s++;
+    return {r:r,kind:'date',date:s};
+  });
+  var high=ordered.slice().sort(function(a,b){return b.o.rent-a.o.rent})[0];
+  return {errors:errors,vacant:vacant,C:C,auto:manual===null,rows:rows,ordered:ordered,base:base,top:top,other:other,evens:evens,high:high};
+}
+
+/* ---------- words ---------- */
+function plural(n,w){return n+' '+w+(n===1?'':'s')}
+function nameOf(a,r){
+  var s=money(r.o.rent)+' on '+fmtD(r.start);
+  var twin=a.rows.some(function(x){return x!==r&&x.o.rent===r.o.rent&&x.start===r.start});
+  if(twin)s+=' ('+(r.o.label||'offer')+', #'+(r.i+1)+')';
+  return s;
+}
+function joinNames(list){return list.length<2?list[0]:list.slice(0,-1).join(', ')+' and '+list[list.length-1]}
+function mainSentence(a){
+  var C=fmtD(a.C);
+  if(a.rows.length===1){
+    var r=a.rows[0];
+    return r.net<0?'Through '+C+', '+nameOf(a,r)+' costs '+money(-r.net)+' more than it brings in.'
+      :'Through '+C+', '+nameOf(a,r)+' brings in '+money(r.net)+' after costs.';
+  }
+  if(a.top.length>1){
+    var names=joinNames(a.top.map(function(r){return nameOf(a,r)})),t=a.top[0].net;
+    return 'Through '+C+', '+names+(t<0?' lose the same: '+money(-t)+' more in costs than rent.':' come out the same: '+money(t)+' after costs.');
+  }
+  if(a.top[0].net<0)return 'Through '+C+', '+nameOf(a,a.top[0])+' loses '+money(a.top[0].net-a.other.net)+' less than '+nameOf(a,a.other)+'.';
+  return 'Through '+C+', '+nameOf(a,a.top[0])+' brings in '+money(a.top[0].net-a.other.net)+' more than '+nameOf(a,a.other)+'.';
+}
+function evenSentence(a,e){
+  var n=nameOf(a,e.r),b=nameOf(a,a.base);
+  if(e.kind==='never')return 'Break-even: '+n+' cannot match '+b+' by '+fmtD(a.C)+'. Even moving in on '+fmtD(a.vacant)+', it ends '+money(e.short)+' behind.';
+  if(e.kind==='always')return 'Break-even: '+n+' matches '+b+' on any move-in date, even with no move-in by '+fmtD(a.C)+'.';
+  var gap=e.r.start-e.date;
+  var tail='The '+money(e.r.o.rent)+' offer moves in '+fmtD(e.r.start)+(gap>0?', which is '+plural(gap,'day')+' too late.':gap<0?', with '+plural(-gap,'day')+' to spare.':', exactly that day.');
+  return 'Break-even: '+money(e.r.o.rent)+' matches or beats '+b+' if it moves in by '+fmtD(e.date)+'. '+tail;
+}
+function weekSentence(a,r){
+  if(!r.weeks)return 'Less than a week is left between '+fmtD(r.start)+' and the compare date, so there is no weekly figure for '+money(r.o.rent)+'.';
+  return 'Each extra week empty costs '+(r.weeks>1?'an average of ':'')+money(r.week)+' at '+money(r.o.rent)+' (next '+plural(r.weeks,'week')+' after '+fmtD(r.start)+').';
+}
+function stayText(a,r){
+  var e=r.emptyDays,g=r.rentedDays,s='';
+  s+=e?'Empty '+plural(e,'day')+' ('+fmtD(a.vacant)+(e>1?' to '+fmtD(a.vacant+e-1):'')+')':'No empty days';
+  s+=g?', then rented '+plural(g,'day')+' ('+fmtD(r.start)+(g>1?' to '+fmtD(a.C):'')+').':'. Move-in is after the compare date, so no rent is counted.';
+  return s;
+}
+var EXF={name:'unit name',vacant:'first empty day',carry:'monthly costs while empty'};
+function exLeft(u){return !u.sample&&!!u.exf&&u.exf.length>0}
+function exText(u){return 'Still example values in this unit: '+joinNames(u.exf.map(function(k){return EXF[k]}))+'. Change them to yours.'}
+function summaryText(u,a){
+  var L=['Emptyweek: '+u.name,'Unit empty from '+fmtD(a.vacant)+'. Empty-time costs: '+money(u.carry)+' a month.',mainSentence(a)];
+  a.evens.forEach(function(e){L.push(evenSentence(a,e))});
+  L.push(weekSentence(a,a.high));
+  if(exLeft(u))L.push(exText(u));
+  L.push('','Offers:');
+  a.rows.forEach(function(r){L.push('- '+(r.o.label||'Offer '+(r.i+1))+': '+money(r.o.rent)+' a month, move-in '+fmtD(r.start)+', total '+money(r.net)+' (rent '+money(r.rent)+', discount '+money(r.credit)+', one-time costs '+money(r.fees)+', empty-time costs '+money(r.carry)+')')});
+  L.push('','Part months are split by the days in that month. Your lease may count differently. Arithmetic only, not advice.');
+  return L.join('\n');
+}
+
+/* ---------- data ---------- */
+var EXAMPLES={
+  ex1:{name:'Maple St, upstairs (example)',carry:18000,offers:[
+    ['exa','Can move in this week',215000,3,0,0],['exb','Higher rent, later',230000,45,15000,0]]},
+  ex2:{name:'Cedar Ave condo (example)',carry:9500,offers:[
+    ['exc','Ready now, asks a discount',185000,1,0,30000],['exd','Next month',192500,33,0,0],['exe','Through an agent',199500,48,99750,0]]}
+};
+function exampleUnit(id){
+  var t=todayNum(),E=EXAMPLES[id];
+  return {id:id,name:E.name,vacant:iso(t),carry:E.carry,through:'',sample:true,roll:true,exf:['name','vacant','carry'],
+    offers:E.offers.map(function(o){return {id:o[0],label:o[1],rent:o[2],start:iso(t+o[3]),fees:o[4],credit:o[5],sample:true}})};
+}
+function fresh(){return {units:[exampleUnit('ex1'),exampleUnit('ex2')]}}
+var ID=/^[A-Za-z0-9_-]{1,40}$/;
+function clean(s){return String(s).replace(/[\u0000-\u001f\u007f-\u009f\u200b\u200e\u200f\u2028-\u202e\u2066-\u2069\ufeff]/g,' ').trim()}
+function validate(d){ /* returns a clean copy or throws */
+  function bad(m){throw new Error(m)}
+  function obj(x){return x&&typeof x==='object'&&!Array.isArray(x)}
+  function cash(x){if(!Number.isInteger(x)||x<0||x>MAXM)bad('An amount is missing, not a number, or too large.');return x}
+  function day(x){if(parseDate(x)===null)bad('A date is missing or not between 2000 and 2100.');return x}
+  function text(x,max,need){if(typeof x!=='string')bad('A name is not text.');var c=clean(x);if(c.length>max||(need&&!c))bad('A name is empty or too long.');return c}
+  var seen=Object.create(null);
+  function id(x){if(typeof x!=='string'||!ID.test(x)||x==='__proto__'||x==='constructor'||x==='prototype')bad('An item has a missing or odd ID.');if(seen[x])bad('Two items share the same ID.');seen[x]=1;return x}
+  if(!obj(d)||d.app!=='emptyweek'||d.v!==1)bad('This is not an Emptyweek backup.');
+  if(!Array.isArray(d.units)||d.units.length>MAXU)bad('The list of units is missing or too long.');
+  return {units:d.units.map(function(u){
+    if(!obj(u)||!Array.isArray(u.offers)||u.offers.length>MAXO)bad('A unit is damaged or has too many offers.');
+    var out={id:id(u.id),name:text(u.name,60,true),vacant:day(u.vacant),carry:cash(u.carry),through:u.through===''?'':day(u.through),sample:u.sample===true};
+    if(u.roll===true&&out.sample&&Object.prototype.hasOwnProperty.call(EXAMPLES,out.id))out.roll=true;
+    var exf=Array.isArray(u.exf)?['name','vacant','carry'].filter(function(k){return u.exf.indexOf(k)>=0}):[];
+    if(exf.length)out.exf=exf;
+    out.offers=u.offers.map(function(o){
+      if(!obj(o))bad('An offer is damaged.');
+      return {id:id(o.id),label:text(o.label,40,false),rent:cash(o.rent),start:day(o.start),fees:cash(o.fees),credit:cash(o.credit),sample:o.sample===true};
+    });
+    return out;
+  })};
+}
+function roll(s){s.units=s.units.map(function(u){return u.roll&&u.sample&&EXAMPLES[u.id]?exampleUnit(u.id):u});return s}
+
+var memory=null,storeOK=true,damaged=false;
+function warn(msg){var w=document.getElementById('storewarn');w.textContent=msg;w.hidden=!msg}
+function load(){
+  var raw=null;
+  try{raw=localStorage.getItem(KEY)}catch(e){storeOK=false}
+  if(!storeOK){warn('This browser is not letting the page save. Changes will be lost when you close it.');return roll(memory||fresh())}
+  if(raw===null)return memory&&damaged?memory:fresh();
+  try{var d=JSON.parse(raw);return roll(validate(d))}
+  catch(e){
+    if(!damaged){damaged=true;try{localStorage.setItem('emptyweek-damaged-copy',raw)}catch(_){}
+      warn('The saved data could not be read. You are seeing the examples. A copy of the old data was set aside in this browser.')}
+    return memory||fresh();
+  }
+}
+function pack(s){return {app:'emptyweek',v:1,units:s.units}}
+function persist(){
+  try{localStorage.setItem(KEY,JSON.stringify(pack(state)));if(!storeOK){storeOK=true;warn('')}}
+  catch(e){storeOK=false;warn('Could not save on this device. Changes will be lost when you close the page. Use Export backup.')}
+}
+var state=load(); memory=state;
+var sel=state.units[0]?state.units[0].id:null, pending=null, hist=[], toastTimer=null, today=todayNum();
+var drafts=Object.create(null),   /* typed but not yet saved: unitId|field */
+    views=Object.create(null),    /* one editor per unit, kept so half-typed text survives */
+    offerForms=Object.create(null), unitForm=null, rendering=false;
+persist();
+
+/* every change starts from what is saved now, so another tab is never silently overwritten */
+function sync(){if(storeOK){state=load();memory=state}}
+function unitById(id){return state.units.find(function(u){return u.id===id})}
+function uid(p){return p+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+var UF=['name','vacant','carry','through'],OF=['label','rent','start','fees','credit'];
+function copy(x){return JSON.parse(JSON.stringify(x))}
+function ids(list){return list.map(function(x){return x.id})}
+function same(a,b,fields){return fields.every(function(f){return a[f]===b[f]})}
+function sameUnit(a,b){return same(a,b,UF)&&a.offers.length===b.offers.length&&a.offers.every(function(o,i){return o.id===b.offers[i].id&&same(o,b.offers[i],OF)})}
+function byId(list,id){return list.find(function(x){return x.id===id})}
+function diff(before,after){ /* what one step did, item by item */
+  var ops=[];
+  before.forEach(function(b,i){
+    var a=byId(after,b.id);
+    if(!a){ops.push({k:'unitDel',u:b.id,item:b,i:i});return}
+    UF.forEach(function(f){if(a[f]!==b[f])ops.push({k:'unitField',u:b.id,f:f,from:b[f],to:a[f]})});
+    b.offers.forEach(function(o,j){
+      var n=byId(a.offers,o.id);
+      if(!n)ops.push({k:'offDel',u:b.id,item:o,i:j});
+      else OF.forEach(function(f){if(n[f]!==o[f])ops.push({k:'offField',u:b.id,o:o.id,f:f,from:o[f],to:n[f]})});
+    });
+    a.offers.forEach(function(o){if(!byId(b.offers,o.id))ops.push({k:'offAdd',u:b.id,item:o})});
+  });
+  after.forEach(function(a){if(!byId(before,a.id))ops.push({k:'unitAdd',u:a.id,item:a})});
+  return ops;
+}
+function commit(fn,label){
+  sync();var before=copy(state.units);
+  if(fn()===false){renderAll();return false}
+  var ops=diff(before,state.units);persist();memory=state;
+  if(ops.length){
+    var was={};ops.forEach(function(op){var b=byId(before,op.u);if(b)was[op.u]=b});
+    hist.push({label:label,ops:ops,was:was});if(hist.length>50)hist.shift();
+  }
+  return true;
+}
+function touch(u){u.sample=false;delete u.roll}
+function canUndo(step){
+  var n=state.units.length,add={};
+  var ok=step.ops.every(function(op){
+    var u=unitById(op.u);
+    if(op.k==='unitDel'){n++;return !u}
+    if(!u)return false;
+    if(op.k==='unitAdd'){n--;return sameUnit(u,op.item)}
+    if(op.k==='unitField')return u[op.f]===op.to;
+    if(op.k==='offDel'){add[op.u]=(add[op.u]||0)+1;return !byId(u.offers,op.item.id)&&u.offers.length+add[op.u]<=MAXO}
+    if(op.k==='offAdd'){add[op.u]=(add[op.u]||0)-1;var x=byId(u.offers,op.item.id);return !!x&&same(x,op.item,OF)}
+    var o=byId(u.offers,op.o);return !!o&&o[op.f]===op.to;
+  });
+  return ok&&n<=MAXU;
+}
+function undo(){
+  var step=hist.pop();if(!step)return;
+  sync();
+  if(!canUndo(step)){toast('Not undone: that item changed after this step. Earlier steps can still be undone.',false);renderAll();return}
+  var order={offAdd:0,unitAdd:0,unitField:1,offField:1,unitDel:2,offDel:3};
+  step.ops.slice().sort(function(a,b){return order[a.k]-order[b.k]||(a.i||0)-(b.i||0)}).forEach(function(op){
+    var u=unitById(op.u);
+    if(op.k==='unitDel')state.units.splice(Math.min(op.i,state.units.length),0,copy(op.item));
+    else if(op.k==='unitAdd')state.units.splice(state.units.indexOf(u),1);
+    else if(op.k==='unitField'){u[op.f]=op.from;var w=step.was[op.u];if(w.exf&&w.exf.indexOf(op.f)>=0&&(!u.exf||u.exf.indexOf(op.f)<0))u.exf=(u.exf||[]).concat(op.f)}
+    else if(op.k==='offDel')u.offers.splice(Math.min(op.i,u.offers.length),0,copy(op.item));
+    else if(op.k==='offAdd')u.offers=u.offers.filter(function(o){return o.id!==op.item.id});
+    else byId(u.offers,op.o)[op.f]=op.from;
+  });
+  /* back to exactly how it was, including which values are examples */
+  Object.keys(step.was).forEach(function(id){
+    var i=state.units.findIndex(function(u){return u.id===id});
+    if(i>=0&&sameUnit(state.units[i],step.was[id]))state.units[i]=copy(step.was[id]);
+  });
+  var first=step.ops.find(function(op){return op.k!=='unitAdd'});
+  roll(state);persist();
+  if(first&&unitById(first.u))sel=first.u;
+  toast('Undone: '+step.label+'.',false);renderAll();
+}
+function toast(text,withUndo){
+  var t=$('toast');$('toasttext').textContent=text+(storeOK?'':' Not saved on this device.');$('undobtn').hidden=!withUndo;t.hidden=false;
+  clearTimeout(toastTimer);toastTimer=setTimeout(hideToast,withUndo?9000:4000);
+}
+function hideToast(){
+  var t=$('toast');if(t.contains(document.activeElement))focusOn('undolast');
+  t.hidden=true;
+}
+function focusOn(){
+  for(var i=0;i<arguments.length;i++){var el=$(arguments[i]);if(el&&!el.disabled&&el.offsetParent!==null){el.focus({preventScroll:true});return}}
+}
+
+/* ---------- screen ---------- */
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function current(){var u=unitById(sel);if(!u){u=state.units[0];sel=u?u.id:null}return u}
+function isMoney(f){return f==='rent'||f==='carry'||f==='fees'||f==='credit'}
+function splitKey(key){var dot=key.lastIndexOf('.');return {who:key.slice(0,dot),f:key.slice(dot+1)}}
+function target(unitId,key){var u=unitById(unitId),k=splitKey(key);return u&&(k.who==='u'?u:byId(u.offers,k.who))}
+function parseField(f,raw,bad){
+  if(isMoney(f)){var m=parseMoney(raw);return m.err?{err:m.err}:{val:m.v}}
+  if(f==='vacant'||f==='start')return parseDate(raw)===null?{err:'Enter a full date between 2000 and 2100.'}:{val:raw};
+  if(f==='through')return bad||(raw!==''&&parseDate(raw)===null)?{err:'Enter a full date between 2000 and 2100, or leave it empty.'}:{val:raw};
+  var v=clean(raw).slice(0,f==='label'?40:60);return f==='name'&&!v?{err:'Give the unit a name.'}:{val:v};
+}
+function shown(f,v){return isMoney(f)?money(v):(f==='vacant'||f==='start'||f==='through')?(v?fmtD(parseDate(v)):'empty'):'\u201c'+v+'\u201d'}
+var LABEL={'name':'Unit name','vacant':'First empty day','carry':'Monthly costs while empty','through':'Compare through','label':'Label','rent':'Monthly rent','start':'Move-in date','fees':'One-time costs','credit':'One-time discount'};
+/* the saved unit with what is being typed laid over it */
+function preview(u){
+  var v=copy(u),bad=Object.create(null),first=null;
+  Object.keys(drafts).forEach(function(k){
+    if(k.indexOf(u.id+'|')!==0)return;
+    var key=k.slice(u.id.length+1),d=drafts[k],s=splitKey(key),t=s.who==='u'?v:byId(v.offers,s.who);
+    if(!t)return;
+    /* show the unit as it will be once saved, so saving does not shift the page under the pointer */
+    v.sample=false;if(s.who==='u'&&v.exf)v.exf=v.exf.filter(function(n){return n!==s.f});
+    var p=parseField(s.f,d.raw,d.bad),msg='';
+    if(p.err){msg=p.err+' Not saved. The saved value is still '+shown(s.f,t[s.f])+'.'}
+    else{
+      if(d.other)msg='The saved value changed while you were typing. It is now '+shown(s.f,t[s.f])+'. Press Enter here to save yours instead.';
+      t[s.f]=p.val;
+    }
+    if(msg){bad[key]=msg;if(p.err&&!first)first=LABEL[s.f]+': '+msg}
+  });
+  return {unit:v,bad:bad,first:first};
+}
+function hasSample(){return state.units.some(function(u){return u.sample||u.offers.some(function(o){return o.sample})})}
+
+function renderChanges(){
+  var last=hist[hist.length-1];
+  $('undolast').setAttribute('aria-disabled',last?'false':'true');
+  $('undonext').textContent=last?'Will undo: '+last.label+'.':'Nothing to undo yet. Steps are kept until you close this page.';
+  $('histlist').innerHTML=hist.slice().reverse().map(function(x){return '<li>'+esc(x.label)+'</li>'}).join('');
+}
+function renderResults(){
+  var saved=current(),ans=$('answer'),cmp=$('compare'),sum=$('summary');
+  $('samplebar').hidden=!hasSample();
+  $('copied').textContent='';
+  renderChanges();
+  var open={};cmp.querySelectorAll('details[open]').forEach(function(d){open[d.dataset.o]=1});
+  var act=document.activeElement,cid=act&&cmp.contains(act)?act.id:null;
+  cmp.innerHTML='';sum.value='';$('summarysec').hidden=true;
+  if(!saved){ans.innerHTML='<p class="main">Add a unit to start.</p>';return}
+  var pv=preview(saved),u=pv.unit;
+  var a=analyze(u);
+  var crossBy={};a.errors.forEach(function(e){crossBy[e.key]=e.msg});
+  document.querySelectorAll('#editor [data-f]').forEach(function(inp){
+    var k=inp.dataset.f,msg=pv.bad[k]||crossBy[k]||'';
+    var box=$('e-'+k);if(box&&box.textContent!==msg)box.textContent=msg;
+    inp.setAttribute('aria-invalid',msg?'true':'false');
+    var note=$('n-'+k);
+    if(note){var n=parseDate(inp.value),t='';
+      if(!msg&&n!==null&&k!=='u.through'&&k!=='u.vacant'&&n<todayNum())t='This date has passed. Check it is still right.';
+      else if(!msg&&n!==null&&k!=='u.through'&&a.C!==null&&a.C!==undefined&&k!=='u.vacant'&&n>a.C)t='After the compare date, so no rent is counted.';
+      note.textContent=t}
+    var ex=$('x-'+k);
+    if(ex)ex.hidden=!(exLeft(u)&&u.exf.indexOf(splitKey(k).f)>=0);
+  });
+  var exline=exLeft(u)?'<p class="exnote" id="exline">'+esc(exText(u))+'</p>':'';
+  if(pv.first||a.errors.length){ans.innerHTML='<p class="main">No answer yet. Fix the highlighted field below.</p><p>'+esc(pv.first||a.errors[0].msg)+'</p>'+exline;return}
+  if(!a.rows.length){ans.innerHTML='<p class="main">Add an offer to see what it brings in.</p>'+exline;return}
+  var h='<p class="main" id="mainline">'+esc(mainSentence(a))+'</p>';
+  if(a.rows.length===1)h+='<p>Add a second offer to compare.</p>';
+  a.evens.forEach(function(e){h+='<p class="even">'+esc(evenSentence(a,e))+'</p>'});
+  if(a.rows.length>1&&!a.evens.length)h+='<p class="even">No offer asks more rent than the earliest one, so there is no break-even date.</p>';
+  h+='<p id="weekline">'+esc(weekSentence(a,a.high))+'</p>';
+  ans.innerHTML=h+exline;
+  var span=a.C-a.vacant+1;
+  var c='<h2>Side by side</h2><p class="muted">'+esc('Counted from '+fmtD(a.vacant)+' through '+fmtD(a.C)+(a.auto?' (12 months from the earliest move-in).':' (the date you set).'))+' Striped days are empty. Solid days earn rent.</p>';
+  a.rows.forEach(function(r){
+    var ms=months(a.vacant,a.C),tr='';
+    ms.forEach(function(m){
+      var first=dnum(m.y,m.m,1),lo=Math.max(a.vacant,first),hi=Math.min(a.C,first+m.D-1);
+      var rd=Math.max(0,hi-Math.max(lo,r.start)+1),ed=Math.max(0,Math.min(hi,r.start-1)-lo+1);
+      var rent=share(r.o.rent,rd,m.D),cost=share(u.carry,ed,m.D);
+      tr+='<tr class="mrow"><td>'+MON[m.m-1]+' '+m.y+'</td><td data-l="Empty days">'+ed+'</td><td data-l="Rented days">'+rd+'</td><td data-l="Rent">'+money(rent)+'</td><td data-l="Empty costs">'+money(-cost)+'</td><td>'+money(rent-cost)+'</td></tr>';
+    });
+    tr+='<tr class="xrow"><td colspan="5">One-time discount</td><td>'+money(-r.credit)+'</td></tr><tr class="xrow"><td colspan="5">One-time costs</td><td>'+money(-r.fees)+'</td></tr>';
+    var diff=a.rows.length<2?'':(r.net===a.top[0].net?(a.top.length>1?'Tied for the highest total.':'Highest total.'):money(a.top[0].net-r.net)+' less than the highest.');
+    var name=r.o.label||'Offer '+(r.i+1);
+    c+='<article class="offer" data-o="'+esc(r.o.id)+'"><div class="offerhead"><h3>'+esc(name)+'</h3><span class="total">'+money(r.net)+'</span></div>'
+      +'<p class="muted">'+esc(money(r.o.rent)+' a month, move-in '+fmtD(r.start)+'. '+diff)+'</p>'
+      +'<div class="track" aria-hidden="true"><span class="seg-empty" style="width:'+(r.emptyDays/span*100)+'%"></span><span class="seg-rent" style="width:'+(r.rentedDays/span*100)+'%"></span></div>'
+      +'<div class="axis" aria-hidden="true"><span>'+fmtD(a.vacant)+'</span><span>'+fmtD(a.C)+'</span></div>'
+      +'<p class="stay">'+esc(stayText(a,r))+'</p><p class="muted perweek">'+esc(weekSentence(a,r))+'</p>'
+      +'<details data-o="'+esc(r.o.id)+'"'+(open[r.o.id]?' open':'')+'><summary id="sum-'+esc(r.o.id)+'">Month by month<span class="hp"> for '+esc(name)+'</span></summary><div class="tablebox" tabindex="0" role="region" aria-label="Month by month table"><table><thead><tr><th>Month</th><th>Empty days</th><th>Rented days</th><th>Rent</th><th>Empty costs</th><th>Net</th></tr></thead><tbody>'+tr+'</tbody><tfoot><tr><th colspan="5">Total</th><td>'+money(r.net)+'</td></tr></tfoot></table></div></details></article>';
+  });
+  cmp.innerHTML=c;
+  $('summarysec').hidden=false;sum.value=summaryText(u,a);
+  if(cid&&$(cid))$(cid).focus({preventScroll:true});
+}
+
+function field(key,label,value,type,extra){
+  var id='f-'+key;
+  return '<div'+(extra&&extra.wide?' class="wide"':'')+'><label for="'+id+'">'+label+'</label><input id="'+id+'" data-f="'+key+'" value="'+esc(value)+'" aria-describedby="e-'+key+'" '
+    +(type==='date'?'type="date" min="2000-01-01" max="2100-12-31"':type==='money'?'type="text" inputmode="decimal" autocomplete="off"':'type="text" autocomplete="off" maxlength="'+(extra&&extra.max||60)+'"')
+    +'><p class="err" id="e-'+key+'" aria-live="polite"></p>'+(type==='date'?'<p class="note" id="n-'+key+'"></p>':'')
+    +(key==='u.name'||key==='u.vacant'||key==='u.carry'?'<p class="exnote" id="x-'+key+'" hidden>Still the example value. Change it to yours.</p>':'')+'</div>';
+}
+function editorHTML(u){
+  var h='<h2>Unit</h2><fieldset><legend class="hp">Unit details</legend><div class="grid">'
+    +field('u.name','Unit name',u.name,'text',{wide:true})
+    +field('u.vacant','First empty day',u.vacant,'date')
+    +field('u.carry','Monthly costs while empty ($)',moneyInput(u.carry),'money')
+    +field('u.through','Compare through (optional)',u.through,'date',{wide:true})
+    +'</div><p class="muted">Utilities, lawn, snow and other bills you pay only while nobody lives there.</p><button type="button" class="quiet" id="delunitbtn" data-act="delunit">Delete this unit</button></fieldset><h2>Offers</h2>';
+  return h+'<div class="offers"></div><div class="slot"></div>';
+}
+function offerFieldset(o){
+  var t=document.createElement('template');
+  t.innerHTML='<fieldset data-offer="'+esc(o.id)+'"><legend></legend><div class="grid">'
+    +field(o.id+'.label','Label',o.label,'text',{wide:true,max:40})
+    +field(o.id+'.rent','Monthly rent ($)',moneyInput(o.rent),'money')
+    +field(o.id+'.start','Move-in date',o.start,'date')
+    +field(o.id+'.fees','One-time costs ($)',moneyInput(o.fees),'money')
+    +field(o.id+'.credit','One-time discount ($)',moneyInput(o.credit),'money')
+    +'</div><button type="button" class="quiet" id="del-'+esc(o.id)+'" data-act="deloffer" data-id="'+esc(o.id)+'"></button></fieldset>';
+  return t.content.firstChild;
+}
+/* add and remove only the offers that changed, so a field being typed in is never moved */
+function syncOffers(box,offers){
+  var have=Object.create(null);
+  [].slice.call(box.children).forEach(function(f){if(byId(offers,f.dataset.offer))have[f.dataset.offer]=f;else f.remove()});
+  offers.forEach(function(o,i){
+    var f=have[o.id]||offerFieldset(o);
+    if(box.children[i]!==f)box.insertBefore(f,box.children[i]||null);
+    f.querySelector('legend').textContent='Offer '+(i+1);
+    f.querySelector('button').textContent='Delete offer '+(i+1);
+  });
+}
+/* Editors are reused: inputs keep their half-typed text through redraws, unit switches and other tabs. */
+function renderEditor(){
+  var u=current(),ed=$('editor');
+  if(!u){ed.textContent='';return}
+  var v=views[u.id];
+  var act=document.activeElement,aid=act&&ed.contains(act)?act.id:null;
+  rendering=true;
+  if(!v){v=views[u.id]={node:document.createElement('div')};v.node.innerHTML=editorHTML(u)}
+  if(ed.firstChild!==v.node){ed.textContent='';ed.appendChild(v.node)}
+  syncOffers(v.node.querySelector('.offers'),u.offers);
+  v.node.querySelectorAll('input[data-f]').forEach(function(inp){
+    var key=inp.dataset.f,d=drafts[u.id+'|'+key],t=target(u.id,key);
+    if(inp.validity.badInput)return; /* a half-typed date stays as it is */
+    if(d){if(!d.bad&&inp.value!==d.raw)inp.value=d.raw;return}
+    var f=splitKey(key).f,p=parseField(f,inp.value,inp.validity.badInput);
+    if(p.err||p.val!==t[f])inp.value=isMoney(f)?moneyInput(t[f]):t[f];
+  });
+  var slot=v.node.querySelector('.slot'),form=offerForms[u.id];
+  if(form){if(form.parentNode!==slot){slot.textContent='';slot.appendChild(form)}}
+  else if(u.offers.length<MAXO){if(!slot.querySelector('#addofferbtn'))slot.innerHTML='<button type="button" class="primary" id="addofferbtn" data-act="addoffer">Add offer</button>'}
+  else slot.innerHTML='<p class="muted">A unit holds up to 5 offers.</p>';
+  rendering=false;
+  if(aid&&$(aid)&&document.activeElement!==$(aid))$(aid).focus({preventScroll:true});
+}
+function makeForm(id,cls,html){var f=document.createElement('form');f.id=id;f.className=cls;f.noValidate=true;f.innerHTML=html;return f}
+function newOfferForm(){
+  return makeForm('addoffer','box','<h3>New offer</h3><div class="grid">'
+    +newField('label','Label (optional)','text',40,true)+newField('rent','Monthly rent ($)','money')+newField('start','Move-in date','date')
+    +newField('fees','One-time costs ($)','money',0,false,'0')+newField('credit','One-time discount ($)','money',0,false,'0')
+    +'</div><p class="muted">Costs are for cleaning, ads or an agent. A discount is money off, like $200 off the first month.</p><div class="bar"><button type="submit" class="primary">Save offer</button><button type="button" data-act="canceladd">Cancel</button></div>');
+}
+function newUnitForm(){
+  return makeForm('addunit','box','<h2>New unit</h2><div class="grid">'
+    +newField('name','Unit name','text',60,true)+newField('vacant','First empty day','date',0,false,iso(todayNum()))+newField('carry','Monthly costs while empty ($)','money',0,false,'0')
+    +'</div><div class="bar" style="margin-top:10px"><button type="submit" class="primary">Save unit</button><button type="button" data-act="canceladd">Cancel</button></div>');
+}
+function typed(form){return !!form&&[].some.call(form.querySelectorAll('input'),function(i){return i.value!==i.defaultValue||i.validity.badInput})}
+function hasDraft(unitId,offerId){
+  return Object.keys(drafts).some(function(k){return k.indexOf(unitId+'|'+(offerId?offerId+'.':''))===0})||(!offerId&&typed(offerForms[unitId]));
+}
+function newField(n,label,type,max,wide,val){
+  return '<div'+(wide?' class="wide"':'')+'><label for="new-'+n+'">'+label+'</label><input id="new-'+n+'" name="'+n+'" value="'+(val||'')+'" aria-describedby="newerr-'+n+'" '
+    +(type==='date'?'type="date" min="2000-01-01" max="2100-12-31"':type==='money'?'type="text" inputmode="decimal" autocomplete="off"':'type="text" autocomplete="off" maxlength="'+max+'"')
+    +'><p class="err" id="newerr-'+n+'" aria-live="polite"></p></div>';
+}
+function renderNewUnit(){
+  $('newunit').innerHTML=openAdd!=='unit'?'':'<form id="addunit" class="box" novalidate><h2>New unit</h2><div class="grid">'
+    +newField('name','Unit name','text',60,true)+newField('vacant','First empty day','date',0,false,iso(todayNum()))+newField('carry','Monthly costs while empty ($)','money',0,false,'0')
+    +'</div><div class="bar" style="margin-top:10px"><button type="submit" class="primary">Save unit</button><button type="button" data-act="canceladd">Cancel</button></div></form>';
+}
+function renderPick(){
+  var u=current();
+  $('unitsel').innerHTML=state.units.map(function(x){return '<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>'}).join('');
+  if(u)$('unitsel').value=u.id;
+  $('unitsel').disabled=!u;
+}
+function renderAll(){
+  current();
+  renderPick();renderEditor();renderResults();
+}
+
+/* ---------- editing saved fields: typing previews, Enter or leaving the field saves ---------- */
+function onInput(inp){
+  var key=inp.dataset.f,id=sel,k=id+'|'+key,t=target(id,key);if(!t)return;
+  var f=splitKey(key).f,d=drafts[k]||{base:t[f]};
+  d.raw=inp.value;d.bad=inp.validity.badInput;d.other=false;
+  var p=parseField(f,d.raw,d.bad);
+  if(!p.err&&p.val===t[f])delete drafts[k];else drafts[k]=d;
+  renderResults();
+}
+function saveField(inp){
+  var key=inp.dataset.f,id=sel,k=id+'|'+key,d=drafts[k];if(!d)return;
+  var f=splitKey(key).f,p=parseField(f,d.raw,d.bad);
+  if(p.err){renderResults();return}
+  sync();
+  var t=target(id,key);
+  if(!t){toast('That item was removed in another tab. What you typed is still in the field.',false);return}
+  if(t[f]!==d.base&&t[f]!==p.val&&!d.other){d.other=true;d.base=t[f];renderResults();return}
+  delete drafts[k];
+  var from=t[f],name=unitById(id).name;
+  commit(function(){
+    var u=unitById(id),x=target(id,key);if(!x)return false;
+    if(x[f]===p.val)return;
+    x[f]=p.val;if(x!==u)x.sample=false;
+    else if(u.exf){u.exf=u.exf.filter(function(n){return n!==f});if(!u.exf.length)delete u.exf}
+    touch(u);
+  },'Change '+LABEL[f].toLowerCase()+' from '+shown(f,from)+' to '+shown(f,p.val)+' ('+name+')');
+  $('toast').hidden=true;
+  if(f==='name')renderPick();
+  renderResults();
+}
+
+/* ---------- actions ---------- */
+/* After a button changes the screen, a second click or tap on the same spot does nothing
+   until the pointer really moves or 1.2 seconds pass. Keys are treated the same way. */
+var guard=null,keyHold={destroy:-1e9,undo:-1e9,landed:null},HOLD=1200;
+var DESTROY={clear:1,deloffer:1,delunit:1,doimport:1,canceladd:1};
+function near(e){return Math.abs(e.clientX-guard.x)<30&&Math.abs(e.clientY-guard.y)<30}
+['pointerdown','mousedown','click'].forEach(function(type){
+  window.addEventListener(type,function(e){
+    if(!guard||(type==='click'&&e.detail===0))return;
+    if(e.timeStamp-guard.t<HOLD&&near(e)){e.preventDefault();e.stopImmediatePropagation()}
+    else guard=null;
+  },true);
+});
+window.addEventListener('pointermove',function(e){if(guard&&!near(e))guard=null},true);
+function arm(e){if(e.detail>0)guard={x:e.clientX,y:e.clientY,t:e.timeStamp}}
+var ACT={
+  clear:function(){
+    sync();
+    var risk=state.units.some(function(u){
+      return u.sample?hasDraft(u.id):u.offers.some(function(o){return o.sample&&hasDraft(u.id,o.id)});
+    });
+    if(risk&&!confirm('You typed something in the example data that is not saved. Clear it anyway?'))return;
+    commit(function(){
+      state.units=state.units.filter(function(u){return !u.sample});
+      state.units.forEach(function(u){
+        if(u.offers.some(function(o){return o.sample}))u.offers=u.offers.filter(function(o){return !o.sample});
+      });
+    },'Clear example data');
+    toast('Example data cleared.',true);renderAll();focusOn('unitsel','newunitbtn');
+  },
+  newunit:function(){
+    if(state.units.length>=MAXU){toast('You can keep up to 12 units. Delete one first.',false);return}
+    if(!unitForm){unitForm=newUnitForm();$('newunit').appendChild(unitForm)}
+    focusOn('new-name');
+  },
+  addoffer:function(){
+    if(!offerForms[sel])offerForms[sel]=newOfferForm();
+    renderEditor();renderResults();offerForms[sel].querySelector('input').focus();
+  },
+  canceladd:function(btn){
+    var form=btn.closest('form');
+    if(typed(form)&&!confirm('Discard what you typed here?'))return;
+    if(form===unitForm){unitForm=null;form.remove();focusOn('newunitbtn')}
+    else{delete offerForms[sel];form.remove();renderEditor();focusOn('addofferbtn')}
+  },
+  deloffer:function(btn){
+    var id=sel,oid=btn.dataset.id;
+    if(hasDraft(id,oid)&&!confirm('This offer has typing that is not saved. Delete it anyway?'))return;
+    sync();var u=unitById(id),o=u&&byId(u.offers,oid);
+    if(!o){renderAll();return}
+    commit(function(){
+      var x=unitById(id);x.offers=x.offers.filter(function(n){return n.id!==oid});touch(x);
+    },'Delete offer '+(o.label?'\u201c'+o.label+'\u201d':money(o.rent))+' ('+u.name+')');
+    toast('Offer deleted.',true);renderAll();focusOn('addofferbtn','new-label','unitsel');
+  },
+  delunit:function(){
+    var id=sel;
+    if(hasDraft(id)&&!confirm('This unit has typing that is not saved. Delete it anyway?'))return;
+    sync();var u=unitById(id);
+    if(!u){renderAll();return}
+    commit(function(){state.units=state.units.filter(function(x){return x.id!==id})},'Delete unit '+u.name);
+    toast('Unit and its offers deleted.',true);sel=state.units[0]?state.units[0].id:null;renderAll();focusOn('unitsel','newunitbtn');
+  },
+  undo:function(btn){
+    if(!hist.length)return;
+    undo();
+    if(btn.id==='undobtn'||hist.length)focusOn('undolast');else focusOn('unitsel','newunitbtn');
+  },
+  copy:function(){
+    var t=$('summary');
+    function manual(){t.focus();t.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}$('copied').textContent=ok?'Copied.':'Press and hold the text, then copy.'}
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t.value).then(function(){$('copied').textContent='Copied.'},manual);
+    else manual();
+  },
+  export:function(){
+    sync();
+    var units=state.units.map(function(u){var c=copy(u);delete c.roll;return c});
+    var url=URL.createObjectURL(new Blob([JSON.stringify(pack({units:units}),null,1)],{type:'application/json'}));
+    var a=document.createElement('a');a.href=url;a.download='emptyweek-backup-'+iso(todayNum())+'.json';document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(url)},2000);
+  },
+  import:function(){$('importmsg').textContent='';$('file').value='';$('file').click()},
+  doimport:function(){
+    if(!pending)return;var p=pending;pending=null;$('importask').hidden=true;
+    commit(function(){state.units=p.units},'Import backup');
+    drafts=Object.create(null);views=Object.create(null);offerForms=Object.create(null);unitForm=null;$('newunit').textContent='';$('editor').textContent='';
+    toast('Backup imported.',true);sel=state.units[0]?state.units[0].id:null;renderAll();focusOn('importbtn');
+  },
+  noimport:function(){pending=null;$('importask').hidden=true;focusOn('importbtn')}
+};
+document.addEventListener('click',function(e){
+  if(e.detail>1&&e.target.closest('button')){e.preventDefault();return} /* second click of a double click */
+  var b=e.target.closest('button');if(!b)return;
+  var name=b.dataset.act;
+  if(!name){if(b.type==='submit'&&b.closest('#addoffer,#addunit'))arm(e);return}
+  if(e.detail===0){ /* keyboard */
+    var held=name==='undo'?keyHold.undo:(DESTROY[name]||b===keyHold.landed)?keyHold.destroy:-1e9;
+    if(e.timeStamp-held<HOLD){e.preventDefault();return}
+    if(name==='undo')keyHold.undo=e.timeStamp;else if(DESTROY[name])keyHold.destroy=e.timeStamp;
+  }
+  arm(e);
+  ACT[name](b);
+  if(e.detail===0&&DESTROY[name])keyHold.landed=document.activeElement; /* a repeat press must not set off what focus moved to */
+});
+document.addEventListener('keydown',function(e){
+  if(e.key!=='Enter')return;
+  if(e.repeat){e.preventDefault();return}
+  if(e.target.dataset&&e.target.dataset.f){e.preventDefault();saveField(e.target)}
+},true);
+var keyed=null; /* a date picked from the calendar saves at once; a typed one waits */
+document.addEventListener('keydown',function(e){if(e.target.type==='date'&&e.key!=='Tab'&&e.key!=='Enter'&&e.key!==' ')keyed=e.target},true);
+document.addEventListener('change',function(e){var i=e.target;if(!rendering&&i.dataset&&i.dataset.f&&i.type==='date'&&keyed!==i)saveField(i)});
+document.addEventListener('focusout',function(e){
+  if(rendering||!e.target.dataset||!e.target.dataset.f)return;
+  if(keyed===e.target)keyed=null;
+  if(document.hasFocus()&&e.target.isConnected)saveField(e.target);
+});
+window.addEventListener('beforeunload',function(e){
+  if(Object.keys(drafts).length||typed(unitForm)||Object.keys(offerForms).some(function(k){return typed(offerForms[k])})){e.preventDefault();e.returnValue=''}
+});
+document.addEventListener('input',function(e){
+  if(e.target.dataset&&e.target.dataset.f)onInput(e.target);
+  else if(e.target.closest('#addoffer,#addunit')){var x=e.target.parentNode.querySelector('.err');if(x)x.textContent='';e.target.removeAttribute('aria-invalid')}
+});
+$('unitsel').addEventListener('change',function(){sel=this.value;renderEditor();renderResults()});
+document.addEventListener('submit',function(e){
+  var form=e.target;if(form.id!=='addoffer'&&form.id!=='addunit')return;
+  e.preventDefault();
+  var first=null,v={};
+  function el(n){return form.querySelector('[name="'+n+'"]')}
+  function fail(n,msg){var i=el(n);i.parentNode.querySelector('.err').textContent=msg;i.setAttribute('aria-invalid','true');first=first||i}
+  function cash(n){var m=parseMoney(el(n).value);if(m.err)fail(n,m.err);else v[n]=m.v}
+  function day(n){var s=el(n).value;if(parseDate(s)===null)fail(n,'Enter a full date between 2000 and 2100.');else v[n]=s}
+  form.querySelectorAll('.err').forEach(function(x){x.textContent=''});
+  form.querySelectorAll('input').forEach(function(x){x.removeAttribute('aria-invalid')});
+  if(form.id==='addunit'){
+    v.name=clean(el('name').value).slice(0,60);if(!v.name)fail('name','Give the unit a name.');
+    day('vacant');cash('carry');
+    if(first){first.focus();return}
+    var nid=uid('u');
+    var ok=commit(function(){if(state.units.length>=MAXU)return false;state.units.push({id:nid,name:v.name,vacant:v.vacant,carry:v.carry,through:'',sample:false,offers:[]})},'Add unit '+v.name);
+    if(!ok){toast('You can keep up to 12 units.',false);return}
+    unitForm=null;form.remove();sel=nid;toast('Unit added.',true);renderAll();focusOn('addofferbtn','unitsel');
+  }else{
+    v.label=clean(el('label').value).slice(0,40);
+    cash('rent');day('start');cash('fees');cash('credit');
+    sync();var id=sel,u=unitById(id);
+    if(u&&v.start!==undefined){
+      var vac=parseDate(u.vacant),s=parseDate(v.start);
+      if(s<vac)fail('start','Move-in cannot be before the unit is empty ('+fmtD(vac)+').');
+      else if(s-vac>3660)fail('start','Move-in must be within 10 years of the empty date.');
+    }
+    if(first){first.focus();return}
+    var done=commit(function(){
+      var t=unitById(id);if(!t||t.offers.length>=MAXO)return false;
+      t.offers.push({id:uid('o'),label:v.label,rent:v.rent,start:v.start,fees:v.fees,credit:v.credit,sample:false});touch(t);
+    },'Add offer '+(v.label?'\u201c'+v.label+'\u201d':money(v.rent))+(u?' ('+u.name+')':''));
+    if(done){delete offerForms[id];form.remove();toast('Offer added.',true)}
+    else toast('Not added: this unit changed in another tab. What you typed is kept.',false);
+    renderAll();focusOn('addofferbtn','unitsel');
+  }
+});
+$('file').addEventListener('change',function(){
+  var f=this.files[0];if(!f)return;
+  pending=null;$('importask').hidden=true;$('importmsg').textContent='';
+  if(f.size>500000){$('importmsg').textContent='That file is too large to be an Emptyweek backup. Nothing changed.';return}
+  var r=new FileReader();
+  r.onload=function(){
+    try{
+      var data;try{data=JSON.parse(r.result)}catch(e){throw new Error('That file is not readable JSON.')}
+      pending=validate(data);
+      $('importtext').textContent='This file has '+plural(pending.units.length,'unit')+'. Importing replaces the data now on this device. You can undo it afterward.'+(Object.keys(drafts).length||typed(unitForm)||Object.keys(offerForms).some(function(k){return typed(offerForms[k])})?' Typing that is not saved will be lost.':'');
+      $('importask').hidden=false;
+    }catch(e){$('importmsg').textContent=e.message+' Nothing changed.'}
+  };
+  r.onerror=function(){$('importmsg').textContent='The file could not be opened. Nothing changed.'};
+  r.readAsText(f);
+});
+window.addEventListener('storage',function(e){
+  if((e.key!==KEY&&e.key!==null)||!storeOK)return;
+  if(e.newValue===null){state=fresh();memory=state}else sync();
+  renderAll();
+});
+function tick(){
+  var t=todayNum();if(t===today)return;today=t;
+  sync();roll(state);persist();renderAll();
+}
+setInterval(tick,15000);
+document.addEventListener('visibilitychange',tick);
+window.addEventListener('focus',tick);
+window.addEventListener('pageshow',tick);
+
+renderAll();
+window.__ew={analyze:analyze,mainSentence:mainSentence,evenSentence:evenSentence,weekSentence:weekSentence,validate:validate,money:money,parseMoney:parseMoney};
+})();
+</script>

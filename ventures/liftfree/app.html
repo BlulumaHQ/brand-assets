@@ -1,0 +1,939 @@
+<style>
+:root{--bg:#fff;--panel:#f4f5f6;--ink:#17191c;--mut:#50565e;--line:#c9ced4;--field:#767e88;--accent:#17616b;--accent-ink:#fff;--warn:#8a4b00;--bad:#a5221b;--busy:#3d444d;--busy-ink:#fff;--hold:#8a4b00;--hold-ink:#fff;--lunch:#dfe2e6;--focus:#c77700;--font:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 var(--font)}
+[hidden]{display:none!important}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px 40px}
+.top{background:var(--ink);color:var(--bg);font-size:13px;padding:5px 16px;text-align:center}
+header{display:flex;align-items:baseline;gap:8px 16px;flex-wrap:wrap;padding:10px 0 4px}
+h1,h2,h3{text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:22px}
+h2{font-size:19px;margin-bottom:8px}
+h3{font-size:16px}
+p{margin:6px 0}
+.small{font-size:14px;color:var(--mut)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;border:1px solid var(--field);background:var(--bg);border-radius:4px;padding:8px 14px;cursor:pointer;font-weight:600}
+button.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+button.bad{color:var(--bad)}
+button:disabled{cursor:default;border-style:dashed}
+#undo-next,#undo-list,#toasttext,#ask,dialog p,.blockline{overflow-wrap:anywhere;min-width:0}
+input,select,textarea{width:100%;min-width:0;min-height:44px;border:1px solid var(--field);border-radius:4px;background:var(--bg);padding:8px}
+input[type=checkbox]{width:22px;height:22px;min-height:0;flex:none;accent-color:var(--accent);margin:0}
+:focus-visible,input[type=date]:focus-within{outline:3px solid var(--focus);outline-offset:2px}
+label{display:block;font-size:14px;color:var(--mut)}
+label input,label select,label textarea{color:var(--ink);font-size:16px}
+.check{display:flex;gap:8px;align-items:center;min-height:44px;color:var(--ink)}
+.check input{color:var(--ink)}
+.err{color:var(--bad);font-size:14px;display:block}
+.err:empty{display:none}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.note{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:4px 0;display:flex;gap:8px;align-items:center;justify-content:space-between;font-size:14px}
+.alarm{color:var(--bad);border:2px solid var(--bad);padding:8px 10px;margin:8px 0;border-radius:4px}
+main{display:grid;gap:24px}
+@media(min-width:900px){main{grid-template-columns:400px minmax(0,1fr);align-items:start}}
+.answer{background:var(--panel);padding:12px;margin-top:8px}
+#say{font-size:22px;font-weight:700;line-height:1.25;margin:0 0 8px;text-wrap:balance}
+.alt{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);padding:6px 0;font-size:15px}
+.blockline{margin:10px 0 0;color:var(--warn);font-weight:600}
+.blockline button{margin-top:4px;color:var(--ink)}
+section{margin-top:24px}
+main>div>section:first-child{margin-top:4px}
+details{border-top:1px solid var(--line)}
+summary{min-height:44px;display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;cursor:pointer;font-weight:600}
+summary span{font-weight:400;font-size:14px;color:var(--mut)}
+.bay{display:grid;gap:4px;margin:0 0 12px}
+@media(min-width:900px){.bay{grid-template-columns:130px minmax(0,1fr);column-gap:10px}.bay>ul{grid-column:2}}
+.bayname{font-weight:600;font-size:14px;overflow-wrap:anywhere}
+.bayname small{display:block;font-weight:400;color:var(--mut)}
+.track{position:relative;height:26px;background:var(--panel);border:1px solid var(--line)}
+.track i{position:absolute;top:0;bottom:0;display:block}
+.track .blk{background:var(--busy)}
+.track .hold{background:var(--hold)}
+.track .shut{background:var(--lunch)}
+.track .now{width:2px;background:var(--bad);top:-3px;bottom:-3px;z-index:2}
+.axis{display:flex;justify-content:space-between;font-size:12px;color:var(--mut)}
+@media(min-width:900px){.axis{margin-left:140px}}
+.bay ul,.plain{list-style:none;margin:0;padding:0}
+.job{display:block;width:100%;text-align:left;font-weight:400;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:8px 2px;overflow-wrap:anywhere}
+.job b{font-weight:600}
+.tag{font-size:13px;color:var(--warn);font-weight:600}
+dialog{border:1px solid var(--field);border-radius:4px;padding:16px;width:min(520px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow:auto;color:var(--ink);background:var(--bg)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog label{margin-bottom:8px}
+dialog fieldset{border:1px solid var(--line);margin:8px 0;padding:8px}
+textarea{resize:vertical}
+#toast{position:fixed;left:8px;right:8px;bottom:8px;max-width:520px;margin:0 auto;background:var(--ink);color:var(--bg);padding:8px 12px;border-radius:4px;display:flex;gap:12px;justify-content:space-between;align-items:center;z-index:5}
+#toast button{background:var(--bg);color:var(--ink)}
+.dayrow{display:grid;grid-template-columns:70px 1fr 1fr;gap:6px;align-items:center;margin-bottom:6px}
+.dayrow label.check{margin:0}
+.hp{position:absolute;left:-9999px;width:1px;height:1px}
+form[data-signup]{max-width:520px}
+footer{margin-top:28px;border-top:1px solid var(--line);padding-top:12px}
+</style>
+
+<div class="top">Early test. Free to use while we test.</div>
+<div class="wrap">
+<header><h1>Liftfree</h1><span class="small">Which bay opens up first?</span></header>
+<div id="store-warn" class="alarm" role="alert" hidden></div>
+<div id="demo" class="note" hidden><span>Example shop. These jobs are made up.</span><button type="button" id="clear-demo">Clear example data</button></div>
+<main>
+<div>
+<section aria-labelledby="h-ans">
+<h2 id="h-ans" class="hp">Phone answer</h2>
+<form id="finder" novalidate>
+<div id="rebook" class="note" hidden><span></span><button type="button" id="rebook-x">Stop</button></div>
+<div class="g2">
+<label>Job hours<input id="q-hours" inputmode="decimal" autocomplete="off" value="2.5" aria-describedby="e-hours"></label>
+<label>Earliest drop-off<input id="q-date" type="date" min="2000-01-01" max="2100-12-31" aria-describedby="e-date"></label>
+</div>
+<span class="err" id="e-hours" aria-live="polite"></span><span class="err" id="e-date" aria-live="polite"></span>
+<div class="g2" style="margin-top:6px">
+<label>Bay<select id="q-bay"></select></label>
+<div><label class="check"><input type="checkbox" id="q-lunch" checked>Can pause for lunch</label><label class="check"><input type="checkbox" id="q-night">Can stay overnight</label></div>
+</div>
+</form>
+<div class="answer">
+<div aria-live="polite"><p id="say"></p></div>
+<div id="opts"></div>
+<div id="blocked" aria-live="polite"></div>
+</div>
+<div id="clashes" aria-live="polite"></div>
+</section>
+<section id="waitsec" aria-labelledby="h-wait" hidden><h2 id="h-wait">Waiting on parts</h2><ul class="plain" id="waitlist"></ul></section>
+</div>
+<div>
+<section aria-labelledby="h-board"><h2 id="h-board">Bay board</h2>
+<p class="small">Today and the next 7 days. Dark is booked, brown is held for parts, grey is closed, red line is now. Tap a job to change it.</p>
+<div id="board"></div>
+<details id="later"><summary>Later bookings <span id="latercount"></span></summary><ul class="plain" id="laterlist"></ul></details>
+</section>
+</div>
+</main>
+
+<section aria-labelledby="h-set"><h2 id="h-set">Your shop</h2>
+<div class="row" style="margin-bottom:8px"><button type="button" id="undo-last" disabled>Undo last change</button><span class="small" id="undo-next" style="flex:1;min-width:160px"></span></div>
+<details><summary>Changes you can undo</summary><ol id="undo-list"></ol></details>
+<details id="d-set"><summary>Bays, hours, lunch and days off</summary>
+<form id="setform" novalidate>
+<label style="max-width:420px">Shop name, used in the customer text<input id="s-shop" maxlength="60"></label>
+<h3 style="margin:12px 0 6px">Bays (1 to 4)</h3><div id="s-bays"></div>
+<button type="button" id="s-addbay">Add a bay</button>
+<h3 style="margin:14px 0 6px">Weekly hours</h3><div id="s-week" style="max-width:420px"></div>
+<label class="check"><input type="checkbox" id="s-lunchon">Close for lunch</label>
+<div class="g2" style="max-width:420px"><label>Lunch starts<select id="s-ls"></select></label><label>Lunch ends<select id="s-le"></select></label></div>
+<span class="err" id="e-set" aria-live="polite"></span>
+<p><button class="pri" type="submit">Save shop settings</button></p>
+</form>
+<h3 style="margin:14px 0 6px">Days off</h3>
+<form id="holform" novalidate class="row">
+<label>Date<input type="date" id="h-date" min="2000-01-01" max="2100-12-31"></label>
+<label>Reason (optional)<input id="h-label" maxlength="60"></label>
+<button type="submit">Add day off</button>
+</form>
+<span class="err" id="e-hol" aria-live="polite"></span>
+<ul class="plain" id="hollist" style="max-width:420px"></ul>
+</details>
+<details><summary>Backup</summary>
+<p class="small">Your bookings are stored in this browser on this device only. Nothing syncs to another phone or computer. Download a backup now and then.</p>
+<div class="row"><button type="button" id="export">Download backup</button><label>Restore from a backup file<input type="file" id="import" accept=".json,application/json"></label></div>
+<span class="err" id="e-imp" aria-live="polite"></span>
+</details>
+<details><summary>What this leaves out</summary>
+<ul>
+<li>It does not estimate repair hours. You type the hours.</li>
+<li>It does not order or track parts. You type the date you expect them.</li>
+<li>It does not send texts or emails. You copy the message and send it yourself.</li>
+<li>It does not schedule technicians, only bays.</li>
+<li>No invoices, estimates or vehicle history.</li>
+<li>Times are shop clock times. A clock change between 1 and 3 AM is not counted.</li>
+<li>No sign-in and no sync. One browser, one device.</li>
+</ul>
+</details>
+</section>
+
+<section aria-labelledby="h-fb"><h2 id="h-fb">Tell us what is missing</h2>
+<form data-signup data-ok="Thanks. We read every note.">
+<label>Your email<input type="email" name="email" required autocomplete="email"></label>
+<label style="margin-top:8px">Note (optional)<textarea name="note" rows="3"></textarea></label>
+<label class="check" style="margin:8px 0"><input type="checkbox" name="consent" value="1" required><span>I agree to receive email updates about this project from Bluluma Design. I can unsubscribe at any time.</span></label>
+<input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+<button type="submit">Send note</button><p data-msg class="small" role="status"></p>
+</form></section>
+<footer class="small">Check the answer against what is really in your shop before you promise a time.</footer>
+</div>
+
+<dialog id="dlg" aria-labelledby="dlg-h"></dialog>
+<div id="toast" role="status" hidden><span id="toasttext"></span><button type="button" id="undo">Undo</button></div>
+
+<script>
+(function(){
+'use strict';
+var KEY='liftfree-data',DAY=1440,HORIZON=90,MAXDUR=12000;
+var $=function(id){return document.getElementById(id)};
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+
+/* ---------- dates: a day is a whole number, a moment is day*1440+minute ---------- */
+function pad(n){return(n<10?'0':'')+n}
+function dnum(s){var m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');if(!m)return null;var y=+m[1],mo=+m[2],d=+m[3];if(y<2000||y>2100)return null;var t=Date.UTC(y,mo-1,d),x=new Date(t);if(x.getUTCMonth()!==mo-1||x.getUTCDate()!==d)return null;return t/864e5}
+function dstr(n){var x=new Date(n*864e5);return x.getUTCFullYear()+'-'+pad(x.getUTCMonth()+1)+'-'+pad(x.getUTCDate())}
+function nowParts(){var d=new Date();var day=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5;var min=d.getHours()*60+d.getMinutes()+((d.getSeconds()||d.getMilliseconds())?1:0);if(!min)min=1;/* 00:00:00 sharp still counts as the new day */return{day:day,c:day*DAY+Math.ceil(min/15)*15,exact:day*DAY+d.getHours()*60+d.getMinutes()}}
+var WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function wd(n){return(((n+4)%7)+7)%7}
+function fdate(n,today){var x=new Date(n*864e5);var s=WD[wd(n)]+' '+MO[x.getUTCMonth()]+' '+x.getUTCDate();if(Math.abs(n-today)>180)s+=', '+x.getUTCFullYear();return s}
+function ftime(m){m=((m%DAY)+DAY)%DAY;var h=Math.floor(m/60);return((h%12)||12)+':'+pad(m%60)+'\u00a0'+(h<12?'AM':'PM')}
+function ftimeEnd(m){return ftime(m)}
+function dayOf(a){return Math.floor(a/DAY)}
+function endDay(e){return Math.floor((e-1)/DAY)}
+function fwhen(a,today){var d=dayOf(a);return(d===today?'today':fdate(d,today))+', '+ftime(a)}
+function fhours(min){return String(Math.round(min/60*100)/100)}
+function plural(n,w){return n+' '+w+(String(n)==='1'?'':'s')}
+
+/* ---------- schedule engine (pure: state in, answer out) ---------- */
+function segs(S,d){
+  var st=S.settings,w=st.week[wd(d)];
+  if(!w.open)return[];
+  var ds=dstr(d);
+  for(var i=0;i<st.holidays.length;i++)if(st.holidays[i].day===ds)return[];
+  var b=d*DAY,out=[],l=st.lunch;
+  if(l.on&&l.start<w.end&&l.end>w.start){if(l.start>w.start)out.push([b+w.start,b+l.start]);if(l.end<w.end)out.push([b+l.end,b+w.end])}
+  else out.push([b+w.start,b+w.end]);
+  return out;
+}
+function isOpen(S,a){return segs(S,dayOf(a)).some(function(g){return a>=g[0]&&a<g[1]})}
+function firstOpen(S,a){for(var d=dayOf(a),i=0;i<400;i++,d++){var g=segs(S,d);for(var k=0;k<g.length;k++)if(g[k][1]>a)return Math.max(a,g[k][0])}return null}
+/* walk open time from `from` until dur minutes are used; null if it would break a split rule */
+function consume(S,from,dur,lunchOk,nightOk){
+  var rem=dur,last=null,d0=dayOf(from);
+  for(var d=d0;d<d0+800;d++){
+    var g=segs(S,d);
+    for(var k=0;k<g.length;k++){
+      var a=Math.max(g[k][0],from);if(a>=g[k][1])continue;
+      if(last!==null){if(last===d&&!lunchOk)return null;if(last!==d&&!nightOk)return null}
+      var t=Math.min(rem,g[k][1]-a);rem-=t;last=d;
+      if(!rem)return a+t;
+    }
+  }
+  return null;
+}
+function openBetween(S,x,y){var t=0;if(!(y>x))return 0;for(var d=dayOf(x);d*DAY<y;d++){segs(S,d).forEach(function(g){t+=Math.max(0,Math.min(g[1],y)-Math.max(g[0],x))})}return t}
+/* the time a job keeps its bay, half-open [s,e). null = pushed out, holds no bay */
+function interval(S,j,nc){
+  var s=dnum(j.date)*DAY+j.start,e;
+  if(j.status==='waiting'){
+    if(j.wait.mode==='pushed')return null;
+    var p=j.wait.parts?dnum(j.wait.parts):null;
+    if(p===null||p<dayOf(nc-1))return{s:s,e:Infinity,resume:null};
+    var r=firstOpen(S,Math.max((p+1)*DAY,s,nc));
+    e=r===null?null:consume(S,r,j.wait.remaining,true,true);
+    return{s:s,e:e===null?Infinity:e,resume:r};
+  }
+  e=consume(S,s,j.dur,true,true);
+  return{s:s,e:e===null?Infinity:e};
+}
+function occupancy(S,nc,exclude){var o={};S.settings.bays.forEach(function(b){o[b.id]=[]});S.jobs.forEach(function(j){if(j.id===exclude)return;var v=interval(S,j,nc);if(v&&o[j.bay])o[j.bay].push(v)});return o}
+/* earliest start. q: dur, drop (day), lunchOk, nightOk, bay ('' = any), notBefore, exclude */
+function find(S,q,nc){
+  var occ=occupancy(S,nc,q.exclude),today=dayOf(nc-1);
+  var lo=Math.max(nc,q.drop*DAY,q.notBefore||0),last=Math.max(q.drop,today)+HORIZON;
+  var bays=S.settings.bays.filter(function(b){return!q.bay||b.id===q.bay});
+  for(var d=dayOf(lo);d<=last;d++){
+    var g=segs(S,d);
+    for(var k=0;k<g.length;k++){
+      for(var s=Math.ceil(Math.max(g[k][0],lo)/15)*15;s<g[k][1];s+=15){
+        var e=consume(S,s,q.dur,q.lunchOk,q.nightOk);
+        if(e===null)continue;
+        for(var i=0;i<bays.length;i++){
+          if(!occ[bays[i].id].some(function(v){return v.s<e&&s<v.e}))return{bay:bays[i].id,s:s,e:e};
+        }
+      }
+    }
+  }
+  return null;
+}
+function options(S,q,nc){
+  var out=[],a=find(S,q,nc);if(!a)return out;out.push(a);
+  var b=find(S,Object.assign({},q,{notBefore:a.s+120}),nc);if(!b)return out;out.push(b);
+  var c=find(S,Object.assign({},q,{notBefore:Math.max(b.s+120,(dayOf(a.s)+1)*DAY)}),nc);if(c)out.push(c);
+  return out;
+}
+function why(S,q,nc){
+  var today=dayOf(nc-1),from=Math.max(q.drop,today),open=false,fits=false,longest=0,longestDay=0,d,k;
+  for(d=from;d<=from+HORIZON;d++){
+    var g=segs(S,d),sum=0;
+    if(g.length)open=true;
+    for(k=0;k<g.length;k++){
+      longest=Math.max(longest,g[k][1]-g[k][0]);sum+=g[k][1]-g[k][0];
+      for(var s=Math.max(g[k][0],nc,q.drop*DAY);!fits&&s<g[k][1];s+=15)if(consume(S,s,q.dur,q.lunchOk,q.nightOk)!==null)fits=true;
+    }
+    longestDay=Math.max(longestDay,sum);
+  }
+  if(!open)return'The shop has no open hours in those 90 days. Check weekly hours and days off.';
+  if(!fits){
+    if(!q.nightOk&&q.dur>longestDay)return'The longest shop day is '+plural(fhours(longestDay),'hour')+'. Tick "Can stay overnight" for a job this long.';
+    if(!q.nightOk&&!q.lunchOk)return'The longest stretch without a break is '+plural(fhours(longest),'hour')+'. Tick a split option for a job this long.';
+    return'This job cannot fit the shop hours with these split options. Tick both split options and try again.';
+  }
+  var held=S.settings.bays.filter(function(b){return(!q.bay||b.id===q.bay)&&S.jobs.some(function(j){return j.bay===b.id&&j.status==='waiting'&&j.wait.mode==='onlift'&&(!j.wait.parts||dnum(j.wait.parts)<today)})});
+  var total=S.settings.bays.filter(function(b){return!q.bay||b.id===q.bay}).length;
+  if(held.length===total)return(total===1?held[0].name+' is':'Every bay is')+' held by a car whose parts are overdue or have no date. Tap Parts are here, set a new date, or push a car out.';
+  return'Every stretch long enough is already booked'+(held.length?', and '+held.map(function(b){return b.name}).join(' and ')+(held.length===1?' is':' are')+' held for overdue or undated parts':'')+'.';
+}
+/* shop hours a car on a lift is wasting: open time nobody can use before its work can restart */
+function freed(S,j,nc){
+  var v=interval(S,j,nc),today=dayOf(nc-1),from=Math.max(nc,v.s),dated=j.wait.parts&&dnum(j.wait.parts)>=today,to=dated?(v.resume===null?from:v.resume):(today+8)*DAY;
+  var others=occupancy(S,nc,j.id)[j.bay]||[],t=0;
+  for(var d=dayOf(from);d*DAY<to;d++)segs(S,d).forEach(function(g){
+    for(var a=Math.max(g[0],from);a<Math.min(g[1],to);a+=15)if(!others.some(function(o){return o.s<=a&&a<o.e}))t+=15;
+  });
+  return t;
+}
+function conflicts(S,nc){
+  var today0=dayOf(nc-1)*DAY,out=[];
+  S.settings.bays.forEach(function(b){
+    var list=S.jobs.filter(function(j){return j.bay===b.id}).map(function(j){return{j:j,v:interval(S,j,nc)}}).filter(function(x){return x.v&&x.v.e>today0}).sort(function(x,y){return x.v.s-y.v.s||(x.j.id<y.j.id?-1:1)});
+    for(var i=0;i<list.length;i++)for(var k=i+1;k<list.length;k++){
+      var a=list[i],c=list[k];
+      if(!(a.v.s<c.v.e&&c.v.s<a.v.e)||Math.min(a.v.e,c.v.e)<=today0||(a.j.status==='done'&&c.j.status==='done'))continue;
+      var m=c.j.status==='booked'?c:(a.j.status==='booked'?a:null),sug=null;
+      if(m)sug=find(S,{dur:m.j.dur,drop:dayOf(Math.max(m.v.s,nc)),lunchOk:m.j.lunchOk,nightOk:m.j.nightOk,bay:'',notBefore:m.v.s,exclude:m.j.id},nc);
+      out.push({bay:b,a:a,b:c,mover:m,sug:sug});
+    }
+  });
+  return out;
+}
+function misfit(S,j,nc){
+  if(j.status!=='booked')return false;
+  var v=interval(S,j,nc);if(v.e<=nc)return false;
+  return!isOpen(S,v.s)||consume(S,v.s,j.dur,j.lunchOk,j.nightOk)===null;
+}
+
+/* ---------- data ---------- */
+function defaults(){
+  var wk=[];for(var i=0;i<7;i++)wk.push({open:i>0&&i<6,start:480,end:1050});
+  return{app:'liftfree',version:1,rev:0,settings:{shop:'',bays:[{id:'b1',name:'Bay 1',note:''},{id:'b2',name:'Bay 2',note:''},{id:'b3',name:'Bay 3',note:'no alignment'}],week:wk,lunch:{on:true,start:720,end:750},holidays:[]},jobs:[],seed:{day:0,gone:[],off:false}};
+}
+function str(v,max){if(typeof v!=='string')throw new Error('a text field is not text');return v.replace(/[\u0000-\u001f\u007f\u2028\u2029\u202a-\u202e\u2066-\u2069]/g,' ').slice(0,max)}
+function int(v,lo,hi,step){if(typeof v!=='number'||!Number.isInteger(v)||v<lo||v>hi||(step&&v%step))throw new Error('a number is out of range');return v}
+function bool(v){if(typeof v!=='boolean')throw new Error('a yes/no field is wrong');return v}
+function day(v){if(typeof v!=='string'||dnum(v)===null)throw new Error('a date is not valid');return v}
+function id(v){if(typeof v!=='string'||!/^[a-z0-9-]{1,40}$/.test(v))throw new Error('an id is not valid');return v}
+function arr(v,max){if(!Array.isArray(v)||v.length>max)throw new Error('a list is missing or too long');return v}
+function obj(v){if(!v||typeof v!=='object'||Array.isArray(v))throw new Error('part of the file is missing');return v}
+function clean(d){
+  obj(d);if(d.app!=='liftfree'||d.version!==1)throw new Error('this is not a Liftfree backup');
+  var t=obj(d.settings),seen={},l=obj(t.lunch);
+  var bays=arr(t.bays,4).map(function(b){obj(b);var o={id:id(b.id),name:str(b.name,30).trim(),note:str(b.note,60)};if(!o.name)throw new Error('a bay has no name');if(seen['b'+o.id])throw new Error('two bays share an id');seen['b'+o.id]=1;return o});
+  if(!bays.length)throw new Error('there are no bays');
+  var week=arr(t.week,7).map(function(w){obj(w);var o={open:bool(w.open),start:int(w.start,0,1440,15),end:int(w.end,0,1440,15)};if(o.end<=o.start)throw new Error('a day closes before it opens');return o});
+  if(week.length!==7)throw new Error('weekly hours are incomplete');
+  var lunch={on:bool(l.on),start:int(l.start,0,1440,15),end:int(l.end,0,1440,15)};if(lunch.end<=lunch.start)throw new Error('lunch ends before it starts');
+  var hd={},holidays=arr(t.holidays,300).map(function(h){obj(h);var o={day:day(h.day),label:str(h.label,60)};if(hd[o.day])throw new Error('a day off is listed twice');hd[o.day]=1;return o});
+  var jobs=arr(d.jobs,3000).map(function(j){
+    obj(j);var o={id:id(j.id),bay:id(j.bay),date:day(j.date),start:int(j.start,0,1425,15),dur:int(j.dur,15,MAXDUR,15),lunchOk:bool(j.lunchOk),nightOk:bool(j.nightOk),vehicle:str(j.vehicle,60),customer:str(j.customer,60),phone:str(j.phone,30),work:str(j.work,120),status:j.status,wait:null,sample:bool(j.sample),key:str(j.key,10)};
+    if(['booked','waiting','done'].indexOf(o.status)<0)throw new Error('a job has an unknown status');
+    if(o.status==='waiting'){var w=obj(j.wait);if(w.mode!=='onlift'&&w.mode!=='pushed')throw new Error('a waiting job is incomplete');o.wait={mode:w.mode,parts:w.parts===null?null:day(w.parts),remaining:int(w.remaining,15,MAXDUR,15)}}
+    if(!seen['b'+o.bay])throw new Error('a job points to a bay that does not exist');
+    if(seen['j'+o.id])throw new Error('two jobs share an id');seen['j'+o.id]=1;return o});
+  var sd=obj(d.seed);
+  return{app:'liftfree',version:1,rev:int(d.rev,0,1e12),settings:{shop:str(t.shop,60),bays:bays,week:week,lunch:lunch,holidays:holidays},jobs:jobs,seed:{day:int(sd.day,0,60000),gone:arr(sd.gone,20).map(function(x){return str(x,10)}),off:bool(sd.off)}};
+}
+function parse(text){return clean(JSON.parse(text,function(k,v){if(k==='__proto__'||k==='constructor'||k==='prototype')return undefined;return v}))}
+
+/* example jobs are rebuilt around today and never placed on top of the user's own bookings */
+function seed(S,nc){
+  if(S.seed.off)return S;
+  var today=dayOf(nc-1);
+  S.jobs=S.jobs.filter(function(j){return!j.sample});
+  var opens=[],d;for(d=today;d<today+60&&opens.length<8;d++)if(segs(S,d).length)opens.push(d);
+  var prev=null;for(d=today-1;d>today-30;d--)if(segs(S,d).length){prev=d;break}
+  if(!opens.length||prev===null){S.seed.day=today;return S}
+  var fri=opens.filter(function(x){return x>=today+3})[0]||opens[opens.length-1];
+  var bays=S.settings.bays;
+  function add(key,bayIx,dn,off,hours,vehicle,customer,work,extra){
+    if(S.seed.gone.indexOf(key)>=0||dn===undefined)return;
+    var bay=bays[Math.min(bayIx,bays.length-1)],g=segs(S,dn);if(!g.length)return;
+    var s=firstOpen(S,g[0][0]+off);if(s===null||dayOf(s)!==dn)return;
+    var j=Object.assign({id:'sample-'+key,bay:bay.id,date:dstr(dn),start:s-dn*DAY,dur:hours*60,lunchOk:true,nightOk:false,vehicle:vehicle,customer:customer,phone:'',work:work,status:'booked',wait:null,sample:true,key:key},extra||{});
+    var v=interval(S,j,today*DAY),own=occupancy(S,today*DAY)[bay.id];
+    if(v&&own.some(function(o){return o.s<v.e&&v.s<o.e}))return;
+    S.jobs.push(j);
+  }
+  add('s1',0,prev,120,5,'Civic','R.K.','Timing cover, water pump',{status:'waiting',wait:{mode:'onlift',parts:dstr(fri),remaining:180}});
+  add('s2',1,opens[0],0,4,'F-150','Dana','Front brakes and rotors');
+  add('s3',2,opens[0],60,3,'Outback','M.T.','Struts');
+  add('s4',1,opens[0],330,3,'Camry','Priya','Diagnose check-engine light');
+  add('s5',1,opens[1],0,8,'Silverado','Lou','Head gasket',{nightOk:true});
+  add('s6',2,opens[1],120,2,'RAV4','Ana','Tires and balance');
+  add('s7',2,opens[2],0,6,'CX-5','J.B.','Clutch');
+  add('s8',1,prev,240,4,'Sienna','Kofi','Sliding door motor',{status:'waiting',wait:{mode:'pushed',parts:null,remaining:150}});
+  S.seed.day=today;
+  return S;
+}
+
+var mem=null,broken=false,memOnly=false,lastRaw=null;
+function warn(msg){var w=$('store-warn');w.textContent=msg;w.hidden=false}
+function readStore(){
+  var raw=null;
+  if(memOnly)return mem;
+  try{raw=localStorage.getItem(KEY)}catch(e){memOnly=true;warn('This browser will not let Liftfree save. Anything you book will be lost when you close the page.');return mem}
+  if(raw===null)return mem;
+  try{var d=parse(raw);lastRaw=raw;return d}catch(e){
+    if(!broken){broken=true;try{localStorage.setItem('liftfree-unreadable',raw)}catch(x){}warn('The saved data could not be read, so a fresh example shop is shown. The unreadable copy was set aside in this browser.')}
+    return mem;
+  }
+}
+function persist(S){
+  mem=S;
+  try{
+    var raw=JSON.stringify(S);
+    if(memOnly&&localStorage.getItem(KEY)!==lastRaw){warn('Another tab saved while this page could not. This page is not saving. Download a backup now.');return}
+    localStorage.setItem(KEY,raw);lastRaw=raw;if(memOnly){memOnly=false;$('store-warn').hidden=true}
+  }catch(e){memOnly=true;warn('Could not save. Changes stay on this page only and are lost when you close it. Download a backup now.')}
+}
+function load(){
+  var nc=nowParts().c,S=readStore();
+  if(!S){S=seed(defaults(),nc);persist(S)}
+  else if(!S.seed.off&&S.seed.day!==dayOf(nc-1)){S=seed(S,nc);S.rev++;persist(S)}
+  mem=S;return S;
+}
+
+/* ---------- every change goes through one lock, one save, one undo ---------- */
+var S,locked=false,history=[],toastT,rebookId='',UNDO='liftfree-undo',UNSAVED=' Not saved on this device: download a backup.';
+/* after any change, the same spot (or Enter/Space) does nothing for 1.2 s unless the pointer or focus really moves */
+var shield=null,pt={x:0,y:0},viaKey=false;
+function arm(){var me={x:viaKey?null:pt.x,y:viaKey?null:pt.y,keys:true};shield=me;setTimeout(function(){if(shield===me)shield=null},1200)}
+function far(ev){return shield.x===null||Math.abs(ev.clientX-shield.x)>30||Math.abs(ev.clientY-shield.y)>30}
+function swallow(ev){ev.preventDefault();ev.stopImmediatePropagation()}
+document.addEventListener('input',function(){shield=null},true);
+document.addEventListener('pointerdown',function(ev){viaKey=false;pt={x:ev.clientX,y:ev.clientY};if(shield&&far(ev))shield=null},true);
+document.addEventListener('pointermove',function(ev){if(shield&&shield.x!==null&&far(ev))shield=null},true);
+['mousedown','click','dblclick'].forEach(function(t){document.addEventListener(t,function(ev){if(shield&&ev.detail>0&&!far(ev))swallow(ev)},true)});
+document.addEventListener('keydown',function(ev){
+  var go=ev.key==='Enter'||ev.key===' ';
+  if(ev.key==='Tab'||ev.key.indexOf('Arrow')===0){if(shield)shield.keys=false;return}
+  if(!go)return;
+  viaKey=true;
+  var press=/^(BUTTON|SUMMARY)$/.test(ev.target.tagName);
+  if(ev.repeat&&ev.target.tagName!=='TEXTAREA'&&(press||ev.key==='Enter'))swallow(ev);
+  else if(press&&shield&&shield.keys)swallow(ev);
+},true);
+function copy(x){return JSON.parse(JSON.stringify(x))}
+function same(a,b){return JSON.stringify(a)===JSON.stringify(b)}
+function byKey(list,k){var o={};list.forEach(function(x){o[x[k]]=x});return o}
+function core(st){var c=copy(st.settings);delete c.holidays;return c}
+function changes(list1,list2,k){var a=byKey(list1,k),b=byKey(list2,k),out=[];Object.keys(Object.assign({},a,b)).forEach(function(i){if(!same(a[i],b[i]))out.push({id:i,before:a[i]||null,after:b[i]||null})});return out}
+function diff(a,b,label){return{label:label,jobs:changes(a.jobs,b.jobs,'id'),days:changes(a.settings.holidays,b.settings.holidays,'day'),set:same(core(a),core(b))?null:{before:core(a),after:core(b)},seed:{before:a.seed,after:b.seed}}}
+/* take back one step only; anything changed since is left as it is */
+function revert(st,h){
+  var skipped=0;
+  if(h.set){if(same(core(st),h.set.after))st.settings=Object.assign(copy(h.set.before),{holidays:st.settings.holidays});else skipped++}
+  function items(list,ch,k){ch.forEach(function(c){
+    var i=-1;list.forEach(function(x,n){if(x[k]===c.id)i=n});
+    if(!same(i<0?null:list[i],c.after)){skipped++;return}
+    if(c.before===null)list.splice(i,1);else if(i<0)list.push(copy(c.before));else list[i]=copy(c.before);
+  })}
+  items(st.jobs,h.jobs,'id');items(st.settings.holidays,h.days,'day');
+  var a=h.seed.after,b=h.seed.before;
+  if(a.off!==b.off)st.seed.off=b.off;
+  st.seed.gone=st.seed.gone.filter(function(x){return!(a.gone.indexOf(x)>=0&&b.gone.indexOf(x)<0)});
+  b.gone.forEach(function(x){if(a.gone.indexOf(x)<0&&st.seed.gone.indexOf(x)<0)st.seed.gone.push(x)});
+  return skipped;
+}
+function saveHistory(){try{sessionStorage.setItem(UNDO,JSON.stringify(history))}catch(e){}renderUndo()}
+function renderUndo(){
+  var last=history[history.length-1];
+  $('undo-last').disabled=!last;
+  $('undo-next').textContent=last?'Takes back: '+last.label:'Nothing to undo yet.';
+  $('undo-list').innerHTML=history.slice().reverse().map(function(h){return'<li>'+esc(h.label)+'</li>'}).join('');
+}
+function mutate(msg,fn){
+  var cur=readStore()||S;
+  var before=JSON.stringify(cur),next=parse(before);
+  var res=fn(next);if(res===false){S=cur;render();return false}
+  next.rev=cur.rev+1;
+  try{next=clean(next)}catch(e){showToast('That change could not be saved: '+e.message,false);return false}
+  S=next;persist(S);var step=diff(parse(before),S,msg);
+  if(!step.jobs.length&&!step.days.length&&!step.set&&same(step.seed.before,step.seed.after)){arm();render();showToast(msg+(memOnly?UNSAVED:''),false);return true}
+  history.push(step);if(history.length>30)history.shift();
+  arm();render();saveHistory();showToast(msg+(memOnly?UNSAVED:''),true);return true;
+}
+function showToast(msg,canUndo){$('toasttext').textContent=msg;$('undo').hidden=!canUndo;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){$('toast').hidden=true},8000)}
+function doUndo(){
+  if(!history.length)return;
+  var fromToast=document.activeElement===$('undo'),fromPage=document.activeElement===$('undo-last'),cur=readStore()||S,next=parse(JSON.stringify(cur)),h=history.pop(),skipped=0;
+  try{skipped=revert(next,h);next.rev=cur.rev+1;next=clean(next)}catch(e){showToast('That step can no longer be undone: '+e.message,false);saveHistory();return}
+  S=next;persist(S);arm();render();saveHistory();refreshSettings();
+  showToast((skipped?'Partly undone (something changed since): ':'Undone: ')+h.label+(memOnly?UNSAVED:''),false);
+  if(fromToast||(fromPage&&!history.length))focusFirst(['#undo-last:not([disabled])','[data-book="0"]','#q-hours']);
+}
+$('undo').onclick=doUndo;$('undo-last').onclick=doUndo;
+function focusFirst(sels){for(var i=0;i<sels.length;i++){var e=document.querySelector(sels[i]);if(e&&e.getClientRects().length){e.focus();return}}}
+function newId(){return'j'+Date.now().toString(36)+'-'+Math.floor(Math.random()*1e9).toString(36)}
+function jobById(st,i){return st.jobs.filter(function(j){return j.id===i})[0]}
+function adopt(st,j){if(j.sample){j.sample=false;if(j.key&&st.seed.gone.indexOf(j.key)<0)st.seed.gone.push(j.key);if(j.id.indexOf('sample-')===0)j.id=newId();j.key=''}}
+function bayName(st,i){var b=st.settings.bays.filter(function(x){return x.id===i})[0];return b?b.name:'?'}
+function theCar(j){return j.vehicle?'the '+j.vehicle:'an unnamed car'}
+function cap(s){return s.charAt(0).toUpperCase()+s.slice(1)}
+
+/* ---------- finder ---------- */
+var dateAuto=true,opts=[],lastQ=null;
+function parseHours(v){
+  v=v.trim();
+  if(!v)return{e:'Type the job hours, such as 2.5.'};
+  if(v.indexOf(',')>=0)return{e:'No commas. Use a period for decimals, such as 1.5.'};
+  if(!/^(\d+(\.\d*)?|\.\d+)$/.test(v))return{e:'Use a number, such as 2.5.'};
+  var n=Number(v);if(n<=0)return{e:'Hours must be more than zero.'};
+  if(n>MAXDUR/60)return{e:'The limit is 200 hours.'};
+  if(n*4!==Math.floor(n*4))return{e:'Use quarter hours: .25, .5 or .75.'};
+  return{min:n*60};
+}
+function parseDate(v,today){
+  var n=dnum(v);
+  if(n===null)return{e:'Pick a date between 2000 and 2100.'};
+  if(n<today)return{e:'That date has passed. Pick today or later.'};
+  if(n>today+365)return{e:'Pick a date within a year from today.'};
+  return{day:n};
+}
+function query(nc){
+  var today=dayOf(nc-1),h=parseHours($('q-hours').value),d=parseDate($('q-date').value,today);
+  $('e-hours').textContent=h.e||'';$('e-date').textContent=d.e||'';
+  $('q-hours').setAttribute('aria-invalid',!!h.e);$('q-date').setAttribute('aria-invalid',!!d.e);
+  if(h.e||d.e)return null;
+  return{dur:h.min,drop:d.day,lunchOk:$('q-lunch').checked,nightOk:$('q-night').checked,bay:$('q-bay').value};
+}
+function sentence(st,o,today){
+  var done=endDay(o.e)===dayOf(o.s)?ftimeEnd(o.e===(dayOf(o.s)+1)*DAY?0:o.e):fdate(endDay(o.e),today)+', '+ftimeEnd(o.e);
+  return{when:bayName(st,o.bay)+', '+fwhen(o.s,today)+'.',done:'Done by '+done+'.'};
+}
+function smsText(st,o,today,vehicle,customer){
+  var sd=dayOf(o.s),ed=endDay(o.e);
+  var t='Hi'+(customer?' '+customer:'')+', we can take '+(vehicle?'your '+vehicle:'your vehicle')+' on '+fdate(sd,today)+' at '+ftime(o.s)+'. We expect to be done '+(ed===sd?'by '+ftime(o.e):'by '+fdate(ed,today)+' at '+ftime(o.e))+'.';
+  if(st.settings.shop)t+=' - '+st.settings.shop;
+  return t;
+}
+function renderAnswer(nc){
+  var today=dayOf(nc-1),q=query(nc);lastQ=q;opts=[];
+  if(!q){$('say').textContent='Fix the field above to get a time.';$('opts').innerHTML='';return}
+  opts=options(S,q,nc);
+  if(!opts.length){
+    var from=Math.max(q.drop,today);
+    $('say').textContent='No opening in the 90 days from '+fdate(from,today)+'.';
+    $('opts').innerHTML='<p>'+esc(why(S,q,nc))+'</p>';return;
+  }
+  var o=opts[0],t=sentence(S,o,today),b=S.settings.bays.filter(function(x){return x.id===o.bay})[0];
+  $('say').textContent=t.when+' '+t.done;
+  var h=(b.note?'<p class="small">'+esc(b.name)+': '+esc(b.note)+'</p>':'')+'<div class="row" style="margin-bottom:8px"><button type="button" class="pri" data-book="0">Book this time</button><button type="button" data-text="0">Text for customer</button></div>';
+  opts.slice(1).forEach(function(x,i){var y=sentence(S,x,today);h+='<div class="alt"><span>Or '+esc(y.when)+' '+esc(y.done)+'</span><button type="button" data-book="'+(i+1)+'" aria-label="Book '+esc(y.when)+'">Book</button></div>'});
+  $('opts').innerHTML=h;
+}
+function renderBlocked(nc){
+  var today=dayOf(nc-1),h='';
+  S.jobs.forEach(function(j){
+    if(j.status!=='waiting'||j.wait.mode!=='onlift')return;
+    var bay=bayName(S,j.bay),car=theCar(j),f=freed(S,j,nc),t,p=j.wait.parts?dnum(j.wait.parts):null;
+    var frees=f>0?' Pushing it out frees '+plural(fhours(f),'shop hour'):'',week=frees?frees+' between now and '+fdate(today+7,today)+'.':'',dot=frees?frees+'.':'';
+    if(p===null)t=bay+' is blocked by '+car+' with no parts date, so it stays blocked.'+week;
+    else if(p<today)t='Parts for '+car+' were due '+fdate(p,today)+'. '+bay+' stays blocked until you tap Parts are here or change the date.'+week;
+    else if(p===today)t='Parts for '+car+' are due today. Have they arrived? '+bay+' stays held until you tap Parts are here.'+dot;
+    else t=bay+' is blocked by '+car+' until parts land '+(p<today+7?WD[wd(p)]:fdate(p,today))+'.'+dot;
+    h+='<div class="blockline"><span>'+esc(t)+'</span><br>'+(p!==null&&p<=today?'<button type="button" data-arrived="'+j.id+'">Parts are here</button> ':'')+'<button type="button" data-job="'+j.id+'">Change '+esc(j.vehicle||'this job')+'</button> <button type="button" data-push="'+j.id+'">Push it out</button></div>';
+  });
+  $('blocked').innerHTML=h;
+}
+function span(st,j,v,today){
+  var sd=dayOf(v.s),a=fdate(sd,today)+' '+ftime(v.s);
+  if(v.e===Infinity)return a+', no end date';
+  var ed=endDay(v.e);return a+' to '+(ed===sd?'':fdate(ed,today)+' ')+ftime(v.e);
+}
+function renderClashes(nc){
+  var today=dayOf(nc-1),h='';
+  conflicts(S,nc).forEach(function(c){
+    h+='<div class="alarm"><b>Double-booked: '+esc(c.bay.name)+'</b><p>'+esc(c.a.j.vehicle||'Unnamed')+' ('+esc(span(S,c.a.j,c.a.v,today))+') overlaps '+esc(c.b.j.vehicle||'Unnamed')+' ('+esc(span(S,c.b.j,c.b.v,today))+').</p>';
+    if(c.mover&&c.sug){var x=sentence(S,c.sug,today);h+='<p>Next free time for '+esc(c.mover.j.vehicle||'it')+': '+esc(x.when)+' '+esc(x.done)+'</p><div class="row"><button type="button" data-move="'+c.mover.j.id+'" data-bay="'+c.sug.bay+'" data-s="'+c.sug.s+'">Move '+esc(c.mover.j.vehicle||'it')+'</button><button type="button" data-job="'+c.mover.j.id+'">Edit by hand</button></div>'}
+    else h+='<p>No free time found to suggest.</p><div class="row"><button type="button" data-job="'+c.a.j.id+'">Edit '+esc(c.a.j.vehicle||'first')+'</button><button type="button" data-job="'+c.b.j.id+'">Edit '+esc(c.b.j.vehicle||'second')+'</button></div>';
+    h+='</div>';
+  });
+  S.jobs.forEach(function(j){if(misfit(S,j,nc))h+='<div class="alarm">'+esc(j.vehicle||'A job')+' no longer fits your shop hours or its split options. <button type="button" data-job="'+j.id+'">Change it</button></div>'});
+  $('clashes').innerHTML=h;
+}
+function jobLine(st,j,v,d,today){
+  var t;
+  if(d===null)t=span(st,j,v,today)+' · '+bayName(st,j.bay);
+  else{
+    var a=dayOf(v.s)<d?'from '+fdate(dayOf(v.s),today):ftime(v.s);
+    var b=v.e===Infinity?'no end date':(endDay(v.e)>d?fdate(endDay(v.e),today)+' '+ftime(v.e):ftime(v.e));
+    t=a+' to '+b;
+  }
+  var tag=j.status==='waiting'?' <span class="tag">waiting on parts</span>':(j.status==='done'?' <span class="small">done</span>':'');
+  return'<li><button type="button" class="job" data-job="'+j.id+'">'+esc(t)+'<br><b>'+esc(j.vehicle||'Unnamed')+'</b> '+esc([j.customer,j.work].filter(Boolean).join(' · '))+tag+'</button></li>';
+}
+var openDays={};
+function renderBoard(nc){
+  var today=dayOf(nc-1),now=nowParts().exact,st=S.settings,lo=1440,hi=0,h='';
+  st.week.forEach(function(w){if(w.open){lo=Math.min(lo,w.start);hi=Math.max(hi,w.end)}});
+  if(hi<=lo){lo=480;hi=1020}
+  var list=S.jobs.map(function(j){return{j:j,v:interval(S,j,nc)}}).filter(function(x){return x.v}).sort(function(a,b){return a.v.s-b.v.s||(a.j.id<b.j.id?-1:1)});
+  function pct(a){return((a-lo)/(hi-lo)*100).toFixed(3)}
+  for(var i=0;i<8;i++){
+    var d=today+i,base=d*DAY,g=segs(S,d),free=0,count=0,rows='';
+    st.bays.forEach(function(b){
+      var mine=list.filter(function(x){return x.j.bay===b.id&&x.v.s<base+DAY&&x.v.e>base});
+      count+=mine.length;
+      var bars='',cur=base+lo;
+      g.forEach(function(s){if(s[0]>cur)bars+='<i class="shut" style="left:'+pct(cur-base)+'%;width:'+((s[0]-cur)/(hi-lo)*100).toFixed(3)+'%"></i>';cur=s[1];
+        for(var t=Math.max(s[0],i?0:nc);t<s[1];t+=15)if(!mine.some(function(x){return x.v.s<=t&&t<x.v.e}))free+=15});
+      if(cur<base+hi)bars+='<i class="shut" style="left:'+pct(cur-base)+'%;width:'+((base+hi-cur)/(hi-lo)*100).toFixed(3)+'%"></i>';
+      mine.forEach(function(x){
+        g.forEach(function(s){var a=Math.max(x.v.s,s[0]),z=Math.min(x.v.e,s[1]);if(z>a)bars+='<i class="'+(x.j.status==='waiting'?'hold':'blk')+'" style="left:'+pct(a-base)+'%;width:'+((z-a)/(hi-lo)*100).toFixed(3)+'%;border-right:1px solid var(--bg)"></i>'});
+      });
+      if(i===0&&now-base>=lo&&now-base<=hi)bars+='<i class="now" style="left:'+pct(now-base)+'%"></i>';
+      rows+='<div class="bay"><span class="bayname">'+esc(b.name)+(b.note?'<small>'+esc(b.note)+'</small>':'')+'</span><div class="track" aria-hidden="true">'+bars+'</div>'+(mine.length?'<ul>'+mine.map(function(x){return jobLine(S,x.j,x.v,d,today)}).join('')+'</ul>':'')+'</div>';
+    });
+    var off=st.holidays.filter(function(x){return x.day===dstr(d)})[0];
+    var sum=g.length?plural(count,'job')+', '+plural(fhours(free),'bay hour')+' free'+(i?'':' from now'):'closed'+(off&&off.label?': '+off.label:'')+(count?', '+plural(count,'car')+' still in':'');
+    var isOpenD=openDays[d]!==undefined?openDays[d]:i===0;
+    h+='<details data-day="'+d+'"'+(isOpenD?' open':'')+'><summary>'+(i===0?'Today, ':'')+esc(fdate(d,today))+' <span>'+esc(sum)+'</span></summary>'+(g.length||count?'<div class="axis"><span>'+ftime(lo)+'</span><span>'+ftime(hi===1440?0:hi)+'</span></div>'+rows:'')+'</details>';
+  }
+  $('board').innerHTML=h;
+  [].forEach.call($('board').children,function(el){el.addEventListener('toggle',function(){openDays[el.dataset.day]=el.open})});
+  var later=list.filter(function(x){return x.v.s>=(today+8)*DAY});
+  $('latercount').textContent=later.length?plural(later.length,'job'):'none';
+  $('laterlist').innerHTML=later.map(function(x){return jobLine(S,x.j,x.v,null,today)}).join('');
+  var w=S.jobs.filter(function(j){return j.status==='waiting'});
+  $('waitsec').hidden=!w.length;
+  $('waitlist').innerHTML=w.map(function(j){
+    var pn=j.wait.parts?dnum(j.wait.parts):null,p=pn===null?'no parts date':(pn<today?'parts overdue since '+fdate(pn,today):(pn===today?'parts due today, not marked in':'parts due '+fdate(pn,today)));
+    var where=j.wait.mode==='pushed'?'pushed out, no bay held':'on '+bayName(S,j.bay);
+    return'<li><button type="button" class="job" data-job="'+j.id+'"><b>'+esc(j.vehicle||'Unnamed')+'</b> '+esc(j.customer)+'<br>'+esc(plural(fhours(j.wait.remaining),'hour'))+' left, '+esc(p)+', '+esc(where)+'</button>'+(j.wait.mode==='pushed'?'<button type="button" data-rebook="'+j.id+'">Find a slot for the rest</button>':'')+'</li>';
+  }).join('');
+}
+function renderBaySelect(){
+  var v=$('q-bay').value;
+  $('q-bay').innerHTML='<option value="">Any bay</option>'+S.settings.bays.map(function(b){return'<option value="'+b.id+'">'+esc(b.name+(b.note?' ('+b.note+')':''))+'</option>'}).join('');
+  $('q-bay').value=v;if($('q-bay').value!==v)$('q-bay').value='';
+}
+var lastKey='';
+function render(){
+  var n=nowParts(),nc=n.c;
+  if(dateAuto)$('q-date').value=dstr(n.day);
+  if(rebookId){var r=jobById(S,rebookId);if(!r||r.status!=='waiting'||r.wait.mode!=='pushed')stopRebook(true)}
+  $('demo').hidden=!S.jobs.some(function(j){return j.sample});
+  renderBaySelect();renderAnswer(nc);renderBlocked(nc);renderClashes(nc);renderBoard(nc);renderHolidays();
+  lastKey=nc+'|'+Math.floor(n.exact/5);
+}
+
+/* ---------- dialogs ---------- */
+var dlg=$('dlg');
+var dlgBase='';
+function sig(ids){return ids.map(function(i){var e=$(i);return e?e.value:''}).join('\u0001')}
+function dlgSig(){return[].map.call(dlg.querySelectorAll('input,select,textarea:not([readonly])'),function(e){return e.value}).join('\u0001')}
+function openDlg(html){dlg.innerHTML=html;if(!dlg.open)dlg.showModal();var f=dlg.querySelector('input,select,textarea,button');if(f)f.focus();dlgBase=dlgSig();arm()}
+function closeDlg(){if(dlg.open){dlg.close();arm()}dlg.innerHTML=''}
+function ask(msg,yes,fn){
+  var old=$('ask');if(old)old.remove();
+  var d=document.createElement('div');d.id='ask';d.className='alarm';d.setAttribute('role','alert');
+  d.innerHTML='<p>'+esc(msg)+'</p><div class="row"><button type="button" id="ask-no">Keep editing</button><button type="button" id="ask-yes">'+esc(yes)+'</button></div>';
+  dlg.insertBefore(d,dlg.firstChild);d.scrollIntoView({block:'nearest'});
+  $('ask-no').onclick=function(){d.remove();focusFirst(['#dlg input','#dlg button'])};
+  $('ask-yes').onclick=function(){d.remove();fn()};
+  $('ask-no').focus();arm();if(shield)shield.keys=false;
+}
+function leaveDlg(then){
+  function go(){closeDlg();if(then)then()}
+  if(dlgSig()!==dlgBase)ask('Discard what you typed?','Discard',go);else go();
+}
+dlg.addEventListener('keydown',function(ev){if(ev.key==='Escape'){ev.preventDefault();leaveDlg()}});
+dlg.addEventListener('cancel',function(ev){ev.preventDefault();leaveDlg()});
+function field(idn,label,val,max,extra){return'<label>'+label+'<input id="'+idn+'" maxlength="'+max+'" value="'+esc(val)+'" '+(extra||'')+'></label>'}
+function timeOptions(sel,withEnd){var h='';for(var m=0;m<(withEnd?1441:1440);m+=15)h+='<option value="'+m+'"'+(m===sel?' selected':'')+'>'+(m===1440?'Midnight (end)':ftime(m))+'</option>';return h}
+function copyBox(text){return'<label>Text for the customer<textarea id="sms" rows="3" readonly>'+esc(text)+'</textarea></label><div class="row"><button type="button" id="copy">Copy text</button><span class="small" id="copied" role="status">Liftfree does not send anything. Paste it into your own phone.</span></div>'}
+function wireCopy(){$('copy').onclick=function(){var t=$('sms');function manual(){t.focus();t.select();$('copied').textContent='Copying was blocked. The text is selected; copy it yourself.'}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t.value).then(function(){$('copied').textContent='Copied. Liftfree did not send it.'},manual);else manual()}}
+function textDlg(o){
+  var today=dayOf(nowParts().c-1);
+  openDlg('<h2 id="dlg-h">Text for the customer</h2>'+copyBox(smsText(S,o,today,'',''))+'<p><button type="button" data-close>Close</button></p>');wireCopy();
+}
+function bookDlg(o){
+  var today=dayOf(nowParts().c-1),x=sentence(S,o,today),q=lastQ,r=rebookId?jobById(S,rebookId):null;
+  openDlg('<h2 id="dlg-h">New booking</h2><p id="b-slot"><b>'+esc(x.when+' '+x.done)+'</b><br><span class="small">'+esc(plural(fhours(q.dur),'hour'))+' of work</span></p><form id="bf" novalidate>'+
+    field('b-veh','Vehicle',r?r.vehicle:'',60)+'<span class="err" id="e-veh" aria-live="polite"></span>'+
+    field('b-cus','Customer name or code',r?r.customer:'',60)+'<span class="err" id="e-cus" aria-live="polite"></span>'+
+    field('b-ph','Phone (optional)',r?r.phone:'',30,'inputmode="tel"')+
+    field('b-work','Work to do',r?r.work:'',120)+
+    '<span class="err" id="e-book" aria-live="polite"></span>'+
+    '<div class="row"><button type="submit" class="pri">Save booking</button><button type="button" data-close>Close</button></div></form>'+copyBox(smsText(S,o,today,r?r.vehicle:'',r?r.customer:'')));
+  wireCopy();
+  function upd(){$('sms').value=smsText(S,o,today,$('b-veh').value.trim(),$('b-cus').value.trim())}
+  $('b-veh').oninput=upd;$('b-cus').oninput=upd;
+  $('bf').onsubmit=function(ev){
+    ev.preventDefault();
+    var v=$('b-veh').value.trim(),c=$('b-cus').value.trim();
+    $('e-veh').textContent=v?'':'Name the vehicle, such as Civic.';$('e-cus').textContent=c?'':'Add a name or a code.';
+    if(!v||!c){$(v?'b-cus':'b-veh').focus();return}
+    var taken=false,newid='';
+    var ok=mutate('Booked '+v+' on '+bayName(S,o.bay)+'.',function(st){
+      var nc=nowParts().c,e=consume(st,o.s,q.dur,q.lunchOk,q.nightOk),occ=occupancy(st,nc)[o.bay];
+      if(o.s<nc||!occ||!isOpen(st,o.s)||e===null||occ.some(function(k){return k.s<e&&o.s<k.e})){taken=true;return false}
+      var j=r?jobById(st,r.id):null;
+      if(r&&(!j||j.status!=='waiting')){taken=true;return false}
+      if(j)adopt(st,j);else{j={id:newId(),sample:false,key:''};st.jobs.push(j)}
+      newid=j.id;
+      Object.assign(j,{bay:o.bay,date:dstr(dayOf(o.s)),start:o.s%DAY,dur:q.dur,lunchOk:q.lunchOk,nightOk:q.nightOk,vehicle:v,customer:c,phone:$('b-ph').value.trim(),work:$('b-work').value.trim(),status:'booked',wait:null});
+    });
+    if(ok){if(r)stopRebook(true);closeDlg();render();focusFirst(['[data-job="'+newid+'"].job','[data-book="0"]','#undo-last'])}
+    else if(taken){
+      if(opts.length&&lastQ){
+        o=opts[0];q=lastQ;var y=sentence(S,o,today);
+        $('b-slot').innerHTML='<b>'+esc(y.when+' '+y.done)+'</b>';upd();
+        $('e-book').textContent='That time is no longer free. The form now shows the next one. Check it and save again.';
+      }else $('e-book').textContent='That time is no longer free and there is no other to offer. Your typing is still here.';
+    }
+  };
+}
+function jobDlg(jid){
+  var j=jobById(S,jid);if(!j)return;
+  var n=nowParts(),nc=n.c,today=n.day,v=interval(S,j,nc),waiting=j.status==='waiting';
+  var started=v&&openBetween(S,v.s,nc)>=15;
+  var left=waiting?j.wait.remaining:Math.min(j.dur,Math.max(15,j.dur-openBetween(S,dnum(j.date)*DAY+j.start,nc)));
+  var h='<h2 id="dlg-h">'+esc(j.vehicle||'Unnamed')+'</h2><p class="small">'+esc(v?span(S,j,v,today)+' on '+bayName(S,j.bay):'Pushed out. It holds no bay.')+'</p><form id="ef" novalidate>'+
+    field('e-v','Vehicle',j.vehicle,60)+'<span class="err" id="e-ev" aria-live="polite"></span>'+
+    field('e-c','Customer name or code',j.customer,60)+field('e-p','Phone (optional)',j.phone,30,'inputmode="tel"')+field('e-w','Work to do',j.work,120);
+  if(!waiting)h+='<div class="g2"><label>Bay<select id="e-b">'+S.settings.bays.map(function(b){return'<option value="'+b.id+'"'+(b.id===j.bay?' selected':'')+'>'+esc(b.name)+'</option>'}).join('')+'</select></label>'+
+    '<label>Hours<input id="e-h" inputmode="decimal" value="'+fhours(j.dur)+'"></label>'+
+    '<label>Date<input type="date" id="e-d" value="'+j.date+'" min="2000-01-01" max="2100-12-31"></label>'+
+    '<label>Start<select id="e-s">'+timeOptions(j.start)+'</select></label></div><p class="small" id="preview" aria-live="polite"></p>';
+  h+='<span class="err" id="e-edit" aria-live="polite"></span><div class="row"><button type="submit" class="pri">Save changes</button><button type="button" data-close>Close</button></div></form>';
+  if(j.status==='booked'){h+='<div class="row" style="margin-top:8px"><button type="button" data-ext="30">Add 30 min</button><button type="button" data-ext="60">Add 1 hour</button>'+(started?'<button type="button" id="fin">Finished now</button>':'')+'</div>'}
+  if(j.status!=='done'){
+    var w=j.wait||{mode:'onlift',parts:null};
+    h+='<fieldset><legend>Waiting on parts</legend><form id="wf" novalidate>'+
+      '<label>Where is the car?<select id="w-m"><option value="onlift"'+(w.mode==='onlift'?' selected':'')+'>Still on the lift</option><option value="pushed"'+(w.mode==='pushed'?' selected':'')+'>Pushed out, bay is free</option></select></label>'+
+      '<label>Parts expected (leave empty if unknown)<input type="date" id="w-d" value="'+(w.parts||'')+'" min="2000-01-01" max="2100-12-31"></label>'+
+      '<label>Hours of work left<input id="w-h" inputmode="decimal" value="'+fhours(left)+'"></label>'+
+      '<p class="small">The rest of the job is planned for the first opening after that date. Tap Parts are here to start sooner. A date that has passed holds the bay like no date.</p>'+
+      '<span class="err" id="e-wait" aria-live="polite"></span><div class="row"><button type="submit">'+(waiting?'Update':'Mark waiting on parts')+'</button>'+(waiting&&j.wait.mode==='onlift'?'<button type="button" id="arrived">Parts are here</button>':'')+(waiting&&j.wait.mode==='pushed'?'<button type="button" data-rebook="'+j.id+'">Find a slot for the rest</button>':'')+'</div></form></fieldset>';
+  }
+  h+='<p><button type="button" class="bad" id="del">Cancel this booking</button></p>';
+  if(j.status==='booked'&&v.e!==Infinity&&v.e>nc)h+=copyBox(smsText(S,v,today,j.vehicle,j.customer));
+  openDlg(h);if($('copy'))wireCopy();
+  var TXT=['e-v','e-c','e-p','e-w'],TIME=['e-b','e-h','e-d','e-s'],WAIT=['w-m','w-d','w-h'],snap=JSON.stringify(j);
+  var time0=sig(TIME),wait0=sig(WAIT);
+  function stale(){
+    var k=jobById(readStore()||S,jid);
+    if(!k){$('e-edit').textContent='This booking was cancelled elsewhere. Your typing is still here.';return true}
+    if(JSON.stringify(k)!==snap){snap=JSON.stringify(k);$('e-edit').textContent='This booking changed in another tab or overnight. Press again to apply yours over it.';return true}
+    return false;
+  }
+  function typed(k){if(!$('e-v'))return;var v=$('e-v').value.trim();if(v)k.vehicle=v;k.customer=$('e-c').value.trim();k.phone=$('e-p').value.trim();k.work=$('e-w').value.trim()}
+  function edit(msg,fn){
+    if(stale())return false;
+    var ok=mutate(msg,function(st){var k=jobById(st,jid);if(!k){return false}typed(k);var r=fn(st,k);if(r===false)return false;adopt(st,k);jid2=k.id});
+    if(ok){closeDlg();focusFirst(['[data-job="'+jid2+'"].job','[data-book="0"]','#undo-last'])}
+    return ok;
+  }
+  var jid2=jid;
+  function unless(dirty,what,fn){if(dirty)ask('Discard what you changed '+what+'?','Discard and continue',fn);else fn()}
+  function readEdit(){
+    var hr=parseHours($('e-h').value);if(hr.e)return{e:hr.e};
+    var dn=dnum($('e-d').value);if(dn===null)return{e:'Pick a date between 2000 and 2100.'};
+    var s=+$('e-s').value,a=dn*DAY+s,moved=$('e-d').value!==j.date||s!==j.start;
+    if(moved&&a<nc-15)return{e:'That time has passed. Pick now or later.'};
+    if(dn>today+365)return{e:'Pick a date within a year from today.'};
+    if((moved||hr.min!==j.dur)&&!isOpen(S,a))return{e:'The shop is closed at that time.'};
+    return{bay:$('e-b').value,date:$('e-d').value,start:s,dur:hr.min,changed:moved||hr.min!==j.dur||$('e-b').value!==j.bay};
+  }
+  function preview(){
+    var r=readEdit(),p=$('preview');$('e-edit').textContent='';
+    if(r.e){p.textContent=r.e;return}
+    var a=dnum(r.date)*DAY+r.start,e=consume(S,a,r.dur,true,true);
+    if(e===null){p.textContent='No open hours to finish this.';return}
+    var clash=(occupancy(S,nc,jid)[r.bay]||[]).some(function(k){return k.s<e&&a<k.e});
+    p.textContent='Ends '+fdate(endDay(e),today)+', '+ftime(e)+'.'+(clash?' This overlaps another booking on that bay.':'');
+  }
+  if(!waiting){['e-b','e-h','e-d','e-s'].forEach(function(i){$(i).addEventListener('input',preview)});preview()}
+  $('ef').onsubmit=function(ev){
+    ev.preventDefault();
+    var veh=$('e-v').value.trim();$('e-ev').textContent=veh?'':'Name the vehicle.';if(!veh)return;
+    var r=waiting?{}:readEdit();if(r.e){$('e-edit').textContent=r.e;return}
+    unless(sig(WAIT)!==wait0,'under Waiting on parts',function(){edit('Saved '+veh+'.',function(st,k){
+      if(r.changed){k.bay=r.bay;k.date=r.date;k.start=r.start;k.dur=r.dur;k.lunchOk=true;k.nightOk=true}
+    })});
+  };
+  [].forEach.call(dlg.querySelectorAll('[data-ext]'),function(b){b.onclick=function(){
+    var add=+b.dataset.ext;if(j.dur+add>MAXDUR){$('e-edit').textContent='The limit is 200 hours.';return}
+    var e=consume(S,dnum(j.date)*DAY+j.start,j.dur+add,true,true);
+    unless(sig(TIME)!==time0||sig(WAIT)!==wait0,'in the time or parts fields',function(){edit((j.vehicle||'Job')+(e===null?' extended.':' now ends '+fwhen(e,today)+'.'),function(st,k){k.dur+=add;k.lunchOk=true;k.nightOk=true})});
+  }});
+  if($('fin'))$('fin').onclick=function(){unless(sig(TIME)!==time0||sig(WAIT)!==wait0,'in the time or parts fields',function(){edit((j.vehicle||'Job')+' marked finished.',function(st,k){var t=nowParts().c;k.dur=Math.min(MAXDUR,Math.max(15,openBetween(st,dnum(k.date)*DAY+k.start,t)));k.status='done';k.wait=null})})};
+  if($('arrived'))$('arrived').onclick=function(){unless(sig(WAIT)!==wait0,'under Waiting on parts',function(){edit('Parts are in. '+(j.vehicle||'Job')+' is booked to finish.',arrive)})};
+  if($('wf'))$('wf').onsubmit=function(ev){
+    ev.preventDefault();
+    var hr=parseHours($('w-h').value),ds=$('w-d').value,el=$('e-wait');
+    if(hr.e){el.textContent=hr.e;return}
+    if($('w-d').validity.badInput){el.textContent='Finish the date or clear it.';return}
+    if(ds){var p=parseDate(ds,today);if(p.e&&!(waiting&&ds===j.wait.parts)){el.textContent=p.e;return}}
+    var mode=$('w-m').value;
+    unless(sig(TIME)!==time0,'in the bay, hours or time fields',function(){edit((j.vehicle||'Job')+(mode==='pushed'?' pushed out. Its bay is free.':' is waiting on parts.'),function(st,k){
+      if(mode==='onlift'&&k.status==='waiting'&&k.wait.mode==='pushed'){var s=firstOpen(st,nowParts().c);if(s===null)return false;k.date=dstr(dayOf(s));k.start=s%DAY}
+      k.status='waiting';k.wait={mode:mode,parts:ds||null,remaining:hr.min};
+    })});
+  };
+  $('del').onclick=function(){
+    function gone(){
+      if(stale())return;
+      var list=[].filter.call(document.querySelectorAll('#board button.job'),function(b){return b.getClientRects().length}),at=0;
+      list.some(function(b,i){if(b.dataset.job===jid){at=i;return true}return false});
+      var ok=mutate('Cancelled '+(j.vehicle||'booking')+'.',function(st){var k=jobById(st,jid);if(!k)return false;if(k.sample&&k.key)st.seed.gone.push(k.key);st.jobs=st.jobs.filter(function(x){return x.id!==jid})});
+      if(!ok)return;
+      closeDlg();
+      var now=[].filter.call(document.querySelectorAll('#board button.job'),function(b){return b.getClientRects().length});
+      if(now.length)now[Math.min(at,now.length-1)].focus();else focusFirst(['#undo-last']);
+    }
+    if(dlgSig()!==dlgBase)ask('Cancel this booking and drop what you typed?','Cancel booking',gone);else gone();
+  };
+}
+function arrive(st,k){
+  if(!k.wait)return false;
+  var t=nowParts().c,s=firstOpen(st,Math.max(t,dnum(k.date)*DAY+k.start));if(s===null)return false;
+  k.date=dstr(dayOf(s));k.start=s%DAY;k.dur=k.wait.remaining;k.status='booked';k.wait=null;k.lunchOk=true;k.nightOk=true;
+}
+function stopRebook(quiet){rebookId='';$('rebook').hidden=true;if(!quiet){dateAuto=true;render()}}
+function startRebook(jid){
+  var j=jobById(S,jid);if(!j||j.status!=='waiting')return;
+  var today=nowParts().day,p=j.wait.parts?dnum(j.wait.parts):today;
+  rebookId=jid;arm();
+  $('q-hours').value=fhours(j.wait.remaining);dateAuto=false;$('q-date').value=dstr(Math.max(today,p));$('q-bay').value='';
+  $('rebook').hidden=false;$('rebook').firstElementChild.textContent='Finding time for the rest of the '+(j.vehicle||'job')+(j.wait.parts?'.':'. No parts date yet: check the date.');
+  render();window.scrollTo(0,0);$('q-hours').focus();
+}
+
+document.addEventListener('click',function(ev){
+  var b=ev.target.closest('button');if(!b)return;
+  if(b.hasAttribute('data-close'))leaveDlg();
+  else if(b.dataset.book!==undefined){var o=opts[+b.dataset.book];if(o)bookDlg(o)}
+  else if(b.dataset.text!==undefined){if(opts[0])textDlg(opts[0])}
+  else if(b.dataset.job)jobDlg(b.dataset.job);
+  else if(b.dataset.rebook){var rid=b.dataset.rebook;if(dlg.open)leaveDlg(function(){startRebook(rid)});else startRebook(rid)}
+  else if(b.dataset.arrived){var aid=b.dataset.arrived,aj=jobById(S,aid);if(aj&&mutate('Parts are in. '+(aj.vehicle||'Job')+' is booked to finish.',function(st){var k=jobById(st,aid);if(!k||arrive(st,k)===false)return false;adopt(st,k)}))focusFirst(['[data-book="0"]','#undo-last'])}
+  else if(b.dataset.push){var pid=b.dataset.push,j=jobById(S,pid);if(j)mutate((j.vehicle||'Job')+' pushed out. Its bay is free.',function(st){var k=jobById(st,pid);if(!k||k.status!=='waiting')return false;adopt(st,k);k.wait.mode='pushed'})&&focusFirst(['[data-book="0"]','#undo-last'])}
+  else if(b.dataset.move){var mid=b.dataset.move,s=+b.dataset.s,bay=b.dataset.bay,m=jobById(S,mid);
+    if(m&&mutate('Moved '+(m.vehicle||'job')+' to '+bayName(S,bay)+', '+fwhen(s,nowParts().day)+'.',function(st){
+      var k=jobById(st,mid),nc=nowParts().c,e=consume(st,s,k?k.dur:15,k&&k.lunchOk,k&&k.nightOk),occ=occupancy(st,nc,mid)[bay];
+      if(!k||!occ||e===null||occ.some(function(x){return x.s<e&&s<x.e}))return false;
+      adopt(st,k);k.bay=bay;k.date=dstr(dayOf(s));k.start=s%DAY}))focusFirst(['[data-book="0"]','#undo-last'])}
+});
+$('finder').onsubmit=function(ev){ev.preventDefault()};
+['q-hours','q-date','q-bay','q-lunch','q-night'].forEach(function(i){$(i).addEventListener('input',function(){if(i==='q-date')dateAuto=false;renderAnswer(nowParts().c)})});
+$('rebook-x').onclick=function(){arm();$('q-hours').value='2.5';stopRebook(false);$('q-hours').focus()};
+$('clear-demo').onclick=function(){if(mutate('Example jobs cleared.',function(st){st.jobs=st.jobs.filter(function(j){return!j.sample});st.seed.off=true}))focusFirst(['[data-book="0"]','#undo-last'])};
+
+/* ---------- shop settings ---------- */
+var draft=null,formBase='';
+function formSig(){return[].map.call($('setform').querySelectorAll('input,select'),function(e){return e.type==='checkbox'?e.checked:e.value}).join('\u0001')}
+function refreshSettings(){
+  if(formSig()===formBase)loadSettingsForm();
+  else if(JSON.stringify(core(S))!==draft.base)$('e-set').textContent='The saved settings changed. Your unsaved edits are still here.';
+}
+function loadSettingsForm(){
+  draft=JSON.parse(JSON.stringify(S.settings));draft.base=JSON.stringify(core(S));
+  $('s-shop').value=draft.shop;drawBays();
+  $('s-week').innerHTML=[1,2,3,4,5,6,0].map(function(i){var w=draft.week[i];return'<div class="dayrow"><label class="check"><input type="checkbox" id="w-o'+i+'"'+(w.open?' checked':'')+'>'+WD[i]+'</label><select aria-label="'+WD[i]+' opens" id="w-s'+i+'">'+timeOptions(w.start)+'</select><select aria-label="'+WD[i]+' closes" id="w-e'+i+'">'+timeOptions(w.end,true)+'</select></div>'}).join('');
+  $('s-lunchon').checked=draft.lunch.on;$('s-ls').innerHTML=timeOptions(draft.lunch.start);$('s-le').innerHTML=timeOptions(draft.lunch.end,true);
+  $('e-set').textContent='';formBase=formSig();
+}
+function drawBays(){
+  $('s-bays').innerHTML=draft.bays.map(function(b,i){return'<div class="row" style="margin-bottom:6px;align-items:flex-end"><label style="flex:1;min-width:110px">Name<input data-bn="'+i+'" maxlength="30" value="'+esc(b.name)+'"></label><label style="flex:2;min-width:140px">Cannot do (label only)<input data-bt="'+i+'" maxlength="60" value="'+esc(b.note)+'"></label>'+(draft.bays.length>1?'<button type="button" data-rmbay="'+i+'" aria-label="Remove '+esc(b.name)+'">Remove</button>':'')+'</div>'}).join('');
+  $('s-addbay').hidden=draft.bays.length>=4;
+}
+function syncBays(){draft.bays.forEach(function(b,i){b.name=document.querySelector('[data-bn="'+i+'"]').value;b.note=document.querySelector('[data-bt="'+i+'"]').value})}
+$('s-bays').addEventListener('click',function(ev){
+  var b=ev.target.closest('[data-rmbay]');if(!b)return;syncBays();
+  var bay=draft.bays[+b.dataset.rmbay],n=nowParts(),held=S.jobs.filter(function(j){if(j.bay!==bay.id||j.sample)return false;if(j.status==='waiting')return true;return interval(S,j,n.c).e>n.day*DAY});
+  if(held.length){$('e-set').textContent='Move or cancel the '+plural(held.length,'booking')+' on '+bay.name+' first.';return}
+  draft.bays.splice(+b.dataset.rmbay,1);drawBays();arm();$('e-set').textContent=bay.name+' will be removed when you save.';focusFirst(['[data-bn="0"]']);
+});
+$('s-addbay').onclick=function(){syncBays();arm();var k=1;while(draft.bays.some(function(b){return b.id==='b'+k})||S.jobs.some(function(j){return j.bay==='b'+k}))k++;draft.bays.push({id:'b'+k,name:'Bay '+(draft.bays.length+1),note:''});drawBays()};
+$('setform').onsubmit=function(ev){
+  ev.preventDefault();syncBays();var err=$('e-set');err.textContent='';
+  if(draft.bays.some(function(b){return!b.name.trim()})){err.textContent='Every bay needs a name.';return}
+  var names=draft.bays.map(function(b){return b.name.trim().toLowerCase()});
+  if(names.some(function(x,i){return names.indexOf(x)!==i})){err.textContent='Two bays have the same name.';return}
+  var week=[],i;for(i=0;i<7;i++){var w={open:$('w-o'+i).checked,start:+$('w-s'+i).value,end:+$('w-e'+i).value};if(w.end<=w.start){if(w.open){err.textContent=WD[i]+' closes before it opens. Closing must be later, and no later than midnight.';return}w.start=480;w.end=1050}week.push(w)}
+  var l={on:$('s-lunchon').checked,start:+$('s-ls').value,end:+$('s-le').value};
+  if(l.end<=l.start){if(l.on){err.textContent='Lunch must end after it starts.';return}l.start=720;l.end=750}
+  if(!week.some(function(x){return x.open})){err.textContent='Open at least one day a week.';return}
+  var latest=readStore()||S;
+  if(JSON.stringify(core(latest))!==draft.base){draft.base=JSON.stringify(core(latest));err.textContent='Settings changed elsewhere since you started. Press Save again to replace them with what is on this form.';return}
+  var stale=false;
+  var ok=mutate('Shop settings saved.',function(st){
+    var ids=draft.bays.map(function(b){return b.id});
+    var lost=st.jobs.filter(function(j){return ids.indexOf(j.bay)<0});
+    var n=nowParts();
+    if(lost.some(function(j){return!j.sample&&(j.status==='waiting'||interval(st,j,n.c).e>n.day*DAY)})){stale=true;return false}
+    st.jobs=st.jobs.filter(function(j){return ids.indexOf(j.bay)>=0});
+    st.settings={shop:$('s-shop').value.trim(),bays:draft.bays.map(function(b){return{id:b.id,name:b.name.trim(),note:b.note.trim()}}),week:week,lunch:l,holidays:st.settings.holidays};
+  });
+  if(ok)loadSettingsForm();else if(stale)err.textContent='A bay you removed has a booking now. Move or cancel it first.';
+};
+function renderHolidays(){
+  var today=nowParts().day,l=S.settings.holidays.slice().sort(function(a,b){return a.day<b.day?-1:1});
+  $('hollist').innerHTML=l.map(function(h){return'<li class="alt"><span>'+esc(fdate(dnum(h.day),today)+(h.label?', '+h.label:''))+'</span><button type="button" data-rmhol="'+h.day+'" aria-label="Remove day off '+h.day+'">Remove</button></li>'}).join('');
+}
+$('holform').onsubmit=function(ev){
+  ev.preventDefault();var p=parseDate($('h-date').value,nowParts().day),err=$('e-hol');err.textContent='';
+  if(p.e){err.textContent=p.e;return}
+  var ds=$('h-date').value;
+  if(S.settings.holidays.some(function(h){return h.day===ds})){err.textContent='That day is already off.';return}
+  if(mutate('Day off added.',function(st){if(st.settings.holidays.some(function(h){return h.day===ds}))return false;st.settings.holidays.push({day:ds,label:$('h-label').value.trim()})})){$('h-date').value='';$('h-label').value=''}
+};
+$('h-date').oninput=function(){$('e-hol').textContent=''};
+$('hollist').addEventListener('click',function(ev){var b=ev.target.closest('[data-rmhol]');if(!b)return;var ds=b.dataset.rmhol;var at=[].indexOf.call($('hollist').querySelectorAll('[data-rmhol]'),b);
+  if(mutate('Day off removed.',function(st){var n=st.settings.holidays.length;st.settings.holidays=st.settings.holidays.filter(function(h){return h.day!==ds});if(st.settings.holidays.length===n)return false})){var left=$('hollist').querySelectorAll('[data-rmhol]');if(left.length)left[Math.min(at,left.length-1)].focus();else $('h-date').focus()}});
+
+/* ---------- backup ---------- */
+$('export').onclick=function(){
+  if(locked)return;locked=true;setTimeout(function(){locked=false},400);
+  var a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));
+  a.href=u;a.download='liftfree-backup-'+dstr(nowParts().day)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},1000);
+};
+$('import').onchange=function(){
+  var f=this.files[0],err=$('e-imp'),input=this;err.textContent='';if(!f)return;
+  if(f.size>2e6){err.textContent='That file is too large to be a Liftfree backup.';input.value='';return}
+  f.text().then(function(t){
+    var data;try{data=parse(t)}catch(e){err.textContent='Not restored: '+(e instanceof SyntaxError?'the file is not valid JSON':e.message)+'. Your data is unchanged.';input.value='';return}
+    input.value='';
+    openDlg('<h2 id="dlg-h">Replace your data?</h2><p>This replaces your '+plural(S.jobs.length,'booking')+' and shop settings with '+plural(data.jobs.length,'booking')+' from the file.</p>'+(formSig()!==formBase?'<p>Your unsaved edits under Your shop will be dropped too.</p>':'')+'<div class="row"><button type="button" class="pri" id="imp-yes">Replace</button><button type="button" data-close>Keep what I have</button></div>');
+    $('imp-yes').onclick=function(){
+      var rev;
+      if(mutate('Backup restored.',function(st){rev=st.rev;st.settings=data.settings;st.jobs=data.jobs;st.seed=data.seed})){closeDlg();rebookId='';$('rebook').hidden=true;loadSettingsForm();focusFirst(['#undo-last'])}
+    };
+  });
+};
+
+/* ---------- clock and other tabs ---------- */
+function tick(){
+  var n=nowParts();if(n.c+'|'+Math.floor(n.exact/5)===lastKey)return;
+  S=load();
+  if(dlg.open){lastKey='';$('q-date').value=dateAuto?dstr(n.day):$('q-date').value;return}
+  var f=document.activeElement,sel=null;
+  if(f&&f.tagName==='BUTTON')['data-job','data-book','data-push','data-rebook','data-move','data-arrived','data-rmhol'].forEach(function(a){if(!sel&&f.hasAttribute(a))sel='['+a+'="'+f.getAttribute(a)+'"]'});
+  render();
+  if(sel){var again=document.querySelector(sel);if(again)again.focus()}
+}
+setInterval(tick,5000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)tick()});
+window.addEventListener('focus',tick);
+dlg.addEventListener('close',function(){if(!dlg.open){dlg.innerHTML='';tick()}});
+window.addEventListener('storage',function(ev){
+  if(ev.key!==KEY&&ev.key!==null)return;
+  if(memOnly){warn('Another tab saved while this page could not. Download a backup of this page before you close it.');return}
+  var n=readStore();if(!n)return;S=n;
+  render();refreshSettings();
+});
+window.LF={find:find,options:options,why:why,freed:freed,interval:interval,conflicts:conflicts,consume:consume,segs:segs,dnum:dnum,dstr:dstr,clean:clean,parse:parse,now:nowParts,state:function(){return S}};
+try{var kept=JSON.parse(sessionStorage.getItem(UNDO));if(Array.isArray(kept))history=kept.filter(function(h){return h&&typeof h.label==='string'&&Array.isArray(h.jobs)&&Array.isArray(h.days)&&h.seed}).slice(-30)}catch(e){}
+S=load();loadSettingsForm();render();renderUndo();
+})();
+</script>

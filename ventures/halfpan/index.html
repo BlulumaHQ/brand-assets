@@ -1,150 +1,182 @@
-<style>@import url('https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Bowlby+One&display=swap');
-:root{--teal:#00A39A;--ink:#10201F;--steel:#E3E8EA;--paper:#fff;--line:#b9c4c7;--err:#9B1C1C}
-*{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;background:var(--steel);color:var(--ink);font:400 17px/1.5 Barlow,"Segoe UI",Helvetica,sans-serif}
-h1,h2,h3,.bowl{font-family:"Bowlby One",Impact,sans-serif;font-weight:400;line-height:1.12;margin:0}
-a{color:var(--ink)}
-:focus-visible{outline:3px solid var(--ink);outline-offset:2px;box-shadow:0 0 0 6px #fff}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 20px;border:2px solid var(--ink);border-radius:4px;background:var(--ink);color:#fff;font:700 17px Barlow,sans-serif;cursor:pointer;text-decoration:none;text-align:center}
-.btn.alt{background:transparent;color:var(--ink)}
-.rail{position:relative;padding-top:4px}
-.rail:before{content:"";position:absolute;left:0;right:0;top:0;height:18px;background:linear-gradient(#f7f9f9 0 3px,#93a3a7 3px 14px,#5c6c70 14px);z-index:1}
-.tickets{display:flex;gap:14px;overflow-x:auto;padding:12px 4px 22px;margin:0;list-style:none;align-items:flex-start;position:relative;z-index:2}
-.tk{flex:0 0 214px;background:var(--paper);color:var(--ink);padding:22px 14px 16px;position:relative;box-shadow:0 8px 14px rgba(16,32,31,.18)}
-.tk:before{content:"";position:absolute;left:50%;top:-10px;width:56px;height:22px;margin-left:-28px;background:var(--ink);border-radius:3px}
-.tk:after{content:"";position:absolute;left:0;right:0;bottom:-7px;height:8px;background:linear-gradient(135deg,var(--paper) 50%,transparent 50%) 0 0/12px 8px,linear-gradient(225deg,var(--paper) 50%,transparent 50%) 0 0/12px 8px}
-.tk h3{font:700 18px/1.2 Barlow,sans-serif;min-height:44px}
-.tk .pct{font:400 42px/1.1 "Bowlby One",Impact,sans-serif;margin:6px 0 0;overflow-wrap:anywhere}
-.tk p{margin:4px 0;font-size:15px;line-height:1.35}
-.tk .rule{border-top:2px dashed var(--line);margin-top:8px;padding-top:8px}
-.tk .flag{display:inline-block;font:700 14px Barlow,sans-serif;letter-spacing:.06em;border:2px solid currentColor;padding:1px 7px}
-.tk.over{background:var(--ink);color:#fff;transform:rotate(-1.6deg)}
-.tk.over:before{background:var(--teal)}
-.tk.over:after{background:linear-gradient(135deg,var(--ink) 50%,transparent 50%) 0 0/12px 8px,linear-gradient(225deg,var(--ink) 50%,transparent 50%) 0 0/12px 8px}
-.tk.over .rule{border-color:#566}
-.su{display:grid;gap:12px;max-width:520px}
-.su label{font-weight:600}
-.su input[type=email],.su textarea{width:100%;font:inherit;padding:10px;border:2px solid var(--ink);border-radius:4px;background:#fff;color:var(--ink);min-height:48px}
-.su .ck{display:flex;gap:12px;align-items:flex-start;font-weight:400}
-.su .ck input{width:24px;height:24px;flex:none;margin:2px 0;accent-color:var(--ink)}
-.su .hp{position:absolute;left:-9999px}
-.strip{background:var(--ink);color:#fff;text-align:center;font-size:15px;padding:6px 12px}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important;transform:none}}
+<style>@import url('https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Schibsted+Grotesk:wght@400;600;700;800&display=swap');
+:root{--ink:#10201F;--red:#E4281C;--teal:#19B5AB;--yel:#FFC629;--pap:#F7F3EA;--h:"Bricolage Grotesque","Arial Black",Arial,sans-serif;--n:"Bagel Fat One","Arial Black",Arial,sans-serif;--t:"Schibsted Grotesk","Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}html{scroll-behavior:smooth}
+body{margin:0;background:var(--pap);color:var(--ink);font:400 18px/1.5 var(--t);overflow-x:clip}
+h1,h2,h3,p,ul,dl,dd{margin:0}ul{padding:0;list-style:none}img{display:block}a{color:inherit}
+h1,h2{font:800 1em/.94 var(--h);letter-spacing:-.035em;text-wrap:balance}
+h2{font-size:clamp(44px,6.6vw,104px)}
+.n{font-family:var(--n);line-height:.86}
+:focus-visible{outline:4px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 4px #fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:60px;padding:12px 28px 14px;border:0;background:var(--yel);color:var(--ink);font:800 21px/1.1 var(--t);text-decoration:none;cursor:pointer;box-shadow:6px 7px 0 var(--ink);transition:transform .12s,box-shadow .12s}
+.btn:hover{transform:translate(3px,3px);box-shadow:3px 4px 0 var(--ink)}.btn:active{transform:translate(6px,7px);box-shadow:0 0 0 var(--ink)}
+.strip{background:var(--ink);color:#fff;text-align:center;font:600 15px/1.3 var(--t);padding:8px 12px}
 
-html{scroll-behavior:smooth}
-.strip{font-size:14px}
-.hero{background:var(--teal);padding:0 0 0}
-.wrap{max-width:1140px;margin:0 auto;padding:0 20px}
-.nav{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:14px}
-.nav .logo{display:flex;min-height:56px;align-items:center}
-.nav .logo svg{width:250px;height:auto;display:block}
-.nav .try{font-weight:700;min-height:44px;display:flex;align-items:center}
-.hero h1{font-size:clamp(34px,5.6vw,70px);max-width:15em;margin:34px 0 16px}
-.lead{font-size:20px;max-width:34em;margin:0 0 20px;font-weight:600}
-.bump{display:inline-flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;background:var(--ink);color:#fff;padding:8px 16px;margin-top:30px;font-weight:600}
-.bump s{opacity:.8}
-.bump strong{font:400 26px "Bowlby One",Impact,sans-serif}
-.act{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
-.act .btn{font-size:20px;min-height:56px;padding:12px 28px}
-.heroRail{margin-top:30px;padding-bottom:10px}
-.heroRail .tickets{gap:10px}
-.heroRail .tk{flex:1 1 0;min-width:0;padding-left:11px;padding-right:11px}
-.heroRail .tk .pct{font-size:35px}
-.swipe{display:none}
-@media(max-width:1199px){.heroRail .tickets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));row-gap:28px;overflow:visible}.heroRail .tk .pct{font-size:42px}}
-@media(max-width:859px){.heroRail{margin-left:-20px;margin-right:-20px}.heroRail .tickets{display:flex;overflow-x:auto;padding-left:20px;padding-right:20px;scroll-padding-left:20px}.heroRail .tk{flex:0 0 200px}.swipe{display:inline}}
-.cap{font-size:15px;margin:0;padding:6px 0 28px;font-weight:600}
-section.s{padding:64px 0}
-h2{font-size:clamp(28px,3.6vw,44px);margin:0 0 18px}
-.two{display:grid;grid-template-columns:5fr 7fr;gap:44px;align-items:start}
-.pain{list-style:none;padding:0;margin:0}
-.pain li{border-top:3px solid var(--ink);padding:16px 0;font-size:19px}
-.pain b{display:block;font-size:22px;line-height:1.25}
-.shot{background:var(--ink);color:#fff}
-.shot img{display:block;width:100%;height:auto;border-radius:6px;border:6px solid #3b4b4d}
-.shot .two{grid-template-columns:8fr 4fr}
-.shot li{margin:0 0 14px}
-.shot ul{padding-left:20px}
-.shot .btn{background:var(--teal);border-color:var(--teal);color:var(--ink)}
-.cmp{width:100%;border-collapse:collapse;background:#fff}
-.cmp th,.cmp td{text-align:left;vertical-align:top;padding:14px 16px;border-bottom:2px solid var(--steel)}
-.cmp thead th{background:var(--ink);color:#fff}
-.cmp td.us,.cmp th.us{background:var(--teal);color:var(--ink)}
-.faq{background:#fff}
-details{border-bottom:2px solid var(--ink)}
-summary{min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:700;font-size:20px;cursor:pointer;list-style:none;padding:8px 0}
-summary:after{content:"+";font:400 30px "Bowlby One",sans-serif}
-details[open] summary:after{content:"\2013"}
-details p{margin:0 0 18px;max-width:46em}
-.join{background:var(--teal)}
-footer.tray{background:#8e9ea2;padding:14px;display:grid;grid-template-columns:2fr 1fr 1fr;gap:14px}
-.cell{background:linear-gradient(160deg,#c3ced1,#e9eef0 45%,#d7dfe1);border-radius:22px;box-shadow:inset 0 6px 12px rgba(16,32,31,.35),inset 0 -2px 0 #fff;padding:22px 24px;min-height:120px;overflow-wrap:anywhere}
-.cell:first-child{grid-row:span 2}
-.cell svg{width:220px;max-width:100%;height:auto}
-.cell a{display:inline-flex;min-height:44px;align-items:center;font-weight:700}
-.cell p{margin:4px 0}
-@media(max-width:860px){.two,.shot .two{grid-template-columns:1fr;gap:24px}.cmp thead{display:none}.cmp,.cmp tbody,.cmp tr,.cmp th,.cmp td{display:block;width:100%}.cmp tr{margin-bottom:14px;border:2px solid var(--ink)}.cmp td:before{content:attr(data-h);display:block;font-weight:700}}
-@media(max-width:560px){.nav .logo svg{width:190px}.hero h1{margin-top:12px}.bump{margin-top:14px}.lead{font-size:18px}footer.tray{grid-template-columns:1fr 1fr}.cell:first-child{grid-column:1/-1;grid-row:auto}section.s{padding:44px 0}}
+.hero{display:grid;grid-template-columns:60fr 40fr;min-height:min(860px,calc(100vh - 36px));background:var(--red);position:relative;overflow:clip}
+.shelf{position:relative;background:url(/a/halfpan/site-case.webp) 40% 50%/cover;min-height:560px;clip-path:polygon(0 0,100% 0,95.5% 100%,0 100%);margin-right:-3vw;z-index:1;display:flex;flex-direction:column;justify-content:space-between;padding:26px 7vw 40px 3.4vw}
+.mark{display:block;width:clamp(200px,20vw,290px);background:var(--pap);padding:14px 16px 12px;clip-path:polygon(0.00% 3.00%,16.41% 2.09%,32.55% 1.88%,50.10% 1.86%,66.45% 0.67%,82.71% 0.23%,99.20% 0.00%,98.99% 16.68%,99.86% 32.70%,99.96% 48.13%,99.51% 64.82%,100.14% 81.26%,100.00% 97.00%,83.59% 97.71%,66.94% 97.61%,50.37% 98.01%,34.39% 99.44%,17.39% 99.26%,0.80% 100.00%,1.13% 84.25%,0.54% 67.56%,0.52% 51.42%,-0.14% 35.10%,0.51% 18.62%)}.mark svg{display:block;width:100%;height:auto}
+.price{margin-left:22px;transform:rotate(-5deg);transform-origin:0 100%}
+.price label{display:inline-block;background:var(--ink);color:var(--pap);font:700 21px/1.2 var(--t);padding:9px 16px 11px;clip-path:polygon(0.00% 3.00%,16.95% 3.12%,33.40% 2.59%,48.94% 1.45%,66.75% 1.21%,83.23% -0.04%,99.20% 0.00%,99.39% 16.27%,98.79% 31.94%,99.29% 49.08%,100.11% 64.19%,100.28% 80.33%,100.00% 97.00%,82.77% 98.02%,66.53% 97.60%,51.08% 99.02%,33.57% 99.65%,17.39% 99.75%,0.80% 100.00%,0.93% 84.49%,1.08% 67.38%,0.21% 51.03%,-0.23% 34.72%,-0.14% 19.31%)}
+.amount{display:flex;align-items:flex-start;font-family:var(--n);font-size:clamp(150px,23.5vw,350px);line-height:.9;color:var(--yel);text-shadow:.018em .02em 0 var(--ink),.034em .038em 0 var(--ink);margin:.06em 0 .08em}
+.amount input{font:inherit;color:inherit;text-shadow:inherit;background:none;border:0;border-bottom:8px dashed var(--yel);border-radius:0;padding:0 .04em 0 0;margin:0;width:1.24em;min-width:0;height:1em;caret-color:#fff;letter-spacing:-.01em}
+.amount input:focus-visible{outline:0;box-shadow:none;border-bottom-color:#fff}
+.steps{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.steps button{min-width:74px;min-height:52px;border:0;background:var(--pap);color:var(--ink);font:800 21px/1 var(--t);cursor:pointer;box-shadow:4px 5px 0 var(--ink)}
+.steps button:active{transform:translate(4px,5px);box-shadow:none}
+.steps span{background:var(--ink);color:#fff;font-weight:600;padding:9px 14px;font-size:17px;line-height:1.3}
+.till{color:#fff;display:flex;flex-direction:column;padding:22px 3.4vw 40px 6.4vw;min-width:0}
+.till nav{display:flex;justify-content:flex-end}.till nav a{font-weight:700;min-height:44px;display:flex;align-items:center}
+.till h1{font-size:clamp(38px,4.1vw,64px);margin:14px 0 16px}
+.till .for{font-size:19px;line-height:1.4;font-weight:600;max-width:27em}
+.till :focus-visible{outline-color:#fff;box-shadow:0 0 0 8px var(--ink)}
+.out{margin:auto 0 26px;padding-top:22px}
+.out .who{font:800 23px/1.2 var(--t)}
+.out .big{font-family:var(--n);line-height:.92;font-size:clamp(96px,calc(8.9vw*var(--g,1)),240px);white-space:nowrap;transform:rotate(-3deg);transform-origin:0 100%;transition:font-size .18s;margin:2px 0 14px;color:#fff;text-shadow:.03em .035em 0 var(--ink)}
+.out .say{font-weight:600;font-size:20px;line-height:1.35;min-height:2.7em}.out .say b{font-weight:800}
+.go{display:flex;flex-wrap:wrap;gap:16px 20px;align-items:center}.go span{font-weight:600;font-size:17px;max-width:14em;line-height:1.35}
+
+.roll{background:var(--teal);padding:clamp(56px,7vw,96px) 0 clamp(60px,7vw,100px)}
+.roll h2,.roll .cap{margin-left:3.4vw;margin-right:3.4vw}
+.roll h2{max-width:11em}
+.roll .cap{margin-top:40px;font-weight:600;max-width:44em}
+.sheet{margin:34px 0 0;filter:drop-shadow(0 14px 0 var(--ink))}
+.sheet ul{display:grid;grid-template-columns:repeat(6,minmax(230px,1fr));gap:0 6px;overflow-x:auto;background:url(/a/halfpan/site-paper.webp) 0 0/100% 100%;padding:44px 2.6vw 58px;clip-path:polygon(-2.00% 2.50%,2.51% 2.17%,6.29% 2.53%,10.18% 1.78%,13.48% 1.99%,18.27% 1.75%,22.00% 1.72%,26.38% 2.32%,29.89% 2.28%,33.52% 1.98%,38.41% 1.15%,42.23% 1.51%,46.50% 1.03%,50.04% 1.67%,54.15% 0.94%,57.54% 1.54%,61.97% 1.51%,65.61% 1.21%,70.34% 1.23%,73.47% 0.53%,77.51% 0.85%,81.84% 0.99%,85.86% 0.69%,90.40% 0.00%,94.06% 0.70%,98.03% -0.06%,102.00% 0.00%,101.66% 3.85%,102.06% 7.52%,101.59% 11.37%,102.46% 14.72%,101.82% 19.10%,102.09% 22.13%,101.46% 26.39%,101.83% 29.81%,101.75% 33.72%,102.25% 37.10%,101.53% 41.57%,102.45% 44.24%,102.07% 48.70%,101.89% 52.49%,102.51% 56.06%,101.88% 59.36%,101.73% 63.04%,101.57% 66.84%,102.38% 70.93%,102.34% 75.08%,102.34% 77.85%,102.47% 81.63%,102.30% 86.18%,102.17% 89.43%,101.53% 92.81%,102.00% 97.00%,98.04% 96.86%,93.63% 97.01%,90.25% 97.33%,85.88% 97.45%,82.06% 97.59%,77.94% 98.21%,74.28% 97.51%,69.80% 97.58%,65.85% 97.52%,62.27% 98.23%,57.91% 98.70%,53.81% 98.47%,50.47% 98.56%,46.12% 98.47%,42.55% 99.01%,37.78% 98.69%,34.10% 98.98%,30.03% 98.74%,26.08% 99.42%,22.29% 99.25%,17.94% 99.43%,14.04% 99.51%,9.46% 99.39%,6.54% 100.13%,1.96% 100.16%,-2.00% 100.00%,-1.98% 96.47%,-2.52% 92.47%,-1.55% 88.87%,-1.46% 84.56%,-1.55% 81.62%,-2.52% 77.54%,-1.71% 73.44%,-1.84% 70.39%,-1.68% 66.17%,-2.49% 62.54%,-2.34% 58.79%,-2.25% 54.83%,-1.95% 51.60%,-1.48% 47.40%,-2.54% 44.03%,-2.18% 40.28%,-1.64% 35.74%,-1.75% 32.26%,-2.20% 28.57%,-1.96% 24.72%,-2.01% 21.01%,-2.41% 17.22%,-1.80% 13.54%,-2.33% 9.85%,-2.32% 6.78%);scrollbar-width:thin;scrollbar-color:var(--ink) transparent}
+.dish{padding:0 8px;min-width:0}.dish:nth-child(even){padding-top:54px}
+.dish img{width:auto;height:auto;max-width:95%;max-height:212px;margin:0 auto 20px;filter:drop-shadow(7px 9px 0 rgba(16,32,31,.92));transition:transform .5s cubic-bezier(.2,1.5,.4,1),opacity .2s}
+.dish:nth-child(3n+1) img{transform:rotate(-5deg)}.dish:nth-child(3n+2) img{transform:rotate(4deg)}
+.js .dish.wait img{transform:translateY(-90px) rotate(18deg) scale(1.15);opacity:0}
+.dish h3{font:800 21px/1.15 var(--t);letter-spacing:-.01em}
+.dish .pct{font-family:var(--n);font-size:clamp(56px,4.35vw,66px);line-height:1;transform:rotate(-4deg);transform-origin:0 50%;margin:6px 0 2px;white-space:nowrap}
+.dish.over .pct{color:var(--red);font-size:clamp(64px,4.95vw,75px)}
+.dish .flag{display:inline-block;font:800 14px/1 var(--t);letter-spacing:.05em;background:var(--ink);color:#fff;padding:6px 9px 7px;margin-bottom:10px}.dish.over .flag{background:var(--red)}
+.dish .cost,.dish .keep,.dish .act{font-size:16px;line-height:1.35;margin-bottom:4px}.dish .act{font-weight:800}
+
+.show{position:relative;background:url(/a/halfpan/site-tacos.webp) 50% 40%/cover;padding:clamp(56px,7vw,110px) 3.4vw;display:grid;grid-template-columns:7fr 5fr;gap:0;align-items:center;overflow:hidden}
+.show img{width:112%;max-width:none;height:auto;margin-left:-3%;transform:rotate(-4deg);box-shadow:16px 20px 0 rgba(8,12,12,.95);position:relative}
+.note{background:var(--red);color:#fff;padding:44px 40px 48px 48px;position:relative;z-index:2;margin:18vh 0 0 -1vw;clip-path:polygon(0.00% 3.00%,10.66% 3.03%,21.55% 2.34%,33.46% 1.58%,44.14% 1.78%,54.65% 1.21%,66.34% 0.95%,77.38% 0.32%,87.92% -0.06%,99.20% 0.00%,99.38% 11.05%,99.26% 21.80%,99.07% 32.12%,99.73% 43.34%,99.57% 53.48%,99.50% 64.38%,99.60% 75.75%,99.61% 86.61%,100.00% 97.00%,88.86% 97.33%,77.48% 97.59%,67.34% 97.61%,56.01% 97.95%,44.97% 99.06%,33.57% 98.51%,22.43% 99.37%,11.34% 99.25%,0.80% 100.00%,0.63% 89.12%,0.76% 78.04%,0.61% 67.34%,0.55% 57.35%,-0.09% 46.17%,0.37% 34.98%,-0.05% 25.05%,0.59% 13.40%)}
+.note h2{font-size:clamp(40px,4.7vw,72px);margin-bottom:22px}.note li{font:700 21px/1.3 var(--t);padding:10px 0}.note p{margin:14px 0 26px;font-weight:600}
+
+.trim{background:var(--yel);display:grid;grid-template-columns:7fr 5fr;overflow:hidden}
+.trim .txt{padding:clamp(60px,7.4vw,120px) 4vw clamp(60px,7vw,110px) 3.4vw}
+.trim h2{margin-bottom:.5em}
+.trim li{font-size:20px;line-height:1.45;max-width:31em;margin-bottom:24px}.trim li b{display:block;font:800 28px/1.12 var(--t);letter-spacing:-.02em;margin-bottom:5px}
+.trim li:nth-child(2){margin-left:8%}.trim li:nth-child(3){margin-left:16%;margin-bottom:0}
+.scrap{position:relative;min-height:520px;background:url(/a/halfpan/site-trim.webp) 70% 86%/cover;clip-path:polygon(9% 0,100% 0,100% 100%,0 100%)}
+.scrap div{position:absolute;left:9%;top:10%;transform:rotate(-6deg);transform-origin:0 0;padding-top:.1em}.scrap p{font-family:var(--n);font-size:clamp(150px,18.5vw,300px);line-height:.9;color:var(--red);text-shadow:.03em .035em 0 var(--ink);white-space:nowrap}
+.scrap span{display:inline-block;margin:18px 0 0 6px;background:var(--ink);color:#fff;font:800 28px/1.2 var(--t);padding:9px 18px 13px}
+
+.boards{background:var(--teal);padding:clamp(60px,7.4vw,120px) 3.4vw clamp(70px,8vw,130px)}
+.boards h2{max-width:12em;margin-bottom:48px}
+.set{display:grid;grid-template-columns:3.1fr 3.7fr 5.6fr;align-items:end;gap:0}
+.bd{filter:drop-shadow(10px 12px 0 var(--ink));position:relative}.bd>div{padding:30px 28px 34px}
+.bd h3{font:800 30px/.98 var(--h);letter-spacing:-.03em;margin-bottom:18px}.bd dt{font:800 15px/1.3 var(--t);margin-top:14px}.bd dd{font-size:17px;line-height:1.35}
+.bd.a>div{background:var(--pap);clip-path:polygon(0.00% 3.00%,12.91% 2.58%,24.81% 2.35%,36.82% 1.89%,49.76% 1.85%,61.51% 0.89%,73.91% 1.12%,87.03% -0.17%,99.20% 0.00%,99.48% 12.26%,98.99% 23.67%,99.53% 35.85%,99.23% 48.19%,99.14% 60.58%,99.73% 73.16%,99.92% 85.04%,100.00% 97.00%,87.55% 97.11%,75.80% 98.34%,63.21% 98.37%,50.18% 98.18%,37.75% 98.36%,25.92% 99.13%,13.62% 99.49%,0.80% 100.00%,0.10% 87.53%,1.09% 75.71%,1.08% 63.50%,-0.11% 51.66%,0.63% 39.10%,-0.30% 27.05%,0.66% 15.43%)}.bd.a{transform:rotate(-3deg)}
+.bd.b>div{background:var(--yel);clip-path:polygon(0.00% 3.00%,12.60% 2.20%,24.21% 2.10%,36.93% 2.25%,49.83% 1.62%,62.07% 1.32%,73.97% 0.68%,86.39% 0.86%,99.20% 0.00%,98.79% 12.35%,99.20% 24.14%,99.91% 35.80%,99.07% 49.00%,99.71% 60.13%,100.38% 73.29%,99.44% 84.78%,100.00% 97.00%,87.75% 96.97%,75.44% 97.21%,62.41% 98.50%,50.28% 98.40%,38.12% 98.85%,25.46% 98.69%,13.47% 100.19%,0.80% 100.00%,0.53% 87.71%,0.83% 75.96%,0.04% 63.31%,0.24% 51.51%,0.67% 39.38%,-0.37% 27.64%,0.02% 15.15%);padding:36px 34px 44px}.bd.b{transform:rotate(2deg);margin:0 0 34px -10px}.bd.b h3{font-size:38px}
+.bd.c>div{background:var(--red);color:#fff;clip-path:polygon(0.00% 3.00%,11.21% 3.02%,21.73% 2.06%,32.71% 1.73%,44.32% 1.30%,55.14% 1.05%,65.93% 0.93%,77.49% 0.78%,87.69% 0.11%,99.20% 0.00%,99.60% 11.08%,99.70% 21.80%,99.92% 32.63%,99.31% 43.46%,99.63% 54.14%,99.80% 64.60%,99.69% 75.37%,99.72% 85.84%,100.00% 97.00%,89.46% 97.52%,78.01% 97.92%,66.57% 98.18%,55.85% 98.01%,44.59% 98.69%,33.62% 98.96%,22.95% 99.23%,11.45% 99.66%,0.80% 100.00%,0.41% 89.09%,0.20% 78.60%,0.99% 67.56%,0.66% 57.32%,-0.10% 45.75%,0.57% 35.67%,0.32% 24.22%,0.00% 14.15%);padding:50px 48px 60px}.bd.c{transform:rotate(-2deg);margin-left:-18px;z-index:2}.bd.c h3{margin-bottom:26px;max-width:430px}.bd.c h3 svg{display:block;width:100%;height:auto}.bd.c h3 path{fill:#fff}.bd.c dt{font-size:18px;margin-top:20px}.bd.c dd{font:700 clamp(21px,1.8vw,27px)/1.25 var(--t)}
+.boards .after{margin-top:54px;font:600 20px/1.45 var(--t);max-width:34em}
+
+.faq{background:var(--pap) url(/a/halfpan/site-paper.webp) 50% 0/1600px auto;padding:clamp(60px,7vw,110px) 3.4vw}
+.faq h2{font-size:clamp(60px,12.4vw,206px);line-height:.8;margin:0 0 .3em -.04em}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:0 5vw;position:relative}.cols:before{content:"";position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;background:var(--ink)}
+details{border-top:3px solid var(--ink)}.cols>div>details:last-child{border-bottom:3px solid var(--ink)}
+summary{min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:18px;font:800 24px/1.15 var(--t);letter-spacing:-.015em;cursor:pointer;list-style:none;padding:14px 0}summary::-webkit-details-marker{display:none}
+summary:after{content:"";flex:none;width:26px;height:26px;background:linear-gradient(var(--red),var(--red)) 50% 50%/26px 7px no-repeat,linear-gradient(var(--red),var(--red)) 50% 50%/7px 26px no-repeat}details[open] summary:after{background-size:26px 7px,0 0}
+details p{padding:0 44px 24px 0;font-size:18px;max-width:36em}
+
+.join{background:var(--yel);display:grid;grid-template-columns:5fr 7fr}
+.join .pic{background:url(/a/halfpan/site-hand.webp) 62% 24%/cover;min-height:560px;clip-path:polygon(0 0,100% 0,90% 100%,0 100%)}
+.join .txt{padding:clamp(56px,6.6vw,104px) 5vw clamp(60px,7vw,110px) 3vw}
+.join h2{margin-bottom:18px}.join .txt>p{font-size:20px;max-width:32em;margin-bottom:28px;font-weight:600}
+.su{display:grid;gap:12px;max-width:560px;position:relative}.su label{font-weight:700}
+.su input[type=email],.su textarea{width:100%;font:600 18px/1.4 var(--t);padding:13px 14px;border:3px solid var(--ink);border-radius:0;background:#fff;color:var(--ink);min-height:56px}
+.su .ck{display:flex;gap:14px;align-items:flex-start;font-weight:400;font-size:17px;line-height:1.4;padding:8px 0}.su .ck input{width:28px;height:28px;flex:none;margin:0;accent-color:var(--ink)}
+.su .hp{position:absolute;left:-9999px;height:44px}.su .btn{background:var(--red);color:#fff;justify-self:start;margin-top:6px}
+
+.pan{position:relative;background:#77797a url(/a/halfpan/site-pan.webp) 50% 50%/100% 100%;aspect-ratio:1600/901;max-height:940px;width:100%;color:#fff;overflow:hidden}
+.pan .in{position:absolute;left:12%;right:15%;top:16%;bottom:13%;display:flex;flex-direction:column;justify-content:space-between}
+.pan .lg{width:min(100%,1080px);opacity:.95}.pan .lg .st{display:none}.pan .lg svg{display:block;width:100%;height:auto}
+.pan .bits{display:flex;flex-wrap:wrap;gap:12px 14px;align-items:flex-end}
+.pan .bits>*{background:var(--ink);color:#fff;padding:11px 16px 13px;font-size:16px;line-height:1.4}
+.pan .bits a{background:var(--yel);color:var(--ink);font:800 18px/1.2 var(--t);min-height:52px;display:inline-flex;align-items:center;text-decoration:none}.pan .bits a:hover{background:#fff}.pan .bits .br{flex-basis:100%;height:0;padding:0;background:none}.pan .bits b{font-weight:800}
+.pan .bits p:first-of-type{max-width:33em}
+
+@media(max-width:1199px){.sheet ul{grid-template-columns:repeat(6,250px)}.set{grid-template-columns:1fr 1.15fr}.bd.c{grid-column:1/-1;margin:-12px 0 0}}
+@media(max-width:900px){
+.hero{grid-template-columns:minmax(0,1fr);min-height:0}.shelf{margin:0;min-height:0;padding:16px 20px 58px;gap:92px;clip-path:polygon(0 0,100% 0,100% 95%,0 100%);background-position:30% 50%}.mark{width:190px}
+.amount{font-size:min(43vw,300px)}.price{margin-left:16px}.price label{font-size:16px;white-space:nowrap}
+.till{padding:0 20px 44px;margin-top:-6px}.till nav{order:-1;margin-bottom:-6px}.till h1{font-size:clamp(38px,10.6vw,64px);margin-top:6px}.out{margin-top:0}.out .big{font-size:clamp(100px,calc(27.5vw*min(var(--g,1),1.1)),220px)}
+.go .btn{width:100%}
+.roll h2,.roll .cap{margin-left:20px;margin-right:20px}.sheet ul{padding-left:14px;padding-right:20px;grid-template-columns:repeat(6,236px);scroll-snap-type:x proximity}.dish{scroll-snap-align:start}
+.show{grid-template-columns:1fr;padding:44px 20px 52px}.show img{width:178%;margin-left:-4%}.show .btn{font-size:19px;padding-left:18px;padding-right:18px}.note{margin:-26px 0 0 8%;padding:32px 24px 36px 28px}
+.trim{grid-template-columns:1fr}.trim .txt{padding:56px 20px 44px}.trim li:nth-child(n){margin-left:0}.scrap{min-height:400px;clip-path:polygon(0 6%,100% 0,100% 100%,0 100%)}.scrap div{left:5%;top:20%}.scrap p{font-size:min(45vw,330px)}
+.boards{padding:56px 20px 72px}.set{grid-template-columns:1fr}.bd.a{width:78%}.bd.b{width:92%;margin:-14px 0 0 8%}.bd.c{margin:-12px -4px 0}.bd.c>div{padding:40px 28px 48px}
+.faq{padding:56px 20px}.faq h2{font-size:18.2vw}.cols{grid-template-columns:1fr}.cols:before{display:none}.cols>div:first-child>details:last-child{border-bottom:0}summary{font-size:21px}
+.join{grid-template-columns:1fr}.join .pic{min-height:360px;clip-path:polygon(0 0,100% 0,100% 100%,0 92%)}.join .txt{padding:40px 20px 60px}
+.pan{aspect-ratio:auto;max-height:none;background-size:cover;background-position:40% 50%;padding:0}.pan .lg .ho{display:none}.pan .lg .st{display:block}.pan .in{position:static;padding:64px 34px 60px;gap:90px}.pan .bits a{width:100%}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 <div class="strip">Early test. Free to use while we test.</div>
-<div class="hero"><div class="wrap">
-<div class="nav"><a class="logo" href="/halfpan"><svg xmlns="http://www.w3.org/2000/svg" viewBox="72.2 72.2 753.6 78.2" role="img" aria-label="Halfpan"><g transform="translate(74.2 74.2) scale(1.8555)"><path fill="#10201F" fill-rule="evenodd" d="M7 0H93Q100 0 100 7V11Q100 14 97 14H92.6L89.4 31Q87.7 40 78.5 40H21.5Q12.3 40 10.6 31L7.4 14H3Q0 14 0 11V7Q0 0 7 0ZM15.5 9L18.2 23H81.8L84.5 9Z"/></g><g transform="translate(300.6 148.4)"><path fill="#10201F" fill-rule="evenodd" d="M76.37 -16.7 76.32 -10.89Q76.32 -7.23 76.42 0.68Q75.73 1.61 65.58 1.61Q55.42 1.61 47.41 1.32Q47.31 1.22 46.48 0.1V-7.71L46.58 -22.71Q46.58 -24.9 46.09 -25.29Q45.61 -25.68 43.12 -25.68H42.43Q37.79 -25.68 35.11 -25.24V-18.41L35.01 0.49Q34.28 1.27 22.75 1.27H20.41Q10.45 1.27 5.91 0.98Q4.98 0.68 4.98 -5.96L5.27 -16.75L5.76 -60.5V-62.84Q5.81 -63.57 5.81 -67.94Q5.81 -72.31 6.35 -73.49H6.59Q9.81 -73.39 11.33 -73.39H16.8L22.71 -73.49H24.56Q32.86 -73.49 34.23 -71.58Q34.91 -70.61 34.91 -68.6L34.77 -62.5V-60.21L34.47 -50.54Q34.47 -49.46 34.62 -47.71H37.65L38.87 -47.66H42.77Q44.92 -47.66 47.17 -48V-59.57L47.22 -63.18V-66.55L47.17 -67.33V-69.82Q47.17 -72.71 47.44 -73.34Q47.71 -73.97 48.83 -73.97L49.8 -73.93H52.98L63.53 -74.22Q76.12 -74.22 76.12 -72.22V-68.75L76.17 -67.58L76.12 -65.04V-57.47L76.37 -26.32Q76.37 -25.54 76.27 -24.27V-21.92Q76.27 -20.36 76.37 -17.82Z M163.62 0.54Q163.57 1.17 160.94 1.17H156.45L153.42 1.22H150.44L145.7 1.27Q138.62 1.27 133.94 0.93Q133.79 0.88 133.59 0.34L133.35 -0.68Q132.91 -5.71 131.05 -10.4L110.16 -10.21Q109.96 -9.38 108.89 -5.27Q107.81 -1.17 107.28 0.93Q106.79 1.42 102.64 1.42L101.42 1.37H98.58L85.89 1.66H84.42L83.06 1.71H79.64Q79.3 1.37 78.91 0.83Q83.79 -16.06 92.14 -41.06L93.26 -44.53H93.21L94.53 -48.58Q95.17 -50.54 98.17 -59.42Q101.17 -68.31 101.93 -70.9Q102.69 -73.49 102.83 -73.58H110.94L128.27 -73.83L132.96 -73.58L136.82 -73.83Q139.75 -73.83 139.75 -72.66Q144.63 -59.03 152.78 -33.45Q160.94 -7.86 161.96 -4.69L162.65 -2.25Q162.99 -0.93 163.62 0.54Z M109.68 -43.07H131.68V-40.07H129.68L127.14 -29.07Q126.57 -26.07 123.57 -26.07H117.79Q114.79 -26.07 114.22 -29.07L111.68 -40.07H109.68Z M222.8 -18.75Q222.46 -17.38 222.46 -15.82V-14.7Q222.46 -12.11 222.8 -10.99Q222.8 -3.61 222.75 0.39Q222.46 1.66 174.56 1.66Q172.36 1.66 167.29 1.56Q166.5 0.1 166.5 -3.27L166.6 -6.45V-17.53L166.65 -26.81V-35.99L166.7 -50.78Q166.7 -54.88 166.6 -58.5V-59.03L166.46 -66.06Q166.46 -72.27 167.48 -74.12Q168.46 -74.07 170.17 -74.07H172.51L180.71 -74.17Q194.73 -74.17 196.14 -72.41L195.75 -55.37L195.61 -41.06L195.56 -40.48L195.36 -20.17L197.31 -19.04Q206.15 -19.58 214.43 -19.58Q222.71 -19.58 222.8 -18.75Z M284.57 -71.44 284.52 -66.89Q284.52 -60.21 284.33 -54.98Q278.61 -54.49 268.7 -54.49L257.42 -54.44V-53.03L257.32 -48.73Q257.32 -47.02 257.47 -45.41Q269.68 -46.44 275.56 -46.44Q281.45 -46.44 282.76 -45.56V-29.2Q282.76 -27.59 282.13 -27.05Q281.49 -26.51 280.18 -26.51H279.54L276.9 -26.61Q268.16 -26.12 257.52 -25.88L257.86 -6.45L257.81 -4.79V-0.2Q257.81 1.27 256.93 1.37L229 1.61Q228.91 1.32 228.27 0.29Q228.08 -2.93 228.08 -5.18L228.37 -73.1Q228.37 -73.73 235.01 -73.73L236.23 -73.68H239.55L263.13 -73.93L279.88 -73.73H281.54L282.28 -73.78Q283.64 -73.78 284.11 -73.17Q284.57 -72.56 284.57 -71.44Z M290.04 -32.28 290.14 -52.34V-72.71Q290.23 -72.75 291.06 -72.75H292.87Q293.9 -72.75 294.43 -72.85L300.49 -73.1Q302.83 -73.19 304.1 -73.19H311.87L326.22 -73.54Q329.15 -73.54 332.67 -73.29H333.01Q334.67 -73.39 335.11 -73.39Q344.87 -73.39 351.81 -67.19Q355.18 -64.21 357.13 -59.52Q359.08 -54.83 359.08 -49.83Q359.08 -44.82 358.06 -41.31Q357.03 -37.79 355.42 -35.35Q348.97 -25.49 330.47 -23.83L319.92 -23.39Q319.43 -11.67 319.43 -5.18L319.48 -3.66V0.29Q319.29 0.98 318.75 1.22L290.87 1.66Q290.04 -0.68 290.04 -5.86Z M315.71 -57.74H336.00V-54.74H334.00L331.73 -41.74Q331.21 -38.74 328.21 -38.74H323.50Q320.50 -38.74 319.98 -41.74L317.71 -54.74H315.71Z M441.75 0.54Q441.7 1.17 439.06 1.17H434.57L431.54 1.22H428.56L423.83 1.27Q416.75 1.27 412.06 0.93Q411.91 0.88 411.72 0.34L411.47 -0.68Q411.04 -5.71 409.18 -10.4L388.28 -10.21Q388.09 -9.38 387.01 -5.27Q385.94 -1.17 385.4 0.93Q384.91 1.42 380.76 1.42L379.54 1.37H376.71L364.01 1.66H362.55L361.18 1.71H357.76Q357.42 1.37 357.03 0.83Q361.91 -16.06 370.26 -41.06L371.39 -44.53H371.34L372.66 -48.58Q373.29 -50.54 376.29 -59.42Q379.3 -68.31 380.05 -70.9Q380.81 -73.49 380.96 -73.58H389.06L406.4 -73.83L411.08 -73.58L414.94 -73.83Q417.87 -73.83 417.87 -72.66Q422.75 -59.03 430.91 -33.45Q439.06 -7.86 440.09 -4.69L440.77 -2.25Q441.11 -0.93 441.75 0.54Z M387.80 -43.07H409.80V-40.07H407.80L405.26 -29.07Q404.69 -26.07 401.69 -26.07H395.91Q392.91 -26.07 392.34 -29.07L389.80 -40.07H387.80Z M518.36 -34.18 518.31 -30.91V-12.84L518.41 -4.25V-1.81L518.46 0.49Q518.16 0.88 516.06 0.88H514.79L499.46 1.07Q489.7 1.07 484.91 1.03Q484.18 0.24 479.59 -13.18L470.26 -37.94L468.51 -37.7L468.46 -32.71V-19.48L468.65 -6.25V-0.78Q468.65 1.42 467.68 1.51Q462.84 1.37 458.45 1.37H456.93L449.56 1.56H448.58L445.07 1.66L444.92 1.56Q443.31 0.05 443.31 -0.63V-1.51L443.36 -2.49L443.6 -21.53Q443.6 -52.88 444.19 -68.95L444.29 -73Q444.29 -73.44 477.93 -73.78Q478.22 -73.58 478.81 -71.63V-71.78L479.1 -70.8Q482.71 -60.45 487.89 -47.05Q493.07 -33.64 493.16 -33.35L494.82 -33.45L495.02 -73.24Q495.02 -73.63 502.15 -73.63L514.4 -73.39H518.02Q518.36 -57.23 518.36 -34.18Z"/></g></svg></a><a class="try" href="#updates">Get updates</a></div>
-<div class="bump"><span>Chicken thighs, 40 lb case</span><s>$62</s><strong>$71</strong></div>
+<div class="hero">
+<div class="shelf"><a class="mark" href="/halfpan"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-7.0 -147.0 659.5 154.0" role="img" aria-label="Halfpan"><title>Halfpan</title><path fill="#10201F" d="M67.98 -74.5 90.21 -140H113.63L135.86 -74.5H118.4L114.76 -86.81H89.09L85.45 -74.5ZM42.67 -74.5V-101.1H15.98V-74.5H0V-140H15.98V-114H42.67V-140H58.65V-74.5ZM196.6 -74.5V-140H246.42V-126.4H212.58V-110.82H242.85V-97.82H212.58V-74.5ZM145.09 -74.5V-140H161.07V-87.9H187.77V-74.5ZM111.58 -97.52 102.72 -127.5H101.13L92.26 -97.52H111.58Z"/><path fill="#10201F" d="M259.42 -140H319.42C347.42 -140 363.42 -118 363.42 -87.25C363.42 -56.5 347.42 -34.5 319.42 -34.5H296.42V0H259.42ZM296.42 -109V-65.5H313.42C321.42 -65.5 326.42 -72.5 326.42 -87.25C326.42 -102 321.42 -109 313.42 -109Z"/><path fill="#10201F" d="M361.42 0 408.42 -140H452.42L499.42 0H460.42L448.84 -34.5H412L400.42 0ZM422.41 -65.5H438.43L431.92 -92H428.92Z"/><path fill="#10201F" d="M507.42 0V-140H551.75L611.78 -46.03H614.33L612.21 -140H645.51V0H605.42L541.15 -99.27H538.81L540.72 0Z"/><path fill="#E4281C" d="M4 -65.5H242.42Q246.42 -65.5 246.42 -61.5V-4Q246.42 0 242.42 0H4Q0 0 0 -4V-61.5Q0 -65.5 4 -65.5Z"/></svg></a>
+<div class="price"><label for="cs">New price, 40 lb case of chicken thighs</label>
+<div class="amount"><span aria-hidden="true">$</span><input id="cs" type="text" inputmode="decimal" value="71" maxlength="6" autocomplete="off" aria-describedby="was"></div>
+<div class="steps"><button type="button" data-step="-1" aria-label="One dollar less">&minus;$1</button><button type="button" data-step="1" aria-label="One dollar more">+$1</button><span id="was">Last trip it was $62. Try your price.</span></div></div></div>
+<div class="till"><nav><a href="#updates">Get updates</a></nav>
 <h1>Chicken costs more today. Which dishes are now over target?</h1>
-<p class="lead">For food truck owners who buy their own food and sell 6 to 12 items. Type the new prices from this shopping trip and see every dish's food cost.</p>
-<div class="act"><a class="btn" href="/halfpan/app">Check my menu</a><span>No sign-up. Your numbers stay in your browser.</span></div>
-<div class="rail heroRail"><ul class="tickets" tabindex="0" aria-label="Example results for six dishes"><li class="tk over"><h3>Birria beef tacos (3)</h3><span class="flag">OVER TARGET</span><p class="pct">33.4%</p><p>$4.67 cost on a $14.00 plate</p><div class="rule"><p>You keep $0.50 less per serving</p><p><b>Charge $15.59 to get back to 30%</b></p></div></li><li class="tk over"><h3>Chicken burrito</h3><span class="flag">OVER TARGET</span><p class="pct">30.7%</p><p>$3.38 cost on a $11.00 plate</p><div class="rule"><p>You keep $0.34 less per serving</p><p><b>Charge $11.27 to get back to 30%</b></p></div></li><li class="tk over"><h3>Loaded beef fries</h3><span class="flag">OVER TARGET</span><p class="pct">30.7%</p><p>$4.30 cost on a $14.00 plate</p><div class="rule"><p>You keep $0.46 less per serving</p><p><b>Charge $14.34 to get back to 30%</b></p></div></li><li class="tk"><h3>Chicken tacos (3)</h3><span class="flag">ON TARGET</span><p class="pct">27.6%</p><p>$2.76 cost on a $10.00 plate</p><div class="rule"><p>You keep $0.30 less per serving</p><p><b>Room for $0.24 more cost</b></p></div></li><li class="tk"><h3>Quesadilla</h3><span class="flag">ON TARGET</span><p class="pct">25.6%</p><p>$2.30 cost on a $9.00 plate</p><div class="rule"><p>You keep $0.14 less per serving</p><p><b>Room for $0.40 more cost</b></p></div></li><li class="tk"><h3>Rice and bean bowl</h3><span class="flag">ON TARGET</span><p class="pct">26.2%</p><p>$2.36 cost on a $9.00 plate</p><div class="rule"><p>You keep $0.23 less per serving</p><p><b>Room for $0.34 more cost</b></p></div></li></ul></div>
-<p class="cap">Example truck with made-up prices and a 30% food cost target. These are the results the calculator gives for it.<span class="swipe"> Swipe to see all six.</span></p>
-</div></div>
-<section class="s"><div class="wrap two">
-<h2>One new price on your receipt can hit half your menu</h2>
-<ul class="pain">
+<p class="for">For food truck owners who buy their own food and sell 6 to 12 items.</p>
+<div class="out" id="out" aria-live="polite"><p class="who">Chicken burrito, food cost</p><p class="big">30.7%</p><p class="say"><b>Over the 30% target.</b> Charge $11.27 to get back to 30%.</p></div>
+<div class="go"><a class="btn" href="/halfpan/app">Check my menu</a><span>No sign-up. Your numbers stay in your browser.</span></div></div>
+</div>
+<section class="roll"><h2>Six dishes, three over target</h2>
+<div class="sheet"><ul tabindex="0" aria-label="Example results for six dishes"><li class="dish over"><img src="/a/halfpan/cut-birria.webp" width="560" height="466" alt="" loading="lazy"><h3>Birria beef tacos (3)</h3><p class="pct">33.4%</p><p class="flag">OVER TARGET</p><p class="cost">$4.67 cost on a $14.00 plate</p><p class="keep">You keep $0.50 less per serving</p><p class="act">Charge $15.59 to get back to 30%</p></li><li class="dish over" data-dish="2.4967361111,3.0368639,7,11"><img src="/a/halfpan/cut-burrito.webp" width="464" height="560" alt="" loading="lazy"><h3>Chicken burrito</h3><p class="pct">30.7%</p><p class="flag">OVER TARGET</p><p class="cost">$3.38 cost on a $11.00 plate</p><p class="keep">You keep $0.34 less per serving</p><p class="act">Charge $11.27 to get back to 30%</p></li><li class="dish over"><img src="/a/halfpan/cut-fries.webp" width="560" height="467" alt="" loading="lazy"><h3>Loaded beef fries</h3><p class="pct">30.7%</p><p class="flag">OVER TARGET</p><p class="cost">$4.30 cost on a $14.00 plate</p><p class="keep">You keep $0.46 less per serving</p><p class="act">Charge $14.34 to get back to 30%</p></li><li class="dish" data-dish="2.0020833333,2.460338,6,10"><img src="/a/halfpan/cut-chickentacos.webp" width="560" height="495" alt="" loading="lazy"><h3>Chicken tacos (3)</h3><p class="pct">27.6%</p><p class="flag">ON TARGET</p><p class="cost">$2.76 cost on a $10.00 plate</p><p class="keep">You keep $0.30 less per serving</p><p class="act">Room for $0.24 more cost</p></li><li class="dish"><img src="/a/halfpan/cut-quesadilla.webp" width="560" height="438" alt="" loading="lazy"><h3>Quesadilla</h3><p class="pct">25.6%</p><p class="flag">ON TARGET</p><p class="cost">$2.30 cost on a $9.00 plate</p><p class="keep">You keep $0.14 less per serving</p><p class="act">Room for $0.40 more cost</p></li><li class="dish"><img src="/a/halfpan/cut-bowl.webp" width="560" height="510" alt="" loading="lazy"><h3>Rice and bean bowl</h3><p class="pct">26.2%</p><p class="flag">ON TARGET</p><p class="cost">$2.36 cost on a $9.00 plate</p><p class="keep">You keep $0.23 less per serving</p><p class="act">Room for $0.34 more cost</p></li></ul></div>
+<p class="cap">Example truck with made-up prices and a 30% food cost target. These are the results the calculator gives for it. Change the chicken price above and the two chicken dishes follow.</p></section>
+<section class="show"><img src="/a/halfpan/app-screen.webp" width="1600" height="1216" loading="lazy" alt="The Halfpan calculator: three of six example dishes are over the 30 percent target">
+<div class="note"><h2>After one trip you know</h2><ul><li>Which dishes are over the target you set</li><li>How much less you keep on each serving</li><li>What price gets each one back to target</li></ul>
+<p>You set up ingredients and dishes once. After that you only change the prices that moved.</p><a class="btn" href="/halfpan/app">Try it with the example</a></div></section>
+<section class="trim"><div class="txt"><h2>One new price can hit half your menu</h2><ul>
 <li><b>Prices move between trips.</b>The menu board stays the same, so the difference comes out of what you keep.</li>
 <li><b>Trim changes the real price.</b>If 12% of a case goes in the bin, the meat you actually serve costs more per pound than the label says.</li>
-<li><b>One ingredient sits in several dishes.</b>When chicken or cheese goes up, every dish that uses it costs more.</li>
-</ul></div></section>
-<section class="s shot"><div class="wrap two">
-<img src="/a/halfpan/app-screen.webp" width="820" height="700" alt="The Halfpan calculator: three of six example dishes are over the 30 percent target">
-<div><h2>After one trip you know</h2><ul>
-<li>Which dishes are over the target you set</li>
-<li>How much less you keep on each serving</li>
-<li>What price gets each one back to target</li>
-</ul><p>You set up ingredients and dishes once. After that you only change the prices that moved.</p><p><a class="btn" href="/halfpan/app">Try it with the example</a></p></div>
-</div></section>
-<section class="s"><div class="wrap">
-<h2>How this compares with what you may use now</h2>
-<table class="cmp"><thead><tr><th scope="col">Question</th><th scope="col">Spreadsheet</th><th scope="col">Full restaurant system</th><th scope="col" class="us">Halfpan</th></tr></thead><tbody>
-<tr><th scope="row">What it covers</th><td data-h="Spreadsheet">Whatever you build or buy</td><td data-h="Full restaurant system">Often inventory, invoices, purchasing and register links</td><td class="us" data-h="Halfpan">Ingredient prices and dish food cost only</td></tr>
-<tr><th scope="row">After a price change</th><td data-h="Spreadsheet">You update cells and look down the dish list</td><td data-h="Full restaurant system">Depends on the plan and setup</td><td class="us" data-h="Halfpan">Dishes over target move to the front</td></tr>
-<tr><th scope="row">What you need to start</th><td data-h="Spreadsheet">Formulas for units and trim</td><td data-h="Full restaurant system">An account and a setup period</td><td class="us" data-h="Halfpan">A browser. Your pack sizes and portions</td></tr>
-</tbody></table>
-<p>If you need stock counts or supplier ordering, a full system is the better fit.</p>
-</div></section>
-<section class="s faq"><div class="wrap"><h2>Questions</h2>
-<details><summary>What counts as food cost here?</summary><p>The ingredients in one serving, adjusted for the usable percentage, plus the box and utensils if you leave that option on. Sales tax, labor, propane and fuel are not included.</p></details>
-<details><summary>What target should I use?</summary><p>Use the number you already run your truck on, or one your bookkeeper gives you. Halfpan does not pick it for you. The example uses 30% only to show how it works.</p></details>
-<details><summary>Can it turn cups into pounds?</summary><p>No. Weight and volume need the density of each ingredient, so Halfpan tells you to use the same kind of unit you bought it in.</p></details>
-<details><summary>Where are my numbers kept?</summary><p>In the browser on your device. Download a backup file to keep a copy or move to another phone.</p></details>
-<details><summary>Does it read receipts or connect to my register?</summary><p>No. You type the new prices yourself.</p></details>
-<details><summary>Is this accounting advice?</summary><p>No. It is a calculator. Ask an accountant about taxes and your books.</p></details>
-</div></section>
-<section class="s join" id="updates"><div class="wrap two">
-<div><h2>Tell us about your truck</h2><p>We are testing this with food truck owners. Leave your email to hear about changes, and tell us what is missing.</p></div>
+<li><b>One ingredient sits in several dishes.</b>When chicken or cheese goes up, every dish that uses it costs more.</li></ul></div>
+<div class="scrap" aria-hidden="true"><div><p>12%</p><span>in the bin</span></div></div></section>
+<section class="boards"><h2>Next to what you use now</h2><div class="set">
+<div class="bd a"><div><h3>Spreadsheet</h3><dl><dt>What it covers</dt><dd>Whatever you build or buy</dd><dt>After a price change</dt><dd>You update cells and look down the dish list</dd><dt>What you need to start</dt><dd>Formulas for units and trim</dd></dl></div></div>
+<div class="bd b"><div><h3>Full restaurant system</h3><dl><dt>What it covers</dt><dd>Often inventory, invoices, purchasing and register links</dd><dt>After a price change</dt><dd>Depends on the plan and setup</dd><dt>What you need to start</dt><dd>An account and a setup period</dd></dl></div></div>
+<div class="bd c"><div><h3><svg xmlns="http://www.w3.org/2000/svg" viewBox="-7.0 -147.0 659.5 154.0" role="img" aria-label="Halfpan"><title>Halfpan</title><path fill="#10201F" d="M67.98 -74.5 90.21 -140H113.63L135.86 -74.5H118.4L114.76 -86.81H89.09L85.45 -74.5ZM42.67 -74.5V-101.1H15.98V-74.5H0V-140H15.98V-114H42.67V-140H58.65V-74.5ZM196.6 -74.5V-140H246.42V-126.4H212.58V-110.82H242.85V-97.82H212.58V-74.5ZM145.09 -74.5V-140H161.07V-87.9H187.77V-74.5ZM111.58 -97.52 102.72 -127.5H101.13L92.26 -97.52H111.58Z"/><path fill="#10201F" d="M259.42 -140H319.42C347.42 -140 363.42 -118 363.42 -87.25C363.42 -56.5 347.42 -34.5 319.42 -34.5H296.42V0H259.42ZM296.42 -109V-65.5H313.42C321.42 -65.5 326.42 -72.5 326.42 -87.25C326.42 -102 321.42 -109 313.42 -109Z"/><path fill="#10201F" d="M361.42 0 408.42 -140H452.42L499.42 0H460.42L448.84 -34.5H412L400.42 0ZM422.41 -65.5H438.43L431.92 -92H428.92Z"/><path fill="#10201F" d="M507.42 0V-140H551.75L611.78 -46.03H614.33L612.21 -140H645.51V0H605.42L541.15 -99.27H538.81L540.72 0Z"/><path fill="#10201F" d="M4 -65.5H242.42Q246.42 -65.5 246.42 -61.5V-4Q246.42 0 242.42 0H4Q0 0 0 -4V-61.5Q0 -65.5 4 -65.5Z"/></svg></h3><dl><dt>What it covers</dt><dd>Ingredient prices and dish food cost only</dd><dt>After a price change</dt><dd>Dishes over target move to the front</dd><dt>What you need to start</dt><dd>A browser. Your pack sizes and portions</dd></dl></div></div></div>
+<p class="after">If you need stock counts or supplier ordering, a full system is the better fit.</p></section>
+<section class="faq"><h2>Questions</h2><div class="cols"><div><details><summary>What counts as food cost here?</summary><p>The ingredients in one serving, adjusted for the usable percentage, plus the box and utensils if you leave that option on. Sales tax, labor, propane and fuel are not included.</p></details><details><summary>What target should I use?</summary><p>Use the number you already run your truck on, or one your bookkeeper gives you. Halfpan does not pick it for you. The example uses 30% only to show how it works.</p></details><details><summary>Can it turn cups into pounds?</summary><p>No. Weight and volume need the density of each ingredient, so Halfpan tells you to use the same kind of unit you bought it in.</p></details></div><div><details><summary>Where are my numbers kept?</summary><p>In the browser on your device. Download a backup file to keep a copy or move to another phone.</p></details><details><summary>Does it read receipts or connect to my register?</summary><p>No. You type the new prices yourself.</p></details><details><summary>Is this accounting advice?</summary><p>No. It is a calculator. Ask an accountant about taxes and your books.</p></details></div></div></section>
+<section class="join" id="updates"><div class="pic" aria-hidden="true"></div><div class="txt"><h2>Tell us about your truck</h2><p>We are testing this with food truck owners. Leave your email to hear about changes, and tell us what is missing.</p>
 <form class="su" data-signup data-ok="You are on the list. Thank you.">
 <label for="su-email">Email</label><input id="su-email" type="email" name="email" required autocomplete="email">
 <label for="su-note">What do you serve? (optional)</label><textarea id="su-note" name="note" rows="3"></textarea>
 <label class="ck"><input type="checkbox" name="consent" value="1" required><span>I agree to receive email updates about this project from Bluluma Design. I can unsubscribe at any time.</span></label>
 <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-<button class="btn" type="submit">Send me updates</button></form>
-</div></section>
-<footer class="tray">
-<div class="cell"><svg xmlns="http://www.w3.org/2000/svg" viewBox="72.2 72.2 753.6 78.2" role="img" aria-label="Halfpan"><g transform="translate(74.2 74.2) scale(1.8555)"><path fill="#10201F" fill-rule="evenodd" d="M7 0H93Q100 0 100 7V11Q100 14 97 14H92.6L89.4 31Q87.7 40 78.5 40H21.5Q12.3 40 10.6 31L7.4 14H3Q0 14 0 11V7Q0 0 7 0ZM15.5 9L18.2 23H81.8L84.5 9Z"/></g><g transform="translate(300.6 148.4)"><path fill="#10201F" fill-rule="evenodd" d="M76.37 -16.7 76.32 -10.89Q76.32 -7.23 76.42 0.68Q75.73 1.61 65.58 1.61Q55.42 1.61 47.41 1.32Q47.31 1.22 46.48 0.1V-7.71L46.58 -22.71Q46.58 -24.9 46.09 -25.29Q45.61 -25.68 43.12 -25.68H42.43Q37.79 -25.68 35.11 -25.24V-18.41L35.01 0.49Q34.28 1.27 22.75 1.27H20.41Q10.45 1.27 5.91 0.98Q4.98 0.68 4.98 -5.96L5.27 -16.75L5.76 -60.5V-62.84Q5.81 -63.57 5.81 -67.94Q5.81 -72.31 6.35 -73.49H6.59Q9.81 -73.39 11.33 -73.39H16.8L22.71 -73.49H24.56Q32.86 -73.49 34.23 -71.58Q34.91 -70.61 34.91 -68.6L34.77 -62.5V-60.21L34.47 -50.54Q34.47 -49.46 34.62 -47.71H37.65L38.87 -47.66H42.77Q44.92 -47.66 47.17 -48V-59.57L47.22 -63.18V-66.55L47.17 -67.33V-69.82Q47.17 -72.71 47.44 -73.34Q47.71 -73.97 48.83 -73.97L49.8 -73.93H52.98L63.53 -74.22Q76.12 -74.22 76.12 -72.22V-68.75L76.17 -67.58L76.12 -65.04V-57.47L76.37 -26.32Q76.37 -25.54 76.27 -24.27V-21.92Q76.27 -20.36 76.37 -17.82Z M163.62 0.54Q163.57 1.17 160.94 1.17H156.45L153.42 1.22H150.44L145.7 1.27Q138.62 1.27 133.94 0.93Q133.79 0.88 133.59 0.34L133.35 -0.68Q132.91 -5.71 131.05 -10.4L110.16 -10.21Q109.96 -9.38 108.89 -5.27Q107.81 -1.17 107.28 0.93Q106.79 1.42 102.64 1.42L101.42 1.37H98.58L85.89 1.66H84.42L83.06 1.71H79.64Q79.3 1.37 78.91 0.83Q83.79 -16.06 92.14 -41.06L93.26 -44.53H93.21L94.53 -48.58Q95.17 -50.54 98.17 -59.42Q101.17 -68.31 101.93 -70.9Q102.69 -73.49 102.83 -73.58H110.94L128.27 -73.83L132.96 -73.58L136.82 -73.83Q139.75 -73.83 139.75 -72.66Q144.63 -59.03 152.78 -33.45Q160.94 -7.86 161.96 -4.69L162.65 -2.25Q162.99 -0.93 163.62 0.54Z M109.68 -43.07H131.68V-40.07H129.68L127.14 -29.07Q126.57 -26.07 123.57 -26.07H117.79Q114.79 -26.07 114.22 -29.07L111.68 -40.07H109.68Z M222.8 -18.75Q222.46 -17.38 222.46 -15.82V-14.7Q222.46 -12.11 222.8 -10.99Q222.8 -3.61 222.75 0.39Q222.46 1.66 174.56 1.66Q172.36 1.66 167.29 1.56Q166.5 0.1 166.5 -3.27L166.6 -6.45V-17.53L166.65 -26.81V-35.99L166.7 -50.78Q166.7 -54.88 166.6 -58.5V-59.03L166.46 -66.06Q166.46 -72.27 167.48 -74.12Q168.46 -74.07 170.17 -74.07H172.51L180.71 -74.17Q194.73 -74.17 196.14 -72.41L195.75 -55.37L195.61 -41.06L195.56 -40.48L195.36 -20.17L197.31 -19.04Q206.15 -19.58 214.43 -19.58Q222.71 -19.58 222.8 -18.75Z M284.57 -71.44 284.52 -66.89Q284.52 -60.21 284.33 -54.98Q278.61 -54.49 268.7 -54.49L257.42 -54.44V-53.03L257.32 -48.73Q257.32 -47.02 257.47 -45.41Q269.68 -46.44 275.56 -46.44Q281.45 -46.44 282.76 -45.56V-29.2Q282.76 -27.59 282.13 -27.05Q281.49 -26.51 280.18 -26.51H279.54L276.9 -26.61Q268.16 -26.12 257.52 -25.88L257.86 -6.45L257.81 -4.79V-0.2Q257.81 1.27 256.93 1.37L229 1.61Q228.91 1.32 228.27 0.29Q228.08 -2.93 228.08 -5.18L228.37 -73.1Q228.37 -73.73 235.01 -73.73L236.23 -73.68H239.55L263.13 -73.93L279.88 -73.73H281.54L282.28 -73.78Q283.64 -73.78 284.11 -73.17Q284.57 -72.56 284.57 -71.44Z M290.04 -32.28 290.14 -52.34V-72.71Q290.23 -72.75 291.06 -72.75H292.87Q293.9 -72.75 294.43 -72.85L300.49 -73.1Q302.83 -73.19 304.1 -73.19H311.87L326.22 -73.54Q329.15 -73.54 332.67 -73.29H333.01Q334.67 -73.39 335.11 -73.39Q344.87 -73.39 351.81 -67.19Q355.18 -64.21 357.13 -59.52Q359.08 -54.83 359.08 -49.83Q359.08 -44.82 358.06 -41.31Q357.03 -37.79 355.42 -35.35Q348.97 -25.49 330.47 -23.83L319.92 -23.39Q319.43 -11.67 319.43 -5.18L319.48 -3.66V0.29Q319.29 0.98 318.75 1.22L290.87 1.66Q290.04 -0.68 290.04 -5.86Z M315.71 -57.74H336.00V-54.74H334.00L331.73 -41.74Q331.21 -38.74 328.21 -38.74H323.50Q320.50 -38.74 319.98 -41.74L317.71 -54.74H315.71Z M441.75 0.54Q441.7 1.17 439.06 1.17H434.57L431.54 1.22H428.56L423.83 1.27Q416.75 1.27 412.06 0.93Q411.91 0.88 411.72 0.34L411.47 -0.68Q411.04 -5.71 409.18 -10.4L388.28 -10.21Q388.09 -9.38 387.01 -5.27Q385.94 -1.17 385.4 0.93Q384.91 1.42 380.76 1.42L379.54 1.37H376.71L364.01 1.66H362.55L361.18 1.71H357.76Q357.42 1.37 357.03 0.83Q361.91 -16.06 370.26 -41.06L371.39 -44.53H371.34L372.66 -48.58Q373.29 -50.54 376.29 -59.42Q379.3 -68.31 380.05 -70.9Q380.81 -73.49 380.96 -73.58H389.06L406.4 -73.83L411.08 -73.58L414.94 -73.83Q417.87 -73.83 417.87 -72.66Q422.75 -59.03 430.91 -33.45Q439.06 -7.86 440.09 -4.69L440.77 -2.25Q441.11 -0.93 441.75 0.54Z M387.80 -43.07H409.80V-40.07H407.80L405.26 -29.07Q404.69 -26.07 401.69 -26.07H395.91Q392.91 -26.07 392.34 -29.07L389.80 -40.07H387.80Z M518.36 -34.18 518.31 -30.91V-12.84L518.41 -4.25V-1.81L518.46 0.49Q518.16 0.88 516.06 0.88H514.79L499.46 1.07Q489.7 1.07 484.91 1.03Q484.18 0.24 479.59 -13.18L470.26 -37.94L468.51 -37.7L468.46 -32.71V-19.48L468.65 -6.25V-0.78Q468.65 1.42 467.68 1.51Q462.84 1.37 458.45 1.37H456.93L449.56 1.56H448.58L445.07 1.66L444.92 1.56Q443.31 0.05 443.31 -0.63V-1.51L443.36 -2.49L443.6 -21.53Q443.6 -52.88 444.19 -68.95L444.29 -73Q444.29 -73.44 477.93 -73.78Q478.22 -73.58 478.81 -71.63V-71.78L479.1 -70.8Q482.71 -60.45 487.89 -47.05Q493.07 -33.64 493.16 -33.35L494.82 -33.45L495.02 -73.24Q495.02 -73.63 502.15 -73.63L514.4 -73.39H518.02Q518.36 -57.23 518.36 -34.18Z"/></g></svg><p>Food cost calculator for food trucks. A calculator, not accounting or tax advice.</p></div>
-<div class="cell"><p><a href="/halfpan/app">Open the calculator</a></p></div>
-<div class="cell"><p><a href="#updates">Get updates</a></p></div>
-<div class="cell"><p><b>Not counted</b></p><p>Tax, labor, propane, fuel</p></div>
-<div class="cell"><p><b>Your data</b></p><p>Saved on your device</p></div>
-</footer>
+<button class="btn" type="submit">Send me updates</button></form></div></section>
+<footer class="pan"><div class="in"><div class="lg"><div class="ho"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-7.0 -147.0 659.5 154.0" role="img" aria-label="Halfpan"><title>Halfpan</title><path fill="#10201F" d="M67.98 -74.5 90.21 -140H113.63L135.86 -74.5H118.4L114.76 -86.81H89.09L85.45 -74.5ZM42.67 -74.5V-101.1H15.98V-74.5H0V-140H15.98V-114H42.67V-140H58.65V-74.5ZM196.6 -74.5V-140H246.42V-126.4H212.58V-110.82H242.85V-97.82H212.58V-74.5ZM145.09 -74.5V-140H161.07V-87.9H187.77V-74.5ZM111.58 -97.52 102.72 -127.5H101.13L92.26 -97.52H111.58Z"/><path fill="#10201F" d="M259.42 -140H319.42C347.42 -140 363.42 -118 363.42 -87.25C363.42 -56.5 347.42 -34.5 319.42 -34.5H296.42V0H259.42ZM296.42 -109V-65.5H313.42C321.42 -65.5 326.42 -72.5 326.42 -87.25C326.42 -102 321.42 -109 313.42 -109Z"/><path fill="#10201F" d="M361.42 0 408.42 -140H452.42L499.42 0H460.42L448.84 -34.5H412L400.42 0ZM422.41 -65.5H438.43L431.92 -92H428.92Z"/><path fill="#10201F" d="M507.42 0V-140H551.75L611.78 -46.03H614.33L612.21 -140H645.51V0H605.42L541.15 -99.27H538.81L540.72 0Z"/><path fill="#E4281C" d="M4 -65.5H242.42Q246.42 -65.5 246.42 -61.5V-4Q246.42 0 242.42 0H4Q0 0 0 -4V-61.5Q0 -65.5 4 -65.5Z"/></svg></div><div class="st"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-8.0 -207.1 402.1 215.1" role="img" aria-label="Halfpan"><title>Halfpan</title><path fill="#10201F" d="M0 -140H60C88 -140 104 -118 104 -87.25C104 -56.5 88 -34.5 60 -34.5H37V0H0ZM37 -109V-65.5H54C62 -65.5 67 -72.5 67 -87.25C67 -102 62 -109 54 -109Z"/><path fill="#10201F" d="M102 0 149 -140H193L240 0H201L189.42 -34.5H152.58L141 0ZM162.99 -65.5H179.01L172.5 -92H169.5Z"/><path fill="#10201F" d="M248 0V-140H292.33L352.36 -46.03H354.91L352.79 -140H386.09V0H346L281.73 -99.27H279.39L281.3 0Z"/><path fill="#10201F" d="M52.02 -149 69.02 -199.12H86.95L103.95 -149H90.59L87.8 -158.42H68.17L65.38 -149ZM32.65 -149V-169.35H12.23V-149H0V-199.12H12.23V-179.22H32.65V-199.12H44.88V-149ZM150.43 -149V-199.12H188.55V-188.71H162.65V-176.79H185.81V-166.84H162.65V-149ZM111.02 -149V-199.12H123.24V-159.25H143.67V-149ZM85.38 -166.62 78.59 -189.55H77.38L70.59 -166.62H85.38Z"/><path fill="#E4281C" d="M201.55 -199.12H382.09Q386.09 -199.12 386.09 -195.12V-153Q386.09 -149 382.09 -149H201.55Q197.55 -149 197.55 -153V-195.12Q197.55 -199.12 201.55 -199.12Z"/></svg></div></div>
+<div class="bits"><a href="/halfpan/app">Open the calculator</a><a href="#updates">Get updates</a><i class="br"></i><p>Food cost calculator for food trucks. A calculator, not accounting or tax advice. An early test by Bluluma Design.</p><p><b>Not counted</b><br>Tax, labor, propane, fuel</p><p><b>Your data</b><br>Saved on your device</p></div></div></footer>
 <script>
-/* keep keyboard users able to scroll the ticket rail */
-(function(){var r=document.querySelector('.heroRail .tickets');r.addEventListener('keydown',function(e){if(e.key==='ArrowRight'){r.scrollBy({left:200});e.preventDefault()}if(e.key==='ArrowLeft'){r.scrollBy({left:-200});e.preventDefault()}})})();
+(function(){
+var d=document,root=d.documentElement,box=d.getElementById('cs'),out=d.getElementById('out'),big=out.querySelector('.big'),say=out.querySelector('.say');
+/* same math as the calculator: 40 lb case, 88% usable, 30% target */
+var perOz=1/(40*16)/.88;
+function m(n){return '$'+n.toFixed(2)}
+function pct(x,over){for(var k=1;k<=3;k++){var t=x.toFixed(k);if(!over||+t>30)return t+'%'}return x.toFixed(4)+'%'}
+function run(){var raw=box.value.trim().replace(/^\$/,''),v=/^(\d+\.?\d*|\.\d+)$/.test(raw)?+raw:NaN;
+ var z=Math.min(1,2.05/Math.max(2,raw.length));box.style.cssText=raw.length>2?'font-size:'+z.toFixed(3)+'em;width:'+(1.36/z).toFixed(2)+'em;height:'+(1/z).toFixed(2)+'em':'';box.setAttribute('aria-invalid',!(v>0));
+ if(!(v>0)){big.textContent='--';say.textContent='Type a price above 0, digits only.';return}
+ [].forEach.call(d.querySelectorAll('[data-dish]'),function(li){var a=li.dataset.dish.split(',').map(Number),c=a[0]+a[2]*perOz*v,p=c/a[3]*100,o=p>30+1e-9,need=Math.ceil(c/.3*100-1e-7)/100,dl=c-a[1],room=a[3]*.3-c;
+  li.classList.toggle('over',o);li.querySelector('.pct').textContent=pct(p,o);li.querySelector('.flag').textContent=o?'OVER TARGET':'ON TARGET';
+  li.querySelector('.cost').textContent=m(c)+' cost on a '+m(a[3])+' plate';
+  li.querySelector('.keep').textContent=Math.abs(dl)<.005?'Same cost as last prices':'You keep '+m(Math.abs(dl))+(dl>0?' less':' more')+' per serving';
+  li.querySelector('.act').textContent=o?'Charge '+m(need)+' to get back to 30%':'Room for '+m(Math.max(0,room))+' more cost';
+  if(a[2]===7){big.textContent=pct(p,o);out.style.setProperty('--g',Math.max(.78,Math.min(1.2,1+(p-30.7)*.035)).toFixed(3));
+   say.innerHTML=o?'<b>Over the 30% target.</b> Charge '+m(need)+' to get back to 30%.':'<b>On target.</b> Room for '+m(Math.max(0,room))+' more cost.'}});
+ var n=d.querySelectorAll('.dish.over').length,w=['zero','one','two','three','four','five','six'];d.querySelector('.roll h2').textContent='Six dishes, '+w[n]+' over target'}
+box.addEventListener('input',run);box.addEventListener('focus',function(){box.select()});
+[].forEach.call(d.querySelectorAll('[data-step]'),function(b){b.addEventListener('click',function(){var v=parseFloat(box.value.replace('$',''))||0;v=Math.min(999,Math.max(1,v+(+b.dataset.step)));box.value=v%1?v.toFixed(2):v;run()})});
+var ul=d.querySelector('.sheet ul');
+ul.addEventListener('keydown',function(e){if(e.target!==ul)return;if(e.key==='ArrowRight'){ul.scrollBy({left:250});e.preventDefault()}if(e.key==='ArrowLeft'){ul.scrollBy({left:-250});e.preventDefault()}});
+/* plates land on the paper one by one */
+if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion:reduce)').matches){root.classList.add('js');var L=[].slice.call(d.querySelectorAll('.dish'));L.forEach(function(x){x.classList.add('wait')});
+ var io=new IntersectionObserver(function(e){if(e.some(function(x){return x.isIntersecting})){io.disconnect();L.forEach(function(x,i){setTimeout(function(){x.classList.remove('wait')},120+i*130)})}},{threshold:.15});io.observe(ul)}
+})();
 </script>

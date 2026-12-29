@@ -1,27 +1,27 @@
-<style>@import url('https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Bowlby+One&display=swap');
-:root{--teal:#00A39A;--ink:#10201F;--steel:#E3E8EA;--paper:#fff;--line:#b9c4c7;--err:#9B1C1C}
+<style>@import url('https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Schibsted+Grotesk:wght@400;600;700;800&display=swap');
+:root{--teal:#19B5AB;--red:#E4281C;--yel:#FFC629;--ink:#10201F;--steel:#F7F3EA;--paper:#fff;--line:#c9c2b2;--err:#9B1C1C}
 *{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;background:var(--steel);color:var(--ink);font:400 17px/1.5 Barlow,"Segoe UI",Helvetica,sans-serif}
-h1,h2,h3,.bowl{font-family:"Bowlby One",Impact,sans-serif;font-weight:400;line-height:1.12;margin:0}
+body{margin:0;background:var(--steel);color:var(--ink);font:400 17px/1.5 "Schibsted Grotesk","Helvetica Neue",Arial,sans-serif}
+h1,h2,h3,.bowl{font-family:"Bricolage Grotesque","Arial Black",Arial,sans-serif;font-weight:800;letter-spacing:-.02em;line-height:1.04;margin:0}
 a{color:var(--ink)}
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px;box-shadow:0 0 0 6px #fff}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 20px;border:2px solid var(--ink);border-radius:4px;background:var(--ink);color:#fff;font:700 17px Barlow,sans-serif;cursor:pointer;text-decoration:none;text-align:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 20px;border:2px solid var(--ink);border-radius:4px;background:var(--ink);color:#fff;font:700 17px "Schibsted Grotesk","Helvetica Neue",Arial,sans-serif;cursor:pointer;text-decoration:none;text-align:center}
 .btn.alt{background:transparent;color:var(--ink)}
 .rail{position:relative;padding-top:4px}
-.rail:before{content:"";position:absolute;left:0;right:0;top:0;height:18px;background:linear-gradient(#f7f9f9 0 3px,#93a3a7 3px 14px,#5c6c70 14px);z-index:1}
+.rail:before{content:"";position:absolute;left:0;right:0;top:0;height:18px;background:transparent;z-index:1}
 .tickets{display:flex;gap:14px;overflow-x:auto;padding:12px 4px 22px;margin:0;list-style:none;align-items:flex-start;position:relative;z-index:2}
-.tk{flex:0 0 214px;background:var(--paper);color:var(--ink);padding:22px 14px 16px;position:relative;box-shadow:0 8px 14px rgba(16,32,31,.18)}
-.tk:before{content:"";position:absolute;left:50%;top:-10px;width:56px;height:22px;margin-left:-28px;background:var(--ink);border-radius:3px}
+.tk{flex:0 0 214px;background:var(--paper);color:var(--ink);padding:22px 14px 16px;position:relative;box-shadow:5px 6px 0 var(--ink)}
+.tk:before{content:"";position:absolute;left:50%;top:-10px;width:56px;height:22px;margin-left:-28px;background:transparent;border-radius:3px}
 .tk:after{content:"";position:absolute;left:0;right:0;bottom:-7px;height:8px;background:linear-gradient(135deg,var(--paper) 50%,transparent 50%) 0 0/12px 8px,linear-gradient(225deg,var(--paper) 50%,transparent 50%) 0 0/12px 8px}
-.tk h3{font:700 18px/1.2 Barlow,sans-serif;min-height:44px}
-.tk .pct{font:400 42px/1.1 "Bowlby One",Impact,sans-serif;margin:6px 0 0;overflow-wrap:anywhere}
+.tk h3{font:700 18px/1.2 "Schibsted Grotesk","Helvetica Neue",Arial,sans-serif;min-height:44px}
+.tk .pct{font:400 42px/1.1 "Bagel Fat One","Arial Black",Arial,sans-serif;margin:6px 0 0;overflow-wrap:anywhere}
 .tk p{margin:4px 0;font-size:15px;line-height:1.35}
 .tk .rule{border-top:2px dashed var(--line);margin-top:8px;padding-top:8px}
-.tk .flag{display:inline-block;font:700 14px Barlow,sans-serif;letter-spacing:.06em;border:2px solid currentColor;padding:1px 7px}
-.tk.over{background:var(--ink);color:#fff;transform:rotate(-1.6deg)}
-.tk.over:before{background:var(--teal)}
-.tk.over:after{background:linear-gradient(135deg,var(--ink) 50%,transparent 50%) 0 0/12px 8px,linear-gradient(225deg,var(--ink) 50%,transparent 50%) 0 0/12px 8px}
-.tk.over .rule{border-color:#566}
+.tk .flag{display:inline-block;font:700 14px "Schibsted Grotesk","Helvetica Neue",Arial,sans-serif;letter-spacing:.06em;border:2px solid currentColor;padding:1px 7px}
+.tk.over{background:var(--red);color:#fff;transform:rotate(-1.6deg)}
+.tk.over:before{background:transparent}
+.tk.over:after{background:linear-gradient(135deg,var(--red) 50%,transparent 50%) 0 0/12px 8px,linear-gradient(225deg,var(--red) 50%,transparent 50%) 0 0/12px 8px}
+.tk.over .rule{border-color:#fff}
 .su{display:grid;gap:12px;max-width:520px}
 .su label{font-weight:600}
 .su input[type=email],.su textarea{width:100%;font:inherit;padding:10px;border:2px solid var(--ink);border-radius:4px;background:#fff;color:var(--ink);min-height:48px}
@@ -34,21 +34,21 @@ a{color:var(--ink)}
 .strip{font-size:13px;padding:3px 10px}
 header.top{background:var(--teal);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 max(14px,calc(50% - 560px))}
 header.top a{display:flex;min-height:52px;align-items:center}
-header.top svg{width:200px;height:auto;display:block}
+header.top svg{width:178px;height:auto;display:block}
 header.top span{font-weight:600;font-size:14px;text-align:right;line-height:1.2}
 nav.tabs{display:flex;background:var(--teal);padding:0 max(8px,calc(50% - 566px));gap:4px;overflow-x:auto}
-nav.tabs button{min-height:46px;border:0;background:transparent;color:var(--ink);font:700 16px Barlow,sans-serif;padding:0 14px;cursor:pointer;border-radius:8px 8px 0 0;white-space:nowrap}
+nav.tabs button{min-height:46px;border:0;background:transparent;color:var(--ink);font:700 16px "Schibsted Grotesk","Helvetica Neue",Arial,sans-serif;padding:0 14px;cursor:pointer;border-radius:8px 8px 0 0;white-space:nowrap}
 nav.tabs button[aria-selected=true]{background:var(--steel)}
 main{max-width:1148px;margin:0 auto;padding:12px 14px 120px}
 h1,h2.h1{font-size:clamp(23px,4vw,38px);margin:0}
 h2{font-size:22px;margin:26px 0 10px}
 .sub{margin:6px 0 10px}
-.ex{background:#fff;border-left:8px solid var(--teal);padding:8px 12px;margin:0 0 10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;font-size:15px}
+.ex{background:#fff;border-left:8px solid var(--yel);padding:8px 12px;margin:0 0 10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;font-size:15px}
 .ex .btn{min-height:44px;padding:6px 12px;font-size:15px}
 .ctl{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 6px}
 .f{display:flex;flex-direction:column;gap:2px;min-width:0}
 .f label{font-weight:600;font-size:14px}
-input[type=text],input[type=date],select{font:600 17px Barlow,sans-serif;color:var(--ink);background:#fff;border:2px solid #60777b;border-radius:4px;min-height:44px;padding:6px 8px;width:100%}
+input[type=text],input[type=date],select{font:600 17px "Schibsted Grotesk","Helvetica Neue",Arial,sans-serif;color:var(--ink);background:#fff;border:2px solid #5d6a66;border-radius:4px;min-height:44px;padding:6px 8px;width:100%}
 input[aria-invalid=true],select[aria-invalid=true]{border-color:var(--err);background:#fff5f4}
 .err{color:var(--err);font-size:14px;font-weight:600;line-height:1.3;max-width:320px}
 .err:empty{display:none}
@@ -61,18 +61,18 @@ input[aria-invalid=true],select[aria-invalid=true]{border-color:var(--err);backg
 .row.head{grid-column:1/-1}
 .wide{grid-column:1/-1}
 .line{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:start;border-top:1px dashed var(--line);padding-top:8px}
-.x{min-height:44px;min-width:44px;background:#fff;border:2px solid #60777b;border-radius:4px;cursor:pointer;font:700 15px Barlow,sans-serif;color:var(--ink);padding:0 10px}
+.x{min-height:44px;min-width:44px;background:#fff;border:2px solid #5d6a66;border-radius:4px;cursor:pointer;font:700 15px "Schibsted Grotesk","Helvetica Neue",Arial,sans-serif;color:var(--ink);padding:0 10px}
 .line .x{margin-top:21px}
 .dock{position:fixed;left:0;right:0;bottom:0;background:var(--ink);color:#fff;padding:8px max(14px,calc(50% - 560px));display:flex;gap:12px;align-items:center;justify-content:space-between;z-index:20}
 .dock p{margin:0;font-weight:600;font-size:15px;line-height:1.25}
-.dock .btn{background:var(--teal);border-color:var(--teal);color:var(--ink);flex:none}
+.dock .btn{background:var(--yel);border-color:var(--yel);color:var(--ink);flex:none}
 .dock .btn:focus-visible{outline-color:#fff;box-shadow:none}
 .note{font-size:15px}
 .box{background:#fff;padding:16px;margin:0 0 12px}
-@media(max-width:560px){nav.tabs{gap:0;padding:0 6px}nav.tabs button{flex:1 1 auto;padding:0 4px;font-size:14px}.ex{flex-wrap:nowrap;font-size:13px;line-height:1.3;padding:6px 10px}.ex .btn{font-size:13px;flex:0 0 108px}.sub{font-size:15px}header.top span{display:none}header.top svg{width:180px}.line{grid-template-columns:1fr 1fr auto}.line .f:first-child{grid-column:1/-1}.line .x{margin-top:21px}.dock .btn{padding:10px 12px;font-size:15px}.tk{flex-basis:196px}}
+@media(max-width:560px){nav.tabs{gap:0;padding:0 6px}nav.tabs button{flex:1 1 auto;padding:0 4px;font-size:14px}.ex{flex-wrap:nowrap;font-size:13px;line-height:1.3;padding:6px 10px}.ex .btn{font-size:13px;flex:0 0 108px}.sub{font-size:15px}header.top span{display:none}header.top svg{width:164px}.line{grid-template-columns:1fr 1fr auto}.line .f:first-child{grid-column:1/-1}.line .x{margin-top:21px}.dock .btn{padding:10px 12px;font-size:15px}.tk{flex-basis:196px}}
 </style>
 <div class="strip">Early test. Free to use while we test.</div>
-<header class="top"><a href="/halfpan" aria-label="Halfpan home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="72.2 72.2 753.6 78.2" role="img" aria-label="Halfpan"><g transform="translate(74.2 74.2) scale(1.8555)"><path fill="#10201F" fill-rule="evenodd" d="M7 0H93Q100 0 100 7V11Q100 14 97 14H92.6L89.4 31Q87.7 40 78.5 40H21.5Q12.3 40 10.6 31L7.4 14H3Q0 14 0 11V7Q0 0 7 0ZM15.5 9L18.2 23H81.8L84.5 9Z"/></g><g transform="translate(300.6 148.4)"><path fill="#10201F" fill-rule="evenodd" d="M76.37 -16.7 76.32 -10.89Q76.32 -7.23 76.42 0.68Q75.73 1.61 65.58 1.61Q55.42 1.61 47.41 1.32Q47.31 1.22 46.48 0.1V-7.71L46.58 -22.71Q46.58 -24.9 46.09 -25.29Q45.61 -25.68 43.12 -25.68H42.43Q37.79 -25.68 35.11 -25.24V-18.41L35.01 0.49Q34.28 1.27 22.75 1.27H20.41Q10.45 1.27 5.91 0.98Q4.98 0.68 4.98 -5.96L5.27 -16.75L5.76 -60.5V-62.84Q5.81 -63.57 5.81 -67.94Q5.81 -72.31 6.35 -73.49H6.59Q9.81 -73.39 11.33 -73.39H16.8L22.71 -73.49H24.56Q32.86 -73.49 34.23 -71.58Q34.91 -70.61 34.91 -68.6L34.77 -62.5V-60.21L34.47 -50.54Q34.47 -49.46 34.62 -47.71H37.65L38.87 -47.66H42.77Q44.92 -47.66 47.17 -48V-59.57L47.22 -63.18V-66.55L47.17 -67.33V-69.82Q47.17 -72.71 47.44 -73.34Q47.71 -73.97 48.83 -73.97L49.8 -73.93H52.98L63.53 -74.22Q76.12 -74.22 76.12 -72.22V-68.75L76.17 -67.58L76.12 -65.04V-57.47L76.37 -26.32Q76.37 -25.54 76.27 -24.27V-21.92Q76.27 -20.36 76.37 -17.82Z M163.62 0.54Q163.57 1.17 160.94 1.17H156.45L153.42 1.22H150.44L145.7 1.27Q138.62 1.27 133.94 0.93Q133.79 0.88 133.59 0.34L133.35 -0.68Q132.91 -5.71 131.05 -10.4L110.16 -10.21Q109.96 -9.38 108.89 -5.27Q107.81 -1.17 107.28 0.93Q106.79 1.42 102.64 1.42L101.42 1.37H98.58L85.89 1.66H84.42L83.06 1.71H79.64Q79.3 1.37 78.91 0.83Q83.79 -16.06 92.14 -41.06L93.26 -44.53H93.21L94.53 -48.58Q95.17 -50.54 98.17 -59.42Q101.17 -68.31 101.93 -70.9Q102.69 -73.49 102.83 -73.58H110.94L128.27 -73.83L132.96 -73.58L136.82 -73.83Q139.75 -73.83 139.75 -72.66Q144.63 -59.03 152.78 -33.45Q160.94 -7.86 161.96 -4.69L162.65 -2.25Q162.99 -0.93 163.62 0.54Z M109.68 -43.07H131.68V-40.07H129.68L127.14 -29.07Q126.57 -26.07 123.57 -26.07H117.79Q114.79 -26.07 114.22 -29.07L111.68 -40.07H109.68Z M222.8 -18.75Q222.46 -17.38 222.46 -15.82V-14.7Q222.46 -12.11 222.8 -10.99Q222.8 -3.61 222.75 0.39Q222.46 1.66 174.56 1.66Q172.36 1.66 167.29 1.56Q166.5 0.1 166.5 -3.27L166.6 -6.45V-17.53L166.65 -26.81V-35.99L166.7 -50.78Q166.7 -54.88 166.6 -58.5V-59.03L166.46 -66.06Q166.46 -72.27 167.48 -74.12Q168.46 -74.07 170.17 -74.07H172.51L180.71 -74.17Q194.73 -74.17 196.14 -72.41L195.75 -55.37L195.61 -41.06L195.56 -40.48L195.36 -20.17L197.31 -19.04Q206.15 -19.58 214.43 -19.58Q222.71 -19.58 222.8 -18.75Z M284.57 -71.44 284.52 -66.89Q284.52 -60.21 284.33 -54.98Q278.61 -54.49 268.7 -54.49L257.42 -54.44V-53.03L257.32 -48.73Q257.32 -47.02 257.47 -45.41Q269.68 -46.44 275.56 -46.44Q281.45 -46.44 282.76 -45.56V-29.2Q282.76 -27.59 282.13 -27.05Q281.49 -26.51 280.18 -26.51H279.54L276.9 -26.61Q268.16 -26.12 257.52 -25.88L257.86 -6.45L257.81 -4.79V-0.2Q257.81 1.27 256.93 1.37L229 1.61Q228.91 1.32 228.27 0.29Q228.08 -2.93 228.08 -5.18L228.37 -73.1Q228.37 -73.73 235.01 -73.73L236.23 -73.68H239.55L263.13 -73.93L279.88 -73.73H281.54L282.28 -73.78Q283.64 -73.78 284.11 -73.17Q284.57 -72.56 284.57 -71.44Z M290.04 -32.28 290.14 -52.34V-72.71Q290.23 -72.75 291.06 -72.75H292.87Q293.9 -72.75 294.43 -72.85L300.49 -73.1Q302.83 -73.19 304.1 -73.19H311.87L326.22 -73.54Q329.15 -73.54 332.67 -73.29H333.01Q334.67 -73.39 335.11 -73.39Q344.87 -73.39 351.81 -67.19Q355.18 -64.21 357.13 -59.52Q359.08 -54.83 359.08 -49.83Q359.08 -44.82 358.06 -41.31Q357.03 -37.79 355.42 -35.35Q348.97 -25.49 330.47 -23.83L319.92 -23.39Q319.43 -11.67 319.43 -5.18L319.48 -3.66V0.29Q319.29 0.98 318.75 1.22L290.87 1.66Q290.04 -0.68 290.04 -5.86Z M315.71 -57.74H336.00V-54.74H334.00L331.73 -41.74Q331.21 -38.74 328.21 -38.74H323.50Q320.50 -38.74 319.98 -41.74L317.71 -54.74H315.71Z M441.75 0.54Q441.7 1.17 439.06 1.17H434.57L431.54 1.22H428.56L423.83 1.27Q416.75 1.27 412.06 0.93Q411.91 0.88 411.72 0.34L411.47 -0.68Q411.04 -5.71 409.18 -10.4L388.28 -10.21Q388.09 -9.38 387.01 -5.27Q385.94 -1.17 385.4 0.93Q384.91 1.42 380.76 1.42L379.54 1.37H376.71L364.01 1.66H362.55L361.18 1.71H357.76Q357.42 1.37 357.03 0.83Q361.91 -16.06 370.26 -41.06L371.39 -44.53H371.34L372.66 -48.58Q373.29 -50.54 376.29 -59.42Q379.3 -68.31 380.05 -70.9Q380.81 -73.49 380.96 -73.58H389.06L406.4 -73.83L411.08 -73.58L414.94 -73.83Q417.87 -73.83 417.87 -72.66Q422.75 -59.03 430.91 -33.45Q439.06 -7.86 440.09 -4.69L440.77 -2.25Q441.11 -0.93 441.75 0.54Z M387.80 -43.07H409.80V-40.07H407.80L405.26 -29.07Q404.69 -26.07 401.69 -26.07H395.91Q392.91 -26.07 392.34 -29.07L389.80 -40.07H387.80Z M518.36 -34.18 518.31 -30.91V-12.84L518.41 -4.25V-1.81L518.46 0.49Q518.16 0.88 516.06 0.88H514.79L499.46 1.07Q489.7 1.07 484.91 1.03Q484.18 0.24 479.59 -13.18L470.26 -37.94L468.51 -37.7L468.46 -32.71V-19.48L468.65 -6.25V-0.78Q468.65 1.42 467.68 1.51Q462.84 1.37 458.45 1.37H456.93L449.56 1.56H448.58L445.07 1.66L444.92 1.56Q443.31 0.05 443.31 -0.63V-1.51L443.36 -2.49L443.6 -21.53Q443.6 -52.88 444.19 -68.95L444.29 -73Q444.29 -73.44 477.93 -73.78Q478.22 -73.58 478.81 -71.63V-71.78L479.1 -70.8Q482.71 -60.45 487.89 -47.05Q493.07 -33.64 493.16 -33.35L494.82 -33.45L495.02 -73.24Q495.02 -73.63 502.15 -73.63L514.4 -73.39H518.02Q518.36 -57.23 518.36 -34.18Z"/></g></svg></a><span>Food cost calculator<br>for food trucks</span></header>
+<header class="top"><a href="/halfpan" aria-label="Halfpan home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-7.0 -147.0 659.5 154.0" role="img" aria-label="Halfpan"><title>Halfpan</title><path fill="#10201F" d="M67.98 -74.5 90.21 -140H113.63L135.86 -74.5H118.4L114.76 -86.81H89.09L85.45 -74.5ZM42.67 -74.5V-101.1H15.98V-74.5H0V-140H15.98V-114H42.67V-140H58.65V-74.5ZM196.6 -74.5V-140H246.42V-126.4H212.58V-110.82H242.85V-97.82H212.58V-74.5ZM145.09 -74.5V-140H161.07V-87.9H187.77V-74.5ZM111.58 -97.52 102.72 -127.5H101.13L92.26 -97.52H111.58Z"/><path fill="#10201F" d="M259.42 -140H319.42C347.42 -140 363.42 -118 363.42 -87.25C363.42 -56.5 347.42 -34.5 319.42 -34.5H296.42V0H259.42ZM296.42 -109V-65.5H313.42C321.42 -65.5 326.42 -72.5 326.42 -87.25C326.42 -102 321.42 -109 313.42 -109Z"/><path fill="#10201F" d="M361.42 0 408.42 -140H452.42L499.42 0H460.42L448.84 -34.5H412L400.42 0ZM422.41 -65.5H438.43L431.92 -92H428.92Z"/><path fill="#10201F" d="M507.42 0V-140H551.75L611.78 -46.03H614.33L612.21 -140H645.51V0H605.42L541.15 -99.27H538.81L540.72 0Z"/><path fill="#E4281C" d="M4 -65.5H242.42Q246.42 -65.5 246.42 -61.5V-4Q246.42 0 242.42 0H4Q0 0 0 -4V-61.5Q0 -65.5 4 -65.5Z"/></svg></a><span>Food cost calculator<br>for food trucks</span></header>
 <nav class="tabs" role="tablist" aria-label="Sections">
 <button role="tab" id="tab-trip" aria-selected="true" data-tab="trip">This trip</button>
 <button role="tab" id="tab-dishes" aria-selected="false" data-tab="dishes">Dishes</button>

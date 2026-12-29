@@ -1,0 +1,758 @@
+<style>
+:root{--bg:#f7f7f5;--card:#fff;--ink:#1c2226;--mute:#4c565d;--line:#d5d9dc;--acc:#0f4c5c;--bad:#a1231b}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:0 16px 24px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 0;border-bottom:2px solid var(--acc)}
+.name{font-weight:700;font-size:20px;color:var(--acc)}
+h1{font-size:15px;font-weight:600;color:var(--mute);margin:0}
+h2{font-size:21px;margin:0 0 8px}
+h3{font-size:17px;margin:14px 0 4px;overflow-wrap:anywhere}
+p{margin:6px 0}
+section{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px;margin:14px 0}
+button{font:600 16px/1.2 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;min-height:44px;min-width:44px;padding:8px 14px;border:1px solid var(--acc);border-radius:6px;background:#fff;color:var(--acc);cursor:pointer;touch-action:manipulation}
+button.primary{background:var(--acc);color:#fff}
+button.danger{border-color:var(--bad);color:var(--bad)}
+button:disabled{border-color:#8b9296;color:#5d666c;background:#eceeef;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #c46a00;outline-offset:2px}
+input,select,textarea{font:400 16px/1.3 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--ink);background:#fff;border:1px solid #6b747a;border-radius:6px;min-height:44px;padding:8px;width:100%;min-width:0}
+input[type=checkbox]{width:22px;height:22px;min-height:22px;flex:0 0 22px;margin:0}
+[aria-invalid=true]{border:2px solid var(--bad)}
+label{font-weight:600;font-size:15px;display:block}
+.err{color:var(--bad);font-weight:600;font-size:15px;margin:2px 0;overflow-wrap:anywhere}
+.hint{color:var(--mute);font-size:14px}
+.bar{border:1px solid var(--line);border-left:5px solid var(--acc);background:#fff;padding:8px 12px;margin:12px 0;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}
+.bar.bad{border-left-color:var(--bad)}
+.answer{font-size:27px;line-height:1.3;font-weight:700;margin:4px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.f{min-width:0}
+.item{border-top:1px solid var(--line);padding:10px 0;display:flex;flex-wrap:wrap;gap:8px 12px;justify-content:space-between;align-items:flex-start}
+.item>div{flex:1 1 260px;min-width:0;overflow-wrap:anywhere}
+.item h3{margin:0}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.tag{font-size:13px;font-weight:600;border:1px solid var(--mute);border-radius:4px;padding:0 5px;color:var(--mute);white-space:nowrap}
+.flag{color:var(--bad);font-weight:600}
+ul{margin:4px 0;padding-left:20px}
+li{overflow-wrap:anywhere}
+.shelfrow{border-top:1px solid var(--line);padding:10px 0}
+.shelfrow h3{margin:0 0 4px}
+.nums{font-size:17px}
+.rows .r{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.4fr) minmax(0,.8fr);gap:8px;border-top:1px solid var(--line);padding:10px 0;align-items:end}
+.rows .r .rm{grid-column:1/-1;justify-self:start}
+.rows .r .err{grid-column:1/-1}
+.check{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:400}
+details summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600;color:var(--acc)}
+.toast{position:sticky;bottom:8px;background:var(--ink);color:#fff;border-radius:6px;padding:8px 8px 8px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;z-index:3;margin:10px 0}
+.toast span{flex:1 1 180px;min-width:0;overflow-wrap:anywhere}
+.hp{position:absolute!important;left:-9999px!important;width:1px!important;height:1px!important;min-height:0!important}
+.pre{white-space:pre-wrap;overflow-wrap:anywhere;width:100%;min-height:200px;font:14px/1.4 ui-monospace,Menlo,Consolas,monospace}
+footer{font-size:14px;color:var(--mute);padding:8px 0}
+#printSheet{display:none}
+@media (max-width:620px){.grid2{grid-template-columns:1fr}.rows .r{grid-template-columns:repeat(3,minmax(0,1fr))}.rows .r .wide{grid-column:span 2}.answer{font-size:23px}}
+@media print{
+ html,body{background:#fff}
+ .wrap>*{display:none!important}
+ .wrap>#printSheet{display:block!important}
+ #printSheet{font-size:13px}
+ #printSheet .pr{border-bottom:1px solid #999;padding:6px 0;break-inside:avoid;overflow-wrap:anywhere}
+ .box{display:inline-block;width:13px;height:13px;border:1.5px solid #000;margin-right:8px;vertical-align:-2px}
+}
+</style>
+<div class="wrap">
+<header><span class="name">Pleatround</span><button type="button" id="howBtn" aria-expanded="false">How it works</button></header>
+<h1>Filter round: units to visit, filters to carry, cartons to buy</h1>
+<section id="how" hidden>
+ <h2>How it works</h2>
+ <ol>
+  <li>Add each air handler or rooftop unit, its filter sizes, how often you change them and when they were last changed.</li>
+  <li>Type what is on the shelf in the Order list, and how many filters come in a carton.</li>
+  <li>Walk the round. Tap "Mark changed" at each unit. The filters come off the shelf count and the order list updates.</li>
+ </ol>
+ <p>Intervals are your own choice. Check the equipment manual.</p>
+ <button type="button" id="howClose">Close</button>
+</section>
+<div class="bar" id="exBar" hidden><span><b>Example data.</b> These units and shelf counts are made up. Example dates move with today.</span><button type="button" id="clearEx">Clear example data</button></div>
+<div class="bar bad" id="storeWarn" role="alert" hidden></div>
+<div class="bar bad" id="corrupt" role="alert" hidden><span>The saved data in this browser could not be read. It has not been changed, and nothing you do now is saved over it.</span><span class="acts"><button type="button" id="dlBad">Download the unreadable data</button><button type="button" class="danger" id="freshBtn">Start fresh</button></span><span id="freshAsk" hidden>This deletes the unreadable data. <button type="button" class="danger" id="freshYes">Yes, delete it</button> <button type="button" id="freshNo">Keep it</button></span></div>
+
+<main>
+<section aria-labelledby="hRound">
+ <h2 id="hRound">The next round</h2>
+ <div aria-live="polite"><p class="answer" id="answer"></p><p id="progress"></p></div>
+ <div class="grid2">
+  <div class="f"><label for="until">Include units due on or before</label><input type="date" id="until" min="2000-01-01" max="2100-12-31" aria-describedby="untilErr"><p class="err" id="untilErr" role="alert"></p></div>
+  <div class="f"><label for="changedOn">Date to record when you mark a unit changed</label><input type="date" id="changedOn" min="2000-01-01" max="2100-12-31" aria-describedby="changedErr"><p class="err" id="changedErr" role="alert"></p></div>
+ </div>
+ <p class="hint" id="todayLine"></p>
+ <div id="todo"></div>
+ <div id="done"></div>
+</section>
+
+<section aria-labelledby="hOrder">
+ <h2 id="hOrder">Order list and shelf</h2>
+ <p class="hint">Carry and buy counts cover only units still to do. A blank shelf count means none. Leave filters per carton blank to count single filters.</p>
+ <div id="shelf"></div>
+ <div id="leftOut"></div>
+ <p class="nums" id="totals" aria-live="polite"></p>
+ <div class="acts"><button type="button" class="primary" id="printBtn">Print round sheet</button><button type="button" id="copyBtn">Copy as text</button></div>
+ <div id="copyBox" hidden><label for="copyText">Select all and copy</label><textarea id="copyText" class="pre" readonly></textarea></div>
+</section>
+
+<section aria-labelledby="hUnits">
+ <h2 id="hUnits">Units</h2>
+ <button type="button" class="primary" id="addUnit">Add a unit</button>
+ <form id="unitForm" novalidate hidden>
+  <h3 id="formTitle"></h3>
+  <div class="grid2">
+   <div class="f"><label for="uName">Unit name</label><input id="uName" maxlength="60" autocomplete="off"><p class="err" data-for="uName"></p></div>
+   <div class="f"><label for="uWhere">Where it is (optional)</label><input id="uWhere" maxlength="60" autocomplete="off"><p class="err" data-for="uWhere"></p></div>
+   <div class="f"><label for="uEvery">Change every</label><input id="uEvery" inputmode="numeric" autocomplete="off"><p class="err" data-for="uEvery"></p></div>
+   <div class="f"><label for="uUnit">Months or days</label><select id="uUnit"><option value="m">months</option><option value="d">days</option></select></div>
+   <div class="f"><label for="uLast">Last changed</label><input type="date" id="uLast" min="2000-01-01" max="2100-12-31"><p class="err" data-for="uLast"></p></div>
+   <div class="f"><label class="check"><input type="checkbox" id="uUnknown">Last change not known (counts as due now)</label></div>
+  </div>
+  <div class="f"><label for="uNotes">Notes (optional)</label><textarea id="uNotes" maxlength="300" rows="2"></textarea></div>
+  <h3>Filters in this unit</h3>
+  <p class="hint">Inches, as printed on the frame. Decimals are fine.</p>
+  <div class="rows" id="rows"></div>
+  <button type="button" id="addRow">Add another filter size</button>
+  <p class="err" id="formErr" role="alert"></p>
+  <div class="acts"><button type="submit" class="primary">Save unit</button><button type="button" id="cancelForm">Cancel</button></div>
+ </form>
+ <div id="units"></div>
+ <div id="binBox" hidden><h3>Recently deleted</h3><p class="hint">The last 10 deleted units.</p><div id="bin"></div></div>
+</section>
+
+<section aria-labelledby="hSet">
+ <h2 id="hSet">Settings and backup</h2>
+ <p>Your units and shelf counts stay only in this browser on this device. Clearing browser data removes them, so export a backup now and then.</p>
+ <div class="acts"><button type="button" id="howAgain">Show how it works</button><button type="button" id="exportBtn">Export backup</button><button type="button" id="importBtn">Import backup</button><input type="file" id="importFile" hidden accept=".json,application/json"></div>
+ <p class="err" id="importErr" role="alert"></p>
+ <div id="importAsk" class="bar" hidden><span id="importText"></span><span class="acts"><button type="button" class="primary" id="importYes">Replace my data</button><button type="button" id="importNo">Cancel</button></span></div>
+</section>
+</main>
+
+<div class="toast" id="toast" hidden><span id="msg" role="status"></span><span class="acts"><button type="button" id="undoBtn">Undo</button><button type="button" id="msgClose">Close</button></span></div>
+
+<section aria-labelledby="hFb">
+ <h2 id="hFb">Tell us what is missing</h2>
+ <p class="hint">This form is separate from your unit data. It sends only what you type here.</p>
+ <form data-signup data-ok="Thanks. We got it.">
+  <p><label for="fbEmail">Email</label><input id="fbEmail" type="email" name="email" required autocomplete="email"></p>
+  <p><label for="fbNote">Note</label><textarea id="fbNote" name="note" rows="3"></textarea></p>
+  <label class="check"><input type="checkbox" name="consent" value="1" required>I agree to receive email updates about this project from Bluluma Design. I can unsubscribe at any time.</label>
+  <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <p><button type="submit">Send</button></p>
+ </form>
+</section>
+<footer>&copy; 2026 BluLuma &middot; Early test. Free to use while we test.</footer>
+<div id="printSheet"></div>
+</div>
+<script>
+(function(){
+'use strict';
+/* ---------- pure calc ---------- */
+var MIN='2000-01-01',MAX='2100-12-31';
+function pad(n,l){n=String(n);while(n.length<(l||2))n='0'+n;return n}
+function parts(s){return [+s.slice(0,-6),+s.slice(-5,-3),+s.slice(-2)]}
+function utc(y,m,d){var t=new Date(Date.UTC(2000,0,1,12));t.setUTCFullYear(y,m-1,d);return t}
+function fromUtc(t){return pad(t.getUTCFullYear(),4)+'-'+pad(t.getUTCMonth()+1)+'-'+pad(t.getUTCDate())}
+function isDate(s){if(typeof s!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(s))return false;var p=parts(s);return s>=MIN&&s<=MAX&&fromUtc(utc(p[0],p[1],p[2]))===s}
+function addDays(s,n){var p=parts(s);return fromUtc(utc(p[0],p[1],p[2]+n))}
+function daysBetween(a,b){var x=parts(a),y=parts(b);return Math.round((utc(y[0],y[1],y[2])-utc(x[0],x[1],x[2]))/864e5)}
+function addMonths(s,n){var p=parts(s),t=p[0]*12+p[1]-1+n,y=Math.floor(t/12),m=t-y*12+1,last=utc(y,m+1,0).getUTCDate();return pad(y,4)+'-'+pad(m)+'-'+pad(Math.min(p[2],last))}
+function nextDue(last,every){if(last===null)return null;return every.u==='m'?addMonths(last,every.n):addDays(last,every.n)}
+function effLast(u,today){return u.ex&&u.ago!==null?addDays(today,-u.ago):u.last}
+function th(x){return Math.round(x*1000)}
+function keyOf(r){var a=th(r.w),b=th(r.h);return Math.min(a,b)+'x'+Math.max(a,b)+'x'+th(r.d)+'|'+String(r.rating).trim().toLowerCase()}
+function cps(a,b){var x=Array.from(a),y=Array.from(b),i;for(i=0;i<x.length&&i<y.length;i++){var d=x[i].codePointAt(0)-y[i].codePointAt(0);if(d)return d<0?-1:1}return x.length===y.length?0:(x.length<y.length?-1:1)}
+function byName(a,b){return cps(a.name.toLowerCase(),b.name.toLowerCase())||cps(a.id,b.id)}
+function wants(u){var out=[],m=new Map();u.rows.forEach(function(r){var k=keyOf(r),o=m.get(k);if(!o){o={key:k,w:r.w,h:r.h,d:r.d,rating:String(r.rating).trim(),want:0};m.set(k,o);out.push(o)}o.want+=r.qty});return out}
+function rawShelf(data,k){for(var i=0;i<data.shelf.length;i++)if(keyOf(data.shelf[i])===k)return data.shelf[i];return null}
+function mineUses(data,k){return data.units.some(function(u){return u.mine&&u.rows.some(function(r){return keyOf(r)===k})})}
+/* ex = the on-hand number is made up, pex = the per-carton number is made up. A made-up number never applies to a size the user's own unit has. */
+function effShelf(data,k){var r=rawShelf(data,k);if(!r)return null;var m=(r.ex||r.pex)&&mineUses(data,k);return {on:m&&r.ex?null:r.on,per:m&&r.pex?null:r.per,ex:r.ex&&!m&&r.on!==null}}
+function cmpSize(a,b){var x=a.key.split('|')[0].split('x').map(Number),y=b.key.split('|')[0].split('x').map(Number);return x[0]-y[0]||x[1]-y[1]||x[2]-y[2]||cps(a.rating.toLowerCase(),b.rating.toLowerCase())}
+function sizeLine(data,o,need){
+ var r=effShelf(data,o.key),on=r&&r.on!==null?r.on:0,per=r?r.per:null,buy=Math.max(0,need-on),cartons=per===null?null:Math.ceil(buy/per),bought=per===null?buy:cartons*per;
+ return {key:o.key,w:o.w,h:o.h,d:o.d,rating:o.rating,need:need,on:on,per:per,buy:buy,cartons:cartons,bought:bought,left:on+bought-need,ex:!!(r&&r.ex),entered:!!(r&&r.on!==null)};
+}
+/* A round is {no, until, completeOn}. It ends when its date passes, when everything in it was done and a new day
+   has begun, when the user changes the date, or on "Start a new count". */
+function roundOpen(data,today){var r=data.round;return !!r&&r.until>=today&&(r.completeOn===null||r.completeOn>=today)}
+function inRoundEntry(data,u,until){for(var i=u.hist.length-1;i>=0;i--){var h=u.hist[i];if(h.round===data.round.no&&h.moved&&(h.prevDue===null||h.prevDue<=until))return h}return null}
+function computeRound(data,until,today){
+ var unknown=[],dated=[],done=[],left=[],active=roundOpen(data,today)&&data.round.until===until;
+ data.units.forEach(function(u){
+  var last=effLast(u,today),due=nextDue(last,u.every);
+  var item={id:u.id,name:u.name,where:u.where,last:last,due:due,unit:u,wants:wants(u)};
+  var h=active?inRoundEntry(data,u,until):null;
+  if(due===null)unknown.push(item);
+  else if(due>until){if(h)done.push(item)}
+  else if(h&&due>today){item.changed=h.date;done.push(item);left.push(item)}  /* the one exception; always shown */
+  else dated.push(item);
+ });
+ unknown.sort(byName);dated.sort(function(a,b){return cps(a.due,b.due)||byName(a,b)});done.sort(byName);left.sort(byName);
+ var need=new Map(),info=new Map();
+ data.units.forEach(function(u){wants(u).forEach(function(w){if(!info.has(w.key))info.set(w.key,w)})});
+ unknown.concat(dated).forEach(function(t){t.wants.forEach(function(w){need.set(w.key,(need.get(w.key)||0)+w.want)})});
+ var sizes=[];need.forEach(function(n,k){sizes.push(sizeLine(data,info.get(k),n))});sizes.sort(cmpSize);
+ var tot={filters:0,buy:0,cartons:0,singles:0};
+ sizes.forEach(function(s){tot.filters+=s.need;tot.buy+=s.buy;if(s.per===null)tot.singles+=s.buy;else tot.cartons+=s.cartons});
+ return {unknown:unknown,dated:dated,done:done,left:left,todo:unknown.length+dated.length,total:unknown.length+dated.length+done.length,sizes:sizes,totals:tot};
+}
+function settle(data,today){
+ var r=data.round;if(!r)return;
+ if(!roundOpen(data,today)||!data.units.concat(data.bin).some(function(u){return u.hist.some(function(h){return h.round===r.no})})){data.round=null;return}
+ r.completeOn=computeRound(data,r.until,today).todo===0?(r.completeOn||today):null;
+}
+function markChange(data,id,date,today,hid,until){
+ var u=data.units.filter(function(x){return x.id===id})[0];if(!u)return {err:'gone'};
+ if(!isDate(date)||date>today)return {err:'date'};
+ var prev=effLast(u,today);
+ if(date===prev||u.hist.some(function(h){return h.date===date}))return {err:'dup'};
+ var moved=prev===null||date>prev,taken=[];
+ if(moved)wants(u).forEach(function(w){
+  var r=rawShelf(data,w.key),e=effShelf(data,w.key),took=Math.min(e&&e.on!==null?e.on:0,w.want);
+  if(took)r.on-=took;
+  taken.push({w:w.w,h:w.h,d:w.d,rating:w.rating,want:w.want,took:took,rev:r?r.rev:null});
+ });
+ var prevDue=nextDue(prev,u.every),inR=roundOpen(data,today)&&data.round.until===until,part=moved&&until!==null&&(prevDue===null||prevDue<=until);
+ if(part&&!inR){data.roundNo++;data.round={no:data.roundNo,until:until,completeOn:null};inR=true}
+ u.hist.push({id:hid,date:date,marked:today,round:inR?data.round.no:0,prevLast:prev,prevDue:prevDue,moved:moved,taken:taken,ex:u.ex,ago:u.ago});
+ if(u.hist.length>500)u.hist.shift();
+ u.last=moved?date:prev;u.ex=false;u.ago=null;
+ settle(data,today);
+ return {ok:true,moved:moved,taken:taken};
+}
+/* put the filters of a removed history entry back on the shelf, unless the count was typed or cleared since */
+function giveBack(data,h,kept){h.taken.forEach(function(t){if(!t.took)return;var r=rawShelf(data,keyOf(t));if(r&&r.rev===t.rev&&r.on!==null)r.on+=t.took;else kept.push(t)})}
+function removeChange(data,id,today){
+ var u=data.units.filter(function(x){return x.id===id})[0];if(!u||!u.hist.length)return {err:'gone'};
+ var h=u.hist.pop(),kept=[];
+ if(h.moved&&u.last===h.date)u.last=h.prevLast;
+ if(h.ex){u.ex=true;u.ago=h.ago;u.last=null}  /* it was an untouched example before this change */
+ giveBack(data,h,kept);
+ settle(data,today);
+ return {ok:true,kept:kept};
+}
+/* the user typed a different "last changed": marks that no longer match it are taken out of history */
+function dropMarks(data,u,oldLast,newLast,today){
+ var open=roundOpen(data,today),removed=[],kept=[];
+ if(oldLast===newLast)return {removed:removed,kept:kept};
+ for(var i=u.hist.length-1;i>=0;i--){
+  var h=u.hist[i];
+  if(!h.moved||h.date===newLast||!((open&&h.round===data.round.no)||(h.date===oldLast&&(newLast===null||newLast<oldLast))))continue;
+  u.hist.splice(i,1);removed.push(h);giveBack(data,h,kept);
+  u.hist.slice(i).forEach(function(x){if(x.prevLast===h.date)x.prevLast=h.prevLast});
+ }
+ return {removed:removed,kept:kept};
+}
+
+/* ---------- validation: one canonical shape for storage, import and export ---------- */
+function bad(){throw new Error('invalid')}
+function obj(o,keys){if(!o||typeof o!=='object'||Array.isArray(o))bad();var k=Object.keys(o);if(k.length!==keys.length||keys.some(function(x){return !Object.prototype.hasOwnProperty.call(o,x)}))bad();return o}
+function int(v,a,b){if(!Number.isInteger(v)||v<a||v>b)bad();return v}
+function str(v,max,req){if(typeof v!=='string'||v.length>max||(req&&!v.trim()))bad();return v}
+function bool(v){if(typeof v!=='boolean')bad();return v}
+function date(v,nul){if(v===null&&nul)return null;if(!isDate(v))bad();return v}
+function dim(v){if(typeof v!=='number'||!(v>0)||v>200||Math.abs(v*1000-Math.round(v*1000))>1e-6)bad();return v}
+function arr(v,max){if(!Array.isArray(v)||v.length>max)bad();return v}
+function idOf(v,seen){if(typeof v!=='string'||!/^[a-z0-9-]{1,40}$/.test(v)||seen.has(v))bad();seen.add(v);return v}
+function canon(d){
+ obj(d,['app','v','roundNo','round','units','shelf','bin']);if(d.app!=='pleatround'||d.v!==1)bad();
+ var ids=new Set(),keys=new Set(),round=null;
+ if(d.round!==null){obj(d.round,['no','until','completeOn']);round={no:int(d.round.no,1,1e9),until:date(d.round.until),completeOn:date(d.round.completeOn,true)}}
+ function unit(u){
+  obj(u,['id','name','where','notes','ex','mine','every','last','ago','rows','hist']);obj(u.every,['n','u']);
+  if(u.every.u!=='m'&&u.every.u!=='d')bad();
+  var ex=bool(u.ex),mine=bool(u.mine),hids=new Set();if(ex&&mine)bad();
+  if(ex?(u.last!==null||(u.ago!==null&&!Number.isInteger(u.ago))):u.ago!==null)bad();
+  if(!arr(u.rows,20).length)bad();
+  return {id:idOf(u.id,ids),name:str(u.name,60,true),where:str(u.where,60),notes:str(u.notes,300),ex:ex,mine:mine,
+   every:{n:int(u.every.n,1,u.every.u==='m'?120:3650),u:u.every.u},last:date(u.last,true),ago:u.ago===null?null:int(u.ago,0,3650),
+   rows:u.rows.map(function(r){obj(r,['w','h','d','rating','qty']);return {w:dim(r.w),h:dim(r.h),d:dim(r.d),rating:str(r.rating,30),qty:int(r.qty,1,999)}}),
+   hist:arr(u.hist,500).map(function(h){obj(h,['id','date','marked','round','prevLast','prevDue','moved','taken','ex','ago']);
+    if(h.ex?(h.ago!==null&&!Number.isInteger(h.ago)):h.ago!==null)bad();
+    if(h.prevDue!==null&&!/^\d{4}-\d{2}-\d{2}$/.test(h.prevDue))bad();
+    return {id:idOf(h.id,hids),date:date(h.date),marked:date(h.marked),round:int(h.round,0,1e9),prevLast:date(h.prevLast,true),prevDue:h.prevDue,moved:bool(h.moved),
+     taken:arr(h.taken,20).map(function(t){obj(t,['w','h','d','rating','want','took','rev']);return {w:dim(t.w),h:dim(t.h),d:dim(t.d),rating:str(t.rating,30),want:int(t.want,1,19980),took:int(t.took,0,19980),rev:t.rev===null?null:int(t.rev,0,1e12)}}),ex:bool(h.ex),ago:h.ago===null?null:int(h.ago,0,3650)}})};
+ }
+ return {app:'pleatround',v:1,roundNo:int(d.roundNo,0,1e9),round:round,
+ units:arr(d.units,200).map(unit),
+ shelf:arr(d.shelf,4000).map(function(s){obj(s,['w','h','d','rating','on','per','rev','ex','pex']);
+  var o={w:dim(s.w),h:dim(s.h),d:dim(s.d),rating:str(s.rating,30),on:s.on===null?null:int(s.on,0,1e6),per:s.per===null?null:int(s.per,1,1000),rev:int(s.rev,0,1e12),ex:bool(s.ex),pex:bool(s.pex)};
+  var k=keyOf(o);if(keys.has(k))bad();keys.add(k);return o}),
+ bin:arr(d.bin,10).map(unit)};
+}
+function parse(raw){return canon(JSON.parse(raw))}
+function sample(){
+ function r(w,h,d,rt,q){return {w:w,h:h,d:d,rating:rt,qty:q}}
+ function u(i,n,wh,num,un,ago,rows,notes){return {id:'ex-'+i,name:n,where:wh,notes:notes||'',ex:true,mine:false,every:{n:num,u:un},last:null,ago:ago,rows:rows,hist:[]}}
+ function s(w,h,d,rt,on,per){return {w:w,h:h,d:d,rating:rt,on:on,per:per,rev:0,ex:true,pex:true}}
+ return {app:'pleatround',v:1,roundNo:0,round:null,units:[
+  u(1,'RTU 1, Sanctuary','Roof, north side',3,'m',86,[r(20,25,2,'MERV 8',4)]),
+  u(2,'RTU 2, Fellowship hall','Roof, over the kitchen',3,'m',84,[r(16,25,2,'MERV 8',4),r(20,20,2,'MERV 8',2)]),
+  u(3,'Classroom air handler','Mechanical room 104',60,'d',55,[r(16,20,1,'MERV 8',6)]),
+  u(4,'Office furnace','Hall closet',2,'m',50,[r(20,16,1,'merv 8',1)]),
+  u(5,'Nursery unit','Above nursery ceiling',6,'m',null,[r(16,25,4,'MERV 11',1)],'Needs the short ladder'),
+  u(6,'RTU 3, Gym','Roof, south side',6,'m',30,[r(20,25,2,'MERV 8',6)])
+ ],shelf:[s(16,20,1,'MERV 8',3,12),s(16,25,2,'MERV 8',6,12),s(16,25,4,'MERV 11',0,null),s(20,20,2,'MERV 8',0,12),s(20,25,2,'MERV 8',2,12)],bin:[]};
+}
+
+/* ---------- state and storage ---------- */
+var KEY='pleatround',VKEY='pleatround-view';
+function $(id){return document.getElementById(id)}
+function today(){var n=new Date();return pad(n.getFullYear(),4)+'-'+pad(n.getMonth()+1)+'-'+pad(n.getDate())}
+var day=today(),state,lastRaw=null,corrupt=false,undo=null,pickedUntil=null,changedTouched=false,shelfDraft={},form=null,pendingImport=null,confirmDel=null;
+function warn(t){$('storeWarn').textContent=t;$('storeWarn').hidden=false}
+function read(){return localStorage.getItem(KEY)}
+function empty(){return {app:'pleatround',v:1,roundNo:0,round:null,units:[],shelf:[],bin:[]}}
+function loadRaw(raw){
+ lastRaw=raw;corrupt=false;
+ if(raw===null){state=sample();return}
+ try{state=parse(raw)}catch(e){corrupt=true;state=empty()}
+}
+function sync(){var raw;try{raw=read()}catch(e){return false}if(raw!==lastRaw){loadRaw(raw);return true}return false}
+function save(){
+ if(corrupt)return false;
+ var s=JSON.stringify(state);
+ try{localStorage.setItem(KEY,s);lastRaw=s;$('storeWarn').hidden=true;return true}catch(e){warn('Saving failed. This browser is blocking or out of storage. The page still works, but changes will be lost when you close it. Export a backup.');return false}
+}
+function say(t,canUndo){$('msg').textContent=t;$('undoBtn').hidden=!canUndo;$('toast').hidden=false}
+function commit(next,text,undoable){
+ var prev=JSON.stringify(state);state=canon(next);var saved=save();
+ undo=undoable?{prev:prev,post:JSON.stringify(state)}:null;
+ if(!saved&&text)text=text.replace(/^Saved /,'Updated on screen: ')+' This is NOT being saved.';
+ render();if(text)say(text,!!undo);else $('toast').hidden=true;
+ lastAct.sy=window.scrollY;
+ /* the browser may still nudge the scroll position after the list is rebuilt; that is not the user scrolling */
+ requestAnimationFrame(function(){requestAnimationFrame(function(){lastAct.sy=window.scrollY})});
+}
+function copyState(){return JSON.parse(JSON.stringify(state))}
+function newId(p){return p+Date.now().toString(36)+'-'+Math.floor(Math.random()*1e9).toString(36)}
+
+/* one guard for every action that changes data */
+var lastAct={t:0,key:'',x:-999,y:-999};
+var lastClick=null;
+document.addEventListener('click',function(e){lastClick=e},true);
+function guard(key,ev){
+ var t=performance.now(),x=ev&&ev.clientX,y=ev&&ev.clientY,pointer=!!(ev&&ev.detail>0);
+ /* same action, or a second tap on the same spot (another button may have moved under the finger); a scroll in between means it is a new tap */
+ if(t-lastAct.t<700&&(key===lastAct.key||(pointer&&Math.abs(x-lastAct.x)<40&&Math.abs(y-lastAct.y)<40&&Math.abs(window.scrollY-lastAct.sy)<2)))return false;
+ lastAct={t:t,key:key,x:pointer?x:-999,y:pointer?y:-999,sy:window.scrollY};return true;
+}
+function checkDay(){
+ var t=today();if(t===day)return false;
+ day=t;if(pickedUntil&&pickedUntil<day){pickedUntil=null;$('until').value='';say('The date you picked has passed, so the round now shows the next 14 days.',false)}
+ if(form&&!form.dateTouched&&form.ex&&form.ago!==null)$('uLast').value=addDays(day,-form.ago);
+ render();return true;
+}
+
+/* ---------- display ---------- */
+var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function fmt(s){if(s===null)return 'not known';var p=parts(s);return p[2]+' '+MON[p[1]-1]+' '+p[0]}
+function sizeName(o){var a=Math.min(o.w,o.h),b=Math.max(o.w,o.h);return a+' x '+b+' x '+o.d+(o.rating?' '+o.rating:'')}
+function plural(n,w){return n+' '+w+(n===1?'':'s')}
+function every(u){return 'every '+plural(u.every.n,u.every.u==='m'?'month':'day')}
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
+function btn(text,fn,cls,label){var b=el('button',cls,text);b.type='button';if(label)b.setAttribute('aria-label',label);b.addEventListener('click',fn);return b}
+function defaultUntil(){return roundOpen(state,day)?state.round.until:addDays(day,14)}
+function untilValue(){if($('until').validity.badInput)return null;var v=pickedUntil===null?defaultUntil():pickedUntil;return isDate(v)&&v>=day?v:null}
+function changedValue(){var i=$('changedOn');if(i.validity.badInput)return null;var v=changedTouched?i.value:day;return isDate(v)&&v<=day?v:null}
+function buyText(s){if(s.buy===0)return 'buy none';return s.per===null?'buy '+plural(s.buy,'single filter'):'buy '+plural(s.cartons,'carton')+' of '+s.per+' ('+s.buy+' short)'}
+function totalText(t){var a=[];if(t.cartons)a.push(plural(t.cartons,'carton'));if(t.singles)a.push(plural(t.singles,'single filter'));return a.length?'buy '+a.join(' + '):'nothing to buy'}
+function badShelf(){return Object.keys(shelfDraft).some(function(k){return shelfDraft[k].err})}
+function badSize(k){return !!((shelfDraft[k+'#on']||{}).err||(shelfDraft[k+'#per']||{}).err)}
+
+function unitBlock(t,mode,cd){
+ var u=t.unit,row=el('div','item'),info=el('div');row.dataset.unit=u.id;
+ var h=el('h3',null,u.name);if(u.ex){h.appendChild(document.createTextNode(' '));h.appendChild(el('span','tag','example'))}info.appendChild(h);
+ if(u.where)info.appendChild(el('div','hint',u.where));
+ var line=el('div',null,'Last changed '+fmt(t.last)+', '+every(u)+'. ');
+ if(t.due===null)line.appendChild(el('span','flag','Due now: last change not known.'));
+ else line.appendChild(el('span',t.due<day?'flag':'',(t.due<day?'Overdue since ':'Due ')+fmt(t.due)+'.'));
+ info.appendChild(line);
+ var ul=el('ul');(mode==='list'?u.rows.map(function(r){return {w:r.w,h:r.h,d:r.d,rating:r.rating.trim(),want:r.qty}}):t.wants).forEach(function(w){ul.appendChild(el('li',null,w.want+' x  '+sizeName(w)))});info.appendChild(ul);
+ if(u.notes&&mode!=='done')info.appendChild(el('div','hint',u.notes));
+ if(mode==='list'&&u.hist.length){
+  var det=el('details'),sum=el('summary',null,'History ('+u.hist.length+')');det.appendChild(sum);det.dataset.hist=u.id;var hl=el('ul');
+  u.hist.slice().reverse().forEach(function(x){
+   var short=x.taken.reduce(function(a,y){return a+y.want-y.took},0),took=x.taken.reduce(function(a,y){return a+y.took},0);
+   hl.appendChild(el('li',null,'Changed '+fmt(x.date)+(x.moved?', '+took+' off the shelf'+(short?', shelf count short by '+short:''):', older record only')+(x.marked!==x.date?' (recorded '+fmt(x.marked)+')':'')))});
+  det.appendChild(hl);info.appendChild(det);
+ }
+ row.appendChild(info);var acts=el('div','acts');
+ if(mode!=='done'){
+  var b=btn(cd?'Mark changed '+fmt(cd):'Mark changed',function(e){doMark(u.id,e)},mode==='todo'?'primary':'','Mark '+u.name+' changed');
+  b.disabled=!cd;b.dataset.act='mark';acts.appendChild(b);
+ }
+ if(mode!=='todo'&&u.hist.length){var ub=btn('Undo last change',function(e){doUnmark(u.id,u.hist[u.hist.length-1].id,e)},'','Undo last change for '+u.name);ub.dataset.act='unmark';acts.appendChild(ub)}
+ if(mode==='list'){
+  var eb=btn('Edit',function(){openForm(u.id)},'','Edit '+u.name);eb.dataset.act='edit';acts.appendChild(eb);
+  if(confirmDel===u.id){
+   var ask=el('div','bar bad');ask.appendChild(el('span',null,'Delete '+u.name+' and its change history? It stays in "Recently deleted" for now.'));
+   var two=el('span','acts'),no=btn('Keep it',function(){confirmDel=null;render()}),yes=btn('Yes, delete',function(e){doDelete(u.id,e,true)},'danger','Yes, delete '+u.name);
+   no.dataset.act='keep';yes.dataset.act='yesdel';two.appendChild(no);two.appendChild(yes);ask.appendChild(two);info.appendChild(ask);
+  }else{var db=btn('Delete',function(e){doDelete(u.id,e,false)},'danger','Delete '+u.name);db.dataset.act='del';acts.appendChild(db)}
+ }
+ row.appendChild(acts);return row;
+}
+function shelfRow(o,s,R){
+ var box=el('div','shelfrow');box.dataset.key=o.key;
+ var h=el('h3',null,sizeName(o));box.appendChild(h);
+ var r=rawShelf(state,o.key),eff=effShelf(state,o.key);
+ if(eff&&eff.ex){h.appendChild(document.createTextNode(' '));h.appendChild(el('span','tag','example count'))}
+ if(r&&r.ex&&r.on!==null&&eff.on===null)box.appendChild(el('div','hint','The example shelf count is not used here because a unit you added has this size.'));
+ var line=el('p','nums');
+ if(badSize(o.key))line.appendChild(el('span','flag','Fix the number below to see what to buy.'));
+ else if(s)line.textContent='Carry '+s.need+', on shelf '+s.on+(s.entered?'':' (on hand not entered)')+': '+buyText(s)+'. Left over after the round: '+s.left+'.';
+ else{var on=eff&&eff.on!==null?String(eff.on):'on hand not entered',again=0;
+  (R?R.left:[]).forEach(function(t){t.wants.forEach(function(w){if(w.key===o.key)again+=w.want})});
+  line.textContent=(again?'Nothing to carry in this order. '+again+' due again before your round date (see below).':'Not needed this round.')+' On shelf: '+on+'.';}
+ box.appendChild(line);
+ var g=el('div','grid2');
+ [['on','On the shelf now'],['per','Filters per carton (optional)']].forEach(function(f){
+  var k=o.key+'#'+f[0],d=shelfDraft[k],w=el('div','f'),id='sh-'+f[0]+'-'+o.key,l=el('label',null,f[1]),i=el('input'),er=el('p','err',d?d.err:'');
+  l.htmlFor=id;i.id=id;i.inputMode='numeric';i.autocomplete='off';i.dataset.key=o.key;i.dataset.f=f[0];er.id=id+'-e';i.setAttribute('aria-describedby',er.id);
+  i.value=d?d.raw:(eff&&eff[f[0]]!==null?String(eff[f[0]]):'');
+  i.setAttribute('aria-label',f[1]+', '+sizeName(o));
+  if(d&&d.err)i.setAttribute('aria-invalid','true');
+  i.addEventListener('input',function(){doShelf(o,f[0],i.value)});
+  w.appendChild(l);w.appendChild(i);w.appendChild(er);g.appendChild(w);
+ });
+ box.appendChild(g);return box;
+}
+function allSizes(){
+ var m=new Map(),out=[];
+ state.units.forEach(function(u){wants(u).forEach(function(w){if(!m.has(w.key)){m.set(w.key,w);out.push({key:w.key,w:w.w,h:w.h,d:w.d,rating:w.rating,used:true})}})});
+ state.shelf.forEach(function(r){var k=keyOf(r);if(!m.has(k)&&(r.on>0||(!r.pex&&r.per!==null))){out.push({key:k,w:r.w,h:r.h,d:r.d,rating:r.rating.trim(),used:false})}});
+ return out.sort(cmpSize);
+}
+function leftLine(t){return t.name+': changed '+(t.changed===day?'today':fmt(t.changed))+', due again '+fmt(t.due)+', before your round date. Not in this order: '+t.wants.map(function(w){return w.want+' x '+sizeName(w)}).join(', ')+'.'}
+function hasExample(){return state.units.some(function(x){return x.ex})||state.shelf.some(function(x){return x.ex||x.pex})}
+function outputText(R,u){
+ var L=['Pleatround filter round','Made '+fmt(day)+'. Units due on or before '+fmt(u)+'.'];
+ if(hasExample())L.push('CONTAINS EXAMPLE DATA');
+ L.push(R.done.length+' of '+R.total+' done','','UNITS TO VISIT');
+ R.unknown.concat(R.dated).forEach(function(t){L.push('[ ] '+t.name+(t.where?' ('+t.where+')':'')+' - '+(t.due===null?'due now, last change not known':'due '+fmt(t.due)));t.wants.forEach(function(w){L.push('      '+w.want+' x '+sizeName(w))});if(t.unit.notes)L.push('      Note: '+t.unit.notes.replace(/\s+/g,' ').trim())});
+ if(!R.todo)L.push('None.');
+ if(R.left.length){L.push('','CHANGED IN THIS ROUND AND DUE AGAIN BEFORE THE ROUND DATE');R.left.forEach(function(t){L.push(leftLine(t))})}
+ L.push('','ORDER LIST');
+ R.sizes.forEach(function(s){L.push(sizeName(s)+': carry '+s.need+', on shelf '+s.on+(s.entered?'':' (on hand not entered)')+', '+buyText(s)+', left over '+s.left)});
+ L.push('Total: carry '+plural(R.totals.filters,'filter')+', '+totalText(R.totals)+'.','','Intervals are your own choice. Check the equipment manual.');
+ return L.join('\n');
+}
+function render(){
+ var open=Array.from(document.querySelectorAll('details[data-hist][open]')).map(function(d){return d.dataset.hist});
+ var u=untilValue(),cd=changedValue(),ui=$('until'),ci=$('changedOn'),sizes=allSizes();
+ /* keep keyboard focus when a list is rebuilt */
+ var ae=document.activeElement,keep=null;
+ if(ae&&ae.dataset&&ae.dataset.act){var rowEl=ae.closest('[data-unit]');keep={list:ae.closest('#todo,#done,#units'),act:ae.dataset.act,unit:rowEl&&rowEl.dataset.unit}}
+ Object.keys(shelfDraft).forEach(function(k){if(!sizes.some(function(o){return k===o.key+'#on'||k===o.key+'#per'}))delete shelfDraft[k]});
+ if(pickedUntil===null&&!ui.validity.badInput&&ui.value!==defaultUntil())ui.value=defaultUntil();
+ if(!changedTouched&&!ci.validity.badInput&&ci.value!==day)ci.value=day;
+ ci.max=day;
+ $('untilErr').textContent=u?'':(ui.validity.badInput||!isDate(pickedUntil)?'Enter a full date between 2000 and 2100.':'Pick today or a later date.');
+ $('changedErr').textContent=cd?'':(!ci.validity.badInput&&isDate(ci.value)&&ci.value>day?'A change date cannot be in the future.':'Enter a full date, today or earlier, between 2000 and 2100.');
+ ui.setAttribute('aria-invalid',u?'false':'true');ci.setAttribute('aria-invalid',cd?'false':'true');
+ $('todayLine').textContent='Today is '+fmt(day)+'. Change intervals are your own choice; check the equipment manual.';
+ $('exBar').hidden=!hasExample();
+ $('corrupt').hidden=!corrupt;
+ var R=computeRound(state,u||day,day),todo=$('todo'),done=$('done');todo.textContent='';done.textContent='';
+ var ans=$('answer');
+ if(!u){ans.textContent='Fix the date below to see the round.';$('progress').textContent=''}
+ else if(!state.units.length){ans.textContent='No units yet. Add your first unit below.';$('progress').textContent=''}
+ else{
+  if(!R.todo)ans.textContent=R.done.length?'Round done. Nothing left to visit.':'Nothing due by '+fmt(u)+'.';
+  else ans.textContent=plural(R.todo,'unit')+' to visit, '+plural(R.totals.filters,'filter')+' to carry, '+(badShelf()?'fix the shelf numbers to see what to buy':totalText(R.totals))+'.';
+  $('progress').textContent=R.total?R.done.length+' of '+R.total+' done. Units due by '+fmt(u)+'.'+(roundOpen(state,day)&&state.round.until===u?' Round in progress: this date stays until the round ends.':''):'';
+  if(R.unknown.length){todo.appendChild(el('h3',null,'Due now: last change not known'));R.unknown.forEach(function(t){todo.appendChild(unitBlock(t,'todo',cd))})}
+  if(R.dated.length){todo.appendChild(el('h3',null,'To visit'));R.dated.forEach(function(t){todo.appendChild(unitBlock(t,'todo',cd))})}
+  if(R.done.length){
+   done.appendChild(el('h3',null,'Done this round'));R.done.forEach(function(t){done.appendChild(unitBlock(t,'done',cd))});
+   R.left.forEach(function(t){done.appendChild(el('p','flag',leftLine(t)))});
+   done.appendChild(el('p','hint','The round ends when its date passes, the day after every unit is done, when you change the date, or when you start a new count.'));
+   done.appendChild(btn('Start a new count',function(e){if(!guard('newcount',e))return;checkDay();sync();var n=copyState();n.round=null;commit(n,'Started a new count.',true)}));
+  }
+ }
+ var bySize=new Map();if(u)R.sizes.forEach(function(s){bySize.set(s.key,s)});
+ paintShelf(u?sizes:[],bySize,!!u,R);
+ var lo=$('leftOut');lo.textContent='';if(u)R.left.forEach(function(t){lo.appendChild(el('p','flag',leftLine(t)))});
+ var ok=!!u&&!badShelf();
+ $('totals').textContent=ok&&R.sizes.length?'Total for the units still to do: carry '+plural(R.totals.filters,'filter')+', '+totalText(R.totals)+'.':'';
+ $('printBtn').disabled=$('copyBtn').disabled=!ok;
+ var text=ok?outputText(R,u):'';
+ $('copyText').value=text;if(!ok)$('copyBox').hidden=true;
+ var ps=$('printSheet');ps.textContent='';
+ if(ok)text.split('\n').forEach(function(line){var d=el('div','pr');if(line.indexOf('[ ] ')===0){d.appendChild(el('span','box'));d.appendChild(document.createTextNode(line.slice(4)))}else d.textContent=line||' ';if(line.indexOf('      ')===0){d.style.paddingLeft='24px'}ps.appendChild(d)});
+ else ps.textContent='Fix the highlighted numbers or dates on the screen before printing.';
+ var list=$('units');list.textContent='';
+ state.units.forEach(function(x){var last=effLast(x,day);list.appendChild(unitBlock({id:x.id,unit:x,last:last,due:nextDue(last,x.every),wants:wants(x)},'list',cd))});
+ var bin=$('bin');bin.textContent='';$('binBox').hidden=!state.bin.length;
+ state.bin.forEach(function(x){
+  var row=el('div','item'),info=el('div',null,x.name+(x.ex?' (example)':'')+(x.hist.length?', history '+x.hist.length:''));row.appendChild(info);
+  var rb=btn('Restore',function(e){doRestore(x.id,e)},'','Restore '+x.name);rb.dataset.act='restore';row.appendChild(rb);bin.appendChild(row);
+ });
+ open.forEach(function(id){var d=list.querySelector('details[data-hist="'+id+'"]');if(d)d.open=true});
+ if(keep&&keep.list){
+  var same=keep.list.querySelector('[data-unit="'+keep.unit+'"] [data-act="'+keep.act+'"]'),head=keep.list.closest('section').querySelector('h2');
+  if(!same){head.tabIndex=-1;same=head}
+  same.focus({preventScroll:true});
+ }
+}
+/* the shelf rows are updated in place so a field being typed in is never replaced */
+function paintShelf(sizes,bySize,show,R){
+ var sh=$('shelf'),old=new Map();Array.from(sh.children).forEach(function(c){if(c.dataset.key)old.set(c.dataset.key,c);else c.remove()});
+ sizes.forEach(function(o,n){
+  var fresh=shelfRow(o,bySize.get(o.key),R),row=old.get(o.key);
+  if(!o.used)fresh.insertBefore(el('div','hint','No unit uses this size now.'),fresh.lastChild);
+  if(!row)row=fresh;
+  else{
+   old.delete(o.key);var grid=row.lastChild,newGrid=fresh.lastChild;
+   while(row.firstChild!==grid)row.firstChild.remove();
+   while(fresh.firstChild!==newGrid)row.insertBefore(fresh.firstChild,grid);
+   grid.querySelectorAll('input').forEach(function(i){
+    var j=newGrid.querySelector('[data-f="'+i.dataset.f+'"]'),er=grid.querySelector('#'+CSS.escape(i.id+'-e'));
+    if(i.value!==j.value&&(i!==document.activeElement||!shelfDraft[o.key+'#'+i.dataset.f]))i.value=j.value;
+    er.textContent=(shelfDraft[o.key+'#'+i.dataset.f]||{}).err||'';
+    if(er.textContent)i.setAttribute('aria-invalid','true');else i.removeAttribute('aria-invalid');
+   });
+  }
+  if(sh.children[n]!==row)sh.insertBefore(row,sh.children[n]||null);
+ });
+ old.forEach(function(c){c.remove()});
+ if(show&&!sizes.length)sh.appendChild(el('p',null,'Sizes appear here when you add units.'));
+}
+
+/* ---------- actions ---------- */
+function doMark(id,ev){
+ if(!guard('mark:'+id,ev))return;
+ var rolled=checkDay();
+ if(rolled&&!changedTouched){say('The date is now '+fmt(day)+'. Nothing was saved. Tap again to record it.',false);return}
+ var d=changedValue();if(!d){render();return}
+ var changed=sync(),n=copyState(),u=state.units.filter(function(x){return x.id===id})[0],res=markChange(n,id,d,day,newId('h'),untilValue());
+ if(res.err){render();say(res.err==='dup'?(u?u.name:'This unit')+' already has '+fmt(d)+' as a change date. Nothing was changed.':'That unit is no longer here.',false);return}
+ var t=u.name+': recorded '+fmt(d)+'.';
+ if(!res.moved)t+=' It is older than the last change, so it is kept in history only. Last changed and the shelf count stay as they are. If your shelf count still includes those filters, correct it by hand.';
+ else res.taken.forEach(function(x){if(x.want>x.took)t+=' Shelf count was short by '+(x.want-x.took)+' for '+sizeName(x)+'.'});
+ if(changed)t+=' (Changes from another tab were loaded first.)';
+ commit(n,t,true);
+}
+function doUnmark(id,hid,ev){
+ if(!guard('unmark:'+id,ev))return;
+ checkDay();sync();
+ var u=state.units.filter(function(x){return x.id===id})[0];
+ if(!u||!u.hist.length||u.hist[u.hist.length-1].id!==hid){render();say('That change is no longer the latest one. Nothing was changed.',false);return}
+ var n=copyState(),res=removeChange(n,id,day),t=u.name+': last change removed.';
+ res.kept.forEach(function(x){t+=' The shelf count for '+sizeName(x)+' was typed or cleared since, so it was left as it is.'});
+ commit(n,t,true);
+}
+function doDelete(id,ev,sure){
+ if(!guard((sure?'del:':'askdel:')+id,ev))return;
+ checkDay();sync();var n=copyState(),u=n.units.filter(function(x){return x.id===id})[0];
+ if(!u){confirmDel=null;render();return}
+ if(u.hist.length&&!sure){confirmDel=id;$('toast').hidden=true;render();return}
+ confirmDel=null;
+ n.units=n.units.filter(function(x){return x.id!==id});
+ n.bin=[u].concat(n.bin).slice(0,10);
+ if(form&&form.id===id)closeForm();
+ settle(n,day);
+ commit(n,'Deleted '+u.name+'. You can restore it under Recently deleted.',true);
+}
+function doRestore(id,ev){
+ if(!guard('restore:'+id,ev))return;
+ checkDay();sync();var n=copyState(),u=n.bin.filter(function(x){return x.id===id})[0];
+ if(!u){render();return}
+ if(n.units.length>=200){say('200 units is the most this page holds.',false);return}
+ n.bin=n.bin.filter(function(x){return x.id!==id});n.units.push(u);
+ settle(n,day);
+ commit(n,'Restored '+u.name+'.',true);
+}
+function doShelf(o,f,raw){
+ checkDay();
+ var k=o.key+'#'+f,v=raw.trim(),max=f==='on'?99999:1000,err='';
+ if(v!==''){
+  if(!/^\d+$/.test(v))err=/^-/.test(v)?'Cannot be negative.':'Whole numbers only.';
+  else if(+v>max)err='Too large. The most is '+max+'.';
+  else if(f==='per'&&+v===0)err='Use 1 or more, or leave it blank.';
+ }
+ if(err){shelfDraft[k]={raw:raw,err:err};render();return}
+ shelfDraft[k]={raw:raw,err:''};
+ sync();
+ var n=copyState(),r=rawShelf(n,o.key),val=v===''?null:+v,flag=f==='on'?'ex':'pex';
+ var eff=effShelf(state,o.key),cur=eff?eff[f]:null;
+ /* typing a number makes it the user's, even if it equals the made-up one */
+ if(val===cur&&!(r&&r[flag]&&cur!==null)){render();return}
+ if(!r){r={w:o.w,h:o.h,d:o.d,rating:o.rating,on:null,per:null,rev:0,ex:false,pex:false};n.shelf.push(r)}
+ r[f]=val;r[flag]=false;if(f==='on')r.rev++;
+ var hadUndo=!!undo;commit(n,'',false);if(hadUndo)$('toast').hidden=true;
+}
+$('shelf').addEventListener('focusout',function(e){
+ var i=e.target;if(!i.dataset||!i.dataset.f)return;var k=i.dataset.key+'#'+i.dataset.f;
+ if(shelfDraft[k]&&!shelfDraft[k].err)delete shelfDraft[k];
+});
+
+/* ---------- unit form ---------- */
+var FIELDS=[['w','Width'],['h','Height'],['d','Depth'],['rating','Rating (optional)'],['qty','How many']];
+var rowSeq=0;
+function addRow(r){
+ var n=++rowSeq,box=el('div','r');
+ FIELDS.forEach(function(f){
+  var w=el('div','f'+(f[0]==='rating'?' wide':'')),l=el('label',null,f[1]),i=el('input'),er=el('p','err');
+  i.id='r'+n+'-'+f[0];l.htmlFor=i.id;i.dataset.f=f[0];i.autocomplete='off';if(f[0]==='rating'){i.maxLength=30;i.placeholder='MERV 8'}else i.inputMode=f[0]==='qty'?'numeric':'decimal';
+  i.value=r?String(r[f[0]]):'';er.id=i.id+'-e';i.setAttribute('aria-describedby',er.id);
+  w.appendChild(l);w.appendChild(i);w.appendChild(er);box.appendChild(w);
+ });
+ box.appendChild(btn('Remove this size',function(){if($('rows').children.length>1)box.remove();else $('formErr').textContent='A unit needs at least one filter size.'},'rm'));
+ $('rows').appendChild(box);
+}
+function openForm(id){
+ checkDay();sync();render();
+ var u=id?state.units.filter(function(x){return x.id===id})[0]:null;if(id&&!u)return;
+ form={id:id,snap:u?JSON.stringify(u):null,ex:u?u.ex:false,ago:u?u.ago:null,dateTouched:false};
+ var last=u?effLast(u,day):null;
+ $('formTitle').textContent=u?'Edit '+u.name:'New unit';
+ $('uName').value=u?u.name:'';$('uWhere').value=u?u.where:'';$('uNotes').value=u?u.notes:'';
+ $('uEvery').value=u?u.every.n:3;$('uUnit').value=u?u.every.u:'m';$('uLast').value=last||'';$('uUnknown').checked=!!u&&last===null;$('uLast').disabled=$('uUnknown').checked;
+ $('rows').textContent='';(u?u.rows:[null]).forEach(addRow);
+ clearErrors();$('unitForm').hidden=false;$('uName').focus();
+}
+function closeForm(){form=null;$('unitForm').hidden=true;clearErrors()}
+function clearErrors(){$('unitForm').querySelectorAll('.err').forEach(function(e){e.textContent=''});$('unitForm').querySelectorAll('[aria-invalid]').forEach(function(e){e.removeAttribute('aria-invalid')})}
+function fieldErr(input,msg){input.setAttribute('aria-invalid','true');var e=input.parentNode.querySelector('.err')||$('unitForm').querySelector('.err[data-for="'+input.id+'"]');e.textContent=msg}
+function number(input,label,max,whole){
+ var v=input.value.trim(),m='';
+ if(v==='')m=label+' is blank.';
+ else if(/^-/.test(v))m=label+' cannot be negative.';
+ else if(!(whole?/^\d+$/:/^(\d+(\.\d*)?|\.\d+)$/).test(v))m=whole?'Use a whole number.':'Use a number such as 16 or 0.75.';
+ else if(+v>max)m='Too large. The most is '+max+'.';
+ else if(+v<=0)m='Must be more than 0.';
+ else if(!whole&&!/^\d*(\.\d{0,3}0*)?$/.test(v))m='Use 3 decimals at most.';
+ if(m){fieldErr(input,m);return null}return +v;
+}
+$('unitForm').addEventListener('submit',function(ev){
+ ev.preventDefault();if(!form)return;
+ checkDay();clearErrors();
+ var ok=true,name=$('uName').value.trim(),un=$('uUnit').value;
+ if(!name){fieldErr($('uName'),'Give the unit a name.');ok=false}
+ var every=number($('uEvery'),'The interval',un==='m'?120:3650,true);if(every===null)ok=false;
+ var unknown=$('uUnknown').checked,last=null,li=$('uLast');
+ if(!unknown){
+  if(li.validity.badInput||!li.value){fieldErr(li,'Enter a full date, or tick "not known".');ok=false}
+  else if(!isDate(li.value)){fieldErr(li,'Use a year from 2000 to 2100.');ok=false}
+  else if(li.value>day){fieldErr(li,'A change date cannot be in the future.');ok=false}
+  else last=li.value;
+ }
+ var rows=Array.from($('rows').children).map(function(b){
+  function f(k){return b.querySelector('[data-f="'+k+'"]')}
+  var r={w:number(f('w'),'Width',200,false),h:number(f('h'),'Height',200,false),d:number(f('d'),'Depth',200,false),rating:f('rating').value.trim(),qty:number(f('qty'),'How many',999,true)};
+  if(r.w===null||r.h===null||r.d===null||r.qty===null)ok=false;return r});
+ if(!ok){$('formErr').textContent='Check the marked fields.';var f1=$('unitForm').querySelector('[aria-invalid]');if(f1)f1.focus();return}
+ var fields={name:name,where:$('uWhere').value.trim(),notes:$('uNotes').value.trim(),every:{n:every,u:un},rows:rows};
+ if(!guard('save:'+JSON.stringify([form.id,fields,last]),lastClick&&lastClick.target===ev.submitter?lastClick:null))return;
+ sync();
+ var n=copyState(),extra='';
+ if(form.id){
+  var u=n.units.filter(function(x){return x.id===form.id})[0];
+  if(!u||JSON.stringify(u)!==form.snap){render();$('formErr').textContent=u?'This unit changed in another tab or by marking it. Press Cancel and open it again.':'This unit was deleted. Press Cancel.';return}
+  var was=effLast(u,day),same=fields.name===u.name&&fields.where===u.where&&fields.notes===u.notes&&JSON.stringify(fields.every)===JSON.stringify(u.every)&&JSON.stringify(rows)===JSON.stringify(u.rows)&&last===was;
+  if(same){closeForm();render();say('Nothing changed.',false);return}
+  u.name=fields.name;u.where=fields.where;u.notes=fields.notes;u.every=fields.every;u.rows=rows;u.last=last;u.ex=false;u.ago=null;u.hist.forEach(function(h){h.ex=false;h.ago=null});
+  var dm=dropMarks(n,u,was,last,day);
+  dm.removed.forEach(function(h){var back=h.taken.reduce(function(a,t){return a+(dm.kept.indexOf(t)<0?t.took:0)},0);extra+=' The mark of '+fmt(h.date)+' no longer matches, so it was removed from history'+(back?' and '+plural(back,'filter')+' went back on the shelf count.':'.')});
+  dm.kept.forEach(function(x){extra+=' The shelf count for '+sizeName(x)+' was typed or cleared since, so it was left as it is.'});
+ }else{
+  if(n.units.length>=200){$('formErr').textContent='200 units is the most this page holds.';return}
+  n.units.push({id:newId('u'),name:name,where:fields.where,notes:fields.notes,ex:false,mine:true,every:fields.every,last:last,ago:null,rows:rows,hist:[]});
+ }
+ settle(n,day);closeForm();commit(n,'Saved '+name+'.'+extra,true);$('addUnit').focus({preventScroll:true});
+});
+$('uLast').addEventListener('input',function(){if(form)form.dateTouched=true});
+$('uUnknown').addEventListener('change',function(){$('uLast').disabled=this.checked;if(form)form.dateTouched=true});
+$('addUnit').addEventListener('click',function(){openForm(null)});
+$('addRow').addEventListener('click',function(){if($('rows').children.length<20)addRow(null)});
+$('cancelForm').addEventListener('click',closeForm);
+
+/* ---------- other controls ---------- */
+function untilChanged(){
+ var v=$('until').value;checkDay();sync();
+ var valid=isDate(v)&&v>=day,ends=valid&&roundOpen(state,day)&&v!==state.round.until;
+ pickedUntil=v===addDays(day,14)?null:v;
+ try{if(pickedUntil&&valid)localStorage.setItem(VKEY,pickedUntil);else localStorage.removeItem(VKEY)}catch(e){}
+ if(ends){var n=copyState();n.round=null;commit(n,'You changed the round date, so the round in progress ended. Every unit due by the new date is listed.',false)}
+ else render();
+}
+$('until').addEventListener('input',untilChanged);
+$('changedOn').addEventListener('input',function(){changedTouched=this.value!==day;checkDay();render()});
+$('clearEx').addEventListener('click',function(e){
+ if(!guard('clear',e))return;checkDay();sync();var n=copyState();
+ n.units=n.units.filter(function(x){return !x.ex});n.bin=n.bin.filter(function(x){return !x.ex});n.shelf.forEach(function(x){if(x.ex){x.on=null;x.ex=false;x.rev++}if(x.pex){x.per=null;x.pex=false}});n.shelf=n.shelf.filter(function(x){return x.on!==null||x.per!==null});
+ shelfDraft={};confirmDel=null;settle(n,day);if(form&&form.id&&!n.units.some(function(x){return x.id===form.id}))closeForm();
+ commit(n,'Example data cleared. Anything you added or changed was kept.',true);
+});
+$('undoBtn').addEventListener('click',function(e){
+ if(!undo||!guard('undo',e))return;checkDay();sync();
+ if(JSON.stringify(state)!==undo.post){undo=null;render();say('The data has changed since then, so that can no longer be undone.',false);return}
+ var p=parse(undo.prev);undo=null;shelfDraft={};closeForm();commit(p,'Undone.',false);
+});
+$('msgClose').addEventListener('click',function(){$('toast').hidden=true});
+$('howBtn').addEventListener('click',function(){var h=$('how');h.hidden=!h.hidden;this.setAttribute('aria-expanded',String(!h.hidden))});
+$('howAgain').addEventListener('click',function(){$('how').hidden=false;$('howBtn').setAttribute('aria-expanded','true');$('how').scrollIntoView();$('howClose').focus({preventScroll:true})});
+$('howClose').addEventListener('click',function(){$('how').hidden=true;$('howBtn').setAttribute('aria-expanded','false');$('howBtn').focus()});
+function beforeOutput(){if(checkDay()){say('The date changed, so the list was updated. Press again.',false);return false}if(sync())render();return !!untilValue()&&!badShelf()}
+$('printBtn').addEventListener('click',function(){if(beforeOutput())window.print()});
+$('copyBtn').addEventListener('click',function(){
+ if(!beforeOutput())return;var t=$('copyText').value;
+ $('undoBtn').hidden=true;$('toast').hidden=true;
+ function manual(){say('Select the text in the box and copy it.',false);$('copyBox').hidden=false;$('copyText').focus();$('copyText').select()}
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){say('Copied.',false)},manual);else manual();
+});
+function download(name,text){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},1000)}
+$('exportBtn').addEventListener('click',function(){checkDay();sync();render();download('pleatround-backup-'+day+'.json',JSON.stringify(state))});
+$('importBtn').addEventListener('click',function(){$('importFile').click()});
+$('dlBad').addEventListener('click',function(){download('pleatround-unreadable-'+day+'.json',lastRaw||'')});
+$('freshBtn').addEventListener('click',function(){$('freshAsk').hidden=false});
+$('freshNo').addEventListener('click',function(){$('freshAsk').hidden=true});
+$('freshYes').addEventListener('click',function(e){if(!guard('fresh',e))return;if(sync()&&!corrupt){render();return}corrupt=false;state=empty();save();$('freshAsk').hidden=true;undo=null;render()});
+$('importFile').addEventListener('change',function(){
+ var f=this.files&&this.files[0];this.value='';if(!f)return;
+ pendingImport=null;$('importAsk').hidden=true;$('importErr').textContent='';
+ function fail(){$('importErr').textContent='That file is not a valid Pleatround backup. Nothing was changed.'}
+ if(f.size>3e6){fail();return}
+ var rd=new FileReader();
+ rd.onerror=fail;
+ rd.onload=function(){
+  var d;try{d=parse(String(rd.result));var lim=addDays(today(),1);d.units.concat(d.bin).forEach(function(u){if((u.last&&u.last>lim)||u.hist.some(function(h){return h.date>lim||h.marked>lim}))bad()})}catch(e){fail();return}
+  pendingImport=d;$('importText').textContent='Replace what is here ('+plural(state.units.length,'unit')+') with the backup ('+plural(d.units.length,'unit')+')?';$('importAsk').hidden=false;$('importYes').focus();
+ };
+ rd.readAsText(f);
+});
+$('importNo').addEventListener('click',function(){pendingImport=null;$('importAsk').hidden=true});
+$('importYes').addEventListener('click',function(e){
+ if(!pendingImport||!guard('import',e))return;checkDay();sync();
+ var d=pendingImport,was=corrupt;pendingImport=null;$('importAsk').hidden=true;
+ if(was){$('importErr').textContent='Deal with the unreadable saved data first (see the top of the page).';return}
+ shelfDraft={};closeForm();commit(d,'Backup imported.',true);
+});
+document.addEventListener('keydown',function(e){if(e.repeat&&e.key==='Enter'&&e.target.tagName==='BUTTON')e.preventDefault()});
+
+window.addEventListener('beforeprint',function(){checkDay();if(sync())render()});
+window.addEventListener('storage',function(e){
+ if(e.key!==KEY&&e.key!==null)return;
+ if(sync()){undo=null;shelfDraft={};$('toast').hidden=true;
+  if(form&&form.id&&!state.units.some(function(x){return x.id===form.id})){closeForm();say('The unit you were editing was deleted in another tab.',false)}
+  render()}
+});
+function wake(){if(!checkDay()&&sync())render()}
+document.addEventListener('visibilitychange',function(){if(!document.hidden)wake()});
+window.addEventListener('focus',wake);window.addEventListener('pageshow',wake);
+setInterval(checkDay,15000);
+
+try{loadRaw(read())}catch(e){state=sample();warn('This browser is blocking storage. You can use the page, but nothing will be saved.')}
+try{var v=localStorage.getItem(VKEY);if(v&&isDate(v)&&v>=day){pickedUntil=v;$('until').value=v}}catch(e){}
+render();
+window.pleatroundCalc={dropMarks:dropMarks,computeRound:computeRound,markChange:markChange,removeChange:removeChange,settle:settle,roundOpen:roundOpen,nextDue:nextDue,addDays:addDays,canon:canon};
+})();
+</script>

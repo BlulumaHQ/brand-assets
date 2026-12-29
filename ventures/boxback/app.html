@@ -1,0 +1,1049 @@
+<style>
+:root{color-scheme:light;--ink:#1c1f23;--mute:#555c66;--line:#d5d9df;--edge:#7a828d;--bg:#f6f7f8;--card:#fff;--acc:#1f4d5c;--bad:#a3261b;--warnbg:#fff6da;--okbg:#e6f3ea}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-wrap:anywhere}
+.wrap{max-width:860px;margin:0 auto;padding:16px 14px 110px}
+h1{font-size:28px;margin:8px 0 2px}
+h2{font-size:20px;margin:0 0 10px}
+h3{font-size:17px;margin:16px 0 8px}
+p{margin:0 0 10px}
+.mute{color:var(--mute);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
+.note{background:var(--warnbg);border:1px solid #c9a227;border-radius:8px;padding:10px 12px;margin:10px 0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;min-width:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--acc);background:var(--card);color:var(--acc);font-weight:600;cursor:pointer;touch-action:manipulation}
+button.main{background:var(--acc);color:#fff}
+button.del{border-color:var(--bad);color:var(--bad)}
+button[aria-pressed="true"]{background:var(--acc);color:#fff}
+button:disabled{border-color:var(--edge);color:var(--mute);background:#eceef0;cursor:default}
+input[type=text],input[type=date],input[type=search],input[type=email],input[type=file],select,textarea{width:100%;min-width:0;min-height:44px;padding:8px 10px;border:1px solid var(--edge);border-radius:8px;background:#fff}
+textarea{min-height:110px}
+input[type=checkbox]{width:22px;height:22px;flex:none;margin:0}
+:focus-visible{outline:3px solid #c46a00;outline-offset:2px}
+label{display:block;font-size:14px;font-weight:600;margin-bottom:3px}
+label.check{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:400;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:10px}
+.field{min-width:0}
+.err{color:var(--bad);font-size:14px;min-height:0}
+[aria-invalid="true"]{border-color:var(--bad)!important;border-width:2px!important}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.big{font-size:22px;font-weight:700;line-height:1.3;margin-bottom:6px}
+.paid{background:var(--okbg)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:10px 0 0}
+.stats div{border-top:1px solid var(--line);padding-top:6px}
+.stats dt{font-size:13px;color:var(--mute)}
+.stats dd{margin:0;font-weight:700}
+progress{width:100%;height:12px;accent-color:var(--acc)}
+ul.list{list-style:none;margin:0;padding:0}
+ul.list li{display:flex;gap:8px;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding:10px 0}
+ul.list li>div:first-child{min-width:0;flex:1}
+ul.list .acts{display:flex;flex-direction:column;gap:6px;flex:none}
+.t{font-weight:700}
+.tag{display:inline-block;border:1px solid var(--edge);border-radius:5px;padding:0 6px;font-size:12px;font-weight:600;margin-left:4px}
+#bbSheet{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:620px;max-height:88vh;max-height:88dvh;overflow:auto;background:var(--card);border:2px solid var(--acc);border-bottom:0;border-radius:14px 14px 0 0;padding:14px;z-index:20;box-shadow:0 -6px 30px rgba(0,0,0,.25)}
+#bbToast{position:fixed;left:8px;right:8px;bottom:8px;margin:0 auto;max-width:620px;background:#1c1f23;color:#fff;border-radius:10px;padding:8px 10px;display:flex;gap:8px;align-items:center;justify-content:space-between;z-index:10}
+#bbToast button{background:#fff;color:#1c1f23;border-color:#fff}
+#bbToast span{flex:1;min-width:0;font-size:14px}
+[hidden]{display:none!important}
+.hp{position:absolute!important;left:-9999px!important;width:1px!important;height:1px!important;opacity:0}
+#bbPrint{display:none}
+footer{border-top:1px solid var(--line);margin-top:24px;padding-top:12px;font-size:14px;color:var(--mute)}
+@media print{
+ body{background:#fff}
+ .wrap{max-width:none;padding:0}
+ .wrap>*:not(#bbPrint),#bbSheet,#bbToast{display:none!important}
+ #bbPrint{display:block}
+ #bbPrint table{width:100%;border-collapse:collapse;font-size:12px}
+ #bbPrint th,#bbPrint td{border:1px solid #999;padding:3px 5px;text-align:left;vertical-align:top}
+}
+</style>
+
+<div class="wrap">
+<header>
+<h1>Boxback</h1>
+<p>Bought a box of used records? See if it has paid for itself yet, and the lowest price for each record that does not lose money.</p>
+<p class="mute">Arithmetic on numbers you type. Not a price guide and not financial advice.</p>
+</header>
+
+<div id="bbStore" class="note" role="alert" hidden></div>
+<div id="bbCorrupt" class="note" role="alert" hidden>
+<p>The data saved in this browser could not be read. It has not been changed, and nothing new will be saved over it.</p>
+<div class="row"><button type="button" id="bbRawDl">Download the unreadable data</button><button type="button" class="del" id="bbFresh">Start fresh</button></div>
+</div>
+<div id="bbExample" class="note" hidden>
+<p><strong>Example data.</strong> The box and records marked "example" are made up, so you can see how it works. Clearing removes the example records you have not changed, and blanks any made-up box name, date or cost you have not changed.</p>
+<button type="button" id="bbClear">Clear example data</button>
+</div>
+
+<nav aria-label="Your boxes" id="bbBoxes" class="row"></nav>
+
+<section id="bbAnswer" class="card" aria-live="polite"></section>
+
+<div id="bbHow" class="card" hidden>
+<h2>How it works</h2>
+<ol>
+<li>Add a box: what you paid and any other costs.</li>
+<li>Add the records, one at a time or by pasting many lines. Give each your own price guess. The box cost is shared out in proportion to those guesses.</li>
+<li>At the table, search, tap Sell, then tap Record sale.</li>
+</ol>
+<button type="button" id="bbHowClose">Got it</button>
+</div>
+
+<section class="card" id="bbRecords" aria-labelledby="bbRecH">
+<h2 id="bbRecH">Records in this box</h2>
+<div class="field"><label for="bbSearch">Search title or condition</label><input type="search" id="bbSearch" autocomplete="off"></div>
+<p class="mute">Each record line carries part of the box cost, in proportion to quantity times your price guess (by quantity if every guess is 0). Adding lines or changing a guess or quantity changes every share and floor. Kept records still carry their share, so selling the rest at floor price will not cover it.</p>
+<p class="mute">A floor is that line's own share per record. The average at the top also counts money already got back, so it can be lower.</p>
+<p class="mute" id="bbFeeNote"></p>
+<ul class="list" id="bbLines"></ul>
+</section>
+
+<section class="card" aria-labelledby="bbAddH">
+<h2 id="bbAddH">Add records</h2>
+<form id="bbAddLine" novalidate>
+<div class="grid">
+<div class="field"><label for="alTitle">Title</label><input type="text" id="alTitle" autocomplete="off"><div class="err" id="alTitleE"></div></div>
+<div class="field"><label for="alCond">Condition (optional)</label><input type="text" id="alCond" autocomplete="off"><div class="err" id="alCondE"></div></div>
+<div class="field"><label for="alQty">Quantity</label><input type="text" inputmode="numeric" id="alQty" value="1" autocomplete="off"><div class="err" id="alQtyE"></div></div>
+<div class="field"><label for="alGuess">My price guess, each</label><input type="text" inputmode="decimal" id="alGuess" autocomplete="off"><div class="err" id="alGuessE"></div></div>
+</div>
+<label class="check"><input type="checkbox" id="alKept"> Keeping it for myself</label>
+<button class="main" type="submit">Add record</button>
+</form>
+<h3>Paste many lines</h3>
+<label for="bbPaste">One per line: title, quantity, guess</label>
+<textarea id="bbPaste" spellcheck="false" placeholder="Songs for a Leaky Canoe, 2, 8"></textarea>
+<p class="mute">Write amounts without thousands commas. Tab-separated columns from a spreadsheet also work.</p>
+<button type="button" id="bbPreview">Preview</button>
+<div id="bbPrevOut" aria-live="polite"></div>
+</section>
+
+<section class="card" aria-labelledby="bbPlH">
+<h2 id="bbPlH">Price list</h2>
+<p class="mute">Records still for sale, with your floors. The list is for you: it shows the lowest you can take.</p>
+<div class="row"><button type="button" id="bbCopy">Copy price list</button><button type="button" id="bbPrintBtn">Print price list</button></div>
+<p id="bbCopyMsg" class="mute" aria-live="polite"></p>
+<textarea id="bbCopyText" aria-label="Price list text" hidden readonly></textarea>
+</section>
+
+<section class="card" aria-labelledby="bbSalesH">
+<h2 id="bbSalesH">Sales from this box</h2>
+<ul class="list" id="bbSales"></ul>
+<button type="button" id="bbMoreSales" hidden>Show all sales</button>
+</section>
+
+<section class="card" aria-labelledby="bbFeeH">
+<h2 id="bbFeeH">Online selling costs</h2>
+<p class="mute">Type your own figures from your own seller account. Leave blank for none. They set the online floor and fill in the fees of an online sale.</p>
+<div class="grid">
+<div class="field"><label for="fPct">Fee, percent of price</label><input type="text" inputmode="decimal" id="fPct" autocomplete="off"><div class="err" id="fPctE"></div></div>
+<div class="field"><label for="fFixed">Fixed fee per sale</label><input type="text" inputmode="decimal" id="fFixed" autocomplete="off"><div class="err" id="fFixedE"></div></div>
+<div class="field"><label for="fPost">Postage you pay per sale</label><input type="text" inputmode="decimal" id="fPost" autocomplete="off"><div class="err" id="fPostE"></div></div>
+</div>
+</section>
+
+<section class="card" aria-labelledby="bbNewH">
+<h2 id="bbNewH">New box</h2>
+<form id="bbAddBox" novalidate>
+<div class="grid">
+<div class="field"><label for="abName">Box name</label><input type="text" id="abName" autocomplete="off"><div class="err" id="abNameE"></div></div>
+<div class="field"><label for="abDate">Date bought</label><input type="date" id="abDate" min="2000-01-01"><div class="err" id="abDateE"></div></div>
+<div class="field"><label for="abPaid">Price paid</label><input type="text" inputmode="decimal" id="abPaid" autocomplete="off"><div class="err" id="abPaidE"></div></div>
+<div class="field"><label for="abOther">Other costs (optional)</label><input type="text" inputmode="decimal" id="abOther" autocomplete="off"><div class="err" id="abOtherE"></div></div>
+</div>
+<button class="main" type="submit">Add box</button>
+</form>
+</section>
+
+<section class="card" aria-labelledby="bbSetH">
+<h2 id="bbSetH">Settings and backup</h2>
+<p class="mute">Your boxes and sales stay only in this browser on this device. Clearing browser data removes them, so keep a backup file.</p>
+<div class="row"><button type="button" id="bbExport">Export backup</button><button type="button" id="bbHowBtn">Show the short how-to</button></div>
+<div class="field" style="margin-top:10px"><label for="bbImport">Import a backup file (it replaces what is here)</label><input type="file" id="bbImport" accept=".json,application/json"></div>
+<div class="err" id="bbImportE" aria-live="polite"></div>
+<div id="bbConfirm" class="note" hidden><p id="bbConfirmText"></p><div class="row"><button type="button" class="main" id="bbYes">Replace</button><button type="button" id="bbNo">Cancel</button></div></div>
+<h3>Privacy</h3>
+<p class="mute">No account. Nothing you type above is sent anywhere. Only the feedback form below sends something, and only what you put in it.</p>
+</section>
+
+<section class="card" aria-labelledby="bbFbH">
+<h2 id="bbFbH">Tell us what is missing</h2>
+<form data-signup data-ok="Thanks. We got it.">
+<div class="field"><label for="fbEmail">Email</label><input type="email" id="fbEmail" name="email" required autocomplete="email"></div>
+<div class="field"><label for="fbNote">Note</label><textarea id="fbNote" name="note"></textarea></div>
+<label class="check"><input type="checkbox" name="consent" value="1" required> I agree to receive email updates about this project from Bluluma Design. I can unsubscribe at any time.</label>
+<input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+<button type="submit">Send</button>
+</form>
+</section>
+
+<footer><p>&copy; 2026 BluLuma</p><p>Early test. Free to use while we test.</p></footer>
+<div id="bbPrint"></div>
+</div>
+
+<div id="bbSheet" role="dialog" aria-labelledby="bbSheetH" hidden></div>
+<div id="bbToast" hidden><span id="bbMsg" role="status"></span><button type="button" id="bbUndo">Undo</button><button type="button" id="bbDismiss" aria-label="Close message">Close</button></div>
+
+<script>
+(function(){
+'use strict';
+/* ---------- calc (pure) ---------- */
+var MAXMONEY=10000000, MAXCOST=100000000, MAXQTY=9999, MAXFEES=200000000000;
+function feePct(p,pct){var q=Math.floor(p/10000), r=p-q*10000; return q*pct+Math.floor((2*r*pct+10000)/20000);}
+function netOnline(p,f){return p-feePct(p,f.pct||0)-(f.fixed||0)-(f.post||0);}
+function onlineFloor(floor,f){
+  var lo=0, hi=1;
+  while(netOnline(hi,f)<floor) hi*=2;
+  while(lo<hi){var m=Math.floor((lo+hi)/2); if(netOnline(m,f)>=floor) hi=m; else lo=m+1;}
+  return lo;
+}
+function suggestFees(price,qty,where,f){return where==='online'?feePct(price*qty,f.pct||0)+(f.fixed||0)+(f.post||0):0;}
+function shares(total,lines){
+  var w=lines.map(function(l){return BigInt(l.qty)*BigInt(l.guess);});
+  var W=w.reduce(function(a,b){return a+b;},0n);
+  if(W===0n){w=lines.map(function(l){return BigInt(l.qty);}); W=w.reduce(function(a,b){return a+b;},0n);}
+  if(!lines.length) return [];
+  var T=BigInt(total), out=[], rem=[], used=0n;
+  w.forEach(function(x,i){var s=T*x/W; out.push(Number(s)); used+=s; rem.push({i:i,r:T*x%W});});
+  rem.sort(function(a,b){return a.r>b.r?-1:a.r<b.r?1:a.i-b.i;});
+  var left=Number(T-used);
+  for(var k=0;k<left;k++) out[rem[k].i]++;
+  return out;
+}
+/* box:{paid,other}; lines:[{id,qty,guess,kept}]; sales:[{line,qty,price,fees,date}]; fees or null if unusable */
+function boxCalc(box,lines,sales,fees){
+  var unknown=box.paid===null, total=unknown?null:box.paid+(box.other||0), blocked=!unknown&&total>0&&lines.length>1&&lines.some(function(l){return l.guess===null;}), none=unknown||blocked, sh=none?[]:shares(total,lines.map(function(l){return l.guess===null?{qty:l.qty,guess:0}:l;})), sold={}, soldAll=0, back=0, byDate={};
+  sales.forEach(function(s){sold[s.line]=(sold[s.line]||0)+s.qty; soldAll+=s.qty; var n=s.price*s.qty-s.fees; back+=n; byDate[s.date]=(byDate[s.date]||0)+n;});
+  var left=0, keptLeft=0;
+  var rows=lines.map(function(l,i){
+    var floor=none?null:Math.ceil(sh[i]/l.qty), rest=l.qty-(sold[l.id]||0);
+    if(l.kept) keptLeft+=rest; else left+=rest;
+    return {id:l.id,share:none?null:sh[i],floor:floor,online:fees&&!none?onlineFloor(floor,fees):null,sold:sold[l.id]||0,left:rest};
+  });
+  var still=unknown?null:Math.max(0,total-back), paid=!unknown&&back>=total, paidDate=null;
+  if(paid&&total>0){
+    var run=0;
+    Object.keys(byDate).sort().forEach(function(d){run+=byDate[d]; if(run>=total){if(!paidDate) paidDate=d;} else paidDate=null;});
+  }
+  return {total:total,back:back,still:still,paid:paid,paidDate:paidDate,profit:paid?back-total:0,
+    left:left,keptLeft:keptLeft,sold:soldAll,blocked:blocked,avg:unknown?null:still===0?0:(left>0?Math.ceil(still/left):null),rows:rows};
+}
+function belowFloor(sale,floor){return floor!==null&&sale.price*sale.qty-sale.fees<floor*sale.qty;}
+
+/* ---------- parsing ---------- */
+function parseMoney(str,max,optional){
+  var s=String(str).trim();
+  if(s===''){return optional?{v:0,blank:true}:{e:'Enter an amount.'};}
+  if(/^-/.test(s)) return {e:'Cannot be negative.'};
+  s=s.replace(/^\$\s*/,'');
+  if(/^\d{1,3}(,\d{3})+(\.\d*)?$/.test(s)) s=s.replace(/,/g,'');
+  if(!/^(\d+(\.\d{0,2})?|\.\d{1,2})$/.test(s)) return {e:'Use a number like 4 or 4.50.'};
+  var p=s.split('.'), v=Number(p[0]||0)*100+Number(((p[1]||'')+'00').slice(0,2));
+  if(!(v<=max)) return {e:'Too large. The limit is '+money(max)+'.'};
+  return {v:v};
+}
+function parseQty(str){
+  var s=String(str).trim();
+  if(s==='') return {e:'Enter a quantity.'};
+  if(!/^\d+$/.test(s)||Number(s)<1) return {e:'Use a whole number, 1 or more.'};
+  if(Number(s)>MAXQTY) return {e:'Too large. The limit is 9999.'};
+  return {v:Number(s)};
+}
+function parsePct(str){
+  var s=String(str).trim().replace(/\s*%$/,'');
+  if(s==='') return {v:0,blank:true};
+  if(/^-/.test(s)) return {e:'Cannot be negative.'};
+  if(!/^(\d+(\.\d{0,2})?|\.\d{1,2})$/.test(s)) return {e:'Use a number like 9 or 12.50.'};
+  var v=Math.round(Number(s)*100);
+  if(!(v<10000)) return {e:'Must be below 100.'};
+  return {v:v};
+}
+function parseText(str,max,label,optional){
+  var s=String(str).replace(/[\u0000-\u001f\u007f]+/g,' ').trim();
+  if(!s&&!optional) return {e:'Enter '+label+'.'};
+  if(s.length>max) return {e:'Too long. The limit is '+max+' characters.'};
+  return {v:s};
+}
+function money(c){
+  var neg=c<0, a=Math.abs(c), d=Math.floor(a/100), r=a%100;
+  return (neg?'-':'')+'$'+String(d).replace(/\B(?=(\d{3})+(?!\d))/g,',')+'.'+(r<10?'0':'')+r;
+}
+function plain(c){return c===null?'':money(c).replace(/[$,]/g,'');}
+function short(t){return t.length>32?t.slice(0,30)+'...':t;}
+
+/* ---------- dates: local calendar, arithmetic at UTC noon ---------- */
+function pad(n){return (n<10?'0':'')+n;}
+function todayStr(){var d=new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+function validDate(s){
+  var m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||''); if(!m) return false;
+  var y=+m[1], mo=+m[2], d=+m[3]; if(y<2000||y>2100) return false;
+  var t=new Date(Date.UTC(y,mo-1,d,12));
+  return t.getUTCFullYear()===y&&t.getUTCMonth()===mo-1&&t.getUTCDate()===d;
+}
+function addDays(s,n){var p=s.split('-'); var t=new Date(Date.UTC(+p[0],+p[1]-1,+p[2],12)+n*86400000); return t.getUTCFullYear()+'-'+pad(t.getUTCMonth()+1)+'-'+pad(t.getUTCDate());}
+var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function niceDate(s){if(!s) return 'not entered yet'; var p=s.split('-'); return MON[+p[1]-1]+' '+(+p[2])+', '+p[0];}
+function dateOf(r){return r.ex?addDays(TODAY,-r.off):r.date;}
+function dateProblem(v,bought){
+  if(!v) return 'Enter a date.';
+  if(!validDate(v)) return 'Use a real date between 2000 and 2100.';
+  if(v>TODAY) return 'That date is in the future.';
+  if(bought&&v<bought) return 'That is before the box was bought ('+niceDate(bought)+').';
+  return '';
+}
+function boxName(b){return b.name===null?'Unnamed box':b.name;}
+var DEMO=['name','date','paid','other'], LDEMO=['title','cond','qty','guess','kept'];
+
+window.BoxbackCalc={boxCalc:boxCalc,onlineFloor:onlineFloor,suggestFees:suggestFees,belowFloor:belowFloor,shares:shares};
+
+/* ---------- data ---------- */
+var KEY='boxback-v1', UIKEY='boxback-ui';
+var TODAY=todayStr();
+function empty(){return {v:1,fees:{pct:null,fixed:null,post:null},boxes:[],lines:[],sales:[]};}
+function seed(){
+  var d=empty();
+  d.boxes.push({id:'exbox',name:'Saturday estate box',paid:6000,other:500,ex:true,off:20});
+  [['ex1','Marmalade Tide Orchestra','VG+',1,2500,false],['ex2','Songs for a Leaky Canoe','VG',2,1200,false],['ex3','Accordion Evenings at the Depot','G+',3,400,false],['ex4','Polite Thunder','VG+',1,1800,false],['ex5','Ten Tunes for Tired Bakers','NM',1,1500,true],['ex6','Assorted singles, plain sleeves','mixed',20,100,false]].forEach(function(a){
+    d.lines.push({id:a[0],box:'exbox',title:a[1],cond:a[2],qty:a[3],guess:a[4],kept:a[5],ex:true});
+  });
+  d.sales.push({id:'exs1',line:'ex1',qty:1,price:2400,fees:0,where:'table',ex:true,off:13});
+  d.sales.push({id:'exs2',line:'ex4',qty:1,price:2000,fees:300,where:'online',ex:true,off:6});
+  d.sales.push({id:'exs3',line:'ex6',qty:8,price:100,fees:0,where:'table',ex:true,off:6});
+  return d;
+}
+function isObj(o){return o&&typeof o==='object'&&!Array.isArray(o);}
+function int(n,a,b){return typeof n==='number'&&Number.isInteger(n)&&n>=a&&n<=b;}
+function str(s,min,max){return typeof s==='string'&&s.length>=min&&s.length<=max&&s.trim()===s&&!/[\u0000-\u001f\u007f]/.test(s);}
+function keys(o,list){var k=Object.keys(o); return k.length===list.length&&list.every(function(x){return Object.prototype.hasOwnProperty.call(o,x);});}
+/* returns an error string, or '' when the data is sound */
+function check(d){
+  if(!isObj(d)||!keys(d,['v','fees','boxes','lines','sales'])||d.v!==1) return 'not Boxback data';
+  var f=d.fees;
+  if(!isObj(f)||!keys(f,['pct','fixed','post'])) return 'bad fee settings';
+  if(!((f.pct===null||int(f.pct,0,9999))&&(f.fixed===null||int(f.fixed,0,MAXMONEY))&&(f.post===null||int(f.post,0,MAXMONEY)))) return 'bad fee settings';
+  if(!Array.isArray(d.boxes)||!Array.isArray(d.lines)||!Array.isArray(d.sales)) return 'missing lists';
+  if(d.boxes.length>500||d.lines.length>5000||d.sales.length>20000) return 'too many records';
+  var perBox=new Map(), ids=new Set(), boxes=new Map(), lines=new Map(), sold=new Map(), i, r;
+  function id(x){if(typeof x!=='string'||!/^[a-z0-9]{1,24}$/.test(x)||ids.has(x)) return false; ids.add(x); return true;}
+  function when(x){return x.ex===true?int(x.off,0,1000):validDate(x.date);}
+  for(i=0;i<d.boxes.length;i++){r=d.boxes[i];
+    if(!isObj(r)||typeof r.ex!=='boolean') return 'bad box';
+    var want=['id','name','paid','other','ex',r.ex?'off':'date'], demo=Object.prototype.hasOwnProperty.call(r,'demo');
+    if(demo){want.push('demo'); if(r.ex||!Array.isArray(r.demo)||!r.demo.length||JSON.stringify(r.demo)!==JSON.stringify(DEMO.filter(function(k){return r.demo.indexOf(k)>=0&&r[k]!==null;}))) return 'bad box';}
+    var blank=function(x){return !r.ex&&x===null;};
+    if(!keys(r,want)||!id(r.id)||!(blank(r.name)||str(r.name,1,80))||!(blank(r.paid)||int(r.paid,0,MAXCOST))||!(blank(r.other)||int(r.other,0,MAXCOST))||!(r.ex?int(r.off,0,1000):r.date===null||validDate(r.date))) return 'bad box';
+    boxes.set(r.id,r);}
+  for(i=0;i<d.lines.length;i++){r=d.lines[i];
+    if(!isObj(r)) return 'bad record line';
+    var lw=['id','box','title','cond','qty','guess','kept','ex'], has=function(k){return Object.prototype.hasOwnProperty.call(r,k);};
+    if(has('demo')){lw.push('demo'); if(r.ex||!Array.isArray(r.demo)||!r.demo.length||JSON.stringify(r.demo)!==JSON.stringify(LDEMO.filter(function(k){return r.demo.indexOf(k)>=0;}))||(r.guess===null&&r.demo.indexOf('guess')>=0)) return 'bad record line';}
+    if(has('check')){lw.push('check'); if(r.ex||r.check!==true) return 'bad record line';}
+    if(!keys(r,lw)) return 'bad record line';
+    if(!id(r.id)||!boxes.has(r.box)||!str(r.title,1,120)||!str(r.cond,0,40)||!int(r.qty,1,MAXQTY)||!(!r.ex&&r.guess===null||int(r.guess,0,MAXMONEY))||typeof r.kept!=='boolean'||typeof r.ex!=='boolean') return 'bad record line';
+    if(!r.ex&&boxes.get(r.box).ex) return 'bad record line';
+    lines.set(r.id,r); perBox.set(r.box,(perBox.get(r.box)||0)+1); if(perBox.get(r.box)>2000) return 'too many record lines in one box';}
+  for(i=0;i<d.sales.length;i++){r=d.sales[i];
+    if(!isObj(r)||typeof r.ex!=='boolean'||!keys(r,['id','line','qty','price','fees','where','ex',r.ex?'off':'date'])) return 'bad sale';
+    if(!id(r.id)||!lines.has(r.line)||!int(r.qty,1,MAXQTY)||!int(r.price,0,MAXMONEY)||!int(r.fees,0,MAXFEES)||(r.where!=='table'&&r.where!=='online')||!when(r)) return 'bad sale';
+    if(!r.ex&&lines.get(r.line).ex) return 'bad sale';
+    sold.set(r.line,(sold.get(r.line)||0)+r.qty);
+    if(sold.get(r.line)>lines.get(r.line).qty) return 'more sold than the quantity';}
+  return '';
+}
+
+/* ---------- storage ---------- */
+var storageOK=true, corrupt=false, lastRaw=null, data=empty();
+function readRaw(){try{return {ok:true,v:window.localStorage.getItem(KEY)};}catch(e){return {ok:false};}}
+function storageFail(){storageOK=false; var el=$('bbStore'); el.hidden=false; el.textContent='This browser is not letting the page save. You can keep working, but changes will be lost when you close it. Use Export backup.';}
+function adopt(raw){
+  lastRaw=raw; corrupt=false;
+  if(raw===null){data=seed();}
+  else{
+    var d=null; try{d=JSON.parse(raw);}catch(e){}
+    if(d===null||check(d)){corrupt=true; data=empty();} else data=d;
+  }
+  $('bbCorrupt').hidden=!corrupt;
+}
+function save(){
+  if(corrupt) return;
+  try{var s=JSON.stringify(data); window.localStorage.setItem(KEY,s); lastRaw=s; if(!storageOK){storageOK=true; $('bbStore').hidden=true;}}
+  catch(e){storageFail();}
+}
+/* pick up changes made by another tab before touching anything */
+function sync(){
+  var r=readRaw(); if(!r.ok){storageFail(); return false;}
+  if(r.v===lastRaw) return false;
+  adopt(r.v); external(); return true;
+}
+
+/* ---------- ui state ---------- */
+var ui={box:null,how:false};
+var undo=null, lastKey='', lastKeyAt=0, sheet=null, showAllSales=false, preview=null, pendingImport=null;
+function $(i){return document.getElementById(i);}
+function el(tag,props,kids){
+  var e=document.createElement(tag);
+  if(props) Object.keys(props).forEach(function(k){
+    if(k==='text') e.textContent=props[k]; else if(k==='class') e.className=props[k]; else if(k.indexOf('on')===0) e.addEventListener(k.slice(2),props[k]); else e.setAttribute(k,props[k]);
+  });
+  (kids||[]).forEach(function(c){if(c) e.appendChild(typeof c==='string'?document.createTextNode(c):c);});
+  return e;
+}
+function btn(text,fn,cls,label){var b=el('button',{type:'button',text:text,onclick:fn}); if(cls) b.className=cls; if(label) b.setAttribute('aria-label',label); return b;}
+function uid(){var s='', a='abcdefghijklmnopqrstuvwxyz0123456789'; for(var i=0;i<12;i++) s+=a[Math.floor(Math.random()*36)]; return s;}
+function find(list,id){for(var i=0;i<list.length;i++) if(list[i].id===id) return list[i]; return null;}
+function curBox(){return find(data.boxes,ui.box)||data.boxes[data.boxes.length-1]||null;}
+function linesOf(d,b){return d.lines.filter(function(l){return l.box===b;});}
+function salesOf(d,lines){var s=new Set(lines.map(function(l){return l.id;})); return d.sales.filter(function(x){return s.has(x.line);});}
+function calcFor(box,fees){
+  var ls=linesOf(data,box.id), ss=salesOf(data,ls).map(function(s){return {id:s.id,line:s.line,qty:s.qty,price:s.price,fees:s.fees,date:dateOf(s),where:s.where,ex:s.ex};});
+  var c=boxCalc(box,ls,ss,fees); c.lines=ls; c.sales=ss; return c;
+}
+function loadUI(){try{var u=JSON.parse(window.localStorage.getItem(UIKEY)); if(isObj(u)){if(typeof u.box==='string') ui.box=u.box; ui.how=u.how===true;}}catch(e){}}
+function saveUI(){try{window.localStorage.setItem(UIKEY,JSON.stringify(ui));}catch(e){}}
+
+/* ---------- changes ---------- */
+function toast(msg,canUndo){
+  $('bbMsg').textContent=msg; $('bbUndo').hidden=!canUndo; $('bbToast').hidden=false;
+}
+function withdrawUndo(){if(undo){undo=null; $('bbUndo').hidden=true; $('bbToast').hidden=true;}}
+/* fn(data) changes data and returns nothing, or returns an error string */
+function commit(key,msg,fn){
+  checkDay(); sync();
+  if(corrupt) return 'Saved data is unreadable. Use Start fresh at the top first.';
+  var now=performance.now();
+  if(key===lastKey&&now-lastKeyAt<600) return 'dup';
+  var before=JSON.stringify(data), boxBefore=ui.box;
+  var e=fn(data);
+  if(e){data=JSON.parse(before); return e;}
+  lastKey=key; lastKeyAt=now;
+  save(); closeSheet();
+  undo={before:before,after:JSON.stringify(data),box:boxBefore,at:now};
+  toast(msg,true); saveUI(); render();
+  return '';
+}
+function doUndo(){
+  checkDay(); sync();
+  if(!undo||corrupt||JSON.stringify(data)!==undo.after){withdrawUndo(); toast('Undo is no longer available because the data has changed.',false); return;}
+  closeSheet();
+  data=JSON.parse(undo.before); ui.box=undo.box; undo=null; lastKey='';
+  save(); saveUI(); fillFees(true); toast('Undone.',false); render();
+}
+/* example records become the user's own once changed, along with their parents */
+function ownBox(b){if(b.ex){b.date=dateOf(b); delete b.off; b.ex=false; b.demo=DEMO.slice();}}
+function ownLine(d,l){if(l.ex){l.ex=false; l.demo=LDEMO.slice();} ownBox(find(d.boxes,l.box));}
+
+/* ---------- field errors ---------- */
+function setErr(input,msg){
+  var e=$(input.id+'E'); if(e) e.textContent=msg||'';
+  if(msg){input.setAttribute('aria-invalid','true'); if(e) input.setAttribute('aria-describedby',e.id);} else {input.removeAttribute('aria-invalid'); input.removeAttribute('aria-describedby');}
+}
+function read(id,parser){var i=$(id), r=parser(i.value); setErr(i,r.e); return r;}
+function firstBad(form){var b=form.querySelector('[aria-invalid="true"]'); if(b) b.focus();}
+function live(form,parsers){
+  form.addEventListener('input',function(ev){var p=parsers[ev.target.id]; if(p&&ev.target.getAttribute('aria-invalid')) read(ev.target.id,p);});
+}
+function parseBought(input){
+  return function(v){
+    if(input.validity&&input.validity.badInput) return {e:'Enter a full, real date.'};
+    var why=dateProblem(v,null); return why?{e:why}:{v:v};
+  };
+}
+
+/* ---------- fee settings ---------- */
+var FEE=[['fPct','pct',parsePct],['fFixed','fixed',function(v){return parseMoney(v,MAXMONEY,true);}],['fPost','post',function(v){return parseMoney(v,MAXMONEY,true);}]];
+var seen={};
+function fillOne(f){var i=$(f[0]), v=data.fees[f[1]]; i.value=v===null?'':plain(v); setErr(i,''); seen[f[1]]=v;}
+/* A field follows the stored value whenever that value was changed by something other than typing in it */
+function fillFees(force){
+  var replaced=false;
+  FEE.forEach(function(f){
+    var i=$(f[0]), changed=!(f[1] in seen)||seen[f[1]]!==data.fees[f[1]], typing=document.activeElement===i;
+    if(force||changed){if(changed&&!force&&typing&&i.value!=='') replaced=true; fillOne(f);}
+    else if(!typing&&!i.getAttribute('aria-invalid')) fillOne(f);
+  });
+  if(replaced) toast('Online selling costs were changed in another tab. The saved figures are now shown.',false);
+}
+/* fees used for every number on screen: the stored ones; null while a field here is invalid */
+function effFees(){
+  if(FEE.some(function(f){return $(f[0]).getAttribute('aria-invalid');})) return null;
+  return {pct:data.fees.pct||0,fixed:data.fees.fixed||0,post:data.fees.post||0};
+}
+/* writes only the field that was typed in */
+function onFee(f){
+  var i=$(f[0]), typed=i.value;
+  checkDay(); sync(); i.value=typed;
+  var r=read(f[0],f[2]);
+  if(!r.e){
+    var v=r.blank?null:r.v;
+    if(data.fees[f[1]]!==v){data.fees[f[1]]=v; save(); withdrawUndo();}
+  }
+  seen[f[1]]=data.fees[f[1]];
+  render(); sellUpdate();
+}
+
+/* ---------- drafts ---------- */
+var drafts={}, DF=['alTitle','alCond','alQty','alGuess','bbPaste'];
+function keepDraft(id){var d={kept:$('alKept').checked}; DF.forEach(function(k){d[k]=$(k).value;}); drafts[id]=d;}
+function loadDraft(id){
+  var d=(id&&drafts[id])||{alQty:'1'};
+  DF.forEach(function(k){$(k).value=d[k]||''; setErr($(k),'');});
+  $('alKept').checked=!!d.kept;
+  preview=null; $('bbPrevOut').textContent=''; $('bbCopyText').hidden=true; $('bbCopyMsg').textContent=''; $('bbSearch').value=''; showAllSales=false;
+}
+var draftBox;
+
+/* ---------- render ---------- */
+function answerText(c){
+  var main, sub='';
+  if(c.total===null){main='Price paid not entered yet'; sub='Enter what you paid for this box to see floor prices and payback.';}
+  else if(!c.lines.length&&c.total>0&&c.back<c.total){main=money(c.still)+' still to get back'; sub='Add records to see the floor price for each one.';}
+  else if(c.paid){
+    if(c.total===0) main='This box cost nothing. Money back so far: '+money(c.back);
+    else main='Paid off on '+niceDate(c.paidDate)+'. Profit so far: '+money(c.profit);
+  } else {
+    main='Not paid off yet: '+money(c.still)+' still to get back';
+    if(c.left===1) sub='The 1 record left for sale needs to bring '+money(c.avg)+', after any fees.';
+    else if(c.left>0) sub='Each of the '+c.left+' records left for sale needs to bring '+money(c.avg)+' on average, after any fees.';
+    else sub='Nothing is left for sale in this box. It is '+money(c.still)+' short.';
+  }
+  return {main:main,sub:sub};
+}
+function exTag(r){return r.ex?el('span',{class:'tag',text:'example'}):null;}
+function render(){
+  var box=curBox(), fees=effFees();
+  if(box) ui.box=box.id;
+  var curId=box?box.id:null;
+  if(draftBox!==curId){if(draftBox!==undefined){if(draftBox) keepDraft(draftBox); loadDraft(curId);} draftBox=curId;}
+  $('bbExample').hidden=![].concat(data.boxes,data.lines,data.sales).some(function(r){return r.ex||r.demo;});
+  $('bbHow').hidden=ui.how;
+  var bad=sheet&&sheet.invalid;
+  var nav=$('bbBoxes'); nav.textContent='';
+  if(data.boxes.length>1) data.boxes.slice().reverse().forEach(function(b){
+    var c=calcFor(b,null), hide=bad&&box.id===b.id;
+    var x=btn(boxName(b)+(hide?'':c.total===null?' - price not entered':c.paid?' - paid off':' - '+money(c.still)+' to go'),function(){ui.box=b.id; saveUI(); closeSheet(); render();});
+    x.setAttribute('aria-pressed',String(box.id===b.id)); nav.appendChild(x);
+  });
+  var ans=$('bbAnswer'), lines=$('bbLines'), sales=$('bbSales');
+  lines.textContent=''; sales.textContent=''; ans.className='card';
+  $('bbRecords').hidden=!box; $('bbAddLine').parentNode.hidden=!box; $('bbCopy').disabled=$('bbPrintBtn').disabled=!box;
+  $('bbMoreSales').hidden=true;
+  $('bbFeeNote').textContent=fees===null?'Online floors are hidden until the online selling costs below are fixed.':(!fees.pct&&!fees.fixed&&!fees.post?'No online selling costs entered, so the online floor equals the table floor.':'Online floor covers your fee settings, with the fixed fee and postage counted on every single record.');
+  if(!box){
+    ans.textContent=''; ans.appendChild(el('p',{class:'big',text:'No boxes yet'})); ans.appendChild(el('p',{text:'Add your first one under New box.'}));
+    sales.appendChild(el('li',{},[el('div',{text:'No sales yet.'})])); printArea(null); return;
+  }
+  var c=calcFor(box,fees), t=answerText(c);
+  ans.textContent='';
+  ans.appendChild(el('h2',{},[boxName(box),exTag(box.demo?{ex:true}:box)]));
+  if(bad){
+    ans.appendChild(el('p',{class:'big',text:'Answer hidden until the highlighted field is fixed.'}));
+  } else {
+    if(c.paid&&c.total>0) ans.className='card paid';
+    ans.appendChild(el('p',{class:'big',text:t.main}));
+    if(t.sub) ans.appendChild(el('p',{text:t.sub}));
+    if(box.demo) ans.appendChild(el('p',{class:'note',text:'Still made-up example values: '+box.demo.map(function(k){return {name:'box name',date:'date bought',paid:'price paid',other:'other costs'}[k];}).join(', ')+'. Use Edit box to enter yours.'}));
+    if(c.blocked){var gone=c.lines.filter(function(l){return l.guess===null;});
+      ans.appendChild(el('div',{class:'note'},[el('p',{text:'No floors yet. Enter your price guess for: '+gone.map(function(l){return short(l.title);}).join(', ')+'.'}),btn('Enter guess for '+short(gone[0].title),function(){openLine(gone[0].id);},'main')]));}
+    if(c.total!==null) ans.appendChild(el('progress',{max:String(Math.max(1,c.total)),value:String(Math.max(0,Math.min(c.back,c.total))),'aria-label':'Share of the box cost got back'}));
+    var dl=el('dl',{class:'stats'});
+    [['Total cost',c.total===null?'not entered yet':money(c.total)],['Money back after fees',money(c.back)],['Records sold',String(c.sold)],['Left for sale',String(c.left)],['Kept, not sold',String(c.keptLeft)],['Date bought',niceDate(dateOf(box))]].forEach(function(p){dl.appendChild(el('div',{},[el('dt',{text:p[0]}),el('dd',{text:p[1]})]));});
+    ans.appendChild(dl);
+    if(c.keptLeft>0) ans.appendChild(el('p',{class:'mute',text:'Kept records carry part of the box cost. Selling the others at floor price alone will not cover that part.'}));
+  }
+  ans.appendChild(el('div',{class:'row'},[btn(c.total===null?'Enter box price':'Edit box',function(){openBox(box.id);},c.total===null?'main':'')]));
+  var q=$('bbSearch').value.trim().toLowerCase(), frag=document.createDocumentFragment(), shown=0;
+  c.lines.forEach(function(l,i){
+    if(q&&(l.title+' '+l.cond).toLowerCase().indexOf(q)<0) return;
+    shown++;
+    var r=c.rows[i];
+    var info=el('div',{},[
+      el('div',{class:'t'},[l.title,l.kept?el('span',{class:'tag',text:'kept'}):null,exTag(l),l.check?el('span',{class:'tag',text:'check this'}):null]),
+      l.check?el('div',{class:'err',text:'This title came from the example. Check this record: open Edit and save.'}):null,
+      el('div',{class:'mute',text:(l.cond?l.cond+' - ':'')+r.left+' of '+l.qty+' left - guess '+(l.guess===null?'not entered yet':money(l.guess))}),
+      bad?null:el('div',{text:r.floor===null?(c.blocked?'No floor: a price guess is missing in this box.':'No floor until the box price is entered.'):'Table floor '+money(r.floor)+' - Online floor '+(r.online===null?'hidden':money(r.online))}),
+      bad||r.floor===null?null:el('div',{class:'mute',text:'Line carries '+money(r.share)+' of the box cost'+(l.guess===0&&r.share===0&&c.total>0?' (guess is 0)':'')})
+    ]);
+    var sell=btn(l.kept?'Kept':(r.left<1?'Sold out':'Sell'),function(){openSell(l.id);},'main','Sell '+l.title);
+    if(l.kept||r.left<1){sell.disabled=true; sell.setAttribute('aria-label',(l.kept?'Kept: ':'Sold out: ')+l.title);}
+    frag.appendChild(el('li',{'data-line':l.id},[info,el('div',{class:'acts'},[sell,btn('Edit',function(){openLine(l.id);},'','Edit '+l.title)])]));
+  });
+  if(!shown) frag.appendChild(el('li',{},[el('div',{text:c.lines.length?'Nothing matches that search.':'No records yet. Add them below.'})]));
+  lines.appendChild(frag);
+  var floors={}, titles={}; c.lines.forEach(function(l,i){floors[l.id]=c.rows[i].floor; titles[l.id]=l.title;});
+  var order=c.sales.map(function(s,i){return [s,i];}).sort(function(a,b){return a[0].date<b[0].date?1:a[0].date>b[0].date?-1:b[1]-a[1];});
+  (showAllSales?order:order.slice(0,30)).forEach(function(p){
+    var s=p[0];
+    var info=el('div',{},[
+      el('div',{class:'t'},[titles[s.line],exTag(s)]),
+      el('div',{class:'mute',text:niceDate(s.date)+' - '+(s.where==='online'?'online':'table')+' - '+s.qty+' x '+money(s.price)+(s.fees?' less fees '+money(s.fees):'')+' = '+money(s.price*s.qty-s.fees)}),
+      !bad&&belowFloor(s,floors[s.line])?el('div',{class:'err',text:'Below floor: under '+money(floors[s.line])+' per record at current shares.'}):null
+    ]);
+    sales.appendChild(el('li',{},[info,el('div',{class:'acts'},[btn('Delete',function(){deleteSale(s.id);},'del','Delete sale of '+titles[s.line])])]));
+  });
+  if(!order.length) sales.appendChild(el('li',{},[el('div',{text:'No sales yet.'})]));
+  if(order.length>30&&!showAllSales){$('bbMoreSales').hidden=false; $('bbMoreSales').textContent='Show all '+order.length+' sales';}
+  printArea(bad?null:box,c);
+}
+
+/* ---------- price list ---------- */
+function listRows(c){
+  var out=[];
+  c.lines.forEach(function(l,i){var r=c.rows[i]; if(l.kept||r.left<1) return;
+    var none=r.floor===null, why=c.blocked?'needs a price guess':'needs box price'; out.push([l.title+(l.check?' (check this)':''),l.cond,String(r.left),none?why:money(r.floor),none?why:r.online===null?'hidden':money(r.online),l.guess===null?'not entered':money(l.guess)]);});
+  return out;
+}
+var HEAD=['Title','Condition','Left','Table floor','Online floor','My guess'];
+function listIntro(box,c){var t=answerText(c); return ['Boxback price list: '+boxName(box)+' ('+niceDate(TODAY)+')','Total cost '+(c.total===null?'not entered yet':money(c.total))+'. Money back '+money(c.back)+'.',t.main+(t.sub?'. '+t.sub:'')];}
+function listText(box,c){
+  var rows=listRows(c);
+  return listIntro(box,c).concat([HEAD.join(' | ')],rows.map(function(r){return r.join(' | ');}),rows.length?[]:['Nothing left for sale.'],['Arithmetic on numbers you type. Not a price guide and not financial advice.']).join('\n');
+}
+function printArea(box,c){
+  var p=$('bbPrint'); p.textContent='';
+  if(!box){p.textContent='No price list to show.'; return;}
+  listIntro(box,c).forEach(function(x){p.appendChild(el('p',{text:x}));});
+  var tb=el('tbody');
+  listRows(c).forEach(function(r){tb.appendChild(el('tr',{},r.map(function(v){return el('td',{text:v});})));});
+  p.appendChild(el('table',{},[el('thead',{},[el('tr',{},HEAD.map(function(h){return el('th',{text:h});}))]),tb]));
+  p.appendChild(el('p',{text:'Arithmetic on numbers you type. Not a price guide and not financial advice.'}));
+}
+
+/* ---------- bottom sheet ---------- */
+function sig(kind,id){
+  var d=data;
+  if(kind==='box'){var b=find(d.boxes,id); if(!b) return ''; var ls=linesOf(d,id); return JSON.stringify([b,ls,salesOf(d,ls)]);}
+  var l=find(d.lines,id); if(!l) return ''; return JSON.stringify([l,find(d.boxes,l.box),salesOf(d,[l])]);
+}
+function closeSheet(){if(!sheet) return; sheet=null; var s=$('bbSheet'); s.hidden=true; s.textContent='';}
+function cancel(){closeSheet(); render();}
+function field(id,label,type,value,mode){
+  var i=el('input',{type:type,id:id,autocomplete:'off'}); if(mode) i.setAttribute('inputmode',mode); i.value=value;
+  if(type==='date'){i.min='2000-01-01'; i.max=TODAY;}
+  return el('div',{class:'field'},[el('label',{for:id,text:label}),i,el('div',{class:'err',id:id+'E'})]);
+}
+function openSheet(kind,id,title,body,buttons){
+  var s=$('bbSheet'), wasBad=sheet&&sheet.invalid; sheet=null; s.textContent='';
+  var form=el('form',{novalidate:''},[el('h2',{id:'bbSheetH',text:title})].concat(body,[el('div',{class:'err',id:'shE','aria-live':'assertive'}),el('div',{class:'row'},buttons)]));
+  s.appendChild(form); s.hidden=false; lastKey='';
+  sheet={kind:kind,id:id,sig:sig(kind==='box'?'box':'line',id),form:form,invalid:false};
+  if(wasBad) render();
+  return form;
+}
+function sheetError(m){if($('shE')) $('shE').textContent=m==='dup'?'':m;}
+function stale(){
+  if(!sheet) return false;
+  if(sig(sheet.kind==='box'?'box':'line',sheet.id)===sheet.sig) return false;
+  closeSheet(); toast('That item changed in another tab, so the open form was closed. Nothing was saved from it.',false); render(); return true;
+}
+
+function sellValues(){
+  return {qty:parseQty($('sQty').value),price:parseMoney($('sPrice').value,MAXMONEY,false),date:saleDate($('sDate')),
+    fees:parseMoney($('sFees').value,MAXFEES,true),where:$('sWhere').value};
+}
+function saleDate(input){
+  var r=parseBought(input)(input.value); if(r.e) return r;
+  var l=find(data.lines,sheet.id), b=l&&find(data.boxes,l.box);
+  var why=dateProblem(r.v,b&&dateOf(b));
+  return why?{e:why}:r;
+}
+function sellUpdate(){
+  if(!sheet||sheet.kind!=='sell') return;
+  var l=find(data.lines,sheet.id); if(!l) return;
+  var box=find(data.boxes,l.box), fees=effFees(), c=calcFor(box,fees), r=c.rows[c.lines.indexOf(l)];
+  var q=parseQty($('sQty').value), p=parseMoney($('sPrice').value,MAXMONEY,false);
+  if(!sheet.feesTouched){
+    $('sFees').value=(!q.e&&!p.e&&fees)?plain(suggestFees(p.v,q.v,$('sWhere').value,fees)):($('sWhere').value==='table'?'0.00':'');
+    setErr($('sFees'),'');
+  }
+  var v=sellValues();
+  var qe=v.qty.e||(v.qty.v>r.left?'Only '+r.left+' left to sell.':'');
+  [['sQty',qe],['sPrice',v.price.e],['sDate',v.date.e],['sFees',v.fees.e]].forEach(function(a){
+    var i=$(a[0]); if(sheet.tried||sheet.touched[a[0]]||i.getAttribute('aria-invalid')) setErr(i,a[1]);
+  });
+  $('sFloor').textContent=(r.floor===null?(c.blocked?'No floor: a price guess is missing in this box':'No floor until the box price is entered'):'Table floor '+money(r.floor)+' - Online floor '+(r.online===null?'hidden':money(r.online)))+' - '+r.left+' left';
+  var out=$('sOut');
+  if(qe||v.price.e||v.date.e||v.fees.e){out.textContent=''; out.className=''; return;}
+  var s={qty:v.qty.v,price:v.price.v,fees:v.fees.v};
+  var below=belowFloor(s,r.floor);
+  out.className=below?'note':'';
+  out.textContent='This sale brings '+money(s.price*s.qty-s.fees)+' after fees.'+(below?' Below floor: under '+money(r.floor*s.qty)+' for '+s.qty+'. You can still record it.':'')+($('sWhere').value==='online'&&!fees&&!sheet.feesTouched?' Fee settings are invalid, so no fees are filled in.':'');
+}
+function openSell(id){
+  checkDay(); sync();
+  var l=find(data.lines,id); if(!l){render(); return;}
+  var box=find(data.boxes,l.box), c=calcFor(box,effFees()), r=c.rows[c.lines.indexOf(l)];
+  if(l.kept||r.left<1){render(); return;}
+  var price=l.guess>0?l.guess:l.guess===null?null:r.floor; /* blank when neither is known */
+  var where=el('select',{id:'sWhere'},[el('option',{value:'table',text:'At the table'}),el('option',{value:'online',text:'Online'})]);
+  var rec=el('button',{type:'submit',class:'main',text:'Record sale'});
+  var f=openSheet('sell',id,'Sell: '+l.title,[
+    el('p',{class:'mute',id:'sFloor'}),
+    el('div',{class:'grid'},[field('sQty','Quantity','text','1','numeric'),field('sPrice','Price each','text',plain(price),'decimal'),
+      el('div',{class:'field'},[el('label',{for:'sWhere',text:'Where'}),where]),field('sDate','Date sold','date',TODAY),field('sFees','Fees on this sale, total','text','0.00','decimal')]),
+    el('p',{id:'sOut','aria-live':'polite'})
+  ],[rec,btn('Cancel',cancel)]);
+  sheet.touched={}; sheet.feesTouched=false; sheet.openDay=TODAY;
+  function onIn(ev){if(!sheet||sheet.form!==f) return; sheet.touched[ev.target.id]=true; if(ev.target.id==='sFees') sheet.feesTouched=true; sellUpdate();}
+  f.addEventListener('input',onIn); f.addEventListener('change',onIn);
+  f.addEventListener('submit',function(ev){ev.preventDefault(); recordSale();});
+  sellUpdate(); rec.focus({preventScroll:true});
+}
+function recordSale(){
+  checkDay(); sync(); if(!sheet||sheet.kind!=='sell'||stale()) return;
+  sheet.tried=true; sellUpdate();
+  var v=sellValues(), l=find(data.lines,sheet.id);
+  var sold=salesOf(data,[l]).reduce(function(a,s){return a+s.qty;},0);
+  if(v.qty.e||v.qty.v>l.qty-sold||v.price.e||v.date.e||v.fees.e){firstBad(sheet.form); return;}
+  var id=sheet.id;
+  var e=commit('sale:'+[id,v.qty.v,v.price.v,v.date.v,v.fees.v,v.where].join('|'),'Sold '+v.qty.v+' x '+short(l.title)+' at '+money(v.price.v)+'.',function(d){
+    var line=find(d.lines,id); if(!line) return 'That record is gone.';
+    ownLine(d,line);
+    d.sales.push({id:uid(),line:id,qty:v.qty.v,price:v.price.v,fees:v.fees.v,where:v.where,ex:false,date:v.date.v});
+  });
+  if(e&&e!=='dup'){sheetError(e); return;}
+  closeSheet(); render();
+}
+function deleteSale(id){
+  commit('delsale:'+id,'Sale deleted.',function(d){
+    var s=find(d.sales,id); if(!s) return 'gone';
+    d.sales=d.sales.filter(function(x){return x.id!==id;});
+  });
+  render();
+}
+
+var P={qty:parseQty,
+  guess:function(v){return parseMoney(v,MAXMONEY,false);},
+  title:function(v){return parseText(v,120,'a title');},
+  cond:function(v){return parseText(v,40,'',true);},
+  name:function(v){return parseText(v,80,'a box name');},
+  paid:function(v){return parseMoney(v,MAXCOST,false);},
+  other:function(v){return parseMoney(v,MAXCOST,true);}};
+
+/* watch an edit form: while a field is invalid the answer is hidden */
+function watchEdit(form,validate){
+  function on(){if(!sheet||sheet.form!==form) return; var ok=validate(); var bad=!ok; if(sheet&&sheet.invalid!==bad){sheet.invalid=bad; render();}}
+  form.addEventListener('input',on); form.addEventListener('change',on);
+}
+function lineChecks(){
+  var v={title:read('eTitle',P.title),cond:read('eCond',P.cond),qty:read('eQty',P.qty),guess:read('eGuess',P.guess)};
+  var l=find(data.lines,sheet.id), sold=salesOf(data,[l]).reduce(function(a,s){return a+s.qty;},0);
+  if(!v.qty.e&&v.qty.v<sold){v.qty={e:sold+' already sold, so it cannot go below '+sold+'.'}; setErr($('eQty'),v.qty.e);}
+  v.ok=!(v.title.e||v.cond.e||v.qty.e||v.guess.e); return v;
+}
+function openLine(id){
+  checkDay(); sync();
+  var l=find(data.lines,id); if(!l){render(); return;}
+  var kept=el('input',{type:'checkbox',id:'eKept'}); kept.checked=l.kept;
+  var f=openSheet('line',id,'Edit record',[
+    el('p',{class:'mute',text:'Changing a quantity or guess changes every line\'s share and floor in this box.'}),
+    el('div',{class:'grid'},[field('eTitle','Title','text',l.title),field('eCond','Condition (optional)','text',l.cond),field('eQty','Quantity','text',String(l.qty),'numeric'),field('eGuess','My price guess, each','text',plain(l.guess),'decimal')]),
+    el('label',{class:'check'},[kept,' Keeping it for myself'])
+  ],[el('button',{type:'submit',class:'main',text:'Save'}),btn('Cancel',cancel),btn('Delete record',function(){deleteLine(id);},'del')]);
+  sheet.touched={};
+  f.addEventListener('input',function(ev){if(sheet&&sheet.form===f) sheet.touched[ev.target.id]=true;});
+  watchEdit(f,function(){return lineChecks().ok;});
+  f.addEventListener('submit',function(ev){
+    ev.preventDefault(); checkDay(); sync(); if(!sheet||stale()) return;
+    var v=lineChecks(); if(!v.ok){sheet.invalid=true; render(); firstBad(f); return;}
+    var k=$('eKept').checked, cur=find(data.lines,id);
+    var now={title:v.title.v,cond:v.cond.v,qty:v.qty.v,guess:v.guess.v,kept:k}, ids={title:'eTitle',cond:'eCond',qty:'eQty',guess:'eGuess',kept:'eKept'};
+    var changed=LDEMO.some(function(x){return now[x]!==cur[x];});
+    var edited=LDEMO.filter(function(x){return sheet.touched[ids[x]]||now[x]!==cur[x];});
+    if(!changed&&!cur.check&&!(edited.length&&(cur.ex||cur.demo))){cancel(); return;}
+    var e=commit('line:'+id+JSON.stringify([v.title.v,v.cond.v,v.qty.v,v.guess.v,k]),'Record saved. Shares and floors are recalculated.',function(d){
+      var x=find(d.lines,id); if(!x) return 'That record is gone.';
+      x.title=v.title.v; x.cond=v.cond.v; x.qty=v.qty.v; x.guess=v.guess.v; x.kept=k; delete x.check; ownLine(d,x);
+      if(x.demo){x.demo=x.demo.filter(function(y){return edited.indexOf(y)<0;}); if(!x.demo.length) delete x.demo;}
+    });
+    if(e&&e!=='dup'){sheetError(e); return;}
+    cancel();
+  });
+  $('eTitle').focus({preventScroll:true});
+}
+function deleteLine(id){
+  if(stale()) return;
+  var e=commit('delline:'+id,'Record and its sales deleted. Shares are recalculated.',function(d){
+    var l=find(d.lines,id); if(!l) return 'That record is gone.';
+    ownBox(find(d.boxes,l.box));
+    d.lines=d.lines.filter(function(x){return x.id!==id;}); d.sales=d.sales.filter(function(s){return s.line!==id;});
+  });
+  if(e&&e!=='dup'){sheetError(e); return;}
+  cancel();
+}
+function boxChecks(id){
+  var v={name:read('bName',P.name),date:read('bDate',parseBought($('bDate'))),paid:read('bPaid',P.paid),other:read('bOther',P.other)};
+  if(!v.date.e){
+    var first=salesOf(data,linesOf(data,id)).map(dateOf).sort()[0];
+    if(first&&v.date.v>first){v.date={e:'There is a sale on '+niceDate(first)+'. The box cannot be bought after it.'}; setErr($('bDate'),v.date.e);}
+  }
+  v.ok=!(v.name.e||v.date.e||v.paid.e||v.other.e); return v;
+}
+function openBox(id){
+  checkDay(); sync();
+  var b=find(data.boxes,id); if(!b){render(); return;}
+  var f=openSheet('box',id,'Edit box',[
+    el('div',{class:'grid'},[field('bName','Box name','text',b.name||''),field('bDate','Date bought','date',dateOf(b)||''),field('bPaid','Price paid','text',plain(b.paid),'decimal'),field('bOther','Other costs','text',plain(b.other),'decimal')])
+  ],[el('button',{type:'submit',class:'main',text:'Save'}),btn('Cancel',cancel),btn('Delete box',function(){deleteBox(id);},'del')]);
+  sheet.shownDate=dateOf(b); sheet.touched={};
+  f.addEventListener('input',function(ev){if(sheet&&sheet.form===f) sheet.touched[ev.target.id]=true;});
+  watchEdit(f,function(){return boxChecks(id).ok;});
+  f.addEventListener('submit',function(ev){
+    ev.preventDefault(); checkDay(); sync(); if(!sheet||stale()) return;
+    var v=boxChecks(id); if(!v.ok){sheet.invalid=true; render(); firstBad(f); return;}
+    var cur=find(data.boxes,id);
+    var ids={name:'bName',date:'bDate',paid:'bPaid',other:'bOther'};
+    var edited=DEMO.filter(function(k){return sheet.touched[ids[k]]||v[k].v!==(k==='date'?dateOf(cur):cur[k]);});
+    if(!edited.some(function(k){return v[k].v!==(k==='date'?dateOf(cur):cur[k])||cur.ex||(cur.demo&&cur.demo.indexOf(k)>=0);})){cancel(); return;}
+    var e=commit('box:'+id+JSON.stringify([v.name.v,v.date.v,v.paid.v,v.other.v]),'Box saved.',function(d){
+      var x=find(d.boxes,id); if(!x) return 'That box is gone.';
+      ownBox(x); x.name=v.name.v; x.date=v.date.v; x.paid=v.paid.v; x.other=v.other.v;
+      if(x.demo){x.demo=x.demo.filter(function(k){return edited.indexOf(k)<0;}); if(!x.demo.length) delete x.demo;}
+    });
+    if(e&&e!=='dup'){sheetError(e); return;}
+    cancel();
+  });
+  $('bName').focus({preventScroll:true});
+}
+function deleteBox(id){
+  if(stale()) return;
+  var e=commit('delbox:'+id,'Box, its records and its sales deleted.',function(d){
+    if(!find(d.boxes,id)) return 'That box is gone.';
+    var gone=new Set(linesOf(d,id).map(function(l){return l.id;}));
+    d.boxes=d.boxes.filter(function(b){return b.id!==id;}); d.lines=d.lines.filter(function(l){return l.box!==id;}); d.sales=d.sales.filter(function(s){return !gone.has(s.line);});
+  });
+  if(e&&e!=='dup'){sheetError(e); return;}
+  cancel();
+}
+
+/* ---------- add forms ---------- */
+var addLineP={alTitle:P.title,alCond:P.cond,alQty:P.qty,alGuess:P.guess};
+live($('bbAddLine'),addLineP);
+$('bbAddLine').addEventListener('submit',function(ev){
+  ev.preventDefault(); checkDay(); sync();
+  var box=curBox(); if(!box) return;
+  var t=read('alTitle',P.title), c=read('alCond',P.cond), q=read('alQty',P.qty), g=read('alGuess',P.guess);
+  if(t.e||c.e||q.e||g.e){firstBad(this); return;}
+  var kept=$('alKept').checked, bid=box.id;
+  var e=commit('addline:'+JSON.stringify([bid,t.v,c.v,q.v,g.v,kept]),'Added '+short(t.v)+'. Shares and floors are recalculated.',function(d){
+    var b=find(d.boxes,bid); if(!b) return 'That box is gone.';
+    if(linesOf(d,bid).length>=2000||d.lines.length>=5000) return 'This box is full (2000 record lines).';
+    ownBox(b); d.lines.push({id:uid(),box:bid,title:t.v,cond:c.v,qty:q.v,guess:g.v,kept:kept,ex:false});
+  });
+  if(!e){$('alTitle').value=''; $('alCond').value=''; $('alGuess').value=''; $('alQty').value='1'; $('alKept').checked=false; $('alTitle').focus({preventScroll:true});}
+  else if(e!=='dup') setErr($('alTitle'),e);
+});
+function parsePaste(text){
+  var good=[], bad=[];
+  text.split(/\r\n|\r|\n/).forEach(function(raw,i){
+    if(!raw.trim()) return;
+    var parts=raw.indexOf('\t')>=0?raw.split('\t'):raw.split(','), err='';
+    if(parts.length<3) err='needs title, quantity, guess';
+    else{
+      var g=parts[parts.length-1].trim(), q=parts[parts.length-2].trim(), head=parts.slice(0,-2);
+      var title=P.title(head.join(',')), qty=parseQty(q), guess=P.guess(g);
+      if(head.length>1&&/^\s*\$?\s*\d+(\.\d+)?\s*$/.test(head[head.length-1])) err='has an extra number; write amounts without commas';
+      else if(title.e) err='title: '+title.e; else if(qty.e) err='quantity: '+qty.e; else if(guess.e) err='guess: '+guess.e;
+      else good.push({title:title.v,qty:qty.v,guess:guess.v,raw:raw});
+    }
+    if(err&&raw.indexOf('\t')<0) err=err.replace(/\.$/,'')+'. If the title has a comma, put a Tab between title, quantity and guess (copying from a spreadsheet does this), or use the form above';
+    if(err) bad.push({n:i+1,raw:raw,err:err});
+  });
+  return {good:good,bad:bad};
+}
+$('bbPaste').addEventListener('input',function(){preview=null; $('bbPrevOut').textContent='';});
+$('bbPreview').addEventListener('click',function(){
+  var out=$('bbPrevOut'); out.textContent='';
+  var p=parsePaste($('bbPaste').value), box=curBox(); if(!box) return;
+  if(!p.good.length&&!p.bad.length){out.appendChild(el('p',{class:'err',text:'Paste at least one line first.'})); return;}
+  if(p.good.length+linesOf(data,box.id).length>2000){out.appendChild(el('p',{class:'err',text:'Too many lines. A box holds 2000.'})); return;}
+  preview={box:box.id,text:$('bbPaste').value,p:p};
+  if(p.bad.length){
+    var ul=el('ul'); p.bad.slice(0,50).forEach(function(b){ul.appendChild(el('li',{class:'err',text:'Line '+b.n+' '+b.err+': '+b.raw.slice(0,80)}));});
+    out.appendChild(el('p',{class:'err',text:p.bad.length+' line(s) have errors and will not be added.'})); out.appendChild(ul);
+  }
+  if(p.good.length){
+    var list=el('ul'); p.good.slice(0,10).forEach(function(g){list.appendChild(el('li',{text:g.title+' - quantity '+g.qty+' - guess '+money(g.guess)}));});
+    if(p.good.length>10) list.appendChild(el('li',{text:'and '+(p.good.length-10)+' more'}));
+    out.appendChild(list);
+    out.appendChild(el('p',{class:'mute',text:'Adding lines changes every line\'s share and floor in this box.'}));
+    out.appendChild(btn('Add '+p.good.length+' line(s)',addPasted,'main'));
+  }
+});
+function addPasted(){
+  checkDay(); sync();
+  var box=curBox();
+  if(!preview||!box||box.id!==preview.box||$('bbPaste').value!==preview.text) return;
+  var p=preview.p, bid=box.id;
+  var e=commit('paste:'+bid+preview.text,'Added '+p.good.length+' line(s). Shares and floors are recalculated.',function(d){
+    var b=find(d.boxes,bid); if(!b) return 'That box is gone.';
+    if(d.lines.length+p.good.length>5000) return 'Too many record lines saved in total (5000).';
+    ownBox(b); p.good.forEach(function(g){d.lines.push({id:uid(),box:bid,title:g.title,cond:'',qty:g.qty,guess:g.guess,kept:false,ex:false});});
+  });
+  if(e){if(e!=='dup') $('bbPrevOut').textContent=e; return;}
+  $('bbPaste').value=p.bad.map(function(b){return b.raw;}).join('\n'); preview=null; $('bbPrevOut').textContent='';
+}
+var addBoxP={abName:P.name,abDate:parseBought($('abDate')),abPaid:P.paid,abOther:P.other};
+live($('bbAddBox'),addBoxP);
+var dateTouched=false;
+$('abDate').addEventListener('input',function(){dateTouched=true;});
+$('bbAddBox').addEventListener('submit',function(ev){
+  ev.preventDefault(); checkDay(); sync();
+  var n=read('abName',P.name), dt=read('abDate',addBoxP.abDate), p=read('abPaid',P.paid), o=read('abOther',P.other);
+  if(n.e||dt.e||p.e||o.e){firstBad(this); return;}
+  var id=uid();
+  var e=commit('addbox:'+JSON.stringify([n.v,dt.v,p.v,o.v]),'Box added.',function(d){
+    if(d.boxes.length>=500) return 'The limit is 500 boxes.';
+    d.boxes.push({id:id,name:n.v,paid:p.v,other:o.v,ex:false,date:dt.v}); ui.box=id;
+  });
+  if(!e){$('abName').value=''; $('abPaid').value=''; $('abOther').value=''; $('abDate').value=TODAY; dateTouched=false; closeSheet(); render(); $('bbAnswer').scrollIntoView({block:'start'});}
+  else if(e!=='dup') setErr($('abName'),e);
+});
+
+/* ---------- other controls ---------- */
+$('bbClear').addEventListener('click',function(){
+  closeSheet();
+  commit('clear','Example data removed. What you added or changed is kept.',function(d){
+    d.lines=d.lines.filter(function(x){return !x.ex;}); d.sales=d.sales.filter(function(x){return !x.ex;});
+    d.lines=d.lines.filter(function(l){
+      if(!l.demo) return true;
+      var sold=salesOf(d,[l]).reduce(function(a,x){return a+x.qty;},0);
+      /* never edited and no sale of the user's left on it: nothing of the user's here */
+      if(l.demo.length===LDEMO.length&&!sold) return false;
+      var was=function(k){return l.demo.indexOf(k)>=0;};
+      if(was('title')) l.check=true;
+      if(was('cond')) l.cond='';
+      if(was('qty')) l.qty=sold||1;
+      if(was('guess')) l.guess=null;
+      if(was('kept')) l.kept=false;
+      delete l.demo; return true;
+    });
+    d.boxes=d.boxes.filter(function(b){
+      if(b.ex) return false;
+      if(!b.demo) return true;
+      /* nothing of the user's left in it */
+      if(b.demo.length===DEMO.length&&!linesOf(d,b.id).length) return false;
+      b.demo.forEach(function(k){b[k]=null;}); delete b.demo; return true;
+    });
+  });
+});
+$('bbUndo').addEventListener('click',doUndo);
+$('bbDismiss').addEventListener('click',function(){$('bbToast').hidden=true;});
+$('bbSearch').addEventListener('input',render);
+$('bbMoreSales').addEventListener('click',function(){showAllSales=true; render();});
+FEE.forEach(function(f){
+  $(f[0]).addEventListener('input',function(){onFee(f);});
+  /* only tidies the field: redrawing here would pull the list out from under the tap that caused the blur */
+  $(f[0]).addEventListener('blur',function(){if(!this.getAttribute('aria-invalid')) fillOne(f); setTimeout(sync,350);});
+});
+$('bbHowClose').addEventListener('click',function(){ui.how=true; saveUI(); render();});
+$('bbHowBtn').addEventListener('click',function(){ui.how=false; saveUI(); render(); $('bbHow').scrollIntoView({block:'center'});});
+$('bbCopy').addEventListener('click',function(){
+  checkDay(); sync();
+  var box=curBox(); if(!box) return;
+  if(sheet&&sheet.invalid){$('bbCopyMsg').textContent='Fix the highlighted field first.'; return;}
+  var text=listText(box,calcFor(box,effFees())), ta=$('bbCopyText'), msg=$('bbCopyMsg');
+  function manual(){ta.hidden=false; ta.value=text; ta.focus(); ta.select(); msg.textContent='Could not copy automatically. The text is selected below: copy it yourself.';}
+  try{navigator.clipboard.writeText(text).then(function(){ta.hidden=true; msg.textContent='Price list copied.';},manual);}catch(e){manual();}
+});
+$('bbPrintBtn').addEventListener('click',function(){checkDay(); sync(); render(); window.print();});
+window.addEventListener('beforeprint',function(){checkDay(); sync(); render();});
+function download(name,text){
+  var a=el('a',{download:name}); a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+}
+$('bbExport').addEventListener('click',function(){
+  checkDay(); sync();
+  if(corrupt){toast('Saved data is unreadable. Use the download button at the top.',false); return;}
+  download('boxback-backup-'+TODAY+'.json',JSON.stringify({app:'boxback',data:data},null,1));
+});
+function readBackup(text){
+  var o; try{o=JSON.parse(text);}catch(e){return {e:'That file is not valid JSON.'};}
+  if(!isObj(o)||!keys(o,['app','data'])||o.app!=='boxback') return {e:'That file is not a Boxback backup.'};
+  var why=check(o.data); if(why) return {e:'That backup was refused: '+why+'.'};
+  var d=o.data, bought={}, boxOf={}, bad='';
+  d.boxes.forEach(function(b){bought[b.id]=dateOf(b); if(bought[b.id]) bad=bad||dateProblem(bought[b.id],null);});
+  d.lines.forEach(function(l){boxOf[l.id]=l.box;});
+  d.sales.forEach(function(s){bad=bad||dateProblem(dateOf(s),bought[boxOf[s.line]]);});
+  if(bad) return {e:'That backup was refused: it has a date the app would not accept. '+bad};
+  return {d:d};
+}
+function closeConfirm(){pendingImport=null; $('bbConfirm').hidden=true; $('bbImport').value='';}
+function ask(text,yes,fn){pendingImport=fn; $('bbConfirmText').textContent=text; $('bbYes').textContent=yes; $('bbConfirm').hidden=false; $('bbConfirm').scrollIntoView({block:'center'});}
+var importSeq=0;
+$('bbImport').addEventListener('change',function(){
+  var file=this.files&&this.files[0], seq=++importSeq; $('bbImportE').textContent=''; pendingImport=null; $('bbConfirm').hidden=true;
+  if(!file) return;
+  function refuse(m){$('bbImportE').textContent=m+' Nothing was changed.'; $('bbImport').value='';}
+  if(corrupt){refuse('Use Start fresh at the top before importing.'); return;}
+  if(file.size>5000000){refuse('That file is too large.'); return;}
+  var fr=new FileReader();
+  fr.onload=function(){
+    if(seq!==importSeq) return;
+    checkDay(); var r=readBackup(String(fr.result)); if(r.e){refuse(r.e); return;}
+    ask('Replace everything here with the backup? It has '+r.d.boxes.length+' box(es), '+r.d.lines.length+' record line(s) and '+r.d.sales.length+' sale(s).','Replace',function(){
+      closeSheet();
+      var e=commit('import:'+seq,'Backup imported.',function(d){data=JSON.parse(JSON.stringify(r.d)); ui.box=null;});
+      if(!e){drafts={}; loadDraft(draftBox); fillFees(true); render();}
+    });
+  };
+  fr.onerror=function(){refuse('That file could not be read.');};
+  fr.readAsText(file);
+});
+$('bbYes').addEventListener('click',function(){var f=pendingImport; closeConfirm(); if(f) f();});
+$('bbNo').addEventListener('click',closeConfirm);
+$('bbRawDl').addEventListener('click',function(){download('boxback-unreadable.txt',lastRaw||'');});
+$('bbFresh').addEventListener('click',function(){
+  ask('Delete the unreadable saved data and start again? Download it first if you may want it.','Delete and start fresh',function(){
+    try{window.localStorage.removeItem(KEY);}catch(e){storageFail();}
+    adopt(null); drafts={}; draftBox=undefined; loadDraft(null); fillFees(true); render();
+  });
+});
+
+/* ---------- double taps ---------- */
+/* a second tap on the same spot right after the first is ignored, even if the page moved under it */
+var lastTap={t:-1e9,x:0,y:0};
+document.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('button'); if(!b||e.detail===0) return;
+  /* Undo is a different action: only a true double tap on the same spot is ignored for it */
+  if(e.timeStamp-lastTap.t<(b.id==='bbUndo'?380:500)&&Math.abs(e.clientX-lastTap.x)<30&&Math.abs(e.clientY-lastTap.y)<30){e.preventDefault(); e.stopImmediatePropagation(); return;}
+  lastTap={t:e.timeStamp,x:e.clientX,y:e.clientY};
+},true);
+document.addEventListener('keydown',function(e){
+  if(e.repeat&&e.key==='Enter'&&e.target.closest&&e.target.closest('button,form')&&e.target.tagName!=='TEXTAREA') e.preventDefault();
+  if(e.key==='Escape'&&sheet) cancel();
+},true);
+
+/* ---------- day change and other tabs ---------- */
+function checkDay(){
+  var now=todayStr(); if(now===TODAY) return false;
+  var old=TODAY; TODAY=now;
+  $('abDate').max=now; if(!dateTouched&&$('abDate').value===old) $('abDate').value=now;
+  if(sheet&&sheet.kind==='sell'){$('sDate').max=now; if(!sheet.touched.sDate&&$('sDate').value===old) $('sDate').value=now;}
+  if(sheet&&sheet.kind==='box'){
+    $('bDate').max=now; var b=find(data.boxes,sheet.id);
+    if(b&&b.ex&&$('bDate').value===sheet.shownDate){$('bDate').value=dateOf(b); sheet.shownDate=dateOf(b);}
+  }
+  render(); if(sheet&&sheet.kind==='sell') sellUpdate();
+  return true;
+}
+function external(){
+  withdrawUndo();
+  if(sheet&&(corrupt||sig(sheet.kind==='box'?'box':'line',sheet.id)!==sheet.sig)){closeSheet(); toast('That item changed in another tab, so the open form was closed. Nothing was saved from it.',false);}
+  fillFees(false); render(); if(sheet&&sheet.kind==='sell') sellUpdate();
+}
+window.addEventListener('storage',function(e){if(e.key===KEY||e.key===null) sync();});
+function wake(){checkDay(); sync();}
+document.addEventListener('visibilitychange',function(){if(!document.hidden) wake();});
+window.addEventListener('focus',wake); window.addEventListener('pageshow',wake);
+setInterval(wake,5000);
+
+/* ---------- start ---------- */
+loadUI();
+var first=readRaw();
+if(first.ok) adopt(first.v); else {data=seed(); storageFail();}
+if(first.ok){try{window.localStorage.setItem(KEY+'-t','1'); window.localStorage.removeItem(KEY+'-t');}catch(e){storageFail();}}
+$('abDate').value=TODAY; $('abDate').max=TODAY;
+fillFees(true); render();
+})();
+</script>

@@ -1,0 +1,1202 @@
+<style>
+.fs{--ink:#1c2430;--soft:#4b5563;--line:#d5dae2;--accent:#1f4e79;--bad:#9b1c1c;--bg:#f6f7f9;box-sizing:border-box;max-width:1120px;margin:0 auto;padding:16px;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);overflow-wrap:anywhere}
+.fs *,.fs *::before,.fs *::after{box-sizing:border-box}
+.fs [hidden]{display:none!important}
+.fs h1{font-size:1.7rem;margin:0 0 4px}
+.fs h2{font-size:1.15rem;margin:0 0 10px}
+.fs h3{font-size:1rem;margin:0 0 8px}
+.fs p{margin:0 0 10px}
+.fs .soft{color:var(--soft);font-size:.92rem}
+.fs .card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;margin:0 0 14px;min-width:0}
+.fs .notice{background:#fff8e1;border:1px solid #d9b54a;border-radius:10px;padding:10px 14px;margin:0 0 14px}
+.fs .notice.bad{background:#fdeeee;border-color:#d99}
+.fs button,.fs input,.fs select,.fs textarea{font:inherit;color:var(--ink);max-width:100%}
+.fs button{min-height:44px;min-width:44px;padding:8px 14px;border:1px solid var(--accent);border-radius:8px;background:#fff;color:var(--accent);cursor:pointer}
+.fs button.main{background:var(--accent);color:#fff}
+.fs button:disabled{opacity:.45;cursor:default}
+.fs input[type=text],.fs input[type=email],.fs input[type=date],.fs input[type=file],.fs select,.fs textarea{display:block;width:100%;min-height:44px;padding:8px 10px;border:1px solid #8a93a3;border-radius:8px;background:#fff}
+.fs input[type=checkbox]{width:24px;height:24px;margin:0;flex:none;accent-color:var(--accent)}
+.fs :focus-visible{outline:3px solid #e08a00;outline-offset:2px}
+.fs [aria-invalid=true]{border-color:var(--bad)!important;border-width:2px!important}
+.fs label{display:block;font-size:.92rem;font-weight:600;margin:0 0 3px}
+.fs .f{min-width:0;margin:0 0 10px}
+.fs .err{color:var(--bad);font-size:.9rem;margin:3px 0 0}
+.fs .err:empty{display:none}
+.fs .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr));gap:0 10px;align-items:start}
+.fs .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.fs .cols{display:grid;grid-template-columns:minmax(0,1fr);gap:0 16px;align-items:start}
+.fs .frame{border-top:1px solid var(--line);padding:12px 0}
+.fs svg{display:block;width:100%;height:auto;max-height:420px;background:#fff;border:1px solid var(--line);border-radius:6px}
+.fs ol.nails{list-style:none;margin:10px 0;padding:0}
+.fs ol.nails li{border-top:1px solid var(--line)}
+.fs ol.nails label{display:flex;gap:12px;align-items:flex-start;padding:10px 0;font-weight:400;font-size:1rem;cursor:pointer;min-height:44px}
+.fs ol.nails label span{min-width:0}
+.fs .big{font-size:1.15rem;font-weight:700}
+.fs .undo{position:sticky;bottom:0;z-index:5;background:#1c2430;color:#fff;border-radius:10px;padding:10px 14px;margin:0 0 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.fs .undo button{border-color:#fff}
+.fs .hp{position:absolute;left:-9999px;width:1px;height:1px}
+.fs footer{font-size:.9rem;color:var(--soft);padding:8px 0 24px}
+@media (min-width:900px){.fs .cols{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}.fs .cols>.outcol{grid-column:2;grid-row:1}.fs .cols>.incol{grid-column:1;grid-row:1}}
+@media print{.fs{background:#fff;padding:0;max-width:none}.fs>*:not(.cols),.fs .incol,.fs .noprint,.fs .undo{display:none!important}.fs .cols{display:block}.fs .card{border:0;padding:0}.fs svg{max-height:300px}.fs ol.nails li{break-inside:avoid}}
+</style>
+<div class="fs" id="fs">
+<header>
+<h1>Fiftyseven Inches</h1>
+<p>A row of frames on one wall: how far from the left end, and how high from the floor, every nail goes.</p>
+<p class="soft">Your walls stay in this browser on this device. Nothing you type in the planner is sent anywhere.</p>
+</header>
+<div class="notice bad" id="fs-storage" role="alert" hidden></div>
+<div class="notice bad" id="fs-corrupt" role="alert" hidden>
+<p>The saved data in this browser cannot be read. It has not been changed or overwritten. Nothing you do now is saved until you choose.</p>
+<div class="row"><button type="button" id="fs-dl-bad">Download the damaged data</button><button type="button" id="fs-fresh">Start fresh</button></div>
+<div id="fs-fresh-ask" hidden><p>Starting fresh erases the unreadable data from this browser.</p><div class="row"><button type="button" class="main" id="fs-fresh-yes">Yes, erase it</button><button type="button" id="fs-fresh-no">Keep it</button></div></div>
+</div>
+<div class="notice" id="fs-example" hidden>
+<p><strong>This is example data.</strong> Change anything, or clear it and enter your own wall.</p>
+<button type="button" id="fs-clear">Clear example data</button>
+</div>
+
+<div class="card" id="fs-walls">
+<div class="f"><label for="fs-pick">Wall or show</label><select id="fs-pick"></select></div>
+<div class="row"><button type="button" id="fs-newwall">New wall</button><button type="button" id="fs-delwall">Delete this wall</button></div>
+<div id="fs-del-ask" hidden><p id="fs-del-text" style="margin-top:10px"></p><div class="row"><button type="button" class="main" id="fs-del-yes">Yes, delete it</button><button type="button" id="fs-del-no">Keep it</button></div></div>
+<p class="err" id="fs-wallmsg" role="status"></p>
+</div>
+<div class="card" id="fs-nowall" hidden><p>There are no walls yet. Press <strong>New wall</strong> to start.</p></div>
+
+<div class="cols" id="fs-main">
+<section class="outcol card" aria-labelledby="fs-outh">
+<h2 id="fs-outh">Where the nails go</h2>
+<p id="fs-sheet-title" class="big"></p>
+<p id="fs-sheet-sub" class="soft"></p>
+<p id="fs-sheet-ex" hidden><strong>Example data: not your own measurements.</strong></p>
+<div id="fs-summary" aria-live="polite" aria-atomic="true"></div>
+<div id="fs-answer">
+<svg id="fs-svg" role="img" aria-label="Drawing of the wall to scale, with the frames and nails"></svg>
+<p class="soft">To scale. The solid line at the bottom is the floor, the dashed line is your hanging height, dots are nails, grey bands are kept clear.</p>
+<p class="soft" id="fs-ticked"></p>
+<ol class="nails" id="fs-nails"></ol>
+<h3>Check</h3>
+<p id="fs-check"></p>
+<p id="fs-chain" class="soft"></p>
+<p id="fs-roundnote" class="soft" hidden></p>
+</div>
+<p class="soft">Positions only. It does not know your wall, how strong a hook is, or what a frame weighs. Check those yourself before you hang.</p>
+<div class="row noprint"><button type="button" class="main" id="fs-copy">Copy as text</button><button type="button" id="fs-print">Print</button></div>
+<p class="soft noprint" id="fs-copymsg" role="status"></p>
+<div class="noprint" id="fs-copybox" hidden><label for="fs-copytext">Select all and copy</label><textarea id="fs-copytext" rows="8" readonly></textarea></div>
+</section>
+
+<div class="incol">
+<section class="card" aria-labelledby="fs-wh">
+<h2 id="fs-wh">The wall</h2>
+<div class="two">
+<div class="f"><label for="fs-name">Name</label><input type="text" id="fs-name" maxlength="60" autocomplete="off"></div>
+<div class="f"><label for="fs-date">Show date (optional)</label><input type="text" id="fs-date" autocomplete="off" maxlength="20" placeholder="YYYY-MM-DD" aria-describedby="fs-date-e"><p class="err" id="fs-date-e"></p></div>
+<div class="f"><label for="fs-unit">Units</label><select id="fs-unit"><option value="in">Inches</option><option value="cm">Centimetres</option></select></div>
+<div class="f"><label for="fs-wallW">Wall width</label><input type="text" id="fs-wallW" autocomplete="off" aria-describedby="fs-wallW-e"><p class="err" id="fs-wallW-e"></p></div>
+<div class="f"><label for="fs-align">Line up the frames by</label><select id="fs-align"><option value="centre">Their centres</option><option value="top">Their top edges</option><option value="bottom">Their bottom edges</option></select></div>
+<div class="f"><label for="fs-line" id="fs-line-l">Height of that line from the floor</label><input type="text" id="fs-line" autocomplete="off" aria-describedby="fs-line-e"><p class="err" id="fs-line-e"></p></div>
+<div class="f"><label for="fs-spacing">Spacing</label><select id="fs-spacing"><option value="even">Even spacing</option><option value="fixed">Fixed gap</option></select></div>
+<div class="f" id="fs-gap-box"><label for="fs-gap">Gap between frames</label><input type="text" id="fs-gap" autocomplete="off" aria-describedby="fs-gap-e"><p class="err" id="fs-gap-e"></p></div>
+<div class="f"><label for="fs-clearL">Keep clear from left</label><input type="text" id="fs-clearL" autocomplete="off" aria-describedby="fs-clearL-e"><p class="err" id="fs-clearL-e"></p></div>
+<div class="f"><label for="fs-clearR">Keep clear from right</label><input type="text" id="fs-clearR" autocomplete="off" aria-describedby="fs-clearR-e"><p class="err" id="fs-clearR-e"></p></div>
+</div>
+<p class="soft">Even spacing makes every gap and both ends equal. Fixed gap centres the row. One point means a single nail under the middle of the frame.</p>
+<p class="soft" id="fs-unithint"></p>
+<p class="soft">The standard hanging height is 57 in, or 145 cm. It follows the units until you type your own height; since 57 in is 144.78 cm, switching then moves the nails slightly and clears ticks.</p>
+</section>
+
+<section class="card" aria-labelledby="fs-fh">
+<h2 id="fs-fh">Frames, left to right</h2>
+<div id="fs-frames"></div>
+<div class="frame" id="fs-add">
+<h3>Add a frame at the right end</h3>
+<div class="two">
+<div class="f"><label for="fs-a-title">Title (optional)</label><input type="text" id="fs-a-title" maxlength="60" autocomplete="off"></div>
+<div class="f"><label for="fs-a-w">Width</label><input type="text" id="fs-a-w" autocomplete="off" aria-describedby="fs-a-w-e"><p class="err" id="fs-a-w-e"></p></div>
+<div class="f"><label for="fs-a-h">Height</label><input type="text" id="fs-a-h" autocomplete="off" aria-describedby="fs-a-h-e"><p class="err" id="fs-a-h-e"></p></div>
+<div class="f"><label for="fs-a-hang">Hanger</label><select id="fs-a-hang"><option value="one">One point</option><option value="two">Two points</option></select></div>
+<div class="f" id="fs-a-apart-box" hidden><label for="fs-a-apart">Distance between the two points</label><input type="text" id="fs-a-apart" autocomplete="off" aria-describedby="fs-a-apart-e"><p class="err" id="fs-a-apart-e"></p></div>
+<div class="f"><label for="fs-a-drop">Drop: top edge down to the nail</label><input type="text" id="fs-a-drop" autocomplete="off" aria-describedby="fs-a-drop-e"><p class="err" id="fs-a-drop-e"></p></div>
+</div>
+<button type="button" class="main" id="fs-addbtn">Add frame</button>
+<p class="err" id="fs-addmsg" role="status"></p>
+<p class="soft">For a wire, pull it tight the way the nail will, then measure from the top of the frame down to the wire.</p>
+</div>
+</section>
+</div>
+</div>
+
+<div class="undo" id="fs-undo" role="status" hidden><span id="fs-undo-text"></span><span class="row"><button type="button" id="fs-undo-btn">Undo</button><button type="button" id="fs-undo-x">Dismiss</button></span></div>
+
+<section class="card" aria-labelledby="fs-sh">
+<h2 id="fs-sh">Settings and backup</h2>
+<div class="row"><button type="button" id="fs-howbtn">Show the how-to</button><button type="button" id="fs-export">Export backup</button></div>
+<div id="fs-how" hidden>
+<p><strong id="fs-how-n"></strong> <span id="fs-how-t"></span></p>
+<div class="row"><button type="button" id="fs-how-next">Next</button><button type="button" id="fs-how-close">Close</button></div>
+</div>
+<div class="f" style="margin-top:12px"><label for="fs-import">Import a backup file</label><input type="file" id="fs-import" accept=".json,application/json"></div>
+<div id="fs-imp-ask" hidden><p id="fs-imp-text"></p><div class="row"><button type="button" class="main" id="fs-imp-yes">Replace my walls</button><button type="button" id="fs-imp-no">Cancel</button></div></div>
+<p class="err" id="fs-imp-msg" role="status"></p>
+<h3>Recently deleted</h3>
+<p class="soft">Keeps the last 5 deleted walls (or walls replaced by an import) and the last 5 deleted frames, in this browser. Restore adds them back next to what you have.</p>
+<ul id="fs-trash" style="list-style:none;padding:0;margin:0"></ul>
+<p class="err" id="fs-trash-msg" role="status"></p>
+</section>
+
+<section class="card" aria-labelledby="fs-fbh">
+<h2 id="fs-fbh">Tell us what you think</h2>
+<form data-signup data-ok="Thanks. We got it.">
+<div class="f"><label for="fs-email">Email</label><input type="email" id="fs-email" name="email" required autocomplete="email"></div>
+<div class="f"><label for="fs-note">Note</label><textarea id="fs-note" name="note" rows="3"></textarea></div>
+<div class="f"><label class="row" style="flex-wrap:nowrap;align-items:flex-start;font-weight:400;min-height:44px"><input type="checkbox" name="consent" value="1" required><span>I agree to receive email updates about this project from Bluluma Design. I can unsubscribe at any time.</span></label></div>
+<input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+<button type="submit" class="main">Send</button>
+</form>
+<p class="soft">This form is the one thing that leaves your device: what you type in it is sent to us when you press Send.</p>
+</section>
+<footer><p>Early test. Free to use while we test.</p><p>&copy; 2026 BluLuma</p></footer>
+</div>
+<script>
+(function(){
+'use strict';
+var SLUG='fiftyseven-inches', KEY=SLUG+':data';
+var UNIT={'in':254000,cm:100000}, STEP={'in':15875,cm:10000};
+var MAXW=1000000000, MAXF=100000000, MINS=10000, MAXFRAMES=40, MAXWALLS=30;
+var $=function(id){return document.getElementById(id)};
+
+/* ---------- pure calc ---------- */
+function parseLen(text,unit){
+  var s=String(text).trim(), m, U=BigInt(UNIT[unit]);
+  if(!s) return {err:'blank'};
+  if(s.charAt(0)==='-'||s.charAt(0)==='\u2212') return {err:'negative'};
+  if(unit==='in') s=s.replace(/\s*["\u201d\u2033]$/,'');
+  function half(n,d){return (2n*n+d)/(2n*d)}
+  if((m=/^(?:(\d{1,12})(?:\.(\d{0,12}))?|\.(\d{1,12}))$/.exec(s))){
+    var ip=m[1]||'0', fp=m[2]||m[3]||'', D=10n**BigInt(fp.length);
+    return {u:Number(half((BigInt(ip)*D+BigInt(fp||'0'))*U,D))};
+  }
+  if(unit==='in'&&(m=/^(?:(\d{1,12})(?:\s+|-))?(\d{1,12})\/(\d{1,12})$/.exec(s))){
+    var w=BigInt(m[1]||'0'), a=BigInt(m[2]), c=BigInt(m[3]);
+    if(c>=2n&&c<=64n&&a<c) return {u:Number(half((w*c+a)*U,c))};
+  }
+  return {err:'format'};
+}
+function gcd(a,b){while(b){var t=a%b;a=b;b=t}return a}
+/* value = num/den in u; returns whole display steps (sixteenths or tenths), half up */
+function steps(num,den,unit){var S=STEP[unit];return Math.floor((2*num+S*den)/(2*S*den))}
+function fmtSteps(k,unit){
+  if(unit==='cm') return Math.floor(k/10)+'.'+(k%10);
+  var w=Math.floor(k/16), n=k%16;
+  if(!n) return String(w);
+  var g=gcd(n,16), fr=(n/g)+'/'+(16/g);
+  return w?w+' '+fr:fr;
+}
+function fmtLen(num,den,unit){return fmtSteps(steps(num,den,unit),unit)}
+/* all positions are numerators over K = 2(n+1) */
+function calc(wall){
+  var u=wall.unit, fr=wall.frames, n=fr.length, errors=[], i;
+  function amount(num,den){return steps(num,den,u)?fmtLen(num,den,u):'less than '+(u==='in'?'1/16':'0.1')}
+  if(wall.wallW===null) errors.push({code:'nowall'});
+  if(!n) errors.push({code:'noframes'});
+  var tops=[];
+  for(i=0;i<n;i++){
+    var f=fr[i], top2= wall.align==='centre'?2*wall.line+f.h : wall.align==='top'?2*wall.line : 2*(wall.line+f.h);
+    tops.push(top2);
+    if(f.hang==='two'&&!(f.apart>0&&f.apart<f.w)) errors.push({code:'apart:'+(i+1),id:f.id,i:i+1});
+    if(f.drop>f.h) errors.push({code:'drop:'+(i+1),id:f.id,i:i+1});
+    if(top2-2*f.h<0) errors.push({code:'floor:'+(i+1),id:f.id,i:i+1,amount:amount(2*f.h-top2,2)});
+  }
+  var clearBad=wall.wallW!==null&&wall.clearL+wall.clearR>=wall.wallW;
+  if(clearBad) errors.push({code:'clear'});
+  var S=0; for(i=0;i<n;i++) S+=fr[i].w;
+  var U=wall.wallW===null?0:wall.wallW-wall.clearL-wall.clearR;
+  if(wall.wallW!==null&&n&&!clearBad){
+    var excess=(wall.spacing==='fixed'?S+(n-1)*wall.gap:S)-U;
+    if(excess>0) errors.push({code:'wide',amount:amount(excess,1)});
+  }
+  if(errors.length) return {ok:false,unit:u,errors:errors};
+  var K=2*(n+1), g, x;
+  if(wall.spacing==='fixed'){g=wall.gap*K; x=wall.clearL*K+(U-S-(n-1)*wall.gap)*(n+1);}
+  else{g=(U-S)*2; x=wall.clearL*K+g;}
+  var nails=[], frames=[], bounds=[0], no=0;
+  for(i=0;i<n;i++){
+    var q=fr[i], left=x, right=x+q.w*K, mid=x+q.w*(n+1);
+    var hn=(tops[i]-2*q.drop); /* over 2 */
+    var xs=q.hang==='two'?[mid-q.apart*(n+1),mid+q.apart*(n+1)]:[mid];
+    var frame={id:q.id,i:i+1,title:q.title,left:left/K,leftText:fmtLen(left,K,u),x:left/K,w:q.w,h:q.h,top:tops[i]/2};
+    frames.push(frame);
+    for(var j=0;j<xs.length;j++){
+      var a=xs[j], g1=gcd(a,K), g2=gcd(hn,2);
+      nails.push({no:++no,frameId:q.id,i:i+1,title:q.title,side:xs.length===2?(j?'right point':'left point'):'',
+        x:a/K,y:hn/2,xText:fmtLen(a,K,u),yText:fmtLen(hn,2,u),leftText:frame.leftText,
+        sig:(a/g1)+'/'+(K/g1)+'|'+(hn/(g2||1))+'/'+(2/(g2||1))});
+    }
+    bounds.push(left,right); x=right+g;
+  }
+  bounds.push(wall.wallW*K);
+  /* every number shown is its exact value rounded once; nothing is derived from rounded numbers */
+  var parts=[], exF=0, exG=0, partSteps=0, rF=0, rG=0, W=wall.wallW*K, p;
+  for(i=1;i<bounds.length;i++){
+    p=bounds[i]-bounds[i-1];
+    var kind=i===1?'left end':i===bounds.length-1?'right end':(i%2===0?'frame '+(i/2):'gap');
+    if(kind.indexOf('frame')===0){exF+=p;rF+=steps(p,K,u)} else if(kind==='gap'){exG+=p;rG+=steps(p,K,u)}
+    parts.push({kind:kind,value:p,text:fmtLen(p,K,u)}); partSteps+=steps(p,K,u);
+  }
+  var exE=parts[0].value+parts[parts.length-1].value, sw=steps(W,K,u);
+  return {ok:true,unit:u,errors:[],nails:nails,frames:frames,gap:g/K,gapText:fmtLen(g,K,u),
+    parts:parts,sums:{frames:fmtLen(exF,K,u),gaps:fmtLen(exG,K,u),ends:fmtLen(exE,K,u),wall:fmtLen(W,K,u)},
+    exact:exF+exG+exE===W,
+    uneven:partSteps!==sw||rF!==steps(exF,K,u)||rG!==steps(exG,K,u)||
+      steps(parts[0].value,K,u)+steps(parts[parts.length-1].value,K,u)!==steps(exE,K,u)||
+      steps(exF,K,u)+steps(exG,K,u)+steps(exE,K,u)!==sw,
+    leftEnd:parts[0].text,rightEnd:parts[parts.length-1].text};
+}
+
+/* ---------- dates ---------- */
+function dayNum(y,m,d){return Math.floor(Date.UTC(y,m-1,d,12)/86400000)}
+function todayNum(){var d=new Date();return dayNum(d.getFullYear(),d.getMonth()+1,d.getDate())}
+function pad(n){return (n<10?'0':'')+n}
+function isoOf(n){var d=new Date(n*86400000+43200000);return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate())}
+function parseDate(s){
+  var m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s); if(!m) return null;
+  var y=+m[1]; if(y<2000||y>2100) return null;
+  var n=dayNum(y,+m[2],+m[3]); return isoOf(n)===s?n:null;
+}
+var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+function niceDate(n){var d=new Date(n*86400000+43200000);return DOW[d.getUTCDay()]+' '+d.getUTCDate()+' '+MON[d.getUTCMonth()]+' '+d.getUTCFullYear()}
+
+/* ---------- validation of stored / imported data ---------- */
+function isObj(o){return o!==null&&typeof o==='object'&&!Array.isArray(o)}
+function normalize(data){
+  var seen=new Set();
+  function need(c){if(!c) throw new Error('bad data')}
+  function keys(o,allowed){need(isObj(o));Object.keys(o).forEach(function(k){need(allowed.indexOf(k)>=0)})}
+  function id(v){need(typeof v==='string'&&/^[a-z0-9]{1,24}$/.test(v)&&!seen.has(v));seen.add(v);return v}
+  function int(v,lo,hi){need(Number.isInteger(v)&&v>=lo&&v<=hi);return v}
+  function str(v){need(typeof v==='string'&&v.length<=60);return v}
+  function one(v,list){need(list.indexOf(v)>=0);return v}
+  keys(data,['app','v','cur','walls']);
+  need(data.app===SLUG&&data.v===1&&Array.isArray(data.walls)&&data.walls.length<=MAXWALLS);
+  var walls=data.walls.map(function(w){
+    keys(w,['id','name','date','unit','wallW','clearL','clearR','align','line','spacing','gap','frames','ex','lineDefault','exName','exDate']);
+    need(Array.isArray(w.frames)&&w.frames.length<=MAXFRAMES);
+    need(w.date===''||(typeof w.date==='string'&&parseDate(w.date)!==null));
+    var out={id:id(w.id),name:str(w.name),date:w.date,unit:one(w.unit,['in','cm']),
+      wallW:w.wallW===null?null:int(w.wallW,MINS,MAXW),clearL:int(w.clearL,0,MAXW),clearR:int(w.clearR,0,MAXW),
+      align:one(w.align,['centre','top','bottom']),line:int(w.line,0,MAXF),spacing:one(w.spacing,['fixed','even']),gap:int(w.gap,0,MAXF),
+      frames:w.frames.map(function(f){
+        keys(f,['id','title','w','h','hang','apart','drop','ticks','ex']);
+        need(Array.isArray(f.ticks)&&f.ticks.length<=2);
+        var o={id:id(f.id),title:str(f.title),w:int(f.w,MINS,MAXF),h:int(f.h,MINS,MAXF),hang:one(f.hang,['one','two']),apart:int(f.apart,0,MAXF),drop:int(f.drop,0,MAXF),
+          ticks:f.ticks.map(function(t){need(typeof t==='string'&&/^\d{1,16}\/\d{1,3}\|\d{1,16}\/\d$/.test(t));return t})};
+        if('ex' in f){need(f.ex===true);o.ex=true}
+        return o;
+      })};
+    if('ex' in w){need(w.ex===true);out.ex=true}
+    ['exName','exDate'].forEach(function(k){if(k in w){need(w[k]===true);out[k]=true}});
+    if('lineDefault' in w){need(w.lineDefault===true);out.lineDefault=true}
+    return out;
+  });
+  need(data.cur===''||walls.some(function(w){return w.id===data.cur}));
+  return {app:SLUG,v:1,cur:data.cur,walls:walls};
+}
+
+/* ---------- example ---------- */
+function inch(x){return Math.round(x*254000)}
+function exampleData(){
+  function f(n,title,w,h,hang,apart,drop){return {id:'exf'+n,title:title,w:inch(w),h:inch(h),hang:hang,apart:inch(apart),drop:inch(drop),ticks:[],ex:true}}
+  return {app:SLUG,v:1,cur:'exwall',walls:[{id:'exwall',name:'Cafe wall, monthly show',date:'',unit:'in',wallW:inch(144),clearL:0,clearR:0,
+    align:'centre',line:inch(57),spacing:'even',gap:inch(3),frames:[
+    f(1,'Harbour print',16,20,'one',0,3),f(2,'Market sketch',12,16,'one',0,2.5),f(3,'Long view',24,18,'two',16,4),f(4,'Portrait',12,16,'one',0,2.5)],ex:true,lineDefault:true}]};
+}
+
+/* ---------- state and storage ---------- */
+var state, uiCur, lastRaw=null, corrupt=null, storageOk=true;
+var drafts={}, addDrafts={}, undo=null, pendingImport=null, curDay=todayNum(), structKey='';
+function read(){try{return {ok:true,raw:localStorage.getItem(KEY)}}catch(e){return {ok:false}}}
+function storageNotice(){
+  var el=$('fs-storage');
+  el.hidden=storageOk;
+  el.textContent=storageOk?'':'This browser is not letting the page save. It still works, but your changes will be lost when you close it. Use Export backup to keep a copy.';
+}
+function load(){
+  var r=read();
+  if(!r.ok){storageOk=false;state=exampleData();}
+  else if(r.raw===null){state=exampleData();}
+  else{
+    lastRaw=r.raw;
+    try{state=normalize(JSON.parse(r.raw))}catch(e){corrupt=r.raw;state=exampleData();}
+  }
+  uiCur=state.cur;
+}
+function fixCur(){if(!state.walls.some(function(w){return w.id===uiCur})) uiCur=state.walls.length?state.walls[0].id:''; state.cur=uiCur}
+/* take in whatever another tab saved, before changing or after a storage event */
+function sync(){
+  var r=read(); if(!r.ok||r.raw===lastRaw) return;
+  lastRaw=r.raw;
+  if(r.raw===null){corrupt=null;return}
+  try{state=normalize(JSON.parse(r.raw));corrupt=null}catch(e){corrupt=r.raw;return}
+  fixCur();
+}
+function save(){
+  if(corrupt!==null) return;
+  state.cur=uiCur;
+  var s=JSON.stringify(state);
+  try{localStorage.setItem(KEY,s);lastRaw=s;storageOk=true}catch(e){storageOk=false}
+  storageNotice();
+}
+function clone(o){return JSON.parse(JSON.stringify(o))}
+function wallById(st,id){return st.walls.find(function(w){return w.id===id})}
+function cur(){return wallById(state,uiCur)}
+function newId(){
+  var s; do{s=Math.random().toString(36).slice(2,10)}while(!/^[a-z0-9]{6,}$/.test(s)||JSON.stringify(state).indexOf('"'+s+'"')>=0); return s;
+}
+function touchWall(w){if(w.ex){w.date=dateOf(w);delete w.ex;w.exName=true;w.exDate=true}}
+function touchFrame(w,f){delete f.ex;touchWall(w)}
+function defaultLine(unit){return unit==='cm'?14500000:inch(57)}
+/* drafts: what is typed but not yet saved, keyed wall|frame|field: {text, msg} or {text, val} */
+function applyDraft(w,fid,field,val){
+  var o=fid?w.frames.find(function(f){return f.id===fid}):w;
+  if(!o) return false;
+  var wasDefault=field==='line'&&w.lineDefault;
+  if(field==='date'?dateOf(w)===val:o[field]===val){ if(wasDefault){delete w.lineDefault;return true} return false }
+  if(fid) touchFrame(w,o); else touchWall(w);
+  o[field]=val; if(field==='line') delete w.lineDefault; if(field==='date') delete w.exDate;
+  return true;
+}
+function flushInto(st){
+  var changed=false;
+  Object.keys(drafts).forEach(function(k){
+    var d=drafts[k]; if(d.msg) return;
+    var q=k.split('|'), w=wallById(st,q[0]); delete drafts[k];
+    if(w&&applyDraft(w,q[1],q[2],d.val)) changed=true;
+  });
+  return changed;
+}
+function savedValue(w,fid,field){
+  if(field==='date') return dateOf(w);
+  var o=fid?w.frames.find(function(f){return f.id===fid}):w; return o?o[field]:undefined;
+}
+/* is there an error on screen that belongs to this field */
+function fieldError(c,w,fid,field){
+  var n=fid?w.frames.findIndex(function(f){return f.id===fid})+1:0;
+  return c.errors.some(function(e){
+    var t=e.code.split(':')[0], mine=e.id===fid;
+    if(field==='wallW') return t==='wide'||t==='clear';
+    if(field==='clearL'||field==='clearR') return t==='clear'||t==='wide';
+    if(field==='gap') return t==='wide';
+    if(field==='line') return t==='floor';
+    if(field==='w') return t==='wide'||(mine&&t==='apart');
+    if(field==='h') return mine&&(t==='floor'||t==='drop');
+    if(field==='apart') return mine&&t==='apart';
+    if(field==='drop') return mine&&t==='drop';
+    return false;
+  });
+}
+/* page hidden or closing: keep finished typing, never a value that shows an error,
+   and never over a value another tab has saved since the typing began */
+function saveOnHide(){
+  checkDay(); sync();
+  if(corrupt!==null) return;
+  var next=clone(state), changed=false;
+  Object.keys(drafts).forEach(function(k){
+    var d=drafts[k], q=k.split('|'), w=wallById(next,q[0]); if(d.msg||!w) return;
+    var now=savedValue(w,q[1],q[2]);
+    if(now===undefined||now!==d.base||now===d.val) return;
+    var trial=clone(w); applyDraft(trial,q[1],q[2],d.val);
+    if(fieldError(calc(trial),trial,q[1],q[2])) return;
+    next.walls[next.walls.indexOf(w)]=trial; delete drafts[k]; changed=true;
+  });
+  if(changed){pruneTicks(next);state=next;fixCur();save()}
+}
+/* a tick is dropped for good once a saved layout puts that nail somewhere else */
+function pruneTicks(st){
+  st.walls.forEach(function(w){
+    var c=calc(w); if(!c.ok) return;
+    w.frames.forEach(function(f){
+      if(!f.ticks.length) return;
+      var live=c.nails.filter(function(n){return n.frameId===f.id}).map(function(n){return n.sig});
+      f.ticks=f.ticks.filter(function(t){return live.indexOf(t)>=0});
+    });
+  });
+}
+/* save whatever valid typing is waiting */
+function flush(){
+  checkDay(); sync();
+  var next=clone(state);
+  if(flushInto(next)){pruneTicks(next);state=next;fixCur();save()}
+  render();
+}
+function mutate(fn){
+  flush();
+  var next=clone(state);
+  var res=fn(next);
+  if(res===false){render();return false}
+  pruneTicks(next); state=next; fixCur(); save(); render(); return true;
+}
+
+/* ---------- recently deleted ---------- */
+var TRASH=SLUG+':deleted', trashMem=[];
+function readTrash(){
+  var raw;
+  try{raw=localStorage.getItem(TRASH)}catch(e){return trashMem}
+  if(raw===null) return storageOk?[]:trashMem;
+  try{
+    var list=JSON.parse(raw); if(!Array.isArray(list)) throw 1;
+    return lastFive(list.filter(function(t){
+      try{t.walls=normalize({app:SLUG,v:1,cur:'',walls:t.walls}).walls;return /^[a-z0-9]{1,24}$/.test(t.id)&&parseDate(t.day)!==null&&(t.kind==='wall'||t.kind==='import'||(t.kind==='frame'&&t.walls[0].frames.length===1))&&t.walls.length>0}catch(e){return false}
+    }));
+  }catch(e){try{localStorage.setItem(TRASH+'-damaged',raw)}catch(x){}return []}
+}
+function writeTrash(list){
+  if(corrupt!==null) return;
+  trashMem=list;
+  try{localStorage.setItem(TRASH,JSON.stringify(list))}catch(e){storageOk=false;storageNotice()}
+}
+function blankWall(w){return !w.name&&w.wallW===null&&!w.frames.length}
+/* last 5 walls or imports, and separately the last 5 single frames */
+function lastFive(list){var n={};return list.filter(function(t){var g=t.kind==='frame'?'f':'w';n[g]=(n[g]||0)+1;return n[g]<=5})}
+function addTrash(kind,walls,at){
+  if(!walls.length) return '';
+  var id=Math.random().toString(36).slice(2,10)||'t';
+  writeTrash(lastFive([{id:id,kind:kind,at:at||0,day:isoOf(todayNum()),walls:clone(walls)}].concat(readTrash())));
+  return id;
+}
+function dropTrash(id){writeTrash(readTrash().filter(function(t){return t.id!==id}))}
+function trashLabel(t){
+  var w=t.walls[0];
+  var what=t.kind==='frame'?'Frame '+(w.frames[0].title||'without a title')+' from '+(w.name||'Unnamed wall')
+    :t.kind==='wall'?(w.name||'Unnamed wall')+' ('+w.frames.length+(w.frames.length===1?' frame)':' frames)')
+    :'Replaced by an import: '+t.walls.map(function(x){return x.name||'Unnamed wall'}).join(', ');
+  return what+', '+niceDate(parseDate(t.day));
+}
+function renderTrash(){
+  var box=$('fs-trash'), list=readTrash(), sig=JSON.stringify(list.map(function(t){return [t.id,trashLabel(t)]}));
+  if(box.getAttribute('data-sig')===sig) return;
+  box.setAttribute('data-sig',sig); box.textContent='';
+  if(!list.length) box.appendChild(el('li',{'class':'soft'},'Nothing yet.'));
+  list.forEach(function(t){
+    var li=el('li',{'class':'row',style:'margin:0 0 8px'}), b=el('button',{type:'button','aria-label':'Restore '+trashLabel(t)},'Restore');
+    onTap(b,function(){return 'restore'+t.id},function(){restore(t.id)});
+    li.appendChild(b); li.appendChild(el('span',{},trashLabel(t))); box.appendChild(li);
+  });
+}
+function restore(tid){
+  $('fs-trash-msg').textContent='';
+  if(corrupt!==null){$('fs-trash-msg').textContent='Choose what to do with the damaged data first (top of the page).';return}
+  var t=readTrash().find(function(x){return x.id===tid}); if(!t){render();return}
+  var full=false;
+  var ok=mutate(function(st){
+    var home=t.kind==='frame'&&wallById(st,t.walls[0].id);
+    if(home){
+      if(home.frames.length>=MAXFRAMES){full='frames';return false}
+      var f=clone(t.walls[0].frames[0]), taken=function(id){return st.walls.some(function(x){return x.id===id||x.frames.some(function(y){return y.id===id})})};
+      if(taken(f.id)) f.id=newId();
+      home.frames.splice(Math.min(t.at||0,home.frames.length),0,f); touchWall(home); uiCur=home.id; return;
+    }
+    if(st.walls.length+t.walls.length>MAXWALLS){full=true;return false}
+    var first='';
+    t.walls.forEach(function(src){
+      var w=clone(src), used={};
+      st.walls.forEach(function(x){used[x.id]=1;x.frames.forEach(function(f){used[f.id]=1})});
+      function fresh(o){if(used[o.id]){var n;do{n=newId()}while(used[n]);o.id=n}used[o.id]=1}
+      fresh(w); w.frames.forEach(fresh); st.walls.push(w); first=first||w.id;
+    });
+    uiCur=first;
+  });
+  if(ok){dropTrash(tid);render()}
+  else if(full) $('fs-trash-msg').textContent=full==='frames'?'A wall holds at most '+MAXFRAMES+' frames.':'At most '+MAXWALLS+' walls. Delete one before restoring.';
+}
+
+/* ---------- double tap guard ---------- */
+var lastTap={t:-1e9,key:'',x:-999,y:-999};
+function guarded(e,key){
+  var now=performance.now(), x=e&&e.clientX||0, y=e&&e.clientY||0, pointer=!!(e&&e.detail>0);
+  if(pointer&&e.detail>1&&now-lastTap.t<700){e.preventDefault();return true}
+  if(now-lastTap.t<500&&(key===lastTap.key||(pointer&&Math.abs(x-lastTap.x)<24&&Math.abs(y-lastTap.y)<24))){if(e)e.preventDefault();return true}
+  lastTap={t:now,key:key,x:pointer?x:-999,y:pointer?y:-999};
+  return false;
+}
+function onTap(el,keyFn,fn){el.addEventListener('click',function(e){if(!guarded(e,keyFn()))fn(e)})}
+
+/* ---------- undo ---------- */
+function offerUndo(text,run){undo={text:text,run:run};renderUndo()}
+function renderUndo(){$('fs-undo').hidden=!undo;$('fs-undo-text').textContent=undo?undo.text:''}
+function same(a,b){return JSON.stringify(a)===JSON.stringify(b)}
+function doUndo(){
+  var u=undo; if(!u) return; undo=null;
+  var ok=mutate(function(st){return u.run(st)});
+  renderUndo();
+  if(!ok){$('fs-wallmsg').textContent='That can no longer be undone because things changed since.';}
+}
+/* put removed frames back into a wall that has changed since */
+function putBack(w,removed){
+  removed.forEach(function(r){
+    if(w.frames.some(function(f){return f.id===r.f.id})) return;
+    var at=-1;
+    if(r.prev!==null){var p=w.frames.findIndex(function(f){return f.id===r.prev});if(p>=0)at=p+1}
+    if(at<0&&r.next!==null){var q=w.frames.findIndex(function(f){return f.id===r.next});if(q>=0)at=q}
+    if(at<0) at=Math.min(r.index,w.frames.length);
+    w.frames.splice(at,0,clone(r.f));
+  });
+}
+function removedInfo(frames,i){return {f:clone(frames[i]),index:i,prev:i?frames[i-1].id:null,next:i+1<frames.length?frames[i+1].id:null}}
+
+/* ---------- actions ---------- */
+function dropDrafts(prefix){Object.keys(drafts).forEach(function(k){if(k.indexOf(prefix)===0)delete drafts[k]})}
+function deleteFrame(wid,fid){
+  var before,after,info,name,tid='';
+  var ok=mutate(function(st){
+    var w=wallById(st,wid); if(!w) return false;
+    var i=w.frames.findIndex(function(f){return f.id===fid}); if(i<0) return false;
+    before=clone(w); info=removedInfo(w.frames,i); name=w.frames[i].title||('frame '+(i+1));
+    var keep=clone(w); keep.frames=[clone(w.frames[i])]; tid=addTrash('frame',[keep],i);
+    w.frames.splice(i,1); touchWall(w);
+  });
+  if(!ok) return;
+  after=clone(wallById(state,wid)); dropDrafts(wid+'|'+fid+'|');
+  render();
+  offerUndo('Deleted '+name+'.',function(st){
+    var w=wallById(st,wid); if(!w) return false;
+    if(same(w,after)){st.walls[st.walls.indexOf(w)]=clone(before);dropTrash(tid);return}
+    if(w.frames.length>=MAXFRAMES) return false;
+    putBack(w,[info]); dropTrash(tid);
+  });
+}
+function askDeleteWall(){
+  flush();
+  var w=cur(); if(!w) return;
+  $('fs-del-ask').setAttribute('data-w',w.id);
+  $('fs-del-text').textContent='Delete '+(w.name||'this wall')+' and its '+w.frames.length+(w.frames.length===1?' frame':' frames')+'?'+(blankWall(w)?' It is empty.':' A copy goes to Recently deleted, under Settings and backup.');
+  $('fs-del-ask').hidden=false;
+}
+function deleteWall(){
+  var wid=$('fs-del-ask').getAttribute('data-w'), saved, index, name, nextCur, form, tid='';
+  $('fs-del-ask').hidden=true;
+  if(wid!==uiCur) return;
+  var ok=mutate(function(st){
+    index=st.walls.findIndex(function(w){return w.id===wid}); if(index<0) return false;
+    saved=clone(st.walls[index]); name=saved.name||'this wall';
+    if(!blankWall(saved)) tid=addTrash('wall',[saved]);
+    st.walls.splice(index,1);
+  });
+  if(!ok) return;
+  form=addDrafts[wid]; dropDrafts(wid+'|'); delete addDrafts[wid]; nextCur=uiCur; render();
+  offerUndo('Deleted '+name+'.',function(st){
+    if(wallById(st,wid)||st.walls.length>=MAXWALLS) return false;
+    st.walls.splice(Math.min(index,st.walls.length),0,clone(saved));
+    if(form) addDrafts[wid]=form;
+    if(uiCur===nextCur) uiCur=wid;
+    dropTrash(tid);
+  });
+}
+function clearExample(){
+  var removedWalls=[], touched=[], prevCur=uiCur, afterCur;
+  var ok=mutate(function(st){
+    var keep=[];
+    st.walls.forEach(function(w,i){
+      if(w.ex){removedWalls.push({w:clone(w),index:i});return}
+      if(w.exName||w.exDate||w.frames.some(function(f){return f.ex})){
+        var before=clone(w), removed=[];
+        if(w.exName) w.name='';
+        if(w.exDate) w.date='';
+        delete w.exName; delete w.exDate;
+        w.frames.forEach(function(f,j){if(f.ex)removed.push(removedInfo(w.frames,j))});
+        w.frames=w.frames.filter(function(f){return !f.ex});
+        touched.push({id:w.id,before:before,removed:removed});
+      }
+      keep.push(w);
+    });
+    if(!removedWalls.length&&!touched.length) return false;
+    st.walls=keep;
+  });
+  if(!ok) return;
+  touched.forEach(function(t){pruneTicks(state);t.after=clone(wallById(state,t.id))});
+  var forms={};
+  removedWalls.forEach(function(r){dropDrafts(r.w.id+'|');if(addDrafts[r.w.id])forms[r.w.id]=addDrafts[r.w.id];delete addDrafts[r.w.id]});
+  touched.forEach(function(t){t.removed.forEach(function(r){dropDrafts(t.id+'|'+r.f.id+'|')})});
+  afterCur=uiCur; render();
+  offerUndo('Example data cleared.',function(st){
+    removedWalls.forEach(function(r){if(!wallById(st,r.w.id)&&st.walls.length<MAXWALLS)st.walls.splice(Math.min(r.index,st.walls.length),0,clone(r.w))});
+    touched.forEach(function(t){
+      var w=wallById(st,t.id); if(!w) return;
+      if(same(w,t.after)) st.walls[st.walls.indexOf(w)]=clone(t.before);
+      else {
+        if(t.before.exName&&w.name===''){w.name=t.before.name;w.exName=true}
+        if(t.before.exDate&&w.date===''){w.date=t.before.date;w.exDate=true}
+        if(w.frames.length+t.removed.length<=MAXFRAMES) putBack(w,t.removed);
+      }
+    });
+    Object.keys(forms).forEach(function(k){if(!addDrafts[k])addDrafts[k]=forms[k]});
+    if(uiCur===afterCur&&wallById(st,prevCur)) uiCur=prevCur;
+  });
+}
+function setTick(wid,fid,sig,on){
+  var before,after,beforeTicks,afterTicks,no='';
+  var ok=mutate(function(st){
+    var w=wallById(st,wid); if(!w) return false;
+    var f=w.frames.find(function(x){return x.id===fid}); if(!f) return false;
+    var c=calc(w); if(!c.ok) return false;
+    var live=c.nails.filter(function(n){return n.frameId===fid});
+    var nail=live.find(function(n){return n.sig===sig}); if(!nail) return false;
+    if((f.ticks.indexOf(sig)>=0)===on) return false;
+    no=nail.no; before=clone(w); beforeTicks=f.ticks.slice();
+    f.ticks=live.map(function(n){return n.sig}).filter(function(s){return s===sig?on:f.ticks.indexOf(s)>=0});
+    touchFrame(w,f); afterTicks=f.ticks.slice();
+  });
+  if(!ok) return;
+  after=clone(wallById(state,wid));
+  offerUndo((on?'Ticked nail ':'Unticked nail ')+no+'.',function(st){
+    var w=wallById(st,wid); if(!w) return false;
+    if(same(w,after)){st.walls[st.walls.indexOf(w)]=clone(before);return}
+    var f=w.frames.find(function(x){return x.id===fid}); if(!f||!same(f.ticks,afterTicks)) return false;
+    f.ticks=beforeTicks.slice();
+  });
+}
+function moveFrame(wid,fid,by){
+  mutate(function(st){
+    var w=wallById(st,wid); if(!w) return false;
+    var i=w.frames.findIndex(function(f){return f.id===fid}), j=i+by;
+    if(i<0||j<0||j>=w.frames.length) return false;
+    var t=w.frames[i]; w.frames[i]=w.frames[j]; w.frames[j]=t;
+    touchFrame(w,w.frames[i]); touchFrame(w,w.frames[j]);
+  });
+}
+function copyFrame(wid,fid){
+  var full=false;
+  mutate(function(st){
+    var w=wallById(st,wid); if(!w) return false;
+    var i=w.frames.findIndex(function(f){return f.id===fid}); if(i<0) return false;
+    if(w.frames.length>=MAXFRAMES){full=true;return false}
+    var f=clone(w.frames[i]); f.id=newId(); f.ticks=[]; delete f.ex;
+    w.frames.splice(i+1,0,f); touchWall(w);
+  });
+  $('fs-wallmsg').textContent=full?'A wall holds at most '+MAXFRAMES+' frames.':'';
+}
+function newWall(){
+  var full=false;
+  mutate(function(st){
+    if(st.walls.length>=MAXWALLS){full=true;return false}
+    var last=wallById(st,uiCur), unit=last?last.unit:'in', id=newId();
+    st.walls.push({id:id,name:'',date:'',unit:unit,wallW:null,clearL:0,clearR:0,align:'centre',
+      line:defaultLine(unit),spacing:'even',gap:unit==='cm'?500000:inch(2),frames:[],lineDefault:true});
+    uiCur=id;
+  });
+  $('fs-wallmsg').textContent=full?'At most '+MAXWALLS+' walls. Delete one first.':'';
+}
+
+/* ---------- field parsing ---------- */
+var RANGE={wallW:[MINS,MAXW],clearL:[0,MAXW],clearR:[0,MAXW],line:[0,MAXF],gap:[0,MAXF],w:[MINS,MAXF],h:[MINS,MAXF],apart:[0,MAXF],drop:[0,MAXF]};
+function fieldText(u,unit){
+  if(u===null) return '';
+  if(unit==='in'&&u%15875===0) return fmtLen(u,1,'in');
+  return String(Math.round(u/UNIT[unit]*10000)/10000);
+}
+function checkLen(text,unit,field){
+  var p=parseLen(text,unit), r=RANGE[field];
+  var ex=unit==='in'?'16, 16.5 or 16 1/2':'41 or 41.9';
+  if(p.err==='blank') return {msg:'Enter a number, for example '+ex+'.'};
+  if(p.err==='negative') return {msg:'This cannot be negative.'};
+  if(p.err) return {msg:'Not a number we can read. Write it like '+ex+'.'};
+  if(p.u>r[1]) return {msg:'Too large. The most is '+fieldText(r[1],unit)+' '+unit+'.'};
+  var what=field==='h'?'a height':'a width';
+  if(p.u<r[0]) return {msg:p.u===0?'Enter '+what+' above 0.':'That is too small to measure. Enter '+what+' you can read on a tape.'};
+  return {u:p.u};
+}
+function setErr(input,msg){
+  if(!input) return;
+  var e=$(input.id+'-e'); if(e&&e.textContent!==msg) e.textContent=msg;
+  if(msg) input.setAttribute('aria-invalid','true'); else input.removeAttribute('aria-invalid');
+}
+
+/* typing only previews; the value is saved when the field is left, Enter is pressed, or another action is taken */
+var rendering=false;
+function typeLen(input,wid,fid,field){
+  checkDay();
+  var w=wallById(state,wid); if(!w) return;
+  var res=checkLen(input.value,w.unit,field);
+  var key=wid+'|'+(fid||'')+'|'+field, base=drafts[key]?drafts[key].base:savedValue(w,fid,field);
+  drafts[key]=res.msg?{text:input.value,msg:res.msg,base:base}:{text:input.value,val:res.u,base:base};
+  render();
+}
+function commit(wid,fid,field){
+  if(rendering) return;
+  var key=wid+'|'+(fid||'')+'|'+field, d=drafts[key];
+  if(d&&!d.msg) flush();
+}
+function wire(input,ids,field){
+  input.addEventListener('input',function(){var a=ids(input);typeLen(input,a[0],a[1],field)});
+  ['change','blur'].forEach(function(t){input.addEventListener(t,function(){var a=ids(input);commit(a[0],a[1],field)})});
+  input.addEventListener('keydown',function(e){if(e.key==='Enter'){var a=ids(input);commit(a[0],a[1],field)}});
+}
+function setProp(wid,fid,prop,val){
+  mutate(function(st){
+    var w=wallById(st,wid); if(!w) return false;
+    var o=fid?w.frames.find(function(f){return f.id===fid}):w;
+    if(!o||o[prop]===val) return false;
+    o[prop]=val;
+    if(fid) touchFrame(w,o); else touchWall(w);
+    if(prop==='name') delete w.exName;
+    if(prop==='unit'&&w.lineDefault) w.line=defaultLine(val);
+  });
+}
+function syncLen(input,wid,fid,field,value,unit){
+  var d=drafts[wid+'|'+(fid||'')+'|'+field];
+  input.setAttribute('data-w',wid);
+  if(d){if(input.value!==d.text)input.value=d.text;setErr(input,d.msg||'');input.setAttribute('data-u',unit+wid);return}
+  var p=parseLen(input.value,unit);
+  if(value===null){if(input.value!=='')input.value=''}
+  else if(input.getAttribute('data-u')!==unit+wid||p.err||(p.u!==value&&input.value!==fieldText(value,unit))) input.value=fieldText(value,unit);
+  input.setAttribute('data-u',unit+wid);
+  setErr(input,'');
+}
+function syncText(input,value){if(input.value.slice(0,60)!==value) input.value=value}
+
+/* ---------- frame cards ---------- */
+function el(tag,attrs,text){
+  var e=document.createElement(tag); for(var k in attrs) e.setAttribute(k,attrs[k]); if(text!==undefined) e.textContent=text; return e;
+}
+function field(box,id,label,extra){
+  var d=el('div',{'class':'f'}); d.appendChild(el('label',{'for':id},label));
+  var i=el('input',{type:'text',id:id,autocomplete:'off','aria-describedby':id+'-e'}); if(extra) for(var k in extra) i.setAttribute(k,extra[k]);
+  d.appendChild(i); d.appendChild(el('p',{'class':'err',id:id+'-e'})); box.appendChild(d); return i;
+}
+function buildFrames(w){
+  var box=$('fs-frames'); box.textContent='';
+  if(!w.frames.length) box.appendChild(el('p',{},'No frames yet. Add the first one below.'));
+  w.frames.forEach(function(f,i){
+    var c=el('div',{'class':'frame','data-fid':f.id}), p='fs-'+f.id+'-';
+    c.appendChild(el('h3',{id:p+'head'},'Frame '+(i+1)));
+    var g=el('div',{'class':'two'}); c.appendChild(g);
+    var t=field(g,p+'title','Title',{maxlength:'60'});
+    t.addEventListener('input',function(){setProp(w.id,f.id,'title',t.value.slice(0,60))});
+    function len(name,label){var inp=field(g,p+name,label,{inputmode:w.unit==='cm'?'decimal':'text'});wire(inp,function(){return [w.id,f.id]},name)}
+    len('w','Width ('+w.unit+')'); len('h','Height ('+w.unit+')');
+    var hd=el('div',{'class':'f'}); hd.appendChild(el('label',{'for':p+'hang'},'Hanger'));
+    var s=el('select',{id:p+'hang'}); s.appendChild(el('option',{value:'one'},'One point')); s.appendChild(el('option',{value:'two'},'Two points')); hd.appendChild(s); g.appendChild(hd);
+    s.addEventListener('change',function(){delete drafts[w.id+'|'+f.id+'|apart'];setProp(w.id,f.id,'hang',s.value)});
+    if(f.hang==='two') len('apart','Between the points ('+w.unit+')');
+    len('drop','Drop to the nail ('+w.unit+')');
+    var row=el('div',{'class':'row'}); c.appendChild(row);
+    function btn(label,aria,key,fn){var b=el('button',{type:'button',id:p+key,'aria-label':aria+' frame '+(i+1)},label);onTap(b,function(){return key+f.id},fn);row.appendChild(b);return b}
+    var l=btn('Move left','Move left','left',function(){moveFrame(w.id,f.id,-1)}); l.disabled=i===0;
+    var r=btn('Move right','Move right','right',function(){moveFrame(w.id,f.id,1)}); r.disabled=i===w.frames.length-1;
+    btn('Duplicate','Duplicate','copy',function(){copyFrame(w.id,f.id)});
+    btn('Delete','Delete','del',function(){deleteFrame(w.id,f.id)});
+    box.appendChild(c);
+  });
+}
+
+/* ---------- messages ---------- */
+function message(e,w){
+  var u=' '+w.unit, c=e.code.split(':')[0];
+  if(c==='nowall') return 'Enter the wall width.';
+  if(c==='noframes') return 'Add at least one frame.';
+  if(c==='apart') return 'Frame '+e.i+': the two points must be more than 0 apart and closer together than the frame is wide.';
+  if(c==='drop') return 'Frame '+e.i+': the drop cannot be more than the frame height.';
+  if(c==='floor') return 'Frame '+e.i+': the bottom edge would be '+e.amount+u+' below the floor.';
+  if(c==='clear') return 'The kept-clear parts take up the whole wall.';
+  return 'Too wide by '+e.amount+u+'. '+(w.spacing==='fixed'?'The frames and gaps':'The frames')+' do not fit in the open wall.';
+}
+
+/* ---------- drawing ---------- */
+var NS='http://www.w3.org/2000/svg';
+function sv(svg,tag,attrs,text){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(text!==undefined)e.textContent=text;svg.appendChild(e);return e}
+function draw(w,c){
+  var svg=$('fs-svg'); svg.textContent='';
+  if(!c.ok) return;
+  var top=w.line; c.frames.forEach(function(f){top=Math.max(top,f.top)});
+  var H=Math.max(top*1.08,1), W=w.wallW, s=1000/W; if(H*s>700) s=700/H;
+  var vw=W*s, vh=H*s+6, base=H*s+2, px=vw/330;
+  svg.setAttribute('viewBox','-2 0 '+(vw+4)+' '+vh);
+  function Y(v){return base-v*s}
+  if(w.clearL) sv(svg,'rect',{x:0,y:2,width:w.clearL*s,height:base-2,fill:'#e3e6eb'});
+  if(w.clearR) sv(svg,'rect',{x:(W-w.clearR)*s,y:2,width:w.clearR*s,height:base-2,fill:'#e3e6eb'});
+  sv(svg,'line',{x1:0,x2:vw,y1:Y(w.line),y2:Y(w.line),stroke:'#8a93a3','stroke-width':px,'stroke-dasharray':(4*px)+' '+(3*px)});
+  c.frames.forEach(function(f){
+    sv(svg,'rect',{x:f.x*s,y:Y(f.top),width:f.w*s,height:f.h*s,fill:'#dbe7f3','fill-opacity':'0.75',stroke:'#1f4e79','stroke-width':1.2*px});
+    var fs=Math.min(13*px,f.w*s*0.62,f.h*s*0.7);
+    if(fs>=6*px) sv(svg,'text',{x:(f.x+f.w/2)*s,y:Y(f.top-f.h/2)+fs*0.35,'font-size':fs,'text-anchor':'middle',fill:'#1c2430'},String(f.i));
+  });
+  c.nails.forEach(function(n){sv(svg,'circle',{cx:n.x*s,cy:Y(n.y),r:2.6*px,fill:'#9b1c1c','class':'nail'})});
+  [['left',0],['right',vw]].forEach(function(e){sv(svg,'line',{x1:e[1],x2:e[1],y1:2,y2:base,stroke:'#1c2430','stroke-width':px})});
+  sv(svg,'line',{x1:0,x2:vw,y1:base,y2:base,stroke:'#1c2430','stroke-width':2*px});
+}
+
+/* ---------- render ---------- */
+var view={wallId:'',wall:null,calc:null,blocked:true}, copied='';
+/* the saved wall plus any valid typing still waiting to be saved */
+function viewWall(w){
+  var v=clone(w);
+  Object.keys(drafts).forEach(function(k){
+    var q=k.split('|'), d=drafts[k]; if(q[0]!==w.id||d.msg) return;
+    var o=q[1]?v.frames.find(function(f){return f.id===q[1]}):v; if(!o) return;
+    if(q[2]==='date'){delete v.ex} else if(q[2]==='line'){delete v.lineDefault}
+    o[q[2]]=d.val;
+  });
+  return v;
+}
+function isExample(w){return !!w.ex||w.frames.some(function(f){return f.ex})}
+function dateBad(w){var d=drafts[w.id+'||date'];return !!(d&&d.msg)}
+function dateOf(w){if(!w.ex) return w.date; var s=isoOf(todayNum()+7); return parseDate(s)===null?'':s}
+function whenText(w){
+  var iso=dateOf(w); if(!iso||dateBad(w)) return '';
+  var n=parseDate(iso), d=n-todayNum(); if(n===null) return '';
+  return 'Show date '+niceDate(n)+', '+(d===0?'today':d===1?'tomorrow':d===-1?'yesterday':d>0?'in '+d+' days':(-d)+' days ago')+'.';
+}
+function lineText(w,u){
+  return (w.align==='centre'?'Frame centres':w.align==='top'?'Top edges':'Bottom edges')+' at '+fmtLen(w.line,1,u)+' '+u+' from the floor.';
+}
+function summaryLines(w,c){
+  var u=' '+w.unit;
+  var a=c.frames.length+(c.frames.length===1?' frame, ':' frames, ')+c.nails.length+(c.nails.length===1?' nail.':' nails.');
+  var one=c.frames.length===1, b;
+  if(w.spacing==='even') b=(one?'The space at each end of the open wall: ':'Each gap, and the space at each end of the open wall: ')+c.gapText+u+'.';
+  else b=(one?'The frame is centred in the open wall.':'Gap between frames '+c.gapText+u+', row centred in the open wall.')+' Ends of the wall to the row: '+c.leftEnd+u+' left, '+c.rightEnd+u+' right.';
+  return [a,b];
+}
+function chainText(c){return c.parts.map(function(p){return p.text+' ('+p.kind+')'}).join(' + ')+' = '+c.sums.wall+' '+c.unit+' wall'}
+function checkText(c){return 'Frames '+c.sums.frames+' + gaps '+c.sums.gaps+' + ends '+c.sums.ends+' = wall '+c.sums.wall+' '+c.unit+'. '+(c.exact?'Adds up to the wall exactly.':'Does not add up: do not use this list.')}
+var ROUND_NOTE='Rounded pieces can add up to a hair more or less; measure each nail from the left end, do not add gaps.';
+function setBlock(box,lines){
+  var sig=lines.join('\n'); if(box.getAttribute('data-sig')===sig) return;
+  box.setAttribute('data-sig',sig); box.textContent='';
+  lines.forEach(function(t,i){box.appendChild(el('p',i?{}:{'class':'big'},t))});
+}
+function render(){
+  if(rendering) return;
+  rendering=true;
+  try{paint()}finally{rendering=false}
+}
+function paint(){
+  storageNotice();
+  renderTrash();
+  if($('fs-del-ask').getAttribute('data-w')!==uiCur) $('fs-del-ask').hidden=true;
+  $('fs-corrupt').hidden=corrupt===null;
+  var w=cur();
+  $('fs-example').hidden=!state.walls.some(function(x){return x.ex||x.frames.some(function(f){return f.ex})});
+  var pick=$('fs-pick'), opts=JSON.stringify(state.walls.map(function(x){return [x.id,x.name]}));
+  if(pick.getAttribute('data-sig')!==opts){
+    pick.setAttribute('data-sig',opts); pick.textContent='';
+    state.walls.forEach(function(x,i){pick.appendChild(el('option',{value:x.id},x.name||'Wall '+(i+1)))});
+  }
+  pick.value=uiCur; pick.disabled=!w; $('fs-delwall').disabled=!w;
+  $('fs-nowall').hidden=!!w; $('fs-main').hidden=!w;
+  renderUndo();
+  if(!w){view={wallId:'',wall:null,calc:null,blocked:true};$('fs-copybox').hidden=true;$('fs-copytext').value='';structKey='';$('fs-frames').textContent='';return}
+
+  /* structure */
+  var key=w.id+'|'+w.unit+'|'+w.frames.map(function(f){return f.id+f.hang}).join(',');
+  if(key!==structKey){
+    var a=document.activeElement, aid=a&&a.id;
+    buildFrames(w); structKey=key;
+    if(aid&&$(aid)&&$(aid)!==document.activeElement) $(aid).focus();
+  }
+
+  /* wall inputs */
+  syncText($('fs-name'),w.name);
+  ['name','unit','align','spacing','date'].forEach(function(n){$('fs-'+n).setAttribute('data-w',w.id)});
+  /* drafts of fields that no longer exist (another tab) must not keep blocking */
+  Object.keys(drafts).forEach(function(k){
+    var q=k.split('|'); if(q[0]!==w.id) return;
+    var f=q[1]?w.frames.find(function(x){return x.id===q[1]}):null;
+    if((q[1]&&!f)||(q[2]==='apart'&&f.hang!=='two')||(q[2]==='gap'&&w.spacing!=='fixed')) delete drafts[k];
+  });
+  showDate(w);
+  $('fs-unit').value=w.unit; $('fs-align').value=w.align; $('fs-spacing').value=w.spacing;
+  $('fs-line-l').textContent=(w.align==='centre'?'Height of the centre line':w.align==='top'?'Height of the top edges':'Height of the bottom edges')+' ('+w.unit+')';
+  $('fs-gap-box').hidden=w.spacing!=='fixed';
+  ['wallW','line','gap','clearL','clearR'].forEach(function(n){
+    var inp=$('fs-'+n); inp.setAttribute('inputmode',w.unit==='cm'?'decimal':'text');
+    syncLen(inp,w.id,'',n,w[n],w.unit);
+  });
+  $('fs-unithint').textContent=(w.unit==='in'?'Inches can be written 16, 16.5 or 16 1/2. Results are rounded to the nearest 1/16 in.':'Centimetres can be written 41 or 41.9. Results are rounded to 0.1 cm.')+' Changing units converts what you have; it does not change the sizes.';
+
+  /* frame inputs */
+  w.frames.forEach(function(f,i){
+    var p='fs-'+f.id+'-';
+    syncText($(p+'title'),f.title); $(p+'hang').value=f.hang;
+    $(p+'head').textContent='Frame '+(i+1)+(f.title?': '+f.title:'');
+    ['w','h','apart','drop'].forEach(function(n){var inp=$(p+n);if(inp)syncLen(inp,w.id,f.id,n,f[n],w.unit)});
+  });
+  renderAdd(w);
+
+  /* result */
+  var v=viewWall(w), c=calc(v);
+  var bad=Object.keys(drafts).filter(function(k){return k.indexOf(w.id+'|')===0&&drafts[k].msg});
+  var blocked=bad.length>0||!c.ok;
+  view={wallId:w.id,wall:v,calc:c,blocked:blocked};
+  $('fs-sheet-ex').hidden=!isExample(w);
+  c.errors.forEach(function(e){
+    var m=message(e,v), t=e.code.split(':')[0];
+    if(t==='apart'||t==='drop'||t==='floor'){
+      var fn=t==='apart'?'apart':t==='drop'?'drop':'h', inp=$('fs-'+e.id+'-'+fn), dr=drafts[w.id+'|'+e.id+'|'+fn];
+      if(inp&&!(dr&&dr.msg)) setErr(inp,m);
+    }
+    if(t==='nowall'&&!(drafts[w.id+'||wallW']||{}).msg) setErr($('fs-wallW'),m);
+    if(t==='wide'&&!(drafts[w.id+'||wallW']||{}).msg) setErr($('fs-wallW'),m);
+    if(t==='clear'&&!(drafts[w.id+'||clearL']||{}).msg) setErr($('fs-clearL'),m);
+  });
+  $('fs-sheet-title').textContent=w.name||'Wall';
+  $('fs-sheet-sub').textContent=subLine(v,blocked);
+  $('fs-answer').hidden=blocked; $('fs-copy').disabled=blocked; $('fs-print').disabled=blocked;
+  if(blocked){
+    $('fs-copybox').hidden=true; $('fs-copytext').value=''; $('fs-copymsg').textContent='';
+    $('fs-roundnote').hidden=true; $('fs-roundnote').textContent='';
+    var lines=['No nail list yet.'];
+    if(bad.length) lines.push('Fix the field marked in red.');
+    else c.errors.forEach(function(e){lines.push(message(e,v))});
+    setBlock($('fs-summary'),lines);
+    $('fs-nails').textContent=''; $('fs-nails').removeAttribute('data-sig'); $('fs-svg').textContent=''; $('fs-check').textContent=''; $('fs-chain').textContent=''; $('fs-ticked').textContent='';
+    return;
+  }
+  setBlock($('fs-summary'),summaryLines(v,c));
+  draw(v,c);
+  var list=$('fs-nails'), done=0;
+  var ticks={}; w.frames.forEach(function(f){ticks[f.id]=f.ticks});
+  var rows=c.nails.map(function(n){var on=ticks[n.frameId].indexOf(n.sig)>=0;if(on)done++;return {n:n,on:on}});
+  var lsig=w.id+JSON.stringify(rows.map(function(r){return [r.n.frameId,r.n.no,r.n.sig,r.n.title,r.on,r.n.xText,r.n.yText,r.n.leftText,w.unit]}));
+  if(list.getAttribute('data-sig')!==lsig){
+    var focused=document.activeElement&&document.activeElement.id;
+    list.setAttribute('data-sig',lsig); list.textContent='';
+    rows.forEach(function(r){
+      var n=r.n, li=el('li',{}), lab=el('label',{'for':'fs-nail-'+n.no}), cb=el('input',{type:'checkbox',id:'fs-nail-'+n.no}), sp=el('span',{});
+      cb.checked=r.on;
+      sp.appendChild(el('strong',{},'Nail '+n.no+': '+n.xText+' '+w.unit+' from left, '+n.yText+' '+w.unit+' high'));
+      sp.appendChild(el('br',{}));
+      sp.appendChild(el('span',{'class':'soft'},'Frame '+n.i+(n.title?' '+n.title:'')+(n.side?', '+n.side:'')+'. Frame left edge '+n.leftText+' '+w.unit+'.'));
+      lab.appendChild(cb); lab.appendChild(sp); li.appendChild(lab); list.appendChild(li);
+      lab.addEventListener('click',function(e){
+        e.preventDefault();
+        if(guarded(e,'tick'+n.frameId+n.sig)) return;
+        var want=!r.on;
+        setTimeout(function(){setTick(w.id,n.frameId,n.sig,want)},0);
+      });
+    });
+    if(focused&&$(focused)) $(focused).focus();
+  }
+  $('fs-ticked').textContent=done+' of '+c.nails.length+' nails ticked. A tick clears if that nail has to move.';
+  $('fs-check').textContent=checkText(c);
+  $('fs-chain').textContent='Left to right: '+chainText(c)+'.';
+  $('fs-roundnote').hidden=!c.uneven; $('fs-roundnote').textContent=c.uneven?ROUND_NOTE:'';
+  refreshCopy();
+}
+/* the text box shows the current numbers; an old "Copied." is withdrawn */
+function refreshCopy(){
+  var now=outputText();
+  if(!$('fs-copybox').hidden&&$('fs-copytext').value!==now){$('fs-copytext').value=now;$('fs-copybox').hidden=!now}
+  if(copied&&copied!==now){copied='';$('fs-copymsg').textContent=''}
+}
+
+function outputText(){
+  var s=cur(); if(!s||view.blocked||view.wallId!==s.id) return '';
+  var w=view.wall, c=calc(w), u=' '+w.unit, out=[w.name||'Wall'];
+  if(isExample(s)) out.push('Example data: not your own measurements.');
+  if(whenText(w)) out.push(whenText(w));
+  out.push('Wall '+fmtLen(w.wallW,1,w.unit)+u+' wide. '+lineText(w,w.unit));
+  out=out.concat(summaryLines(w,c),['']);
+  c.nails.forEach(function(n){out.push('Nail '+n.no+': '+n.xText+u+' from left, '+n.yText+u+' high. Frame '+n.i+(n.title?' '+n.title:'')+(n.side?', '+n.side:'')+' (frame left edge '+n.leftText+u+')')});
+  out.push('',checkText(c),'Left to right: '+chainText(c)+'.');
+  if(c.uneven) out.push(ROUND_NOTE);
+  out.push('Positions only. Check your wall, hooks and frame weight yourself.');
+  return out.join('\n');
+}
+
+/* ---------- add form ---------- */
+var AF=['title','w','h','hang','apart','drop'];
+function addDraft(id){return addDrafts[id]||(addDrafts[id]={title:'',w:'',h:'',hang:'one',apart:'',drop:'',tried:false,units:{}})}
+/* what a kept entry means in the wall's unit now */
+function addText(d,n,unit){
+  var from=d.units[n];
+  if(!from||from===unit) return d[n];
+  var p=parseLen(d[n],from); return p.err?d[n]:fieldText(p.u,unit);
+}
+function addVal(d,n,unit){
+  var from=d.units[n];
+  if(from&&from!==unit){
+    var p=parseLen(d[n],from);
+    if(!p.err) return p.u>RANGE[n][1]||p.u<RANGE[n][0]?checkLen(fieldText(p.u,unit),unit,n):{u:p.u};
+  }
+  return checkLen(d[n],unit,n);
+}
+function renderAdd(w){
+  var d=addDraft(w.id);
+  AF.forEach(function(n){var i=$('fs-a-'+n), t=n==='title'||n==='hang'?d[n]:addText(d,n,w.unit);if(i.value!==t)i.value=t;i.setAttribute('data-w',w.id)});
+  $('fs-a-apart-box').hidden=d.hang!=='two';
+  ['w','h','apart','drop'].forEach(function(n){
+    var i=$('fs-a-'+n), msg='';
+    i.setAttribute('inputmode',w.unit==='cm'?'decimal':'text');
+    if((n!=='apart'||d.hang==='two')&&(d.tried||d[n]!=='')){
+      var r=addVal(d,n,w.unit); msg=r.msg||'';
+      if(!msg){
+        var W=addVal(d,'w',w.unit).u, H=addVal(d,'h',w.unit).u;
+        if(n==='apart'&&W!==undefined&&!(r.u>0&&r.u<W)) msg='Must be more than 0 and less than the width.';
+        if(n==='drop'&&H!==undefined&&r.u>H) msg='The drop cannot be more than the height.';
+      }
+    }
+    setErr(i,msg);
+  });
+  $('fs-a-w').previousElementSibling.textContent='Width ('+w.unit+')';
+  $('fs-a-h').previousElementSibling.textContent='Height ('+w.unit+')';
+}
+function addFrame(){
+  flush();
+  var w=cur(); if(!w) return;
+  var d=addDraft(w.id); d.tried=true; $('fs-addmsg').textContent='';
+  var unit=w.unit, vals={}, ok=true;
+  ['w','h','apart','drop'].forEach(function(n){
+    if(n==='apart'&&d.hang!=='two'){vals.apart=0;return}
+    var r=addVal(d,n,unit); if(r.msg) ok=false; else vals[n]=r.u;
+  });
+  if(ok&&d.hang==='two'&&!(vals.apart>0&&vals.apart<vals.w)) ok=false;
+  if(ok&&vals.drop>vals.h) ok=false;
+  if(!ok){render();var first=document.querySelector('#fs-add [aria-invalid=true]');if(first)first.focus();return}
+  var full=false, done=mutate(function(st){
+    var sw=wallById(st,w.id); if(!sw||sw.unit!==unit) return false;
+    if(sw.frames.length>=MAXFRAMES){full=true;return false}
+    sw.frames.push({id:newId(),title:d.title.slice(0,60),w:vals.w,h:vals.h,hang:d.hang,apart:vals.apart,drop:vals.drop,ticks:[]});
+    touchWall(sw); delete addDrafts[w.id];
+  });
+  render();
+  $('fs-addmsg').textContent=done?'':full?'A wall holds at most '+MAXFRAMES+' frames.':'That did not save. Check the wall and try again.';
+}
+
+/* ---------- day change ---------- */
+/* only the date-dependent text changes; typed fields are never touched */
+function subLine(w,blocked){return [whenText(w),w.wallW===null||blocked?'':'Wall '+fmtLen(w.wallW,1,w.unit)+' '+w.unit+' wide. '+lineText(w,w.unit)].filter(Boolean).join(' ')}
+function showDate(w){
+  var di=$('fs-date'), d=drafts[w.id+'||date'], t=d?d.text:dateOf(w);
+  if(di.value!==t) di.value=t;
+  setErr(di,d&&d.msg||'');
+}
+function checkDay(){
+  var t=todayNum(); if(t===curDay) return; curDay=t;
+  var w=cur(); if(!w) return;
+  showDate(w);
+  if(view.wall&&view.wallId===w.id){view.wall=viewWall(w);$('fs-sheet-sub').textContent=subLine(view.wall,view.blocked);refreshCopy()}
+}
+
+/* ---------- wiring ---------- */
+load();
+AF.forEach(function(n){
+  var i=$('fs-a-'+n);
+  i.addEventListener(n==='hang'?'change':'input',function(){var w=wallById(state,i.getAttribute('data-w'));if(!w)return;var d=addDraft(w.id);d[n]=i.value;d.units[n]=w.unit;checkDay();$('fs-addmsg').textContent='';renderAdd(w)});
+  if(n!=='hang') i.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.repeat){e.preventDefault();if(!guarded(null,'add'))addFrame()}});
+});
+onTap($('fs-addbtn'),function(){return 'add'},addFrame);
+onTap($('fs-newwall'),function(){return 'newwall'},newWall);
+onTap($('fs-delwall'),function(){return 'delwall'},askDeleteWall);
+onTap($('fs-del-yes'),function(){return 'delyes'},deleteWall);
+onTap($('fs-del-no'),function(){return 'delno'},function(){$('fs-del-ask').hidden=true});
+onTap($('fs-clear'),function(){return 'clear'},clearExample);
+onTap($('fs-undo-btn'),function(){return 'undo'},doUndo);
+onTap($('fs-undo-x'),function(){return 'undox'},function(){undo=null;renderUndo()});
+$('fs').addEventListener('keydown',function(e){if(e.repeat&&e.key==='Enter'&&e.target.tagName==='BUTTON')e.preventDefault()});
+$('fs-pick').addEventListener('change',function(){
+  var id=$('fs-pick').value; flush(); if(wallById(state,id)) uiCur=id; fixCur(); save(); $('fs-wallmsg').textContent=''; $('fs-addmsg').textContent=''; render();
+});
+function shown(input){return input.getAttribute('data-w')}
+$('fs-name').addEventListener('input',function(){setProp(shown($('fs-name')),'','name',$('fs-name').value.slice(0,60))});
+$('fs-date').addEventListener('input',function(){
+  var i=$('fs-date'), wid=shown(i), typed=i.value, t=typed.trim(), d={text:typed};
+  if(t!==''&&parseDate(t)===null) d.msg='Write a real date as YYYY-MM-DD, years 2000 to 2100, or leave it empty.';
+  else d.val=t;
+  var w=wallById(state,wid), old=drafts[wid+'||date'];
+  if(w) d.base=old?old.base:savedValue(w,'','date');
+  drafts[wid+'||date']=d; checkDay(); render();
+});
+['change','blur'].forEach(function(t){$('fs-date').addEventListener(t,function(){commit(shown($('fs-date')),'','date')})});
+$('fs-date').addEventListener('keydown',function(e){if(e.key==='Enter')commit(shown($('fs-date')),'','date')});
+$('fs-unit').addEventListener('change',function(){
+  var v=$('fs-unit').value, wid=shown($('fs-unit'));
+  flush(); dropDrafts(wid+'|');
+  setProp(wid,'','unit',v); render();
+});
+$('fs-align').addEventListener('change',function(){setProp(shown($('fs-align')),'','align',$('fs-align').value)});
+$('fs-spacing').addEventListener('change',function(){var wid=shown($('fs-spacing')), v=$('fs-spacing').value;flush();delete drafts[wid+'||gap'];setProp(wid,'','spacing',v)});
+['wallW','line','gap','clearL','clearR'].forEach(function(n){wire($('fs-'+n),function(i){return [shown(i),'']},n)});
+
+$('fs-copy').addEventListener('click',function(){
+  flush();
+  var text=outputText(); if(!text) return;
+  function fallback(){$('fs-copybox').hidden=false;$('fs-copytext').value=text;$('fs-copytext').select();$('fs-copymsg').textContent='Could not copy by itself. The text is in the box below.'}
+  try{navigator.clipboard.writeText(text).then(function(){$('fs-copybox').hidden=true;copied=text;$('fs-copymsg').textContent='Copied.'},fallback)}catch(e){fallback()}
+});
+$('fs-print').addEventListener('click',function(){flush();if(!view.blocked)window.print()});
+window.addEventListener('beforeprint',function(){flush()});
+
+function download(name,text){
+  var a=el('a',{download:name}); a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+}
+onTap($('fs-export'),function(){return 'export'},function(){flush();state.cur=uiCur;download(SLUG+'-backup-'+isoOf(todayNum())+'.json',JSON.stringify(normalize(state)))});
+$('fs-import').addEventListener('change',function(){
+  var file=$('fs-import').files[0]; if(!file) return;
+  pendingImport=null; $('fs-imp-ask').hidden=true; $('fs-imp-msg').textContent='';
+  function fail(m){$('fs-imp-msg').textContent=m+' Nothing was changed.';$('fs-import').value=''}
+  if(file.size>2000000){fail('That file is too large to be a backup.');return}
+  var fr=new FileReader();
+  fr.onload=function(){
+    try{pendingImport=normalize(JSON.parse(fr.result))}catch(e){fail('That is not a backup this page can read.');return}
+    var n=pendingImport.walls.length;
+    $('fs-imp-text').textContent='The file holds '+n+(n===1?' wall':' walls')+'. Replace everything on this page with it?';
+    $('fs-imp-ask').hidden=false; $('fs-import').value='';
+  };
+  fr.onerror=function(){fail('The file could not be read.')};
+  fr.readAsText(file);
+});
+onTap($('fs-imp-no'),function(){return 'impno'},function(){pendingImport=null;$('fs-imp-ask').hidden=true});
+onTap($('fs-imp-yes'),function(){return 'impyes'},function(){
+  var data=pendingImport; if(!data) return; pendingImport=null; $('fs-imp-ask').hidden=true;
+  if(corrupt!==null){$('fs-imp-msg').textContent='Choose what to do with the damaged data first (top of the page). Nothing was changed.';return}
+  var before,after,prevCur=uiCur;
+  var tid='';
+  flush(); drafts={}; addDrafts={}; structKey='';
+  mutate(function(st){
+    before=clone(st);
+    tid=addTrash('import',st.walls.filter(function(w){return !blankWall(w)&&!(w.ex&&w.frames.every(function(f){return f.ex}))}));
+    st.walls=clone(data.walls);uiCur=data.cur;
+  });
+  after=clone(state.walls);
+  $('fs-imp-msg').textContent='Backup imported.'+(tid?' The walls it replaced are under Recently deleted.':'');
+  offerUndo('Backup imported.',function(st){
+    if(!same(st.walls,after)) return false;
+    st.walls=clone(before.walls); uiCur=prevCur; drafts={}; addDrafts={}; structKey='';
+    $('fs-imp-msg').textContent=''; dropTrash(tid);
+  });
+});
+
+onTap($('fs-dl-bad'),function(){return 'dlbad'},function(){if(corrupt!==null)download(SLUG+'-damaged.txt',corrupt)});
+onTap($('fs-fresh'),function(){return 'fresh'},function(){$('fs-fresh-ask').hidden=false});
+onTap($('fs-fresh-no'),function(){return 'freshno'},function(){$('fs-fresh-ask').hidden=true});
+onTap($('fs-fresh-yes'),function(){return 'freshyes'},function(){
+  $('fs-fresh-ask').hidden=true;
+  var r=read(); if(r.ok&&r.raw!==corrupt){sync();render();return}
+  corrupt=null; state=exampleData(); uiCur=state.cur; drafts={}; addDrafts={}; undo=null; structKey=''; save(); render();
+});
+
+var HOW=['Enter the wall width, then the height where the frames should line up.',
+  'Add the frames from left to right. Drop is measured from the top of a frame down to where the nail will hold it.',
+  'Measure along the floor or wall from the left end for each nail, then up from the floor. Tick each nail as you mark it.'];
+var howAt=0;
+function showHow(){$('fs-how').hidden=false;$('fs-how-n').textContent='Step '+(howAt+1)+' of '+HOW.length+'.';$('fs-how-t').textContent=HOW[howAt];$('fs-how-next').textContent=howAt===HOW.length-1?'Start again':'Next'}
+$('fs-howbtn').addEventListener('click',function(){howAt=0;showHow()});
+$('fs-how-next').addEventListener('click',function(){howAt=(howAt+1)%HOW.length;showHow()});
+$('fs-how-close').addEventListener('click',function(){$('fs-how').hidden=true;$('fs-howbtn').focus()});
+
+window.addEventListener('storage',function(e){
+  if(e.key!==KEY&&e.key!==TRASH&&e.key!==null) return;
+  sync();
+  render();
+});
+setInterval(checkDay,5000);
+['focus','pageshow'].forEach(function(t){window.addEventListener(t,function(){checkDay();sync();render()})});
+document.addEventListener('visibilitychange',function(){if(document.hidden) saveOnHide(); else {checkDay();sync()} render()});
+window.addEventListener('pagehide',saveOnHide);
+render();
+window.FiftysevenInches={calc:calc,parseLen:parseLen,fmtLen:fmtLen,outputText:outputText};
+})();
+</script>

@@ -138,15 +138,16 @@ var STEPS=[
 {id:'gasoff',z:'heater',lead:0,t:'Turn the gas water heater control to OFF',how:'Turn the control on the heater to OFF, as its label shows. Close the gas supply to the heater if your manual says to.',o:'Relight the gas water heater',oh:'Only when the tank is full. Follow the lighting instructions on the heater label. If you smell gas, leave the cabin and call your propane or gas supplier.',pro:'gas',c:'gas',on:['heaterfill','propane']},
 {id:'supplyoff',z:'pump',lead:0,t:'Switch off the pump at the breaker',how:'Turn off the breaker or switch that powers the water pump.',needs:['heateroff','gasoff'],why:'Once the pump is off and a tap opens, the heater tank can start to empty. It must not be heating when that happens.',o:'Prime the pump and switch it on',oh:'First check that the drain plugs are back in, the tank drains are closed and the intake, if you have one, is in the water. Prime the pump as its manual says, and only then switch on the pump breaker. Watch and listen for leaks at every joint.',pro:'electric',c:'pumped',on:['pumpplug','taps','pumpdrain','intake','tank']},
 {id:'mainoff',z:'pump',lead:0,t:'Close the main water valve',how:'Close the valve where town water comes into the cabin.',needs:['heateroff','gasoff'],why:'Once the supply is shut and a tap opens, the heater tank can start to empty. It must not be heating when that happens.',o:'Open the main water valve',oh:'Open it slowly and watch for leaks. Let taps run until the water is clear.',c:'town',on:['taps','heaterdrain']},
-{id:'taps',z:'kitchen',lead:0,t:'Open every tap, hot and cold, high and low',how:'Open every indoor and outdoor tap and shower until nothing more runs out. Guides differ on leaving them open all winter, so follow your plumber or your water system instructions.',needs:['supplyoff','mainoff'],why:'With the water still on, open taps just keep running and the lines never empty.',o:'Close the taps as they run clear',oh:'Start low. As each tap stops spitting and runs steadily, close it. Keep one hot tap upstairs open until the heater tank is full.'},
+{id:'taps',z:'kitchen',lead:0,t:'Open every tap, hot and cold, high and low',how:'Open every indoor and outdoor tap and shower until nothing more runs out. Guides differ on leaving them open all winter, so follow your plumber or your water system instructions.',needs:['supplyoff','mainoff'],why:'With the water still on, open taps just keep running and the lines never empty.',o:'Close the taps as they run clear',oh:'Start low. As each tap stops spitting and runs steadily, close it. Keep one hot tap upstairs open until the heater tank is full.',ohn:'Start low. As each tap stops spitting and runs steadily, close it.'},
 {id:'heaterdrain',z:'heater',lead:0,t:'Drain the water heater tank',how:'Cold supply valve closed, a hot tap open upstairs, hose on the drain valve to outside or a floor drain. The water may still be hot enough to scald.',needs:['heateroff','gasoff','supplyoff','mainoff','taps'],why:'A heater drains only with its power or flame off, the supply shut and air let in through an open tap.',o:'Close the heater drain valve',oh:'Close the drain valve at the bottom of the tank before any water comes back.',c:'hasheater'},
 {id:'heaterfill',z:'heater',lead:0,only:'open',t:'Fill the water heater tank',o:'Fill the water heater tank',oh:'Open the cold valve into the heater and keep one hot tap upstairs open until water flows steadily, then close that tap.',c:'hasheater',on:['supplyoff','mainoff','heaterdrain']},
 {id:'tank',z:'pump',lead:0,t:'Drain the pressure tank',how:'Open the drain on or below the pressure tank and let it empty completely.',needs:['supplyoff','taps'],why:'With the pump still on, the tank refills as fast as you drain it.',o:'Close the pressure tank drain',oh:'Close the drain valve before you prime the pump.',c:'pumped'},
 {id:'pumpdrain',z:'pump',lead:0,t:'Drain the pump and the low points',how:'Remove the drain plugs on the pump and open drains at low points in the lines. Tape the plugs to the pump so they are easy to find.',needs:['supplyoff','taps'],why:'Never open the pump while it has power, and the lines above it need to drain first.',o:'Refit the pump drain plugs',oh:'Refit every plug and close low-point drains. The plugs should be taped to the pump.',c:'pumped'},
+{id:'lowdrain',z:'pump',lead:0,t:'Open the low-point drains',how:'With the main shut and the taps open, open the drain valves at the lowest points of the pipes and let them empty. Ask a plumber where they are if you are not sure, and write it in the note.',needs:['mainoff','taps'],why:'The low points still hold water after the taps stop running.',o:'Close the low-point drains',oh:'Close every low-point drain before the main water valve is opened.',c:'town'},
 {id:'intake',z:'pump',lead:0,t:'Pull the intake line out of the lake',how:'Lift the foot valve and line out of the water, drain the line and store the end off the ground.',needs:['supplyoff'],why:'A running pump with its intake out of the water runs dry.',o:'Put the intake line back in the lake',oh:'Check the foot valve and screen are clean, then set the line back at its usual depth.',c:'lake',on:['dockin']},
 {id:'wellcap',z:'pump',lead:0,t:'Check the well cap and well line',how:'Make sure the well cap is sealed against mice and insects. If you do not know how your well line drains, ask a well contractor before winter.',needs:['supplyoff'],why:'Check the line with the pump off.',o:'Check the well before drinking',oh:'Flush the lines and have the water tested before anyone drinks it.',c:'well',on:['supplyoff']},
 {id:'toilet',z:'bath',lead:0,t:'Flush the toilet and empty the tank and bowl',how:'Hold the handle down, then sponge or bail out what is left in the tank and bowl.',needs:['supplyoff','mainoff'],why:'With the water still on, the tank fills right back up.',o:'Refill the toilet and check the seal',oh:'Flush a few times. Look around the base for water and listen for a tank that keeps running.',on:['supplyoff','mainoff']},
-{id:'traps',z:'bath',lead:0,t:'Antifreeze in the toilet bowl, tub and sink drains',how:'Pour environmentally friendly antifreeze into the bowl and every drain trap. Never use automotive antifreeze in a water system.',needs:['taps','toilet','heaterdrain','pumpdrain','tank'],why:'Antifreeze poured in while lines are still draining gets washed out of the trap.',o:'Flush the antifreeze out of the drains',oh:'Run each tap and flush the toilet so the traps fill with clean water.',on:['supplyoff','mainoff']},
+{id:'traps',z:'bath',lead:0,t:'Antifreeze in the toilet bowl, tub and sink drains',how:'Pour environmentally friendly antifreeze into the bowl and every drain trap. Never use automotive antifreeze in a water system.',needs:['taps','toilet','heaterdrain','pumpdrain','tank','lowdrain'],why:'Antifreeze poured in while lines are still draining gets washed out of the trap.',o:'Flush the antifreeze out of the drains',oh:'Run each tap and flush the toilet so the traps fill with clean water.',on:['supplyoff','mainoff']},
 {id:'kitchen',z:'kitchen',lead:0,t:'Protect the kitchen drains and appliances',how:'Antifreeze in the sink trap. If you have a dishwasher, filter or ice maker, drain it as its manual says.',needs:['taps'],why:'These hold water the taps do not empty.',o:'Reconnect filters and appliances',oh:'Fit a new water filter if you use one, then run the appliances once and check underneath.',on:['supplyoff','mainoff']},
 {id:'septic',z:'bath',lead:0,t:'Write down the septic pump-out date',how:'Note when the septic tank was last pumped and who did it.',o:'Check the septic field',oh:'Walk over the field. Wet ground or smell means call a septic service.',c:'septic'},
 {id:'ash',z:'stove',lead:0,t:'Empty the ashes into a metal can',how:'Ashes stone cold, into a metal can with a lid, set outside away from the wall.',o:'Test the smoke and CO alarms',oh:'New batteries in both, then press the test button.',c:'stove'},
@@ -156,17 +157,17 @@ var STEPS=[
 {id:'dockgear',z:'dock',lead:1,t:'Bring in the ladder, lines and anything floating',how:'Ladder, bumpers, ropes and floats come up and into the shed.',needs:['boatout'],why:'You need the ladder and bumpers while the boat is still in.',o:'Put the ladder and bumpers back',oh:'Check bolts and boards before anyone walks out.',c:'dock',on:['dockin']},
 {id:'dockin',z:'dock',lead:0,t:'Pull or secure the dock sections',how:'Do what your lake needs: pull the sections up the shore, or leave a permanent dock secured.',needs:['boatout','intake','dockgear'],why:'The boat, the intake line and the loose gear need to be off the dock before it moves.',o:'Set the dock back in',oh:'Set sections back and check they are level and tied.',c:'dock'},
 {id:'propane',z:'doors',lead:0,t:'Close the propane tank valve',how:'Turn every propane appliance off first, then close the valve on the tank.',needs:['gasoff'],why:'Turn appliances off before the tank, so nothing is left open when the gas returns.',o:'Open the propane valve slowly',oh:'Open the tank valve slowly. If you smell gas, close it, leave, and call your supplier.',pro:'gas',c:'propane'},
-{id:'breakers',z:'doors',lead:0,t:'Switch off breakers you do not need',how:'Leave on anything that must run all winter, such as a sump pump, alarm or freeze monitor.',needs:['heateroff','supplyoff','heaterdrain','pumpdrain','kitchen'],why:'You may need power for the pump, lights and tools until the water work is finished.',o:'Turn on the breakers, but not the heater or pump',oh:'Check outside lines and the meter first. Before you start, set the water heater breaker and the water pump breaker to OFF, if your cabin has them. Switch on the main, then the other breakers one at a time, and watch for smoke or a burning smell. Leave the heater and the pump OFF. Each has its own step later.',pro:'electric',on:[]},
+{id:'breakers',z:'doors',lead:0,t:'Switch off breakers you do not need',how:'Leave on anything that must run all winter, such as a sump pump, alarm or freeze monitor.',needs:['heateroff','supplyoff','heaterdrain','pumpdrain','kitchen'],why:'You may need power for the pump, lights and tools until the water work is finished.',o:'Turn on the breakers, but not the heater or pump',obare:'Turn on the breakers, but not the pump',ohn:'Check outside lines and the meter first. Before you start, set the water pump breaker to OFF, if your cabin has one. Switch on the main, then the other breakers one at a time, and watch for smoke or a burning smell. The pump has its own step later.',oh:'Check outside lines and the meter first. Before you start, set the water heater breaker and the water pump breaker to OFF, if your cabin has them. Switch on the main, then the other breakers one at a time, and watch for smoke or a burning smell. Leave the heater and the pump OFF. Each has its own step later.',pro:'electric',on:[]},
 {id:'lock',z:'doors',lead:0,t:'Walk round, take photos, lock up',how:'Photograph the panel, the meter and the taps left open. Lock windows and doors and note who has keys.',needs:['breakers','taps','food','traps','propane','damper'],why:'This is the last look. Do it after everything else.',o:'Unlock and walk round first',oh:'Before touching anything, look for damage, animals, broken windows and downed power lines.',on:[]}
 ];
 /* spring order constraints that are not simple mirrors */
-var OPEN_ORDER=['bring','lock','gutters','breakers','mice','food','ash','sweep','damper','propane','dockin','dockgear','intake','heaterdrain','tank','pumpdrain','supplyoff','mainoff','wellcap','toilet','traps','kitchen','taps','heaterfill','heateroff','gasoff','septic','motor','boatout'];
+var OPEN_ORDER=['bring','lock','gutters','breakers','mice','food','ash','sweep','damper','propane','dockin','dockgear','intake','heaterdrain','tank','pumpdrain','lowdrain','supplyoff','mainoff','wellcap','toilet','traps','kitchen','taps','heaterfill','heateroff','gasoff','septic','motor','boatout'];
 var OPEN_NEEDS={
  breakers:[['lock','Walk round before any power goes back on.']],
  food:[['breakers','The fridge needs power.']],
  wellcap:[['supplyoff','You need running water to flush the lines.']],
  supplyoff:[['breakers','The pump needs power.'],['pumpdrain','Water would pour out of an open drain plug.'],['tank','The pressure tank cannot build pressure with its drain open.'],['intake','A pump with no water at its intake runs dry.'],['heaterdrain','An open heater drain floods the floor.']],
- mainoff:[['heaterdrain','An open heater drain floods the floor.']],
+ mainoff:[['heaterdrain','An open heater drain floods the floor.'],['lowdrain','Water would pour out of an open drain.']],
  toilet:[['supplyoff','There is no water to fill it yet.'],['mainoff','There is no water to fill it yet.']],
  traps:[['supplyoff','There is no water to flush with yet.'],['mainoff','There is no water to flush with yet.']],
  kitchen:[['supplyoff','There is no water yet.'],['mainoff','There is no water yet.']],
@@ -199,17 +200,24 @@ var Core={
   return (step.needs||[]).filter(function(i){return ids.indexOf(i)>-1}).map(function(i){return {id:i,why:step.why}})},
  /* every unticked step this one depends on, directly or through another step */
  waiting:function(step,list,mode,done){var seen={},out=[];(function walk(st){Core.needs(st,list,mode).forEach(function(n){if(seen[n.id])return;seen[n.id]=1;if(!(done[n.id]&&done[n.id].v))out.push(n);walk(Core.byId(n.id))})})(step);return out},
- /* records the user typed themselves. Sample records carry at:1 */
- own:function(s,plan){var d=Core.blank(),today=Core.iso(new Date());
+ /* records the user typed themselves. Sample records carry at:1. Only dates the user set go along */
+ own:function(s){var d=Core.blank();
   if(s.houseEdited){d.house=JSON.parse(JSON.stringify(s.house));d.houseSet=d.houseEdited=true}
-  if(s.planEdited){d.plan=JSON.parse(JSON.stringify(s.plan));d.planSet=d.planEdited=true}
+  if(s.planEdited){(s.planKeys||[]).forEach(function(k){d.plan[k]=s.plan[k]});d.planKeys=(s.planKeys||[]).slice();d.planSet=d.planEdited=true}
   function pick(m,keep){var o={};Object.keys(m).forEach(function(k){var v=m[k];if(v.at>1&&keep(v))o[k]=JSON.parse(JSON.stringify(v))});return o}
   d.notes=pick(s.notes,function(){return true});d.bring=pick(s.bring,function(v){return !v.gone});
   Object.keys(s.seasons).forEach(function(k){var r=s.seasons[k],done=pick(r.done,function(v){return v.v}),costs=pick(r.costs,function(v){return !v.gone});
-   if(!Object.keys(done).length&&!Object.keys(costs).length)return;var key=k;
-   if(plan&&!s.planEdited){var m=k.split('-')[0],f=m==='close'?'leave':'open';if(k===m+'-'+(s.plan[f]||today).slice(0,4))key=m+'-'+(plan[f]||today).slice(0,4)}
-   var t=d.seasons[key]||(d.seasons[key]={done:{},costs:{}});Object.assign(t.done,done);Object.assign(t.costs,costs)});
+   if(Object.keys(done).length||Object.keys(costs).length)d.seasons[k]={done:done,costs:costs}});
   return d},
+ /* which fall or spring a day belongs to: the one whose date is at most 60 days behind it */
+ seasonYear:function(day,target){var y=+day.slice(0,4);if(!target)return y;for(var i=y-1;i<=y+1;i++){var t=Core.parse(i+target.slice(4))||Core.dt(i+target.slice(4));if(Math.round((Core.dt(day)-t)/864e5)<=60)return i}return y},
+ /* One rule for Clear, export and import: records from someone who never set a date are filed by the day they were made */
+ place:function(data,target){var out=JSON.parse(JSON.stringify(data)),seasons={};
+  Object.keys(out.seasons).forEach(function(k){var m=k.split('-')[0],f=m==='close'?'leave':'open';
+   ['done','costs'].forEach(function(p){Object.keys(out.seasons[k][p]).forEach(function(i){var r=out.seasons[k][p][i],key=k;
+    if(!out.plan[f])key=m+'-'+Core.seasonYear(r.date||Core.iso(new Date(r.at)),target&&target[f]);
+    var t=seasons[key]||(seasons[key]={done:{},costs:{}});if(!t[p][i]||t[p][i].at<r.at)t[p][i]=r})})});
+  out.seasons=seasons;return out},
  hasOwn:function(s){var o=Core.own(s);return o.houseSet||o.planSet||Object.keys(o.notes).length+Object.keys(o.bring).length+Object.keys(o.seasons).length>0},
  next:function(list,mode,done,skip){for(var i=0;i<list.length;i++){var s=list[i];if(done[s.id]&&done[s.id].v)continue;if(skip&&skip[s.id])continue;if(!Core.waiting(s,list,mode,done).length)return s}return null},
  money:function(s){var t=String(s).trim().replace(/^\$/,'').replace(/,(?=\d{3}\b)/g,'');if(!/^\d+(\.\d{1,2})?$/.test(t))return null;var n=+t;return n>0&&n<=1000000?n:null},
@@ -220,7 +228,9 @@ var Core={
   function map(path,m,t){Object.keys(t||{}).forEach(function(k){if(!Object.prototype.hasOwnProperty.call(m,k)){m[k]=t[k];added++}else if(!Core.same(m[k],t[k]))conf.push({path:path.concat(k),mine:m[k],theirs:t[k]})})}
   map(['notes'],out.notes,theirs.notes);map(['bring'],out.bring,theirs.bring);
   Object.keys(theirs.seasons||{}).forEach(function(y){if(!out.seasons[y]){out.seasons[y]={done:{},costs:{}};}map(['seasons',y,'done'],out.seasons[y].done,theirs.seasons[y].done);map(['seasons',y,'costs'],out.seasons[y].costs,theirs.seasons[y].costs)});
-  ['house','plan'].forEach(function(k){if(!out[k+'Set']&&theirs[k+'Set']){out[k]=theirs[k];out[k+'Set']=true}else if(out[k+'Set']&&theirs[k+'Set']&&!Core.same(out[k],theirs[k]))conf.push({path:[k],mine:out[k],theirs:theirs[k]})});
+  var mp=out.plan,tp=theirs.plan||{};['leave','frost','open'].forEach(function(k){if(!mp[k]&&tp[k]){mp[k]=tp[k];out.planSet=true}});
+  if(['leave','frost','open'].some(function(k){return tp[k]&&mp[k]!==tp[k]}))conf.push({path:['plan'],mine:mp,theirs:tp});
+  ['house'].forEach(function(k){if(!out[k+'Set']&&theirs[k+'Set']){out[k]=theirs[k];out[k+'Set']=true}else if(out[k+'Set']&&theirs[k+'Set']&&!Core.same(out[k],theirs[k]))conf.push({path:[k],mine:out[k],theirs:theirs[k]})});
   return {data:out,conflicts:conf,added:added}},
  clean:function(o){
   if(!o||typeof o!=='object'||Array.isArray(o))return null;
@@ -230,7 +240,7 @@ var Core={
   var h=o.house,d=Core.blank();
   d.house={water:['lake','well','town'].indexOf(h.water)>-1?h.water:'lake',heater:['electric','gas','none'].indexOf(h.heater)>-1?h.heater:'electric',dock:!!h.dock,boat:!!h.boat,stove:!!h.stove,septic:!!h.septic,propane:!!h.propane};
   d.houseSet=!!o.houseSet;var p=obj(o.plan)?o.plan:{};
-  d.plan={leave:Core.parse(p.leave)?p.leave:'',frost:Core.parse(p.frost)?p.frost:'',open:Core.parse(p.open)?p.open:''};d.planSet=!!o.planSet;d.sample=!!o.sample;d.houseEdited=!!o.houseEdited;d.planEdited=!!o.planEdited;
+  d.plan={leave:Core.parse(p.leave)?p.leave:'',frost:Core.parse(p.frost)?p.frost:'',open:Core.parse(p.open)?p.open:''};d.planSet=!!o.planSet;d.sample=!!o.sample;d.houseEdited=!!o.houseEdited;d.planEdited=!!o.planEdited;d.planKeys=(Array.isArray(o.planKeys)?o.planKeys:[]).filter(function(k){return k==='leave'||k==='frost'||k==='open'});
   var ok=function(k){return /^[a-z0-9_-]{1,40}$/i.test(k)&&k!=='__proto__'&&k!=='constructor'&&k!=='prototype'};
   Object.keys(o.notes).forEach(function(k){var v=o.notes[k];if(ok(k)&&obj(v))d.notes[k]={text:str(v.text,300),at:+v.at||0}});
   Object.keys(o.bring).forEach(function(k){var v=o.bring[k];if(ok(k)&&obj(v))d.bring[k]={text:str(v.text,120),who:str(v.who,30),got:!!v.got,gone:!!v.gone,at:+v.at||0}});
@@ -250,9 +260,11 @@ function short(s){var d=Core.dt(s);return d?d.toLocaleDateString('en-US',{month:
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 function sample(){
  var t=today(),s=Core.blank(),Y=+t.slice(0,4),leave=Y+'-10-10';if(Core.days(t,leave)<1)leave=(Y+1)+'-10-10';
- var y=+leave.slice(0,4),open=Y+'-05-20';if(Core.days(t,open)<1)open=(Y+1)+'-05-20';var last=(y-1)+'-10-10',at=1;
+ var y=+leave.slice(0,4),open=Y+'-05-20';if(Core.days(t,open)<1)open=(Y+1)+'-05-20';
+ /* sample history is last fall, unless that fall is within 60 days: then the visitor may still be dating it, so go one further back */
+ var hy=y-1;if(Core.days(t,hy+'-10-10')>-60)hy--;var last=hy+'-10-10',at=1;
  s.sample=true;s.houseSet=true;s.planSet=true;s.plan={leave:leave,frost:y+'-10-25',open:open};
- var prev=s.seasons['close-'+(y-1)]={done:{},costs:{}},who=['Dad','Aunt Lise','Jo'];
+ var prev=s.seasons['close-'+hy]={done:{},costs:{}},who=['Dad','Aunt Lise','Jo'];
  Core.list(s.house,'close').forEach(function(st,i){prev.done[st.id]={v:true,who:who[i%3],date:Core.add(last,-st.lead),early:false,at:at}});
  prev.costs.a={label:'Plumbing antifreeze, 4 jugs',amt:38.5,who:'Dad',gone:false,at:at};
  prev.costs.b={label:'Chimney sweep',amt:185,who:'Aunt Lise',gone:false,at:at};
@@ -267,14 +279,14 @@ function load(){
  var raw=null;try{raw=localStorage.getItem(KEY)}catch(e){msg='This browser is blocking storage, so changes will be lost when you close the page.'}
  if(raw){try{var o=JSON.parse(raw),c=Core.clean(o.data);if(c){state=c;state.me=String(o.me||'').slice(0,30);conflicts=cleanConflicts(o.conflicts);return}}catch(e){}
   try{localStorage.setItem(KEY+':broken',raw)}catch(e){}msg='Saved data could not be read. A copy was set aside and you are seeing the sample.'}
- state=sample();state.me='Jo'}
+ state=sample();state.me=''}
 function save(){try{var me=state.me;localStorage.setItem(KEY,JSON.stringify({me:me,data:state,conflicts:conflicts}));}catch(e){msg='Could not save. This browser is blocking storage or is full. Export a file to keep your work.'}}
 function snap(){return JSON.stringify({state:state,conflicts:conflicts})}
 function restore(x){var o=JSON.parse(x);state=o.state;conflicts=o.conflicts}
 /* changing a date must never make ticks vanish from the season in front of you */
 function setPlan(k,v){
  var m=k==='leave'?'close':k==='open'?'open':'',old=state.plan[k],from=+(old||today()).slice(0,4),to=+(v||today()).slice(0,4),note='';
- state.plan[k]=v;state.planSet=true;state.planEdited=true;
+ state.plan[k]=v;state.planSet=true;state.planEdited=true;state.planKeys=(state.planKeys||[]).filter(function(x){return x!==k}).concat(k);
  var a=state.seasons[m+'-'+from];
  if(m&&from!==to&&a&&(Object.keys(a.done).length||Object.keys(a.costs).length)){
   var complete=Core.list(state.house,m).every(function(s){return a.done[s.id]&&a.done[s.id].v});
@@ -284,6 +296,7 @@ function setPlan(k,v){
    delete state.seasons[m+'-'+from];conflicts.forEach(function(c){if(c.path[1]===m+'-'+from)c.path[1]=m+'-'+to});note='Date changed. Your ticks moved with it.'}
   else note='Date changed. The '+from+' records are kept under Money and years.'}
  return note||'Date changed'}
+function detach(target){return Core.place(Core.own(state),target)}
 function planChange(k,v){var before=snap(),t=setPlan(k,v);save();undoSnap=before;toast(t);render()}
 function change(fn,label){var before=snap();fn();save();if(label){undoSnap=before;toast(label)}render()}
 function toast(t){var el=$('#toast');$('span',el).textContent=t;$('#undo').hidden=!undoSnap;el.classList.add('show');clearTimeout(toastT);toastT=setTimeout(function(){el.classList.remove('show')},7000)}
@@ -294,12 +307,12 @@ function season(create){var k=skey(),s=state.seasons[k];if(!s){s={done:{},costs:
 function closeRecord(){var keys=Object.keys(state.seasons).filter(function(k){return k.indexOf('close-')===0&&(+k.slice(6)<yearOf('open')||(+k.slice(6)===yearOf('open')&&!state.plan.open))&&Object.keys(state.seasons[k].done).some(function(i){return state.seasons[k].done[i].v})}).sort();var k=keys[keys.length-1];return k?{key:k,done:state.seasons[k].done}:null}
 function steps(){return Core.list(state.house,mode)}
 function noRecord(s){if(mode!=='open')return false;var c=closeRecord(),id=s.id==='heaterfill'?'heaterdrain':s.id;return !(c&&c.done[id]&&c.done[id].v)}
-function T(s){return mode==='open'?s.o:s.t}function H(s){return mode==='open'?s.oh:s.how}
+function T(s){return mode==='open'?(state.house.heater==='none'&&s.obare||s.o):s.t}function H(s){var bare=state.house.heater==='none';return mode==='open'?(bare&&s.ohn||s.oh):s.how}
 function proText(s){return s.pro==='gas'?'Gas: if you are not sure, have a licensed gas technician do this.':s.pro==='electric'?'Electrical: if you are not sure which breaker, ask a licensed electrician to label the panel.':''}
 function doBy(s){return mode==='close'&&state.plan.leave?Core.add(state.plan.leave,-s.lead):''}
 function num(list,id){for(var i=0;i<list.length;i++)if(list[i].id===id)return i+1;return 0}
 /* tick */
-function setDone(id,v,early){change(function(){season(true).done[id]={v:v,who:v?state.me:'',date:v?today():'',early:!!early,at:Date.now()}},v?'Ticked: '+T(Core.byId(id)):'Unticked: '+T(Core.byId(id)))}
+function setDone(id,v,early){change(function(){season(true).done[id]={v:v,who:v?state.me||'You':'',date:v?today():'',early:!!early,at:Date.now()}},v?'Ticked: '+T(Core.byId(id)):'Unticked: '+T(Core.byId(id)))}
 function tick(id){var list=steps(),done=season().done,s=Core.byId(id);
  if(done[id]&&done[id].v){blockOpen='';setDone(id,false);return}
  if(Core.waiting(s,list,mode,done).length){blockOpen=id;render();var b=$('#st-'+id);if(b)b.scrollIntoView({block:'center'});return}
@@ -337,14 +350,14 @@ function stepHTML(s,list,done){
  var h='<li class="step'+(on?' done':'')+'" id="st-'+s.id+'"><button class="tick" data-tick="'+s.id+'" aria-pressed="'+on+'" aria-label="'+(on?'Untick':'Tick')+': '+esc(T(s))+'">'+(on?'&#10003;':num(list,s.id))+'</button><div><h3>'+esc(T(s))+'</h3><div class="meta">'+meta.join(' · ')+'.'+prev+'</div>'+(note?'<div class="note">'+esc(note)+'</div>':'')+(on&&w.length?'<div class="pro">Ticked before: '+w.map(function(x){return esc(T(Core.byId(x.id)))}).join('; ')+'. Check this one again.</div>':'')+'</div>';
  if(blockOpen===s.id&&w.length)h+='<div class="block" role="alert"><b>Do '+(direct(s,list,done,w).length>1?'these':'this')+' first</b><ul>'+direct(s,list,done,w).map(function(x){return '<li><button class="quiet" data-goto="'+x.id+'">'+esc(T(Core.byId(x.id)))+'</button><br>'+esc(x.why)+'</li>'}).join('')+'</ul><button data-force="'+s.id+'">It is already safe, tick anyway</button> <button class="quiet" data-force="">Close</button></div>';
  h+='<div class="body"><details data-d="'+s.id+'"><summary>How, and notes</summary><p>'+esc(H(s))+'</p>'+(proText(s)?'<p class="pro">'+proText(s)+'</p>':'')+
- (w.length?'<p><b>Why it waits:</b> '+esc(direct(s,list,done,w).map(function(x){return x.why}).filter(function(v,i,a){return a.indexOf(v)===i}).join(' '))+'</p>':(mode==='close'&&s.why?'<p><b>Why it is in this order:</b> '+esc(s.why)+'</p>':''))+
+ (w.length?'<p><b>Why it waits:</b> '+esc(direct(s,list,done,w).map(function(x){return x.why}).filter(function(v,i,a){return a.indexOf(v)===i}).join(' '))+'</p>':(mode==='close'&&s.why&&Core.needs(s,list,mode).length?'<p><b>Why it is in this order:</b> '+esc(s.why)+'</p>':''))+
  '<label for="n-'+s.id+'">Note for next time</label><textarea class="wide" id="n-'+s.id+'" data-note="'+s.id+'" rows="2" maxlength="300" placeholder="Where the valve is, which breaker">'+esc(note||'')+'</textarea>'+
  (on?'<div class="cols"><div><label for="w-'+s.id+'">Who did it</label><input id="w-'+s.id+'" data-who="'+s.id+'" maxlength="30" value="'+esc(d.who)+'"></div><div><label for="dd-'+s.id+'">When</label><input type="date" id="dd-'+s.id+'" data-date="'+s.id+'" min="2000-01-01" max="2100-12-31" value="'+esc(d.date)+'"></div></div>':'')+'</details></div></li>';
  return h}
 var views={
  list:function(){var list=steps(),done=season().done,opened=$$('details[data-d]').filter(function(d){return d.open}).map(function(d){return d.dataset.d});
   var zs=ZONES.filter(function(z){return list.some(function(s){return s.z===z[0]})});
-  var h='<h2>'+(mode==='close'?'Closing list':'Opening list')+' '+yearOf(mode)+'</h2><label for="me">Your name, stamped on what you tick</label><input id="me" maxlength="30" value="'+esc(state.me)+'" autocomplete="given-name"><p></p><div class="chips" role="group" aria-label="Show one spot"><button data-zone="" aria-pressed="'+!zone+'">All, in order</button>'+zs.map(function(z){return '<button data-zone="'+z[0]+'" aria-pressed="'+(zone===z[0])+'">'+esc(z[1])+'</button>'}).join('')+'</div>';
+  var h='<h2>'+(mode==='close'?'Closing list':'Opening list')+' '+yearOf(mode)+'</h2><label for="me">Your name, stamped on what you tick</label><input id="me" maxlength="30" placeholder="Left blank, ticks say You" value="'+esc(state.me)+'" autocomplete="given-name"><p></p><div class="chips" role="group" aria-label="Show one spot"><button data-zone="" aria-pressed="'+!zone+'">All, in order</button>'+zs.map(function(z){return '<button data-zone="'+z[0]+'" aria-pressed="'+(zone===z[0])+'">'+esc(z[1])+'</button>'}).join('')+'</div>';
   var shown=list.filter(function(s){return !zone||s.z===zone});
   var cut=!zone&&!showAll,pending=0,all=shown.length;if(cut)shown=shown.filter(function(s){if(done[s.id]&&done[s.id].v)return true;return ++pending<=5});
   h+=shown.length?'<ol class="steps">'+shown.map(function(s){return stepHTML(s,list,done)}).join('')+'</ol>':'<p class="empty">Nothing here for your cabin. Check Cabin setup if that looks wrong.</p>';
@@ -370,7 +383,7 @@ var views={
   if(conflicts.length)h+='<h3>'+conflicts.length+(conflicts.length===1?' difference':' differences')+' to settle</h3><p>Yours is kept for now.</p>'+conflicts.map(function(c,i){return '<div class="block" style="margin-bottom:10px"><b>'+esc(cname(c.path))+'</b><br>Yours: '+esc(cval(c.path,c.mine))+'<br>Theirs: '+esc(cval(c.path,c.theirs))+'<p style="margin:8px 0 0"><button data-res="mine" data-i="'+i+'">Keep mine</button> <button data-res="theirs" data-i="'+i+'">Use theirs</button>'+(c.path[0]==='notes'?' <button data-res="both" data-i="'+i+'">Keep both notes</button>':'')+'</p></div>'}).join('');
   h+='<h3 style="margin-top:28px">Start over</h3><p><button id="wipe">Erase everything on this device</button> <button class="quiet" id="resample">Show the sample cabin</button></p>';return h}
 };
-function cname(p){var s;if(p[0]==='house')return 'Cabin setup';if(p[0]==='plan')return 'Dates';if(p[0]==='notes'){s=Core.byId(p[1]);return 'Note on: '+(s?(s.t||s.o):p[1])}if(p[0]==='bring')return 'Bring list item';var y=p[1].split('-'),head=(y[0]==='close'?'Closing ':'Opening ')+y[1];if(p[2]==='costs')return head+', a cost';s=Core.byId(p[3]);return head+': '+(s?(y[0]==='open'?s.o:s.t):p[3])}
+function cname(p){var s;if(p[0]==='house')return 'Cabin setup';if(p[0]==='plan')return 'Dates';if(p[0]==='notes'){s=Core.byId(p[1]);return 'Note on: '+(s?(s.t||s.o):p[1])}if(p[0]==='bring')return 'Bring list item';var y=p[1].split('-'),head=(y[0]==='close'?'Closing ':'Opening ')+y[1];if(p[2]==='costs')return head+', a cost';s=Core.byId(p[3]);return head+': '+(s?(y[0]==='open'?(state.house.heater==='none'&&s.obare||s.o):s.t):p[3])}
 function cval(p,v){if(p[0]==='house')return 'water '+v.water+', heater '+v.heater+', '+['dock','boat','stove','septic','propane'].filter(function(k){return v[k]}).join(', ');if(p[0]==='plan')return 'leave '+(v.leave||'not set')+', hard freeze '+(v.frost||'not set')+', open '+(v.open||'not set');if(p[0]==='notes')return v.text||'(empty)';if(p[0]==='bring')return v.text+(v.gone?' (removed)':v.got?' (got it)':' (needed)');if(p[2]==='costs')return v.label+' $'+v.amt.toFixed(2)+(v.gone?' (removed)':'');return v.v?'done by '+(v.who||'someone')+' on '+v.date:'not done'}
 var TABS=[['list','Checklist'],['bring','Bring next time'],['years','Money and years'],['setup','Cabin setup'],['share','Family file']];
 function render(){
@@ -382,7 +395,7 @@ function renderLoo(){
  var list=steps(),done=season().done,n=Core.next(list,mode,done,skip),count=list.filter(function(s){return done[s.id]&&done[s.id].v}).length,el=$('#loo');
  var h='<header><b>'+(mode==='close'?'Closing':'Opening')+': '+count+' of '+list.length+' done</b><button data-exit>Back to the list</button></header><div class="bar"><i style="width:'+(list.length?count/list.length*100:0)+'%"></i></div>';
  if(n){var note=state.notes[n.id]&&state.notes[n.id].text;
-  h+='<div class="mid"><p>'+esc(zname(n.z))+', step '+num(list,n.id)+(noRecord(n)?'. No closing record for this.':'')+'</p><h2>'+esc(T(n))+'</h2><p class="how">'+esc(H(n))+'</p>'+(note?'<p><span class="note">'+esc(note)+'</span></p>':'')+(proText(n)?'<p class="pro">'+proText(n)+'</p>':'')+'<label for="lw">Who is doing it</label><input id="lw" maxlength="30" value="'+esc(state.me)+'" style="color:#12303A"></div><footer><button class="primary" data-ldone="'+n.id+'">Done</button><button class="quiet" data-skip="'+n.id+'" style="border:0;width:100%">Skip for now</button></footer>'}
+  h+='<div class="mid"><p>'+esc(zname(n.z))+', step '+num(list,n.id)+(noRecord(n)?'. No closing record for this.':'')+'</p><h2>'+esc(T(n))+'</h2><p class="how">'+esc(H(n))+'</p>'+(note?'<p><span class="note">'+esc(note)+'</span></p>':'')+(proText(n)?'<p class="pro">'+proText(n)+'</p>':'')+'<label for="lw">Who is doing it</label><input id="lw" maxlength="30" placeholder="Your name" value="'+esc(state.me)+'" style="color:#12303A"></div><footer><button class="primary" data-ldone="'+n.id+'">Done</button><button class="quiet" data-skip="'+n.id+'" style="border:0;width:100%">Skip for now</button></footer>'}
  else{var rest=list.filter(function(s){return !(done[s.id]&&done[s.id].v)});
   h+='<div class="mid">'+(rest.length?'<h2>'+rest.length+(rest.length===1?' step is':' steps are')+' still open</h2><p>You skipped some, and others are waiting on them.</p><ul>'+rest.map(function(s){return '<li>'+esc(T(s))+'</li>'}).join('')+'</ul></div><footer><button class="primary" data-again>Go through them</button></footer>':'<h2>Every step is ticked.</h2><p class="how">'+(mode==='close'?'Take one last look, lock the door and tell the family you were the last one out.':'The cabin is open. Test the water before anyone drinks it.')+'</p></div><footer><button class="primary" data-exit>Back to the list</button></footer>')}
  el.innerHTML=h}
@@ -408,13 +421,13 @@ document.addEventListener('click',function(e){
  else if(t.hasAttribute('data-print')){sheet();window.print()}
  else if(t.hasAttribute('data-suggest'))planChange('leave',Core.add(state.plan.frost,-7));
  else if(t.id==='undo'){if(undoSnap){var me=state.me;restore(undoSnap);state.me=me;undoSnap=null;save();$('#toast').classList.remove('show');render()}}
- else if(t.id==='clear')change(function(){var me=Core.hasOwn(state)?state.me:'',o=Core.own(state,state.planEdited?state.plan:Core.blank().plan);state=o;state.me=me;conflicts=[]},'Sample data cleared. What you typed was kept.');
- else if(t.id==='resample'){if(state.sample&&!Core.hasOwn(state)||confirm('Replace what is on this device with the sample cabin? Export a file first if you want to keep your records.'))change(function(){state=sample();state.me='Jo';conflicts=[]},'Sample cabin loaded')}
+ else if(t.id==='clear')change(function(){var me=state.me,o=detach(null);state=o;state.me=me;conflicts=[]},'Sample data cleared. What you typed was kept.');
+ else if(t.id==='resample'){if(state.sample&&!Core.hasOwn(state)||confirm('Replace what is on this device with the sample cabin? Export a file first if you want to keep your records.'))change(function(){state=sample();state.me='';conflicts=[]},'Sample cabin loaded')}
  else if(t.id==='wipe'){if(confirm('Erase every record, note and list on this device?'))change(function(){state=Core.blank();state.me='';conflicts=[]},'Everything erased')}
  else if(d.del)change(function(){var b=state.bring[d.del];b.gone=true;b.at=Date.now()},'Item removed');
  else if(d.delcost)change(function(){var c=season(true).costs[d.delcost];c.gone=true;c.at=Date.now()},'Cost removed');
  else if(d.res){var c=conflicts[+d.i];if(d.res==='mine'){change(function(){conflicts.splice(+d.i,1)},'Kept yours');return}change(function(){conflicts.splice(+d.i,1);var p=c.path,o=state;for(var i=0;i<p.length-1;i++)o=o[p[i]]||(o[p[i]]={done:{},costs:{}});var k=p[p.length-1];o[k]=d.res==='both'?{text:(c.mine.text+' / '+c.theirs.text).slice(0,300),at:Date.now()}:c.theirs},'Updated')}
- else if(t.id==='exp'){var out=state.sample&&Core.hasOwn(state)?Core.own(state):state,blob=new Blob([JSON.stringify({app:'last-one-out',v:1,from:state.me,saved:today(),data:out},null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='last-one-out-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();toast('File saved. Send it to your family.');undoSnap=null;$('#undo').hidden=true}
+ else if(t.id==='exp'){var out=state.sample&&Core.hasOwn(state)?detach(null):state,blob=new Blob([JSON.stringify({app:'last-one-out',v:1,from:state.me,saved:today(),data:out},null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='last-one-out-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();toast('File saved. Send it to your family.');undoSnap=null;$('#undo').hidden=true}
 });
 document.addEventListener('keydown',function(e){var g=e.target.closest&&e.target.closest('.hot');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();g.dispatchEvent(new MouseEvent('click',{bubbles:true}))}if(e.key==='Escape'&&$('#loo').classList.contains('show'))$('[data-exit]').click()});
 function setDate(el,apply){if(el.validity&&el.validity.badInput||el.value&&!Core.parse(el.value)){var pe=$('#pe')||$('#qe');if(pe)pe.textContent='Use a real date between 2000 and 2100.';return false}apply(el.value);return true}
@@ -440,7 +453,7 @@ function importFile(f){
   if(theirs.sample&&(state.sample?mineTyped:(state.houseSet||mineTyped)))return fail('That file holds the made-up sample cabin, so it was not mixed into your records.');
   var report,before=snap(),me=state.me;
   if(theirs.sample||state.sample&&!mineTyped){state=theirs;conflicts=[];report='Your sample cabin was replaced with the family file.'}
-  else{var wasSample=state.sample,mine=wasSample?Core.own(state,state.planEdited?state.plan:theirs.planSet?theirs.plan:Core.blank().plan):state,m=Core.merge(mine,theirs);state=m.data;conflicts=m.conflicts;
+  else{var wasSample=state.sample,mine=wasSample?detach(theirs.plan):state,m=Core.merge(mine,Core.place(theirs,mine.plan));state=m.data;conflicts=m.conflicts;
    report=(wasSample?'The sample cabin was replaced with the family file, and what you had typed was kept. ':'Added '+m.added+(m.added===1?' record':' records')+'. ')+(m.conflicts.length?m.conflicts.length+(m.conflicts.length===1?' differs':' differ')+' from yours. Settle below.':'Nothing disagreed.')}
   state.me=me;undoSnap=before;save();render();$('#ir').textContent=report;toast('Family file imported')};
  r.readAsText(f)}

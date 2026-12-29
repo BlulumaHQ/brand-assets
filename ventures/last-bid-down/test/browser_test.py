@@ -186,7 +186,7 @@ with sync_playwright() as pw:
     click(p, '[data-addno="4"]'); check('add back from check list', any(x['no'] == 4 for x in data(p)['bidders']))
     d = data(p); third = d['items'][2]['id']; wait(p); p.select_option('#itemsel', third); p.fill('#n0', '4')
     if not p.is_visible('[data-delitem]'): p.click('#itemsbox summary')
-    click(p, f'[data-delitem="{third}"]'); check('delete item drops its draft', 'not saved' not in p.inner_text('#status') and not p.locator('#dropdraft').count() and len(data(p)['items']) == 2)
+    click(p, f'[data-delitem="{third}"]'); check('delete item drops its draft', 'not saved' not in p.inner_text('#status') and not p.locator('#dropdraft').is_visible() and len(data(p)['items']) == 2)
     c.close()
 
     # check mark
@@ -259,6 +259,18 @@ with sync_playwright() as pw:
         vis = p.evaluate('({slips:[...document.querySelectorAll(".slip")].filter(e=>e.offsetHeight).length,h1:!!document.querySelector("h1").offsetHeight,btn:[...document.querySelectorAll("button")].filter(e=>e.offsetHeight).length,clip:[...document.querySelectorAll(".slip *")].filter(e=>e.scrollWidth>e.clientWidth+1&&e.clientWidth>0).length,text:document.querySelector("#slips").innerText})')
         check('print ' + n, vis['slips'] == 2 and not vis['h1'] and not vis['btn'] and not vis['clip'] and 'M'*40 in vis['text'].replace('\n', '') and long in vis['text'].replace('\n', ''), vis)
         p.pdf(path=str(TMP/f'{n}.pdf'), format='Letter')
+    # Print winners prints only the winners list; unsaved typing marks winners and slips as not final at once
+    p.evaluate("()=>{document.body.className='';window.print=()=>{window.__cls=document.body.className}}")
+    p.emulate_media(media='screen'); p.locator('#printwin').click()
+    check('print winners uses its own layout', p.evaluate('window.__cls') == 'p-winners', p.evaluate('window.__cls'))
+    p.emulate_media(media='print')
+    vis = p.evaluate('[...document.querySelectorAll(".wrap>*")].filter(e=>e.offsetHeight).map(e=>e.id)')
+    check('print winners shows only winners', vis == ['results'], vis)
+    p.evaluate("document.body.className=''"); p.emulate_media(media='screen')
+    drop = p.locator('#dropdraft'); was = drop.is_visible()
+    p.locator('#a4').fill('9'); t = p.inner_text('#results') + p.inner_text('#checkout')
+    check('typing shows Discard and Not final on winners and slips', not was and drop.is_visible() and 'typed but not saved' in p.inner_text('#winstate') and p.inner_text('#checkout').count('Not final') == p.locator('.slip').count(), t[:200])
+    p.locator('#dropdraft').click(); check('discard hides it again', not p.locator('#dropdraft').is_visible())
     c.close()
     check('one per page really makes 2 pages', len(re.findall(rb'/Type\s*/Page[^s]', (TMP/'one.pdf').read_bytes())) == 2 and len(re.findall(rb'/Type\s*/Page[^s]', (TMP/'many.pdf').read_bytes())) == 1)
     check('no script errors', not errors, errors[:3])

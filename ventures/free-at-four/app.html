@@ -230,7 +230,7 @@ function say(t){var m=$('msg');m.textContent=t;m.hidden=!t}
 /* ---------- screen ---------- */
 function tag(x){return x.sample?' <span class="tag">sample</span>':''}
 function lessonsSorted(d){return d.lessons.map(function(l){var s=byId(d.students,l.student);return{l:l,s:s,t:byId(d.tutors,l.tutor),k:s.minutes/30}}).sort(function(a,b){return a.l.cell-b.l.cell||byName(a.t,b.t)})}
-function message(x){return'Weekly tutoring: '+span(x.l.cell,x.k)+', '+x.s.subject+' (grade '+gr(x.s.grade)+'). Tutor: '+x.t.name+'. Student: '+x.s.code+'.'}
+function message(x){return'Weekly tutoring: '+span(x.l.cell,x.k)+', '+x.s.subject+' (grade '+gr(x.s.grade)+'). Tutor: '+x.t.name.replace(/\.$/,'')+'. Student: '+x.s.code.replace(/\.$/,'')+'.'}
 function render(){
  $('warn').textContent=warnText;$('warn').hidden=!warnText;
  $('samplebar').hidden=!data.tutors.concat(data.students).some(function(x){return x.sample});
@@ -246,7 +246,7 @@ function render(){
  }).join('')||'<p>No one is waiting.</p>';
  $('lessons').innerHTML=lessonsSorted(data).map(function(x){return'<div class="item lesson"><h3>'+span(x.l.cell,x.k)+'</h3><p>'+esc(x.t.name)+' with '+esc(x.s.code)+' · '+x.s.subject+' · grade '+gr(x.s.grade)+tag(x.s)+'</p><div class="row"><button type="button" data-copy="'+x.l.id+'">Copy message</button><button type="button" data-edits="'+x.s.id+'">Edit student</button><button type="button" class="bad" data-cancel="'+x.l.id+'">Cancel lesson</button></div></div>'}).join('')||'<p>No lessons scheduled.</p>';
  $('tutors').innerHTML=data.tutors.slice().sort(byName).map(function(t){var n=booked(data,t.id).count;
-  return'<div class="item tutor"><h3>'+esc(t.name)+tag(t)+'</h3><p>'+t.subjects.map(function(r){return r.s+' ('+range(r.lo,r.hi)+')'}).join(', ')+'</p><p class="load">'+n+' of '+t.cap+(t.cap===1?' student':' students')+' · '+t.avail.length/2+' hours a week available</p><div class="row"><button type="button" data-editt="'+t.id+'">Edit</button><button type="button" class="bad" data-delt="'+t.id+'">Remove</button></div></div>'}).join('')||'<p>No tutors yet.</p>';
+  return'<div class="item tutor"><h3>'+esc(t.name)+tag(t)+'</h3><p>'+t.subjects.map(function(r){return r.s+' ('+range(r.lo,r.hi)+')'}).join(', ')+'</p><p class="load">'+n+' of '+t.cap+(t.cap===1?' student':' students')+' · '+t.avail.length/2+(t.avail.length===2?' hour':' hours')+' a week available</p><div class="row"><button type="button" data-editt="'+t.id+'">Edit</button><button type="button" class="bad" data-delt="'+t.id+'">Remove</button></div></div>'}).join('')||'<p>No tutors yet.</p>';
  $('undo').hidden=!undo;if(undo)$('undomsg').textContent=undo.msg;
 }
 
@@ -371,13 +371,16 @@ function copy(text){
  try{navigator.clipboard.writeText(text).then(function(){box.value=text;say('Message copied: '+text)},fail)}catch(e){fail()}
 }
 function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-function printSheets(perTutor){
+function fillPrint(perTutor){
  if(!memOnly){load();render()}
  var all=lessonsSorted(data),note='<p>Repeats every week. Printed '+today()+'. Free at Four.</p>';
  function line(x){return'<div class="pl"><strong>'+span(x.l.cell,x.k)+'</strong><br>'+esc(x.t.name)+' with '+esc(x.s.code)+' · '+x.s.subject+' · grade '+gr(x.s.grade)+(x.s.sample?' (sample)':'')+'</div>'}
  $('printarea').innerHTML=perTutor?(data.tutors.slice().sort(byName).map(function(t){var mine=all.filter(function(x){return x.t.id===t.id});return'<section><h2>'+esc(t.name)+(t.sample?' (sample)':'')+': weekly lessons</h2>'+note+(mine.map(line).join('')||'<p>No lessons scheduled.</p>')+'</section>'}).join('')||'<p>No tutors yet.</p>'):'<section><h2>Weekly tutoring schedule</h2>'+note+(all.map(line).join('')||'<p>No lessons scheduled.</p>')+'</section>';
- window.print();
 }
+var printing=false;
+function printSheets(perTutor){fillPrint(perTutor);printing=true;window.print();printing=false}
+/* the browser's own print command prints the current week */
+window.addEventListener('beforeprint',function(){if(!printing)fillPrint(false)});
 document.addEventListener('submit',function(e){if(e.target.id==='editor'){e.preventDefault();if(edit&&guard())submit()}});
 document.addEventListener('input',function(e){
  var el=e.target,k=el.dataset&&el.dataset.k;if(!edit||!k)return;

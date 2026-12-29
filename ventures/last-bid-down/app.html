@@ -41,6 +41,7 @@ summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weig
  .slip{break-inside:avoid}
  body.p-slips .wrap>*:not(#checkout){display:none!important}
  body.p-slips #checkout>*:not(#slips){display:none!important}
+ body.p-winners .wrap>*:not(#results){display:none!important}
  body.p-one .slip{break-after:page}
  body.p-one .slip:last-child{break-after:auto}
 }
@@ -285,7 +286,7 @@ function renderEntry(R){
  var i=item(data,sel),n=data.items.indexOf(i),r=R.items[n],d=drafts[sel],rows=d?d.rows:sheetRows(i);
  box.innerHTML='<label for="itemsel">Item</label><select id="itemsel">'+data.items.map(function(x){return'<option value="'+x.id+'"'+(x.id===sel?' selected':'')+'>'+esc(x.num+'. '+x.name+(drafts[x.id]?' (not saved)':x.entered?' (typed)':''))+'</option>'}).join('')+'</select><p><strong>'+esc(i.num+'. '+i.name)+'</strong><br><span class="mute">Starts at '+money(i.start)+', minimum raise '+money(i.inc)+'. Type the last 1 to 5 lines, top line first. Enter moves on; Enter on an empty number after your lines saves and opens the next item.</span></p>'+
  rows.map(function(v,k){return'<div class="line"><span>Line '+(k+1)+'</span><div><label for="n'+k+'">Bidder #</label><input id="n'+k+'" data-r="'+k+'" data-c="0" inputmode="numeric" autocomplete="off" maxlength="6" value="'+esc(v[0])+'"></div><div><label for="a'+k+'">Amount $</label><input id="a'+k+'" data-r="'+k+'" data-c="1" inputmode="decimal" autocomplete="off" maxlength="14" value="'+esc(v[1])+'"></div></div>'}).join('')+
- '<p class="err" id="sheeterr" role="alert">'+esc(d&&d.err||'')+'</p><div class="row"><button type="button" class="pri" id="savesheet">Save sheet and next</button>'+(d?'<button type="button" id="dropdraft">Discard typing</button>':'')+'</div><p class="mute">Leave every line empty and save if nobody bid.</p><div id="sheetresult"><p><strong>Saved:</strong> '+esc(stateText(r))+'</p>'+lineList(i,r)+'</div>';
+ '<p class="err" id="sheeterr" role="alert">'+esc(d&&d.err||'')+'</p><div class="row"><button type="button" class="pri" id="savesheet">Save sheet and next</button>'+'<button type="button" id="dropdraft"'+(d?'':' hidden')+'>Discard typing</button>'+'</div><p class="mute">Leave every line empty and save if nobody bid.</p><div id="sheetresult"><p><strong>Saved:</strong> '+esc(stateText(r))+'</p>'+lineList(i,r)+'</div>';
 }
 function renderCheck(R){
  var h='';
@@ -302,7 +303,7 @@ function renderResults(R){
   else if(r.state==='untyped')un+='<li>'+t+'</li>';
   else none+='<li>'+t+': '+esc(stateText(r))+'</li>';
  });
- $('results').innerHTML='<h2>Winners</h2>'+(won||'<p>No winners yet.</p>')+'<h3>No winner</h3>'+(none?'<ul id="nowin">'+none+'</ul>':'<p>None.</p>')+(un?'<h3>Not typed in yet</h3><ul id="untyped">'+un+'</ul>':'')+'<button type="button" id="printwin">Print winners</button>';
+ var c=caveats(R);$('results').innerHTML='<h2>Winners</h2>'+(c.length&&data.items.length?'<p id="winstate"><strong>Not final:</strong> '+esc(c.join('; '))+'.</p>':'')+(won||'<p>No winners yet.</p>')+'<h3>No winner</h3>'+(none?'<ul id="nowin">'+none+'</ul>':'<p>None.</p>')+(un?'<h3>Not typed in yet</h3><ul id="untyped">'+un+'</ul>':'')+'<button type="button" id="printwin">Print winners</button>';
 }
 var METHOD={cash:'Cash',check:'Check',other:'Other'};
 function statusText(p){return p.status==='unpaid'?'Not paid. Owes '+money(p.balance):p.status==='part'?'Paid '+money(p.paid)+', still owes '+money(p.balance):p.status==='paid'?'Paid in full':p.status==='over'?'Paid '+money(-p.balance)+' more than the total. Give back the difference or check the sheets.':'Nothing to pay'}
@@ -411,7 +412,8 @@ function typeSheet(el){
  var d=drafts[sel]||{rows:sheetRows(i),base:sheetBase(i)};
  d.rows[+el.dataset.r][+el.dataset.c]=el.value;d.err='';drafts[sel]=d;
  if(d.base===sheetBase(i)&&JSON.stringify(d.rows)===JSON.stringify(sheetRows(i)))delete drafts[sel];
- $('sheeterr').textContent='';renderSummary(compute(data));
+ $('sheeterr').textContent='';$('dropdraft').hidden=!drafts[sel];
+ var R=compute(data);renderSummary(R);renderResults(R);renderCheckout(R);
 }
 function saveSheet(){
  var id=sel,i=item(data,id);if(!i)return;
@@ -454,7 +456,7 @@ function doPrint(cls){
  document.body.classList.add.apply(document.body.classList,cls.split(' '));
  window.print();
 }
-window.addEventListener('afterprint',function(){document.body.classList.remove('p-slips','p-one')});
+window.addEventListener('afterprint',function(){document.body.classList.remove('p-slips','p-one','p-winners')});
 
 /* ---------- events ---------- */
 function guard(k){var n=Date.now();if(n-(lastClick[k]||0)<350)return false;lastClick[k]=n;return true}
@@ -524,7 +526,7 @@ document.addEventListener('click',function(e){
  else if(b.id==='clearsample'){mutate(function(d){if(!dropSample(d))return'x'},'Sample data cleared.');drafts={};pay=null;resetItem();resetBid();render()}
  else if(b.id==='printone')doPrint('p-slips p-one');
  else if(b.id==='printmany')doPrint('p-slips');
- else if(b.id==='printwin')window.print();
+ else if(b.id==='printwin')doPrint('p-winners');
  else if(b.id==='undobtn'){var U=undo;if(!U)return;undo=null;if(!memOnly)load();
   if(JSON.stringify(data)!==U.after){render();say('Something changed after that, so nothing was undone.');return}
   data=follow(JSON.parse(U.before));save();drafts={};pay=null;resetItem();resetBid();render();say('Undone.')}

@@ -249,6 +249,9 @@ function find(d,id){return d.units.filter(function(u){return u.id===id})[0]}
 var sel=null; /* which vacancy this tab is showing */
 function cur(){var u=find(data,sel)||find(data,data.current)||data.units[0];if(u)sel=u.id;return u}
 function guard(){var n=Date.now();if(n-lastAction<350)return false;lastAction=n;return true}
+/* only the last removal can be undone, so a slow double tap must not remove a second thing */
+var lastRm=0;
+function rmGuard(){var n=Date.now();if(Math.abs(n-lastRm)<1200||!guard())return false;lastRm=n;return true}
 function dropImportUndo(){if(undo&&undo.kind==='import'){undo=null;showUndo()}}
 function showUndo(){$('undo').hidden=!undo;if(undo)$('undomsg').textContent=undo.msg}
 
@@ -434,6 +437,7 @@ function commit(el){
  if(u&&name&&name!==document.activeElement&&!drafts['.name'])name.value=u.name;
 }
 function onField(el){
+ if(!cur())return;
  var u=cur(),oid=el.dataset.o,fname=el.dataset.f,key=oid+'.'+fname,uidv=u.id;
  if(!memOnly){load()}
  u=find(data,uidv);
@@ -479,10 +483,10 @@ function blank(){var t=today();return{id:uid(),name:'New vacancy',ready:iso(t),m
 document.addEventListener('click',function(e){
  var b=e.target.closest('button');if(!b||b.disabled)return;
  if(b.id==='addunit'){if(!guard())return;mutate(function(d){if(d.units.length>=MAXU)return false;var u=blank();d.units.push(u);d.current=sel=u.id;dropImportUndo()});drafts={};view={offer:1,week:null};render();var n=$('f-u-name');if(n){n.focus();n.select()}}
- else if(b.id==='delunit'){if(!guard())return;var id=cur().id;mutate(function(d){var i=d.units.map(function(x){return x.id}).indexOf(id);if(i<0)return false;var u=d.units.splice(i,1)[0];d.current=sel=d.units[0]?d.units[0].id:'';undo={kind:'units',items:[{u:u,i:i}],msg:'Deleted "'+u.name+'".'}});drafts={};render()}
+ else if(b.id==='delunit'){if(!rmGuard())return;var id=cur().id;mutate(function(d){var i=d.units.map(function(x){return x.id}).indexOf(id);if(i<0)return false;var u=d.units.splice(i,1)[0];d.current=sel=d.units[0]?d.units[0].id:'';undo={kind:'units',items:[{u:u,i:i}],msg:'Deleted "'+u.name+'".'}});drafts={};render()}
  else if(b.id==='clearsample'){if(!guard())return;mutate(function(d){var gone=[];d.units.forEach(function(u,i){if(u.sample)gone.push({u:u,i:i})});if(!gone.length)return false;d.units=d.units.filter(function(u){return!u.sample});if(!find(d,d.current))d.current=d.units[0]?d.units[0].id:'';sel=null;undo={kind:'units',items:gone,msg:'Sample data cleared.'}});drafts={};render()}
  else if(b.id==='addoffer'){if(!guard())return;var uidv=cur().id;mutate(function(d){var u=find(d,uidv);if(!u||u.offers.length>=MAXO)return false;var last=u.offers[u.offers.length-1];u.offers.push({id:uid(),name:freeName(u),rent:last.rent,weeks:u.offers.length>1?last.weeks:4,lease:last.lease,free:0,cost:0});own(u);d.current=u.id;dropImportUndo()});drafts={};render()}
- else if(b.dataset.del){if(!guard())return;var unit=cur().id,oid=b.dataset.del;mutate(function(d){var u=find(d,unit);if(!u)return false;var i=u.offers.map(function(o){return o.id}).indexOf(oid);if(i<1)return false;var o=u.offers.splice(i,1)[0];own(u);d.current=u.id;undo={kind:'offer',unit:u.id,o:o,i:i,msg:'Removed "'+o.name+'".'}});drafts={};view={offer:1,week:null};render()}
+ else if(b.dataset.del){if(!rmGuard())return;var unit=cur().id,oid=b.dataset.del;mutate(function(d){var u=find(d,unit);if(!u)return false;var i=u.offers.map(function(o){return o.id}).indexOf(oid);if(i<1)return false;var o=u.offers.splice(i,1)[0];own(u);d.current=u.id;undo={kind:'offer',unit:u.id,o:o,i:i,msg:'Removed "'+o.name+'".'}});drafts={};view={offer:1,week:null};render()}
  else if(b.id==='undobtn'){if(!guard())return;doUndo()}
  else if(b.id==='copy'){var text=summary(cur()),box=$('summarytext'),msg=$('copymsg');
   var fail=function(){box.value=text;box.hidden=false;box.select();msg.textContent='Could not copy automatically. The text is selected below.'};

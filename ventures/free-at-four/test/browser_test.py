@@ -98,7 +98,7 @@ with sync_playwright() as pw:
         for l in sorted(d['lessons'],key=lambda l:(l['cell'],tm[l['tutor']]['name'].lower())):
             s=sm[l['student']]; want.append(f"{span(l['cell'],s['minutes']//30)}|{tm[l['tutor']]['name']} with {s['code']} · {s['subject']} · grade {R.g(s['grade'])}"+(' sample' if s.get('sample') else ''))
         if g['l']!=want: errs.append(f"lessons {g['l']} / {want}")
-        want=[f"{sum(l['tutor']==t['id'] for l in d['lessons'])} of {t['cap']} student{'' if t['cap']==1 else 's'} · {len(t['avail'])/2:g} hours a week available" for t in sorted(d['tutors'],key=lambda t:t['name'].lower())]
+        want=[f"{sum(l['tutor']==t['id'] for l in d['lessons'])} of {t['cap']} student{'' if t['cap']==1 else 's'} · {len(t['avail'])/2:g} hour{'' if len(t['avail'])==2 else 's'} a week available" for t in sorted(d['tutors'],key=lambda t:t['name'].lower())]
         if g['t']!=want: errs.append(f"tutors {g['t']} / {want}")
         n+=1
         if errs: check(False,f'seed {seed}: {errs[:2]}'); break
@@ -186,7 +186,8 @@ with sync_playwright() as pw:
     check(dl.value.suggested_filename=='free-at-four-backup-2027-01-01.json','export name new year'); dl.value.save_as(TMP/'ny.json'); p.set_input_files('#file',str(TMP/'ny.json')); p.wait_for_timeout(200); p.clock.run_for(1000); check('restored' in p.inner_text('#msg'),'import after new year')
     # copy
     c,p=fresh(b,permissions=['clipboard-read','clipboard-write']); p.goto(URL); p.click('[data-copy]'); p.wait_for_timeout(200)
-    check(p.input_value('#copybox')=='Weekly tutoring: Tue 4:00 PM–4:30 PM, Reading (grade 2). Tutor: Devon K.. Student: K7.' or p.input_value('#copybox').startswith('Weekly tutoring: Tue 4:00 PM–4:30 PM, Reading (grade 2).'),'copy text '+p.input_value('#copybox'))
+    check(p.input_value('#copybox')=='Weekly tutoring: Tue 4:00 PM–4:30 PM, Reading (grade 2). Tutor: Devon K. Student: K7.' or p.input_value('#copybox').startswith('Weekly tutoring: Tue 4:00 PM–4:30 PM, Reading (grade 2).'),'copy text '+p.input_value('#copybox'))
+    p.evaluate("()=>{document.getElementById('printarea').innerHTML='';dispatchEvent(new Event('beforeprint'))}"); check('Ctrl+P prints the current week', 'K7' in p.evaluate("document.getElementById('printarea').textContent"))
     # ---- print: long names, per tutor
     d=rand_case(11); long='Bartholomew-Alexandrina Montgomery-Vas X'; d=dict(app='free-at-four',version=1,tutors=[dict(id='t1',name=long,subjects=[dict(s='Social studies',lo=0,hi=12)],avail=list(range(0,182)),cap=20),dict(id='t2',name='W'*40,subjects=[dict(s='Math',lo=0,hi=1)],avail=[0],cap=1)],
         students=[dict(id=f's{i}',code='WWWWWWW'+'ABCDEFGHIJKL'[i],subject='Social studies',grade=12,minutes=90,avail=list(range(0,182))) for i in range(12)],lessons=[dict(id=f'l{i}',student=f's{i}',tutor='t1',cell=(i//6)*26+(i%6)*3) for i in range(12)])

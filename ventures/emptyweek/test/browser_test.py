@@ -286,7 +286,7 @@ with sync_playwright() as p:
     fill(pg, '#f-u-name', 'Renamed after delete'); click(pg, '#undobtn')
     u = stored(pg)['units'][1]
     check('undo brings offer back and keeps later edit', len(u['offers']) == 3 and u['name'] == 'Renamed after delete')
-    click(pg, f'[data-del="{oid}"]'); click(pg, '#delunit'); 
+    click(pg, f'[data-del="{oid}"]'); pg.wait_for_timeout(1300); click(pg, '#delunit'); 
     check('delete vacancy', len(stored(pg)['units']) == 1)
     click(pg, '#undobtn'); d = stored(pg)
     check('undo vacancy restores exactly it; removed offer not reattached elsewhere', len(d['units']) == 2 and len(d['units'][0]['offers']) == 2 and len(d['units'][1]['offers']) == 2)
@@ -370,6 +370,10 @@ with sync_playwright() as p:
     lp.reload(); check('typed value survives reload without blur', lp.input_value('#f-s0-rent') == '3000', lp.input_value('#f-s0-rent'))
     lp.locator('#f-s0-rent').click(); lp.locator('#f-s0-rent').press('Control+a'); lp.keyboard.type('abc')
     lp.reload(); check('invalid text on reload keeps the old value', lp.input_value('#f-s0-rent') == '3000', lp.input_value('#f-s0-rent'))
+    for _ in range(2): lp.locator('#addoffer').click(); lp.wait_for_timeout(450)
+    r = lp.locator('[data-del]').first; r.scroll_into_view_if_needed(); bx = r.bounding_box(); n0 = lp.locator('[data-del]').count()
+    lp.mouse.click(bx['x']+20, bx['y']+20); lp.wait_for_timeout(700); lp.mouse.click(bx['x']+20, bx['y']+20); lp.wait_for_timeout(200)
+    check('slow double tap removes only one option', lp.locator('[data-del]').count() == n0-1, (n0, lp.locator('[data-del]').count()))
     lc.close()
     other.close()
     fill(pg, '#f-s0-rent', '2350'); pg.locator('#f-s0-rent').fill('2360'); click(pg, '#addoffer')

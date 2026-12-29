@@ -364,7 +364,7 @@ function changeLine(){
  if(!orderLines(data).length||!raw.trim())return;
  c.className='big err';
  if(v===null){c.textContent='Enter an amount like 20 or 20.00, up to $99,999.99.';return}
- if(data.country==='CA'&&v%5){c.textContent='Canada has no penny: end in 0 or 5 cents.';return}
+ if(data.country==='CA'&&v%5){c.textContent='Canada has no penny: end in 0 or 5 cents, or turn on rounding.';return}
  if(v<due){c.textContent='Not enough: '+money(due-v)+' more.';return}
  c.className='big';c.textContent='Change '+money(v-due);
  p.textContent=piecesText(v-due,data.country);

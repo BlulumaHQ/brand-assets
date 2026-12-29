@@ -14,7 +14,7 @@ With these orders in hand: by which day must throwing start, what goes in each k
 - Kiln load list (date, unload date, bisque or glaze, which orders and how many) and a 7-day week plan that can be paged forward and printed.
 - JSON backup and restore, undo, built-in sample (made-up shops). No account; data stays in this browser.
 - One fixed rule, shown on screen: earliest delivery date first; one kiln for both firings; a load goes in when full or when all remaining pieces of the most urgent order for that firing are waiting.
-- Worked example (test/spec.md): 18 mugs, 10% loss, 10 thrown a day Mon-Fri from Mon Jan 4 2027, dry 3, loads of 20, firings 2 days, pack 1: ready Fri Jan 15.
+- Worked example (test/spec.md): 18 mugs, 10% loss, 10 thrown a day Mon-Fri from Mon Jan 4 2027, dry 3, loads of 20, firings 2 days, 10 glazed a day, pack 1 (the unloading day counts as the packing day): ready Fri Jan 15.
 
 ## Name and name check
 Two Firings (first candidate). Searched 2026-12-29 by web search: "Two Firings" pottery app OR software OR company; "Two Firings" ceramics studio OR "Two Firings Pottery" company; "Two Firings" app; "Firing" pottery order planner app "two firing" kiln schedule app name.

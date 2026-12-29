@@ -12,7 +12,7 @@ A new student arrives: which tutors teach this subject at this grade, share a fr
 - For each waiting student: every tutor who can, with shared free times (booked lessons removed). Order: most spots left first, then by name. Nothing is assigned automatically.
 - When nobody can: says which of these stops it (nobody teaches the subject, grade out of range, no shared time, shared time booked, tutors full), names the closest miss and by how much, and lists every tutor's blockers.
 - Press Schedule to add a lesson to the weekly schedule. Copy a lesson message. Print the week, or one sheet per tutor.
-- Removing a tutor or student says first which lessons will be cancelled. Editing that would break a lesson says so first. Nobody is reassigned.
+- Removing a tutor says first which lessons will be cancelled. A student with a lesson has no Remove button: cancel the lesson first. Editing that would break a lesson says so first. Nobody is reassigned.
 - JSON backup and restore; undo for removals, cancellation, clear sample and restore (until the next change). No account.
 - Sample data is made up (Maya R., Devon K., Priya S.; students AB, K7, JM, RT).
 - Stated on screen: not a public matching service, free, no background checks, data stays on this device.

@@ -2,7 +2,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=Public+Sans:wght@400;600;700&display=swap');
 :root{--o:#FF7A1A;--k:#21130D;--w:#fff;--d:'Big Shoulders Display','Arial Narrow',Impact,sans-serif;--b:'Public Sans',system-ui,sans-serif}
 *{box-sizing:border-box}
-body{margin:0;background:var(--w);color:var(--k);font:16px/1.45 var(--b)}
+body{margin:0;background:var(--w);color:var(--k);font:16px/1.45 var(--b);overflow-wrap:anywhere}
 [hidden]{display:none!important}
 .wrap{max-width:1180px;margin:0 auto;padding-left:18px;padding-right:18px}
 h1,h2,h3{font-family:var(--d);text-transform:uppercase;line-height:1;margin:0;font-weight:900}
@@ -15,7 +15,8 @@ a{color:inherit}
 .brand svg{height:40px;width:auto;display:block}
 .sample{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end;font-size:14px;font-weight:700}
 h1{font-size:30px;padding:2px 0 8px}
-.ask{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+.ask{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 10px}
+.ask>*,.cols>*,.f2>*{min-width:0}
 label,.lab{display:block;font-size:13px;font-weight:700;margin-bottom:2px}
 input,select,textarea{font:16px var(--b);color:var(--k);background:var(--w);border:2px solid var(--k);border-radius:4px;padding:8px 10px;width:100%;min-height:44px}
 textarea{min-height:88px}
@@ -69,7 +70,7 @@ dialog::backdrop{background:rgba(33,19,13,.7)}
 #packet table{margin-top:8px}
 .hp{position:absolute;left:-9999px}
 form[data-signup]{display:grid;gap:10px;max-width:520px}
-.consent{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:14px}
+.consent{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:400;font-size:14px}
 @media(max-width:560px){.rows,.rows tbody{display:block}.rows thead{display:none}.rows tr{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:center;border-bottom:2px solid var(--k);padding:8px 0;font-size:14px}.rows td{border:0;padding:1px 0;grid-column:1/-1}.rows td:nth-child(1){grid-area:1/1}.rows td:nth-child(5){grid-area:1/2;text-align:right}.rows td:nth-child(2){grid-area:2/1}.rows td.tog{grid-area:2/2;text-align:right}.rows .more{display:block}.rows tr:not(.open) td:nth-child(3),.rows tr:not(.open) td:nth-child(4),.rows tr:not(.open) td.ed{display:none}.f2{grid-template-columns:1fr}.brand svg{height:34px}}
 @media(min-width:860px){.ask{grid-template-columns:1fr 1fr 1fr 1.6fr}.crew{grid-column:auto}h1{font-size:44px}.verdict b{font-size:88px}.cols{grid-template-columns:1.25fr 1fr}.tk{width:214px}.brand svg{height:48px}}
 @media print{body *{visibility:hidden}#packet,#packet *{visibility:visible}#packet{position:absolute;left:0;top:0;width:100%;border:0}#packet .noprint{display:none}}
@@ -203,7 +204,7 @@ function sample(){
   cities:[{id:'c1',name:'Alder City (sample)',need:['health','biz','fire','commissary','coi','handler']},
           {id:'c2',name:'Pine County (sample)',need:['health','biz','propane','commissary','coi','handler','manager']},
           {id:'c3',name:'Port Laurel (sample)',need:['health','biz','coi','handler']}],permits:[]};
-  function p(type,owner,cities,exp,num,where,fee,lead){n++;db.permits.push({id:'d'+n,type:type,owner:owner,cities:cities,num:num,issued:add(T,exp-365),expires:add(T,exp),lead:lead!=null?lead:TYPES.filter(function(t){return t.id===type})[0].lead,fee:fee,where:where,status:'ok'})}
+  function p(type,owner,cities,exp,num,where,fee,lead){n++;db.permits.push({id:'d'+n,type:type,owner:owner,cities:cities,num:num,issued:add(T,Math.min(exp-365,-30)),expires:add(T,exp),lead:lead!=null?lead:TYPES.filter(function(t){return t.id===type})[0].lead,fee:fee,where:where,status:'ok'})}
   p('health','t1',['c1'],140,'SAMPLE-HP-101','Glovebox folder',450);
   p('health','t1',['c2','c3'],64,'SAMPLE-HP-202','Email from county',380);
   p('biz','',['c1'],201,'SAMPLE-BL-7','Phone album',120);
@@ -288,16 +289,24 @@ function check(d,truck,cityId,date,crew,now){
 }
 function reason(r){
   if(r.code==='nocrew')return 'Pick who is on the truck so we can check their cards.';
-  var tail=r.code==='notyet'?'':r.late?' Too late for this event: renewal is set at '+plural(r.lead)+' and the event is '+(r.left===0?'today':'in '+plural(r.left))+'.':' Still time for this event: apply by '+nice(r.by)+'.';
+  var filed=!!r.p&&r.p.status==='filed';
+  var tail=r.code==='notyet'?'':filed?' Renewal is filed. Waiting for the new one; enter its dates when it arrives.':r.late?' Too late for this event: renewal is set at '+plural(r.lead)+' and the event is '+(r.left===0?'today':'in '+plural(r.left))+'.':' Still time for this event: apply by '+nice(r.by)+'.';
   if(r.code==='missing')return 'Not on file for this city.'+tail;
   if(r.code==='notyet')return 'Not valid until '+nice(r.p.issued)+', after the event date.';
   if(r.code==='void')return 'Marked suspended or not usable.'+tail;
-  return (r.p.expires<today()?'Expired ':'Expires ')+nice(r.p.expires)+', before the event.'+(r.p.status==='filed'?' Renewal is filed; enter the new dates when it arrives.':'')+tail;
+  return (r.p.expires<today()?'Expired ':'Expires ')+nice(r.p.expires)+', before the event.'+tail;
 }
 var STAMP={missing:'Missing',expired:'Expired',notyet:'Not yet valid',void:'Not usable',nocrew:'Pick crew'};
 
 /* ---- screen ---- */
-var q={truck:'',city:'',date:add(today(),12),crew:['p1','p2']};
+var VIEW=KEY+'-view';
+function fresh(){return {truck:'',city:'',date:add(today(),12),crew:db.people.map(function(p){return p.id})}}
+function loadView(){var v=fresh();try{var s=JSON.parse(localStorage.getItem(VIEW));
+  if(s&&typeof s==='object'){if(typeof s.truck==='string')v.truck=s.truck;if(typeof s.city==='string')v.city=s.city;
+    if(Array.isArray(s.crew))v.crew=s.crew.filter(function(i){return typeof i==='string'});
+    if(parse(s.date))v.date=s.date<today()?today():s.date}}catch(e){}return v}
+function saveView(){try{localStorage.setItem(VIEW,JSON.stringify(q))}catch(e){}}
+var q=loadView();
 var showAll=false,packetOpen=false,last;
 function options(list,sel){return list.map(function(x){return '<option value="'+x.id+'"'+(x.id===sel?' selected':'')+'>'+esc(x.name)+'</option>'}).join('')}
 function fillAsk(){
@@ -310,6 +319,7 @@ function fillAsk(){
   $('qCrew').innerHTML=db.people.map(function(p){return '<label class="chip"><input type="checkbox" value="'+p.id+'"'+(q.crew.indexOf(p.id)>=0?' checked':'')+'>'+esc(p.name)+'</label>'}).join('')||'<span class="note">No crew added yet</span>';
 }
 function answer(){
+  saveView();
   var r=last=check(db,q.truck,q.city,q.date,q.crew,today()),h='';
   if(!db.trucks.length&&!db.cities.length){h='<div class="verdict"><b>Start here</b><span>Add a truck and a city below, then add the documents you already have.</span></div>'}
   else if(r.error){h='<p class="err" role="alert">'+esc(r.error)+'</p>'}
@@ -330,12 +340,13 @@ function answer(){
 }
 function ownerName(p){var t=byId(db.types,p.type);if(t&&t.scope==='business')return 'Business';var x=byId(db.trucks,p.owner)||byId(db.people,p.owner);return x?x.name:'Unassigned'}
 function typeName(p){var t=byId(db.types,p.type);return t?t.name:'Document'}
-function cityNames(p){return p.cities==='all'?'All cities':p.cities.map(function(c){var x=byId(db.cities,c);return x?x.name:''}).filter(Boolean).join(', ')}
-function superseded(p){return db.permits.some(function(o){return o!==p&&o.type===p.type&&o.owner===p.owner&&o.status!=='void'&&o.expires>p.expires&&(o.cities==='all'||(p.cities!=='all'&&p.cities.every(function(c){return o.cities.indexOf(c)>=0})))})}
+function cityNames(p){return p.cities==='all'?'All cities':p.cities.map(function(c){var x=byId(db.cities,c);return x?x.name:''}).filter(Boolean).join(', ')||'No city'}
+function orphan(p){var t=byId(db.types,p.type);return (p.cities!=='all'&&!p.cities.length)||(!!t&&t.scope!=='business'&&!p.owner)}
+function superseded(p){return !orphan(p)&&db.permits.some(function(o){return o!==p&&o.type===p.type&&o.owner===p.owner&&o.status!=='void'&&o.expires>p.expires&&(o.cities==='all'||(p.cities!=='all'&&p.cities.every(function(c){return o.cities.indexOf(c)>=0})))})}
 function renewals(){return db.permits.filter(function(p){return !superseded(p)}).map(function(p){return {p:p,by:add(p.expires,-p.lead)}}).sort(function(a,b){return a.by<b.by?-1:a.by>b.by?1:a.p.expires<b.p.expires?-1:1})}
 function when(p,by){var T=today();
-  if(p.expires<T)return ['dead','Expired'];
   if(p.status==='filed')return ['','Renewal filed'];
+  if(p.expires<T)return ['dead','Expired'];
   if(by<T)return ['hot','Late, start now'];
   if(by===T)return ['hot','Start today'];
   return [days(T,by)<=14?'hot':'','Start in '+plural(days(T,by))];
@@ -343,14 +354,14 @@ function when(p,by){var T=today();
 function renew(){
   var all=renewals(),list=showAll?all:all.slice(0,5);
   $('renew').innerHTML=list.map(function(x){var w=when(x.p,x.by);
-    return '<li><div><strong>'+esc(typeName(x.p))+' · '+esc(ownerName(x.p))+'</strong><br><span class="tag '+w[0]+'">'+w[1]+'</span> Start by '+nice(x.by)+'. '+(x.p.expires<today()?'Expired ':'Expires ')+nice(x.p.expires)+'.</div><button data-edit="'+x.p.id+'">Open</button></li>'}).join('')||'<li>No documents yet.</li>';
+    return '<li><div><strong>'+esc(typeName(x.p))+' · '+esc(ownerName(x.p))+'</strong><br><span class="tag '+w[0]+'">'+w[1]+'</span> '+(x.p.status==='filed'?'Waiting for the new one. ':'Start by '+nice(x.by)+'. ')+(x.p.expires<today()?'Expired ':'Expires ')+nice(x.p.expires)+'.</div><button data-edit="'+x.p.id+'">Open</button></li>'}).join('')||'<li>No documents yet.</li>';
   $('moreRenew').hidden=all.length<=5;$('moreRenew').textContent=showAll?'Show fewer':'Show all '+all.length;
 }
 function docs(){
   var T=today();
   $('docs').innerHTML=db.permits.length?'<table class="rows"><thead><tr><th>Document</th><th>Belongs to</th><th>Where it counts</th><th>Number and file</th><th>Expires</th><th></th><th class="more"></th></tr></thead><tbody>'+db.permits.slice().sort(function(a,b){return a.expires<b.expires?-1:1}).map(function(p){
     var st=p.status==='void'?'<span class="tag dead">Not usable</span>':p.expires<T?'<span class="tag dead">Expired</span>':p.status==='filed'?'<span class="tag">Renewal filed</span>':'';
-    return '<tr><td><strong>'+esc(typeName(p))+'</strong></td><td>'+esc(ownerName(p))+'</td><td>'+esc(cityNames(p))+'</td><td>'+esc(p.num||'No number')+(p.where?'<br>'+esc(p.where):'')+(p.fee!==''?'<br>Fee $'+esc(p.fee):'')+'</td><td>'+nice(p.expires)+' '+st+'</td><td class="ed"><button data-edit="'+p.id+'">Edit</button></td><td class="tog more"><button class="link" data-more aria-expanded="false">Details</button></td></tr>'}).join('')+'</tbody></table>':'<p>No documents yet. Start with the one that is closest to expiring.</p>';
+    return '<tr><td><strong>'+esc(typeName(p))+'</strong></td><td>'+esc(ownerName(p))+(cityNames(p)==='No city'?' <span class="tag hot">No city</span>':'')+'</td><td>'+esc(cityNames(p))+'</td><td>'+esc(p.num||'No number')+(p.where?'<br>'+esc(p.where):'')+(p.fee!==''?'<br>Fee $'+esc(p.fee):'')+'</td><td>'+nice(p.expires)+' '+st+'</td><td class="ed"><button data-edit="'+p.id+'">Edit</button></td><td class="tog more"><button class="link" data-more aria-expanded="false">Details</button></td></tr>'}).join('')+'</tbody></table>':'<p>No documents yet. Start with the one that is closest to expiring.</p>';
 }
 function cities(){
   $('cities').innerHTML=db.cities.map(function(c){return '<div class="cityrow"><div class="row" style="justify-content:space-between"><h3>'+esc(c.name)+'</h3><button class="link" data-delcity="'+c.id+'">Remove city</button></div><div class="chips">'+db.types.map(function(t){return '<label class="chip"><input type="checkbox" data-city="'+c.id+'" value="'+t.id+'"'+(c.need.indexOf(t.id)>=0?' checked':'')+'>'+esc(t.name)+'</label>'}).join('')+'</div></div>'}).join('')||'<p>No cities yet. Add the places you actually park.</p>';
@@ -379,14 +390,15 @@ function packet(){
 /* ---- toast and undo ---- */
 var snap=null,timer;
 function toast(msg,prev){snap=prev||null;var t=$('toast');t.hidden=false;t.firstChild.textContent=msg;$('undo').hidden=!prev;clearTimeout(timer);timer=setTimeout(function(){t.hidden=true},prev?15000:5000)}
-$('undo').onclick=function(){if(snap){db=clean(JSON.parse(snap));changed();toast('Restored.')}};
-function mutate(msg,fn){var prev=JSON.stringify(db);fn();changed();toast(msg,prev)}
+$('undo').onclick=function(){if(snap){var s=JSON.parse(snap);db=clean(s.db);q=s.q;changed();toast('Restored.')}};
+function mutate(msg,fn){var prev=JSON.stringify({db:db,q:q});fn();changed();toast(msg,prev)}
 
 /* ---- document dialog ---- */
 var editing=null;
 function ownerField(sel){var t=byId(db.types,$('dType').value);var box=$('dOwnerBox');box.hidden=t.scope==='business';
   var people=t.scope==='all'||t.scope==='one';$('dOwnerLab').textContent=people?'Person':'Truck';
-  $('dOwner').innerHTML=options(people?db.people:db.trucks,sel)||'<option value="">Add '+(people?'a person':'a truck')+' first</option>'}
+  var list=people?db.people:db.trucks,pick=editing&&!byId(list,sel)?'<option value="" selected>Choose a '+(people?'person':'truck')+'</option>':'';
+  $('dOwner').innerHTML=list.length?pick+options(list,sel):'<option value="">Add '+(people?'a person':'a truck')+' first</option>'}
 function open(p,preset){
   editing=p?p.id:null;preset=preset||{};
   $('dlgTitle').textContent=p?'Edit document':'Add document';
@@ -406,7 +418,7 @@ $('docForm').onsubmit=function(e){
   e.preventDefault();
   function fail(m){$('dErr').textContent=m;$('dErr').hidden=false}
   var t=byId(db.types,$('dType').value),owner=t.scope==='business'?'':$('dOwner').value;
-  if(t.scope!=='business'&&!owner)return fail('Add a truck or a person first, under Trucks and crew.');
+  if(t.scope!=='business'&&!owner){var who=t.scope==='truck'?'truck':'person';return fail((who==='truck'?db.trucks:db.people).length?'Choose a '+who+' for this document.':'Add a '+who+' first, under Trucks and crew.')}
   var ticks=[].slice.call($('dCities').querySelectorAll('input:checked')).map(function(x){return x.value});
   if(!ticks.length)return fail('Tick where this document counts.');
   if($('dIss').validity.badInput||($('dIss').value&&!parse($('dIss').value)))return fail('Issue date must be a real date between 2000 and 2100.');
@@ -433,7 +445,7 @@ document.addEventListener('click',function(e){
   else if(d.edit)open(byId(db.permits,d.edit));
   else if(d.fix!==undefined){var p=byId(db.permits,d.fix);if(p)open(p);else open(null,{type:d.type,owner:d.owner,city:q.city})}
   else if(d.delcity)mutate('City removed.',function(){db.cities=db.cities.filter(function(c){return c.id!==d.delcity});db.permits.forEach(function(p){if(p.cities!=='all')p.cities=p.cities.filter(function(c){return c!==d.delcity})})});
-  else if(d.delx)mutate('Removed. Their documents are kept as Unassigned.',function(){db[d.delx]=db[d.delx].filter(function(x){return x.id!==d.id})});
+  else if(d.delx)mutate('Removed. Their documents are kept as Unassigned.',function(){db[d.delx]=db[d.delx].filter(function(x){return x.id!==d.id});db.permits.forEach(function(p){if(p.owner===d.id)p.owner=''})});
   else if(b.id==='clearSample'){if(confirm('Remove all sample trucks, cities and documents?'))mutate('Sample data cleared.',function(){db=empty()})}
   else if(b.id==='pCopy'){var ta=$('pText');var done=function(){toast('List copied.')};var manual=function(){ta.focus();ta.select();toast('Text selected. Copy it from the box.')};if(navigator.clipboard)navigator.clipboard.writeText(ta.value).then(done,manual);else manual()}
   else if(b.id==='pPrint')window.print();
@@ -459,7 +471,7 @@ function ics(){
   var stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,''),L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Windowpass//EN','CALSCALE:GREGORIAN'];
   var ev=function(uid_,date,title,desc){L.push('BEGIN:VEVENT','UID:'+uid_+'@windowpass','DTSTAMP:'+stamp,'DTSTART;VALUE=DATE:'+date.replace(/-/g,''),'DTEND;VALUE=DATE:'+add(date,1).replace(/-/g,''),'SUMMARY:'+t(title),'DESCRIPTION:'+t(desc),'END:VEVENT')};
   renewals().forEach(function(x){var p=x.p,n=typeName(p)+' ('+ownerName(p)+')',d=(db.sample?'Sample data. ':'')+'Number: '+(p.num||'none')+'. Counts in: '+cityNames(p)+'.';
-    ev(p.id+'-start',x.by,'Start renewing: '+n,d+' Expires '+p.expires+'.');ev(p.id+'-exp',p.expires,'Last valid day: '+n,d)});
+    if(p.status!=='filed')ev(p.id+'-start',x.by,'Start renewing: '+n,d+' Expires '+p.expires+'.');ev(p.id+'-exp',p.expires,'Last valid day: '+n,d)});
   L.push('END:VCALENDAR');return L.map(fold).join('\r\n')+'\r\n'}
 $('btnCsv').onclick=function(){download('windowpass-documents.csv','\ufeff'+csv(),'text/csv')};
 $('btnIcs').onclick=function(){if(!db.permits.length){toast('Add a document first.');return}download('windowpass-renewals.ics',ics(),'text/calendar')};
@@ -468,8 +480,8 @@ $('impLabel').onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDe
 $('imp').onchange=function(){var f=this.files[0],self=this;if(!f)return;
   if(f.size>2e6){toast('That file is too large to be a Windowpass backup.');self.value='';return}
   f.text().then(function(s){var next;try{next=clean(JSON.parse(s))}catch(e){toast('That is not a Windowpass backup. Nothing changed.');return}
-    if(confirm('Replace what is here with the backup?'))mutate('Backup imported.',function(){db=next})}).finally(function(){self.value=''})};
-$('btnRestore').onclick=function(){if(confirm('Replace what is here with the sample data?'))mutate('Sample data restored.',function(){db=sample();q.crew=['p1','p2']})};
+    if(confirm('Replace what is here with the backup?'))mutate('Backup imported.',function(){db=next;q=fresh()})}).finally(function(){self.value=''})};
+$('btnRestore').onclick=function(){if(confirm('Replace what is here with the sample data?'))mutate('Sample data restored.',function(){db=sample();q=fresh()})};
 $('btnWipe').onclick=function(){if(confirm('Delete every truck, city and document in this browser?'))mutate('Everything deleted.',function(){db=empty()})};
 window.windowpass={check:check,add:add,days:days,ics:ics,csv:csv,renewals:renewals};
 render();

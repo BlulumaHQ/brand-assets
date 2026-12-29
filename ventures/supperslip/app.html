@@ -2464,22 +2464,25 @@ var qrcode = function() {
 (function(){
 'use strict';
 var KEY='supperslip_v1',MAXC=12,MAXB=20000,MAXHASH=8000;
-var AL=['Milk','Eggs','Fish','Crustacean shellfish','Tree nuts','Peanuts','Wheat','Soybeans','Sesame','Mustard','Sulphites','Molluscs','Gluten (barley, rye, oats)'];
+var AL=['Milk','Eggs','Fish','Crustacean shellfish','Tree nuts','Peanuts','Wheat','Soybeans','Sesame','Mustard','Sulphites','Molluscs','Gluten (wheat, barley, rye, oats)'];
+var WHEAT=1<<6,GLUTEN=1<<12;
+/* a Wheat tick also answers the Gluten question */
+function implied(a){return a&WHEAT?a|GLUTEN:a}
 /* words that point to an allergen; used to warn, never to clear a dish */
-var WORDS=['milk|dairy|cream|butter|buttermilk|buttery|creamy|cheese|cheesecake|yogurt|yoghurt|ghee|whey|casein|lactose|custard|creme fraiche|brulee|parmesan|parmigiano|pecorino|mozzarella|ricotta|mascarpone|burrata|feta|brie|cheddar|gruyere|paneer|gelato|ice cream|pesto',
+var WORDS=['milk|dairy|diary|half and half|half & half|yogourt|cream|butter|buttermilk|buttery|creamy|cheese|cheesecake|yogurt|yoghurt|ghee|whey|casein|lactose|custard|creme fraiche|brulee|parmesan|parmigiano|pecorino|mozzarella|ricotta|mascarpone|burrata|feta|brie|cheddar|gruyere|paneer|gelato|ice cream|pesto',
 'egg|yolk|mayo|mayonnaise|aioli|meringue|custard|hollandaise|brulee',
 'fish|anchovy|anchovies|salmon|tuna|cod|trout|halibut|sardine|mackerel|sea bass|snapper|bonito|dashi|worcestershire|caviar|roe',
-'shellfish|shrimp|prawn|crab|lobster|crayfish|crawfish|langoustine|crustacean',
-'tree nut|treenut|nut|almond|cashew|walnut|pecan|pistachio|hazelnut|filbert|macadamia|pine nut|brazil nut|praline|marzipan|frangipane|pesto',
-'peanut|groundnut|nut|satay',
+'shellfish|shrimp|shimp|prawn|crab|lobster|lobser|crayfish|crawfish|langoustine|crustacean',
+'tree nut|treenut|nut|almond|almnd|alomnd|cashew|cashw|walnut|wallnut|pecan|pistachio|pistacho|hazelnut|hazlenut|filbert|macadamia|pine nut|brazil nut|praline|marzipan|frangipane|pesto',
+'peanut|peanunt|penut|peanot|pnut|pb|pb&j|groundnut|nut|satay',
 'wheat|flour|bread|breadcrumb|sourdough|brioche|pasta|noodle|couscous|semolina|farro|spelt|triticale|seitan|gluten|soy sauce',
 'soy|soya|soybean|tofu|miso|edamame|tempeh|soy sauce',
-'sesame|tahini|halva|halvah|zaatar',
-'mustard|dijon',
+'sesame|sesme|seseme|sasame|tahini|halva|halvah|zaatar',
+'mustard|mustart|dijon',
 'sulphite|sulfite|wine|cider|vermouth|sherry|prosecco|champagne|dried fruit|dried apricot',
 'mollusc|mollusk|shellfish|oyster|mussel|clam|scallop|squid|calamari|octopus|snail|escargot|cuttlefish|abalone',
-'barley|rye|oat|oatmeal|malt|beer|gluten'];
-var CJK=['牛奶|鮮奶|奶油|黃油|起司|芝士|乳酪|忌廉','蛋','魚|鱼','蝦|虾|蟹','堅果|坚果|杏仁|核桃|腰果|榛果|開心果','花生','小麥|小麦|麵|面粉','黃豆|黄豆|大豆|豆腐|醬油|酱油|味噌','芝麻|麻醬','芥末','亞硫酸|亚硫酸|紅酒|白酒','牡蠣|蠔|生蚝|蛤|扇貝|干貝|魷|章魚|淡菜','大麥|燕麥|黑麥'];
+'barley|rye|oat|oatmeal|malt|beer|gluten|glutten|wheat|flour|bread|breadcrumb|sourdough|brioche|pasta|noodle|couscous|semolina|farro|spelt|triticale|seitan|soy sauce|cracker|crouton|pastry|udon|ramen|gnocchi'];
+var CJK=['乳製品|乳制品|牛奶|鮮奶|奶油|黃油|起司|芝士|乳酪|忌廉','蛋','魚|鱼','蝦|虾|蟹','堅果|坚果|杏仁|核桃|腰果|榛果|開心果','花生|沙嗲|沙爹','小麥|小麦|麵|面粉','黃豆|黄豆|大豆|豆腐|醬油|酱油|味噌','芝麻|麻醬|麻油|香油','芥末','亞硫酸|亚硫酸|紅酒|白酒','牡蠣|蠔|生蚝|蛤|扇貝|干貝|魷|章魚|淡菜','大麥|燕麥|黑麥|小麥|小麦|麵|面粉'];
 var RX=WORDS.map(function(w){return new RegExp('\\b(?:'+w+')(?:s|es)?\\b')}),CJ=CJK.map(function(w){return new RegExp(w)});
 function mentions(text){
   var t=String(text).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,'').replace(/[-_]/g,' ');
@@ -2616,11 +2619,12 @@ function renderGuest(menu,root,heading){
     function names(m){return AL.filter(function(_,i){return m&(1<<i)}).join(', ')}
     var hits=0;
     dishes.forEach(function(x){
-      var c=x.c,tick=c.a&want,note=mentions(c.o)&want&~tick,text=mentions(c.n+' . '+c.d+' . '+c.p)&want&~tick&~note,rest=want&~tick&~note&~text,say=[];
+      var c=x.c,tick=implied(c.a)&want,note=mentions(c.o)&want&~tick,text=mentions(c.n+' . '+c.d+' . '+c.p)&want&~tick&~note,rest=want&~tick&~note&~text,say=[];
       x.box.classList.toggle('hit',!!(tick|note|text));x.flag.hidden=!want;
       if(!want)return;
       if(tick|note|text)hits++;
-      if(tick)say.push('Host lists for this dish: '+names(tick)+'.');
+      if(tick&c.a)say.push('Host lists for this dish: '+names(tick&c.a)+'.');
+      if(tick&~c.a)say.push('Host lists wheat for this dish, and wheat contains gluten.');
       if(note)say.push('The host’s note mentions: '+names(note)+'. Read it and ask your host.');
       if(text)say.push('The menu text mentions: '+names(text)+'. Ask your host.');
       if(rest){
@@ -2672,11 +2676,11 @@ function drawCourses(){
     bind(field(w,'c'+i+'-d','Description',c.d,'textarea','optional'),'d');
     bind(field(w,'c'+i+'-p','Drink pairing',c.p,'input','optional'),'p');
     var fs=el('fieldset');fs.appendChild(el('legend',null,'Allergens in course '+(i+1)));var grid=el('div','checks');
-    AL.forEach(function(name,j){var l=el('label','check'),b=el('input');b.type='checkbox';b.checked=!!(c.a&(1<<j));if(j===0)b.id='c'+i+'-a';b.onchange=function(){unmark(c,'a');c.a=b.checked?c.a|(1<<j):c.a&~(1<<j);c.r=false;rev.checked=false;changed()};l.appendChild(b);l.appendChild(el('span',null,name));grid.appendChild(l)});
-    fs.appendChild(grid);var hp=el('p','err');hp.id='c'+i+'-hint';hp.hidden=true;hp.setAttribute('role','status');fs.appendChild(hp);w.appendChild(fs);
+    AL.forEach(function(name,j){var l=el('label','check'),b=el('input');b.type='checkbox';b.checked=!!(c.a&(1<<j));if(j===0)b.id='c'+i+'-a';b.onchange=function(){var demo=c.e.indexOf('a')>=0;unmark(c,'a');if(demo){c.a=b.checked?1<<j:0;grid.querySelectorAll('input').forEach(function(x,k){x.checked=!!(c.a&(1<<k))});wiped.hidden=false}else c.a=b.checked?c.a|(1<<j):c.a&~(1<<j);c.r=false;rev.checked=false;changed()};l.appendChild(b);l.appendChild(el('span',null,name));grid.appendChild(l)});
+    fs.appendChild(grid);var wiped=el('p','err','The ticks that came with the example are cleared. Tick every allergen in your own dish again.');wiped.id='c'+i+'-wiped';wiped.hidden=true;wiped.setAttribute('role','status');fs.appendChild(wiped);var hp=el('p','err');hp.id='c'+i+'-hint';hp.hidden=true;hp.setAttribute('role','status');fs.appendChild(hp);w.appendChild(fs);
     bind(field(w,'c'+i+'-o','Also contains',c.o,'input','optional: celery, lupin, coconut'),'o');
     var rw=el('div','reviewed'),rl=el('label','check');rev=el('input');rev.type='checkbox';rev.id='c'+i+'-r';rev.checked=c.r;
-    rev.onchange=function(){c.r=rev.checked;changed()};rl.appendChild(rev);rl.appendChild(el('span',null,'I checked this dish'));rw.appendChild(rl);w.appendChild(rw);
+    rev.onchange=function(){c.r=rev.checked;if(c.r)wiped.hidden=true;changed()};rl.appendChild(rev);rl.appendChild(el('span',null,'I checked this dish'));rw.appendChild(rl);w.appendChild(rw);
     box.appendChild(w);hint(i)});
   $('count').textContent=S.k.length+' of '+MAXC;$('add').disabled=S.k.length>=MAXC;
   if(tried)validate(true);
@@ -2718,7 +2722,7 @@ function clearLeftovers(){
 }
 function hint(i){
   var c=S.k[i],p=$('c'+i+'-hint');if(!p)return;
-  var m=mentions([c.n,c.d,c.p,c.o].join(' . '))&~c.a,n=AL.filter(function(_,j){return m&(1<<j)});
+  var m=mentions([c.n,c.d,c.p,c.o].join(' . '))&~implied(c.a),n=AL.filter(function(_,j){return m&(1<<j)});
   p.hidden=!n.length;p.textContent=n.length?'Check this: the words in course '+(i+1)+' point to '+n.join(', ')+', and '+(n.length===1?'that box is':'those boxes are')+' not ticked.':'';
 }
 /* returns the first invalid input, or null */

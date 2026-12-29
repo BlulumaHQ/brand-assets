@@ -9,8 +9,12 @@
   stop before w (0-120; for stop 1, from the meeting point), optional walk "if the stop before is skipped" d (0-120),
   must keep / can skip. All whole numbers. p, s, w are required. A stop with every box blank is not counted.
 - The last stop is where the tour ends: it is never skipped (it may be shortened to its shortest).
-- Position: the stop being left L (0 = not left the meeting point) and a clock time. None set = stop 0 at the start time.
-  Minutes from start T = (time - start) mod 1440; if T > 1260, T - 1440 (so up to 3 h before the start counts as early).
+- Position: the stop being left L (0 = not left the meeting point) and a clock time t. None set = stop 0 at the
+  start time. Choosing a different stop in the list empties the time: no plan until "Leaving now" or a typed time.
+- Time rule, the same for daytime and overnight tours. D as above, m = (t - start) mod 1440:
+  if m <= D + 360 (start to 6 h after the finish) then T = m;
+  else if m >= 1380 (up to 60 min before the start) then T = m - 1440 (early);
+  else no plan, and a message saying the time is not during this tour.
 
 ## Walking
 The plan goes from the position L to the kept stops in order. Raw leg from a (L or the previous kept stop) to kept stop j:
@@ -42,10 +46,13 @@ on a tie, the later stop. Repeat cut times. Must-keep stops can be trimmed, neve
 arrive = previous leave (or position time) + walk; leave = arrive + talk. Talks are never lengthened to use spare time.
 
 ## Editing and data
-Walks describe a pair of stops. After a delete, move or sample clear: a stop whose previous stop changed gets its
-walk blanked (except: after deleting one stop, its typed d becomes its walk) and its d blanked; a stop whose
-two-before changed gets d blanked. Nothing is filled with a guess. Deleting the stop being left resets the position.
-Clear sample data removes stops never changed, blanks tour settings never changed, and resets a sample position.
+Each walk is either typed by the user or from the sample. A typed walk remembers which stops it joined (w: the stop
+before; d: the stop two before and the stop before). Delete, move and sample clear never remove a typed walk: if those
+stops are now different it gets a "Check this walk" note (with "This walk is right", or retype it) and a warning
+under the answer. A sample walk whose stops changed is emptied (except: after deleting one stop, a d that is exactly
+the walk from the new previous stop becomes the sample walk). Nothing is filled with a guess. Deleting or clearing
+the stop being left resets the position. Clear sample data removes stops never changed, blanks tour settings never
+changed, and resets a sample position.
 
 ## Worked example (the sample tour)
 10:00-12:30, 10% slower. Leaving stop 3 at 11:12. Remaining planned 4..7 walks 6, 9, 7, 10; talks 8, 25, 15, 10:

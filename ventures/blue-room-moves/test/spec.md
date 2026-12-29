@@ -39,6 +39,9 @@ clears the request. Undo holds 30 steps. A change from another tab restarts undo
 A cell shows the first 2 characters of the guest label. Proposed caller nights show "+".
 
 ## Sample
-Dates follow today until you have a booking of your own or edit the request (then they are frozen).
-Clear sample data removes untouched sample bookings and rooms; a sample room holding your booking stays.
+Bookings still marked sample (and the sample arrival date until you edit it) move with today, all together. If moving
+them would overlap a booking of yours in the same room, none move and the screen says the sample is old. Editing a
+booking removes its sample mark; Apply moving it does not. Clear sample data removes sample bookings, sample rooms
+(one holding your booking stays) and the caller fields you have not changed.
+Damaged saved data: editing is off until "Start fresh".
 No rounding anywhere: all numbers are whole counts and dates.

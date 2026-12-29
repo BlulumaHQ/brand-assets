@@ -49,6 +49,7 @@ summary{min-height:44px;padding:10px 0;cursor:pointer;color:var(--accent)}
 <section id="answer" class="box" aria-live="polite">
 <p id="headline"></p>
 <p id="sub"></p>
+<p id="walkwarn" class="err"></p>
 </section>
 <div class="box">
 <label for="pos-stop">I am leaving</label><select id="pos-stop"></select>
@@ -155,7 +156,7 @@ function solve(stops,L,T,D,f){
 var KEY="skip-the-fountain.v1",MAXSTOPS=15,MAXNAME=60;
 var $=function(i){return document.getElementById(i);};
 var SF=["name","start","finish","pct","dir"];
-function mk(id,name,p,s,w,d,must){return {id:id,name:name,p:p,s:s,w:w,d:d,must:must,sample:true};}
+function mk(id,name,p,s,w,d,must){return {id:id,name:name,p:p,s:s,w:w,d:d,wf:"",df:"",must:must,sample:true};}
 function sampleState(){return {v:1,seq:7,set:{name:"Old Town morning walk",start:"10:00",finish:"12:30",pct:"10",dir:"slower"},
   touched:{name:false,start:false,finish:false,pct:false,dir:false},
   pos:{left:3,time:"11:12",at:0,sample:true},
@@ -172,7 +173,7 @@ function valid(o){
   var seen={};
   if(!o.stops.every(function(x){
     if(!x||!Number.isSafeInteger(x.id)||x.id<1||x.id>o.seq||seen[x.id])return false;seen[x.id]=1;
-    return str(x.name,MAXNAME)&&["p","s","w","d"].every(function(k){return str(x[k],12);})&&typeof x.must==="boolean"&&typeof x.sample==="boolean";
+    return str(x.name,MAXNAME)&&["p","s","w","d"].every(function(k){return str(x[k],12);})&&str(x.wf,40)&&str(x.df,40)&&typeof x.must==="boolean"&&typeof x.sample==="boolean";
   }))return false;
   var q=o.pos;
   return q===null||(!!q&&(q.left===0||!!seen[q.left])&&time(q.time)&&Number.isSafeInteger(q.at)&&q.at>=0&&typeof q.sample==="boolean");
@@ -180,7 +181,7 @@ function valid(o){
 function clone(o){return JSON.parse(JSON.stringify(o));}
 function pickState(o){var set={},t={};SF.forEach(function(k){set[k]=o.set[k];t[k]=o.touched[k];});
   return {v:1,seq:o.seq,set:set,touched:t,pos:o.pos&&{left:o.pos.left,time:o.pos.time,at:o.pos.at,sample:o.pos.sample},
-    stops:o.stops.map(function(x){return {id:x.id,name:x.name,p:x.p,s:x.s,w:x.w,d:x.d,must:x.must,sample:x.sample};})};}
+    stops:o.stops.map(function(x){return {id:x.id,name:x.name,p:x.p,s:x.s,w:x.w,d:x.d,wf:x.wf,df:x.df,must:x.must,sample:x.sample};})};}
 
 var state=sampleState(),lastRaw=null,damaged=null,history=[],editKey=null,pending=null,cards={},shownIds="";
 function readRaw(){try{return {ok:true,raw:window.localStorage.getItem(KEY)};}catch(e){return {ok:false,raw:null};}}
@@ -221,21 +222,28 @@ function commit(fn){
 }
 function stopById(id){return state.stops.filter(function(s){return s.id===id;})[0];}
 
-/* change the stop list; walks that no longer join the same two stops are emptied, never guessed */
+/* what a walk joins: w = the stop before; d = the stop two before, past the stop before (0 = meeting point) */
+function rel(){var m={};state.stops.forEach(function(s,i){var p=i?state.stops[i-1].id:0,q=i>1?state.stops[i-2].id:(i?0:-1);m[s.id]={prev:p,two:q,w:String(p),d:q+","+p};});return m;}
+function stale(s,k,r){return s[k]!==""&&s[k+"f"]!==""&&s[k+"f"]!==r[s.id][k];}
+/* change the stop list; typed walks are kept and marked for checking, sample walks that no longer fit are emptied */
 function restructure(fn,useDirect){
-  var rel=function(){var m={};state.stops.forEach(function(s,i){m[s.id]=[i?state.stops[i-1].id:0,i>1?state.stops[i-2].id:(i?0:-1)];});return m;};
-  var before=rel(),emptied=[];
+  var before=rel(),emptied=[],check=[];
   fn();
   var after=rel();
   state.stops.forEach(function(s){
-    var a=before[s.id],b=after[s.id];if(!a)return;
-    if(a[0]!==b[0]){
-      if(useDirect&&s.d!==""&&a[1]===b[0])s.w=s.d;else{if(s.w!=="")emptied.push((s.name.trim()||"a stop")+" (was "+s.w+" min)");s.w="";}
-      s.d="";
-    }else if(a[1]!==b[1])s.d="";
+    var a=before[s.id],b=after[s.id];if(!a||(a.prev===b.prev&&a.two===b.two))return;
+    var name=s.name.trim()||"a stop";
+    if(a.prev!==b.prev){
+      if(s.wf===""){
+        if(useDirect&&s.d!==""&&a.two===b.prev){s.w=s.d;s.wf=s.df===""?"":b.w;s.d="";s.df="";}
+        else{if(s.w!=="")emptied.push(name+" (was "+s.w+" min)");s.w="";}
+      }
+    }
+    if(s.df==="")s.d="";
+    if(stale(s,"w",after)||stale(s,"d",after))check.push(name);
   });
   if(state.pos&&state.pos.left&&!stopById(state.pos.left))state.pos=null;
-  return emptied;
+  return {emptied:emptied,check:check};
 }
 
 function mins(v,max){v=v.normalize("NFKC").trim();if(!/^\d{1,4}$/.test(v))return null;var n=Number(v);return n<=max?n:null;}
@@ -268,8 +276,12 @@ function read(){
   if(q){
     if(q.left){r.L=r.used.map(function(s){return s.id;}).indexOf(q.left)+1;if(!r.L)r.errors.pos="The stop you are leaving has no details yet.";}
     var t=clockMin(q.time);
-    if(t===null)r.errors.pos="Type the time you left, or tap Leaving now.";
-    else if(st!==null){r.T=(t-st+1440)%1440;if(r.T>1260)r.T-=1440;}
+    if(t===null)r.errors.pos="Tap Leaving now, or type the time you left.";
+    else if(st!==null&&D!==null&&D>0){
+      var m=(t-st+1440)%1440;
+      if(m<=D+360)r.T=m;else if(m>=1380)r.T=m-1440;
+      else r.errors.pos=clock(t,0)+" is not during this tour, which runs "+clock(st,0)+" to "+clock(fi,0)+". Use a time from 1 hour before the start to 6 hours after the finish.";
+    }
   }
   return r;
 }
@@ -285,6 +297,14 @@ function results(){
     ["p","s","w","d"].forEach(function(k){var t=(b&&b.e[k])||"";c.querySelector(".e-"+k).textContent=t;c.querySelector("[data-f="+k+"]").setAttribute("aria-invalid",t?"true":"false");});
     c.querySelector(".blank").textContent=isBlank(s)?"Empty stop: not counted yet.":"";
   });
+  var links=rel(),check=[];
+  state.stops.forEach(function(s,i){
+    var c=cards[s.id];if(!c)return;
+    var w=stale(s,"w",links),d=i>0&&stale(s,"d",links);
+    c.querySelector(".chk-w").hidden=!w;c.querySelector(".chk-d").hidden=!d;
+    if(w||d)check.push(label(s,i+1));
+  });
+  $("walkwarn").textContent=check.length?"Check the walking time for "+names(check)+" (marked under Stops in order) before you rely on a plan.":"";
   if(!r.stops.length){$("headline").textContent="Add your stops to see a plan.";return;}
   if(Object.keys(r.errors).length||r.bad.length){
     $("headline").textContent="No plan yet.";
@@ -317,7 +337,12 @@ function results(){
 function field(card,id,k,text,mode){
   var d=el("div"),l=el("label",text),i=el("input");i.id=k+"-"+id;l.htmlFor=i.id;i.dataset.f=k;i.autocomplete="off";
   if(mode)i.inputMode=mode;else i.maxLength=MAXNAME;
-  d.appendChild(l);d.appendChild(i);d.appendChild(el("p","","err e-"+k));card.appendChild(d);return d;
+  d.appendChild(l);d.appendChild(i);d.appendChild(el("p","","err e-"+k));
+  if(k==="w"||k==="d"){
+    var n=el("div",undefined,"chk-"+k),b=el("button","This walk is right");b.type="button";b.dataset.act="ok"+k;
+    n.appendChild(el("p","Check this walk: you typed it when the stops before this one were different.","err"));n.appendChild(b);n.hidden=true;d.appendChild(n);
+  }
+  card.appendChild(d);return d;
 }
 function buildStops(){
   var box=$("stops");box.textContent="";cards={};
@@ -373,9 +398,9 @@ function download(name,text){
 function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 function ask(text,fn){pending=fn;$("confirmtext").textContent=text;$("confirm").hidden=false;$("confirm").scrollIntoView({block:"center"});}
 function setPos(left,time){state.pos={left:left,time:time,at:Date.now(),sample:false};}
-function again(a){return a.length?" Type the walk again for: "+a.join(", ")+".":"";}
+function again(c){if(!c)return "";return (c.emptied.length?" Type the walk again for: "+c.emptied.join(", ")+".":"")+(c.check.length?" Check the walk you typed for: "+c.check.join(", ")+".":"");}
 function move(id,d){
-  var emptied=[];
+  var emptied=null;
   if(commit(function(){
     var s=stopById(id);if(!s)return false;
     var i=state.stops.indexOf(s),j=i+d;
@@ -387,11 +412,13 @@ var ACT={
   add:function(){
     $("e-add").textContent="";sync();
     if(state.stops.length>=MAXSTOPS){$("e-add").textContent="The most is "+MAXSTOPS+" stops.";return;}
-    commit(function(){state.seq++;state.stops.push({id:state.seq,name:"",p:"",s:"",w:"",d:"",must:false,sample:false});});say("Stop added.");
+    commit(function(){state.seq++;state.stops.push({id:state.seq,name:"",p:"",s:"",w:"",d:"",wf:"",df:"",must:false,sample:false});});say("Stop added.");
   },
+  okw:function(id){commit(function(){var s=stopById(id);if(!s)return false;s.wf=rel()[id].w;});say("Walk confirmed.");},
+  okd:function(id){commit(function(){var s=stopById(id);if(!s)return false;s.df=rel()[id].d;});say("Walk confirmed.");},
   up:function(id){move(id,-1);},down:function(id){move(id,1);},
   del:function(id){
-    var emptied=[],lost=false;
+    var emptied=null,lost=false;
     if(commit(function(){
       var s=stopById(id);if(!s)return false;
       lost=!!state.pos&&state.pos.left===id;
@@ -404,7 +431,7 @@ var ACT={
   },
   restart:function(){if(commit(function(){if(!state.pos)return false;state.pos=null;}))say("Back to the start of the tour.");},
   clearsample:function(){
-    var emptied=[];
+    var emptied=null;
     if(commit(function(){
       emptied=restructure(function(){state.stops=state.stops.filter(function(s){return !s.sample;});});
       SF.forEach(function(k){if(!state.touched[k]&&k!=="dir")state.set[k]="";});
@@ -459,7 +486,7 @@ function typed(t){
   if(ek!==editKey){snapshot();editKey=ek;}
   if(pos)setPos(state.pos?state.pos.left:0,value);
   else if(k){state.set[k]=value;state.touched[k]=true;}
-  else{s[f]=value;s.sample=false;}
+  else{s[f]=value;s.sample=false;if(f==="w"||f==="d")s[f+"f"]=value.trim()===""?"":rel()[id][f];}
   if(t.value!==value)t.value=value;
   save();$("undo").disabled=false;posUI();sampleUI();results();
   if(!t.isConnected)render();
@@ -472,8 +499,8 @@ document.addEventListener("change",function(e){
     commit(function(){var s=stopById(id);if(!s)return false;s.must=v;s.sample=false;});
     render();
   }else if(t.id==="pos-stop"){
-    var left=Number(t.value),time=$("pos-time").value;
-    commit(function(){if(left&&!stopById(left))return false;setPos(left,time);});
+    var left=Number(t.value);
+    commit(function(){if(left&&!stopById(left))return false;setPos(left,"");});
   }else if(t.id==="import")importFile(t);
 });
 function importFile(input){

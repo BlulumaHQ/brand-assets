@@ -14,7 +14,8 @@ what time it ends.
 - Two order rules: finish-early people first, or fewest people walking. Exact for up to 12 groups and 40 people.
 - Shows for each shot: who walks in, who walks out, who stays, clock times; total walking against the typed order;
   end time and time over or under; when each finish-early person is done; the other rule's walking total.
-- Mark groups as shot; the rest are re-ordered from who is standing there. Optional "time now".
+- Mark groups as shot; the rest are re-ordered from who is standing there. After the first mark, clock times come only
+  from the device clock ("Use the clock") or a typed time; a set time more than 5 minutes old shows a notice.
 - Large-print call list with Copy and Print. Undo, JSON backup and restore. No account; data stays in this browser.
 - Built-in sample (made up: 11 people, 8 groups, 4:00 pm, 15 s per walk): 30 walks in and out against 48 as typed,
   ends about 4:21 pm, grandparents done 4:08 pm, the 2-year-old 4:11 pm. These are sample numbers, not a result
@@ -83,4 +84,5 @@ wording before publishing a quote.
 - "Standing there" means the last group marked shot; a break where everyone leaves has no button.
 - "Finish-early first" can cost extra walking. A finish-early person in a must-be-last group cannot finish early.
 - Same-day times only. Clock times are rounded up to the minute.
+- After a typed time, each new shot mark needs the time again. The stale notice compares time of day only.
 - Tested in Chromium only; no real phone, printer or screen reader.

@@ -360,7 +360,7 @@ function renderAll(){
   if(keep&&$(keep.id)){$(keep.id).focus({preventScroll:true});try{$(keep.id).setSelectionRange(keep.s,keep.e);}catch(x){}}
   renderTerms();renderResults();
 }
-/* a changed sample item is the user's now: fix its relative date */
+/* editing name, type, minutes or priority makes a sample job the user's: fix its relative date. Ticks and done do not. */
 function own(j){if(j.sample){j.done=dateOf(j.done);j.sample=false;}}
 function draft(){var o={};document.querySelectorAll("[data-draft]").forEach(function(i){o[i.dataset.draft]=i.value;});return o;}
 function saveDraft(){try{window.localStorage.setItem(DKEY,JSON.stringify(draft()));}catch(e){}}
@@ -396,8 +396,8 @@ var ACT={
     say(cleared?"Job added. Sample prices removed: type your pro's.":"Job added.");
   },
   del:function(id){commit(function(){var j=jobById(id);if(!j)return false;state.jobs.splice(state.jobs.indexOf(j),1);say("Job deleted. Undo brings it back.");});},
-  done:function(id){commit(function(){var j=jobById(id);if(!j||j.done!=="")return false;own(j);j.done=today();j.main=false;say("Marked done.");});},
-  reopen:function(id){commit(function(){var j=jobById(id);if(!j||j.done==="")return false;own(j);j.done="";state.cur=tkey(j.trade);say("Back on the list.");});},
+  done:function(id){commit(function(){var j=jobById(id);if(!j||j.done!=="")return false;j.done=today();j.main=false;say("Marked done.");});},
+  reopen:function(id){commit(function(){var j=jobById(id);if(!j||j.done==="")return false;j.done="";state.cur=tkey(j.trade);say("Back on the list.");});},
   clearsample:function(){commit(function(){
     state.jobs=state.jobs.filter(function(j){return !j.sample;});
     state.terms.forEach(blankSample);
@@ -448,7 +448,7 @@ document.addEventListener("change",function(e){
   var t=e.target;
   if(t.classList.contains("ismain")){
     var id=Number(t.closest("article").dataset.id),v=t.checked;
-    commit(function(){var j=jobById(id);if(!j){renderAll();return false;}own(j);j.main=v;});
+    commit(function(){var j=jobById(id);if(!j){renderAll();return false;}j.main=v;});
   }else if(t.id==="f-trade"){
     var k=t.value;sync();state.cur=k;editKey=null;save();renderAll();
   }else if(t.id==="import")importFile(t);

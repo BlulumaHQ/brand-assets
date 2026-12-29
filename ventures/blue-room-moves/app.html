@@ -46,9 +46,9 @@ td.s{border-left:2px solid var(--fg)}
 <p>A caller wants several nights and every room looks taken. See which bookings to move so they fit.</p>
 <p class="muted">Ask guests before moving them. This does not connect to booking sites, take payment or send messages. Your data is only on this device, in this browser.</p>
 <div id="storewarn" class="box warn" role="alert" hidden></div>
-<div id="damaged" class="box warn" role="alert" hidden><p>The saved data could not be read. It has not been changed. Download it before you start fresh.</p>
+<div id="damaged" class="box warn" role="alert" hidden><p>The saved data could not be read. It has not been changed. Editing is off so nothing is lost. Download it, then start fresh.</p>
 <button type="button" data-act="dlbad">Download damaged data</button> <button type="button" data-act="fresh">Start fresh</button></div>
-<div id="samplebar" class="box" hidden><p>This is a made-up sample inn.</p><button type="button" data-act="clearsample">Clear sample data</button></div>
+<div id="samplebar" class="box" hidden><p id="sampletext"></p><button type="button" data-act="clearsample">Clear sample data</button></div>
 <section id="answer" class="box" aria-live="polite"><p id="headline"></p><p id="sub"></p><ul id="moves"></ul><p id="extra" class="muted"></p>
 <button type="button" class="main" data-act="apply" id="apply" hidden>Apply this plan</button><p id="e-apply" class="err"></p></section>
 
@@ -224,12 +224,16 @@ function sampleState(){
   var rooms=[["Garden",2,"ground floor"],["Maple",2,""],["Cedar",3,"has tub"],["Loft",4,""]].map(function(r,i){return {id:i+1,name:r[0],sleeps:r[1],tag:r[2],sample:true};});
   var b=[["A.K.",1,1,4,2],["N.D.",1,5,8,2],["P.L.",2,1,3,1],["R.S.",2,5,7,2],["J.D.",3,2,5,2],["E.V.",3,6,8,2],["M.T.",4,-1,4,3],["B.W.",4,5,6,4]];
   var o={v:1,seq:20,rooms:rooms,books:b.map(function(x,i){return {id:i+5,guest:x[0],room:x[1],arrive:"",depart:"",off:[x[2],x[3]],people:x[4],need:"",lock:false,here:false,sample:true};}),
-    req:{arrive:"",off:3,nights:"3",people:"2",need:"",guest:""}};
+    req:{arrive:"",off:3,nights:"3",people:"2",need:"",guest:"",sample:["arrive","nights","people","need"]}};
   follow(o);return o;
 }
-/* sample dates follow today while they still carry an offset */
+/* items still marked sample follow today together, unless that would collide with a booking of yours */
+var stale=false;
 function follow(o){
   var t=T();
+  stale=o.books.some(function(b){return b.off&&o.books.some(function(u){
+    return !u.off&&u.room===b.room&&dnum(u.arrive)<t+b.off[1]&&t+b.off[0]<dnum(u.depart);});});
+  if(stale)return;
   o.books.forEach(function(b){if(b.off){b.arrive=dstr(t+b.off[0]);b.depart=dstr(t+b.off[1]);}});
   if(typeof o.req.off==="number")o.req.arrive=dstr(t+o.req.off);
 }
@@ -245,14 +249,14 @@ function valid(o){
   var q=o.req;
   if(!["arrive","nights","people","need","guest"].every(function(k){return str(q[k],30);}))return false;
   if(q.off!==undefined&&!whole(q.off,0,60))return false;
+  if(q.sample!==undefined&&!(Array.isArray(q.sample)&&q.sample.length<=4&&q.sample.every(function(k){return str(k,10);})))return false;
   var by={};
   return o.books.every(function(b){
     if(!b||!whole(b.id,1,o.seq)||ids[b.id]||!str(b.guest,20)||!b.guest.trim()||!rm[b.room]||!whole(b.people,1,20)||!str(b.need,30))return false;
     if(typeof b.lock!=="boolean"||typeof b.here!=="boolean"||typeof b.sample!=="boolean")return false;
     if(b.off!==undefined&&!(Array.isArray(b.off)&&whole(b.off[0],-30,60)&&whole(b.off[1],-30,90)&&b.off[1]>b.off[0]))return false;
     ids[b.id]=1;
-    var s,e;
-    if(b.off){s=T()+b.off[0];e=T()+b.off[1];}else{s=dnum(b.arrive);e=dnum(b.depart);}
+    var s=dnum(b.arrive),e=dnum(b.depart);
     if(s===null||e===null||e<=s||e-s>365)return false;
     var l=by[b.room]||(by[b.room]=[]);
     if(l.some(function(x){return x[0]<e&&s<x[1];}))return false;
@@ -271,10 +275,10 @@ function load(){
   var o=parseState(r.raw);if(o)state=o;else damaged=r.raw;
 }
 function save(){
-  if(damaged!==null)return;
+  if(damaged!==null)return false;
   var raw=JSON.stringify(state);
-  try{window.localStorage.setItem(KEY,raw);lastRaw=raw;storeWarn("");}
-  catch(e){storeWarn("Not saved: this browser's storage is full or blocked. Your work is still on this screen. Export a copy now.");}
+  try{window.localStorage.setItem(KEY,raw);lastRaw=raw;storeWarn("");return true;}
+  catch(e){storeWarn("Not saved: this browser's storage is full or blocked. Your work is still on this screen. Export a copy now.");return false;}
 }
 function sync(){
   var r=readRaw();
@@ -288,8 +292,6 @@ function sync(){
 }
 function say(m){$("msg").textContent=m;}
 function snapshot(){history.push(clone(state));if(history.length>30)history.shift();}
-/* once you have a booking of your own, sample dates stop moving */
-function freeze(){if(state.books.some(function(b){return !b.sample;})){state.books.forEach(function(b){delete b.off;});delete state.req.off;}}
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
 function room(id){return state.rooms.filter(function(r){return r.id===id;})[0];}
 function book(id){return state.books.filter(function(b){return b.id===id;})[0];}
@@ -398,9 +400,13 @@ function renderReq(){["arrive","nights","people","need","guest"].forEach(functio
 function renderAll(){
   day=todayStr();follow(state);renderReq();renderLists();renderAnswer();
   $("samplebar").hidden=!(state.books.some(function(b){return b.sample;})||state.rooms.some(function(r){return r.sample;}));
-  $("damaged").hidden=damaged===null;$("undo").disabled=!history.length;
+  $("sampletext").textContent=stale?"This sample is old: its dates stayed put so they do not collide with your bookings.":"This is a made-up sample inn.";
+  $("damaged").hidden=damaged===null;
+  Array.prototype.forEach.call(document.querySelectorAll(".wrap button,.wrap input,.wrap select"),function(x){
+    if(!x.closest("#damaged,[data-signup]"))x.disabled=damaged!==null;});
+  $("undo").disabled=damaged!==null||!history.length;
 }
-function commit(msg){freeze();save();renderAll();say(msg);}
+function commit(msg){var ok=save();renderAll();say(ok?msg:msg+" Not saved on this device.");}
 function clearErr(p){Array.prototype.forEach.call(document.querySelectorAll("[id^='e-"+p+"-']"),function(x){x.textContent="";});}
 function clearB(){editB=null;clearErr("b");["guest","arrive","depart","people","need","room"].forEach(function(k){$("b-"+k).value="";});$("b-lock").checked=$("b-here").checked=false;$("btitle").textContent="Add a booking";$("bsave").textContent="Add booking";$("bcancel").hidden=true;}
 function clearR(){editR=null;clearErr("r");["name","sleeps","tag"].forEach(function(k){$("r-"+k).value="";});$("rtitle").textContent="Add a room";$("rsave").textContent="Add room";$("rcancel").hidden=true;}
@@ -474,7 +480,7 @@ var ACT={
     if(!g){$("e-apply").textContent="Type the caller's name or initials under The caller first.";return;}
     if(state.books.length>=MAXB){$("e-apply").textContent="The most is "+MAXB+" bookings. Delete old ones first.";return;}
     snapshot();
-    res.moves.forEach(function(m){var b=state.books[m.i];b.room=state.rooms[m.to].id;b.sample=false;delete b.off;});
+    res.moves.forEach(function(m){var b=state.books[m.i];b.room=state.rooms[m.to].id;});
     var rm=state.rooms[res.room];
     state.books.push({id:++state.seq,guest:g,room:rm.id,arrive:dstr(q.req.s),depart:dstr(q.req.e),people:q.req.people,need:q.req.need.trim(),lock:false,here:false,sample:false});
     state.req={arrive:"",nights:"",people:"",need:"",guest:""};clearB();
@@ -484,7 +490,7 @@ var ACT={
     snapshot();
     state.books=state.books.filter(function(b){return !b.sample;});
     state.rooms=state.rooms.filter(function(r){var used=state.books.some(function(b){return b.room===r.id;});if(used)r.sample=false;return !r.sample;});
-    if(typeof state.req.off==="number")state.req={arrive:"",nights:"",people:"",need:"",guest:state.req.guest};
+    (state.req.sample||[]).forEach(function(k){state.req[k]="";});delete state.req.sample;delete state.req.off;
     clearB();clearR();commit("Sample cleared.");
   },
   yes:function(){var f=pending;pending=null;$("confirm").hidden=true;if(f)f();},
@@ -518,7 +524,8 @@ document.addEventListener("input",function(e){
   if(state.req[k]!==v){
     if(ek!==editKey){snapshot();editKey=ek;}
     state.req[k]=v;
-    if(k!=="guest"){delete state.req.off;state.books.forEach(function(b){delete b.off;});}
+    if(k==="arrive")delete state.req.off;
+    if(state.req.sample)state.req.sample=state.req.sample.filter(function(x){return x!==k;});
     save();
   }
   renderAnswer();$("undo").disabled=!history.length;

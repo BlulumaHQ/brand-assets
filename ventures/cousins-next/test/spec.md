@@ -31,7 +31,15 @@ Bitmask dynamic programme over (groups left, last group): exact for 12 groups. N
 ## Time
 - Step time = moves of that step x seconds + shot minutes x 60. The final walk out adds no time: the formals end when the
   last shot is taken. Walking is added person by person (people who walk together will be faster).
-- Start of the remaining steps = "time now" if filled; else start + the step times of the groups already shot.
+- Before anything is shot, the remaining steps start at "time now" if filled, else at the start time.
+- Once a group is marked shot the start time is never used. With no "time now" there are no clock times and no
+  over/under; the answer and the call list say so and show "Use the clock".
+- On Mark shot or un-mark: if "time now" came from "Use the clock", the device clock is read again; otherwise it is
+  blanked (a typed time is out of date). Un-marking every shot blanks it, and the start time applies again.
+- A filled "time now" is shown as "Time now set at ..."; more than 5 minutes from the device clock (checked every
+  15 s, around midnight too) shows a refresh notice. Copy and print text say what time they count from.
+- A group with nobody: the call list gives the reason instead of "Nothing left to call".
+- Damaged saved data: every edit is refused with "Not saved" until Start fresh.
 - A person is done at the end of their last shot. "Already done" if all their groups are shot.
 - Clock times are shown rounded UP to the next whole minute (12-hour). Past midnight adds "(next day)".
 - Over/under = exact end minus exact finish-by, shown in minutes and seconds (not rounded).

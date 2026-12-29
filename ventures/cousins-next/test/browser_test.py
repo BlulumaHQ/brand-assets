@@ -161,6 +161,49 @@ with sync_playwright() as p:
     cx = b.new_context(); cx.add_init_script("Object.defineProperty(window,'localStorage',{get(){throw new Error('no')}})")
     q, _ = page(ctx=cx); check(q.locator('#storewarn').is_visible() and 'Ends about' in T(q, 'headline'), 'blocked storage works')
 
+    # regressions from review: clock after shooting starts, empty group, damaged data, stale time
+    import datetime
+    def clocked(h, m):
+        cx = b.new_context(viewport={'width': 390, 'height': 844}); cx.clock.install(time=datetime.datetime(2026, 12, 29, h, m)); return page(ctx=cx)[0], cx
+    def tap(g, sel): g.clock.run_for(1300); g.locator(sel).first.click()
+    def timeless(g): return all(' pm' not in T(g, i) for i in ('headline', 'steps', 'early', 'calllist')) and 'No clock times' in T(g, 'headline') and 'NO CLOCK TIMES' in T(g, 'calllist')
+    g, _ = clocked(16, 30)
+    tap(g, 'button[data-act=now]:visible')
+    check('4:51 pm, 21 min over' in T(g, 'headline') and 'Time now set at 4:30 pm' in T(g, 'nowline'), 'clock sample ' + T(g, 'headline'))
+    g.clock.run_for(4 * 60000); tap(g, '#steps [data-act=shot]')
+    check(st(g)['now'] == '16:34' and st(g)['nowSrc'] == 'clock' and ' over ' in T(g, 'headline') and 'under' not in T(g, 'headline'), 'mark shot keeps clock ' + T(g, 'headline'))
+    check('4:00 pm' not in T(g, 'steps') and T(g, 'calllist').startswith('Times counted from 4:34 pm.'), 'no past step times')
+    g.clock.run_for(3 * 60000); tap(g, '#steps [data-act=shot]'); check(st(g)['now'] == '16:37', 'second mark reads clock')
+    g.clock.run_for(60000); tap(g, '[data-act=unshot]'); check(st(g)['now'] == '16:38', 'unmark reads clock')
+    check(not g.locator('#nowstale').is_visible(), 'fresh: no notice')
+    g.clock.run_for(5 * 60000 + 30000); check(not g.locator('#nowstale').is_visible(), '5 min: no notice')
+    g.clock.run_for(2 * 60000); check(g.locator('#nowstale').is_visible() and 'Time now set at 4:38 pm' in T(g, 'nowline'), 'stale notice appears by itself')
+    tap(g, '[data-act=unshotall]'); check(st(g)['now'] == '' and '4:00 pm' in T(g, 'steps') and not g.locator('#nowstale').is_visible(), 'unmark all: planned start')
+    for typed in (True, False):
+        g, _ = clocked(16, 30)
+        if typed: g.fill('#f-now', '16:30')
+        tap(g, '#steps [data-act=shot]')
+        check(st(g)['now'] == '' and timeless(g) and g.locator('#neednow').is_visible(), f'no time after mark, typed={typed}')
+        g.emulate_media(media='print'); check('NO CLOCK TIMES' in g.locator('#calllist').inner_text(), 'print says so'); g.emulate_media(media='screen')
+        tap(g, '#neednow button'); check('Ends about' in T(g, 'headline') and not g.locator('#neednow').is_visible(), 'use the clock restores')
+        g.fill('#f-now', ''); check(timeless(g), 'blanked after shot')
+        g.fill('#f-now', '16:40'); tap(g, '#steps [data-act=shot]'); check(timeless(g), 'typed then mark')
+        tap(g, '[data-act=unshot]'); check(timeless(g), 'unmark without time')
+    g, _ = clocked(0, 2); g.fill('#f-now', '23:59'); check(not g.locator('#nowstale').is_visible(), 'across midnight 3 min')
+    g.fill('#f-now', '23:50'); check(g.locator('#nowstale').is_visible() and 'set at 11:50 pm' in T(g, 'nowline'), 'across midnight 12 min')
+    g, c = page(); click(g, '[data-act=addgroup]')
+    check('No order yet' in T(g, 'calllist') and 'tick at least one person' in T(g, 'calllist') and 'Nothing left' not in T(g, 'calllist'), 'empty group call list')
+    click(g, '[data-act=copy]'); check('No order yet' in T(g, 'msg'), 'empty group copy')
+    g, c = page(); g.evaluate(f"localStorage.setItem('{K}','{{oops')"); g.reload()
+    def refused(n):
+        check('Not saved' in T(g, 'msg') and g.evaluate(f"localStorage.getItem('{K}')") == '{oops', 'damaged refuses ' + n)
+        g.evaluate("document.querySelector('#msg').textContent=''")
+    g.fill('#newperson', 'Zoe'); click(g, '[data-act=addperson]'); refused('add person'); check(g.input_value('#newperson') == 'Zoe', 'typed name kept')
+    click(g, '[data-act=addgroup]'); refused('add group')
+    g.fill('#f-walk', '9'); refused('typing'); check(g.input_value('#f-walk') == '15', 'field restored')
+    click(g, '#steps [data-act=shot]'); refused('mark shot')
+    click(g, '[data-act=fresh]'); g.fill('#newperson', 'Zoe'); click(g, '[data-act=addperson]'); check(T(g, 'msg') == 'Person added.' and any(x['name'] == 'Zoe' for x in st(g)['people']), 'after fresh saves')
+
     # call list, print, form
     g, c = page(); c.grant_permissions(['clipboard-read', 'clipboard-write'])
     click(g, '[data-act=copy]'); g.wait_for_timeout(200)

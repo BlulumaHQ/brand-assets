@@ -86,9 +86,48 @@ with sync_playwright() as p:
     check("old position flagged after a day, plan unchanged", "more than 14 hours" in text(pg, "posnote") and text(pg, "headline") == h)
     with pg.expect_download() as d: pg.click("[data-act=export]")
     check("export name uses local date across new year", d.value.suggested_filename == "skip-the-fountain-2027-01-01.json", d.value.suggested_filename)
-    wait(pg); pg.select_option("#pos-stop", "0"); check("choose stop", saved(pg)["pos"]["left"] == 0)
+    wait(pg); pg.select_option("#pos-stop", "0"); check("choose stop", saved(pg)["pos"]["left"] == 0 and saved(pg)["pos"]["time"] == "")
     pg.click("[data-act=restart]"); check("back to start", saved(pg)["pos"] is None and pg.input_value("#pos-time") == "10:00")
     c.close()
+
+    # review regressions: typed walks survive clear, move and delete
+    note = lambda pg, i, k="w": pg.locator("#stops article").nth(i).locator(".chk-" + k)
+    c, pg = fresh(); fld(pg, 2, "w").fill("4"); fld(pg, 2, "name").fill("Mine"); pg.click("[data-act=clearsample]"); s = saved(pg)["stops"]
+    check("clear keeps typed walk", len(s) == 1 and s[0]["w"] == "4" and fld(pg, 0, "w").input_value() == "4", s)
+    check("clear marks typed walk for checking", note(pg, 0).is_visible() and "Mine" in text(pg, "walkwarn") and "Check the walk you typed" in text(pg, "msg"))
+    pg.reload(); check("mark survives reload", note(pg, 0).is_visible() and fld(pg, 0, "w").input_value() == "4")
+    note(pg, 0).locator("button").click(); check("walk confirmed", note(pg, 0).is_hidden() and text(pg, "walkwarn") == "" and fld(pg, 0, "w").input_value() == "4"); c.close()
+    c, pg = fresh(); fld(pg, 4, "w").fill("9"); fld(pg, 4, "d").fill("12"); delbtn(pg, 3).click(); s = saved(pg)["stops"]
+    check("delete keeps both typed walks", s[3]["name"] == "Cathedral" and s[3]["w"] == "9" and s[3]["d"] == "12", s[3])
+    check("delete marks them", note(pg, 3).is_visible() and note(pg, 3, "d").is_visible() and "Cathedral" in text(pg, "walkwarn"))
+    wait(pg); fld(pg, 3, "w").fill("10"); check("retyping clears the mark", note(pg, 3).is_hidden()); c.close()
+    c, pg = fresh(); fld(pg, 4, "d").fill("12"); delbtn(pg, 3).click(); s = saved(pg)["stops"]
+    check("typed direct walk becomes the walk", s[3]["w"] == "12" and s[3]["d"] == "" and note(pg, 3).is_hidden(), s[3]); c.close()
+    c, pg = fresh(); fld(pg, 2, "w").fill("4"); pg.locator("#stops article").nth(2).locator("[data-act=up]").click(); s = saved(pg)["stops"]
+    check("move keeps typed walk and marks it", s[1]["w"] == "4" and note(pg, 1).is_visible() and s[2]["w"] == "", s[1])
+    wait(pg); pg.locator("#stops article").nth(1).locator("[data-act=down]").click()
+    check("moving back removes the mark", saved(pg)["stops"][2]["w"] == "4" and note(pg, 2).is_hidden()); c.close()
+
+    # changing the stop asks for a new time
+    c, pg = fresh(); pg.select_option("#pos-stop", "5")
+    check("stop change clears time and plan", pg.input_value("#pos-time") == "" and text(pg, "headline") == "No plan yet." and pg.locator("#plan li").count() == 0 and "Leaving now" in text(pg, "sub"))
+    pg.reload(); check("still asking after reload", text(pg, "headline") == "No plan yet.")
+    pg.fill("#pos-time", "11:30"); check("typed time gives a plan", pg.locator("#plan li").count() == 2 and saved(pg)["pos"]["left"] == 5); c.close()
+
+    # times before the start and overnight
+    def at(now, start=None, finish=None):
+        c = context(); pg = c.new_page(); pg.on("pageerror", lambda e: errors.append(str(e)))
+        pg.clock.install(time=now); pg.goto(URL)
+        if start: pg.fill("#f-start", start); pg.fill("#f-finish", finish)
+        pg.select_option("#pos-stop", "0"); pg.wait_for_timeout(10); pg.clock.run_for(1500); pg.click("[data-act=now]")
+        r = (text(pg, "headline"), text(pg, "sub")); c.close(); return r
+    h, sub = at("2026-12-29T06:00:00")
+    check("06:00 for a 10:00 tour: clear message", h == "No plan yet." and sub.startswith("6:00 am is not during this tour") and "late" not in h, (h, sub))
+    h, sub = at("2026-12-29T09:00:00"); check("1 h early is early", "to spare" in h and "late" not in h, (h, sub))
+    h, sub = at("2026-12-29T08:58:00"); check("over 1 h early refused", h == "No plan yet.", h)
+    h, sub = at("2026-12-29T00:10:00", "21:00", "23:30"); check("late past midnight on an evening tour", "min late" in h, (h, sub))
+    h, sub = at("2026-12-29T22:45:00", "23:00", "01:00"); check("overnight: 15 min early is counted as early", "finish 1:10 am (next day), 10 min late" in sub, (h, sub))
+    h, sub = at("2026-12-29T18:00:00", "23:00", "01:00"); check("overnight: afternoon refused", h == "No plan yet.", (h, sub))
 
     # double taps
     for gap in (50, 350, 600, 1000):
@@ -138,7 +177,7 @@ with sync_playwright() as p:
     fld(pg, 0, "name").fill("Héllo 我們"); pg.fill("#f-pct", "25"); pg.fill("#pos-time", "11:20"); wait(pg); before = screen(pg)
     with pg.expect_download() as d: pg.click("[data-act=export]")
     f = tmp / "copy.json"; f.write_bytes(pathlib.Path(d.value.path()).read_bytes()); t = f.read_text()
-    for i, bad in enumerate(["{nope", "[]", "null", '{"v":1}', t.replace('"must": true', '"must": "yes"', 1), t.replace('"seq": ', '"seq": -'), t.replace('"11:20"', '"99:99"'), t.replace('"left": 3', '"left": 99')]):
+    for i, bad in enumerate(["{nope", "[]", "null", '{"v":1}', t.replace('"must": true', '"must": "yes"', 1), t.replace('"seq": ', '"seq": -'), t.replace('"11:20"', '"99:99"'), t.replace('"left": 3', '"left": 99'), t.replace('"wf": ""', '"wf": 1', 1)]):
         (tmp / f"b{i}.json").write_text(bad); pg.set_input_files("#import", str(tmp / f"b{i}.json")); pg.wait_for_timeout(200)
         check(f"bad import {i}", "Nothing was changed" in text(pg, "e-import") and pg.locator("#confirm").is_hidden() and screen(pg) == before)
     wait(pg); pg.click("[data-act=add]"); wait(pg); changed = screen(pg)

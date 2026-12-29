@@ -48,13 +48,16 @@ label.check input[type=radio]{width:24px;height:24px;min-height:0;flex:none;marg
 <p class="muted">Names stay on this device, in this browser. The times are estimates from your own numbers. It does not find or book photographers.</p>
 <div id="storewarn" class="box warn" role="alert" hidden></div>
 <div id="damaged" class="box warn" role="alert" hidden>
-<p>The saved data could not be read. It has not been changed. Download it before you start fresh.</p>
+<p>The saved data could not be read. It has not been changed, and nothing you edit is saved. Download it, then start fresh.</p>
 <button type="button" data-act="dlbad">Download damaged data</button>
 <button type="button" data-act="fresh">Start fresh</button>
 </div>
 <div id="samplebar" class="box" hidden><p>This is a made-up family. Change it, or clear it and type yours.</p><button type="button" data-act="clearsample">Clear sample data</button></div>
 <section id="answer" class="box">
 <p id="headline" aria-live="polite"></p>
+<p id="nowline"></p>
+<p id="nowstale" class="box warn" role="alert" hidden></p>
+<p id="neednow" hidden><button type="button" class="main" data-act="now">Use the clock</button></p>
 <p id="totals"></p>
 <p id="other" class="muted"></p>
 <p id="warns" class="err"></p>
@@ -224,11 +227,11 @@ function compute(state){
   var doneIn=0,doneOut=0,cur=[];
   done.forEach(function(g){doneIn+=diff(g.m,cur).length;doneOut+=diff(cur,g.m).length;cur=g.m;});
   var doneMoves=doneIn+doneOut,ins=doneIn,outs=doneOut;
-  var timed=!t.errors.start&&!t.errors.end&&!t.errors.walk&&!t.errors.now&&!res.badMin.length;
+  res.needNow=done.length>0&&t.now===null;
+  var timed=!res.needNow&&!t.errors.start&&!t.errors.end&&!t.errors.walk&&!t.errors.now&&!res.badMin.length;
   var at=null;
   if(timed){
-    if(t.now!==null)at=t.now;
-    else{at=t.start;cur=[];done.forEach(function(g){at+=(diff(g.m,cur).length+diff(cur,g.m).length)*t.walk+g.secs;cur=g.m;});}
+    at=t.now!==null?t.now:t.start; /* the planned start only before anything is shot (needNow) */
   }
   cur=spot;
   res.steps=order.map(function(g){
@@ -257,7 +260,7 @@ var KEY="cousins-next.v1";
 var PEOPLE=[["Maya (bride)",0],["Theo (groom)",0],["Grandma June",1],["Grandpa Al",1],["Dana (Maya's mom)",0],["Rob (Maya's dad)",0],["Priya (Theo's mom)",0],["Sam (Theo's dad)",0],["Lena (sister)",0],["Milo (age 2)",1],["Jay (brother)",0]];
 var GROUPS=[["Couple + Maya's parents",[1,2,5,6],"1.5"],["Couple + Theo's parents",[1,2,7,8],"1.5"],["Everyone",[1,2,3,4,5,6,7,8,9,10,11],"3"],["Couple + grandparents",[1,2,3,4],"2"],["Maya's family",[1,2,5,6,9,10],"2"],["Theo's family",[1,2,7,8,11],"2"],["Couple + both sets of parents",[1,2,5,6,7,8],"1.5"],["Couple + siblings",[1,2,9,11],"1"]];
 function sampleState(){
-  return {v:1,seq:40,mode:"early",start:"16:00",end:"16:30",walk:"15",now:"",touched:{start:false,end:false,walk:false},
+  return {v:1,seq:40,mode:"early",start:"16:00",end:"16:30",walk:"15",now:"",nowSrc:"",touched:{start:false,end:false,walk:false},
     people:PEOPLE.map(function(p,i){return {id:i+1,name:p[0],early:!!p[1],sample:true};}),
     groups:GROUPS.map(function(g,i){return {id:21+i,name:g[0],members:g[1].slice(),min:g[2],pin:"",sample:true};}),done:[]};
 }
@@ -265,6 +268,7 @@ function str(v,max){return typeof v==="string"&&v.length<=max;}
 function valid(o){
   if(!o||typeof o!=="object"||o.v!==1||!Number.isSafeInteger(o.seq)||o.seq<0)return false;
   if(o.mode!=="early"&&o.mode!=="few")return false;
+  if([undefined,"","clock","typed"].indexOf(o.nowSrc)<0)return false;
   if(!["start","end","walk","now"].every(function(k){return str(o[k],10);}))return false;
   if(!o.touched||!["start","end","walk"].every(function(k){return typeof o.touched[k]==="boolean";}))return false;
   if(!Array.isArray(o.people)||o.people.length>MAXP||!Array.isArray(o.groups)||o.groups.length>MAXG||!Array.isArray(o.done))return false;
@@ -280,7 +284,7 @@ function valid(o){
   return first<=1&&last<=1&&o.done.every(function(x){if(!gid[x]||d[x])return false;d[x]=1;return true;});
 }
 function clone(o){return JSON.parse(JSON.stringify(o));}
-function pick(o){return {v:1,seq:o.seq,mode:o.mode,start:o.start,end:o.end,walk:o.walk,now:o.now,touched:{start:o.touched.start,end:o.touched.end,walk:o.touched.walk},
+function pick(o){return {v:1,seq:o.seq,mode:o.mode,start:o.start,end:o.end,walk:o.walk,now:o.now,nowSrc:o.nowSrc||(o.now?"typed":""),touched:{start:o.touched.start,end:o.touched.end,walk:o.touched.walk},
   people:o.people.map(function(p){return {id:p.id,name:p.name,early:p.early,sample:p.sample};}),
   groups:o.groups.map(function(g){return {id:g.id,name:g.name,members:g.members.slice(),min:g.min,pin:g.pin,sample:g.sample};}),done:o.done.slice()};}
 
@@ -317,8 +321,14 @@ function sync(){
   return true;
 }
 function snapshot(){history.push(clone(state));if(history.length>60)history.shift();}
+function blocked(){
+  if(damaged===null)return false;
+  renderAll();say("Not saved: download the damaged data or tap Start fresh first.");return true;
+}
 function commit(fn){
-  sync();snapshot();editKey=null;
+  sync();
+  if(blocked())return false;
+  snapshot();editKey=null;
   if(fn()===false){history.pop();renderAll();return false;}
   save();renderAll();return true;
 }
@@ -327,6 +337,20 @@ function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=c
 function btn(text,act,id,cls,label){var b=el("button",cls,text);b.type="button";b.dataset.act=act;if(id!==undefined)b.dataset.id=id;if(label)b.setAttribute("aria-label",label);return b;}
 function plural(n,w){return n+" "+w+(n===1?"":"s");}
 var callText="";
+function devNow(){var d=new Date();return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");}
+/* a set time goes stale: say what it is, and warn when the device clock has moved on */
+function renderClock(){
+  var v=hm(state.now),line=$("nowline"),box=$("nowstale");
+  line.textContent=v===null?"":"Time now set at "+clock(v)+".";
+  var d=v===null?0:Math.abs(hm(devNow())-v)/60;d=Math.min(d,1440-d);
+  box.hidden=d<=5;
+  box.textContent=d>5?"This device's clock says "+clock(hm(devNow()))+". The times below are counted from "+clock(v)+": tap Use the clock (under Times) or type the time to refresh them.":"";
+}
+/* after a shot mark changes, an old time is wrong: read the clock again only if the user was using it */
+function retime(){
+  if(state.done.length&&state.nowSrc==="clock")state.now=devNow();
+  else{state.now="";state.nowSrc="";}
+}
 function renderResults(){
   var r=compute(state),t=r.t,n=r.names;
   ["start","end","walk","now"].forEach(function(k){$("e-"+k).textContent=t.errors[k]||"";$("f-"+k).setAttribute("aria-invalid",t.errors[k]?"true":"false");});
@@ -344,6 +368,7 @@ function renderResults(){
       head+=" Ends about "+clock(r.end)+", "+(d>0?dur(d)+" over":d<0?dur(-d)+" under":"exactly on")+" your "+clock(t.end)+" finish.";
     }else if(r.end===null&&r.steps.length){
       var why=Object.keys(t.errors).map(function(k){return t.errors[k];});
+      if(r.needNow)why.unshift("Shooting has started, so give the time now: tap Use the clock, or type it under Times.");
       if(r.badMin.length)why.push("Minutes for "+r.badMin.map(function(g){return "“"+g.name+"”";}).join(", ")+": type 0.1 to 30, one decimal at most.");
       head+=" No clock times yet. "+why.join(" ");
     }
@@ -378,7 +403,11 @@ function renderResults(){
   $("headline").textContent=head;$("totals").textContent=totals;$("other").textContent=other;$("lastout").textContent=lastout;
   $("warns").textContent=warns.join(" ");
   callText=call.join("\n\n");
-  $("calllist").textContent=callText||"Nothing left to call.";
+  if(callText&&r.needNow)callText="NO CLOCK TIMES: shooting has started and no time now is given.\n\n"+callText;
+  else if(callText&&r.end!==null&&r.t.now!==null)callText="Times counted from "+clock(r.t.now)+".\n\n"+callText;
+  $("calllist").textContent=callText||(r.ok?"Nothing left to call.":head);
+  $("neednow").hidden=!(r.needNow&&r.ok&&r.steps.length);
+  renderClock();
   $("copybox").hidden=true;
   $("samplebar").hidden=!(state.people.some(function(p){return p.sample;})||state.groups.some(function(g){return g.sample;}));
   $("damaged").hidden=damaged===null;
@@ -448,14 +477,14 @@ var ACT={
     if(!v){$("e-person").textContent="Type a name or label first.";return;}
     sync();
     if(state.people.length>=MAXP){$("e-person").textContent="The most is "+MAXP+" people.";return;}
-    commit(function(){state.seq++;state.people.push({id:state.seq,name:v,early:false,sample:false});});
+    if(!commit(function(){state.seq++;state.people.push({id:state.seq,name:v,early:false,sample:false});}))return;
     $("newperson").value="";$("e-person").textContent="";say("Person added.");
   },
   addgroup:function(){
     sync();
     if(state.groups.length>=MAXG){$("e-group").textContent="The most is "+MAXG+" groups, so the order can be solved exactly.";return;}
     var id;
-    commit(function(){id=++state.seq;openG[id]=true;state.groups.push({id:id,name:"",members:[],min:"",pin:"",sample:false});});
+    if(!commit(function(){id=++state.seq;openG[id]=true;state.groups.push({id:id,name:"",members:[],min:"",pin:"",sample:false});}))return;
     $("e-group").textContent="";say("Group added at the end. Tick who is in it.");
   },
   delperson:function(id){commit(function(){
@@ -471,11 +500,11 @@ var ACT={
   up:function(id){move(id,-1);},down:function(id){move(id,1);},
   shot:function(id){commit(function(){
     var g=byId(state.groups,id);if(!g||state.done.indexOf(id)>=0)return false;
-    state.done.push(id);g.sample=false;state.now="";say("Marked shot.");
+    state.done.push(id);g.sample=false;retime();say("Marked shot.");
   });},
-  unshot:function(){commit(function(){if(!state.done.length)return false;state.done.pop();state.now="";say("Last shot mark removed.");});},
-  unshotall:function(){commit(function(){if(!state.done.length)return false;state.done=[];state.now="";say("Shot marks cleared.");});},
-  now:function(){commit(function(){var d=new Date();state.now=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");});},
+  unshot:function(){commit(function(){if(!state.done.length)return false;state.done.pop();retime();say("Last shot mark removed.");});},
+  unshotall:function(){commit(function(){if(!state.done.length)return false;state.done=[];retime();say("Shot marks cleared.");});},
+  now:function(){commit(function(){state.now=devNow();state.nowSrc="clock";});},
   clearsample:function(){commit(function(){
     state.groups=state.groups.filter(function(g){return !g.sample;});
     var used={};state.groups.forEach(function(g){g.members.forEach(function(i){used[i]=1;});});
@@ -487,7 +516,7 @@ var ACT={
     say("Sample cleared."+(state.people.length||state.groups.length?" What you changed or used is kept.":""));
   });},
   copy:function(){
-    if(!callText){say("Nothing to copy.");return;}
+    if(!callText){say("Nothing to copy. "+$("calllist").textContent);return;}
     var fail=function(){var b=$("copybox");b.hidden=false;b.value=callText;b.focus();b.select();say("Select the text below and copy it.");};
     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(callText).then(function(){say("Call list copied.");},fail);
     else fail();
@@ -561,7 +590,7 @@ function importFile(input){
     var o=parseState(String(rd.result));
     if(!o){bad();return;}
     ask("Replace your "+plural(state.groups.length,"group")+" with "+plural(o.groups.length,"group")+" from this file? You can undo.",function(){
-      commit(function(){state=o;});say("Copy imported.");
+      if(commit(function(){state=o;}))say("Copy imported.");
     });
   };
   rd.onerror=bad;rd.readAsText(f);
@@ -572,11 +601,12 @@ document.addEventListener("input",function(e){
   var value=t.value,pc=t.closest("[data-pid]"),gc=t.closest("article"),id=pc?Number(pc.dataset.pid):gc?Number(gc.dataset.gid):null;
   if(key)value=value.slice(0,10);
   sync();
+  if(blocked())return;
   var item=null;
   if(!key){item=byId(pc?state.people:state.groups,id);if(!item){renderAll();return;}}
   var ek=key?"set-"+key:cls+id;
   if(ek!==editKey){snapshot();editKey=ek;}
-  if(key){state[key]=value;if(key!=="now")state.touched[key]=true;}
+  if(key){state[key]=value;if(key!=="now")state.touched[key]=true;else state.nowSrc=value?"typed":"";}
   else{item[cls==="gmin"?"min":"name"]=value;item.sample=false;}
   save();
   if(!t.isConnected)renderAll();
@@ -590,5 +620,7 @@ document.addEventListener("focusout",function(){editKey=null;});
 document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.id==="newperson"){e.preventDefault();ACT.addperson();}});
 window.addEventListener("storage",function(e){if(e.key===KEY||e.key===null)sync();});
 load();renderAll();
+setInterval(renderClock,15000);
+document.addEventListener("visibilitychange",renderClock);
 })();
 </script>

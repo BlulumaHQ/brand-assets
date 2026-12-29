@@ -39,8 +39,8 @@ Others with minutes that are not in the best set.
 - Second visit: fee + labour for billed(sum of all left-over minutes), same numbers. One visit, however long.
 
 ## Sample
-Made up; dates are stored as day offsets from today until the item is changed. Any change to a sample job
-(edit, main, done) removes its sample mark. Visit fields carry their own sample mark until typed in.
+Made up; dates are stored as day offsets from today. Editing a sample job's name, type of pro, minutes or
+priority removes its sample mark; ticking main or marking done / not done does not (so Clear removes it). Visit fields carry their own sample mark until typed in.
 Adding a job to a type of pro blanks the visit fields still marked sample (undoable).
 "Clear sample data" removes sample jobs and blanks sample visit fields; nothing else.
 

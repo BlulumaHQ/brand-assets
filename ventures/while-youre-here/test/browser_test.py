@@ -50,7 +50,7 @@ with sync_playwright() as p:
     check('sample answer is the worked example', '3 more jobs fit' in ans(g) and '$205.00' in ans(g) and '$245.00 (+$40.00' in ans(g) and '5 min still unused' in ans(g), ans(g))
     check('sample visit date follows today (+10, crosses year end)', val(g, 't-date') == '2027-01-08', val(g, 't-date'))
     g.evaluate('localStorage.clear()'); tick(g, 2); tick(g, 2)
-    check('ticking a sample job removes its mark', st(g)['jobs'][1]['sample'] is False and not g.is_visible('#job2 .tag'))
+    check('ticking a sample job keeps its mark', st(g)['jobs'][1]['sample'] is True and g.is_visible('#job2 .tag'))
     for w in (375, 390):
         m = fresh(width=w)
         m.evaluate("document.querySelectorAll('details').forEach(d=>d.open=true)")
@@ -79,6 +79,19 @@ with sync_playwright() as p:
     g = fresh(); g.fill('#t-rate', '90'); wait(g); g.click('#job1 summary'); g.fill('#j1-mins', '50'); tap(g, '[data-act=clearsample]')
     s = st(g)
     check('clear keeps a changed sample job and typed rate only', [j['id'] for j in s['jobs']] == [1] and s['terms'] == [dict(s['terms'][0], rate='90', fee='', min='', step='', date='')], s)
+
+    # regression: tick/untick and done/not done never turn made-up jobs into the user's
+    g = fresh(); tick(g, 2); tick(g, 2); tick(g, 3); tap(g, '#job4 [data-act=done]'); tap(g, '#job5 [data-act=done]'); tap(g, '#job5 [data-act=reopen]')
+    tap(g, '#job8 [data-act=reopen]'); tap(g, '[data-act=clearsample]'); s = st(g)
+    check('clear after tick, untick, done, undone leaves no sample job or pick', s['jobs'] == [] and s['terms'] == [] and not g.is_visible('#samplebar') and 'No open jobs' in ans(g) and g.input_value('#protext') == '' and g.locator('article').count() == 0, s)
+    tap(g, '#undo'); s = st(g)
+    check('undo after that clear brings back the samples, still marked, with picks', len(s['jobs']) == 10 and all(j['sample'] for j in s['jobs']) and s['jobs'][2]['main'] and s['jobs'][3]['done'] != '', s)
+    g = fresh(); add(g, 'Mine', '30'); tick(g, 2); tap(g, '[data-act=clearsample]')
+    check('a ticked sample beside an own job is cleared, own job not ticked', [(j['name'], j['main']) for j in st(g)['jobs']] == [('Mine', False)])
+    for sel, v in (('#j2-name', 'x'), ('#j2-mins', '41'), ('#j2-trade', 'Tiler'), ('#j2-pri', '2')):
+        g = fresh(); wait(g); g.click('#job2 summary')
+        g.select_option(sel, v) if sel.endswith('pri') else g.fill(sel, v)
+        check(f'editing {sel[4:]} removes the sample mark', st(g)['jobs'][1]['sample'] is False)
 
     # B dates
     g = fresh(now='2026-12-31T23:59:00')

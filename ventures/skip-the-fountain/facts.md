@@ -11,7 +11,9 @@ that must stay.
 - Takes: start and fixed finish time; group pace (percent slower or faster than the user's walking times); up to 15
   stops with planned minutes, shortest minutes, walk from the stop before, optional walk if that stop is skipped,
   and must keep / can skip.
-- Live: pick the stop being left, then tap "Leaving now" or type a time.
+- Live: pick the stop being left, then tap "Leaving now" or type a time; choosing a stop empties the old time.
+  A time more than 1 hour before the start or more than 6 hours after the finish gets a message, not a plan.
+- Walks you typed are kept when stops are moved, deleted or the sample is cleared, and marked to be checked.
 - Shows the finish if nothing changes and how late, then the plan: skips as few stops as possible, then trims as
   few minutes as possible, then keeps the most talk time, then prefers skipping the later stop. Each remaining stop
   gets walk, arrive, leave and talk minutes. If even the shortest version is late, it says by how much.
@@ -79,6 +81,7 @@ Quotes came through a page-fetch tool; open the page and check the wording befor
 - Walking times are the user's guesses; no allowance is added for crossings or slower walkers beyond the pace setting.
 - Only "leaving a stop" is tracked, not being partway through a talk or a walk. Stops cannot be reordered by the plan.
 - A typed direct walk covers one skipped stop only; two or more in a row add all the walks.
-- Moving or deleting stops (or clearing the sample) empties walks that no longer fit; they must be typed again.
+- After moving or deleting stops (or clearing the sample), sample walks that no longer fit are emptied; typed walks
+  stay with a check note, and the plan uses them until corrected.
 - Clock times only, no dates: a daylight-saving change during an overnight tour is not handled.
 - One tour saved; no sync. Tested in Chromium only; no real phone, no screen reader, no user testing with guides.

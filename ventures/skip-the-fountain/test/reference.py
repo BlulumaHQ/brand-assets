@@ -40,8 +40,13 @@ def expect(case):
     q = case["pos"]; L = T = 0
     if q:
         L = [x["id"] for _, x in used].index(q["left"]) + 1 if q["left"] else 0
-        T = (hm(q["time"]) - start) % 1440
-        if T > 1260: T -= 1440
+        t = hm(q["time"]) if q["time"] else None
+        if t is None: return {"headline": "No plan yet.", "sub": "Tap Leaving now, or type the time you left.", "plan": []}
+        allowed = {(start + k) % 1440: k for k in range(-60, D + 361)}
+        if t not in allowed:
+            c = lambda m: clock(m % 1440, 0)
+            return {"headline": "No plan yet.", "sub": f"{c(t)} is not during this tour, which runs {c(start)} to {c(start + D)}. Use a time from 1 hour before the start to 6 hours after the finish.", "plan": []}
+        T = allowed[t]
     n = len(stops)
     if L == n:
         return {"headline": "Tour over: finished " + (f"{T-D} min late." if T > D else f"{D-T} min early." if T < D else "right on time."), "sub": "", "plan": []}
@@ -94,7 +99,7 @@ def random_case(r, i):
         sh = r.randint(max(0, p - 3), p) if small else r.randint(0, p)
         w = r.randint(0, 3 if small else 15)
         d = str(r.randint(0, 6 if small else 25)) if r.random() < 0.35 else ""
-        stops.append({"id": k + 1, "name": r.choice(["", f"S{k+1}", f"Old <b>{k+1}</b> & co"]), "p": str(p), "s": str(sh), "w": str(w), "d": d, "must": r.random() < 0.25, "sample": False})
+        stops.append({"id": k + 1, "name": r.choice(["", f"S{k+1}", f"Old <b>{k+1}</b> & co"]), "p": str(p), "s": str(sh), "w": str(w), "d": d, "wf": "", "df": "", "must": r.random() < 0.25, "sample": False})
     start = r.choice([r.randrange(1440), r.randrange(1350, 1440)])
     D = r.randint(1, 720) if r.random() < 0.15 else None
     total = sum(int(x["p"]) + int(x["w"]) for x in stops)
@@ -107,12 +112,12 @@ def random_case(r, i):
         L = r.choice([0, r.randint(0, n), r.randint(0, max(0, n - 1))])
         planned = sum(int(x["p"]) + int(x["w"]) for x in stops[:L])
         off = max(-170, min(1250, planned + r.randint(-15, 45)))
-        pos = {"left": L, "time": hhmm(start + off), "at": 0, "sample": False}
+        pos = {"left": L, "time": "" if r.random() < 0.02 else hhmm(start + off), "at": 0, "sample": False}
     return {"v": 1, "seq": 20, "set": {"name": "t", "start": hhmm(start), "finish": hhmm(start + D), "pct": str(pct), "dir": dr},
             "touched": {k: True for k in ("name", "start", "finish", "pct", "dir")}, "pos": pos, "stops": stops}
 
 def main(N, seed):
-    r = random.Random(seed); bad = 0; seen = {"skip": 0, "trim": 0, "late": 0, "over": 0, "next day": 0, "n15": 0}
+    r = random.Random(seed); bad = 0; seen = {"skip": 0, "trim": 0, "late": 0, "over": 0, "next day": 0, "n15": 0, "refused": 0}
     with sync_playwright() as p:
         b = p.chromium.launch(args=["--no-sandbox"]); c = b.new_context(viewport={"width": 390, "height": 844})
         c.route(URL + "*", lambda q: q.fulfill(body=HTML, content_type="text/html; charset=utf-8"))
@@ -126,7 +131,7 @@ def main(N, seed):
                 bad += 1
                 if bad < 4: print("DIFF", i, json.dumps(case), "\n got", got, "\n want", want)
             h = want["headline"]; seen["skip"] += "kip " in h; seen["trim"] += "rim " in h; seen["late"] += h.startswith("Even"); seen["over"] += h.startswith("Tour over")
-            seen["next day"] += "next day" in json.dumps(want); seen["n15"] += len(case["stops"]) == 15
+            seen["next day"] += "next day" in json.dumps(want); seen["n15"] += len(case["stops"]) == 15; seen["refused"] += h == "No plan yet."
         b.close()
     print(f"{N} cases, seed {seed}, {bad} differences, script errors {len(errs)}; coverage {seen}")
     sys.exit(1 if bad or errs else 0)

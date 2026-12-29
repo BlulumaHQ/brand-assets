@@ -55,18 +55,16 @@ def expect(st):
     din = 0; cur = set()
     for g in done: din += len(g['m'] - cur); cur = g['m']
     ins, outs = din, dm - din
-    if st['now']: at = secs(st['now'])
-    else:
-        at = start; cur = set()
-        for g in done: at += len(cur ^ g['m']) * walk + g['secs']; cur = g['m']
+    timed = bool(st['now']) or not done
+    at = secs(st['now']) if st['now'] else start
     cur = spot; steps = []; call = []; E = []
     for i, g in enumerate(seq):
         i_, o_, stay = g['m'] - cur, cur - g['m'], g['m'] & cur
         ins += len(i_); outs += len(o_)
         a = at; at += (len(i_) + len(o_)) * walk + g['secs']; E.append(at)
         no = len(done) + i + 1
-        steps.append([f"{no}. {g['name']} · {clock(a)} to {clock(at)}", f'Walk in ({len(i_)}): {lst(i_)}', f'Walk out ({len(o_)}): {lst(o_)}', f'Stay ({len(stay)}): {lst(stay)}'])
-        call.append(f"{no}. {g['name'].upper()}  {clock(a)}\nCome in: {lst(i_)}\nStay: {lst(stay)}\nFree to go: {lst(o_)}")
+        steps.append([f"{no}. {g['name']}" + (f' · {clock(a)} to {clock(at)}' if timed else ''), f'Walk in ({len(i_)}): {lst(i_)}', f'Walk out ({len(o_)}): {lst(o_)}', f'Stay ({len(stay)}): {lst(stay)}'])
+        call.append(f"{no}. {g['name'].upper()}" + (f'  {clock(a)}' if timed else '') + f"\nCome in: {lst(i_)}\nStay: {lst(stay)}\nFree to go: {lst(o_)}")
         cur = g['m']
     outs += len(cur)
     moves = ins + outs
@@ -74,7 +72,9 @@ def expect(st):
     typed = dm + walked(restm, spot) + len(restm[-1] if restm else spot)
     altn = dm + walked([g['m'] for g in alt], spot) + len(alt[-1]['m'] if alt else spot)
     head = f"Next: {seq[0]['name']}. {len(seq)} group{'s' if len(seq)!=1 else ''} left." if seq else f"All {len(done)} group{'s' if len(done)!=1 else ''} shot."
-    if seq:
+    if seq and not timed:
+        head += ' No clock times yet. Shooting has started, so give the time now: tap Use the clock, or type it under Times.'
+    elif seq:
         d = at - end
         head += f" Ends about {clock(at)}, " + (f'{dur(d)} over' if d > 0 else f'{dur(-d)} under' if d < 0 else 'exactly on') + f' your {clock(end)} finish.'
     diff = typed - moves
@@ -86,14 +86,15 @@ def expect(st):
     for f in flagged:
         places = [i for i, g in enumerate(seq) if f in g['m']]
         if places:
-            p = places[-1]; early_lines.append(f'{names[f]}: done at {clock(E[p])} (shot {len(done)+p+1} of {len(done)+len(seq)})')
+            p = places[-1]; early_lines.append(f'{names[f]}: done {'at ' + clock(E[p]) + ' ' if timed else ''}(shot {len(done)+p+1} of {len(done)+len(seq)})')
         else:
             early_lines.append(f"{names[f]}: " + ('already done' if any(f in g['m'] for g in done) else 'not in any group'))
         l = [g for g in rest if g['pin'] == 'last' and f in g['m']]
         if l: warns.append(f"{names[f]} is in “{l[0]['name']}”, which must be last, so cannot finish early.")
     return dict(head=head, totals=totals, other=other, warns=' '.join(warns), early=early_lines, steps=steps,
                 lastout=f'After the last shot, {len(cur)} walk out (counted above, not timed).' if seq else '',
-                call='\n\n'.join(call) or 'Nothing left to call.',
+                call=(('NO CLOCK TIMES: shooting has started and no time now is given.\n\n' if not timed else f"Times counted from {clock(secs(st['now']))}.\n\n" if st['now'] else '') + '\n\n'.join(call)) if call else 'Nothing left to call.',
+                nowline=f"Time now set at {clock(secs(st['now']))}." if st['now'] else '',
                 done='Already shot: ' + '; '.join(f"{i+1}. {g['name']}" for i, g in enumerate(done)) if done else '')
 
 def case(rng, ng):
@@ -114,18 +115,18 @@ def case(rng, ng):
     e = rng.randint(s + 1, 1439)
     hh = lambda m: f'{m//60:02d}:{m%60:02d}'
     return dict(v=1, seq=500, mode=rng.choice(['early', 'few']), start=hh(s), end=hh(e), walk=str(rng.choice([0, 1, 10, 15, 25, 120, rng.randint(0, 120)])),
-                now=hh(rng.randint(0, 1439)) if rng.random() < .15 else '', touched=dict(start=True, end=True, walk=True), people=people, groups=groups, done=done)
+                now=hh(rng.randint(0, 1439)) if rng.random() < (.6 if done else .15) else '', touched=dict(start=True, end=True, walk=True), people=people, groups=groups, done=done)
 
 READ = """raw=>{localStorage.setItem('cousins-next.v1',raw);window.dispatchEvent(new StorageEvent('storage',{key:'cousins-next.v1'}));
 const t=i=>document.getElementById(i).textContent, ps=s=>[...document.querySelectorAll(s)].map(e=>e.textContent);
-return {head:t('headline'),totals:t('totals'),other:t('other'),warns:t('warns'),early:ps('#early p'),
+return {nowline:t('nowline'),head:t('headline'),totals:t('totals'),other:t('other'),warns:t('warns'),early:ps('#early p'),
 steps:[...document.querySelectorAll('#steps .step')].map(s=>[...s.querySelectorAll('p')].map(p=>p.textContent)),
 lastout:t('lastout'),call:t('calllist'),done:(document.querySelector('#done p')||{}).textContent||''}}"""
 
 def main():
     N = int(sys.argv[1]) if len(sys.argv) > 1 else 2200
     rng = random.Random(7); bad = 0; values = 0
-    sizes = [rng.choice([1, 2, 3, 4, 5, 5, 6, 6, 7]) for _ in range(N)] + [8] * 40 + [9] * 8 + [10] * 2
+    sizes = [rng.choice([1, 2, 3, 4, 5, 5, 6, 6, 7]) for _ in range(N)] + [8] * (N // 55) + [9] * (N // 275) + [10] * (N // 1100)
     with sync_playwright() as p:
         b = p.chromium.launch(executable_path='/usr/bin/google-chrome' if os.path.exists('/usr/bin/google-chrome') else None, args=['--no-sandbox'])
         pg = b.new_page(); errs = []; pg.on('pageerror', lambda x: errs.append(str(x))); pg.goto(APP)

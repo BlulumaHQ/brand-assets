@@ -1,0 +1,599 @@
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,800&family=Sofia+Sans:wght@400;600;700&display=swap');
+:root{--paper:#F7C9B6;--ink:#1F1B2E;--red:#A1201A;--rule:rgba(31,27,46,.32);--tint:#FBDDD0}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.45 'Sofia Sans',system-ui,sans-serif}
+[hidden]{display:none!important}
+.wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+h1,h2,h3{font-family:'Literata',Georgia,serif;margin:0;line-height:1.25}
+h2{font-size:28px;font-weight:800}
+h3{font-size:20px;font-weight:600}
+a{color:var(--ink)}
+.mast{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0 12px;border-bottom:4px solid var(--ink)}
+.mast svg{height:42px;width:auto;display:block}
+.dateline{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 20px;border-bottom:1px solid var(--ink);padding:6px 0;font-size:15px}
+button,.btn{font:700 16px/1 'Sofia Sans',system-ui,sans-serif;min-height:44px;padding:0 16px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);border-radius:0;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button:hover{background:var(--tint)}
+button.primary{background:var(--ink);color:#FFF4EE}
+button.primary:hover{background:#3a3354}
+button.link{border:0;padding:0 8px;text-decoration:underline;text-underline-offset:3px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.notice-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;border-bottom:1px solid var(--ink);padding:4px 0}
+.hero{padding:18px 0 8px;border-bottom:4px double var(--ink)}
+.kicker{font-weight:700;font-size:18px;line-height:1.4;margin:0}
+.heroGrid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:28px;align-items:center}
+.big{font:800 clamp(84px,17vw,220px)/1.02 'Literata',Georgia,serif;letter-spacing:-.03em;margin:4px 0 6px;font-variant-numeric:lining-nums}
+.side{border-left:1px solid var(--ink);padding:0 0 4px 24px}
+.side .count{font:600 34px/1.1 'Literata',Georgia,serif;margin:0 0 6px}
+.side p{margin:4px 0}
+.side .primaryRow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.flag{color:var(--red);font-weight:700}
+.ruler{margin:10px 0 0;width:100%}
+.ruler svg{display:block;width:100%;height:auto;overflow:visible;font-family:'Sofia Sans',system-ui,sans-serif}
+.legend{font-size:15px;margin:2px 0 6px}
+section{padding:26px 0;border-bottom:1px solid var(--ink)}
+.secHead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:12px}
+.row{border-top:1px solid var(--rule);padding:12px 0}
+.row:first-child{border-top:1.5px solid var(--ink)}
+.cols{display:grid;grid-template-columns:28px minmax(0,2.2fr) 1.25fr 1.25fr 1.25fr;gap:4px 16px;align-items:start}
+.colhead{font-weight:700;font-size:15px;padding-bottom:6px}
+.no{font:800 22px/1.2 'Literata',Georgia,serif}
+.vn{font:600 21px/1.2 'Literata',Georgia,serif;overflow-wrap:anywhere}
+.d{font:600 19px/1.25 'Literata',Georgia,serif;font-variant-numeric:lining-nums tabular-nums}
+.sub{font-size:15px;line-height:1.35}
+.lab{display:none;font-size:14px;font-weight:700}
+.warn{margin:6px 0 0 44px;font-size:16px;border-left:3px solid var(--red);padding-left:10px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0 44px}
+details{margin:6px 0 0 44px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 16px;margin:0 0 8px;font-size:16px}
+dt{font-weight:700}dd{margin:0;overflow-wrap:anywhere}
+.empty{border-top:1.5px solid var(--ink);border-bottom:1px solid var(--rule);padding:20px 0}
+.formGrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:32px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px;align-content:start}
+.f{display:flex;flex-direction:column;gap:4px;min-width:0}
+.f.wide{grid-column:1/-1}
+label{font-weight:700;font-size:16px}
+.hint{font-size:14px;line-height:1.35}
+input,select,textarea{font:400 17px/1.3 'Sofia Sans',system-ui,sans-serif;color:var(--ink);background:#FDEBE3;border:1px solid var(--ink);border-radius:0;min-height:46px;padding:8px 10px;width:100%;min-width:0}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:8px}
+input[aria-invalid="true"],select[aria-invalid="true"]{border:3px solid var(--red)}
+.err{color:var(--red);font-weight:700;font-size:15px}
+.preview{border-left:1px solid var(--ink);padding-left:24px;align-self:start}
+.preview .d{font-size:26px}
+.preview dl{grid-template-columns:1fr;gap:0}
+.preview dd{margin-bottom:10px}
+.formActs{grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0}
+.cols3>div{padding:0 22px;border-left:1px solid var(--ink)}
+.cols3>div:first-child{border-left:0;padding-left:0}
+.cols3 p{font-size:16px;margin:8px 0 12px}
+form[data-signup]{display:flex;flex-direction:column;gap:8px}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:15px}
+.check input{width:22px;min-height:22px;flex:0 0 22px}
+.hp{position:absolute;left:-9999px;width:1px;height:1px}
+.fine{font-size:15px;padding:16px 0 30px}
+dialog{border:2px solid var(--ink);background:var(--paper);color:var(--ink);padding:20px;width:min(620px,94vw);max-height:90vh}
+dialog::backdrop{background:rgba(31,27,46,.6)}
+dialog h2{font-size:24px;margin-bottom:10px}
+dialog .fields{margin-bottom:12px}
+dialog textarea{min-height:240px}
+.toast{position:fixed;left:12px;right:12px;bottom:12px;max-width:560px;margin:0 auto;background:var(--ink);color:#FFF4EE;padding:8px 8px 8px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;z-index:5}
+.toast button{color:#FFF4EE;border-color:#FFF4EE}
+.toast button:hover{background:#3a3354}
+@media (max-width:820px){
+ .heroGrid,.formGrid,.cols3{grid-template-columns:1fr}
+ .side,.preview{border-left:0;border-top:1px solid var(--ink);padding:14px 0 6px}
+ .cols3>div{border-left:0;border-top:1px solid var(--ink);padding:16px 0}
+ .cols{grid-template-columns:28px minmax(0,1fr) minmax(0,1fr)}
+ .colhead{display:none}
+ .cols>.c-name{grid-column:2/-1;margin-bottom:6px}
+ .cols>.c-last{grid-column:2}.cols>.c-send{grid-column:3}
+ .cols>.c-miss{grid-column:2/-1;margin-top:4px}
+ .lab{display:block}
+ .warn,.acts,details{margin-left:0}
+}
+@media (max-width:520px){.cols>.c-last,.cols>.c-send,.cols>.c-miss{grid-column:2/-1;margin-top:6px}.fields{grid-template-columns:1fr}.mast svg{height:30px}.wrap{padding:0 16px}.mast button{padding:0 12px}}
+</style>
+<div class="wrap">
+<header class="mast">
+<a href="/sendby-friday" aria-label="Sendby Friday home" id="home"></a>
+<button type="button" class="primary" id="addBtn">Add a contract</button>
+</header>
+<div class="dateline"><span id="todayLine"></span><span>Date math only, not legal advice. Your contract's wording wins.</span></div>
+<div class="notice-bar" id="sampleBar" hidden><span><b>Sample data.</b> These vendors are made up. Dates move with today.</span><button type="button" class="link" id="clearSample">Clear sample data</button></div>
+<div class="notice-bar flag" id="storeWarn" role="alert" hidden></div>
+
+<main>
+<div class="hero" id="hero">
+ <h1 class="kicker" id="kicker">Next notice to send</h1>
+ <div class="heroGrid">
+  <div><p class="big" id="bigDate"></p></div>
+  <div class="side" id="heroSide"></div>
+ </div>
+ <div class="ruler" id="ruler"></div>
+ <p class="legend" id="legend"></p>
+</div>
+
+<section id="formSec" hidden>
+ <div class="secHead"><h2 id="formTitle">Add a contract</h2><span class="sub">Copy the numbers from the renewal clause.</span></div>
+ <form id="cForm" novalidate>
+  <div class="formGrid">
+   <div class="fields">
+    <div class="f wide"><label for="vendor">Vendor</label><input id="vendor" maxlength="80" autocomplete="off" placeholder="Copier company, uniform service, waste hauler"><span class="err" data-err="vendor"></span></div>
+    <div class="f"><label for="end">Current term ends</label><input id="end" type="date" min="2000-01-01" max="2100-12-31"><span class="hint">Four-digit year.</span><span class="err" data-err="end"></span></div>
+    <div class="f"><label for="renew">Then auto-renews for (months)</label><input id="renew" inputmode="numeric" placeholder="12"><span class="err" data-err="renew"></span></div>
+    <div class="f wide"><label for="notice">Notice must be given at least this long before the end</label><div class="pair"><input id="notice" inputmode="numeric" placeholder="60"><select id="noticeUnit" aria-label="Notice unit"><option value="days">days</option><option value="months">months</option></select></div><span class="err" data-err="notice"></span></div>
+    <div class="f wide"><label for="early">Not earlier than this long before the end (optional)</label><div class="pair"><input id="early" inputmode="numeric" placeholder="90"><select id="earlyUnit" aria-label="Earliest notice unit"><option value="days">days</option><option value="months">months</option></select></div><span class="hint">Only if the clause gives a window, such as "no more than 90 and no less than 60 days".</span><span class="err" data-err="early"></span></div>
+    <div class="f"><label for="method">How notice has to be sent</label><select id="method"><option>Certified mail</option><option>Registered letter</option><option>Email</option><option>Vendor portal</option><option>Courier</option><option>Other</option></select></div>
+    <div class="f"><label for="lead">Days to allow for delivery</label><input id="lead" inputmode="numeric" placeholder="7"><span class="hint">Calendar days. Use 0 for email or a portal.</span><span class="err" data-err="lead"></span></div>
+    <div class="f"><label for="monthly">Monthly cost (optional)</label><input id="monthly" inputmode="decimal" placeholder="420"><span class="err" data-err="monthly"></span></div>
+    <div class="f"><label for="file">Where the signed contract is</label><input id="file" maxlength="200" placeholder="Shared drive, Vendors folder"></div>
+   </div>
+   <div class="preview" aria-live="polite"><h3>Dates from what you typed</h3><div id="preview"></div></div>
+   <div class="formActs"><button class="primary" type="submit" id="saveBtn">Save contract</button><button type="button" id="cancelBtn">Cancel</button></div>
+  </div>
+ </form>
+</section>
+
+<section aria-labelledby="listH">
+ <div class="secHead"><h2 id="listH">Contracts by last notice date</h2><span class="sub">Weekends are skipped. Public holidays are not counted, so send earlier around one.</span></div>
+ <div id="list"></div>
+</section>
+<section id="sentSec" aria-labelledby="sentH" hidden>
+ <div class="secHead"><h2 id="sentH">Notice sent</h2></div>
+ <div id="sentList"></div>
+</section>
+
+<section>
+ <div class="cols3">
+  <div><h3>Take the dates with you</h3><p>The calendar file has your send-by date and last notice date for each open contract. Import it again after you change anything.</p><div class="tools"><button type="button" id="icsBtn">Calendar file (.ics)</button><button type="button" id="csvBtn">Spreadsheet (.csv)</button></div></div>
+  <div><h3>Backup</h3><p>Your contracts are stored only in this browser, on this device. Nothing is uploaded. Clearing browser data erases them, so keep a backup file.</p><div class="tools"><button type="button" id="exportBtn">Export backup</button><button type="button" id="importBtn">Import backup</button><button type="button" id="sampleBtn">Show sample data</button></div><input type="file" id="importFile" accept=".json,application/json" hidden></div>
+  <div><h3>Tell us what is missing</h3>
+   <form data-signup data-ok="Thanks. We got your note.">
+    <label for="fbEmail">Email</label><input id="fbEmail" type="email" name="email" required autocomplete="email">
+    <label for="fbNote">What should change?</label><textarea id="fbNote" name="note" rows="3"></textarea>
+    <label class="check"><input type="checkbox" name="consent" value="1" required><span>I agree to receive email updates about this project from Bluluma Design. I can unsubscribe at any time.</span></label>
+    <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <button type="submit">Send feedback</button><p data-msg role="status"></p>
+   </form></div>
+ </div>
+</section>
+</main>
+<p class="fine">Sendby Friday does date arithmetic on what you type. It does not read your contract, give legal advice or send anything. Whether notice counts when it is sent or when it arrives depends on the contract.</p>
+</div>
+
+<dialog id="dlg"></dialog>
+<div class="toast" id="toast" role="status" hidden><span id="toastMsg"></span><button type="button" id="undoBtn">Undo</button></div>
+
+<script>
+(function(){
+'use strict';
+var KEY='sendby-friday:v1';
+var LOGO="<svg role=\"img\" aria-label=\"Sendby Friday\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-4 -14 961 150\"><g transform=\"translate(13.26 -5.30) scale(1.3261)\"><mask id=\"sbf-h\" maskUnits=\"userSpaceOnUse\" x=\"-30\" y=\"-30\" width=\"180\" height=\"170\"><rect x=\"-30\" y=\"-30\" width=\"180\" height=\"170\" fill=\"#fff\"/><path d=\"M114 14L6 92L14 70L-10 58Z\" fill=\"#000\" stroke=\"#000\" stroke-width=\"11\"/></mask><path mask=\"url(#sbf-h)\" fill=\"#1F1B2E\" d=\"M8 4h14v92h-14zM32 4h14v92h-14zM56 4h14v92h-14zM80 4h14v92h-14z\"/><path fill=\"#A1201A\" d=\"M114 14L6 92L14 70L-10 58Z\"/></g><g transform=\"translate(199.4 96.0)\"><path fill=\"#1F1B2E\" d=\"M33.1 1.4Q27.5 1.4 22.6 -0.3Q17.7 -2 14.5 -4.5L13.2 0.6H4.9L3.5 -21.5L12.5 -23Q13.6 -20.2 15.25 -17.7Q16.9 -15.2 19.15 -13.45Q21.4 -11.7 24.15 -10.7Q26.9 -9.7 30 -9.7Q33.1 -9.7 35.1 -10.5Q37.1 -11.3 38.1 -12.75Q39.1 -14.2 39.1 -16.1Q39.1 -18.6 37.6 -20.3Q36.1 -22 33.05 -23.3Q30 -24.6 25.2 -26Q21.5 -27.2 17.8 -28.8Q14.1 -30.4 11.05 -32.9Q8 -35.4 6.25 -39.25Q4.5 -43.1 4.5 -48.8Q4.5 -51.2 5.25 -54.2Q6 -57.2 7.7 -60.2Q9.4 -63.2 12.3 -65.8Q15.2 -68.4 19.6 -69.95Q24 -71.5 30.1 -71.5Q35.4 -71.5 39.05 -70.25Q42.7 -69 46 -66.7L47.2 -71.5H54.5L56.7 -49.2L47.6 -47.4Q45.7 -52.8 42.9 -55.6Q40.1 -58.4 37.1 -59.45Q34.1 -60.5 31.4 -60.5Q28 -60.5 25.6 -58.85Q23.2 -57.2 23.2 -54.1Q23.2 -51.4 24.85 -49.75Q26.5 -48.1 29.5 -46.9Q32.5 -45.7 36.3 -44.5Q40.8 -43.3 44.9 -41.6Q49 -39.9 52.2 -37.35Q55.4 -34.8 57.25 -31Q59.1 -27.2 59.1 -21.6Q59.1 -15.8 56.8 -11.45Q54.5 -7.1 50.7 -4.25Q46.9 -1.4 42.35 0Q37.8 1.4 33.1 1.4Z M91.6 1.4Q82.5 1.4 76.35 -1.85Q70.2 -5.1 67.15 -10.85Q64.1 -16.6 64.1 -24.2Q64.1 -33.6 67.85 -40Q71.6 -46.4 78.25 -49.65Q84.9 -52.9 93.4 -52.9Q100.6 -52.9 105.9 -50.65Q111.2 -48.4 114.05 -43.85Q116.9 -39.3 116.9 -32.8Q116.9 -30.2 116.7 -27.65Q116.5 -25.1 116 -22.9H84.6Q84.8 -19.5 86.35 -17.15Q87.9 -14.8 90.45 -13.65Q93 -12.5 96.4 -12.5Q101.4 -12.5 105 -13.85Q108.6 -15.2 112.2 -17.6L117.8 -10.8Q113.6 -5.6 107.05 -2.1Q100.5 1.4 91.6 1.4ZM84.4 -32H97.9Q98.1 -33.3 98.2 -34.5Q98.3 -35.7 98.3 -36.9Q98.3 -40.1 96.85 -41.9Q95.4 -43.7 92.6 -43.7Q89.8 -43.7 88.05 -42.2Q86.3 -40.7 85.45 -38.05Q84.6 -35.4 84.4 -32Z M122.7 0V-8.3L126.3 -9Q127.8 -9.3 128.3 -10.2Q128.8 -11.1 128.8 -13.8V-35.7Q128.8 -38.7 128.2 -39.85Q127.6 -41 125.4 -41.4L122 -41.9L122.8 -51L144.5 -52.3L146.2 -51.3L147 -42.1H147.4Q149.7 -47.2 154.15 -50.05Q158.6 -52.9 165.3 -52.9Q171.4 -52.9 175.15 -50.65Q178.9 -48.4 180.6 -44.5Q182.3 -40.6 182.3 -35.8V-12.9Q182.3 -10.9 182.85 -10Q183.4 -9.1 185.3 -8.8L188.4 -8.3V0H157.7V-8.2L159.8 -8.6Q161.5 -8.9 161.95 -9.8Q162.4 -10.7 162.4 -12.8V-31Q162.4 -34.3 161.85 -36.25Q161.3 -38.2 160 -39.05Q158.7 -39.9 156.6 -39.9Q154.4 -39.9 152.6 -38.95Q150.8 -38 149.75 -35.7Q148.7 -33.4 148.7 -29.3V-13.1Q148.7 -10.9 149.1 -9.95Q149.5 -9 151.1 -8.7L153.5 -8.2V0Z M214.2 1.4Q207 1.4 202.1 -1.65Q197.2 -4.7 194.75 -10.45Q192.3 -16.2 192.3 -24.2Q192.3 -33 195.3 -39.45Q198.3 -45.9 204.05 -49.4Q209.8 -52.9 217.8 -52.9Q221.5 -52.9 224.2 -52.15Q226.9 -51.4 229.1 -50.3V-61.3Q229.1 -64 228.4 -65.1Q227.7 -66.2 225.1 -66.6L221.4 -67.2L222.3 -76L247.3 -76.7L248.9 -75V-13.4Q248.9 -11.2 249.45 -10.4Q250 -9.6 252.2 -9.2L255.4 -8.5V0.1L231.9 0.7L230.8 -7.3H230.3Q229.1 -5 227.05 -3.05Q225 -1.1 221.85 0.15Q218.7 1.4 214.2 1.4ZM221.2 -9.9Q223.8 -9.9 225.55 -11.1Q227.3 -12.3 228.2 -14.75Q229.1 -17.2 229.1 -20.6V-39.3Q227.3 -40.4 225.5 -41.05Q223.7 -41.7 221.5 -41.7Q218.6 -41.7 216.7 -39.95Q214.8 -38.2 213.95 -34.6Q213.1 -31 213.1 -25.5Q213.1 -20.1 214 -16.65Q214.9 -13.2 216.7 -11.55Q218.5 -9.9 221.2 -9.9Z M274.8 0.3 264.1 0.2V-59.9Q264.1 -63 263.6 -64.3Q263.1 -65.6 260.4 -66L257.4 -66.5L258.1 -75.5L282.3 -76.8L284 -75.7V-45.1L284.4 -44.9Q286.1 -47.4 288.45 -49.15Q290.8 -50.9 293.8 -51.9Q296.8 -52.9 300.1 -52.9Q306.4 -52.9 311 -50.05Q315.6 -47.2 318.15 -41.7Q320.7 -36.2 320.7 -28Q320.7 -19 317.85 -12.4Q315 -5.8 309.35 -2.2Q303.7 1.4 295.1 1.4Q290.3 1.4 286.55 0.05Q282.8 -1.3 279.9 -3.7ZM291.3 -9.8Q294.4 -9.8 296.25 -11.4Q298.1 -13 299 -16.65Q299.9 -20.3 299.9 -26.4Q299.9 -31.8 298.95 -35.15Q298 -38.5 296.2 -40Q294.4 -41.5 291.8 -41.5Q289.2 -41.5 287.45 -40.25Q285.7 -39 284.85 -36.7Q284 -34.4 284 -31V-12.3Q285.3 -11.2 287.2 -10.5Q289.1 -9.8 291.3 -9.8Z M338 23Q331.7 23 327.65 20.15Q323.6 17.3 323.6 12.3Q323.6 8.8 325.8 6.2Q328 3.6 331.7 3.6Q335.2 3.6 336.8 5.1Q338.4 6.6 338.4 8.6Q338.4 9.7 337.9 11.4Q337.4 13.1 336.7 15Q339.6 15.4 341.6 14.3Q343.6 13.2 345.1 10.75Q346.6 8.3 347.9 5L349.2 2.1L331.1 -37Q330.2 -39 329.5 -40.1Q328.8 -41.2 326.9 -41.7L323.8 -42.4L324.8 -51.5H356.2V-42.7L353 -42.3Q350.8 -42 350.35 -40.75Q349.9 -39.5 351.1 -36.7L359.2 -17.2H359.7L367.3 -36.1Q368.3 -38.6 367.95 -40.1Q367.6 -41.6 365.4 -42L361.9 -42.7L363.2 -51.5H385.4V-42.6L382.1 -42Q380.3 -41.6 379.5 -40.45Q378.7 -39.3 377.3 -36.1L361.7 1Q359.5 6.3 357.3 10.4Q355.1 14.5 352.45 17.3Q349.8 20.1 346.3 21.55Q342.8 23 338 23Z M407.6 0V-8.6L411 -9.2Q412.9 -9.6 413.5 -10.55Q414.1 -11.5 414.1 -14.4V-56.2Q414.1 -58.7 413.45 -59.7Q412.8 -60.7 410.8 -61L407.6 -61.5V-70.1H478L454.5 -53.5Q453.2 -56.3 451.85 -57.7Q450.5 -59.1 448.5 -59.6Q446.5 -60.1 443.5 -60.1H434.9V-38.3H438.7Q440.8 -38.3 441.9 -38.8Q443 -39.3 443.65 -40.85Q444.3 -42.4 444.9 -45.3L453 -45.9V-21.6L444.8 -20.4Q444.3 -23.7 443.65 -25.45Q443 -27.2 441.8 -27.8Q440.6 -28.4 438.4 -28.4H434.9V-14.7Q434.9 -11.9 435.45 -10.8Q436 -9.7 438.9 -9.4L445.9 -8.7V0Z M471.2 0V-8.4L474.8 -9Q476.4 -9.3 476.85 -10.3Q477.3 -11.3 477.3 -13.9V-35.2Q477.3 -38.4 476.9 -39.7Q476.5 -41 474.1 -41.4L470.5 -41.9L471.3 -51L492.8 -52.3L494.7 -51.3L495.5 -42.1H495.9Q498 -46.9 502.35 -49.9Q506.7 -52.9 512.2 -52.9Q518.1 -52.9 521.5 -49.7Q524.9 -46.5 524.9 -41.2Q524.9 -37.5 523.75 -34.95Q522.6 -32.4 520.35 -31.1Q518.1 -29.8 515 -29.8Q510.7 -29.8 508.75 -31.55Q506.8 -33.3 506.8 -35.5Q506.8 -36.3 506.95 -37.05Q507.1 -37.8 507.45 -38.85Q507.8 -39.9 508.5 -41.5Q506.4 -42.1 504.4 -41.55Q502.4 -41 500.75 -39.4Q499.1 -37.8 498.15 -35.35Q497.2 -32.9 497.2 -29.6V-13.8Q497.2 -11.3 497.75 -10.3Q498.3 -9.3 500.2 -9.1L506.7 -8.3V0Z M527.7 0V-8.4L531.6 -9Q533.2 -9.3 533.75 -10.25Q534.3 -11.2 534.3 -13.9V-35.1Q534.3 -38.5 533.65 -39.7Q533 -40.9 530.7 -41.3L527.4 -41.9L528.1 -50.9L552.5 -52.2L554.1 -51.2V-13.8Q554.1 -11.6 554.5 -10.5Q554.9 -9.4 556.8 -9L560.6 -8.3V0Z M586.7 1.4Q579.5 1.4 574.6 -1.65Q569.7 -4.7 567.25 -10.45Q564.8 -16.2 564.8 -24.2Q564.8 -33 567.8 -39.45Q570.8 -45.9 576.55 -49.4Q582.3 -52.9 590.3 -52.9Q594 -52.9 596.7 -52.15Q599.4 -51.4 601.6 -50.3V-61.3Q601.6 -64 600.9 -65.1Q600.2 -66.2 597.6 -66.6L593.9 -67.2L594.8 -76L619.8 -76.7L621.4 -75V-13.4Q621.4 -11.2 621.95 -10.4Q622.5 -9.6 624.7 -9.2L627.9 -8.5V0.1L604.4 0.7L603.3 -7.3H602.8Q601.6 -5 599.55 -3.05Q597.5 -1.1 594.35 0.15Q591.2 1.4 586.7 1.4ZM593.7 -9.9Q596.3 -9.9 598.05 -11.1Q599.8 -12.3 600.7 -14.75Q601.6 -17.2 601.6 -20.6V-39.3Q599.8 -40.4 598 -41.05Q596.2 -41.7 594 -41.7Q591.1 -41.7 589.2 -39.95Q587.3 -38.2 586.45 -34.6Q585.6 -31 585.6 -25.5Q585.6 -20.1 586.5 -16.65Q587.4 -13.2 589.2 -11.55Q591 -9.9 593.7 -9.9Z M647.9 1.4Q640.2 1.4 636 -2.35Q631.8 -6.1 631.8 -12.3Q631.8 -18.5 635 -21.9Q638.2 -25.3 644.7 -26.8Q651.2 -28.3 661 -28.6V-35.2Q661 -38.7 660.45 -40.95Q659.9 -43.2 658.35 -44.25Q656.8 -45.3 653.9 -45.3Q651.9 -45.3 649.9 -44.8Q647.9 -44.3 646.5 -43.4Q647.4 -41.9 648 -40.7Q648.6 -39.5 648.85 -38.65Q649.1 -37.8 649.1 -37Q649.1 -34.7 646.95 -33.1Q644.8 -31.5 640.4 -31.5Q636.6 -31.5 634.75 -33.3Q632.9 -35.1 632.9 -38Q632.9 -42.3 635.9 -45.65Q638.9 -49 644.4 -50.9Q649.9 -52.8 657.4 -52.8Q665.5 -52.8 670.65 -50.7Q675.8 -48.6 678.3 -44.25Q680.8 -39.9 680.8 -33.2V-14Q680.8 -11.7 681.55 -10.6Q682.3 -9.5 684.2 -9.5Q685.2 -9.5 686.1 -9.7Q687 -9.9 687.8 -10.2L689.3 -3.4Q687.1 -1.6 683.45 -0.1Q679.8 1.4 675.5 1.4Q670.3 1.4 667.2 -0.9Q664.1 -3.2 663.2 -6.6Q662.2 -4.7 660.2 -2.85Q658.2 -1 655.2 0.2Q652.2 1.4 647.9 1.4ZM655.5 -8.4Q657.3 -8.4 658.5 -9.1Q659.7 -9.8 660.35 -11.15Q661 -12.5 661 -14.4V-21.2Q657.6 -21.2 655.4 -20.5Q653.2 -19.8 652.15 -18.25Q651.1 -16.7 651.1 -14.2Q651.1 -11.7 652.1 -10.05Q653.1 -8.4 655.5 -8.4Z M703.3 23Q697 23 692.95 20.15Q688.9 17.3 688.9 12.3Q688.9 8.8 691.1 6.2Q693.3 3.6 697 3.6Q700.5 3.6 702.1 5.1Q703.7 6.6 703.7 8.6Q703.7 9.7 703.2 11.4Q702.7 13.1 702 15Q704.9 15.4 706.9 14.3Q708.9 13.2 710.4 10.75Q711.9 8.3 713.2 5L714.5 2.1L696.4 -37Q695.5 -39 694.8 -40.1Q694.1 -41.2 692.2 -41.7L689.1 -42.4L690.1 -51.5H721.5V-42.7L718.3 -42.3Q716.1 -42 715.65 -40.75Q715.2 -39.5 716.4 -36.7L724.5 -17.2H725L732.6 -36.1Q733.6 -38.6 733.25 -40.1Q732.9 -41.6 730.7 -42L727.2 -42.7L728.5 -51.5H750.7V-42.6L747.4 -42Q745.6 -41.6 744.8 -40.45Q744 -39.3 742.6 -36.1L727 1Q724.8 6.3 722.6 10.4Q720.4 14.5 717.75 17.3Q715.1 20.1 711.6 21.55Q708.1 23 703.3 23Z\"/><path fill=\"#A1201A\" d=\"M567 -81L534 -56L537 -65.5L527 -70Z\"/></g></svg>";
+var $=function(id){return document.getElementById(id)};
+var MS=864e5;
+var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+var MONTH=['January','February','March','April','May','June','July','August','September','October','November','December'];
+var DOW=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+
+/* ---------- date math: a date is a whole day number, so clocks and time zones cannot shift it ---------- */
+function num(y,m,d){var t=new Date(0);t.setUTCFullYear(y,m-1,d);return Math.round(t.getTime()/MS)}
+function parts(n){var t=new Date(n*MS);return{y:t.getUTCFullYear(),m:t.getUTCMonth()+1,d:t.getUTCDate(),w:t.getUTCDay()}}
+function iso(n){var p=parts(n);return String(p.y).padStart(4,'0')+'-'+String(p.m).padStart(2,'0')+'-'+String(p.d).padStart(2,'0')}
+/* returns {n} or {e}; rejects short years, years outside 2000-2100 and days that do not exist */
+function parseDate(s){
+ var m=/^(\d+)-(\d\d)-(\d\d)$/.exec(String(s||''));
+ if(!m)return{e:'Enter a full date: month, day and four-digit year.'};
+ var y=Number(m[1]);
+ if(y<2000||y>2100)return{e:'The year reads as '+y+'. Type all four digits, from 2000 to 2100.'};
+ var n=num(y,Number(m[2]),Number(m[3])),p=parts(n);
+ if(p.m!==Number(m[2])||p.d!==Number(m[3]))return{e:'That day does not exist.'};
+ return{n:n};
+}
+/* same day number k months away; a shorter month uses its last day */
+function addMonths(n,k){var p=parts(n),t=p.y*12+(p.m-1)+k,y=Math.floor(t/12),m=t-y*12+1,last=parts(num(y,m+1,0)).d;return num(y,m,Math.min(p.d,last))}
+function back(end,q,unit){return unit==='months'?addMonths(end,-q):end-q}
+function isWknd(n){var w=parts(n).w;return w===0||w===6}
+function prevBiz(n){while(isWknd(n))n--;return n}
+function nextBiz(n){while(isWknd(n))n++;return n}
+function today(){var t=new Date();return num(t.getFullYear(),t.getMonth()+1,t.getDate())}
+function compute(c,k){
+ var start=parseDate(c.end).n,end=addMonths(start,k*c.renew);
+ var last=back(end,c.notice,c.noticeUnit);
+ var opens=c.early==null?null:back(end,c.early,c.earlyUnit);
+ var raw=last-c.lead,send=prevBiz(raw),tight=false;
+ if(opens!==null&&send<opens){tight=true;send=nextBiz(opens);if(send>last)send=opens}
+ return{end:end,last:last,opens:opens,raw:raw,send:send,tight:tight,renewsTo:addMonths(start,(k+1)*c.renew),
+  cost:c.monthly==null?null:Math.round(c.monthly*c.renew*100)/100};
+}
+function fmt(n){var p=parts(n);return DOW[p.w].slice(0,3)+',\u00a0'+MON[p.m-1]+'\u00a0'+p.d+',\u00a0'+p.y}
+function fmtShort(n){var p=parts(n);return MON[p.m-1]+' '+p.d}
+function fmtLong(n){var p=parts(n);return MONTH[p.m-1]+' '+p.d+', '+p.y}
+function money(v){return '$'+Number(v).toLocaleString('en-US',{maximumFractionDigits:2})}
+function plural(n,w){return n+' '+w+(n===1?'':'s')}
+function away(d){return d===0?'today':d===1?'tomorrow':d>0?'in '+plural(d,'day'):plural(-d,'day')+' ago'}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+
+/* ---------- validation, shared by the form and by backup import ---------- */
+var METHODS=['Certified mail','Registered letter','Email','Vendor portal','Courier','Other'];
+function intIn(s,lo,hi){s=String(s).trim();if(!/^\d+$/.test(s))return null;var v=Number(s);return v>=lo&&v<=hi?v:null}
+function validate(r){
+ var e={},c={};
+ c.vendor=String(r.vendor||'').trim().slice(0,80);if(!c.vendor)e.vendor='Name the vendor.';
+ var d=parseDate(r.end);if(d.e)e.end=d.e;else c.end=iso(d.n);
+ c.renew=intIn(r.renew,1,120);if(c.renew===null)e.renew='Whole months from 1 to 120.';
+ c.noticeUnit=r.noticeUnit==='months'?'months':'days';
+ c.notice=intIn(r.notice,1,c.noticeUnit==='months'?36:730);
+ if(c.notice===null)e.notice=c.noticeUnit==='months'?'Whole months from 1 to 36.':'Whole days from 1 to 730.';
+ c.earlyUnit=r.earlyUnit==='months'?'months':'days';
+ if(r.early==null||String(r.early).trim()==='')c.early=null;
+ else{c.early=intIn(r.early,1,c.earlyUnit==='months'?36:730);
+  if(c.early===null)e.early=c.earlyUnit==='months'?'Whole months from 1 to 36, or leave it empty.':'Whole days from 1 to 730, or leave it empty.';
+  else if(!e.end&&!e.notice&&back(d.n,c.early,c.earlyUnit)>back(d.n,c.notice,c.noticeUnit))e.early='This would open the window after the last notice date. It should be the longer of the two periods.'}
+ c.method=METHODS.indexOf(r.method)>=0?r.method:'Other';
+ c.lead=intIn(r.lead,0,60);if(c.lead===null)e.lead='Whole days from 0 to 60.';
+ var mo=r.monthly==null?'':String(r.monthly).replace(/[$,\s]/g,'');
+ if(mo==='')c.monthly=null;
+ else if(/^\d+(\.\d{1,2})?$/.test(mo)&&Number(mo)<=1000000)c.monthly=Number(mo);
+ else{e.monthly='A number from 0 to 1,000,000, or leave it empty.';c.monthly=null}
+ c.file=String(r.file||'').trim().slice(0,200);
+ return{ok:!Object.keys(e).length,c:c,errors:e};
+}
+function cleanSent(s){
+ if(!s)return null;var d=parseDate(s.date);if(d.e)return false;
+ return{date:iso(d.n),method:String(s.method||'').slice(0,40),conf:String(s.conf||'').slice(0,80)};
+}
+function cleanRecord(x){
+ if(!x||typeof x!=='object')return null;
+ var v=validate(x);if(!v.ok)return null;
+ var c=v.c;c.id=/^[a-z0-9]{1,24}$/.test(x.id)?x.id:uid();
+ c.cycle=Number.isInteger(x.cycle)&&x.cycle>=0&&x.cycle<=2400?x.cycle:0;
+ c.sent=cleanSent(x.sent);if(c.sent===false)return null;
+ c.history=(Array.isArray(x.history)?x.history:[]).slice(-40).map(function(h){return String(h).slice(0,240)});
+ c.s=x.s===true;
+ return c;
+}
+function uid(){return Math.random().toString(36).slice(2,10)}
+
+/* ---------- storage ---------- */
+var items=[],storageOk=true;
+function warnStore(t){$('storeWarn').textContent=t;$('storeWarn').hidden=false}
+function sample(){
+ var t=today();
+ function mk(vendor,endIn,renew,notice,unit,early,method,lead,monthly,file,sent){
+  return{id:uid(),vendor:vendor,end:iso(t+endIn),renew:renew,notice:notice,noticeUnit:unit,early:early,earlyUnit:'days',method:method,lead:lead,monthly:monthly,file:file,cycle:0,sent:sent||null,history:[],s:true};
+ }
+ return[
+  mk('Harbor Copy Co. (copier lease)',83,12,60,'days',null,'Certified mail',7,420,'Filing cabinet, drawer 2'),
+  mk('Ridgeline Uniform Service',145,60,90,'days',180,'Certified mail',7,610,'Shared drive > Vendors'),
+  mk('Bluebin Waste Hauling',192,36,3,'months',null,'Registered letter',10,285,'Shared drive > Vendors'),
+  mk('Gatepost Security Monitoring',290,12,60,'days',null,'Email',0,89,'Email from Sept, saved as PDF'),
+  mk('Tallybook Software (15 seats)',57,12,30,'days',null,'Vendor portal',0,375,'Admin account > Billing',{date:iso(t-4),method:'Vendor portal',conf:'TB-20931'})
+ ];
+}
+function load(){
+ var raw=null;
+ try{raw=localStorage.getItem(KEY)}catch(e){storageOk=false;warnStore('This browser is blocking storage. You can use the page, but nothing will be saved.')}
+ if(raw===null){items=sample();return}
+ try{
+  var d=JSON.parse(raw);if(!d||!Array.isArray(d.items))throw 0;
+  items=[];var bad=0;d.items.forEach(function(x){var c=cleanRecord(x);if(c)items.push(c);else bad++});
+  if(bad){try{localStorage.setItem(KEY+':unreadable',raw)}catch(e){}warnStore(plural(bad,'saved contract')+' could not be read. A copy of the old data was kept in this browser.')}
+ }catch(e){
+  items=[];try{localStorage.setItem(KEY+':unreadable',raw)}catch(x){}
+  warnStore('The saved data could not be read. A copy was kept in this browser. Import a backup file to restore it.');
+ }
+}
+function save(){
+ if(!storageOk)return;
+ try{localStorage.setItem(KEY,JSON.stringify({v:1,items:items}))}catch(e){warnStore('Saving failed. The browser storage may be full or blocked. Export a backup now.')}
+}
+
+/* ---------- views ---------- */
+function state(c,t){
+ var x=compute(c,c.cycle);
+ x.c=c;x.status=c.sent?'sent':t>x.last?'missed':t>x.send?'late':'open';
+ return x;
+}
+function views(){var t=today();return items.map(function(c){return state(c,t)}).sort(function(a,b){return a.last-b.last||a.send-b.send||a.c.vendor.localeCompare(b.c.vendor)})}
+function warnings(x,t){
+ var w=[],c=x.c;
+ if(x.status==='missed'){
+  w.push('<b class="flag">The last notice date has passed.</b> Unless notice went in, check whether this renewed through '+fmt(x.renewsTo)+'.');
+  return w;
+ }
+ if(x.tight)w.push('<b class="flag">Not enough room to mail.</b> '+plural(c.lead,'day')+' for delivery does not fit inside the window that opens '+fmt(x.opens)+'. Send as soon as it opens and use the fastest method the contract allows.');
+ if(x.status==='late')w.push('<b class="flag">The send-by date has passed.</b> Send now by the fastest method the contract allows. Notice has to count by '+fmt(x.last)+'.');
+ if(isWknd(x.last))w.push('<b class="flag">The last notice date is a '+DOW[parts(x.last).w]+'.</b> Do not count on Monday. Plan for it to arrive by '+fmt(prevBiz(x.last))+'.');
+ if(!x.tight&&x.send!==x.raw)w.push('Send-by moved back from '+DOW[parts(x.raw).w]+', '+fmtShort(x.raw)+' to '+DOW[parts(x.send).w]+', '+fmtShort(x.send)+' because of the weekend.');
+ if(x.opens!==null&&t<x.opens)w.push('Do not send before '+fmt(x.opens)+', when the notice window opens.');
+ return w;
+}
+function missText(x){
+ return '<span class="d">'+fmt(x.renewsTo)+'</span><div class="sub">'+(x.cost===null?'No monthly cost entered':'About '+money(x.cost)+' more (estimate)')+'</div>';
+}
+function row(x,i,t){
+ var c=x.c,w=x.status==='sent'?[]:warnings(x,t),id=esc(c.id);
+ var sentLine='';
+ if(c.sent){
+  var sd=parseDate(c.sent.date).n;
+  sentLine='<div class="warn" style="border-color:var(--ink)"><b>Sent '+esc(fmt(sd))+'</b> by '+esc(c.sent.method)+(c.sent.conf?', confirmation '+esc(c.sent.conf):', no confirmation number recorded')+'. Ask the vendor to confirm in writing that the contract will end '+esc(fmt(x.end))+'.'+
+   (sd>x.last?' <b class="flag">Recorded after the last notice date of '+esc(fmt(x.last))+'.</b>':'')+
+   (x.opens!==null&&sd<x.opens?' <b class="flag">Recorded before the window opened on '+esc(fmt(x.opens))+'. Check that it counts.</b>':'')+'</div>';
+ }
+ var acts=c.sent
+  ?'<button type="button" data-a="unsend" data-id="'+id+'">Remove sent record</button>'
+  :(x.status==='missed'
+    ?'<button type="button" data-a="sent" data-id="'+id+'">I did send it</button><button type="button" data-a="roll" data-id="'+id+'">Roll to next term</button>'
+    :'<button type="button" data-a="letter" data-id="'+id+'">Draft the letter</button><button type="button" data-a="sent" data-id="'+id+'">Mark notice sent</button><button type="button" data-a="keep" data-id="'+id+'">Keep it</button>');
+ acts+='<button type="button" class="link" data-a="edit" data-id="'+id+'">Edit</button><button type="button" class="link" data-a="del" data-id="'+id+'">Delete</button>';
+ return '<article class="row" data-row="'+id+'"><div class="cols"><div class="no">'+(i===null?'':i)+'</div>'+
+  '<div class="c-name"><div class="vn">'+esc(c.vendor)+'</div><div class="sub">Term ends '+fmt(x.end)+'. '+esc(c.method)+'.'+(c.s?' Sample.':'')+'</div></div>'+
+  '<div class="c-last"><span class="lab">Last notice date</span><span class="d" data-v="last">'+fmt(x.last)+'</span><div class="sub">'+away(x.last-t)+'</div></div>'+
+  '<div class="c-send"><span class="lab">Send by</span><span class="d'+(x.status==='late'?' flag':'')+'" data-v="send">'+(c.sent?'Done':x.status==='missed'?'Passed':fmt(x.send))+'</span><div class="sub">'+(c.sent||x.status==='missed'?'':away(x.send-t))+'</div></div>'+
+  '<div class="c-miss"><span class="lab">'+(c.sent?'Would have renewed to':'If missed, renews to')+'</span>'+missText(x)+'</div></div>'+
+  w.map(function(s){return '<div class="warn">'+s+'</div>'}).join('')+sentLine+
+  '<details><summary>Window, file and history</summary><dl>'+
+  '<dt>Notice rule</dt><dd>At least '+plural(c.notice,c.noticeUnit==='months'?'month':'day')+' before '+fmt(x.end)+'</dd>'+
+  '<dt>Window opens</dt><dd>'+(x.opens===null?'No earliest date entered':fmt(x.opens))+'</dd>'+
+  '<dt>Delivery allowance</dt><dd>'+plural(c.lead,'calendar day')+'</dd>'+
+  '<dt>Monthly cost</dt><dd>'+(c.monthly===null?'Not entered':money(c.monthly)+' &times; '+plural(c.renew,'month')+' renewal')+'</dd>'+
+  '<dt>Contract file</dt><dd>'+(c.file?esc(c.file):'Not entered')+'</dd>'+
+  (c.history.length?'<dt>History</dt><dd>'+c.history.map(esc).join('<br>')+'</dd>':'')+
+  '</dl></details><div class="acts">'+acts+'</div></article>';
+}
+var head='<div class="cols colhead" aria-hidden="true"><div></div><div>Vendor</div><div>Last notice date</div><div>Send by</div><div>If missed, renews to</div></div>';
+function render(){
+ var t=today(),all=views(),open=all.filter(function(x){return x.status!=='sent'}),sent=all.filter(function(x){return x.status==='sent'});
+ $('todayLine').textContent='Today is '+fmtLong(t)+', a '+DOW[parts(t).w];
+ $('sampleBar').hidden=!items.some(function(c){return c.s});
+ $('list').innerHTML=open.length?head+open.map(function(x,i){return row(x,i+1,t)}).join(''):
+  '<div class="empty">'+(items.length?'Every contract here has a notice recorded.':'No contracts yet. Take the one you worry about most, open it to the renewal clause, then choose <b>Add a contract</b>.')+'</div>';
+ $('sentSec').hidden=!sent.length;
+ $('sentList').innerHTML=head+sent.map(function(x){return row(x,null,t)}).join('');
+ hero(open,t);
+}
+function hero(open,t){
+ var live=open.filter(function(x){return x.status!=='missed'}).sort(function(a,b){return a.send-b.send||a.last-b.last});
+ var missed=open.length-live.length,n=live[0];
+ var miss=missed?'<p class="flag">'+plural(missed,'contract')+' in the list passed the last notice date.</p>':'';
+ if(!n){
+  $('kicker').textContent='Next notice to send';
+  $('bigDate').textContent=missed?'Check':'No date';
+  $('heroSide').innerHTML=miss+'<p>'+(items.length?'No open send-by date is coming up.':'Add a contract and the next date to send shows here.')+'</p><div class="primaryRow"><button type="button" data-a="new">Add a contract</button></div>';
+  $('ruler').innerHTML='';$('legend').textContent='';return;
+ }
+ var late=n.status==='late',d=n.send-t;
+ $('kicker').textContent='Next notice to send: '+n.c.vendor;
+ $('bigDate').textContent=late?'Now':fmtShort(n.send)+(d>330?', '+parts(n.send).y:'');
+ $('bigDate').className='big'+(late||d<=7?' flag':'');
+ var w=warnings(n,t);
+ $('heroSide').innerHTML='<p class="count">'+(late?'Send-by was '+fmtShort(n.send):d===0?'Send it today':'In '+plural(d,'day'))+'</p>'+(late?'':'<p><b>'+DOW[parts(n.send).w]+', '+fmtLong(n.send)+'</b></p>')+
+  '<p>'+esc(n.c.method)+'. Last notice date: <b>'+fmt(n.last)+'</b>.</p>'+
+  '<p>Miss it and it renews to '+fmt(n.renewsTo)+(n.cost===null?'.':', about '+money(n.cost)+' more (estimate).')+'</p>'+
+  w.slice(0,2).map(function(s){return '<p>'+s+'</p>'}).join('')+miss+
+  '<div class="primaryRow"><button type="button" data-a="letter" data-id="'+esc(n.c.id)+'">Draft the letter</button><button type="button" data-a="sent" data-id="'+esc(n.c.id)+'">Mark notice sent</button></div>';
+ ruler(open,live,n,t);
+}
+function ruler(open,live,n,t){
+ var W=Math.max(300,$('ruler').clientWidth||$('hero').clientWidth),H=92,y=46,L=2,R=W-2;
+ var span=Math.max(180,n.last-t+14);
+ var X=function(day){return L+(R-L)*Math.max(0,Math.min(span,day-t))/span};
+ var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Day ruler from today, '+plural(span,'day')+' wide. Next send-by date '+fmt(n.send)+'.">';
+ s+='<rect x="'+X(n.send)+'" y="'+(y-18)+'" width="'+Math.max(3,X(n.last)-X(n.send))+'" height="18" fill="#A1201A" opacity=".3"/>';
+ s+='<line x1="'+L+'" x2="'+R+'" y1="'+y+'" y2="'+y+'" stroke="#1F1B2E" stroke-width="2"/>';
+ var step=span>800?30:span>400?7:1;
+ for(var i=0;i<=span;i+=step){var p=parts(t+i),first=p.d===1,h=first?20:(p.w===1?10:5);s+='<line x1="'+X(t+i)+'" x2="'+X(t+i)+'" y1="'+y+'" y2="'+(y+h)+'" stroke="#1F1B2E" stroke-width="'+(first?1.5:.6)+'"/>'}
+ var lastLab=-99;
+ for(var k=0;k<=span;k++){var q=parts(t+k);if(q.d!==1)continue;var x=X(t+k);if(x-lastLab<46||x>W-30)continue;lastLab=x;s+='<text x="'+x+'" y="'+(y+38)+'" font-size="15" font-weight="600" fill="#1F1B2E">'+MON[q.m-1]+(q.m===1?' '+q.y:'')+'</text>'}
+ s+='<line x1="'+L+'" x2="'+L+'" y1="'+(y-30)+'" y2="'+(y+20)+'" stroke="#1F1B2E" stroke-width="4"/><text x="8" y="'+(y-31)+'" font-size="15" font-weight="700" fill="#1F1B2E">Today</text>';
+ var used=[],later=0;
+ open.forEach(function(x,idx){
+  if(x.status==='missed')return;
+  if(x.send-t>span){later++;return}
+  var px=X(x.send),me=x===n,lvl=0;while(used.some(function(u){return u.l===lvl&&Math.abs(u.x-px)<20}))lvl++;used.push({x:px,l:lvl});
+  var tx=Math.max(px,px<56&&lvl===0?58:8);tx=Math.min(tx,W-8);
+  s+='<line x1="'+px+'" x2="'+px+'" y1="'+(y-20)+'" y2="'+y+'" stroke="'+(me?'#A1201A':'#1F1B2E')+'" stroke-width="'+(me?4:2)+'"/>';
+  s+='<text x="'+tx+'" y="'+(y-24-lvl*15)+'" text-anchor="middle" font-size="16" font-weight="700" fill="'+(me?'#A1201A':'#1F1B2E')+'">'+(idx+1)+'</text>';
+ });
+ $('ruler').innerHTML=s+'</svg>';
+ $('legend').textContent='Numbers match the list and mark each send-by date. The shaded stretch runs from the next send-by date to its last notice date.'+(later?' '+plural(later,'contract')+(later===1?' falls':' fall')+' past the right edge.':'');
+}
+
+/* ---------- form ---------- */
+var editing=null;
+var FIELDS=['vendor','end','renew','notice','noticeUnit','early','earlyUnit','method','lead','monthly','file'];
+var touched={};
+function readForm(){var r={};FIELDS.forEach(function(f){r[f]=$(f).value});if($('end').validity&&$('end').validity.badInput)r.end='';return r}
+function preview(showAll){
+ var r=readForm(),v=validate(Object.assign({},r,{vendor:r.vendor||'x'})),full=validate(r);
+ FIELDS.forEach(function(f){
+  var el=document.querySelector('[data-err="'+f+'"]');if(!el)return;
+  var show=full.errors[f]&&(showAll||touched[f]);
+  el.textContent=show?full.errors[f]:'';
+  $(f).setAttribute('aria-invalid',show?'true':'false');
+ });
+ var box=$('preview');
+ if(!v.ok){box.innerHTML='<p>No dates yet. Fill in the end date, renewal months, notice period and delivery days.</p>'+(Object.keys(v.errors).some(function(k){return touched[k]})?'<p class="err">Fix the marked field to see dates.</p>':'');return}
+ var c=v.c,k=editing&&c.end===editing.end&&c.renew===editing.renew?editing.cycle:0,t=today();
+ var x=state(Object.assign(c,{cycle:k,sent:null}),t);
+ box.innerHTML='<dl><dt>Last notice date</dt><dd class="d" id="pvLast">'+fmt(x.last)+'</dd><dt>Send by</dt><dd class="d" id="pvSend">'+(x.status==='missed'?'Passed':fmt(x.send))+'</dd>'+
+  (x.opens!==null?'<dt>Window opens</dt><dd class="d" id="pvOpens">'+fmt(x.opens)+'</dd>':'')+
+  '<dt>If missed, renews to</dt><dd><span class="d" id="pvRenew">'+fmt(x.renewsTo)+'</span><br>'+(x.cost===null?'Add a monthly cost to see the amount.':'About '+money(x.cost)+' more (estimate).')+'</dd></dl>'+
+  warnings(x,t).map(function(s){return '<p>'+s+'</p>'}).join('')+
+  '<p class="hint">Month periods count back to the same day number. A shorter month uses its last day, so 3 months before May 31 is Feb 28, or Feb 29 in a leap year. Public holidays are not counted.</p>';
+}
+function openForm(c){
+ editing=c||null;touched={};
+ $('formTitle').textContent=c?'Edit '+c.vendor:'Add a contract';
+ var d=c||{vendor:'',end:'',renew:'12',notice:'',noticeUnit:'days',early:'',earlyUnit:'days',method:'Certified mail',lead:'7',monthly:'',file:''};
+ FIELDS.forEach(function(f){$(f).value=d[f]==null?'':d[f]});
+ $('formSec').hidden=false;preview(false);
+ $('formSec').scrollIntoView({block:'start'});$('vendor').focus({preventScroll:true});
+}
+function closeForm(){$('formSec').hidden=true;editing=null;$('cForm').reset();$('preview').innerHTML=''}
+$('cForm').addEventListener('input',function(e){preview(false)});
+$('cForm').addEventListener('change',function(e){if(e.target.id)touched[e.target.id]=true;preview(false)});
+$('cForm').addEventListener('focusout',function(e){if(e.target.id&&FIELDS.indexOf(e.target.id)>=0&&!$('formSec').hidden){if(e.target.value!==''||e.target.id==='end')touched[e.target.id]=true;preview(false)}});
+$('cForm').addEventListener('submit',function(e){
+ e.preventDefault();
+ var v=validate(readForm());
+ if(!v.ok){preview(true);var f=FIELDS.filter(function(k){return v.errors[k]})[0];$(f).focus();return}
+ var before=snapshot(),c=v.c,msg='Saved '+c.vendor+'.';
+ var i=editing?items.findIndex(function(x){return x.id===editing.id}):-1;
+ if(i>=0){
+  var o=items[i];c.id=o.id;c.history=o.history.slice();c.s=o.s;
+  var same=o.end===c.end&&o.renew===c.renew;
+  c.cycle=same?o.cycle:0;c.sent=same?o.sent:null;
+  if(!same&&o.sent){c.history.push('Notice sent '+o.sent.date+' by '+o.sent.method+(o.sent.conf?', '+o.sent.conf:'')+' (before the term was edited)');msg+=' The term changed, so the sent record moved to history.'}
+  items[i]=c;
+ }else{
+  c.id=uid();c.cycle=0;c.sent=null;c.history=[];c.s=false;
+  if(items.some(function(x){return x.s})){items=items.filter(function(x){return !x.s});msg+=' Sample contracts were removed.'}
+  items.push(c);
+ }
+ save();closeForm();render();toast(msg,before);
+});
+$('cancelBtn').addEventListener('click',closeForm);
+$('addBtn').addEventListener('click',function(){openForm(null)});
+
+/* ---------- undo and dialogs ---------- */
+var undo=null,toastT;
+function snapshot(){return JSON.stringify(items)}
+function toast(msg,before){
+ undo=before;$('toastMsg').textContent=msg;$('undoBtn').hidden=before==null;$('toast').hidden=false;
+ clearTimeout(toastT);toastT=setTimeout(function(){$('toast').hidden=true},9000);
+}
+$('undoBtn').addEventListener('click',function(){if(undo===null)return;items=JSON.parse(undo);undo=null;save();closeForm();render();$('toast').hidden=true});
+var dlg=$('dlg');
+function ask(title,body,okText,onOk){
+ dlg.innerHTML='<h2>'+esc(title)+'</h2><p>'+esc(body)+'</p><div class="tools"><button type="button" class="primary" id="dOk">'+esc(okText)+'</button><button type="button" id="dNo">Cancel</button></div>';
+ $('dOk').onclick=function(){dlg.close();onOk()};$('dNo').onclick=function(){dlg.close()};
+ dlg.showModal();
+}
+function sentDialog(c){
+ var t=today();
+ dlg.innerHTML='<h2>Notice sent to '+esc(c.vendor)+'</h2><form id="sForm" novalidate><div class="fields">'+
+  '<div class="f"><label for="sDate">Date sent</label><input id="sDate" type="date" value="'+iso(t)+'"></div>'+
+  '<div class="f"><label for="sMethod">How</label><select id="sMethod">'+METHODS.map(function(m){return '<option'+(m===c.method?' selected':'')+'>'+m+'</option>'}).join('')+'</select></div>'+
+  '<div class="f wide"><label for="sConf">Confirmation or tracking number (optional)</label><input id="sConf" maxlength="80"></div></div>'+
+  '<p class="err" id="sErr"></p><div class="tools"><button class="primary" type="submit">Record it</button><button type="button" id="dNo">Cancel</button></div></form>';
+ $('dNo').onclick=function(){dlg.close()};
+ $('sForm').onsubmit=function(e){
+  e.preventDefault();var d=parseDate($('sDate').value);
+  if(d.e){$('sErr').textContent=d.e;return}
+  if(d.n>today()){$('sErr').textContent='That date is in the future. Record notice after you send it.';return}
+  var before=snapshot();c.sent={date:iso(d.n),method:$('sMethod').value,conf:$('sConf').value.trim()};
+  dlg.close();save();render();toast('Recorded for '+c.vendor+'.',before);
+ };
+ dlg.showModal();
+}
+function letterText(c,x,co,who,ref){
+ return 'Date: '+fmtLong(today())+'\n\nTo: '+c.vendor+'\nFrom: '+(co||'[your company]')+(ref?'\nAccount or contract number: '+ref:'')+
+ '\nSent by: '+c.method.toLowerCase()+'\n\nSubject: Notice of non-renewal\n\nHello,\n\n'+(co||'[your company]')+' does not want our agreement with '+c.vendor+' to renew when the current term ends on '+fmtLong(x.end)+'. Please treat this letter as our notice of non-renewal.\n\nPlease confirm in writing that you received this notice and that the agreement will end on that date.\n\nThank you,\n'+(who||'[your name]');
+}
+function letterDialog(c){
+ var x=compute(c,c.cycle);
+ dlg.innerHTML='<h2>Letter draft</h2><p class="sub">Built only from what you entered. Read your contract for the required wording, address and method. Nothing is sent from here.</p><div class="fields">'+
+ '<div class="f"><label for="lCo">Your company</label><input id="lCo" maxlength="80"></div><div class="f"><label for="lWho">Your name</label><input id="lWho" maxlength="80"></div>'+
+ '<div class="f wide"><label for="lRef">Account or contract number (optional)</label><input id="lRef" maxlength="80"></div>'+
+ '<div class="f wide"><label for="lText">Draft (you can edit it)</label><textarea id="lText"></textarea></div></div>'+
+ '<div class="tools"><button type="button" class="primary" id="lCopy">Copy text</button><button type="button" id="dNo">Close</button></div><p id="lMsg" role="status"></p>';
+ var up=function(){$('lText').value=letterText(c,x,$('lCo').value.trim(),$('lWho').value.trim(),$('lRef').value.trim());$('lMsg').textContent=''};
+ ['lCo','lWho','lRef'].forEach(function(i){$(i).oninput=up});up();
+ $('dNo').onclick=function(){dlg.close()};
+ $('lCopy').onclick=function(){
+  var ta=$('lText'),done=function(){$('lMsg').textContent='Copied.'};
+  var old=function(){ta.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}$('lMsg').textContent=ok?'Copied.':'Select the text and copy it by hand.'};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(ta.value).then(done,old);else old();
+ };
+ dlg.showModal();
+}
+function rollTo(c){var t=today(),k=c.cycle+1;while(k<2400&&compute(c,k).last<t)k++;return k}
+document.addEventListener('click',function(e){
+ var b=e.target.closest('[data-a]');if(!b)return;
+ var a=b.dataset.a;if(a==='new'){openForm(null);return}
+ var c=items.find(function(x){return x.id===b.dataset.id});if(!c)return;
+ var x=compute(c,c.cycle);
+ if(a==='edit')openForm(c);
+ else if(a==='letter')letterDialog(c);
+ else if(a==='sent')sentDialog(c);
+ else if(a==='unsend')ask('Remove the sent record?','The contract goes back to the open list for '+c.vendor+'.','Remove record',function(){var p=snapshot();c.sent=null;save();render();toast('Sent record removed.',p)});
+ else if(a==='keep'||a==='roll'){
+  var k=rollTo(c),nx=compute(c,k);
+  ask(a==='keep'?'Keep '+c.vendor+'?':'Roll '+c.vendor+' forward?',(a==='keep'?'This lets it renew. ':'This treats the missed term as renewed. ')+'The next term ends '+fmt(nx.end)+' and the last notice date becomes '+fmt(nx.last)+'.',a==='keep'?'Keep it':'Roll forward',function(){
+   var p=snapshot();c.history.push((a==='keep'?'Kept it':'Date passed')+' for the term ending '+iso(x.end)+' (recorded '+iso(today())+')');c.cycle=k;save();render();toast('Moved to the term ending '+fmt(nx.end)+'.',p)});
+ }
+ else if(a==='del')ask('Delete '+c.vendor+'?','It leaves the list. You can undo right after.','Delete',function(){var p=snapshot();items=items.filter(function(y){return y!==c});save();if(editing&&editing.id===c.id)closeForm();render();toast('Deleted '+c.vendor+'.',p)});
+});
+$('clearSample').addEventListener('click',function(){var p=snapshot();items=items.filter(function(c){return !c.s});save();closeForm();render();toast('Sample data cleared.',p)});
+$('sampleBtn').addEventListener('click',function(){var p=snapshot();items=items.filter(function(c){return !c.s}).concat(sample());save();render();toast('Sample contracts added.',p);window.scrollTo(0,0)});
+
+/* ---------- files ---------- */
+function download(name,type,text){
+ var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+}
+function icsEsc(s){return String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n')}
+function fold(line){
+ var enc=new TextEncoder(),out='',cur='',len=0;
+ Array.from(line).forEach(function(ch){var n=enc.encode(ch).length;if(len+n>73){out+=cur+'\r\n ';cur='';len=1}cur+=ch;len+=n});
+ return out+cur;
+}
+function buildIcs(){
+ var t=today(),L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Sendby Friday//Notice dates//EN','CALSCALE:GREGORIAN'],count=0;
+ var stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+ var d=function(n){return iso(n).replace(/-/g,'')};
+ views().forEach(function(x){
+  if(x.status==='sent'||x.status==='missed')return;
+  var c=x.c,desc='Term ends '+iso(x.end)+'. Method: '+c.method+'. Last notice date: '+iso(x.last)+'. If missed, renews to '+iso(x.renewsTo)+'.'+(x.cost===null?'':' About '+money(x.cost)+' (estimate).')+(c.file?' Contract file: '+c.file+'.':'')+' Date math only, not legal advice. Public holidays not counted.';
+  var ev=[['send',Math.max(x.send,t),'Send non-renewal notice: '+c.vendor],['last',x.last,'Last notice date: '+c.vendor]];
+  if(x.opens!==null&&x.opens>=t)ev.push(['open',x.opens,'Notice window opens: '+c.vendor]);
+  ev.forEach(function(v){
+   count++;L.push('BEGIN:VEVENT','UID:'+c.id+'-'+c.cycle+'-'+v[0]+'@sendby-friday','DTSTAMP:'+stamp,'DTSTART;VALUE=DATE:'+d(v[1]),'DTEND;VALUE=DATE:'+d(v[1]+1),'SUMMARY:'+icsEsc(v[2]),'DESCRIPTION:'+icsEsc(desc));
+   if(v[0]==='send')L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(v[2]),'TRIGGER:-P7D','END:VALARM');
+   L.push('END:VEVENT');
+  });
+ });
+ L.push('END:VCALENDAR');
+ return{text:L.map(fold).join('\r\n')+'\r\n',count:count};
+}
+function cell(v){v=String(v==null?'':v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'}
+function buildCsv(){
+ var rows=[['Vendor','Term ends','Renews for (months)','Notice period','Window opens','Last notice date','Send by','Method','Delivery days','Monthly cost','If missed renews to','Estimated cost of renewal','Status','Sent date','Sent method','Confirmation','Contract file']];
+ views().forEach(function(x){var c=x.c;
+  rows.push([c.vendor,iso(x.end),c.renew,c.notice+' '+c.noticeUnit,x.opens===null?'':iso(x.opens),iso(x.last),iso(x.send),c.method,c.lead,c.monthly==null?'':c.monthly,iso(x.renewsTo),x.cost===null?'':x.cost,{open:'Open',late:'Send now',missed:'Date passed',sent:'Notice sent'}[x.status],c.sent?c.sent.date:'',c.sent?c.sent.method:'',c.sent?c.sent.conf:'',c.file]);
+ });
+ return rows.map(function(r){return r.map(cell).join(',')}).join('\r\n')+'\r\n';
+}
+$('icsBtn').addEventListener('click',function(){var r=buildIcs();if(!r.count){toast('No open dates to put in a calendar file.',null);return}download('sendby-friday-dates.ics','text/calendar',r.text);toast('Calendar file made with '+plural(r.count,'date')+'.',null)});
+$('csvBtn').addEventListener('click',function(){if(!items.length){toast('No contracts to export.',null);return}download('sendby-friday-contracts.csv','text/csv','\ufeff'+buildCsv())});
+$('exportBtn').addEventListener('click',function(){download('sendby-friday-backup-'+iso(today())+'.json','application/json',JSON.stringify({app:'sendby-friday',v:1,items:items},null,1))});
+$('importBtn').addEventListener('click',function(){$('importFile').value='';$('importFile').click()});
+function parseBackup(text){
+ var d;try{d=JSON.parse(text)}catch(e){return null}
+ if(!d||d.app!=='sendby-friday'||!Array.isArray(d.items)||d.items.length>2000)return null;
+ var out=[],ids={};
+ for(var i=0;i<d.items.length;i++){var c=cleanRecord(d.items[i]);if(!c)return null;if(ids[c.id])c.id=uid();ids[c.id]=1;out.push(c)}
+ return out;
+}
+$('importFile').addEventListener('change',function(){
+ var f=this.files[0];if(!f)return;
+ var no=function(){toast('That file is not a Sendby Friday backup. Nothing was changed.',null)};
+ if(f.size>2e6){no();return}
+ var rd=new FileReader();rd.onerror=no;
+ rd.onload=function(){var list=parseBackup(rd.result);if(!list){no();return}
+  ask('Replace the list with this backup?','The file has '+plural(list.length,'contract')+'. Your list now has '+items.length+'.','Replace',function(){var p=snapshot();items=list;save();closeForm();render();toast('Backup imported.',p)});
+ };
+ rd.readAsText(f);
+});
+
+window.SBF={validate:validate,compute:compute,parseDate:parseDate,addMonths:addMonths,iso:iso,num:num,buildIcs:buildIcs,buildCsv:buildCsv,parseBackup:parseBackup};
+$('home').innerHTML=LOGO;
+load();render();
+var rz;window.addEventListener('resize',function(){clearTimeout(rz);rz=setTimeout(render,150)});
+var day=today();document.addEventListener('visibilitychange',function(){if(!document.hidden&&today()!==day){day=today();render()}});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(render);
+})();
+</script>

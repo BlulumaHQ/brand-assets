@@ -11,6 +11,7 @@ h3{font-size:20px;font-weight:600}
 a{color:var(--ink)}
 .mast{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0 12px;border-bottom:4px solid var(--ink)}
 .mast svg{height:42px;width:auto;display:block}
+.mast a{display:inline-flex;align-items:center;min-height:44px}
 .dateline{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 20px;border-bottom:1px solid var(--ink);padding:6px 0;font-size:15px}
 button,.btn{font:700 16px/1 'Sofia Sans',system-ui,sans-serif;min-height:44px;padding:0 16px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);border-radius:0;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 button:hover{background:var(--tint)}
@@ -70,7 +71,7 @@ input[aria-invalid="true"],select[aria-invalid="true"]{border:3px solid var(--re
 .cols3>div:first-child{border-left:0;padding-left:0}
 .cols3 p{font-size:16px;margin:8px 0 12px}
 form[data-signup]{display:flex;flex-direction:column;gap:8px}
-.check{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:15px}
+.check{display:flex;gap:10px;min-height:44px;align-items:flex-start;font-weight:400;font-size:15px}
 .check input{width:22px;min-height:22px;flex:0 0 22px}
 .hp{position:absolute;left:-9999px;width:1px;height:1px}
 .fine{font-size:15px;padding:16px 0 30px}
@@ -127,7 +128,7 @@ dialog textarea{min-height:240px}
     <div class="f wide"><label for="notice">Notice must be given at least this long before the end</label><div class="pair"><input id="notice" inputmode="numeric" placeholder="60"><select id="noticeUnit" aria-label="Notice unit"><option value="days">days</option><option value="months">months</option></select></div><span class="err" data-err="notice"></span></div>
     <div class="f wide"><label for="early">Not earlier than this long before the end (optional)</label><div class="pair"><input id="early" inputmode="numeric" placeholder="90"><select id="earlyUnit" aria-label="Earliest notice unit"><option value="days">days</option><option value="months">months</option></select></div><span class="hint">Only if the clause gives a window, such as "no more than 90 and no less than 60 days".</span><span class="err" data-err="early"></span></div>
     <div class="f"><label for="method">How notice has to be sent</label><select id="method"><option>Certified mail</option><option>Registered letter</option><option>Email</option><option>Vendor portal</option><option>Courier</option><option>Other</option></select></div>
-    <div class="f"><label for="lead">Days to allow for delivery</label><input id="lead" inputmode="numeric" placeholder="7"><span class="hint">Calendar days. Use 0 for email or a portal.</span><span class="err" data-err="lead"></span></div>
+    <div class="f"><label for="lead">Days to allow for delivery</label><input id="lead" inputmode="numeric" placeholder="7"><span class="hint">Calendar days, counted back from the last working day on or before the deadline. Use 0 for email or a portal.</span><span class="err" data-err="lead"></span></div>
     <div class="f"><label for="monthly">Monthly cost (optional)</label><input id="monthly" inputmode="decimal" placeholder="420"><span class="err" data-err="monthly"></span></div>
     <div class="f"><label for="file">Where the signed contract is</label><input id="file" maxlength="200" placeholder="Shared drive, Vendors folder"></div>
    </div>
@@ -138,7 +139,7 @@ dialog textarea{min-height:240px}
 </section>
 
 <section aria-labelledby="listH">
- <div class="secHead"><h2 id="listH">Contracts by last notice date</h2><span class="sub">Weekends are skipped. Public holidays are not counted, so send earlier around one.</span></div>
+ <div class="secHead"><h2 id="listH">Contracts by last notice date</h2><span class="sub">A weekend deadline counts as the Friday before. Public holidays are not counted, so send earlier around one.</span></div>
  <div id="list"></div>
 </section>
 <section id="sentSec" aria-labelledby="sentH" hidden>
@@ -203,9 +204,10 @@ function compute(c,k){
  var start=parseDate(c.end).n,end=addMonths(start,k*c.renew);
  var last=back(end,c.notice,c.noticeUnit);
  var opens=c.early==null?null:back(end,c.early,c.earlyUnit);
- var raw=last-c.lead,send=prevBiz(raw),tight=false;
+ /* delivery days count back from the last working day on or before the deadline, so mail never lands on a weekend */
+ var by=prevBiz(last),raw=by-c.lead,send=prevBiz(raw),tight=false;
  if(opens!==null&&send<opens){tight=true;send=nextBiz(opens);if(send>last)send=opens}
- return{end:end,last:last,opens:opens,raw:raw,send:send,tight:tight,renewsTo:addMonths(start,(k+1)*c.renew),
+ return{end:end,last:last,by:by,opens:opens,raw:raw,send:send,tight:tight,renewsTo:addMonths(start,(k+1)*c.renew),
   cost:c.monthly==null?null:Math.round(c.monthly*c.renew*100)/100};
 }
 function fmt(n){var p=parts(n);return DOW[p.w].slice(0,3)+',\u00a0'+MON[p.m-1]+'\u00a0'+p.d+',\u00a0'+p.y}
@@ -295,13 +297,22 @@ function save(){
 function state(c,t){
  var x=compute(c,c.cycle);
  x.c=c;x.status=c.sent?'sent':t>x.last?'missed':t>x.send?'late':'open';
+ x.renewals=1;
+ if(x.status==='missed'&&t>x.end){
+  /* the term has ended too: find the term that is running today */
+  var start=parseDate(c.end).n,m=c.cycle;
+  while(m<2400&&addMonths(start,m*c.renew)<t)m++;
+  x.renewals=m-c.cycle;x.now=compute(c,m);x.renewsTo=x.now.end;
+  if(x.cost!==null)x.cost=Math.round(x.cost*x.renewals*100)/100;
+ }
  return x;
 }
 function views(){var t=today();return items.map(function(c){return state(c,t)}).sort(function(a,b){return a.last-b.last||a.send-b.send||a.c.vendor.localeCompare(b.c.vendor)})}
 function warnings(x,t){
  var w=[],c=x.c;
  if(x.status==='missed'){
-  w.push('<b class="flag">The last notice date has passed.</b> Unless notice went in, check whether this renewed through '+fmt(x.renewsTo)+'.');
+  if(x.now)w.push('<b class="flag">This date has passed.</b> If no notice went in, the contract is now in the term ending '+fmt(x.now.end)+'. '+(t>x.now.last?'The last notice date for that term, '+fmt(x.now.last)+', has passed too.':'You can still give notice for that term by '+fmt(x.now.last)+'.'));
+  else w.push('<b class="flag">This date has passed.</b> Unless notice went in, check whether this renews through '+fmt(x.renewsTo)+'.');
   return w;
  }
  if(x.tight)w.push('<b class="flag">Not enough room to mail.</b> '+plural(c.lead,'day')+' for delivery does not fit inside the window that opens '+fmt(x.opens)+'. Send as soon as it opens and use the fastest method the contract allows.');
@@ -312,7 +323,7 @@ function warnings(x,t){
  return w;
 }
 function missText(x){
- return '<span class="d">'+fmt(x.renewsTo)+'</span><div class="sub">'+(x.cost===null?'No monthly cost entered':'About '+money(x.cost)+' more (estimate)')+'</div>';
+ return '<span class="d">'+fmt(x.renewsTo)+'</span><div class="sub">'+(x.now?'Current term ends then. ':'')+(x.cost===null?'No monthly cost entered':x.renewals>1?'About '+money(x.cost)+' across '+x.renewals+' renewals (estimate)':'About '+money(x.cost)+' more (estimate)')+'</div>';
 }
 function row(x,i,t){
  var c=x.c,w=x.status==='sent'?[]:warnings(x,t),id=esc(c.id);
@@ -332,8 +343,8 @@ function row(x,i,t){
  return '<article class="row" data-row="'+id+'"><div class="cols"><div class="no">'+(i===null?'':i)+'</div>'+
   '<div class="c-name"><div class="vn">'+esc(c.vendor)+'</div><div class="sub">Term ends '+fmt(x.end)+'. '+esc(c.method)+'.'+(c.s?' Sample.':'')+'</div></div>'+
   '<div class="c-last"><span class="lab">Last notice date</span><span class="d" data-v="last">'+fmt(x.last)+'</span><div class="sub">'+away(x.last-t)+'</div></div>'+
-  '<div class="c-send"><span class="lab">Send by</span><span class="d'+(x.status==='late'?' flag':'')+'" data-v="send">'+(c.sent?'Done':x.status==='missed'?'Passed':fmt(x.send))+'</span><div class="sub">'+(c.sent||x.status==='missed'?'':away(x.send-t))+'</div></div>'+
-  '<div class="c-miss"><span class="lab">'+(c.sent?'Would have renewed to':'If missed, renews to')+'</span>'+missText(x)+'</div></div>'+
+  '<div class="c-send"><span class="lab">Send by</span><span class="d'+(x.status==='late'?' flag':'')+'" data-v="send">'+(c.sent?'Done':x.status==='missed'?'This date has passed':fmt(x.send))+'</span><div class="sub">'+(c.sent||x.status==='missed'?'':away(x.send-t))+'</div></div>'+
+  '<div class="c-miss"><span class="lab">'+(c.sent?'Would have renewed to':x.now?'Current term ends':'If missed, renews to')+'</span>'+missText(x)+'</div></div>'+
   w.map(function(s){return '<div class="warn">'+s+'</div>'}).join('')+sentLine+
   '<details><summary>Window, file and history</summary><dl>'+
   '<dt>Notice rule</dt><dd>At least '+plural(c.notice,c.noticeUnit==='months'?'month':'day')+' before '+fmt(x.end)+'</dd>'+
@@ -417,19 +428,22 @@ function preview(showAll){
  });
  var box=$('preview');
  if(!v.ok){box.innerHTML='<p>No dates yet. Fill in the end date, renewal months, notice period and delivery days.</p>'+(Object.keys(v.errors).some(function(k){return touched[k]})?'<p class="err">Fix the marked field to see dates.</p>':'');return}
- var c=v.c,k=editing&&c.end===editing.end&&c.renew===editing.renew?editing.cycle:0,t=today();
+ var c=v.c,k=0,t=today();
+ if(editing&&c.end===termEnd(editing)&&c.renew===editing.renew){c.end=editing.end;k=editing.cycle}
  var x=state(Object.assign(c,{cycle:k,sent:null}),t);
- box.innerHTML='<dl><dt>Last notice date</dt><dd class="d" id="pvLast">'+fmt(x.last)+'</dd><dt>Send by</dt><dd class="d" id="pvSend">'+(x.status==='missed'?'Passed':fmt(x.send))+'</dd>'+
+ box.innerHTML='<dl><dt>Last notice date</dt><dd class="d" id="pvLast">'+fmt(x.last)+'</dd><dt>Send by</dt><dd class="d" id="pvSend">'+(x.status==='missed'?'This date has passed':fmt(x.send))+'</dd>'+
   (x.opens!==null?'<dt>Window opens</dt><dd class="d" id="pvOpens">'+fmt(x.opens)+'</dd>':'')+
-  '<dt>If missed, renews to</dt><dd><span class="d" id="pvRenew">'+fmt(x.renewsTo)+'</span><br>'+(x.cost===null?'Add a monthly cost to see the amount.':'About '+money(x.cost)+' more (estimate).')+'</dd></dl>'+
+  '<dt>'+(x.now?'Current term ends':'If missed, renews to')+'</dt><dd><span class="d" id="pvRenew">'+fmt(x.renewsTo)+'</span><br>'+(x.cost===null?'Add a monthly cost to see the amount.':x.renewals>1?'About '+money(x.cost)+' across '+x.renewals+' renewals (estimate).':'About '+money(x.cost)+' more (estimate).')+'</dd></dl>'+
   warnings(x,t).map(function(s){return '<p>'+s+'</p>'}).join('')+
-  '<p class="hint">Month periods count back to the same day number. A shorter month uses its last day, so 3 months before May 31 is Feb 28, or Feb 29 in a leap year. Public holidays are not counted.</p>';
+  '<p class="hint">Month periods count back to the same day number. A shorter month uses its last day, so 3 months before May 31 is Feb 28, or Feb 29 in a leap year. Send-by takes the delivery days off the last working day on or before the last notice date, then skips back over a weekend. Public holidays are not counted.</p>';
 }
+function termEnd(c){return iso(compute(c,c.cycle).end)}
 function openForm(c){
  editing=c||null;touched={};
  $('formTitle').textContent=c?'Edit '+c.vendor:'Add a contract';
  var d=c||{vendor:'',end:'',renew:'12',notice:'',noticeUnit:'days',early:'',earlyUnit:'days',method:'Certified mail',lead:'7',monthly:'',file:''};
  FIELDS.forEach(function(f){$(f).value=d[f]==null?'':d[f]});
+ if(c)$('end').value=termEnd(c);
  $('formSec').hidden=false;preview(false);
  $('formSec').scrollIntoView({block:'start'});$('vendor').focus({preventScroll:true});
 }
@@ -445,8 +459,10 @@ $('cForm').addEventListener('submit',function(e){
  var i=editing?items.findIndex(function(x){return x.id===editing.id}):-1;
  if(i>=0){
   var o=items[i];c.id=o.id;c.history=o.history.slice();c.s=o.s;
-  var same=o.end===c.end&&o.renew===c.renew;
-  c.cycle=same?o.cycle:0;c.sent=same?o.sent:null;
+  var same=c.end===termEnd(o);
+  c.cycle=0;
+  if(same&&c.renew===o.renew){c.end=o.end;c.cycle=o.cycle}
+  c.sent=same?o.sent:null;
   if(!same&&o.sent){c.history.push('Notice sent '+o.sent.date+' by '+o.sent.method+(o.sent.conf?', '+o.sent.conf:'')+' (before the term was edited)');msg+=' The term changed, so the sent record moved to history.'}
   items[i]=c;
  }else{
@@ -547,7 +563,7 @@ function buildIcs(){
  var d=function(n){return iso(n).replace(/-/g,'')};
  views().forEach(function(x){
   if(x.status==='sent'||x.status==='missed')return;
-  var c=x.c,desc='Term ends '+iso(x.end)+'. Method: '+c.method+'. Last notice date: '+iso(x.last)+'. If missed, renews to '+iso(x.renewsTo)+'.'+(x.cost===null?'':' About '+money(x.cost)+' (estimate).')+(c.file?' Contract file: '+c.file+'.':'')+' Date math only, not legal advice. Public holidays not counted.';
+  var c=x.c,desc='Term ends '+iso(x.end)+'. Method: '+c.method+'. Last notice date: '+iso(x.last)+'. Send-by counts '+c.lead+' delivery days back from '+iso(x.by)+', the last working day on or before it, and skips weekends. If missed, renews to '+iso(x.renewsTo)+'.'+(x.cost===null?'':' About '+money(x.cost)+' (estimate).')+(c.file?' Contract file: '+c.file+'.':'')+' Date math only, not legal advice. Public holidays not counted.';
   var ev=[['send',Math.max(x.send,t),'Send non-renewal notice: '+c.vendor],['last',x.last,'Last notice date: '+c.vendor]];
   if(x.opens!==null&&x.opens>=t)ev.push(['open',x.opens,'Notice window opens: '+c.vendor]);
   ev.forEach(function(v){

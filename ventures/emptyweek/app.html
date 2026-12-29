@@ -496,7 +496,7 @@ document.addEventListener('click',function(e){
  else if(b.id==='import')$('file').click();
 });
 function doUndo(){
- var U=undo;if(!U)return;undo=null;var problem='';
+ var U=undo;if(!U)return;undo=null;lastRm=0;var problem='';
  mutate(function(d){
   if(U.kind==='units'){
    U.items.forEach(function(it){if(find(d,it.u.id))return;if(d.units.length>=MAXU){problem='There is no room: 10 vacancies is the most.';return}d.units.splice(Math.min(it.i,d.units.length),0,it.u.sample&&it.u.id==='sample'?sampleUnit():it.u);d.current=sel=it.u.id});

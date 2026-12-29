@@ -2,7 +2,7 @@
  "what_zh": "給 1 到 5 台車的水電行用的車上庫存本：記下這趟用了什麼，就知道明天出門前每台車要補什麼、店裡缺什麼要買。",
  "tagline": "Put back what the job took.",
  "category": "Software, Product/Service",
- "bio": "Van stock for plumbing shops. Tap what the job used, get tomorrow's load list. Free while we test.",
+ "bio": "Van stock keeper for plumbing shops with 1 to 5 vans. Early test, free to use while we test.",
  "about": "Restow keeps a should-carry number for every bin on every van. Tap what a job used and it writes tomorrow's load list by shelf, plus a Buy list for what the shop is short of. It runs in your browser with no account. Early test by Bluluma Design, Vancouver.\n\nRestow 幫水電行記每台車每一格應該放多少。記下這趟用掉什麼，就列出明天要照層架裝什麼、店裡不夠的要買什麼。直接用瀏覽器開，不用註冊。目前是早期測試，由溫哥華 Bluluma Design 製作。",
  "usernames": [
   "restowapp",

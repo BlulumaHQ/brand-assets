@@ -1,0 +1,280 @@
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Asap:wght@400;500;600;700&family=Zilla+Slab:wght@500;600;700&display=swap');
+.bd{--g:#F4F6FA;--b:#1D3F8C;--i:#141B2D;--m:#465170;--l:#C9D1E3;--e:#98260F;background:var(--g);color:var(--i);font:400 17px/1.5 Asap,system-ui,sans-serif;min-height:100vh;padding:0 0 64px}
+.bd *{box-sizing:border-box;margin:0;padding:0}
+.bd h1,.bd h2,.bd h3{font-family:'Zilla Slab',Rockwell,Georgia,serif;line-height:1.15}
+.bd a{color:var(--b)}
+.bd .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.bd .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 0}
+.bd .brand{display:flex;align-items:center;gap:10px;font:700 21px 'Zilla Slab',Georgia,serif;color:var(--i);text-decoration:none;min-height:44px}
+.bd .brand svg{width:38px;height:39px}
+.bd .local{font-size:14px;color:var(--m)}
+.bd h1{font-size:clamp(28px,4vw,40px);font-weight:700;margin:6px 0 4px}
+.bd .demo{background:var(--b);color:#fff;border-radius:6px;padding:12px 16px;margin:14px 0;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.bd .demo button{background:#fff;color:var(--b);border-color:#fff}
+.bd button,.bd .btn{font:600 16px Asap,system-ui,sans-serif;min-height:46px;padding:0 18px;border-radius:6px;border:2px solid var(--b);background:var(--b);color:#fff;cursor:pointer}
+.bd button.ghost{background:transparent;color:var(--b)}
+.bd :focus-visible{outline:3px solid #141B2D;outline-offset:2px}
+.bd .work{display:grid;grid-template-columns:220px minmax(0,1fr);margin-top:22px;align-items:start}
+.bd nav{display:flex;flex-direction:column;gap:4px;padding-top:18px}
+.bd nav button{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;background:#E3E8F3;color:var(--i);border:0;border-radius:10px 0 0 10px;margin-right:0;width:calc(100% - 14px);margin-left:14px;font-weight:500}
+.bd nav button[aria-current=true]{background:#fff;color:var(--b);font-weight:700;width:100%;margin-left:0;box-shadow:inset 6px 0 0 var(--b)}
+.bd nav button span{font-size:13px;color:var(--m);white-space:nowrap}
+.bd nav .gap{margin-top:14px}
+.bd .panel{background:#fff;padding:26px 28px 34px;min-height:520px;border-radius:0 8px 8px 8px}
+.bd .panel h2{font-size:28px;margin-bottom:6px}
+.bd .hint{color:var(--m);max-width:60ch}
+.bd ul{list-style:none}
+.bd .rows{margin-top:16px;border-top:1px solid var(--l)}
+.bd .rows>li{border-bottom:1px solid var(--l)}
+.bd .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;width:100%;text-align:left;background:none;border:0;color:var(--i);padding:13px 0;border-radius:0;font-weight:400;align-items:center}
+.bd .row b{font-weight:600;overflow-wrap:anywhere}
+.bd .row small{grid-column:1;font-size:15px;color:var(--m);overflow-wrap:anywhere}
+.bd .tag{grid-column:2;grid-row:1/span 2;font-size:13px;font-weight:700;padding:5px 10px;border-radius:3px;border:1.5px solid var(--b);white-space:nowrap}
+.bd .tag.found{background:var(--b);color:#fff}
+.bd .tag.unknown{color:var(--b);border-style:dashed}
+.bd .tag.none{border-color:var(--l);color:var(--m)}
+.bd form.edit{background:var(--g);padding:16px;margin:0 0 14px;border-radius:6px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.bd fieldset{border:0;grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+.bd legend{font-weight:600;margin-bottom:6px}
+.bd fieldset label{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;background:#fff;border:1.5px solid var(--l);border-radius:6px}
+.bd label.f{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:15px}
+.bd input[type=text],.bd input[type=date],.bd input[type=email],.bd select{font:400 16px Asap,system-ui,sans-serif;min-height:46px;border:1.5px solid #8A94B0;border-radius:4px;padding:0 10px;width:100%;background:#fff;color:var(--i)}
+.bd .full{grid-column:1/-1}
+.bd .acts{grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap}
+.bd .err{color:var(--e);font-weight:600;grid-column:1/-1}
+.bd .err:empty{display:none}
+.bd .ask{counter-reset:q;margin-top:14px}
+.bd .ask li{counter-increment:q;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--l)}
+.bd .ask li:before{content:counter(q);font:700 30px 'Zilla Slab',Georgia,serif;color:var(--b)}
+.bd .ask q{font:600 20px/1.3 'Zilla Slab',Georgia,serif;display:block;quotes:none}
+.bd .ask small{color:var(--m)}
+.bd .due{margin-top:30px}
+.bd .due li{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--l)}
+.bd .past{color:var(--e);font-weight:700}
+.bd .sheetbox{overflow-x:auto;margin-top:16px;border:1px solid var(--l)}
+.bd #sheet{min-width:640px;padding:22px;background:#fff;color:#000;font-size:12.5px;line-height:1.3}
+.bd #sheet h3{font-size:22px}
+.bd #sheet table{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:8px}
+.bd #sheet th,.bd #sheet td{border-bottom:1px solid #999;text-align:left;vertical-align:top;padding:4px 6px 4px 0;overflow-wrap:anywhere}
+.bd #sheet th{font-size:11px;border-bottom:2px solid #000}
+.bd #sheet tr.g td{font:700 13px 'Zilla Slab',Georgia,serif;color:var(--b);border-bottom:1px solid var(--b);padding-top:6px}
+.bd #sheet .blank{color:#555}
+.bd .stack{display:flex;flex-direction:column;gap:12px;align-items:flex-start;margin-top:18px}
+.bd .foot{margin-top:28px;font-size:14px;color:var(--m);max-width:72ch}
+.bd .fb{margin-top:36px;display:grid;gap:10px;max-width:520px}
+.bd .fb h2{font-size:24px}
+.bd .check{display:flex;gap:10px;align-items:flex-start;font-size:14px;min-height:44px}
+.bd .check input{width:22px;height:22px;flex:none}
+.bd .hp{position:absolute;left:-9999px}
+@media(max-width:760px){
+.bd .wrap{padding:0 14px}
+.bd .work{display:block}
+.bd nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:0}
+.bd nav button,.bd nav button[aria-current=true]{width:100%;margin:0;border-radius:10px 10px 0 0;padding:4px 8px;flex-direction:column;justify-content:center;gap:0;text-align:center;font-size:15px;line-height:1.2;min-height:56px}
+.bd nav button[aria-current=true]{box-shadow:inset 0 5px 0 var(--b)}
+.bd nav .gap{margin:0}
+.bd .panel{padding:20px 14px 28px;border-radius:0}
+.bd form.edit{grid-template-columns:1fr;padding:12px}
+.bd .ask li{grid-template-columns:30px minmax(0,1fr)}
+.bd .ask li button{grid-column:2;justify-self:start}
+}
+@page{size:letter portrait;margin:10mm}
+@media print{
+html,body{background:#fff!important}
+body *{visibility:hidden}
+body>footer{display:none!important}
+.bd{min-height:0;padding:0;background:#fff}
+.bd .top,.bd h1,.bd .lead,.bd .demo,.bd nav,.bd .foot,.bd .fb,.bd .noprint{display:none!important}
+.bd .wrap{padding:0;max-width:none}.bd .work{display:block;margin:0}.bd .panel{padding:0;min-height:0}
+.bd .sheetbox{border:0;overflow:visible;margin:0}
+.bd #sheet,.bd #sheet *{visibility:visible}
+.bd #sheet{min-width:0;padding:0;font-size:9.5pt}
+.bd #sheet th{font-size:8pt}
+.bd #sheet.dense{font-size:8pt;line-height:1.18}
+.bd #sheet.dense td{padding-top:1.5px;padding-bottom:1.5px}
+.bd #sheet.dense tr.g td{font-size:9pt;padding-top:3px}
+.bd #sheet.dense h3{font-size:15pt}
+}
+</style>
+<div class="bd">
+<div class="wrap">
+<div class="top">
+<a class="brand" href="/biscuitdrawer"><svg viewBox="0 -6 100 103" aria-hidden="true"><defs><mask id="bdha" maskUnits="userSpaceOnUse" x="-10" y="-20" width="120" height="130"><path fill="#fff" d="M-10 -20H110V110H-10Z"/><path transform="rotate(-9 50 22) translate(0 -3)" d="M4 17C4 11.5 24.6 7 50 7S96 11.5 96 17V27C96 32.5 75.4 37 50 37S4 32.5 4 27Z" fill="#000" stroke="#000" stroke-width="7"/><path transform="rotate(6 50 60)" d="M28 40H72V82H28Z" stroke="#000" stroke-width="6" stroke-linejoin="round"/></mask><mask id="bdhb" maskUnits="userSpaceOnUse" x="-10" y="-20" width="120" height="130"><path fill="#fff" d="M-10 -20H110V110H-10Z"/><path transform="rotate(-9 50 22) translate(0 -3)" d="M4 17C4 11.5 24.6 7 50 7S96 11.5 96 17V27C96 32.5 75.4 37 50 37S4 32.5 4 27Z" fill="#000" stroke="#000" stroke-width="7"/></mask><mask id="bdhc" maskUnits="userSpaceOnUse" x="-10" y="-20" width="120" height="130"><path fill="#fff" d="M-10 -20H110V110H-10Z"/><path fill="none" stroke="#000" stroke-width="3.5" d="M9 18C12 23 29 26.5 50 26.5S88 23 91 18"/></mask></defs><g mask="url(#bdha)"><path fill="none" stroke="#1D3F8C" stroke-width="6" d="M7 64C7 58.5 26 54 50 54S93 58.5 93 64"/></g><g mask="url(#bdhb)"><g transform="rotate(6 50 60)"><path fill="none" stroke="#1D3F8C" stroke-width="6" stroke-linejoin="round" d="M28 40H72V82H28Z"/><path stroke="#1D3F8C" stroke-width="5.5" d="M37 50H63M37 60H55"/></g></g><path fill="#1D3F8C" d="M4 64C4 69.5 24.6 74 50 74S96 69.5 96 64V85C96 90.5 75.4 95 50 95S4 90.5 4 85Z"/><g transform="rotate(-9 50 22) translate(0 -3)"><path mask="url(#bdhc)" fill="#1D3F8C" d="M4 17C4 11.5 24.6 7 50 7S96 11.5 96 17V27C96 32.5 75.4 37 50 37S4 32.5 4 27Z"/></g></svg>Biscuit Drawer</a>
+<span class="local">Your sheet stays in this browser on this device.</span>
+</div>
+<h1>Where is it?</h1>
+<p class="lead hint">Write down where each of your parents' papers lives. Never write account numbers, ID numbers or passwords.</p>
+<div class="demo" id="demo" hidden><span>This is an example sheet for made-up parents, so you can see how it works. Anything typed into it is cleared along with it.</span><button type="button" id="startown">Clear demo data</button></div>
+<p class="err" id="storeerr" role="alert"></p>
+<div class="work">
+<nav id="tabs" aria-label="Sheet sections"></nav>
+<main class="panel" id="panel"></main>
+</div>
+<p class="foot">Biscuit Drawer is a memory aid. It is not legal, financial or medical advice, and it says nothing about which documents the law requires. Ask a qualified professional where you live.</p>
+<form class="fb" data-signup method="post" data-ok="Thank you. Your note reached us.">
+<h2>Tell us what is missing</h2>
+<label class="f">Email<input type="email" name="email" required autocomplete="email"></label>
+<label class="f">Your note (please leave out private details)<input type="text" name="note" maxlength="500"></label>
+<label class="check"><input type="checkbox" name="consent" value="1" required><span>I agree to receive email updates about this project from Bluluma Design. I can unsubscribe at any time.</span></label>
+<input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+<button type="submit">Send note</button>
+</form>
+</div>
+</div>
+<script>
+(function(){
+var KEY='biscuitdrawer.sheet.v1';
+var GROUPS=[['home','Home'],['money','Money'],['health','Health'],['car','Car'],['legal','Legal'],['other','Pets and other']];
+/* id, group, name, question, order to ask */
+var BASE=[
+['deed','home','Property deed or lease','Where do you keep the papers for the house or the lease?',11],
+['homeins','home','Home insurance policy','Who insures the home, and where is the policy?',7],
+['utils','home','Utility bills (power, gas, internet)','Which companies send you bills, and where do the bills go?',14],
+['banks','money','List of banks used','Which banks do you use? Just the names, never the numbers.',8],
+['pension','money','Pension and benefit letters','Where do the pension letters end up?',9],
+['tax','money','Last tax return','Where is last year\'s tax return, and who prepared it?',13],
+['life','money','Life insurance policy','Do you have life insurance? Where is the paper for it?',10],
+['cards','health','Health and insurance cards','Where are your health cards when they are not in your wallet?',1],
+['meds','health','Medication list','Is there an up-to-date list of what you take? Where?',2],
+['wishes','health','Health care wishes','Have you written down your health care wishes? Where is it, and who has a copy?',4],
+['carreg','car','Car registration','Where is the car registration?',15],
+['carins','car','Car insurance','Who insures the car, and when does it renew?',12],
+['will','legal','Will','Is there a will? Where is the signed one, and who drew it up?',5],
+['poa','legal','Power of attorney','Is there a power of attorney? Where is it, and who is named?',3],
+['passport','legal','Passports','Where are the passports?',16],
+['certs','legal','Birth and marriage certificates','Where are your birth and marriage certificates?',17],
+['keys','other','Spare keys','If you were away, how would I get in?',6],
+['funeral','other','Funeral wishes or prepaid plan','Is anything written down or paid for? Where?',18]];
+var FIELDS={where:50,copy:36,call:44};
+var view='ask',open=null,state;
+function $(s){return document.querySelector(s)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function pad(n){return(n<10?'0':'')+n}
+function iso(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function today(){return iso(new Date())}
+function plus(n){var d=new Date();return iso(new Date(d.getFullYear(),d.getMonth(),d.getDate()+n))}
+function parts(s){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');if(!m)return null;var y=+m[1],mo=+m[2],d=+m[3],t=new Date(Date.UTC(y,mo-1,d));return t.getUTCMonth()===mo-1&&t.getUTCDate()===d?[y,mo,d]:null}
+function dayNo(s){var p=parts(s);return Date.UTC(p[0],p[1]-1,p[2])/864e5}
+function nice(s){var p=parts(s);return p?['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][p[1]-1]+' '+p[2]+', '+p[0]:''}
+function dateError(s,label,noFuture){if(!s)return'';var p=parts(s);if(!p)return label+' is not a real date.';if(p[0]<2000||p[0]>2100)return label+' needs a year from 2000 to 2100.';if(noFuture&&dayNo(s)>dayNo(today()))return label+' cannot be in the future.';return''}
+/* Refuse anything shaped like a card, ID or account number, or a password. */
+function secretError(text,allowPhone){
+ var t=String(text).normalize('NFKC').replace(/[\u2010-\u2015\u2212]/g,'-');
+ if(/\b(password|passcode|passwd|pwd|pin)\b\s*(is\b|:|=|#|-)?\s*\S*\d/i.test(t)||/\b(password|passcode|passwd|pwd)\b\s*(is\b|:|=)\s*\S+/i.test(t))return'That looks like a password or PIN. Write where to find it, never the code itself.';
+ if(allowPhone)t=t.replace(/(^|[^\d])(\+?1[\s.\-]?)?(\([2-9]\d{2}\)|[2-9]\d{2})[\s.\-]?[2-9]\d{2}[\s.\-]?\d{4}(?![\s.\-]?\d)/g,'$1 phone ');
+ t=t.replace(/\b(19|20)\d\d[\-\/.](0?[1-9]|1[0-2])[\-\/.](0?[1-9]|[12]\d|3[01])\b/g,' date ');
+ if(/\d(?:[\s.\-_\/\\*]*\d){6,}/.test(t))return allowPhone?'That looks like a card, ID or account number, so it was not saved. A phone number with its area code is fine here.':'That looks like a card, ID or account number, so it was not saved. Phone numbers go in "Who to call".';
+ return''}
+function allDefs(){return BASE.concat(state.custom.map(function(c){return[c.id,c.group,c.name,'Where do you keep this: '+c.name+'?',50,true]}))}
+function rec(id){return state.items[id]||{status:'unknown',where:'',copy:'',call:'',renews:'',checked:''}}
+function blank(){return{v:1,demo:false,who:'',items:{},custom:[]}}
+function example(){
+ var s=blank();s.demo=true;s.who='Rose and Frank';
+ function f(id,where,copy,call,renews,ago){s.items[id]={status:'found',where:where,copy:copy,call:call,renews:renews,checked:plus(-ago)}}
+ f('cards','Mom\'s brown wallet, Dad\'s shirt drawer','','','',20);
+ f('keys','Fake rock by the side gate','Neighbour Lina has one','Lina 604-555-0142','',20);
+ f('homeins','Blue tin, hall closet','I have a photo','Broker: Sam Ortiz 604-555-0188',plus(58),34);
+ f('carins','Glovebox','','Sam Ortiz 604-555-0188',plus(23),34);
+ f('carreg','Glovebox','','','',34);
+ f('passport','Top drawer, bedroom dresser','','',plus(-12),96);
+ f('will','Grey folder, filing cabinet in the den','Signed copy with their notary','Office of J. Mehta 604-555-0119','',61);
+ f('tax','Box marked TAXES, basement shelf','Their accountant','Ana, accountant 604-555-0107','',61);
+ f('utils','Basket on the kitchen counter','','','',20);
+ f('deed','Blue tin, hall closet','','','',34);
+ s.items.funeral={status:'none',where:'',copy:'',call:'',renews:'',checked:plus(-20)};
+ return s}
+function clean(o){
+ if(!o||o.v!==1||typeof o.items!=='object'||!o.items||!Array.isArray(o.custom))throw new Error('This is not a Biscuit Drawer backup file.');
+ var s=blank();s.demo=o.demo===true;
+ function str(v,max,phone,label){if(v==null)return'';if(typeof v!=='string'||v.length>max)throw new Error(label+' is too long or not text.');var e=secretError(v,phone);if(e)throw new Error(label+': '+e);return v}
+ s.who=str(o.who,40,false,'Name');
+ if(o.custom.length>3)throw new Error('The file has too many added papers.');
+ o.custom.forEach(function(c){if(!c||!/^c\d+$/.test(c.id)||!GROUPS.some(function(g){return g[0]===c.group}))throw new Error('An added paper in the file is damaged.');var n=str(c.name,40,false,'Paper name');if(!n.trim())throw new Error('An added paper has no name.');s.custom.push({id:c.id,group:c.group,name:n})});
+ var ids={};BASE.forEach(function(b){ids[b[0]]=1});s.custom.forEach(function(c){ids[c.id]=1});
+ Object.keys(o.items).forEach(function(id){if(!ids.hasOwnProperty(id))throw new Error('The file has a paper this sheet does not know.');var r=o.items[id];if(!r||['found','unknown','none'].indexOf(r.status)<0)throw new Error('A status in the file is damaged.');var x={status:r.status};Object.keys(FIELDS).forEach(function(k){x[k]=str(r[k],FIELDS[k],k==='call',k)});['renews','checked'].forEach(function(k){var v=r[k]||'';var e=typeof v==='string'?dateError(v,k==='renews'?'Renewal date':'Checked date',k==='checked'):'A date is not text.';if(e)throw new Error(e);x[k]=v});if(x.status==='found'&&!x.where.trim())throw new Error('A found paper has no place written down.');s.items[id]=x});
+ return s}
+function storeMsg(m){$('#storeerr').textContent=m}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){storeMsg('This browser is not letting the page save. Keep this tab open and download a backup.')}}
+function load(){var raw=null;try{raw=localStorage.getItem(KEY)}catch(e){storeMsg('This browser is not letting the page save.')}
+ if(!raw)return example();
+ try{return clean(JSON.parse(raw))}catch(e){try{localStorage.setItem(KEY+'.damaged',raw)}catch(x){}storeMsg('The saved sheet could not be read, so you are seeing the example. The unreadable copy was kept in this browser.');return example()}}
+function gaps(){return allDefs().filter(function(d){return rec(d[0]).status==='unknown'}).sort(function(a,b){return a[4]-b[4]})}
+function dated(){var t=dayNo(today());return allDefs().map(function(d){var r=rec(d[0]);return r.status==='found'&&r.renews?{d:d,r:r,n:dayNo(r.renews)-t}:null}).filter(function(x){return x&&x.n<=90}).sort(function(a,b){return a.n-b.n})}
+function tabs(){
+ var h='<button type="button" data-v="ask" aria-current="'+(view==='ask')+'">Ask next <span>'+gaps().length+' gaps</span></button>';
+ GROUPS.forEach(function(g){var l=allDefs().filter(function(d){return d[1]===g[0]});var n=l.filter(function(d){return rec(d[0]).status!=='unknown'}).length;h+='<button type="button" data-v="'+g[0]+'" aria-current="'+(view===g[0])+'">'+g[1]+' <span>'+n+' of '+l.length+'</span></button>'});
+ h+='<button type="button" class="gap" data-v="sheet" aria-current="'+(view==='sheet')+'">Fridge sheet</button><button type="button" class="gap" data-v="backup" aria-current="'+(view==='backup')+'">Backup</button>';
+ $('#tabs').innerHTML=h}
+function askView(){
+ var g=gaps(),h='<h2>Ask next</h2><p class="hint">'+(g.length?'Five questions for your next visit. The ones you would need first in an emergency are at the top.':'Every paper on the list has an answer. Check them again in a few months.')+'</p><ol class="ask">';
+ g.slice(0,5).forEach(function(d){h+='<li><div><q>'+esc(d[3])+'</q><small>'+esc(d[2])+'</small></div><button type="button" class="ghost" data-go="'+d[0]+'" aria-label="Fill in '+esc(d[2])+'">Fill in</button></li>'});
+ h+='</ol><div class="due"><h3>Dates within 90 days</h3><ul>';
+ var l=dated();
+ h+=l.length?l.map(function(x){var w=x.n<0?'<span class="past">passed '+(-x.n)+(x.n===-1?' day':' days')+' ago</span>':x.n===0?'<span class="past">today</span>':'<span>in '+x.n+(x.n===1?' day':' days')+'</span>';return'<li><span><b>'+esc(x.d[2])+'</b>, '+nice(x.r.renews)+'</span>'+w+'</li>'}).join(''):'<li>No renewal or expiry dates in the next 90 days.</li>';
+ return h+'</ul></div>'}
+function editor(d){
+ var r=rec(d[0]);
+ function radio(v,t){return'<label><input type="radio" name="status" value="'+v+'"'+(r.status===v?' checked':'')+'> '+t+'</label>'}
+ function inp(k,label,ph,cls,type){return'<label class="f '+(cls||'')+'">'+label+'<input type="'+(type||'text')+'" name="'+k+'" value="'+esc(r[k])+'"'+(type?' min="2000-01-01" max="'+(k==='checked'?today():'2100-12-31')+'"':' maxlength="'+FIELDS[k]+'" placeholder="'+ph+'" autocomplete="off"')+'></label>'}
+ return'<form class="edit" data-id="'+d[0]+'" novalidate><fieldset><legend>Do you know where it is?</legend>'+radio('found','Found')+radio('unknown','Don\'t know yet')+radio('none','Doesn\'t exist')+'</fieldset>'+
+ '<div class="full" data-found'+(r.status==='found'?'':' hidden')+'><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px">'+inp('where','Where it is','Blue tin, hall closet')+inp('copy','Who has a copy','My sister Jen')+inp('call','Who to call','Sam, broker 604-555-0188')+inp('renews','Renews or expires (optional)','','','date')+'</div></div>'+
+ inp('checked','Last checked (blank means today)','','full','date')+'<p class="err" role="alert"></p><div class="acts"><button type="submit">Save</button><button type="button" class="ghost" data-close>Cancel</button>'+(d[5]?'<button type="button" class="ghost" data-remove="'+d[0]+'">Remove this paper</button>':'')+'</div></form>'}
+function groupView(){
+ var g=GROUPS.filter(function(x){return x[0]===view})[0],h='<h2>'+g[1]+'</h2><p class="hint">Tap a paper to fill it in.</p><ul class="rows">';
+ allDefs().filter(function(d){return d[1]===view}).forEach(function(d){var r=rec(d[0]);
+  var sub=r.status==='found'?esc(r.where)+(r.renews?' · renews or expires '+nice(r.renews):'')+(r.checked?' · checked '+nice(r.checked):''):r.status==='none'?'Marked as not existing'+(r.checked?' · checked '+nice(r.checked):''):'Not answered yet';
+  h+='<li><button type="button" class="row" data-open="'+d[0]+'" aria-expanded="'+(open===d[0])+'"><b>'+esc(d[2])+'</b><span class="tag '+r.status+'">'+(r.status==='found'?'Found':r.status==='none'?'Doesn\'t exist':'Don\'t know')+'</span><small>'+sub+'</small></button>'+(open===d[0]?editor(d):'')+'</li>'});
+ h+='</ul>';
+ if(state.custom.length<3)h+='<form id="add" class="edit" style="margin-top:20px" novalidate><label class="f full">Add another paper to '+g[1]+'<input type="text" name="name" maxlength="40" autocomplete="off"></label><p class="err" role="alert"></p><div class="acts"><button type="submit" class="ghost">Add paper</button></div></form>';
+ return h}
+function sheetView(){
+ var h='<div class="noprint"><h2>Fridge sheet</h2><p class="hint">One page for the fridge or a folder. Blank lines are yours to fill in by hand. Anyone who sees the page can read where things are, so choose its spot with care.</p><label class="f" style="max-width:340px;margin-top:14px">Whose papers<input type="text" id="who" maxlength="40" value="'+esc(state.who)+'" placeholder="Mom and Dad" autocomplete="off"></label><p class="err" id="whoerr" role="alert"></p><p style="margin-top:12px"><button type="button" id="print">Print the sheet</button></p></div><div class="sheetbox"><div id="sheet">';
+ h+='<h3>Where is it?'+(state.who?' '+esc(state.who):'')+(state.demo?' (example)':'')+'</h3><div>Printed '+nice(today())+'. Places only, no numbers or passwords. A memory aid, not legal advice.</div><table><colgroup><col style="width:23%"><col style="width:25%"><col style="width:19%"><col style="width:20%"><col style="width:13%"></colgroup><thead><tr><th>Paper</th><th>Where it is</th><th>Who has a copy</th><th>Who to call</th><th>Renews / checked</th></tr></thead><tbody>';
+ GROUPS.forEach(function(g){h+='<tr class="g"><td colspan="5">'+g[1]+'</td></tr>';allDefs().filter(function(d){return d[1]===g[0]}).forEach(function(d){var r=rec(d[0]);
+  h+='<tr><td>'+esc(d[2])+'</td><td>'+(r.status==='found'?esc(r.where):r.status==='none'?'Doesn\'t exist':'<span class="blank">Don\'t know yet</span>')+'</td><td>'+esc(r.copy)+'</td><td>'+esc(r.call)+'</td><td>'+(r.renews?nice(r.renews)+'<br>':'')+(r.checked?'<span class="blank">ok '+nice(r.checked)+'</span>':'')+'</td></tr>'})});
+ var chars=Object.keys(state.items).reduce(function(n,k){var r=state.items[k];return n+r.where.length+r.copy.length+r.call.length},0);
+ return h.replace('<div id="sheet">','<div id="sheet"'+(chars>900||state.custom.length>1?' class="dense"':'')+'>')+'</tbody></table></div></div>'}
+function backupView(){return'<h2>Backup</h2><p class="hint">Your sheet is saved only in this browser. Clearing browser data erases it, so keep a backup file.</p><div class="stack"><button type="button" id="export">Download backup</button><label class="f">Restore from a backup file<input type="file" id="import" accept=".json,application/json" style="min-height:44px;padding-top:8px"></label><p id="msg" role="status" aria-live="polite"></p><button type="button" class="ghost" id="erase">Erase this sheet</button></div>'}
+function render(){
+ $('#demo').hidden=!state.demo;tabs();
+ $('#panel').innerHTML=view==='ask'?askView():view==='sheet'?sheetView():view==='backup'?backupView():groupView()}
+function focusOpen(){var f=$('form.edit[data-id] input:checked');if(f){f.focus();f.closest('li').scrollIntoView({block:'start'})}}
+document.querySelector('.bd').addEventListener('click',function(e){
+ var t=e.target.closest('button');if(!t)return;
+ if(t.dataset.v){view=t.dataset.v;open=null;render();var n=$('#tabs [data-v="'+view+'"]');if(n)n.focus()}
+ else if(t.dataset.go){var d=allDefs().filter(function(x){return x[0]===t.dataset.go})[0];view=d[1];open=d[0];render();focusOpen()}
+ else if(t.dataset.open){open=open===t.dataset.open?null:t.dataset.open;render();var b=$('[data-open="'+t.dataset.open+'"]');if(b)b.focus()}
+ else if(t.hasAttribute('data-close')){open=null;render()}
+ else if(t.dataset.remove){if(confirm('Remove this paper from the sheet?')){var id=t.dataset.remove;state.custom=state.custom.filter(function(c){return c.id!==id});delete state.items[id];open=null;save();render()}}
+ else if(t.id==='startown'){if(confirm('Clear the example and start an empty sheet?')){state=blank();view='ask';open=null;save();render()}}
+ else if(t.id==='erase'){if(confirm('Erase everything on this sheet? Download a backup first if you want to keep it.')){state=blank();view='ask';save();render()}}
+ else if(t.id==='print'){window.print()}
+ else if(t.id==='export'){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,1)],{type:'application/json'}));a.download='biscuitdrawer-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();$('#msg').textContent='Backup downloaded. It contains where your parents\' papers are, so store it somewhere private.'}});
+$('#panel').addEventListener('input',function(e){
+ var f=e.target.closest('form');if(f){f.querySelector('.err').textContent='';if(e.target.name==='status')f.querySelector('[data-found]').hidden=e.target.value!=='found'}
+ if(e.target.id==='who'){var v=e.target.value,er=secretError(v,false);$('#whoerr').textContent=er;if(!er){state.who=v;save();$('#sheet h3').textContent='Where is it? '+v+(state.demo?' (example)':'')}}});
+$('#panel').addEventListener('change',function(e){
+ if(e.target.id!=='import'||!e.target.files[0])return;var f=e.target.files[0],msg=$('#msg');
+ function fail(m){msg.className='err';msg.textContent='Nothing was changed. '+m}
+ if(f.size>100000){fail('That file is too big to be a Biscuit Drawer backup.');return}
+ var rd=new FileReader();rd.onload=function(){var s;try{s=clean(JSON.parse(rd.result))}catch(x){fail(x instanceof SyntaxError?'That file is not a Biscuit Drawer backup.':x.message);return}
+  if(!state.demo&&Object.keys(state.items).length&&!confirm('Replace the sheet on this device with the one in the file?'))return;
+  state=s;save();render();$('#msg').textContent='Backup restored.'};rd.readAsText(f);e.target.value=''});
+$('#panel').addEventListener('submit',function(e){
+ e.preventDefault();var f=e.target,err=f.querySelector('.err');
+ function fail(m,el){err.textContent=m;if(el){el.setAttribute('aria-invalid','true');el.focus()}}
+ [].forEach.call(f.elements,function(x){x.removeAttribute('aria-invalid')});
+ if(f.id==='add'){var el=f.elements.name,n=el.value.trim();if(!n)return fail('Type the name of the paper first.',el);var se=secretError(n,false);if(se)return fail(se,el);var k=1;while(state.custom.some(function(c){return c.id==='c'+k}))k++;state.custom.push({id:'c'+k,group:view,name:n});save();open='c'+k;render();focusOpen();return}
+ var id=f.dataset.id,st=f.elements.status.value,x={status:st,where:'',copy:'',call:'',renews:'',checked:''};
+ if(st==='found'){
+  for(var k in FIELDS){var i=f.elements[k],v=i.value.trim(),m=secretError(v,k==='call');if(m)return fail(m,i);x[k]=v}
+  if(!x.where)return fail('Write where it is, or choose "Don\'t know yet".',f.elements.where);
+  var r=f.elements.renews;if(r.validity.badInput)return fail('Finish the renewal date or clear it.',r);var re=dateError(r.value,'Renewal date');if(re)return fail(re,r);x.renews=r.value}
+ var c=f.elements.checked;if(c.validity.badInput)return fail('Finish the checked date or clear it.',c);var ce=dateError(c.value,'Checked date',true);if(ce)return fail(ce,c);
+ x.checked=c.value||(st==='unknown'?'':today());
+ state.items[id]=x;save();open=null;render();var b=$('[data-open="'+id+'"]');if(b)b.focus()});
+state=load();render();
+window.addEventListener('beforeprint',function(){if(view!=='sheet'){view='sheet';open=null;render()}});
+})();
+</script>

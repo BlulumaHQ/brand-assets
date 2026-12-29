@@ -30,6 +30,9 @@ The first person with no reason is the suggestion, and is reserved: one person g
 Withdrawn offers do not count against anyone.
 
 ## Offers
+- A declined or unanswered plot is never suggested to that person again, even after the plot changes gardener. The live offer card says so.
+- If the offer window's dates differ from the dates in the message last copied there (or, with no copy, the dates it opened with plus the user's own edits), for example after midnight, Record offer first records nothing, puts the message dates back (default) and lets the user pick the new ones.
+- "Gives up plot" states the unpaid amount before anything changes.
 - Only for an open plot and only to its current suggestion. made: 2000-01-01..today. reply-by: made..made+365 (default made + replyDays; replyDays 1-60, default 7).
 - The history line records the person's position and the passed-over list (first 100) at the moment the offer is recorded.
 - accepted: person becomes the gardener of the plot, leaves the waitlist, hold cleared; fee = garden's season fee, amount paid 0, no paid date; required hours = garden's; renewed for the current season.
@@ -88,12 +91,13 @@ All money is integer cents. For a gardener with fee F and amount paid P:
 - owed = max(0, F - P), over = max(0, P - F). A debt and an overpayment are never netted between people: the totals add owed and over separately.
 - Card text: F=0 and P=0: "Fee $0.00: nothing owed". P=0 and F>0: "Fee $F: owed". 0<P<F: "Fee $F: paid $P on DATE, $owed still owed". P=F>0: "Fee $F: paid $P on DATE". P>F: "Fee $F: paid $P on DATE, $over overpaid".
 - Changing a fee (the gardener's own) never changes P or the date. So after 35.50 paid, a fee of 50 shows paid 35.50 and 14.50 still owed; a fee of 30 shows 5.50 overpaid.
-- "Mark fee paid" (only while owed > 0): amount (> 0, prefilled with what is owed) and date (not in the future). P = P + amount (P may not pass 100,000.00; more than owed is allowed and shows as overpaid). Date = the later of the old date and this one. History "paid": P after the payment, the fee, and the date entered.
-- Editing a gardener sets fee, P (0 = nothing paid; blank is refused) and date directly. P > 0 needs a date. P = 0 with a date is refused unless that date is already stored (older data with a 0 fee). History: "edited", then, only if P or the date changed, "paid" (P, fee, date) when P > 0, else "unpaid" (old P, old date).
+- "Mark fee paid" (only while owed > 0): amount (> 0, prefilled with what is owed) and date (not in the future). P = P + amount (P may not pass 100,000.00; more than owed is allowed and shows as overpaid). Date = the later of the old date and this one. History "paid": the amount of THIS payment, the season, P after it, the fee, and the date entered.
+- Editing a gardener sets fee, P (0 = nothing paid; blank is refused) and date directly. P > 0 needs a date. P = 0 with a date is refused unless that date is already stored (older data with a 0 fee). History: "edited", then: P raised = "paid" (amount = the increase, total P, date); P lowered or only the date changed = "corrected" (amount = new P - old P, which is <= 0; never worded as a payment); P set to 0 = "unpaid" (amount = -old P, old date). Each carries the season, so for any gardener the amounts of the current season add up to P. Card: "NAME paid $10.00 on DATE (season Y total $60.00 of $60.00)".
+- Lines saved by the old version hold no single amount; they read "NAME: $X recorded as paid in total ... (older record; single payment amounts were not saved)". No amount is guessed, so amounts of such a person add up only from new lines on.
 - The public list, its print-out, the CSV and the offer message contain no payment information. The offer message quotes the garden's season fee.
 
 ## Upgrading older data (saved data and backups without an amount paid)
-A gardener or person record with no amount paid: if it has a paid date, P = the fee stored in that record at that moment; otherwise P = 0. Nothing else changes and nothing is removed. History entries without a fee due read "paid the season fee of $X". Limit: if the old version's fee was edited after payment, the old record only holds the edited fee, so that is what P becomes (earlier "paid" history lines still show what was recorded then).
+A gardener or person record with no amount paid: if it has a paid date, P = the fee stored in that record at that moment; otherwise P = 0. Nothing else changes and nothing is removed. Limit: if the old version's fee was edited after payment, the old record only holds the edited fee, so that is what P becomes (earlier "paid" history lines still show what was recorded then).
 
 ## New season
 season + 1 (max 2100). For every gardener: P = 0, paid date cleared, fee = garden fee, required hours = garden's; everyone shows as not renewed; only hours dated in the new season's year count. Unpaid and overpaid amounts are NOT carried over. Payment history entries and hour entries are kept.

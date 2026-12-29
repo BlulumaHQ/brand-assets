@@ -15,13 +15,14 @@ Before each scene, is every prop on the side of the stage where the actor needs 
 - It works out each move between scenes, shows which scene changes are available and whether intermission is among them, and lets you put a name on the move.
 - It flags: quick cross (other table, very next scene, no intermission), one item entered twice in a scene, a prop on stage with nobody down to strike it, no wing chosen for a prop that waits or goes off stage, no end place, used up but not listed as a consumable.
 - A prop that waits or goes off stage can be given the left or right wing; it shows on the preset, running and reset sheets.
+- To check also lists props that are in no scene, and quantities only partly in scenes; these are not counted as problems.
 - The reset sheet lists every tracked prop whose final place differs from its top-of-show place.
 - Printable sheets: preset by location, running sheet of moves, reset after the show, buy and return.
 - If ticks are left from an earlier date, it asks whether to finish that performance first.
 - Ticks belong to one performance. Finishing a performance locks them, takes one performance of consumables off stock and starts the next with empty boxes.
 - To buy = per performance x (performances left + rehearsals left, if you choose to count them) minus on hand, never below 0.
 - Moving, adding or deleting a scene keeps entries on their scene and lists which moves and problems changed. A name stays with a move of the same prop and direction.
-- When a change (scenes, entries, props, show settings or a restore) takes a name off a move or a tick off a sheet, the app lists all of them first, with prop, move and person, until you press OK. Other changes are under a heading that gives their total.
+- When a change (scenes, entries, props, show settings or a restore) takes a name off a move or a tick off a sheet, the app lists all of them first, with prop, move and person, until you press OK or reload the page (the list is not saved). Other changes are under a heading that gives their total.
 - With two tabs open, the app loads the latest saved data before writing. A button pressed on an outdated screen does nothing and says so; typed text that would replace a newer value is not saved and is shown back to you. If a change would lose the intermission, it moves to the previous scene (removed only when no scene is left before it) and the app says so.
 - Data stays in the browser on one device. Backup download and restore. No account.
 
@@ -77,5 +78,5 @@ This is a first-pass name search, not a trademark lawyer's search.
 - A move is between consecutive scenes that use an item. It does not model where on stage, travel time, or what happens inside a scene.
 - Items of a prop with quantity above 1 are tracked one by one (#1, #2).
 - Rehearsal count is counted down by hand.
-- Printing (Letter, checked as Chromium PDF only): a test show with 127 moves printed its running sheet on 5 pages. A worst-case test (120 props, 960 entries, names at maximum length) gave 90 pages.
+- Printing (Letter, checked as Chromium PDF only): a test show with 127 moves printed its running sheet on 4 pages. A worst-case test (120 props, 960 entries, names at maximum length) gave 69 pages.
 - A wing is chosen per prop, so identical items share it.

@@ -22,7 +22,8 @@ This month, how many lessons does each family owe for after days off and credits
 - JSON backup and import (checked first, asks before replacing, can be undone). Undo.
 - Data stays in the browser on this device. The app sends nothing to families.
 - Currency symbol setting. No tax calculation.
-- Sample data is kept apart from yours: its day off never applies to students you add, and untouched sample families (labelled "sample") are left out of your totals and exports once you have your own. A sample family you use (send a bill, mark or move a lesson, record a payment, edit it) becomes an ordinary family: no label, counted in the totals.
+- Sample data is kept apart from yours: its day off never applies to students you add, and untouched sample families (labelled "sample") are left out of your totals and exports once you have your own. A sample family you use (send a bill, mark or move a lesson, record a payment, edit it) becomes an ordinary family: no label, counted in the totals. The app says so at that moment.
+- Clearing sample data: the confirmation lists what will be removed and what stays. The sample day off is removed unless a sample student you kept still uses it; then it stays, for those students only, and you can remove it under Days off. "Also remove the sample families I changed" is off unless you tick it; ticked, their students, bills and payments go too (undo is available until the page is closed).
 
 ## Name and name check (2026-12-29)
 **Dotted Rest** (first candidate). Slug `dotted-rest`.

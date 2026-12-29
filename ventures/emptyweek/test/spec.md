@@ -77,3 +77,16 @@ Waiting $2,500 moving in 2027-02-01: 11 x 2,500 = 27,500, behind by 700.
 (These are also the figures in a property manager's public example.)
 Break-even for $2,500 against $2,350: moving in 2027-01-23 (d*=22) gives 11 full months (27,500) plus Dec 23-31,
 9 of 31 days (725.81) = 28,225.81. One day later gives 8 days (645.16) = 28,145.16, under 28,200.
+
+## Saving, names and wording (added after acceptance review)
+- A typed value is previewed but stored only when the field is left (or Enter). Invalid or half-typed values are
+  never stored; if the page is rebuilt while typing, the half-typed value is dropped.
+- The first change to the sample vacancy removes " (sample)" from its default name (not from a name the user typed).
+- A new waiting option is named "Wait option n", n >= its position, not already used. Card title = that name.
+  Offers with the same name are shown with " (#position)".
+- Every main answer starts "Over N months, ". When some but not all offers tie for first, it says how much more
+  they collect than each other offer. A shortened period names the offer(s) whose lease length caused it.
+- Needed rent: if the move-in is on or after E, or free weeks run to E or beyond, say that no rent is counted
+  instead of a rent figure.
+- "No wait breaks even with these terms" if the offer in hand or that option has free weeks or a one-time cost,
+  otherwise "at this rent".

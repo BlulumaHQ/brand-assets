@@ -11,13 +11,17 @@ period, and how long can the wait be before it stops breaking even.
 - Takes: name, ready date, months to compare (1-36), optional holding cost per month and extra cost per empty week;
   the offer in hand (rent, move-in date, lease months, free weeks, one-time cost); up to 3 waiting options
   (same fields, with "weeks until move-in after the ready date", the user's own guess).
-- Says which offer collects more over the same months and by how much, or that they are the same to the cent.
+- Says how many months were compared, which offer collects more and by how much, or that they are the same to the
+  cent (with the lead over any other offer). A typed value is saved when the field is left.
 - For each waiting option: the latest move-in date that still collects at least as much as the offer in hand
   (date, weeks + days after ready), or that no wait breaks even; and the monthly rent needed at its guessed wait.
 - Month-by-month table that adds up to the totals; a week slider showing the difference.
 - Rent is counted by the day: monthly rent divided by the days in that calendar month. A later move-in never
   collects more (tested).
-- If a lease is shorter than the months asked, the comparison stops at the shortest lease and says so.
+- If a lease is shorter than the months asked, the comparison stops at the shortest lease and says which offer.
+- Free weeks run from the move-in date; a one-time cost counts in the move-in month; the empty-week cost is divided
+  by 7 per empty day; month rows start on the ready date. A move-in after the period is said to count no rent.
+- The " (sample)" label leaves the sample's name on the first change.
 - Up to 10 vacancies, undo, copy summary, print, JSON backup and restore. No account; data stays in this browser.
 - Built-in sample (made up): $2,350 in hand moving in a week after ready, or $2,500 after 6 weeks.
 - Worked example (test/spec.md): ready Jan 1 2027, $2,350 from Jan 1 = $28,200 in 12 months; $2,500 from Feb 1 =

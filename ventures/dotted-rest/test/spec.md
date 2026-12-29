@@ -110,6 +110,12 @@ Sample data is a closed world that never changes a teacher's own numbers:
   `only`;
 - clearing removes untouched sample families and the sample day off; a used family is kept as above, and so is the
   day off for its students (still limited by `only`, removable, label and " (sample)" dropped).
+- the moment a family stops being a sample the message says "<name> now counts as your family and is in your totals.";
+- the clear dialog states what this clearing will do: how many untouched sample families go (by name), which changed
+  ones stay and count, and whether the sample day off stays (and for whom) or is removed (it stays while a sample
+  student it applies to remains);
+- the dialog offers "Also remove the N sample families I changed", not ticked. Ticked, those families go with their
+  students (including any added to them, named in the dialog), bills and payments. It can be undone.
 
 ## 9. Month call-outs
 Within month M, a weekly slot with 5 dates is called out ("5 Mondays in this month"); an every-other-week slot

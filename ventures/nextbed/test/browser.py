@@ -177,7 +177,7 @@ with sync_playwright() as p:
     pg.locator('nav button[data-tab="waitlist"]').click()
     check("second tap does not switch section", pg.is_visible("#v-gardeners"))
     click(pg, "[data-act=personhist]")
-    check("payment in history with amount", "Gail paid the season fee of $25.00 on Dec 29, 2026" in pg.inner_text("#dlg"), pg.inner_text("#dlg"))
+    check("payment in history with amount", "Gail paid $25.00 on Dec 29, 2026 (season 2026 total $25.00 of $25.00)" in pg.inner_text("#dlg"), pg.inner_text("#dlg"))
     later(pg); pg.locator("#dlg [data-close]").click(); pg.locator("[data-act=hours]").click()
     check("double tap on Close opens nothing underneath", not pg.is_visible("#dlg"))
 

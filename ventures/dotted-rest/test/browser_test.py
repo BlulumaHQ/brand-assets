@@ -264,7 +264,7 @@ with sync_playwright() as p:
             tab(pg, t); ok(pg.evaluate("document.documentElement.scrollWidth") <= w, f"no sideways scroll {t} {w}")
         tab(pg, "month"); click(pg, "[data-act=statement]"); ok(pg.evaluate("(d=>d.scrollWidth<=d.clientWidth+1)(document.querySelector('#dlg'))"), f"dialog fits {w}"); esc(pg)
         ok(pg.locator("#families img").count() == 0, "escaped")
-        small = pg.evaluate("[...document.querySelectorAll('button,select,input:not([type=checkbox]):not([type=radio]):not([hidden]),summary')].map(e=>[e.outerHTML.slice(0,60),e.getBoundingClientRect()]).filter(([h,r])=>r.width&&(r.height<44||r.width<44)&&!h.startsWith('<summary')).map(x=>x[0])")
+        small = pg.evaluate("[...document.querySelectorAll('button,select,input:not([type=checkbox]):not([type=radio]):not([hidden]),summary')].map(e=>[e.outerHTML.slice(0,60),e.getBoundingClientRect()]).filter(([h,r])=>r.width&&(r.height<44||r.width<44)).map(x=>x[0])")
         ok(not small, f"targets 44px {w}: {small}"); ok(not pg.errs, str(pg.errs)); pg.context.close()
 
     review_tests(b)

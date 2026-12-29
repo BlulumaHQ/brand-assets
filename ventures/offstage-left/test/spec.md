@@ -94,7 +94,7 @@ Ticks are stored per performance number. A preset tick's id is `p|<prop>|<unit>|
 
 ## Removed data (after any change or restore)
 Listed first and never cut short: names taken off moves, ticked boxes that left a sheet (every performance), cleared returned marks, and on restore also
-finished-performance marks and shows missing from the file. The list stays, and grows, until OK is pressed; an item leaves it when it is back.
+finished-performance marks and shows missing from the file. The list stays, and grows, until OK is pressed or the page is reloaded (it is not saved); an item leaves it when it is back.
 
 ## Several tabs
 Every save raises `rev` in the stored data. Before any write (and on storage, focus and visibility events) the stored text is compared with what this screen was built from.
@@ -120,6 +120,7 @@ compute(show) returns:
 - `moves`: in sheet order, each {key, pid, unit, kind: move|strike|fresh|set, from, to, a, b, breaks, inter, quick, who}; from/to are written places as above.
 - `flags`: list of {type, pid, unit, ref}; ref = scene id (TWICE), entry id (NOEND, USEDUP), move key (QUICK, NOSTRIKE). Compared as a set.
 - `stays`: {pid, unit, a, b, n} (positions of the two scenes, n = scenes between). Compared as a set.
+- `unlisted`: {pid, placed, qty} in prop order for every prop where the number of units with an entry (placed) is below the quantity. Shown on To check (only when there are scenes); not a problem, not counted.
 - `preset`: {pid, unit, loc}; `reset`: {pid, unit, from, to}; both ordered by prop position then unit (at most one reset row per unit).
 - `buy`: {pid, per, stock, uses, need, buy, covers} for props with p > 0, in prop order.
 - `remaining`; `counts`: {moves, unassigned, quick, flags}.

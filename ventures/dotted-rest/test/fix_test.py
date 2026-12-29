@@ -158,9 +158,68 @@ def two_tabs(b):
     click(a, "#saveSet"); g = stored(a)["settings"]
     ok(g == dict(cur="€", mode="arrears", studio="Old tab studio"), f"tabs: settings merged {g}"); ctx.close()
 
+def use(pg, fam, how):
+    if how == "send":
+        wait(pg); pg.locator(f"#families article[data-fam={fam}] [data-act=send]").click(); confirm(pg)
+    else:
+        tab(pg, "pay"); pg.select_option("#payFam", fam); pg.fill("#payAmt", "1"); click(pg, "#payForm .primary"); tab(pg, "month")
+
+def clear_dialog(b):
+    real = {"sf1": "Rivera", "sf2": "Okafor"}
+    for used in ((), ("sf1",), ("sf2",), ("sf1", "sf2")):
+        for also in ((False, True) if used else (False,)):
+            label = f"clear used={used} also={also}"
+            ctx = context(b); pg = page(ctx, "2026-12-10T12:00:00")
+            for fam in used:
+                use(pg, fam, "send" if fam == "sf1" else "payment")
+                want = f"{real[fam]} now counts as your family and is in your totals."
+                ok(want in pg.inner_text("#msg"), f"{label}: message on use {pg.inner_text('#msg')!r}")
+            if not used:
+                tab(pg, "pay"); pg.select_option("#payFam", "sf2"); tab(pg, "month")
+            click(pg, "#clearSample")
+            box = pg.locator("#alsoUsed")
+            ok(box.count() == (1 if used else 0), label + ": option shown only when a sample family was changed")
+            if used:
+                ok(not box.is_checked(), label + ": option not ticked by default")
+                n = len(used); ok(f"Also remove the {n} sample {'families' if n > 1 else 'family'} I changed" in pg.inner_text("#dlg"), label + ": option label " + pg.inner_text("#dlg"))
+                if also: wait(pg); box.check()
+            text = pg.inner_text("#dlg"); wait(pg)
+            names_before = pg.locator("#families article h3").evaluate_all("l=>l.map(h=>h.firstChild.textContent.trim())")
+            pg.click("#yes"); wait(pg); after = stored(pg)
+            left = [f["name"] for f in after["families"]]
+            gone = [x for x in names_before if x not in left]
+            untouched = [x for x in gone if x.endswith("(sample)")]
+            if untouched: ok(f"Removes {len(untouched)} untouched sample {'families' if len(untouched) > 1 else 'family'}: {', '.join(untouched)}." in text, f"{label}: {text!r} removed {untouched}")
+            else: ok("Removes no untouched sample family." in text, f"{label}: {text!r}")
+            kept = [real[f] for f in used if not also]
+            ok(sorted(left) == sorted(kept), f"{label}: left {left}")
+            if kept: ok(f"Stays and counts in your totals: {', '.join(kept)}." in text, f"{label}: {text!r} kept {kept}")
+            else: ok("Stays and counts" not in text, f"{label}: {text!r}")
+            if also:
+                for f in used: ok(f"Also removes {real[f]} (" in text, f"{label}: names what goes {text!r}")
+                ok(after["students"] == [] and after["bills"] == [] and after["pays"] == [] and after["marks"] == [], f"{label}: bills and payments go too")
+            if after["off"]: ok("The day off “Studio closed (sample)” stays, for " in text, f"{label}: day off kept {text!r}")
+            else: ok("The day off “Studio closed (sample)” is removed." in text, f"{label}: day off removed {text!r}")
+            ok(bool(after["off"]) == bool(kept), f"{label}: day off {after['off']}")
+            if also:
+                wait(pg); pg.locator("#undo").scroll_into_view_if_needed(); click(pg, "#undo")
+                u = stored(pg); ok(len(u["families"]) == 2 and len(u["bills"]) >= 1 and u["off"], label + ": undo brings everything back")
+            ok(not pg.errs, str(pg.errs)); ctx.close()
+    # own student added to a used sample family is named before it is removed
+    ctx = context(b); pg = page(ctx, "2026-12-10T12:00:00"); use(pg, "sf2", "payment")
+    tab(pg, "students"); click(pg, "#addStudent"); wait(pg); pg.fill("#sName", "Mine"); pg.select_option("#sFam", "sf2"); pg.fill("#sRate", "20"); click(pg, "#sf .primary"); tab(pg, "month")
+    click(pg, "#clearSample"); wait(pg); pg.check("#alsoUsed"); t = pg.inner_text("#dlg")
+    ok("Also removes Okafor (students Ada, Mine; 0 sent bills; 1 payment)." in t, "clear names own student: " + t); ctx.close()
+
+def tap_height(b):
+    ctx = context(b); pg = page(ctx, "2027-01-10T12:00:00", base()); pg.set_viewport_size({"width": 390, "height": 844}); send_month(pg)
+    for s in pg.locator("#families summary").all():
+        h = s.bounding_box()["height"]; ok(h >= 44, f"summary {s.inner_text()!r} is {h}px high")
+    ok(pg.locator("#families summary").count() == 2, "both summaries present"); ctx.close()
+
 with sync_playwright() as p:
     b = p.chromium.launch(args=["--no-sandbox"])
-    for fn in (item1, item2, item3, two_tabs):
+    for fn in (item1, item2, item3, two_tabs, clear_dialog, tap_height):
         try: fn(b)
         except Exception as e: ok(False, f"{fn.__name__} crashed: {str(e)[:300]}")
     b.close()

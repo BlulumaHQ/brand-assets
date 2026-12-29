@@ -117,7 +117,13 @@ def compute(show):
                             buy=need - p["stock"] if need > p["stock"] else 0, covers=p["stock"] // p["per"]))
     counts = dict(moves=len(moves), unassigned=sum(not m["who"] for m in moves),
                   quick=sum(m["quick"] for m in moves), flags=len(flags))
-    return dict(moves=moves, flags=flags, stays=stays, preset=preset, reset=reset, buy=buy,
+    unlisted = []
+    ids = {s["id"] for s in scenes}
+    for p in show["props"]:
+        placed = len({u["unit"] for u in p["uses"] if u["scene"] in ids})
+        if placed < p["qty"]:
+            unlisted.append(dict(pid=p["id"], placed=placed, qty=p["qty"]))
+    return dict(moves=moves, flags=flags, stays=stays, unlisted=unlisted, preset=preset, reset=reset, buy=buy,
                 remaining=remaining, counts=counts)
 
 def days_between(a, b):

@@ -95,7 +95,7 @@ with sync_playwright() as p:
         submit(pg, amount="30", paidOn="2026-12-01")
         check("payments add up, latest date kept", "paid $40.00 on Dec 29, 2026, $4.50 overpaid" in card(pg, "Ben"), card(pg, "Ben"))
         tab(pg, "history")
-        check("history says part and total", "Ben paid $10.00 in total toward the $35.50 season fee" in text(pg) and "Ben paid $40.00 in total toward the $35.50 season fee" in text(pg), text(pg)[:400])
+        check("history says part and total", "Ben paid $10.00 on Dec 29, 2026 (season 2026 total $10.00 of $35.50)" in text(pg) and "Ben paid $30.00 on Dec 1, 2026 (season 2026 total $40.00 of $35.50)" in text(pg), text(pg)[:400])
         tab(pg, "gardeners")
         on(pg, "Ben", "editgardener"); submit(pg, paidOn="")
         check("amount without date refused", pg.is_visible("#dlg [data-err=paidOn]"))
@@ -104,7 +104,7 @@ with sync_playwright() as p:
         submit(pg, paid="0", paidOn="")
         check("payment can be taken back", "Fee $35.50: owed" in card(pg, "Ben") and person(pg, "Ben")["paid"] == 0)
         tab(pg, "history")
-        check("take-back in history", "Payment of $40.00 by Ben" in text(pg))
+        check("take-back in history", "payment of $40.00 by Ben" in text(pg))
         with pg.expect_download() as dl:
             tab(pg, "settings"); later(pg); pg.click("#export")
         out = pathlib.Path(dl.value.path()).read_text()
@@ -269,6 +269,69 @@ with sync_playwright() as p:
         for x in (a, c):
             check("no script errors", not x.errors, x.errors)
     section("tabs typing", tabs_typing)
+    # ---------------- 5. history shows each payment, not the running total
+    def pay_history():
+        st = old_state([("Cy Park", 6000, None)], garden_fee=6000)
+        pg = open_(st); tab(pg, "gardeners")
+        for amt in ("50", "10"):
+            on(pg, "Cy Park", "paid"); submit(pg, amount=amt)
+        tab(pg, "history"); t = text(pg)
+        check("each payment shows its own amount and the total", "Cy Park paid $10.00 on Dec 29, 2026 (season 2026 total $60.00 of $60.00)" in t and "Cy Park paid $50.00 on Dec 29, 2026 (season 2026 total $50.00 of $60.00)" in t, t)
+        check("running total never worded as one payment", "paid the season fee of $60.00" not in t, t)
+        tab(pg, "gardeners"); on(pg, "Cy Park", "editgardener"); submit(pg, paid="45")
+        tab(pg, "history"); t = text(pg)
+        check("lowering is a correction", "Correction for Cy Park: recorded amount lowered by $15.00 (season 2026 total $45.00 of $60.00). Not a payment." in t, t)
+        sums = lambda: sum(h.get("amt", 0) for h in data(pg)["history"] if h.get("season") == 2026)
+        check("amounts add up after correction", sums() == 4500 == person(pg, "Cy Park")["paid"], sums())
+        tab(pg, "gardeners"); on(pg, "Cy Park", "editgardener"); submit(pg, paidOn="2026-12-01")
+        tab(pg, "history")
+        check("date change is a correction", "Correction for Cy Park: payment date changed to Dec 1, 2026" in text(pg) and sums() == 4500, text(pg))
+        tab(pg, "gardeners"); on(pg, "Cy Park", "editgardener"); submit(pg, paid="0", paidOn="")
+        check("take-back adds up to zero", sums() == 0)
+        old = old_state([("Old Ann", 6000, "2026-03-01")], garden_fee=6000)
+        old["history"].append({"n": 1, "date": "2026-03-01", "kind": "paid", "plotId": "L1", "plot": "1", "personId": "P2", "person": "Old Ann", "fee": 6000, "paidOn": "2026-03-01"})
+        pg = open_(old); tab(pg, "history")
+        check("old line is neutral about a single payment", "Old Ann: $60.00 recorded as paid in total, dated Mar 1, 2026 (older record; single payment amounts were not saved)" in text(pg), text(pg))
+    section("payment history", pay_history)
+
+    # ---------------- 6. offer window open across midnight
+    def midnight():
+        def start(copy):
+            pg = open_(old_state([], garden_fee=0), when="2026-12-29T23:58:00")
+            tab(pg, "plots"); click(pg, "[data-act=addplot]"); submit(pg, label="1")
+            tab(pg, "waitlist"); click(pg, "[data-act=addperson]"); submit(pg, name="Wai")
+            tab(pg, "next"); click(pg, "[data-act=offer]")
+            if copy:
+                click(pg, "#copymsg")
+            msg = pg.input_value("#d-msg")
+            pg.clock.run_for(3 * 60 * 1000)
+            click(pg, "#dlg button[type=submit]")
+            return pg, msg
+        for copy in (True, False):
+            pg, msg = start(copy)
+            check(f"midnight (copied={copy}): asks before recording", pg.is_visible("#datebox") and not data(pg)["offers"])
+            check(f"midnight (copied={copy}): message dates kept by default", pg.input_value("#d-made") == "2026-12-29" and pg.input_value("#d-replyBy") == "2027-01-05" and pg.input_value("#d-msg") == msg)
+            click(pg, "#dlg button[type=submit]")
+            o = data(pg)["offers"]
+            check(f"midnight (copied={copy}): records the message dates", len(o) == 1 and o[0]["made"] == "2026-12-29" and o[0]["replyBy"] == "2027-01-05", o)
+        pg, msg = start(True)
+        pg.check("#datebox input[value=new]")
+        check("new dates chosen: message follows", pg.input_value("#d-replyBy") == "2027-01-06" and "Jan 6, 2027" in pg.input_value("#d-msg"))
+        click(pg, "#dlg button[type=submit]")
+        o = data(pg)["offers"]
+        check("new dates recorded", o and o[0]["made"] == "2026-12-30" and o[0]["replyBy"] == "2027-01-06", o)
+    section("midnight", midnight)
+
+    # ---------------- 7. give up with money owed; declined is for good
+    def words():
+        pg = open_(old_state([("Cy Park", 6000, None), ("Zoe", 6000, "2026-01-01")], garden_fee=6000)); tab(pg, "gardeners")
+        on(pg, "Cy Park", "giveup")
+        check("give up states the unpaid amount", "$60.00 of the season 2026 fee is still unpaid" in pg.inner_text("#dlg"), pg.inner_text("#dlg"))
+        click(pg, "#dlg [data-close]"); on(pg, "Zoe", "giveup")
+        check("nothing owed: no unpaid line", "unpaid" not in pg.inner_text("#dlg"), pg.inner_text("#dlg"))
+        pg = open_()
+        check("offer card says decline is for good", "will not suggest this same plot to them again, even after it changes gardener" in pg.locator("#v-next article").first.inner_text())
+    section("words", words)
     b.close()
 
 bad = [n for n, ok in results if not ok]

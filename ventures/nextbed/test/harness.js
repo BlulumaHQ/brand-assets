@@ -14,7 +14,7 @@ function translate(s,e){ // names and labels -> ids ('?' when there is no such t
   if(['editPerson','hold','release','removePerson','giveUp','editGardener','logHours','renew','markPaid'].includes(e.type))o.id=person(e.person);
   return o}
 function entry(h){if(h.kind==='offered')return [h.kind,h.pos,h.made,h.replyBy,h.passed.map(x=>[x.name,x.pos,x.code,x.info])];
-  if(h.kind==='paid'||h.kind==='unpaid')return [h.kind,h.fee,h.paidOn,h.due===undefined?null:h.due];
+  if(['paid','unpaid','corrected'].includes(h.kind))return [h.kind,h.fee,h.paidOn,h.due,h.amt,h.season];
   if(['accepted','declined','noreply','withdrawn'].includes(h.kind))return [h.kind,h.moved===undefined?null:h.moved];return [h.kind]}
 function canon(s,today){
   const v=L.view(s,today),byId=(l,i)=>l.find(x=>x.id===i);
@@ -39,6 +39,9 @@ for(const sc of JSON.parse(fs.readFileSync(0,'utf8'))){
     else try{const before=L.seasonPreview(s),n=L.act(s,translate(s,e),today);
       if(e.type==='newSeason'){const w=L.view(n,today),t=w.totals;if(!(w.gardeners.length===before.gardeners&&t.owed===before.after&&t.owing===(before.fee?before.gardeners:0)&&t.overSum===0&&w.gardeners.every(g=>g.person.paid===0&&g.person.paidOn===null&&g.person.fee===before.fee&&g.person.reqQ===before.reqQ&&!g.renewed)&&w.gardeners.reduce((a,g)=>a+g.logged,0)===before.nextQ))seasonBad='new season differs from what the box said'}
       stack.push(s);if(stack.length>30)stack.shift();s=n}catch(x){if(!x.bad)throw x;ok=false}
+    /* each person's payment lines of a season must add up to what is recorded as paid */
+    for(const p of s.people){const lines=L.personHistory(s,p.id).filter(h=>h.personId===p.id&&h.amt!==undefined);const y=p.status==='gardener'?s.settings.season:lines.length?lines[lines.length-1].season:0;
+      const sum=lines.filter(h=>h.season===y).reduce((t,h)=>t+h.amt,0);if((p.status==='gardener'||p.paid)&&sum!==p.paid)seasonBad='payment lines of '+p.name+' add up to '+sum+', paid '+p.paid}
     let roundtrip=true;try{roundtrip=JSON.stringify(L.validate(JSON.parse(JSON.stringify(s))))===JSON.stringify(L.validate(L.validate(s)))&&JSON.stringify(canon(L.validate(s),today))===JSON.stringify(canon(s,today))}catch(x){roundtrip=x.message}
     if(seasonBad){roundtrip=seasonBad;seasonBad=null}
     steps.push({ok,roundtrip,view:canon(s,today)});

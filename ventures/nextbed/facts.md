@@ -10,11 +10,11 @@ A plot is empty: who is next on the waitlist, have they been asked, and when doe
 ## What the product does (tested in our app)
 - "Who's next": for each empty plot, the first person on the list who takes that size, is not on hold, has no open offer, and has not declined or ignored an offer of that same plot. It says their position and who was passed over and why.
 - Several empty plots: filled in order (empty longest first, then order added); one person is suggested for only one plot at a time.
-- Offer: offered-on date, reply-by date (7 days by default, editable), a message to copy with preview. The app sends nothing to people on the list (only the feedback form submits, to us, once the site wires it up).
+- Offer: offered-on date, reply-by date (7 days by default, editable), a message to copy with preview. If the dates change while the window is open (past midnight), it asks which dates to record. The app sends nothing to people on the list (only the feedback form submits, to us, once the site wires it up).
 - From the day after the reply-by date the offer shows as lapsed; the coordinator confirms "no answer".
 - Accepted makes them the gardener. Declined / no answer: keep place or go to the end (two separate settings).
 - Hold with a reason (keeps their place). History per plot and per person, including why someone was passed over at the time of an offer.
-- Gardeners: season fee, the amount actually paid and the date of the latest payment; shows owed, partly paid, paid or overpaid, with totals. Changing a fee never changes what was recorded as paid. Payments are recorded in history with amount and date. Work hours required vs logged in quarter hours, "not renewed yet" list, give up a plot.
+- Gardeners: season fee, the amount actually paid and the date of the latest payment; shows owed, partly paid, paid or overpaid, with totals. Changing a fee never changes what was recorded as paid. History shows each payment with its own amount and date plus the season total; lowering a recorded amount is shown as a correction. Lines saved by an older version show only a total. Work hours required vs logged in quarter hours, "not renewed yet" list, give up a plot.
 - Start a new season: a confirm box first says how many gardeners are reset, the unpaid and paid totals, overpayments, hours, and how many have a different fee or required hours that will be replaced. It can be closed without changes, and undone.
 - Sample data is all or nothing: the first change asks "Start my own garden" (empty; only settings fields you typed in yourself are kept) or "Keep trying with samples" (labelled a trial).
 - A reply-by date already past needs an extra tick to record.

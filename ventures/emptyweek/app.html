@@ -93,6 +93,7 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink)}
   <h2>How it counts</h2>
   <p>Every offer is measured over the same months, starting on the ready date. Rent is counted by the day: each day earns the monthly rent divided by the number of days in that calendar month, so a full calendar month earns exactly one month's rent.</p>
   <p>If a lease here is shorter than the months you asked for, the comparison stops at the shortest lease. Nothing is assumed about what happens after a lease ends. Rent after the comparison end is not counted for any offer, so a later lease that runs further past that date gets no credit for it.</p>
+  <p>Free rent weeks run from the move-in date. A one-time cost is counted in the month of the move-in date (in the last month if the move-in is after the period). The extra cost per empty week is divided by 7 and counted for each empty day. The month rows start on the ready date, not on the 1st.</p>
   <p>Totals are rounded to the cent only when shown. Offers that show the same total are called the same.</p>
   <p>Not counted: the chance a tenant pays late or leaves early, deposits, tax, financing and rent increases.</p>
  </section>
@@ -194,7 +195,10 @@ function diffAt(u,i,w){var P=period(u),o=u.offers[i];return calc(u,P,o,o.rent,P.
 /* ---------- storage ---------- */
 var data,memOnly=false,warnText='',undo=null,view={offer:1,week:null},drafts={},lastAction=0,seq=0;
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)+(seq++)}
-function sampleUnit(){var t=today();return{id:'sample',sample:true,name:'Maple St unit (sample)',ready:iso(t),months:12,holding:40000,emptyWeekly:3500,
+var SAMPLE_NAME='Maple St unit (sample)';
+/* called by every action that changes a vacancy, before the change is applied */
+function own(u){if(u.sample&&u.name===SAMPLE_NAME)u.name='Maple St unit';delete u.sample}
+function sampleUnit(){var t=today();return{id:'sample',sample:true,name:SAMPLE_NAME,ready:iso(t),months:12,holding:40000,emptyWeekly:3500,
  offers:[{id:'s0',name:'Offer in hand',rent:235000,movein:iso(t+7),lease:12,free:0,cost:0},{id:'s1',name:'Wait for more',rent:250000,weeks:6,lease:12,free:0,cost:15000}]}}
 function fresh(){return{app:'emptyweek',version:1,current:'sample',units:[sampleUnit()]}}
 function isInt(v,a,b){return Number.isInteger(v)&&v>=a&&v<=b}
@@ -275,7 +279,7 @@ function field(uidv,oid,f,obj){
 function renderEditor(u){
  var h='<div class="card"><h2>The place</h2><div class="grid">'+UF.map(function(f){return field(u.id,'',f,u)}).join('')+'</div><p class="mute">Holding cost is what you pay either way (insurance, fees). It changes the totals, not who is ahead. Extra empty-week cost is what you pay only while nobody lives there.</p></div>';
  u.offers.forEach(function(o,i){
-  h+='<div class="card offer"><h2>'+(i?'Waiting option '+i:'Offer in hand')+'</h2><div class="grid">'+OF(i).map(function(f){return field(u.id,o.id,f,o)}).join('')+'</div><p class="mute" id="when-'+o.id+'"></p>'+(i?'<button type="button" class="bad" data-del="'+o.id+'">Remove this option</button>':'')+'</div>';
+  h+='<div class="card offer"><h2 id="title-'+o.id+'">'+(i?esc(lbl(u,i)):'Offer in hand')+'</h2><div class="grid">'+OF(i).map(function(f){return field(u.id,o.id,f,o)}).join('')+'</div><p class="mute" id="when-'+o.id+'"></p>'+(i?'<button type="button" class="bad" data-del="'+o.id+'">Remove this option</button>':'')+'</div>';
  });
  h+='<p><button type="button" id="addoffer"'+(u.offers.length>=MAXO?' disabled':'')+'>Add a waiting option</button> <span class="mute">'+(u.offers.length>=MAXO?'Four offers is the most.':'')+'</span></p>';
  $('editor').innerHTML=h;
@@ -283,24 +287,40 @@ function renderEditor(u){
 
 /* ---------- answer ---------- */
 function weeksText(d){var w=Math.floor(d/7),r=d%7;return w+(w===1?' week':' weeks')+(r?' '+r+(r===1?' day':' days'):'')}
-function nm(u,i){return'"'+u.offers[i].name+'"'}
-function headline(u,R){
+function lbl(u,i){
+ var key=function(s){return s.trim().toLowerCase()},out=[];
+ u.offers.forEach(function(o,k){
+  var same=u.offers.filter(function(x){return key(x.name)===key(o.name)}).length>1,s=same?o.name+' (#'+(k+1)+')':o.name;
+  while(out.map(key).indexOf(key(s))>=0)s+=' (#'+(k+1)+')';
+  out.push(s);
+ });
+ return out[i];
+}
+function nm(u,i){return'"'+lbl(u,i)+'"'}
+function over(R){return'Over '+R.N+(R.N===1?' month, ':' months, ')}
+function headline(u,R){return over(R)+verdict(u,R)}
+function verdict(u,R){
  if(u.offers.length===1)return nm(u,0)+' collects '+money(R.offers[0].net)+' after the costs you entered. Add a waiting option to compare.';
  var w=R.winners;
- if(w.length>1)return(w.length===R.offers.length?'All offers collect':w.map(function(i){return nm(u,i)}).join(' and ')+' collect')+' the same to the cent: '+money(R.offers[w[0]].net)+'.';
+ if(w.length>1){
+  var rest=[];R.offers.forEach(function(o,k){if(w.indexOf(k)<0)rest.push(money(R.offers[w[0]].net-o.net)+' more than '+nm(u,k))});
+  return(w.length===R.offers.length?'all offers collect':w.map(function(i){return nm(u,i)}).join(' and ')+' collect')+' the same to the cent: '+money(R.offers[w[0]].net)+'.'+(rest.length?' That is '+rest.join(' and ')+'.':'');
+ }
  var i=w[0],other;
  if(i===0){other=1;for(var k=2;k<R.offers.length;k++)if(R.offers[k].net>R.offers[other].net)other=k}else other=0;
  return nm(u,i)+' collects '+money(R.offers[i].net-R.offers[other].net)+' more than '+nm(u,other)+'.';
 }
 function beText(u,R,i){
  var o=R.offers[i],A=R.P.A,hm=R.offers[0].M;
- if(o.be==='never')return nm(u,i)+' collects less than '+nm(u,0)+' even if it were rented on the ready date. No wait breaks even at this rent.';
+ if(o.be==='never')return nm(u,i)+' collects less than '+nm(u,0)+' even if it were rented on the ready date. No wait breaks even '+([0,i].some(function(k){return u.offers[k].free||u.offers[k].cost})?'with these terms.':'at this rent.');
  if(o.be==='open')return nm(u,i)+' does not fall behind '+nm(u,0)+' for any move-in date inside the comparison period.';
  var rel=A+o.be-hm,r=rel===0?'the same day as the offer in hand would move in':Math.abs(rel)+(Math.abs(rel)===1?' day ':' days ')+(rel>0?'after':'before')+' the offer-in-hand move-in';
  return'Latest move-in for '+nm(u,i)+' to collect at least as much: '+nice(A+o.be)+' ('+weeksText(o.be)+' after the ready date; '+r+'). One day later, it collects less.';
 }
 function needText(u,R,i){
  var o=R.offers[i],w=u.offers[i].weeks,at='At '+w+(w===1?' week':' weeks')+', ';
+ if(o.M>=R.P.E)return at+'the lease would start after the comparison period ends ('+nice(R.P.E-1)+'), so no rent is counted for it.';
+ if(o.M+7*u.offers[i].free>=R.P.E)return at+'the free weeks last past the end of the comparison period, so no rent is counted for it.';
  if(o.need===null)return at+'no monthly rent up to $1,000,000 would be enough.';
  if(o.need===0)return at+'any rent would collect at least as much.';
  if(o.need>1e7)return at+'it would take more than $100,000 a month.';
@@ -309,7 +329,7 @@ function needText(u,R,i){
 function gapText(d){return d>0?money(d)+' more than the offer in hand':d<0?money(-d)+' less than the offer in hand':'the same as the offer in hand, to the cent'}
 function periodText(u,R){
  var s=R.N+(R.N===1?' month':' months')+', '+nice(R.P.A)+' through '+nice(R.P.E-1);
- if(R.N<u.months)s+='. Shortened from '+u.months+' months because the shortest lease here is '+R.N+'.';
+ if(R.N<u.months){var who=[];u.offers.forEach(function(o,i){if(o.lease===R.N)who.push(nm(u,i))});s+='. Shortened from '+u.months+' months because the lease for '+who.join(' and ')+' is '+R.N+(R.N===1?' month':' months')+', the shortest here.'}
  return s;
 }
 function notes(u,R){
@@ -324,14 +344,14 @@ function notes(u,R){
 function renderResult(u){
  var bad=Object.keys(drafts).length>0;
  $('copy').disabled=$('print').disabled=bad;$('summarytext').hidden=true;$('copymsg').textContent='';
- u.offers.forEach(function(o,i){var el=$('when-'+o.id);if(el){var P=period(u);el.textContent=drafts[o.id+'.weeks']||drafts[o.id+'.movein']||drafts['.ready']?'':(i?'That is a move-in on '+nice(moveIn(u,P,i))+'.':'')}});
+ u.offers.forEach(function(o,i){var ti=$('title-'+o.id);if(ti&&i)ti.textContent=lbl(u,i);var el=$('when-'+o.id);if(el){var P=period(u);el.textContent=drafts[o.id+'.weeks']||drafts[o.id+'.movein']||drafts['.ready']?'':(i?'That is a move-in on '+nice(moveIn(u,P,i))+'.':'')}});
  if(bad){$('result').innerHTML='<p id="headline">Fix the marked field to see an answer.</p>';$('slidewrap').innerHTML='<p>No answer while a field is wrong.</p>';$('tablewrap').innerHTML='<p>No answer while a field is wrong.</p>';return}
  var R=compute(u),h='<p id="headline">'+esc(headline(u,R))+'</p>';
  h+='<p><strong>'+esc(u.name)+'.</strong> Compared over <span id="periodtext">'+esc(periodText(u,R))+'</span></p>';
  notes(u,R).forEach(function(x){h+='<p class="err">'+esc(x)+'</p>'});
  R.offers.forEach(function(o,i){
   var src=u.offers[i];
-  h+='<div class="card res" data-i="'+i+'"><h3>'+esc(src.name)+'</h3><p class="mute">'+esc(money(src.rent)+' a month, moves in '+nice(o.M))+'</p><dl><dt>Rent counted</dt><dd class="r-rent">'+money(o.rent)+'</dd><dt>Extra cost while empty</dt><dd class="r-empty">'+money(o.empty)+'</dd><dt>One-time cost</dt><dd class="r-cost">'+money(src.cost)+'</dd><dt>Holding cost, '+R.N+' mo</dt><dd class="r-hold">'+money(u.holding*R.N)+'</dd><dt><strong>Collected after these costs</strong></dt><dd class="r-net"><strong>'+money(o.net)+'</strong></dd></dl>';
+  h+='<div class="card res" data-i="'+i+'"><h3>'+esc(lbl(u,i))+'</h3><p class="mute">'+esc(money(src.rent)+' a month, moves in '+nice(o.M))+'</p><dl><dt>Rent counted</dt><dd class="r-rent">'+money(o.rent)+'</dd><dt>Extra cost while empty</dt><dd class="r-empty">'+money(o.empty)+'</dd><dt>One-time cost</dt><dd class="r-cost">'+money(src.cost)+'</dd><dt>Holding cost, '+R.N+' mo</dt><dd class="r-hold">'+money(u.holding*R.N)+'</dd><dt><strong>Collected after these costs</strong></dt><dd class="r-net"><strong>'+money(o.net)+'</strong></dd></dl>';
   if(i)h+='<p class="r-gap">'+esc(gapText(o.net-R.offers[0].net).replace(/^./,function(c){return c.toUpperCase()}))+'.</p><p class="r-be">'+esc(beText(u,R,i))+'</p><p class="r-need">'+esc(needText(u,R,i))+'</p>';
   h+='</div>';
  });
@@ -340,7 +360,7 @@ function renderResult(u){
  renderSlider(u,R);renderTable(u,R);
 }
 function pick(u){if(view.offer<1||view.offer>=u.offers.length)view.offer=1;return view.offer}
-function chooser(u,id){return u.offers.length<3?'':'<p class="noprint"><label for="'+id+'">Compare the offer in hand with</label><select id="'+id+'" data-pick>'+u.offers.slice(1).map(function(o,k){return'<option value="'+(k+1)+'"'+(k+1===view.offer?' selected':'')+'>'+esc(o.name)+'</option>'}).join('')+'</select></p>'}
+function chooser(u,id){return u.offers.length<3?'':'<p class="noprint"><label for="'+id+'">Compare the offer in hand with</label><select id="'+id+'" data-pick>'+u.offers.slice(1).map(function(o,k){return'<option value="'+(k+1)+'"'+(k+1===view.offer?' selected':'')+'>'+esc(lbl(u,k+1))+'</option>'}).join('')+'</select></p>'}
 function slideText(u,i,w){
  var P=period(u),d=diffAt(u,i,w);
  return'Rented '+w+(w===1?' week':' weeks')+' after the ready date ('+nice(P.A+7*w)+'), '+nm(u,i)+' collects '+gapText(d)+'.';
@@ -353,7 +373,7 @@ function renderSlider(u,R){
 }
 function renderTable(u,R){
  var i=u.offers.length>1?pick(u):0,h=i?chooser(u,'pickt'):'',run=0,a=R.offers[0],b=i?R.offers[i]:null;
- var an=u.offers[0].name,bn=i?u.offers[i].name:'';
+ var an=lbl(u,0),bn=i?lbl(u,i):'';
  h+='<p class="mute">Each row is what is collected in that month after costs. Rows add up to the totals above.</p><table id="tbl"><thead><tr><th>Month from</th><th>'+esc(an)+'</th>'+(i?'<th>'+esc(bn)+'</th><th>Difference so far</th>':'')+'</tr></thead><tbody>';
  for(var k=0;k<R.N;k++){
   if(i)run+=b.months[k]-a.months[k];
@@ -364,15 +384,18 @@ function renderTable(u,R){
 }
 function summary(u){
  var R=compute(u),L=['Emptyweek: '+u.name,'Compared over '+periodText(u,R),headline(u,R)];
- R.offers.forEach(function(o,i){L.push('- '+u.offers[i].name+': '+money(u.offers[i].rent)+'/month, move-in '+nice(o.M)+', collected after entered costs '+money(o.net))});
+ R.offers.forEach(function(o,i){L.push('- '+lbl(u,i)+': '+money(u.offers[i].rent)+'/month, move-in '+nice(o.M)+', collected after entered costs '+money(o.net))});
  for(var i=1;i<R.offers.length;i++){L.push(beText(u,R,i));L.push(needText(u,R,i))}
  L=L.concat(notes(u,R));
  L.push('Arithmetic only. Not investment, legal or tax advice. Weeks to find a tenant are a guess.');
  return L.join('\n');
 }
+var lastOpts=null;
 function renderHead(){
  var u=cur();
- $('unitsel').innerHTML=data.units.map(function(x){return'<option value="'+x.id+'"'+(u&&x.id===u.id?' selected':'')+'>'+esc(x.name)+'</option>'}).join('');
+ var opts=data.units.map(function(x){return'<option value="'+x.id+'"'+(u&&x.id===u.id?' selected':'')+'>'+esc(x.name)+'</option>'}).join('');
+ if(opts!==lastOpts){$('unitsel').innerHTML=lastOpts=opts}
+ if(u&&$('unitsel').value!==u.id)$('unitsel').value=u.id;
  $('sample').hidden=!data.units.some(function(x){return x.sample});
  $('savewarn').hidden=!warnText;$('savewarn').textContent=warnText;
  $('addunit').disabled=data.units.length>=MAXU;
@@ -385,10 +408,31 @@ function render(){
  showUndo();
  if(!u)return;
  Object.keys(drafts).forEach(function(k){var o=k.split('.')[0];if(drafts[k].unit!==u.id||(o&&!u.offers.some(function(x){return x.id===o})))delete drafts[k]});
- renderEditor(u);renderResult(u);
+ painting=true;renderEditor(u);painting=false;renderResult(u);
 }
 
 /* ---------- events ---------- */
+var painting=false;
+/* while typing: show what the value would give, without saving it */
+function onType(el){
+ el.dataset.dirty='1';
+ var u=cur(),oid=el.dataset.o,fname=el.dataset.f,key=oid+'.'+fname,msg=$(el.id+'-e');
+ var idx=oid?u.offers.map(function(o){return o.id}).indexOf(oid):0;if(idx<0)return;
+ var f=(oid?OF(idx):UF).filter(function(x){return x[0]===fname})[0];
+ var res=parseField(f,el.value,oid?u:(fname==='name'?null:u));
+ if(res.err){drafts[key]={raw:el.value,err:res.err,unit:u.id};el.setAttribute('aria-invalid','true');msg.textContent=res.err+' Not saved.';renderResult(u);return}
+ delete drafts[key];el.removeAttribute('aria-invalid');msg.textContent='';
+ if(fname==='weeks')view.week=null;
+ var keep=data,copy=JSON.parse(JSON.stringify(data)),cu=find(copy,u.id);
+ own(cu);(oid?cu.offers[idx]:cu)[fname]=res.v;
+ data=copy;renderHead();renderResult(cu);data=keep;
+}
+function commit(el){
+ if(painting||!el.dataset||!el.dataset.f||!el.dataset.dirty)return;
+ delete el.dataset.dirty;onField(el);
+ var u=cur(),name=$('f-u-name');
+ if(u&&name&&name!==document.activeElement&&!drafts['.name'])name.value=u.name;
+}
 function onField(el){
  var u=cur(),oid=el.dataset.o,fname=el.dataset.f,key=oid+'.'+fname,uidv=u.id;
  if(!memOnly){load()}
@@ -401,7 +445,7 @@ function onField(el){
  if(res.err){drafts[key]={raw:el.value,err:res.err,unit:uidv};el.setAttribute('aria-invalid','true');msg.textContent=res.err+' Not saved.';renderResult(u);return}
  delete drafts[key];el.removeAttribute('aria-invalid');msg.textContent='';
  var obj=oid?u.offers[idx]:u;
- obj[fname]=res.v;delete u.sample;data.current=uidv;
+ own(u);obj[fname]=res.v;data.current=uidv;
  /* a date fix can make the other date field acceptable */
  ['.ready',u.offers[0].id+'.movein'].forEach(function(k){
   var d=drafts[k];if(!d)return;var o=k.charAt(0)==='.'?null:u.offers[0],name=k.split('.')[1];
@@ -414,23 +458,28 @@ function onField(el){
 }
 document.addEventListener('input',function(e){
  var el=e.target;
- if(el.dataset&&el.dataset.f){onField(el);return}
+ if(el.dataset&&el.dataset.f){onType(el);return}
  if(el.id==='week'){var u=cur();view.week=+el.value;$('weektext').textContent=slideText(u,pick(u),view.week)}
 });
+document.addEventListener('focusout',function(e){commit(e.target)});
+document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.f)commit(e.target)});
 document.addEventListener('change',function(e){
  var el=e.target;
  if(el.dataset&&el.dataset.pick!==undefined){view.offer=+el.value;view.week=null;renderResult(cur())}
  else if(el.id==='unitsel'){var id=el.value;drafts={};view={offer:1,week:null};sel=id;mutate(function(d){d.current=id});render()}
  else if(el.id==='file'){doImport(el.files[0]);el.value=''}
 });
+function freeName(u){var n=u.offers.length,used=u.offers.map(function(o){return o.name.trim().toLowerCase()});/* a removed option that Undo can still bring back keeps its name */
+ if(undo&&undo.kind==='offer'&&undo.unit===u.id)used.push(undo.o.name.trim().toLowerCase());
+ while(used.indexOf('wait option '+n)>=0)n++;return'Wait option '+n}
 function blank(){var t=today();return{id:uid(),name:'New vacancy',ready:iso(t),months:12,holding:0,emptyWeekly:0,offers:[{id:uid(),name:'Offer in hand',rent:200000,movein:iso(t),lease:12,free:0,cost:0},{id:uid(),name:'Wait for more',rent:210000,weeks:4,lease:12,free:0,cost:0}]}}
 document.addEventListener('click',function(e){
  var b=e.target.closest('button');if(!b||b.disabled)return;
  if(b.id==='addunit'){if(!guard())return;mutate(function(d){if(d.units.length>=MAXU)return false;var u=blank();d.units.push(u);d.current=sel=u.id;dropImportUndo()});drafts={};view={offer:1,week:null};render();var n=$('f-u-name');if(n){n.focus();n.select()}}
  else if(b.id==='delunit'){if(!guard())return;var id=cur().id;mutate(function(d){var i=d.units.map(function(x){return x.id}).indexOf(id);if(i<0)return false;var u=d.units.splice(i,1)[0];d.current=sel=d.units[0]?d.units[0].id:'';undo={kind:'units',items:[{u:u,i:i}],msg:'Deleted "'+u.name+'".'}});drafts={};render()}
  else if(b.id==='clearsample'){if(!guard())return;mutate(function(d){var gone=[];d.units.forEach(function(u,i){if(u.sample)gone.push({u:u,i:i})});if(!gone.length)return false;d.units=d.units.filter(function(u){return!u.sample});if(!find(d,d.current))d.current=d.units[0]?d.units[0].id:'';sel=null;undo={kind:'units',items:gone,msg:'Sample data cleared.'}});drafts={};render()}
- else if(b.id==='addoffer'){if(!guard())return;var uidv=cur().id;mutate(function(d){var u=find(d,uidv);if(!u||u.offers.length>=MAXO)return false;var last=u.offers[u.offers.length-1];u.offers.push({id:uid(),name:'Wait option '+u.offers.length,rent:last.rent,weeks:u.offers.length>1?last.weeks:4,lease:last.lease,free:0,cost:0});delete u.sample;d.current=u.id;dropImportUndo()});drafts={};render()}
- else if(b.dataset.del){if(!guard())return;var unit=cur().id,oid=b.dataset.del;mutate(function(d){var u=find(d,unit);if(!u)return false;var i=u.offers.map(function(o){return o.id}).indexOf(oid);if(i<1)return false;var o=u.offers.splice(i,1)[0];delete u.sample;d.current=u.id;undo={kind:'offer',unit:u.id,o:o,i:i,msg:'Removed "'+o.name+'".'}});drafts={};view={offer:1,week:null};render()}
+ else if(b.id==='addoffer'){if(!guard())return;var uidv=cur().id;mutate(function(d){var u=find(d,uidv);if(!u||u.offers.length>=MAXO)return false;var last=u.offers[u.offers.length-1];u.offers.push({id:uid(),name:freeName(u),rent:last.rent,weeks:u.offers.length>1?last.weeks:4,lease:last.lease,free:0,cost:0});own(u);d.current=u.id;dropImportUndo()});drafts={};render()}
+ else if(b.dataset.del){if(!guard())return;var unit=cur().id,oid=b.dataset.del;mutate(function(d){var u=find(d,unit);if(!u)return false;var i=u.offers.map(function(o){return o.id}).indexOf(oid);if(i<1)return false;var o=u.offers.splice(i,1)[0];own(u);d.current=u.id;undo={kind:'offer',unit:u.id,o:o,i:i,msg:'Removed "'+o.name+'".'}});drafts={};view={offer:1,week:null};render()}
  else if(b.id==='undobtn'){if(!guard())return;doUndo()}
  else if(b.id==='copy'){var text=summary(cur()),box=$('summarytext'),msg=$('copymsg');
   var fail=function(){box.value=text;box.hidden=false;box.select();msg.textContent='Could not copy automatically. The text is selected below.'};

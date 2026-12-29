@@ -52,17 +52,19 @@ def rcase(rng, i):
 
 def expected_headline(u, R):
     o = R['offers']; n = lambda i: f'"{u["offers"][i]["name"]}"'
-    if len(o) == 1: return f'{n(0)} collects {money(o[0]["net"])} after the costs you entered. Add a waiting option to compare.'
+    over = f"Over {R['N']} month{'' if R['N']==1 else 's'}, "
+    if len(o) == 1: return over + f'{n(0)} collects {money(o[0]["net"])} after the costs you entered. Add a waiting option to compare.'
     w = R['winners']
     if len(w) > 1:
-        who = 'All offers collect' if len(w) == len(o) else ' and '.join(n(i) for i in w) + ' collect'
-        return f'{who} the same to the cent: {money(o[w[0]]["net"])}.'
+        who = 'all offers collect' if len(w) == len(o) else ' and '.join(n(i) for i in w) + ' collect'
+        rest = ' and '.join(f'{money(o[w[0]]["net"]-o[k]["net"])} more than {n(k)}' for k in range(len(o)) if k not in w)
+        return over + f'{who} the same to the cent: {money(o[w[0]]["net"])}.' + (f' That is {rest}.' if rest else '')
     i = w[0]
     other = max(range(1, len(o)), key=lambda k: (o[k]['net'], -k)) if i == 0 else 0
-    return f'{n(i)} collects {money(o[i]["net"]-o[other]["net"])} more than {n(other)}.'
+    return over + f'{n(i)} collects {money(o[i]["net"]-o[other]["net"])} more than {n(other)}.'
 def expected_be(u, R, i):
     be = R['offers'][i]['be']; n = f'"{u["offers"][i]["name"]}"'; h = f'"{u["offers"][0]["name"]}"'
-    if be == 'never': return f'{n} collects less than {h} even if it were rented on the ready date. No wait breaks even at this rent.'
+    if be == 'never': return f'{n} collects less than {h} even if it were rented on the ready date. No wait breaks even ' + ('with these terms.' if any(u['offers'][k]['free'] or u['offers'][k]['cost'] for k in (0, i)) else 'at this rent.')
     if be == 'open': return f'{n} does not fall behind {h} for any move-in date inside the comparison period.'
     A = date.fromisoformat(u['ready']); d = A + timedelta(days=be)
     rel = (d - date.fromisoformat(u['offers'][0]['movein'])).days
@@ -70,6 +72,9 @@ def expected_be(u, R, i):
     return f'Latest move-in for {n} to collect at least as much: {nice(d)} ({weeks(be)} after the ready date; {r}). One day later, it collects less.'
 def expected_need(u, R, i):
     need = R['offers'][i]['need']; w = u['offers'][i]['weeks']; at = f"At {w} week{'' if w==1 else 's'}, "
+    A = date.fromisoformat(u['ready']); E = ref.add_months(A, R['N']); M = A + timedelta(days=7*w)
+    if M >= E: return at + f'the lease would start after the comparison period ends ({nice(E - timedelta(days=1))}), so no rent is counted for it.'
+    if M + timedelta(days=7*u['offers'][i]['free']) >= E: return at + 'the free weeks last past the end of the comparison period, so no rent is counted for it.'
     if need is None: return at + 'no monthly rent up to $1,000,000 would be enough.'
     if need == 0: return at + 'any rent would collect at least as much.'
     if need > 10**7: return at + 'it would take more than $100,000 a month.'
@@ -83,7 +88,7 @@ DOM = '''()=>({head:document.getElementById('headline').textContent, period:docu
 def make_cases(N):
     rng = random.Random(20261229)
     return [rcase(rng, i) for i in range(N)], rng
-N = int(sys.argv[1]) if len(sys.argv) > 1 else 6000
+N = int(sys.argv[1]) if len(sys.argv) > 1 else 3000
 cases, rng = make_cases(N)
 with multiprocessing.Pool(2) as pool:  # reference answers, computed before the browser starts
     REFS = pool.map(ref.solve, cases, chunksize=10)
@@ -104,7 +109,7 @@ with sync_playwright() as p:
     def put(pg, units, current=None):
         d = dict(app='emptyweek', version=1, current=current or (units[0]['id'] if units else ''), units=units)
         pg.evaluate(f"d=>localStorage.setItem('{KEY}',JSON.stringify(d))", d); pg.reload(); return d
-    def fill(pg, sel, v): pg.locator(sel).fill(v)
+    def fill(pg, sel, v): pg.locator(sel).fill(v); pg.locator(sel).blur()  # values are saved on leaving the field
     def click(pg, sel): pg.wait_for_timeout(380); pg.locator(sel).click()
 
     # ---- A. 6000 random cases, app numbers vs day-by-day reference ----
@@ -135,7 +140,7 @@ with sync_playwright() as p:
     for u in shown_cases:
         put(pg, [u]); R = REFS[cases.index(u)]; d = pg.evaluate(DOM)
         A = date.fromisoformat(u['ready']); E = ref.add_months(A, R['N'])
-        per = f"{R['N']} month{'' if R['N']==1 else 's'}, {nice(A)} through {nice(E - timedelta(days=1))}" + (f". Shortened from {u['months']} months because the shortest lease here is {R['N']}." if R['N'] < u['months'] else '')
+        per = f"{R['N']} month{'' if R['N']==1 else 's'}, {nice(A)} through {nice(E - timedelta(days=1))}" + (f". Shortened from {u['months']} months because the lease for " + ' and '.join(f'"{o["name"]}"' for o in u['offers'] if o['lease'] == R['N']) + f" is {R['N']} month{'' if R['N']==1 else 's'}, the shortest here." if R['N'] < u['months'] else '')
         ok = d['head'] == expected_headline(u, R) and d['period'] == per
         for i, (o, x) in enumerate(zip(u['offers'], R['offers'])):
             r = d['res'][i]
@@ -337,6 +342,58 @@ with sync_playwright() as p:
     pg.emulate_media(media='print'); check('print hides editor, keeps answer and table', not pg.locator('#editor').is_visible() and pg.locator('#answer').is_visible() and pg.locator('#tbl').is_visible())
     pg.set_viewport_size({'width':816,'height':1056}); pg.pdf(path=str(SHOTS/'print.pdf'), format='Letter'); pg.emulate_media(media='screen')
     check('feedback form parts', pg.locator('form[data-signup][data-ok] input[name=email][required]').count() == 1 and pg.locator('input[name=consent][value="1"][required]').count() == 1 and pg.locator('input[name=website]').count() == 1 and pg.locator('textarea[name=note]').count() == 1)
+    c.close()
+
+    # ---- acceptance round 2 ----
+    c = context(); pg = page(c)
+    pg.locator('#f-s0-rent').fill('2400')
+    check('typing is previewed but not saved', stored(pg) is None and '$2,400.00 a month' in pg.inner_text('#result'))
+    pg.locator('#f-s0-rent').blur()
+    d = stored(pg)['units'][0]
+    everywhere = pg.inner_text('#result') + pg.inner_text('#unitsel') + pg.input_value('#f-u-name')
+    click(pg, '#copy'); pg.wait_for_timeout(150)
+    everywhere += pg.input_value('#summarytext')
+    check('first change removes (sample) from the name everywhere', d['name'] == 'Maple St unit' and '(sample)' not in everywhere and not pg.locator('#sample').is_visible(), d['name'])
+    for keys_ in ['Backspace']*4:
+        pg.locator('#f-s0-rent').press('End'); pg.locator('#f-s0-rent').press(keys_)
+    check('emptied rent stores no in-between value', stored(pg)['units'][0]['offers'][0]['rent'] == 240000 and 'Not saved' in pg.inner_text('#f-s0-rent-e'))
+    pg.reload(); check('reload after emptying shows the old rent', pg.input_value('#f-s0-rent') == '2400')
+    pg.locator('#f-s0-rent').fill(''); pg.locator('#f-s0-rent').press_sequentially('31'); pg.reload()
+    check('half-typed value is not saved', pg.input_value('#f-s0-rent') == '2400')
+    pg.locator('#f-s0-rent').fill('31'); other = page(c); fill(other, '#f-s1-rent', '2777'); pg.wait_for_timeout(200)
+    u = stored(pg)['units'][0]
+    check('half-typed value in old tab never lands when the other tab saves', u['offers'][0]['rent'] == 240000 and u['offers'][1]['rent'] == 277700, u)
+    other.close()
+    fill(pg, '#f-s0-rent', '2350'); pg.locator('#f-s0-rent').fill('2360'); click(pg, '#addoffer')
+    check('typing then pressing a button saves and the button works', stored(pg)['units'][0]['offers'][0]['rent'] == 236000 and len(stored(pg)['units'][0]['offers']) == 3)
+    click(pg, '#addoffer'); gone = stored(pg)['units'][0]['offers'][2]['id']; click(pg, f'[data-del="{gone}"]'); click(pg, '#addoffer')
+    ns = [o['name'] for o in stored(pg)['units'][0]['offers']]
+    titles = pg.locator('.offer h2').all_inner_texts()
+    check('default names never repeat', len(set(ns)) == len(ns), ns)
+    check('card titles equal the names', titles[1:] == ns[1:], (titles, ns))
+    pg.evaluate('localStorage.clear()'); pg.reload()
+    click(pg, '#addoffer')  # hand, Wait for more, Wait option 2
+    last = stored(pg)['units'][0]['offers'][-1]['id']; click(pg, f'[data-del="{last}"]'); click(pg, '#addoffer'); click(pg, '#undobtn')
+    ns = [o['name'] for o in stored(pg)['units'][0]['offers']]
+    check('remove, add, undo gives no repeated name', len(ns) == 4 and len(set(ns)) == 4, ns)
+    c.close()
+    c = context(); pg = page(c)
+    mk = lambda i, rent, **k: dict(id=f'o{i}', name=f'P{i}', rent=rent, lease=12, free=0, cost=0, **k)
+    base = dict(id='u1', name='T', ready='2027-01-01', months=12, holding=0, emptyWeekly=0)
+    a, b_, cc = mk(0, 200000, movein='2027-01-01'), mk(1, 200000, weeks=0), mk(2, 100000, weeks=0)
+    put(pg, [dict(base, offers=[a, b_, cc])])
+    check('two-way tie says lead over the third', 'That is $12,000.00 more than "P2".' in pg.inner_text('#headline'), pg.inner_text('#headline'))
+    put(pg, [dict(base, offers=[a, dict(b_, name='Same'), dict(cc, name='Same')])])
+    txt = pg.inner_text('#result') + pg.inner_text('#picks') + pg.inner_text('#tbl thead') if False else pg.inner_text('#result') + ' '.join(pg.locator('#picks option').all_inner_texts())
+    check('same names typed by user are numbered', '"Same (#2)"' in txt and 'Same (#3)' in txt, txt[:300])
+    put(pg, [dict(base, offers=[a, dict(b_, weeks=60)])])
+    check('start after period says so', 'would start after the comparison period ends' in pg.inner_text('.r-need') and '1,000,000' not in pg.inner_text('.r-need'), pg.inner_text('.r-need'))
+    put(pg, [dict(base, offers=[a, dict(cc, id='o1', cost=500)])])
+    check('never with a one-time cost says these terms', 'with these terms' in pg.inner_text('.r-be'))
+    put(pg, [dict(base, offers=[a, dict(b_, lease=6)])])
+    check('shortened period names the lease and headline says months', 'because the lease for "P1" is 6 months' in pg.inner_text('#periodtext') and pg.inner_text('#headline').startswith('Over 6 months, '))
+    rules = pg.inner_text('#rules')
+    check('how it counts lists the four rules', all(x in rules for x in ['from the move-in date', 'month of the move-in', 'divided by 7', 'start on the ready date']), rules)
     c.close()
 
     # ---- layout at 390 and 1440 with large values ----

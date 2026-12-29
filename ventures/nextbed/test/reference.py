@@ -258,9 +258,12 @@ class Garden:
             self.note("edited", p["plot"], p)
             if (amount, paid) != (was_amount, was):
                 if amount:
-                    self.note("paid", p["plot"], p, [amount, paid, fee])
-                elif was:
-                    self.note("unpaid", p["plot"], p, [was_amount, was, None])
+                    if amount > was_amount:
+                        self.note("paid", p["plot"], p, [amount, paid, fee, amount - was_amount, self.season])
+                    else:
+                        self.note("corrected", p["plot"], p, [amount, paid, fee, amount - was_amount, self.season])
+                elif was_amount:
+                    self.note("unpaid", p["plot"], p, [was_amount, was, fee, -was_amount, self.season])
         elif t == "markPaid":
             p = self.person(e["person"], "gardener")
             need(p["fee"] > p["amount"])
@@ -269,7 +272,7 @@ class Garden:
             past(e["paidOn"], today)
             p["amount"] += amount
             p["paid"] = max(p["paid"] or "", e["paidOn"])
-            self.note("paid", p["plot"], p, [p["amount"], e["paidOn"], p["fee"]])
+            self.note("paid", p["plot"], p, [p["amount"], e["paidOn"], p["fee"], amount, self.season])
         elif t == "logHours":
             p = self.person(e["person"], "gardener")
             past(e["date"], today)
@@ -343,7 +346,7 @@ class Garden:
                 return [h["kind"], x]
             if h["kind"] == "withdrawn":
                 return [h["kind"], None]
-            if h["kind"] in ("paid", "unpaid"):
+            if h["kind"] in ("paid", "unpaid", "corrected"):
                 return [h["kind"]] + x
             return [h["kind"]]
         return {

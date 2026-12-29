@@ -48,7 +48,9 @@ dialog::backdrop{background:rgba(10,14,13,.55)}
 .field{margin:10px 0}
 #undo{position:fixed;left:8px;right:8px;bottom:8px;max-width:640px;margin:0 auto;background:var(--ink);color:#fff;border-radius:10px;padding:8px 12px;display:flex;gap:10px;align-items:center;justify-content:space-between;z-index:5}
 #undo button{color:var(--ink)}
-.printhead{display:none}
+.printhead,.phone{display:none}
+.whofull{display:block;font-size:14px}
+@media screen and (min-width:641px){input.whoblank{min-width:14em}}
 .rbox{max-height:40vh;overflow:auto;margin:8px 0;padding:0 10px;border:1px solid var(--line);border-radius:8px}
 .rbox h3{margin:8px 0 0}
 .rbox summary{min-height:44px;line-height:44px;cursor:pointer;font-weight:600}
@@ -57,6 +59,7 @@ dialog::backdrop{background:rgba(10,14,13,.55)}
  .wrap{padding-top:8px}
  h1{font-size:21px}
  header>p.mute,.sampletext{display:none}
+ header>p.phone{display:block;margin:0;font-size:11px}
  header label{position:absolute;left:-9999px}
  header .row{gap:6px}
  header .row>.grow{flex-basis:100%}
@@ -80,9 +83,11 @@ dialog::backdrop{background:rgba(10,14,13,.55)}
 }
 @media print{
  body{background:#fff;font-size:9pt;line-height:1.25}
+ table{font-size:inherit;line-height:inherit}
  tr.ph{display:table-row}
  tr.cols th{font-size:8pt}
  .pr{display:inline}
+ .pr.wholine{display:block}
  .scr{display:none}
  th,td{padding:2px 5px!important}
  th.cap{font-size:10pt;background:#eee}
@@ -90,10 +95,9 @@ dialog::backdrop{background:rgba(10,14,13,.55)}
  td.tk label{min-height:0;min-width:0}
  td .badge{border:0;padding:0}
  #v-run tr.cols th:nth-child(1){width:6%}
- #v-run tr.cols th:nth-child(2){width:47%}
- #v-run tr.cols th:nth-child(3){width:36%}
+ #v-run tr.cols th:nth-child(2){width:44%}
+ #v-run tr.cols th:nth-child(3){width:30%}
  #v-run tr.move td{padding-top:1px!important;padding-bottom:1px!important;vertical-align:middle}
- input.whoblank{font-size:9pt;line-height:1.2}
  .printhead h2{font-size:12pt;margin:0}
  .printhead p,.count{margin:1px 0}
  .wrap{max-width:none;padding:0}
@@ -111,16 +115,17 @@ dialog::backdrop{background:rgba(10,14,13,.55)}
  input[type=text]{border:0;padding:0;min-height:0}
  input[type=checkbox]{width:12px;height:12px;min-height:12px;display:block}
  label.check{min-height:0;min-width:0}
- .whoblank{border-bottom:1px solid #000!important;border-radius:0;width:100%;height:13px}
- .whoblank::placeholder{color:transparent}
+ input.whoblank{display:none}
+ .wholine{display:block;border-bottom:1px solid #000;height:13px}
  table.sheet{width:99.5%}
- #v-run tr.cols th:nth-child(4){width:11%}
+ #v-run tr.cols th:nth-child(4){width:20%}
 }
 </style>
 <div class="wrap">
 <header>
  <h1>Offstage Left</h1>
  <p class="mute">Is every prop on the right side before its scene, and who carries it across?</p>
+ <p class="phone">Prop moves for props heads at community and high-school theatres</p>
  <div class="row">
   <div class="grow"><label for="showsel">Show</label><select id="showsel"></select></div>
   <button type="button" data-act="newshow">New show</button>
@@ -241,7 +246,7 @@ function unitTracks(show,prop){
  });
 }
 function compute(show){
- var S=show.scenes.length,moves=[],flags=[],stays=[],preset=[],reset=[],buy=[];
+ var S=show.scenes.length,moves=[],flags=[],stays=[],preset=[],reset=[],buy=[],unlisted=[];
  function mv(m,pi,anchor){
   m.group=m.pid+'|'+m.unit+'|'+base(m.from)+'>'+base(m.to);m.anchor=anchor;m.key=m.group+'|'+anchor;
   var lo=Math.max(m.a,0),inter=false;
@@ -254,7 +259,8 @@ function compute(show){
   if(m.from==='ON'&&!m.who)flags.push({type:'NOSTRIKE',pid:m.pid,unit:m.unit,ref:m.key});
  }
  show.props.forEach(function(p,pi){
-  unitTracks(show,p).forEach(function(tr){
+  var tracks=unitTracks(show,p);if(tracks.length<p.qty)unlisted.push({pid:p.id,placed:tracks.length,qty:p.qty});
+  tracks.forEach(function(tr){
    var n=tr.unit,G=tr.groups,first=G[0].uses[0],off='OFF'+(p.wing||''),usesOff=false;
    G.forEach(function(g){
     if(g.uses.length>1)flags.push({type:'TWICE',pid:p.id,unit:n,ref:show.scenes[g.i].id});
@@ -298,7 +304,7 @@ function compute(show){
   if(p.per>0){var need=p.per*uses;buy.push({pid:p.id,per:p.per,stock:p.stock,uses:uses,need:need,buy:Math.max(0,need-p.stock),covers:Math.floor(p.stock/p.per)})}
  });
  var counts={moves:moves.length,unassigned:moves.filter(function(m){return !m.who}).length,quick:moves.filter(function(m){return m.quick}).length,flags:flags.length};
- return {moves:moves,flags:flags,stays:stays,preset:preset,reset:reset,buy:buy,remaining:remaining,counts:counts};
+ return {moves:moves,flags:flags,stays:stays,unlisted:unlisted,preset:preset,reset:reset,buy:buy,remaining:remaining,counts:counts};
 }
 function dayNum(s){var a=s.split('-');var d=new Date(Date.UTC(2000,0,1));d.setUTCFullYear(+a[0],+a[1]-1,+a[2]);return Math.round(d.getTime()/864e5)}
 function returnsList(show,today){
@@ -730,6 +736,7 @@ function render(){
  else if(!c.flags.length)h+='<div class="card note"><p>No problems found in what you have entered. It cannot know about anything you have not entered.</p></div>';
  var order={TWICE:0,QUICK:1,NOSTRIKE:2,NOWING:3,NOEND:4,USEDUP:5};
  h+=c.flags.slice().sort(function(a,b){return order[a.type]-order[b.type]}).map(function(f){var t=flagText(sh,c,f);return '<div class="card warn flag" data-type="'+f.type+'"><h3>'+esc(t[0])+'</h3><p>'+esc(t[1])+'</p><button type="button" data-act="goprop" data-id="'+f.pid+'">Open prop</button>'+(f.type==='QUICK'||f.type==='NOSTRIKE'?' <button type="button" data-tab="run">Open running sheet</button>':'')+'</div>'}).join('');
+ if(sh.scenes.length&&c.unlisted.length)h+='<div class="card unlisted"><h3>Not in a scene ('+c.unlisted.length+')</h3><p class="mute">Listed so you can check. Spares can be left out.</p><ul>'+c.unlisted.map(function(x){return '<li>'+esc(findProp(sh,x.pid).name)+': '+(x.placed?x.placed+' of '+x.qty+' in a scene':'not in any scene')+'</li>'}).join('')+'</ul></div>';
  if(c.stays.length)h+='<div class="card"><h3>Left on stage between its scenes ('+c.stays.length+')</h3><p class="mute">Fine for set dressing. If it should be cleared, change where it ends.</p><ul>'+c.stays.map(function(s){return '<li>'+esc(propName(findProp(sh,s.pid),s.unit))+': stays on from '+esc(lab(sh,s.a))+' to '+esc(lab(sh,s.b))+' ('+plural(s.n,'scene')+' in between)</li>'}).join('')+'</ul></div>';
  $('v-check').innerHTML=h;
 
@@ -788,7 +795,7 @@ function render(){
  by.forEach(function(list,a){
   var cap=a<0?'Waiting off stage: set on before its scene':'After '+lab(sh,a)+(sh.scenes[a].inter&&a<sh.scenes.length-1?' (intermission)':'');
   mgroups.push([cap,list.map(function(m){var p=findProp(sh,m.pid),name=propName(p,m.unit),id=movId(m),kind=m.kind==='strike'?'Strike: ':m.kind==='set'?'Set: ':m.kind==='fresh'?'Fresh one: ':'';
-   return '<tr class="move'+(ti2.t[id]?' done':'')+'">'+ticked(ti2,id,name)+'<td class="what"><strong>'+esc(name)+'</strong>'+(m.quick?' <span class="badge no">Quick cross</span>':'')+'<span class="pr">: '+kind+esc(shortPlace(m.from,m.fromName)+' → '+shortPlace(m.to,m.toName))+'</span><span class="scr"><br>'+kind+esc(moveWhat(m))+'</span></td><td><span class="scr">'+esc(moveNeed(sh,m))+'<br><span class="mute">'+esc(moveWindow(sh,m))+'</span></span><span class="pr">'+esc((m.kind==='strike'?'Clear before ':'For ')+lab(sh,m.b)+(m.breaks>1?' · '+m.breaks+' changes':'')+(m.inter?' · intermission':''))+'</span></td><td><input type="text" class="whoblank" maxlength="40" list="people" placeholder="who?" aria-label="Who moves '+esc(name)+'" data-who="'+esc(m.key)+'" data-fk="w:'+esc(m.key)+'" data-saved="'+esc(m.who)+'" value="'+esc(m.who)+'"></td></tr>'})]);
+   return '<tr class="move'+(ti2.t[id]?' done':'')+'">'+ticked(ti2,id,name)+'<td class="what"><strong>'+esc(name)+'</strong>'+(m.quick?' <span class="badge no">Quick cross</span>':'')+'<span class="pr">: '+kind+esc(shortPlace(m.from,m.fromName)+' → '+shortPlace(m.to,m.toName))+'</span><span class="scr"><br>'+kind+esc(moveWhat(m))+'</span></td><td><span class="scr">'+esc(moveNeed(sh,m))+'<br><span class="mute">'+esc(moveWindow(sh,m))+'</span></span><span class="pr">'+esc((m.kind==='strike'?'Clear before ':'For ')+lab(sh,m.b)+(m.breaks>1?' · '+m.breaks+' changes':'')+(m.inter?' · intermission':''))+'</span></td><td><input type="text" class="whoblank" maxlength="40" list="people" placeholder="who?" aria-label="Who moves '+esc(name)+'" data-who="'+esc(m.key)+'" data-fk="w:'+esc(m.key)+'" data-saved="'+esc(m.who)+'" value="'+esc(m.who)+'">'+(m.who.length>14?'<span class="whofull scr">'+esc(m.who)+'</span>':'')+(m.who?'<span class="pr">'+esc(m.who)+'</span>':'<span class="pr wholine"></span>')+'</td></tr>'})]);
  });
  if(mgroups.length)h+=table(title('running sheet'),['Done','Pick up and take','When','Who'],mgroups);
  if(!c.moves.length)h+='<p class="mute">No moves needed with what is entered.</p>';
@@ -1047,6 +1054,7 @@ function actions(act,b){
 document.addEventListener('click',function(e){
  var b=e.target.closest('button');if(!b||b.closest('dialog')||b.closest('#feedback'))return;
  if(b.hasAttribute('data-tab')){tab=b.getAttribute('data-tab');render();return}
+ if(spot&&lastSpot&&performance.now()-lastAt<GAP&&Math.abs(spot.x-lastSpot.x)<30&&Math.abs(spot.y-lastSpot.y)<30)return;
  var a=b.getAttribute('data-act');if(a){tapped=b.getAttribute('data-fk');actions(a,b)}
 });
 /* what is stored now for this box; null when its scene, move or show is gone */

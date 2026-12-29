@@ -61,7 +61,7 @@ with sync_playwright() as p:
         r = ref.returns(sh, today)
         pg.evaluate("([k,v])=>{localStorage.setItem(k,v);window.dispatchEvent(new StorageEvent('storage',{key:k}))}", [KEY, json.dumps(state(sh))])
         d = pg.evaluate("""()=>{const q=s=>[...document.querySelectorAll(s)].map(e=>e.textContent);return {
-          summary:q('#summary')[0],tabs:q('#nav button'),flags:q('#v-check .flag').length,checkh3:q('#v-check .card:not(.flag) h3'),stayli:q('#v-check .card:not(.flag) li'),
+          summary:q('#summary')[0],tabs:q('#nav button'),flags:q('#v-check .flag').length,checkh3:q('#v-check .card:not(.flag) h3'),stayli:q('#v-check .card:not(.flag):not(.unlisted) li'),unl:q('#v-check .unlisted li'),
           scenes:q('#v-scenes li .row .mute'),props:q('#v-props h2')[0],cards:document.querySelectorAll('#v-props .prop').length,entries:document.querySelectorAll('#v-props .prop li').length,
           counts:q('.count'),pcaps:q('#v-preset th.cap'),prows:document.querySelectorAll('#v-preset tbody tr:not(.grp)').length,
           rcount:q('#v-run > p')[0],mrows:[...document.querySelectorAll('#v-run tr.move')].map(tr=>({who:tr.querySelector('[data-who]').value,key:tr.querySelector('[data-who]').dataset.who,when:tr.children[2].querySelector('.mute').textContent,ch:tr.querySelector('input[type=checkbox]').checked})),
@@ -76,6 +76,8 @@ with sync_playwright() as p:
         check("summary", d["summary"] == want, (tag, d["summary"], want))
         check("tab count", d["tabs"][0] == f"To check ({k['flags']})", tag)
         check("flag cards", d["flags"] == k["flags"], tag)
+        nm = {x["id"]: x["name"] for x in sh["props"]}
+        check("not-in-a-scene list", d["unl"] == ([f"{nm[x['pid']]}: " + (f"{x['placed']} of {x['qty']} in a scene" if x["placed"] else "not in any scene") for x in c["unlisted"]] if sh["scenes"] else []), (tag, d["unl"]))
         if c["stays"]:
             check("stays", d["checkh3"][-1] == f"Left on stage between its scenes ({len(c['stays'])})" and sorted(int(re.search(r"\((\d+) scenes?", x)[1]) for x in d["stayli"]) == sorted(s["n"] for s in c["stays"]), tag)
         per_scene = [sum(u["scene"] == s["id"] for pr in sh["props"] for u in pr["uses"]) for s in sh["scenes"]]

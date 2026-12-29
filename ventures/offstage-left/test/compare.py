@@ -94,7 +94,7 @@ def canon(c):
     rs = [{k: r[k] for k in ("pid", "unit", "from", "to")} for r in c["reset"]]
     ps = [{k: r[k] for k in ("pid", "unit", "loc")} for r in c["preset"]]
     bag = lambda l: sorted(json.dumps(x, sort_keys=True) for x in l)
-    return dict(moves=mv, flags=bag(c["flags"]), stays=bag(c["stays"]), preset=ps, reset=rs, buy=c["buy"], remaining=c["remaining"], counts=c["counts"])
+    return dict(moves=mv, flags=bag(c["flags"]), stays=bag(c["stays"]), unlisted=c["unlisted"], preset=ps, reset=rs, buy=c["buy"], remaining=c["remaining"], counts=c["counts"])
 
 fails = 0
 tally = {}

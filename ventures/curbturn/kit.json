@@ -1,0 +1,48 @@
+{
+ "what_zh": "幫負責排練球接送的家長，公平分配哪一家開車，排出接送表和可以直接貼群組的訊息。",
+ "tagline": "Everybody takes a turn.",
+ "category": "App page, Software, Sports & recreation",
+ "bio": "A fair practice carpool roster for 3 to 5 families. Free while we test.",
+ "about": "Curbturn is for the parent who organises the practice carpool. Enter each family's seats and days off; it assigns drivers for there and back and writes the group chat message. It does not check insurance, licences or child seats. Early test, free to use while we test.\n\nCurbturn 是給負責排練球接送的那位家長用的。填好各家的位子和不能開的日子，它會分好去程和回程由誰開，再寫好一則貼群組的訊息。保險、駕照和兒童座椅它不會查。目前早期測試，測試期間免費。",
+ "usernames": [
+  "curbturn",
+  "curbturnrides",
+  "curbturnroster"
+ ],
+ "avatar": "avatar.png",
+ "cover": "cover.jpg",
+ "cover_check": "cover-check.jpg",
+ "name_check": "2026-12-29 查名（這是初步查名，不是商標律師檢索）。\n查了：WebSearch「Curbturn app OR company」、「Curbturn carpool」、「Curb Turn / CurbTurn app store google play facebook」、「Curbturn kids sports ride roster app Google Play Facebook」；HQ 的 pcc_ventures.co_name 和 pcc_projects 名稱。\n結果：沒看到叫 Curbturn 的產品或公司。最接近的是 Curb（叫計程車 App，gocurb.com）、CurbNTurf（露營車停車類 App）、Curbswap（停車 App）、Curbio（房屋整修）。都不是家長接送排班。HQ 內沒有重複或相近名稱。\n未查：Facebook 站內搜尋、Google Play 與 App Store 站內搜尋（只靠 WebSearch）、網域、FB 使用者名稱是否可用、商標資料庫。\n撞款檢查：logo library 用 seat、chair、letter u 查是 0 筆，car 有 27 筆、看了前 8 筆清單，沒有汽車座椅圖案；圖庫沒有的相似商標不代表不存在。\n同類產品（拆對手來源）：\nGoKid https://apps.apple.com/US/app/id1050331956 （Pro 每月 US$4.99；評論抱怨排程是捲不完的日期、不好用）\nCarpool Kids https://apps.apple.com/us/app/carpool-kids-family-calendar/id835273420 （駕駛和乘客統計在付費版；舊評論抱怨一個行程只能一位駕駛）\nTeam Carpools https://apps.apple.com/ca/app/team-carpools/id6759404109 （免費，用邀請碼建群組、各自建帳號）\n抄：固定每週行程、每趟清楚列出誰坐誰的車。避開：要每一家都裝 App、捲不完的日期清單。不同：只有排表的家長需要用，其他人看一則文字訊息；次數免費、直接看得到。\n網站比較表「some keep driver stats in a paid tier」依據上面 Carpool Kids 的商店頁。\n擬真照片待補",
+ "posts": [
+  {
+   "img": "post-1.png",
+   "text": "Most carpool mix-ups start with something nobody asked.\nBefore the first ride, get answers on spare seats, boosters, insurance and licence, what happens when someone's late, and which adults the kids can leave with.\nWhich one has caught your group out?\n\nLink in the first comment.\n\n輪流接送會出包，常常是因為有件事一開始沒人問。\n第一趟出發前先講好：車上還能坐幾個、誰要坐增高墊、保險和駕照、有人遲到怎麼辦、小孩可以跟哪些大人走。\n你們那群最常漏掉哪一項？\n\n連結放在第一則留言。\n\n#carpool #hockeyparents #soccerparents #swimparents",
+   "first_comment": "https://ventures.designpreview.dev/curbturn?utm_source=facebook&utm_medium=organic&utm_campaign=post-1"
+  },
+  {
+   "img": "post-2.png",
+   "text": "Here's the message to send before you make any schedule.\nFour questions, one reply per family: spare seats, days they can never drive, dates they're already away, and the first names of the kids riding.\nWhat would you add as question five?\n\nLink in the first comment.\n\n排接送表之前，先把這則訊息丟到群組。\n一家回一次就好：扣掉駕駛還有幾個位子、固定哪幾天不能開、哪些日期已經有事、要搭車的小孩叫什麼（名字就好，不用姓）。\n如果再加第五題，你會問什麼？\n\n連結放在第一則留言。\n\n#carpool #teamparents #youthsports",
+   "first_comment": "https://ventures.designpreview.dev/curbturn?utm_source=facebook&utm_medium=organic&utm_campaign=post-2"
+  },
+  {
+   "img": "post-3.png",
+   "text": "Six drives can't split evenly between four families.\nTwelve can. If you practise three times a week, count drives over two weeks or a month, and keep the count where everyone can see it.\nHow does your group keep track now?\n\nLink in the first comment.\n\n6 趟車，4 家人，怎麼分都不會剛好。\n12 趟就可以了。一週練三次的話，用兩週或一個月來算次數，再把次數放在大家看得到的地方。\n你們現在是怎麼記誰開過幾次的？\n\n連結放在第一則留言。\n\n#carpool #youthsports #parentlife",
+   "first_comment": "https://ventures.designpreview.dev/curbturn?utm_source=facebook&utm_medium=organic&utm_campaign=post-3"
+  },
+  {
+   "img": "post-4.png",
+   "text": "Our first test roster gave two families 8 drives each and the other two 2.\nWe're building Curbturn, a carpool roster, and testing it with made-up families. Six kids only fit in the two big cars, so the maths was right and it still looked unfair. Now the drive count says when a car is too small for some trips.\nIf your car is the small one, how would you want to make it up?\n\nLink in the first comment.\n\n我們第一次試排，兩家各開 8 趟，另外兩家只開 2 趟。\n我們在做 Curbturn，一個排接送表的工具，現在用虛構的家庭在測。6 個小孩只有那兩台大車坐得下，算起來沒錯，看起來就是不公平。所以現在次數旁邊會寫清楚，哪家的車有些趟次坐不下。\n如果你家是小車那個，你會想用什麼方式補？\n\n連結放在第一則留言。\n\n#carpool #buildinpublic #youthsports",
+   "first_comment": "https://ventures.designpreview.dev/curbturn?utm_source=facebook&utm_medium=organic&utm_campaign=post-4"
+  },
+  {
+   "img": "post-5.png",
+   "text": "Finding out on Saturday morning that nobody can drive is the worst way to find out.\nThis is the Curbturn roster with sample families. The Saturday game has no driver, and it says why each family is out, so you can ask early.\nWho's your backup when everyone is busy?\n\nLink in the first comment.\n\n週六早上才發現沒人能載，真的會很慌。\n這是 Curbturn 的接送表（裡面是範例家庭）。週六比賽那天沒人能開，每一家為什麼不行都寫出來，你可以提早開口問。\n大家都沒空的時候，你們的備案是誰？\n\n連結放在第一則留言。\n\n#carpool #hockeymom #hockeydad #soccerparents",
+   "first_comment": "https://ventures.designpreview.dev/curbturn?utm_source=facebook&utm_medium=organic&utm_campaign=post-5"
+  },
+  {
+   "img": "post-6.png",
+   "text": "If you're the parent who ends up organising the rides, we'd like you to try this.\nAdd your families, seats and days off, build the roster, and copy it into your group chat. Curbturn is an early test and free to use while we test. It doesn't check insurance, licences or child seats.\nWhat's the first thing that would stop you using it?\n\nLink in the first comment.\n\n如果每次排接送最後都落到你頭上，想請你試試看。\n把各家的位子和不能開的日子填進去，排出接送表，複製貼到群組就好。Curbturn 還在早期測試，測試期間免費。保險、駕照、兒童座椅它不會幫你查。\n什麼事會讓你用不下去？\n\n連結放在第一則留言。\n\n#carpool #teammanager #youthsports",
+   "first_comment": "https://ventures.designpreview.dev/curbturn?utm_source=facebook&utm_medium=organic&utm_campaign=post-6"
+  }
+ ]
+}

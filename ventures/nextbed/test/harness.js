@@ -2,7 +2,7 @@
 const fs=require('fs'),path=require('path');
 const html=fs.readFileSync(path.join(__dirname,'..','app.html'),'utf8');
 const src=html.split('/*LOGIC-START*/')[1].split('/*LOGIC-END*/')[0];
-const L=new Function(src+'\nreturn {act,view,validate,emptyState,sampleState,clearSample,hasSample,plotHistory,personHistory,activePlots};')();
+const L=new Function(src+'\nreturn {act,view,validate,emptyState,sampleState,plotHistory,personHistory,activePlots};')();
 function translate(s,e){ // names and labels -> ids ('?' when there is no such thing)
   const plot=l=>(L.activePlots(s).find(p=>p.label.toLowerCase()===String(l).toLowerCase())||{id:'?'}).id;
   const person=n=>(s.people.find(p=>p.name===n)||{id:'?'}).id;
@@ -11,9 +11,10 @@ function translate(s,e){ // names and labels -> ids ('?' when there is no such t
   if(e.type==='addGardener')o.plotId=plot(e.plot);
   if(e.type==='offer'){o.plotId=plot(e.plot);o.personId=person(e.person)}
   if(e.type==='outcome'){const id=plot(e.plot);o.offerId=(s.offers.find(x=>!x.outcome&&x.plotId===id)||{id:'?'}).id}
-  if(['editPerson','hold','release','removePerson','giveUp','editGardener','logHours','renew'].includes(e.type))o.id=person(e.person);
+  if(['editPerson','hold','release','removePerson','giveUp','editGardener','logHours','renew','markPaid'].includes(e.type))o.id=person(e.person);
   return o}
 function entry(h){if(h.kind==='offered')return [h.kind,h.pos,h.made,h.replyBy,h.passed.map(x=>[x.name,x.pos,x.code,x.info])];
+  if(h.kind==='paid'||h.kind==='unpaid')return [h.kind,h.fee,h.paidOn];
   if(['accepted','declined','noreply','withdrawn'].includes(h.kind))return [h.kind,h.moved===undefined?null:h.moved];return [h.kind]}
 function canon(s,today){
   const v=L.view(s,today),byId=(l,i)=>l.find(x=>x.id===i);

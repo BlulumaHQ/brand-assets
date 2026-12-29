@@ -7,11 +7,12 @@
 - Weekday `wd`: 0 = Sunday .. 6 = Saturday.
 
 ## 2. Data
-family {id, name, start (month), opening (cents, + owed / - credit), sample?}
+family {id, name, start (month), opening (cents, + owed / - credit), sample?, demo?}
 student {id, fam, name, first (date), last (date or ""), every (1|2), slots[], rates[]}
 slot {id, wd, time ("" or HH:MM), len (minutes), from (date or ""), until (date or "")}
 rate {from (date or ""), cents}  exactly one has from="" (the base rate); other `from` dates are unique.
-day off {id, name, from, to}  inclusive range; a single date has from=to.
+day off {id, name, from, to, only?}  inclusive range; a single date has from=to. `only` = student ids it applies to;
+  without `only` it applies to every student. A teacher's own days off never have `only`.
 mark {sid, slot, date, status (""|"credit"|"nocredit"|"teacher"), to (date or "")}  at most one per (sid,date,slot).
 extra {id, sid, date, time, len, cents, note}
 payment {id, fam, date, cents (not 0; negative = refund or correction), note}
@@ -31,14 +32,18 @@ Lesson key: "sid|date|slotId". Extra key: "x|extraId".
 
 ## 5. What one lesson costs
 Price = the rate in force on the scheduled date: the rate with the latest `from` <= date, else the base rate.
-Let actual = mark.to if set, else the scheduled date. Then, in this order:
-1. actual falls in a day off: kind "off", charge 0, credit 0 (not billed; status is ignored).
-   (A lesson moved off a day off is billed; a lesson moved onto a day off is not.)
+A day off *applies to a student* on a date when the date is in its range and it has no `only` or `only` lists them.
+In this order:
+1. the lesson has NOT been moved and a day off applies on its scheduled date: kind "off", charge 0, credit 0
+   (not billed; status is ignored).
 2. status "teacher": kind "teacher", charge 0, credit 0.
 3. status "credit" (student absent, credit): kind "credit", charge = price, credit = price.
 4. status "nocredit": kind "nocredit", charge = price, credit 0.
 5. else kind "lesson", charge = price, credit 0.
-Extra: kind "extra", charge = its own price, credit 0 (a day off does not cancel an extra; delete it instead).
+A lesson the teacher moved is deliberate: it is taught and billed, whatever day it left or lands on. If it lands on
+a day off, the app warns before saving, and the line says the studio is marked closed that day.
+In the month it was moved into, it is listed as "billed in <scheduled month>" and counted nowhere else.
+Extra: kind "extra", charge = its own price, credit 0 (a day off does not cancel an extra: the app warns when adding one on a day off).
 net = charge - credit. "Lessons counted" = entries whose kind is not "off" and not "teacher".
 
 ## 6. A family's bill for month M
@@ -52,9 +57,15 @@ latest = the latest month among the family's sent bills.
     Students are listed in the order they were added.
   - adjustments: for every key that belongs to a month >= start and < M, or that is on a sent bill and not
     among the entries: delta = current net (0 if the lesson no longer exists) - billed(k). Only delta != 0.
-    Sorted by (date, key). Reason code, first match: "removed" (key no longer exists), "off", "teacher",
-    "credit", "charged" (billed(k)=0), "changed".
+    Sorted by (date, key). Each line stores what happened: was = what the latest bill that listed the key
+    (as an entry, even with net 0, or as a change line) said it was, wasMonth = that bill's month, wasNet =
+    billed(k); kind = what it is now ("removed" if gone), net = its current net. never on a bill: was = "".
     This one rule covers both changes to sent lessons and months that were never billed.
+    Wording: never on a bill: "not on an earlier bill". Else "<was> on the <wasMonth> bill, <now>":
+    was = "was charged $X" (lesson, nocredit, extra; X = wasNet) | "was credited" | "was a day off" |
+    "was cancelled" | "was removed from the schedule";
+    now = "now charged" ("now $Y" when it was charged before too) | "now credited (absent)" | "now a day off" |
+    "now cancelled by teacher" | "now off the schedule".
   - previous = `due` of the latest sent bill, else family.opening.
   - payments = every payment of the family that is on no sent bill (whatever its date), sorted by (date, id).
   - lessons = sum charge, credits = sum credit, adjust = sum delta, paid = sum payments.
@@ -84,6 +95,17 @@ The studio setting does not change which month bills anything, or any amount. It
 A new family's start month defaults to the month shown by default (above), so lessons before the month
 being billed now are not charged again.
 
+## 8b. Sample data (one design)
+Sample data is a closed world that never changes a teacher's own numbers:
+- sample days off carry `only` = the sample students, so they never apply to a student the teacher adds or imports;
+- sample families are named "... (sample)" and marked `demo`: own students cannot be added or imported into them;
+- once the teacher has any family without `demo`, demo families are left out of the month totals, CSV and print-all;
+- sample data writes no setting;
+- editing a sample student removes them from every `only`; editing a sample family removes its students from every
+  `only` and removes `demo` (it is now the teacher's own);
+- clearing removes untouched sample families and the sample day off; a sample family the teacher used is kept, and
+  so is the day off for its students (still limited by `only`, removable).
+
 ## 9. Month call-outs
 Within month M, a weekly slot with 5 dates is called out ("5 Mondays in this month"); an every-other-week slot
 with 3 dates is called out too. Dates on days off still count as dates.
@@ -97,4 +119,5 @@ lessons = 160, credits = 40, due = 120.00. Payment 100.00 on 2027-02-28: paid = 
 After sending: 15 Mar absent with credit; 1 Mar lesson moved to 6 Apr (no amount change); rate $45 from 2027-04-01.
 April draft: Mondays 5, 12, 19, 26 at 45 = 180.00. Adjustment 15 Mar: net 0 - billed 40 = -40.00 ("credit").
 previous = 20.00. due = 20 + 180 - 40 = 160.00. The March bill still reads 20.00.
+The change line reads "was charged $40.00 on the March 2027 bill, now credited (absent)".
 The 1 Mar lesson is not billed again in April.

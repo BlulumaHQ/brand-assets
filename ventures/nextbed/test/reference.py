@@ -40,7 +40,8 @@ def cents(v):
     return c
 
 def quarter(v, lo, hi):
-    h = decimal(v, 6)          # hundredths of an hour
+    s = txt(v, 0, 1000)
+    h = decimal("0" + s if s.startswith(".") else s, 6)          # hundredths of an hour
     need(h % 25 == 0)
     q = h // 25
     need(lo <= q <= hi)
@@ -210,6 +211,7 @@ class Garden:
             made = past(e["made"], today)
             by = date(e["replyBy"])
             need(0 <= (by - made).days <= 365)
+            need(by >= today or e.get("pastOk") is True)
             person = self.person(e["person"])
             row = next((r for r in self.suggestions() if r[0] is plot), None)
             need(row and row[1] is person)
@@ -248,14 +250,25 @@ class Garden:
             if str(e["paidOn"]).strip():
                 past(e["paidOn"], today)
                 paid = e["paidOn"]
+            was, was_fee = p["paid"], p["fee"]
             p.update(name=name, fee=fee, req=req, paid=paid)
             self.note("edited", p["plot"], p)
+            if paid and (paid != was or fee != was_fee):
+                self.note("paid", p["plot"], p, [fee, paid])
+            elif was and not paid:
+                self.note("unpaid", p["plot"], p, [was_fee, was])
+        elif t == "markPaid":
+            p = self.person(e["person"], "gardener")
+            need(not p["paid"] and p["fee"] > 0)
+            past(e["paidOn"], today)
+            p["paid"] = e["paidOn"]
+            self.note("paid", p["plot"], p, [p["fee"], p["paid"]])
         elif t == "logHours":
             p = self.person(e["person"], "gardener")
             past(e["date"], today)
             q = quarter(e["hours"], 1, 96)
             need(len(p["hours"]) < 500)
-            p["hours"].append((self.season, q))
+            p["hours"].append((date(e["date"]).year, q))
             self.tick()
             self.note("hours", p["plot"], p)
         elif t == "renew":
@@ -310,6 +323,8 @@ class Garden:
                 return [h["kind"], x]
             if h["kind"] == "withdrawn":
                 return [h["kind"], None]
+            if h["kind"] in ("paid", "unpaid"):
+                return [h["kind"]] + x
             return [h["kind"]]
         return {
             "season": self.season,

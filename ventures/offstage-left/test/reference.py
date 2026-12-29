@@ -9,6 +9,9 @@ def written(p):
 
 RANK = {"L": 0, "R": 1, "ON": 2, "A": 3, "OFF": 4, "STOCK": 5}
 
+def plain(p):
+    return "OFF" if p.startswith("OFF") else p
+
 def tracked_units(show, prop):
     """yield (unit, [(scene position, [entries in list order])])"""
     where = {s["id"]: i for i, s in enumerate(show["scenes"])}
@@ -33,8 +36,9 @@ def compute(show):
         for unit, used in tracked_units(show, prop):
             mine = []
 
-            def move(key, kind, frm, to, a, b):
-                mine.append(dict(key=key, pid=pid, unit=unit, kind=kind, to=to, a=a, b=b, **{"from": frm}))
+            def move(anchor, kind, frm, to, a, b):
+                group = f"{pid}|{unit}|{plain(frm)}>{plain(to)}"
+                mine.append(dict(key=group + "|" + anchor, group=group, pid=pid, unit=unit, kind=kind, to=to, a=a, b=b, **{"from": frm}))
 
             for pos, entries in used:
                 if len(entries) > 1:
@@ -44,13 +48,15 @@ def compute(show):
                         flag("NOEND", pid, unit, e["id"])
                     if e["e"]["t"] == "X" and per == 0:
                         flag("USEDUP", pid, unit, e["id"])
+            wing = prop.get("wing", "")
+            off, uses_off = "OFF" + wing, False
             first_pos = used[0][0]
             first = used[0][1][0]
             start = written(first["s"])
             opening = start
             if start == "ON" and first_pos > 0:
-                opening = "OFF"
-                move("I|" + first["id"], "set", "OFF", "ON", -1, first_pos)
+                opening, uses_off = off, True
+                move(first["id"], "set", off, "ON", -1, first_pos)
             preset.append(dict(pid=pid, unit=unit, loc=opening))
 
             for (i, before), (j, after) in zip(used, used[1:]):
@@ -61,35 +67,29 @@ def compute(show):
                     continue
                 if d["t"] == "X":
                     if per > 0:
-                        move(f"F|{arrive['id']}|{w}", "fresh", "STOCK", w, i, j)
+                        move(arrive["id"], "fresh", "STOCK", w, i, j)
                     continue
                 dep = written(d)
                 if dep == w:
                     if dep == "ON" and j > i + 1:
                         stays.append(dict(pid=pid, unit=unit, a=i, b=j, n=j - i - 1))
                     continue
-                move(f"M|{arrive['id']}|{dep}>{w}", "move", dep, w, i, j)
+                move(arrive["id"], "move", dep, w, i, j)
 
             last_pos, last_entries = used[-1]
             last = last_entries[-1]
             close = written(last["e"])
             if close == "ON" and last_pos < S - 1:
-                home = start if start in ("L", "R") else "OFF"
-                move(f"S|{last['id']}|{home}", "strike", "ON", home, last_pos, last_pos + 1)
+                home = start if start in ("L", "R") else off
+                uses_off = uses_off or home == off
+                move(last["id"] + ".s", "strike", "ON", home, last_pos, last_pos + 1)
                 close = home
 
-            row = None
-            if close == "U":
-                row = ("U", opening)
-            elif close == "X":
-                row = ("STOCK" if per > 0 else "X", opening)
-            elif opening == "OFF":
-                if close == "ON" or close.startswith("A:"):
-                    row = (close, "OFF")
-            elif close != opening:
-                row = (close, opening)
-            if row:
-                reset.append({"pid": pid, "unit": unit, "from": row[0], "to": row[1]})
+            if uses_off and not wing:
+                flag("NOWING", pid, unit, pid)
+            if close != opening:
+                frm = "STOCK" if close == "X" and per > 0 else close
+                reset.append({"pid": pid, "unit": unit, "from": frm, "to": opening})
 
             for m in mine:
                 lo = max(m["a"], 0)
@@ -101,7 +101,7 @@ def compute(show):
                     flag("QUICK", pid, unit, m["key"])
                 if m["from"] == "ON" and not m["who"]:
                     flag("NOSTRIKE", pid, unit, m["key"])
-                m["_order"] = (m["a"], RANK["A" if m["from"].startswith("A:") else m["from"]], m["b"], index, unit)
+                m["_order"] = (m["a"], RANK["A" if m["from"].startswith("A:") else plain(m["from"])], m["b"], index, unit)
                 moves.append(m)
 
     moves.sort(key=lambda m: m["_order"])
@@ -132,18 +132,77 @@ def returns(show, today):
     return dict(list=[dict(pid=pid, due=due, days=days_between(today, due) if due else None) for _, due, _, pid in rows],
                 toOpening=days_between(today, show["opening"]))
 
+def pairs(A, B):
+    """after key -> before move"""
+    old = {m["key"]: m for m in A}
+    out = {m["key"]: old[m["key"]] for m in B if m["key"] in old}
+    taken = {m["key"] for m in out.values()}
+    order = lambda m: (m["a"], m["b"])
+    spare = {}
+    for m in sorted(A, key=order):
+        if m["key"] not in taken:
+            spare.setdefault(m["group"], []).append(m)
+    for m in sorted(B, key=order):
+        if m["key"] not in out and spare.get(m["group"]):
+            out[m["key"]] = spare[m["group"]].pop(0)
+    return out
+
+def carry(before, after):
+    A, B = compute(before)["moves"], compute(after)["moves"]
+    pr = pairs(A, B)
+    names = after["assign"]
+    assign = {}
+    for m in B:
+        k = pr[m["key"]]["key"] if m["key"] in pr else m["key"]
+        if k in names:
+            assign[m["key"]] = names[k]
+    taken = {m["key"] for m in pr.values()}
+    return dict(assign=assign, lost=[dict(key=m["key"], who=names[m["key"]]) for m in A if m["key"] not in taken and m["key"] in names])
+
+def fix_inter(scenes, notes):
+    if scenes and scenes[-1]["inter"]:
+        scenes[-1]["inter"] = False
+        if len(scenes) < 2:
+            notes.append({"t": "removed"})
+        else:
+            notes.append({"t": "merged" if scenes[-2]["inter"] else "moved", "to": scenes[-2]["id"]})
+            scenes[-2]["inter"] = True
+
+def remove_scene(show, sid):
+    notes = []
+    at = [i for i, s in enumerate(show["scenes"]) if s["id"] == sid]
+    if not at:
+        return notes
+    i = at[0]
+    gone = show["scenes"].pop(i)
+    for p in show["props"]:
+        p["uses"] = [u for u in p["uses"] if u["scene"] != sid]
+    if gone["inter"] and show["scenes"]:
+        if i == 0:
+            notes.append({"t": "removed"})
+        else:
+            prev = show["scenes"][i - 1]
+            if i < len(show["scenes"]):
+                notes.append({"t": "merged" if prev["inter"] else "moved", "to": prev["id"]})
+            prev["inter"] = True
+    fix_inter(show["scenes"], notes)
+    return notes
+
 def diff(before, after):
-    A, B = compute(before), compute(after)
-    a = {m["key"]: m for m in A["moves"]}
-    b = {m["key"]: m for m in B["moves"]}
+    A = compute(before)
+    B = compute(dict(after, assign=carry(before, after)["assign"]))
+    pr = pairs(A["moves"], B["moves"])
+    renamed = {m["key"]: k for k, m in pr.items()}
     def label(show, i):
         return "" if i < 0 else show["scenes"][i]["label"]
     def timing(show, m):
         return (label(show, m["a"]), label(show, m["b"]), m["inter"])
-    ident = lambda f: f"{f['type']}|{f['pid']}|{f['unit']}|{f['ref']}"
-    fa, fb = {ident(f) for f in A["flags"]}, {ident(f) for f in B["flags"]}
-    removed = [k for k in a if k not in b]
-    return dict(added=sorted(k for k in b if k not in a), removed=sorted(removed),
-                retimed=sorted(k for k in b if k in a and timing(before, a[k]) != timing(after, b[k])),
-                dropped=sorted(k for k in removed if a[k]["who"]),
-                flagsNew=sorted(fb - fa), flagsGone=sorted(fa - fb))
+    ident = lambda f, ref: f"{f['type']}|{f['pid']}|{f['unit']}|{ref}"
+    fa = {ident(f, renamed.get(f["ref"], f["ref"]) if f["type"] in ("QUICK", "NOSTRIKE") else f["ref"]): ident(f, f["ref"]) for f in A["flags"]}
+    fb = {ident(f, f["ref"]) for f in B["flags"]}
+    gone = [m for m in A["moves"] if m["key"] not in renamed]
+    return dict(added=sorted(m["key"] for m in B["moves"] if m["key"] not in pr),
+                removed=sorted(m["key"] for m in gone),
+                retimed=sorted(m["key"] for m in B["moves"] if m["key"] in pr and timing(before, pr[m["key"]]) != timing(after, m)),
+                dropped=sorted(m["key"] for m in gone if m["who"]),
+                flagsNew=sorted(fb - set(fa)), flagsGone=sorted(v for k, v in fa.items() if k not in fb))

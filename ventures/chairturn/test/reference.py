@@ -198,19 +198,18 @@ def shortfalls(w, floor=FLOOR):
         for T in dues:
             sel = [j for j in js if (kind == 'all' or j['s'] == kind) and due_of(w, people[j['p']]) <= T]
             if not sel: continue
-            need = sum(j['d'] for j in sel) + w['gap'] * (len(sel) if kind != 'all' else len({j['p'] for j in sel}))
-            have = 0
+            mins = sum(j['d'] for j in sel)
+            faces = len(sel) if kind != 'all' else len({j['p'] for j in sel})
+            have, stretches = 0, 0
             for a in w['artists']:
                 if kind != 'all' and a['skill'] not in ('B', kind): continue
-                free, cur = [], None
                 b = brk_of(w, a)
-                for t in range(max(floor, a['arrive']), T, 5):
-                    if b and b[0] <= t < b[1]:
-                        cur = None; continue
-                    if cur is None:
-                        free.append(0); cur = True
-                    free[-1] += 5
-                have += sum(f + w['gap'] for f in free)
-            if need > have:
+                inside = False
+                for m in range(max(floor, a['arrive']), T, 5):
+                    if b and b[0] <= m < b[1]: inside = False; continue
+                    if not inside: stretches += 1; inside = True
+                    have += 5
+            if mins + w['gap'] * faces > have + w['gap'] * stretches:
+                need = mins + w['gap'] * max(0, faces - stretches)
                 out['time', kind, T] = (need, have); break
     return out

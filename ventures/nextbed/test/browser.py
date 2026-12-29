@@ -35,8 +35,13 @@ with sync_playwright() as p:
     data = lambda pg: json.loads(stored(pg) or "null")
     text = lambda pg, s="main": pg.inner_text(s)
 
-    def click(pg, sel):
+    def click(pg, sel, keep=True):
         later(pg); pg.locator(sel).first.click()
+        if keep and pg.locator("#try").is_visible():   # the samples question: keep trying
+            later(pg); pg.locator("#try").click()
+
+    def start_trial(pg):
+        tab(pg, "plots"); click(pg, "[data-act=addplot]"); pg.keyboard.press("Escape"); tab(pg, "next"); later(pg)
 
     def tab(pg, t):
         click(pg, f'nav button[data-tab="{t}"]')
@@ -88,7 +93,7 @@ with sync_playwright() as p:
 
     # tap guard
     pg = open_()
-    before = len([o for o in pg.evaluate("[...document.querySelectorAll('[data-act=accepted]')]")])
+    start_trial(pg)
     later(pg); pg.locator("[data-act=accepted]").first.click(); pg.locator("[data-act=accepted]").first.click()
     d = data(pg)
     check("double tap records one outcome", sum(o["outcome"] == "accepted" for o in d["offers"]) == 1)
@@ -112,20 +117,105 @@ with sync_playwright() as p:
     labs = [x["label"] for x in data(pg)["plots"]]
     check("undo removes only newest", "A1" in labs and "A2" not in labs)
 
-    # clearing sample keeps user's and edited items
-    pg = open_()
-    tab(pg, "waitlist"); click(pg, "[data-act=addperson]"); submit(pg, name="Real Person")
-    click(pg, "#v-waitlist article:has-text('Grace Kim') [data-act=editperson]"); submit(pg, note="met at market")
+    # FIX 1+2: samples are all or nothing. Every entry point that changes data asks first.
+    EMPTY = lambda d: d and d["sample"] is False and d["settings"]["gardenName"] == "" and d["settings"]["fee"] == 0 and d["settings"]["reqQ"] == 0 and not d["offers"] and not any(x["name"] in ("Rosa Delgado", "Omar Haddad") for x in d["people"]) and "Sample Street" not in json.dumps(d) and "Ben Carter" not in json.dumps(d)
+    entries = {"next": ["offer", "accepted", "declined", "noreply", "withdrawn"], "waitlist": ["addperson", "editperson", "hold", "release", "remove"],
+               "plots": ["addplot", "editplot", "addgardener", "retire"], "gardeners": ["hours", "editgardener", "paid", "giveup", "newseason", "renew"]}
+    for t_, acts in entries.items():
+        for a_ in acts:
+            pg = open_(); tab(pg, t_)
+            if not pg.locator(f"[data-act={a_}]").count():
+                check(f"gate {a_}: button not on the sample screen", a_ in ("renew", "paid"))
+                continue
+            click(pg, f"[data-act={a_}]", keep=False)
+            check(f"gate {a_}: asks first, nothing changed", "These are samples" in pg.inner_text("#dlg") and stored(pg) is None)
+            click(pg, "#own")
+            check(f"gate {a_}: own garden is empty", EMPTY(data(pg)) and not pg.is_visible("#samplebar"), stored(pg))
+    pg = open_(); tab(pg, "plots")
+    click(pg, "[data-act=addgardener]", keep=False); click(pg, "#own")
+    click(pg, "[data-act=addplot]"); submit(pg, label="4"); click(pg, "[data-act=addgardener]"); submit(pg, name="My Gardener")
+    tab(pg, "gardeners")
+    check("reviewer case: no sample fee or hours on own gardener", "Fee $0.00: nothing owed" in text(pg) and "0 logged of 0 required" in text(pg), text(pg))
+    tab(pg, "waitlist"); click(pg, "[data-act=addperson]"); submit(pg, name="My Waiter"); tab(pg, "plots"); click(pg, "[data-act=addplot]"); submit(pg, label="5")
+    tab(pg, "next"); click(pg, "[data-act=offer]")
+    msg = pg.input_value("#d-msg")
+    check("own offer message has no sample name or fee", "Sample" not in msg and "$" not in msg and "TRIAL" not in msg and "our community garden" in msg, msg)
+    for first, form in (("addplot", "#d-label"), ("addperson", "#d-name")):
+        pg = open_(); tab(pg, "plots" if first == "addplot" else "waitlist"); click(pg, f"[data-act={first}]", keep=False); click(pg, "#own")
+        check(f"{first}: form opens in own garden", pg.is_visible(form))
+    pg = open_(); tab(pg, "settings"); pg.fill("#s-days", "10"); click(pg, "#setform button", keep=False)
+    check("settings save asks first", "These are samples" in pg.inner_text("#dlg") and stored(pg) is None)
+    click(pg, "#own"); s_ = data(pg)["settings"]
+    check("settings: only changed field carried, no sample values", EMPTY(dict(data(pg))) and s_["replyDays"] == 10 and pg.input_value("#s-name") == "" and pg.input_value("#s-fee") == "0.00", s_)
+    pg = open_(); tab(pg, "plots"); click(pg, "[data-act=addplot]", keep=False); click(pg, "#try")
+    check("keep trying opens the same form", pg.is_visible("#d-label"))
+    submit(pg, label="T9")
+    check("trial is labelled", "Trial with sample data" in pg.inner_text("#samplebar") and data(pg)["sample"] and data(pg)["trying"])
+    click(pg, "[data-act=addplot]")
+    check("asked only once", pg.is_visible("#d-label"))
+    pg.keyboard.press("Escape")
+    tab(pg, "next"); click(pg, "[data-act=msg]")
+    check("trial message marked do not send", pg.input_value("#d-msg").startswith("TRIAL with sample data. Do not send."))
+    pg.keyboard.press("Escape")
     click(pg, "#clearsample")
-    d = data(pg)
-    check("clear keeps added and edited", sorted(x["name"] for x in d["people"]) == ["Grace Kim", "Real Person"], [x["name"] for x in d["people"]])
-    check("banner gone", not pg.is_visible("#samplebar") and d["plots"] == [] and d["offers"] == [])
+    check("clearing a trial asks and says what goes", "everything you added or changed" in pg.inner_text("#dlg") and any(x["label"] == "T9" for x in data(pg)["plots"]))
+    submit(pg)
+    check("trial cleared completely", EMPTY(data(pg)) and data(pg)["plots"] == [] and data(pg)["history"] == [])
     click(pg, "#undo")
-    check("clear can be undone", pg.is_visible("#samplebar"))
-    pg = open_()
-    click(pg, "[data-act=accepted]"); click(pg, "#clearsample")
-    d = data(pg)
-    check("sample offer acted on is kept with its plot and person", len(d["people"]) == 1 and len(d["plots"]) == 1 and d["people"][0]["status"] == "gardener")
+    check("trial clear can be undone", any(x["label"] == "T9" for x in data(pg)["plots"]))
+    pg = open_(); click(pg, "#clearsample")
+    check("pristine samples clear in one tap", EMPTY(data(pg)) and data(pg)["people"] == [])
+
+    # second tap of a double tap
+    pg = open_(); click(pg, "#clearsample")
+    tab(pg, "plots"); click(pg, "[data-act=addplot]"); submit(pg, label="1"); click(pg, "[data-act=addgardener]"); submit(pg, name="Gail")
+    later(pg); pg.locator('nav button[data-tab="gardeners"]').click()
+    click(pg, "[data-act=editgardener]"); submit(pg, fee="25")
+    later(pg); pg.locator("[data-act=paid]").click(); later(pg); pg.locator("#dlg button[type=submit]").click()
+    pg.locator("[data-act=hours]").click()
+    check("second tap does not open Log hours", not pg.is_visible("#dlg"))
+    pg.locator('nav button[data-tab="waitlist"]').click()
+    check("second tap does not switch section", pg.is_visible("#v-gardeners"))
+    click(pg, "[data-act=personhist]")
+    check("payment in history with amount", "Gail paid the season fee of $25.00 on Dec 29, 2026" in pg.inner_text("#dlg"), pg.inner_text("#dlg"))
+    later(pg); pg.locator("#dlg [data-close]").click(); pg.locator("[data-act=hours]").click()
+    check("double tap on Close opens nothing underneath", not pg.is_visible("#dlg"))
+
+    # backdated hours and .5
+    click(pg, "[data-act=hours]"); pg.fill("#dlg [name=date]", "2025-12-30")
+    check("warns that an old date counts to that year", "counts toward season 2025, not the current season 2026" in pg.inner_text("#dlg"))
+    submit(pg, hours="3")
+    check("backdated hours not counted this season", "0 logged of 0" in text(pg), text(pg))
+    click(pg, "[data-act=hours]"); submit(pg, hours=".5")
+    check(".5 accepted", "0.5 logged" in text(pg), text(pg))
+
+    # past reply-by
+    pg = open_(); click(pg, "[data-act=offer]")
+    pg.fill("#d-made", "2026-12-01"); pg.fill("#d-replyBy", "2026-12-08")
+    before = stored(pg)
+    check("past reply-by warns", pg.is_visible("#pastbox"))
+    click(pg, "#dlg button[type=submit]")
+    check("past reply-by needs confirming", pg.is_visible("#dlg") and stored(pg) == before)
+    pg.check("#dlg [name=pastOk]"); click(pg, "#dlg button[type=submit]")
+    check("confirmed past offer recorded as lapsed", not pg.is_visible("#dlg") and data(pg)["offers"][-1]["replyBy"] == "2026-12-08")
+
+    # undo button and passed-over list at 390
+    big = pg.evaluate("""()=>{const s={app:'nextbed',v:1,n:0,sample:false,trying:false,settings:{gardenName:'G',replyDays:7,onDecline:'keep',onNoReply:'keep',fee:0,reqQ:0,season:2026},plots:[],people:[],offers:[],history:[]};
+      let n=++s.n;s.plots.push({id:'L'+n,n,label:'1',size:'full',openSince:'2026-12-01',retired:false});
+      for(let i=1;i<=11;i++){n=++s.n;s.people.push({id:'P'+n,n,name:'Person '+i,contact:'',note:'',joined:'2025-01-01',accepts:[i<11?'half':'full'],status:'waiting',hold:null,movedOn:null,moveN:0,plotId:null,since:null,fee:0,paidOn:null,reqQ:0,hours:[],renewedSeason:0})}return JSON.stringify(s)}""")
+    pg = open_(w=390, state=big)
+    check("8 passed shown, rest folded", pg.locator("#v-next ul.why li:visible").count() == 8 and "Show 2 more passed over" in text(pg))
+    click(pg, "#v-next summary")
+    check("list expands to everyone", pg.locator("#v-next ul.why li:visible").count() == 10 and "Person 10" in text(pg))
+    click(pg, "[data-act=offer]"); submit(pg)
+    tab(pg, "plots"); click(pg, "[data-act=plothist]"); click(pg, "#dlg summary")
+    check("history list expands too", pg.locator("#dlg ul.why li:visible").count() == 10)
+    pg.keyboard.press("Escape")
+    tab(pg, "waitlist"); click(pg, "[data-act=addperson]"); submit(pg, name="N" * 80)
+    box = pg.locator("#undo").bounding_box()
+    lines = pg.evaluate("(()=>{const r=document.createRange();r.selectNodeContents(document.getElementById('undo'));return r.getClientRects().length})()")
+    check("Undo stays on one line at 390", lines == 1 and box["width"] >= 60 and box["x"] + box["width"] <= 390, (lines, box))
+    check("privacy wording", "sends nothing to people on your list" in pg.inner_text("header"))
 
     # form errors and blank is not zero
     pg = open_()
@@ -238,7 +328,7 @@ with sync_playwright() as p:
 
     # printing with many people
     pg = open_()
-    s = pg.evaluate("""()=>{const s={app:'nextbed',v:1,n:0,settings:{gardenName:'W'.repeat(80),replyDays:7,onDecline:'keep',onNoReply:'keep',fee:0,reqQ:0,season:2026},plots:[],people:[],offers:[],history:[]};
+    s = pg.evaluate("""()=>{const s={app:'nextbed',v:1,n:0,sample:false,trying:false,settings:{gardenName:'W'.repeat(80),replyDays:7,onDecline:'keep',onNoReply:'keep',fee:0,reqQ:0,season:2026},plots:[],people:[],offers:[],history:[]};
       for(let i=0;i<300;i++){const n=++s.n;s.people.push({id:'P'+n,n,name:'Aaaa Bbbb Cccc',contact:'',note:'',joined:'2025-01-01',accepts:['full'],status:'waiting',hold:null,movedOn:null,moveN:0,plotId:null,since:null,fee:0,paidOn:null,reqQ:0,hours:[],renewedSeason:0})}return JSON.stringify(s)}""")
     pg = open_(state=s)
     pg.emulate_media(media="print")

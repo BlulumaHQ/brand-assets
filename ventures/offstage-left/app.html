@@ -36,6 +36,7 @@ ul.plain>li:first-child{border-top:0}
 table{width:100%;border-collapse:collapse;background:var(--card);margin:8px 0 18px;border:1px solid var(--line)}
 th,td{text-align:left;vertical-align:top;padding:6px 8px;border-top:1px solid var(--line)}
 th{font-size:13px}
+tr.ph,.pr{display:none}
 caption,th.cap{text-align:left;font-size:17px;font-weight:700;padding:8px}
 td.tk{width:56px}
 td.tk label{justify-content:center}
@@ -49,19 +50,49 @@ dialog::backdrop{background:rgba(10,14,13,.55)}
 #undo button{color:var(--ink)}
 .printhead{display:none}
 .hp{position:absolute;left:-9999px}
-@media (max-width:640px){
+@media screen and (max-width:640px){
+ .wrap{padding-top:8px}
+ h1{font-size:21px}
+ header>p.mute,.sampletext{display:none}
+ header label{position:absolute;left:-9999px}
+ header .row{gap:6px}
+ header .row>.grow{flex-basis:100%}
+ header button{flex:1;padding:4px 6px;font-size:14px}
+ #summary{font-size:13px;margin:4px 0}
+ #sample{padding:4px 10px;margin:4px 0}
+ #sample p{margin:0;flex:1 1 100px;font-size:14px}
+ nav{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:6px 0;padding-bottom:6px}
+ nav button{padding:2px;font-size:13px;line-height:1.2}
  .grid2{grid-template-columns:1fr}
  table.sheet thead tr.cols{display:none}
  table.sheet,table.sheet tbody,table.sheet thead,table.sheet tr,table.sheet th.cap{display:block;width:100%}
+ table.sheet tr.ph{display:none}
  table.sheet tbody tr{display:block;border-top:1px solid var(--line);padding:4px 0}
  table.sheet.ticks tbody tr{display:grid;grid-template-columns:52px minmax(0,1fr)}
  table.sheet td{display:block;border:0;padding:3px 8px}
+ table.sheet.ticks tbody tr.grp{display:block;padding:0}
  table.sheet.ticks td{grid-column:2}
  table.sheet td[data-l]::before{content:attr(data-l) ': ';font-weight:600}
  table.sheet.ticks td.tk{grid-column:1;grid-row:1/span 6;width:auto}
 }
 @media print{
- body{background:#fff;font-size:11pt}
+ body{background:#fff;font-size:9pt;line-height:1.25}
+ tr.ph{display:table-row}
+ tr.cols th{font-size:8pt}
+ .pr{display:inline}
+ .scr{display:none}
+ th,td{padding:2px 5px!important}
+ th.cap{font-size:10pt;background:#eee}
+ tr.grp{break-after:avoid}
+ td.tk label{min-height:0;min-width:0}
+ td .badge{border:0;padding:0}
+ #v-run tr.cols th:nth-child(1){width:6%}
+ #v-run tr.cols th:nth-child(2){width:47%}
+ #v-run tr.cols th:nth-child(3){width:36%}
+ #v-run tr.move td{padding-top:1px!important;padding-bottom:1px!important;vertical-align:middle}
+ input.whoblank{font-size:9pt;line-height:1.2}
+ .printhead h2{font-size:12pt;margin:0}
+ .printhead p,.count{margin:1px 0}
  .wrap{max-width:none;padding:0}
  .noprint,nav,#undo,dialog,header,#banners,footer,#feedback{display:none!important}
  section{display:none!important}
@@ -75,12 +106,12 @@ dialog::backdrop{background:rgba(10,14,13,.55)}
  .card{border:0;padding:0}
  h2,h3{break-after:avoid}
  input[type=text]{border:0;padding:0;min-height:0}
- input[type=checkbox]{width:14px;height:14px;min-height:14px}
+ input[type=checkbox]{width:12px;height:12px;min-height:12px;display:block}
  label.check{min-height:0;min-width:0}
- .whoblank{border-bottom:1px solid #000!important;border-radius:0;width:100%}
+ .whoblank{border-bottom:1px solid #000!important;border-radius:0;width:100%;height:13px}
  .whoblank::placeholder{color:transparent}
  table.sheet{width:99.5%}
- #v-run table.sheet th:nth-child(4){width:22%}
+ #v-run tr.cols th:nth-child(4){width:11%}
 }
 </style>
 <div class="wrap">
@@ -97,7 +128,8 @@ dialog::backdrop{background:rgba(10,14,13,.55)}
 </header>
 <div id="banners">
  <div id="savewarn" class="card warn" role="alert" hidden></div>
- <div id="sample" class="card note" hidden><div class="row"><p class="grow"><strong>Sample data.</strong> A made-up show so you can look around. Change anything in it and it becomes yours.</p><button type="button" data-act="clearsample">Clear sample data</button></div></div>
+ <div id="sample" class="card note" hidden><div class="row"><p class="grow"><strong>Sample data.</strong> <span class="sampletext">A made-up show so you can look around. Change anything in it and it becomes yours.</span></p><button type="button" data-act="clearsample">Clear sample data</button></div></div>
+ <div id="night" class="card warn" role="alert" hidden></div>
  <div id="report" class="card note" role="status" hidden></div>
 </div>
 <nav id="nav" aria-label="Sections"></nav>
@@ -154,6 +186,7 @@ dialog::backdrop{background:rgba(10,14,13,.55)}
   <div class="field"><label for="p-status">Status</label><select id="p-status"></select></div>
  </div>
  <div class="field"><label for="p-note">Note</label><input id="p-note" maxlength="200"></div>
+ <div class="field"><label for="p-wing">If it waits or goes off stage: which wing?</label><select id="p-wing"><option value="">Not chosen</option><option value="L">Left wing</option><option value="R">Right wing</option></select></div>
  <div class="grid2">
   <div class="field"><label for="p-from">Borrowed from</label><input id="p-from" maxlength="60"></div>
   <div class="field"><label for="p-due">Return by</label><input id="p-due" type="date" min="2000-01-01" max="2100-12-31"><p class="err" data-e="due"></p></div>
@@ -180,7 +213,7 @@ dialog::backdrop{background:rgba(10,14,13,.55)}
 </form></dialog>
 
 <dialog id="d-confirm" aria-labelledby="h-confirm">
- <h2 id="h-confirm">Are you sure?</h2><p id="c-text"></p>
+ <h2 id="h-confirm">Are you sure?</h2><p id="c-text"></p><p id="c-hint" class="mute" role="status"></p>
  <div class="row"><button type="button" class="pri" id="c-yes">Yes</button><button type="button" data-close>Cancel</button></div>
 </dialog>
 
@@ -189,9 +222,10 @@ dialog::backdrop{background:rgba(10,14,13,.55)}
 "use strict";
 /*CORE-START*/
 var LOCS=['L','R','ON','A','OFF','STOCK'];
+function base(t){return t.indexOf('OFF')===0?'OFF':t}
 function norm(a){return String(a||'').trim().replace(/\s+/g,' ').toLowerCase()}
 function tok(p){return p.t==='A'?'A:'+norm(p.a):p.t}
-function rankOf(t){return LOCS.indexOf(t.charAt(0)==='A'?'A':t)}
+function rankOf(t){return LOCS.indexOf(t.charAt(0)==='A'?'A':base(t))}
 function unitTracks(show,prop){
  var pos={};show.scenes.forEach(function(s,i){pos[s.id]=i});
  var by={};
@@ -204,7 +238,8 @@ function unitTracks(show,prop){
 }
 function compute(show){
  var S=show.scenes.length,moves=[],flags=[],stays=[],preset=[],reset=[],buy=[];
- function mv(m,pi){
+ function mv(m,pi,anchor){
+  m.group=m.pid+'|'+m.unit+'|'+base(m.from)+'>'+base(m.to);m.anchor=anchor;m.key=m.group+'|'+anchor;
   var lo=Math.max(m.a,0),inter=false;
   for(var k=lo;k<m.b;k++)if(show.scenes[k].inter&&k<S-1)inter=true;
   m.breaks=m.a<0?m.b:m.b-m.a;m.inter=inter;
@@ -216,7 +251,7 @@ function compute(show){
  }
  show.props.forEach(function(p,pi){
   unitTracks(show,p).forEach(function(tr){
-   var n=tr.unit,G=tr.groups,first=G[0].uses[0],names={};
+   var n=tr.unit,G=tr.groups,first=G[0].uses[0],off='OFF'+(p.wing||''),usesOff=false;
    G.forEach(function(g){
     if(g.uses.length>1)flags.push({type:'TWICE',pid:p.id,unit:n,ref:show.scenes[g.i].id});
     g.uses.forEach(function(u){
@@ -225,31 +260,31 @@ function compute(show){
     });
    });
    var open=tok(first.s),openName=first.s.a;
-   if(first.s.t==='ON'&&G[0].i>0){open='OFF';mv({key:'I|'+first.id,pid:p.id,unit:n,kind:'set',from:'OFF',to:'ON',a:-1,b:G[0].i,fromName:'',toName:''},pi)}
+   if(first.s.t==='ON'&&G[0].i>0){open=off;usesOff=true;mv({pid:p.id,unit:n,kind:'set',from:off,to:'ON',a:-1,b:G[0].i,fromName:'',toName:''},pi,first.id)}
    preset.push({pid:p.id,unit:n,loc:open,name:open.charAt(0)==='A'?openName:''});
    for(var j=1;j<G.length;j++){
     var g0=G[j-1],g1=G[j],d=g0.uses[g0.uses.length-1].e,w=g1.uses[0].s,to=tok(w);
     if(d.t==='U')continue;
     if(d.t==='X'){
-     if(p.per>0)mv({key:'F|'+g1.uses[0].id+'|'+to,pid:p.id,unit:n,kind:'fresh',from:'STOCK',to:to,a:g0.i,b:g1.i,fromName:'',toName:w.a},pi);
+     if(p.per>0)mv({pid:p.id,unit:n,kind:'fresh',from:'STOCK',to:to,a:g0.i,b:g1.i,fromName:'',toName:w.a},pi,g1.uses[0].id);
      continue;
     }
     var from=tok(d);
     if(from===to){if(from==='ON'&&g1.i>g0.i+1)stays.push({pid:p.id,unit:n,a:g0.i,b:g1.i,n:g1.i-g0.i-1});continue}
-    mv({key:'M|'+g1.uses[0].id+'|'+from+'>'+to,pid:p.id,unit:n,kind:'move',from:from,to:to,a:g0.i,b:g1.i,fromName:d.a,toName:w.a},pi);
+    mv({pid:p.id,unit:n,kind:'move',from:from,to:to,a:g0.i,b:g1.i,fromName:d.a,toName:w.a},pi,g1.uses[0].id);
    }
    var last=G[G.length-1],lu=last.uses[last.uses.length-1],close=tok(lu.e),closeName=lu.e.a;
    if(lu.e.t==='ON'&&last.i<S-1){
-    var home=(first.s.t==='L'||first.s.t==='R')?first.s.t:'OFF';
-    mv({key:'S|'+lu.id+'|'+home,pid:p.id,unit:n,kind:'strike',from:'ON',to:home,a:last.i,b:last.i+1,fromName:'',toName:''},pi);
+    var home=(first.s.t==='L'||first.s.t==='R')?first.s.t:off;
+    if(home===off)usesOff=true;
+    mv({pid:p.id,unit:n,kind:'strike',from:'ON',to:home,a:last.i,b:last.i+1,fromName:'',toName:''},pi,lu.id+'.s');
     close=home;closeName='';
    }
-   var r=null;
-   if(close==='U')r=['U',open];
-   else if(close==='X')r=p.per>0?['STOCK',open]:['X',open];
-   else if(open==='OFF'){if(close==='ON'||close.charAt(0)==='A')r=[close,'OFF']}
-   else if(close!==open)r=[close,open];
-   if(r)reset.push({pid:p.id,unit:n,from:r[0],to:r[1],fromName:r[0].charAt(0)==='A'?closeName:'',toName:r[1].charAt(0)==='A'?openName:''});
+   if(usesOff&&!p.wing)flags.push({type:'NOWING',pid:p.id,unit:n,ref:p.id});
+   if(close!==open){
+    var from=close==='X'&&p.per>0?'STOCK':close;
+    reset.push({pid:p.id,unit:n,from:from,to:open,fromName:from.charAt(0)==='A'?closeName:'',toName:open.charAt(0)==='A'?openName:''});
+   }
   });
  });
  moves.sort(function(x,y){return x.a-y.a||rankOf(x.from)-rankOf(y.from)||x.b-y.b||x.pi-y.pi||x.unit-y.unit});
@@ -271,17 +306,54 @@ function returnsList(show,today){
  list.forEach(function(r){delete r.i});
  return {list:list,toOpening:dayNum(show.opening)-t};
 }
+/* Same move = same prop, item, from and to. Exact entry first, then the rest in scene order. */
+function pairMoves(A,B){
+ var pair=new Map(),used=new Set();
+ B.forEach(function(b){A.some(function(a){if(a.key===b.key&&!used.has(a.key)){pair.set(b.key,a);used.add(a.key);return true}return false})});
+ var left=A.filter(function(a){return !used.has(a.key)}).sort(function(x,y){return x.a-y.a||x.b-y.b});
+ B.filter(function(b){return !pair.has(b.key)}).sort(function(x,y){return x.a-y.a||x.b-y.b}).forEach(function(b){
+  for(var i=0;i<left.length;i++)if(left[i].group===b.group){pair.set(b.key,left[i]);used.add(left[i].key);left.splice(i,1);break}
+ });
+ return {pair:pair,used:used};
+}
+/* after.assign may still hold the old keys: move each name to its move's new key. */
+function carry(before,after){
+ var A=compute(before).moves,B=compute(after).moves,P=pairMoves(A,B),has=function(k){return Object.prototype.hasOwnProperty.call(after.assign,k)},assign={},lost=[];
+ B.forEach(function(b){var o=P.pair.get(b.key),k=o?o.key:b.key;if(has(k))assign[b.key]=after.assign[k]});
+ A.forEach(function(a){if(!P.used.has(a.key)&&has(a.key))lost.push({key:a.key,who:after.assign[a.key]})});
+ return {assign:assign,lost:lost};
+}
+/* An intermission only means something between two scenes. */
+function fixInter(scenes,notes){
+ var n=scenes.length,last=scenes[n-1];
+ if(!n||!last.inter)return;
+ last.inter=false;
+ if(n<2){notes.push({t:'removed'});return}
+ notes.push({t:scenes[n-2].inter?'merged':'moved',to:scenes[n-2].id});scenes[n-2].inter=true;
+}
+function removeScene(show,id){
+ var notes=[],i=show.scenes.map(function(s){return s.id}).indexOf(id);
+ if(i<0)return notes;
+ var gone=show.scenes.splice(i,1)[0];
+ show.props.forEach(function(p){p.uses=p.uses.filter(function(u){return u.scene!==id})});
+ if(gone.inter&&show.scenes.length){
+  if(i===0)notes.push({t:'removed'});
+  else{var prev=show.scenes[i-1];if(i<show.scenes.length){notes.push({t:prev.inter?'merged':'moved',to:prev.id});prev.inter=true}else{prev.inter=true}}
+ }
+ fixInter(show.scenes,notes);
+ return notes;
+}
 function diffShows(before,after){
- var A=compute(before),B=compute(after);
- function map(list){var m=new Map();list.forEach(function(x){m.set(x.key,x)});return m}
+ var carried=carry(before,after),a0=compute(before),B=compute(Object.assign({},after,{assign:carried.assign})),A=a0,P=pairMoves(A.moves,B.moves);
  function when(sh,i){return i<0?'':sh.scenes[i].label}
+ var out={added:[],removed:[],retimed:[],dropped:[],flagsNew:[],flagsGone:[]},newKey=new Map();
+ B.moves.forEach(function(m){var o=P.pair.get(m.key);if(!o)out.added.push(m.key);else{newKey.set(o.key,m.key);if(when(before,o.a)!==when(after,m.a)||when(before,o.b)!==when(after,m.b)||o.inter!==m.inter)out.retimed.push(m.key)}});
+ A.moves.forEach(function(m){if(!P.used.has(m.key)){out.removed.push(m.key);if(m.who)out.dropped.push(m.key)}});
  function fid(f){return f.type+'|'+f.pid+'|'+f.unit+'|'+f.ref}
- var a=map(A.moves),b=map(B.moves),out={added:[],removed:[],retimed:[],dropped:[],flagsNew:[],flagsGone:[]};
- b.forEach(function(m,k){var o=a.get(k);if(!o)out.added.push(k);else if(when(before,o.a)!==when(after,m.a)||when(before,o.b)!==when(after,m.b)||o.inter!==m.inter)out.retimed.push(k)});
- a.forEach(function(m,k){if(!b.has(k)){out.removed.push(k);if(m.who)out.dropped.push(k)}});
- var fa=new Set(A.flags.map(fid)),fb=new Set(B.flags.map(fid));
+ var fa=new Map(),fb=new Set(B.flags.map(fid));
+ A.flags.forEach(function(f){var ref=(f.type==='QUICK'||f.type==='NOSTRIKE')&&newKey.has(f.ref)?newKey.get(f.ref):f.ref;fa.set(fid({type:f.type,pid:f.pid,unit:f.unit,ref:ref}),fid(f))});
  fb.forEach(function(f){if(!fa.has(f))out.flagsNew.push(f)});
- fa.forEach(function(f){if(!fb.has(f))out.flagsGone.push(f)});
+ fa.forEach(function(orig,f){if(!fb.has(f))out.flagsGone.push(orig)});
  Object.keys(out).forEach(function(k){out[k].sort()});
  return out;
 }
@@ -289,7 +361,7 @@ function diffShows(before,after){
 
 var KEY='offstage-left.v1',GAP=700;
 var STATUS={find:'To find',borrowed:'Borrowed',bought:'Bought',made:'Made',ready:'Ready'};
-var PLACE={L:'Stage left table',R:'Stage right table',ON:'On stage',OFF:'Off stage',STOCK:'A new one from spares',U:'Not decided',X:'Used up'};
+var PLACE={L:'Stage left table',R:'Stage right table',ON:'On stage',OFF:'Off stage (side not chosen)',OFFL:'Left wing, off stage',OFFR:'Right wing, off stage',STOCK:'A new one from spares',U:'Not decided',X:'Used up'};
 var TABS=[['check','To check'],['scenes','Scenes'],['props','Props'],['preset','Preset'],['run','Running sheet'],['reset','Reset'],['buy','Buy & return']];
 var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -324,8 +396,9 @@ function cleanShow(sh,showIds){
  o.scenes=arr(sh.scenes,60,'scenes').map(function(s){obj(s);var id=ident(s.id,seen);sc.add(id);return {id:id,label:str(s.label,40,'Scene name',true),inter:bool(s.inter)}});
  var total=0,pids=new Set();
  o.props=arr(sh.props,150,'props').map(function(p){
-  obj(p);var q={id:ident(p.id,seen),name:str(p.name,60,'Prop name',true),qty:int(p.qty,1,99,'Quantity'),note:str(p.note,200,'Note'),status:p.status,from:str(p.from,60,'Borrowed from'),due:str(p.due,10,'Return date'),returned:bool(p.returned),per:int(p.per,0,99,'Used per performance'),stock:int(p.stock,0,9999,'Stock')};
+  obj(p);var q={id:ident(p.id,seen),name:str(p.name,60,'Prop name',true),qty:int(p.qty,1,99,'Quantity'),note:str(p.note,200,'Note'),status:p.status,from:str(p.from,60,'Borrowed from'),due:str(p.due,10,'Return date'),returned:bool(p.returned),wing:p.wing===undefined?'':p.wing,per:int(p.per,0,99,'Used per performance'),stock:int(p.stock,0,9999,'Stock')};
   pids.add(q.id);
+  if(['','L','R'].indexOf(q.wing)<0)fail('Unknown wing');
   if(!Object.prototype.hasOwnProperty.call(STATUS,q.status))fail('Unknown prop status');
   if(q.due&&!validDate(q.due))fail('A return date is not a real date between 2000 and 2100');
   q.uses=arr(p.uses,200,'scene entries for one prop').map(function(u){
@@ -338,11 +411,12 @@ function cleanShow(sh,showIds){
  });
  if(total>2000)fail('Too many scene entries in one show (limit 2000)');
  o.assign={};var ak=Object.keys(obj(sh.assign));if(ak.length>4000)fail('Too many assignments');
- ak.forEach(function(k){if(!/^[ISFM]\|/.test(k)||k.length>200)fail('An assignment is damaged');o.assign[k]=str(sh.assign[k],40,'Person',true)});
+ ak.forEach(function(k){if(!/^[A-Za-z0-9_-]{1,40}\|\d{1,2}\|[\s\S]+\|[A-Za-z0-9_-]{1,40}(\.s)?$/.test(k)||k.length>220)fail('An assignment is damaged');o.assign[k]=str(sh.assign[k],40,'Person',true)});
  o.done={};Object.keys(obj(sh.done)).forEach(function(n){
   if(!/^[1-9]\d{0,2}$/.test(n)||+n>o.perfs)fail('A finished performance is past the last one');
   var d=obj(sh.done[n]),r={};Object.keys(d).forEach(function(pid){if(!/^[A-Za-z0-9_-]{1,40}$/.test(pid))fail('A performance record is damaged');r[pid]=int(d[pid],0,99,'Amount used')});o.done[n]=r;
  });
+ o.tickDay={};var td=sh.tickDay===undefined?{}:obj(sh.tickDay);Object.keys(td).forEach(function(n){if(!/^[1-9]\d{0,2}$/.test(n)||+n>o.perfs||!validDate(td[n]))fail('A tick date is damaged');o.tickDay[n]=td[n]});
  o.ticks={};Object.keys(obj(sh.ticks)).forEach(function(n){
   if(!/^[1-9]\d{0,2}$/.test(n)||+n>o.perfs)fail('A tick list is damaged');
   var t=obj(sh.ticks[n]),r={},ks=Object.keys(t);if(ks.length>3000)fail('A tick list is too long');
@@ -362,7 +436,7 @@ function sampleShow(today,id){
  var sc=['Act 1 Scene 1','Act 1 Scene 2','Act 1 Scene 3','Act 2 Scene 1','Act 2 Scene 2','Act 2 Scene 3'].map(function(l,i){return {id:'sx-s'+(i+1),label:l,inter:i===2}});
  var n=0;
  function P(t){return {t:t.charAt(0)==='A'?'A':t,a:t.charAt(0)==='A'?t.slice(2):''}}
- function prop(i,name,extra,uses){var p={id:'sx-p'+i,name:name,qty:1,note:'',status:'ready',from:'',due:'',returned:false,per:0,stock:0};for(var k in extra)p[k]=extra[k];
+ function prop(i,name,extra,uses){var p={id:'sx-p'+i,name:name,qty:1,note:'',status:'ready',from:'',due:'',returned:false,per:0,stock:0,wing:''};for(var k in extra)p[k]=extra[k];
   p.uses=uses.map(function(u){n++;return {id:'sx-u'+n,scene:'sx-s'+u[0],unit:u[3]||1,s:P(u[1]),e:P(u[2])}});return p}
  var props=[
   prop(1,'Sealed letter',{per:2,stock:5,note:'Torn open in Act 2'},[[1,'A:Maria','R'],[2,'L','L'],[4,'R','X']]),
@@ -370,11 +444,11 @@ function sampleShow(today,id){
   prop(3,'Teacup',{qty:2,status:'bought'},[[1,'ON','ON',1],[4,'L','A:Joe',1],[1,'ON','L',2],[5,'L','L',2]]),
   prop(4,'Suitcase',{status:'borrowed',from:'Mrs. Alvarez',due:addDays(today,30)},[[3,'R','R'],[6,'L','ON']]),
   prop(5,'Walking cane',{status:'find'},[[2,'A:Joe','A:Joe'],[5,'A:Joe','U']]),
-  prop(6,'Rotary telephone',{status:'borrowed',from:'County museum',due:addDays(today,45)},[[4,'ON','ON'],[5,'ON','ON']]),
+  prop(6,'Rotary telephone',{status:'borrowed',from:'County museum',due:addDays(today,45),wing:'R'},[[4,'ON','ON'],[5,'ON','ON']]),
   prop(7,'Paper napkins',{per:4,stock:12,status:'bought'},[[2,'R','X']])
  ];
- var assign={};assign['M|sx-u2|R>L']='Sam';
- return {id:id||'sx-show',title:'The Birthday Dinner',opening:addDays(today,18),perfs:4,rehLeft:3,useReh:false,sample:true,perf:1,scenes:sc,props:props,assign:assign,done:{},ticks:{}};
+ var assign={};assign['sx-p1|1|R>L|sx-u2']='Sam';
+ return {id:id||'sx-show',title:'The Birthday Dinner',opening:addDays(today,18),perfs:4,rehLeft:3,useReh:false,sample:true,perf:1,scenes:sc,props:props,assign:assign,done:{},ticks:{},tickDay:{}};
 }
 
 /* ---- state ---- */
@@ -397,12 +471,15 @@ function refreshDay(){var t=todayStr();if(t!==TODAY){TODAY=t;freshSamples();rend
 function show(){return state.shows.filter(function(s){return s.id===state.cur})[0]||null}
 function showById(st,id){return st.shows.filter(function(s){return s.id===id})[0]}
 
-/* One tap guard for every data change. Ticking different boxes quickly is allowed; anything else waits. */
-var lastAt=-1e9,lastKey='',lastTick=false;
-function guard(key,isTick){
+/* One tap guard for every data change: the same action twice, or a second tap on the same spot, within GAP is a double tap.
+   A different control somewhere else is let through. */
+var lastAt=-1e9,lastKey='',lastSpot=null,spot=null;
+document.addEventListener('pointerdown',function(e){spot={x:e.clientX,y:e.clientY}},true);
+document.addEventListener('keydown',function(){spot=null},true);
+function guard(key){
  var now=performance.now();
- if(now-lastAt<GAP&&!(isTick&&lastTick&&key!==lastKey))return false;
- lastAt=now;lastKey=key;lastTick=!!isTick;return true;
+ if(now-lastAt<GAP&&(key===lastKey||lastKey==='confirm'||(spot&&lastSpot&&Math.abs(spot.x-lastSpot.x)<30&&Math.abs(spot.y-lastSpot.y)<30)))return false;
+ lastAt=now;lastKey=key;lastSpot=spot;return true;
 }
 /* commit: every change goes through here. Returns '' or an error message. */
 function commit(showId,fn,opt){
@@ -412,12 +489,16 @@ function commit(showId,fn,opt){
  try{
   var msg=fn(sh,next);if(msg)return msg;
   if(sh&&!opt.keepSample)sh.sample=false;
+  var lost=[];
+  if(sh&&before){var cr=carry(before,sh);if(opt.report)opt.changed=reportOf(before,sh,opt.report,opt.notes||[]);sh.assign=cr.assign;lost=cr.lost}
   next=cleanState(next);
  }catch(e){return e.message}
  state=next;
  report=null;
- if(opt.report&&before)report=reportOf(before,showById(state,showId),opt.report);
- undoSnap=opt.undo?{state:prev,label:opt.undo}:null;
+ if(opt.changed)report=opt.changed;
+ else if(lost.length)report={title:'A name came off a move',lines:lost.map(function(l){var A=compute(before),m=A.moves.filter(function(x){return x.key===l.key})[0];return l.who+' is no longer on: '+propName(findProp(before,m.pid),m.unit)+', '+moveWhat(m)+' ('+moveNeed(before,m)+'). That move is gone or has changed.'})};
+ var label=opt.undo||(lost.length?'Change saved.':'');
+ undoSnap=label?{state:prev,label:label}:null;
  save();
  scheduleRender();
  return '';
@@ -434,6 +515,7 @@ function placeText(t,name){
 }
 function lab(sh,i){return sh.scenes[i].label}
 function findProp(sh,id){return sh.props.filter(function(p){return p.id===id})[0]}
+function shortPlace(t,name){return t==='L'?'SL table':t==='R'?'SR table':t==='ON'?'stage':t==='STOCK'?'spares':t==='OFFL'?'left wing':t==='OFFR'?'right wing':t==='OFF'?'off stage':(name||t.slice(2))}
 function moveWhat(m){return placeText(m.from,m.fromName)+' → '+placeText(m.to,m.toName)}
 function moveWindow(sh,m){
  var lo=Math.max(m.a,0),names=[];
@@ -449,41 +531,56 @@ function flagText(sh,c,f){
  if(f.type==='TWICE'){var s=sh.scenes.filter(function(x){return x.id===f.ref})[0];return [name+' is entered twice in '+s.label,'One item cannot be in two places in one scene. Merge the entries, or raise "How many" and give one entry another item.']}
  if(f.type==='NOEND')return [name+': no end place in '+sceneOfUse(f.ref),'Nobody knows where it will be afterwards, so no move can be worked out.'];
  if(f.type==='USEDUP')return [name+' is used up in '+sceneOfUse(f.ref)+' but is not listed as used per performance','Set "Used up per performance" on the prop, or change where it ends.'];
+ if(f.type==='NOWING')return [name+': which wing does it wait in?','It goes off stage or waits off stage, and no side is chosen. Edit the prop and pick the left or right wing.'];
  var m=c.moves.filter(function(x){return x.key===f.ref})[0];
  if(f.type==='QUICK')return ['Quick cross: '+name+', '+moveWhat(m),'It has one scene change, after '+lab(sh,m.a)+', and no intermission. '+(m.who?'Assigned to '+m.who+'.':'Nobody is assigned yet.')];
  return ['Nobody is down to strike '+name,'It is on stage after '+lab(sh,m.a)+'. '+moveNeed(sh,m)+'. Put a name on this move in the running sheet, or change where it ends.'];
 }
-function reportOf(before,after,title){
- var d=diffShows(before,after),A=compute(before),B=compute(after),lines=[];
+function reportOf(before,after,title,notes){
+ var d=diffShows(before,after),A=compute(before),B=compute(Object.assign({},after,{assign:carry(before,after).assign})),lines=[];
  function mtext(sh,c,k){var m=c.moves.filter(function(x){return x.key===k})[0];var p=findProp(sh,m.pid);return propName(p,m.unit)+', '+moveWhat(m)+' ('+moveNeed(sh,m)+')'}
- function ftext(sh,c,id){var a=id.split('|');var f=c.flags.filter(function(x){return x.type+'|'+x.pid+'|'+x.unit+'|'+x.ref===id})[0];return flagText(sh,c,f)[0]}
+ function ftext(sh,c,id){var a=id.split('|'),ref=a.slice(3).join('|');var f=c.flags.filter(function(x){return x.type===a[0]&&x.pid===a[1]&&String(x.unit)===a[2]&&x.ref===ref})[0];return flagText(sh,c,f)[0]}
+ notes.forEach(function(n){lines.push(interNote(after,n))});
  d.added.forEach(function(k){lines.push('New move: '+mtext(after,B,k))});
  d.removed.forEach(function(k){var w=d.dropped.indexOf(k)>=0;lines.push('Move gone: '+mtext(before,A,k)+(w?'. '+A.moves.filter(function(x){return x.key===k})[0].who+' no longer has it':''))});
  d.retimed.forEach(function(k){lines.push('Timing changed: '+mtext(after,B,k))});
- d.flagsNew.forEach(function(k){lines.push('New problem: '+ftext(after,B,k))});
- d.flagsGone.forEach(function(k){lines.push('Problem cleared: '+ftext(before,A,k))});
- return {title:title,lines:lines,n:{added:d.added.length,removed:d.removed.length,retimed:d.retimed.length,dropped:d.dropped.length,flagsNew:d.flagsNew.length,flagsGone:d.flagsGone.length}};
+ var fresh=d.flagsNew.map(function(k){return ftext(after,B,k)}),gone=d.flagsGone.map(function(k){return ftext(before,A,k)});
+ fresh.forEach(function(t){if(gone.indexOf(t)<0)lines.push('New problem: '+t)});
+ gone.forEach(function(t){if(fresh.indexOf(t)<0)lines.push('Problem cleared: '+t)});
+ return {title:title,lines:lines};
+}
+function interNote(sh,n){
+ if(n.t==='removed')return 'The intermission was removed: there is no scene left before it.';
+ var l=sh.scenes.filter(function(s){return s.id===n.to})[0].label;
+ return n.t==='merged'?'Two intermissions fell in the same place, so there is now one, after '+l+'.':'The intermission is now after '+l+'.';
 }
 
 /* ---- render ---- */
-var pointerDown=false,pending=false,rendering=false;
+var pointerDown=false,pending=false,rendering=false,tapped=null;
 document.addEventListener('pointerdown',function(){pointerDown=true},true);
 function up(){pointerDown=false;setTimeout(function(){if(pending&&!pointerDown){pending=false;render()}},0)}
 document.addEventListener('pointerup',up,true);document.addEventListener('pointercancel',up,true);
 function scheduleRender(){if(pointerDown)pending=true;else render()}
 function tickBox(id,on,label){return '<label class="check"><input type="checkbox" data-tick="'+esc(id)+'" data-fk="t:'+esc(id)+'"'+(on?' checked':'')+' aria-label="Done: '+esc(label)+'"></label>'}
-function table(caption,cols,rows){return '<table class="sheet'+(cols[0]==='Done'||cols[0]==='Set'?' ticks':'')+'"><thead><tr><th class="cap" colspan="'+cols.length+'">'+esc(caption)+'</th></tr><tr class="cols">'+cols.map(function(c){return '<th>'+c+'</th>'}).join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table>'}
+function table(title,cols,groups){
+ var n=cols.length;
+ return '<table class="sheet'+(cols[0]==='Done'||cols[0]==='Set'?' ticks':'')+'"><thead><tr class="ph"><th colspan="'+n+'">'+esc(title)+'</th></tr><tr class="cols">'+cols.map(function(c){return '<th>'+c+'</th>'}).join('')+'</tr></thead><tbody>'+groups.map(function(g){return '<tr class="grp"><th class="cap" colspan="'+n+'">'+esc(g[0])+'</th></tr>'+g[1].join('')}).join('')+'</tbody></table>';
+}
 function printHead(sh,name){return '<div class="printhead"><h2>'+esc(sh.title)+': '+name+'</h2><p>Performance '+sh.perf+' of '+sh.perfs+'. Opening '+niceDate(sh.opening)+'. Printed '+niceDate(TODAY)+'.</p></div>'}
 function sheetHead(name,key,extra){return '<div class="row noprint"><h2 class="grow">'+name+'</h2>'+(extra||'')+'<button type="button" data-act="print" data-v="'+key+'">Print this sheet</button><button type="button" data-act="print" data-v="all">Print all sheets</button></div>'}
 function tickInfo(sh,ids){var t=sh.ticks[sh.perf]||{},n=ids.filter(function(i){return t[i]===true}).length;return {t:t,n:n,text:'Performance '+sh.perf+': '+n+' of '+ids.length+' ticked'}}
+function staleDay(sh){var d=sh.tickDay[sh.perf],t=sh.ticks[sh.perf];return d&&d<TODAY&&!sh.done[sh.perf]&&t&&Object.keys(t).length?d:''}
 function render(){
  rendering=true;
  var act=document.activeElement,fk=act&&act.getAttribute&&act.getAttribute('data-fk'),val=fk&&act.type==='text'?act.value:null,sel=val!==null?[act.selectionStart,act.selectionEnd]:null;
- var sy=window.scrollY;
+ var sy=window.scrollY,anchor=tapped||fk,at=topOf(anchor);tapped=null;
  var sh=show();
  $('savewarn').hidden=!loadProblem;$('savewarn').textContent=loadProblem;
  $('sample').hidden=!state.shows.some(function(s){return s.sample});
  $('showsel').innerHTML=state.shows.map(function(s){return '<option value="'+s.id+'"'+(s.id===state.cur?' selected':'')+'>'+esc(s.title)+(s.sample?' (sample)':'')+'</option>'}).join('')||'<option>No show yet</option>';
+ var stale=sh?staleDay(sh):'';
+ $('night').hidden=!stale;
+ $('night').innerHTML=stale?'<p><strong>Finish performance '+sh.perf+' first?</strong> It still has ticks from '+niceDate(stale)+'. Ticking is paused until you choose.</p><div class="row"><button type="button" class="pri" data-act="finish">Finish performance '+sh.perf+'</button><button type="button" data-act="keepticks">No, same performance</button><button type="button" data-act="clearticks">Empty its boxes</button></div>':'';
  $('report').hidden=!report;
  if(report)$('report').innerHTML='<h2>'+esc(report.title)+'</h2>'+(report.lines.length?'<p>Check what changed:</p><ul>'+report.lines.slice(0,15).map(function(l){return '<li>'+esc(l)+'</li>'}).join('')+'</ul>'+(report.lines.length>15?'<p>And '+(report.lines.length-15)+' more. Look through the running sheet.</p>':''):'<p>No moves or problems changed.</p>')+'<button type="button" data-act="closereport">OK</button>';
  $('undo').hidden=!undoSnap;$('undotext').textContent=undoSnap?undoSnap.label:'';
@@ -508,7 +605,7 @@ function render(){
  var h=printHead(sh,'things to check')+'<h2>To check</h2>';
  if(!sh.scenes.length||!sh.props.length)h+='<div class="card note"><p>'+(!sh.scenes.length?'Add your scenes first (Scenes tab).':'Add your props, then say which scenes use each one (Props tab).')+'</p></div>';
  else if(!c.flags.length)h+='<div class="card note"><p>No problems found in what you have entered. It cannot know about anything you have not entered.</p></div>';
- var order={TWICE:0,QUICK:1,NOSTRIKE:2,NOEND:3,USEDUP:4};
+ var order={TWICE:0,QUICK:1,NOSTRIKE:2,NOWING:3,NOEND:4,USEDUP:5};
  h+=c.flags.slice().sort(function(a,b){return order[a.type]-order[b.type]}).map(function(f){var t=flagText(sh,c,f);return '<div class="card warn flag" data-type="'+f.type+'"><h3>'+esc(t[0])+'</h3><p>'+esc(t[1])+'</p><button type="button" data-act="goprop" data-id="'+f.pid+'">Open prop</button>'+(f.type==='QUICK'||f.type==='NOSTRIKE'?' <button type="button" data-tab="run">Open running sheet</button>':'')+'</div>'}).join('');
  if(c.stays.length)h+='<div class="card"><h3>Left on stage between its scenes ('+c.stays.length+')</h3><p class="mute">Fine for set dressing. If it should be cleared, change where it ends.</p><ul>'+c.stays.map(function(s){return '<li>'+esc(propName(findProp(sh,s.pid),s.unit))+': stays on from '+esc(lab(sh,s.a))+' to '+esc(lab(sh,s.b))+' ('+plural(s.n,'scene')+' in between)</li>'}).join('')+'</ul></div>';
  $('v-check').innerHTML=h;
@@ -521,7 +618,7 @@ function render(){
   '<button type="button" data-act="down" data-id="'+s.id+'" data-fk="dn:'+s.id+'" aria-label="Move '+esc(s.label)+' later"'+(i===sh.scenes.length-1?' disabled':'')+'>Down</button>'+
   '<button type="button" data-act="insert" data-id="'+s.id+'" data-fk="in:'+s.id+'" aria-label="Insert a scene after '+esc(s.label)+'">Insert after</button>'+
   '<button type="button" class="bad" data-act="delscene" data-id="'+s.id+'" aria-label="Delete '+esc(s.label)+'">Delete</button></div>'+
-  '<div class="row"><label class="check"><input type="checkbox" data-inter="'+s.id+'" data-fk="it:'+s.id+'"'+(s.inter?' checked':'')+(i===sh.scenes.length-1?' disabled':'')+'><span>Intermission after</span></label><span class="mute">'+plural(cnt,'prop entry','prop entries')+'</span></div></li>'}).join('');
+  '<div class="row"><label class="check"><input type="checkbox" data-inter="'+s.id+'" data-fk="it:'+s.id+'"'+(s.inter&&i<sh.scenes.length-1?' checked':'')+(i===sh.scenes.length-1?' disabled':'')+'><span>Intermission after</span></label><span class="mute">'+plural(cnt,'prop entry','prop entries')+'</span></div></li>'}).join('');
  h+='</ul><button type="button" class="pri" data-act="addscene">Add scene at the end</button><p class="err" id="sceneerr" role="alert"></p>';
  $('v-scenes').innerHTML=h;
 
@@ -541,19 +638,22 @@ function render(){
  var groups=[['L','Stage left table'],['R','Stage right table'],['ON','Preset on stage']];
  var actors=new Map();c.preset.forEach(function(x){if(x.loc.charAt(0)==='A'&&!actors.has(x.loc))actors.set(x.loc,x.name)});
  actors.forEach(function(name,loc){groups.push([loc,'Carried by '+name])});
- groups.push(['OFF','Waits off stage (set on stage later, see running sheet)']);
+ ['OFFL','OFFR','OFF'].forEach(function(o){groups.push([o,(o==='OFFL'?'Waits in the left wing':o==='OFFR'?'Waits in the right wing':'Waits off stage, side not chosen')+' (set on later)'])});
  var ids=c.preset.map(function(x){return 'p|'+x.pid+'|'+x.unit+'|'+x.loc}),ti=tickInfo(sh,ids);
  var finished=Object.prototype.hasOwnProperty.call(sh.done,sh.perf);
  var opts='';for(var i=1;i<=sh.perfs;i++)opts+='<option value="'+i+'"'+(i===sh.perf?' selected':'')+'>Performance '+i+(sh.done[i]?' (finished)':'')+'</option>';
  function perfbar(key){return '<div class="card noprint"><div class="row"><div class="grow"><label for="perfsel-'+key+'">Ticks belong to</label><select class="perfsel" id="perfsel-'+key+'" data-fk="perfsel">'+opts+'</select></div>'+(finished?'<button type="button" data-act="reopen">Reopen performance '+sh.perf+'</button>':'<button type="button" class="pri" data-act="finish">Finish performance '+sh.perf+'</button>')+'</div><p class="mute">'+(finished?'Finished: its ticks are kept and locked.':'Finishing locks these ticks, takes one performance of consumables off your stock and opens the next one with empty boxes.')+'</p></div>'}
- function ticked(info,id,label){return '<td class="tk">'+tickBox(id,info.t[id]===true,label).replace('<input ','<input '+(finished?'disabled ':''))+'</td>'}
+ function ticked(info,id,label){return '<td class="tk">'+tickBox(id,info.t[id]===true,label).replace('<input ','<input '+(finished||stale?'disabled ':''))+'</td>'}
  var ti2;
  h=printHead(sh,'preset for top of show')+sheetHead('Preset for top of show','preset')+perfbar('preset')+'<p><strong class="count">'+ti.text+'</strong></p>';
+ var pgroups=[];
  groups.forEach(function(g){
   var rows=c.preset.filter(function(x){return x.loc===g[0]}).map(function(x){var p=findProp(sh,x.pid),name=propName(p,x.unit),id='p|'+x.pid+'|'+x.unit+'|'+x.loc;
    return '<tr'+(ti.t[id]?' class="done"':'')+'>'+ticked(ti,id,name)+'<td class="what">'+esc(name)+'</td><td>'+(p.status!=='ready'?'<span class="badge'+(p.status==='find'?' no':'')+'">'+STATUS[p.status]+'</span> ':'')+esc(p.note)+'</td></tr>'});
-  if(rows.length)h+=table(g[1]+' ('+rows.length+')',['Set','Prop','Note'],rows);
+  if(rows.length)pgroups.push([g[1]+' ('+rows.length+')',rows]);
  });
+ function title(name){return sh.title+': '+name+', performance '+sh.perf+' of '+sh.perfs}
+ if(pgroups.length)h+=table(title('preset'),['Set','Prop','Note'],pgroups);
  if(!c.preset.length)h+='<p class="mute">Nothing to preset until props are added to scenes.</p>';
  $('v-preset').innerHTML=h;
 
@@ -561,20 +661,22 @@ function render(){
  var rids=c.moves.map(function(m){return 'm|'+m.key});ti2=tickInfo(sh,rids);
  h=printHead(sh,'running sheet')+sheetHead('Running sheet','run')+perfbar('run')+'<p><strong class="count">'+ti2.text+'</strong> · '+c.counts.unassigned+' with nobody assigned · '+plural(c.counts.quick,'quick cross','quick crosses')+'</p>';
  var by=new Map();c.moves.forEach(function(m){if(!by.has(m.a))by.set(m.a,[]);by.get(m.a).push(m)});
+ var mgroups=[];
  by.forEach(function(list,a){
   var cap=a<0?'Waiting off stage: set on before its scene':'After '+lab(sh,a)+(sh.scenes[a].inter&&a<sh.scenes.length-1?' (intermission)':'');
-  h+=table(cap,['Done','Pick up and take','When','Who'],list.map(function(m){var p=findProp(sh,m.pid),name=propName(p,m.unit),id='m|'+m.key;
-   return '<tr class="move'+(ti2.t[id]?' done':'')+'">'+ticked(ti2,id,name)+'<td class="what"><strong>'+esc(name)+'</strong>'+(m.quick?' <span class="badge no">Quick cross</span>':'')+'<br>'+(m.kind==='strike'?'Strike: ':m.kind==='set'?'Set: ':m.kind==='fresh'?'Fresh one: ':'')+esc(moveWhat(m))+'</td><td>'+esc(moveNeed(sh,m))+'<br><span class="mute">'+esc(moveWindow(sh,m))+'</span></td><td><input type="text" class="whoblank" maxlength="40" list="people" placeholder="who?" aria-label="Who moves '+esc(name)+'" data-who="'+esc(m.key)+'" data-fk="w:'+esc(m.key)+'" data-saved="'+esc(m.who)+'" value="'+esc(m.who)+'"></td></tr>'}));
+  mgroups.push([cap,list.map(function(m){var p=findProp(sh,m.pid),name=propName(p,m.unit),id='m|'+m.key,kind=m.kind==='strike'?'Strike: ':m.kind==='set'?'Set: ':m.kind==='fresh'?'Fresh one: ':'';
+   return '<tr class="move'+(ti2.t[id]?' done':'')+'">'+ticked(ti2,id,name)+'<td class="what"><strong>'+esc(name)+'</strong>'+(m.quick?' <span class="badge no">Quick cross</span>':'')+'<span class="pr">: '+kind+esc(shortPlace(m.from,m.fromName)+' → '+shortPlace(m.to,m.toName))+'</span><span class="scr"><br>'+kind+esc(moveWhat(m))+'</span></td><td><span class="scr">'+esc(moveNeed(sh,m))+'<br><span class="mute">'+esc(moveWindow(sh,m))+'</span></span><span class="pr">'+esc((m.kind==='strike'?'Clear before ':'For ')+lab(sh,m.b)+(m.breaks>1?' · '+m.breaks+' changes':'')+(m.inter?' · intermission':''))+'</span></td><td><input type="text" class="whoblank" maxlength="40" list="people" placeholder="who?" aria-label="Who moves '+esc(name)+'" data-who="'+esc(m.key)+'" data-fk="w:'+esc(m.key)+'" data-saved="'+esc(m.who)+'" value="'+esc(m.who)+'"></td></tr>'})]);
  });
+ if(mgroups.length)h+=table(title('running sheet'),['Done','Pick up and take','When','Who'],mgroups);
  if(!c.moves.length)h+='<p class="mute">No moves needed with what is entered.</p>';
  $('v-run').innerHTML=h;
 
  /* reset */
  var sids=c.reset.map(function(r){return 'r|'+r.pid+'|'+r.unit+'|'+r.from+'>'+r.to});ti2=tickInfo(sh,sids);
  h=printHead(sh,'reset after the show')+sheetHead('Reset after the show','reset')+perfbar('reset')+'<p><strong class="count">'+ti2.text+'</strong></p>';
- if(c.reset.length)h+=table('Put back to opening places ('+c.reset.length+')',['Done','Prop','From','Back to'],c.reset.map(function(r,i){var p=findProp(sh,r.pid),name=propName(p,r.unit);
+ if(c.reset.length)h+=table(title('reset'),['Done','Prop','From','Back to'],[['Put back to opening places ('+c.reset.length+')',c.reset.map(function(r,i){var p=findProp(sh,r.pid),name=propName(p,r.unit);
   var from=r.from==='STOCK'?'A new one from spares':r.from==='X'?'Used up: replace it':r.from==='U'?'Unknown: go and find it':placeText(r.from,r.fromName);
-  return '<tr'+(ti2.t[sids[i]]?' class="done"':'')+'>'+ticked(ti2,sids[i],name)+'<td class="what">'+esc(name)+'</td><td data-l="From">'+esc(from)+'</td><td data-l="Back to">'+esc(r.to==='OFF'?'Off stage':placeText(r.to,r.toName))+'</td></tr>'}));
+  return '<tr'+(ti2.t[sids[i]]?' class="done"':'')+'>'+ticked(ti2,sids[i],name)+'<td class="what">'+esc(name)+'</td><td data-l="From">'+esc(from)+'</td><td data-l="Back to">'+esc(placeText(r.to,r.toName))+'</td></tr>'})]]);
  else h+='<p class="mute">Nothing has to move back.</p>';
  $('v-reset').innerHTML=h;
 
@@ -582,20 +684,23 @@ function render(){
  h=printHead(sh,'buy and return')+sheetHead('Buy and return','buy');
  h+='<div class="card noprint"><label class="check"><input type="checkbox" id="usereh" data-fk="usereh"'+(sh.useReh?' checked':'')+'><span>Count rehearsals too</span></label><label for="rehleft">Rehearsals left that use things up</label><input id="rehleft" type="text" inputmode="numeric" data-fk="rehleft" data-saved="'+sh.rehLeft+'" value="'+sh.rehLeft+'"><p class="err" id="reherr" role="alert"></p><p class="mute">Count this down yourself after each rehearsal, and recount your stock.</p></div>';
  h+='<p id="buyrule">To buy = per performance × '+plural(c.remaining,'performance')+' left'+(sh.useReh?' + '+plural(sh.rehLeft,'rehearsal'):'')+' − on hand (never below 0).</p>';
- if(c.buy.length)h+=table('Consumables',['Prop','Per performance × uses','On hand','To buy'],c.buy.map(function(b){var p=findProp(sh,b.pid);
-  return '<tr class="buyrow"><td><strong>'+esc(p.name)+'</strong></td><td>'+b.per+' × '+b.uses+' = '+b.need+' needed</td><td>'+b.stock+' on hand (covers '+plural(b.covers,'performance')+')</td><td><strong>Buy '+b.buy+'</strong></td></tr>'}));
+ if(c.buy.length)h+=table(title('shopping'),['Prop','Per performance × uses','On hand','To buy'],[['Consumables',c.buy.map(function(b){var p=findProp(sh,b.pid);
+  return '<tr class="buyrow"><td><strong>'+esc(p.name)+'</strong></td><td>'+b.per+' × '+b.uses+' = '+b.need+' needed</td><td>'+b.stock+' on hand (covers '+plural(b.covers,'performance')+')</td><td><strong>Buy '+b.buy+'</strong></td></tr>'})]]);
  else h+='<p class="mute">No prop is marked as used up per performance.</p>';
- if(ret.list.length)h+=table('Borrowed, to give back',['Prop','From','Return by',''],ret.list.map(function(r){var p=findProp(sh,r.pid);
+ if(ret.list.length)h+=table(title('returns'),['Prop','From','Return by',''],[['Borrowed, to give back',ret.list.map(function(r){var p=findProp(sh,r.pid);
   var when=r.days===null?'No date set':niceDate(r.due)+' · '+(r.days<0?'<strong class="err">'+plural(-r.days,'day')+' overdue</strong>':r.days===0?'<strong>today</strong>':'in '+plural(r.days,'day'))+(r.due<sh.opening?' <span class="badge no">before opening</span>':'');
-  return '<tr class="retrow"><td><strong>'+esc(p.name)+'</strong></td><td>'+esc(p.from||'(not written down)')+'</td><td>'+when+'</td><td class="noprint"><button type="button" data-act="returned" data-id="'+p.id+'">Mark returned</button></td></tr>'}));
+  return '<tr class="retrow"><td><strong>'+esc(p.name)+'</strong></td><td>'+esc(p.from||'(not written down)')+'</td><td>'+when+'</td><td class="noprint"><button type="button" data-act="returned" data-id="'+p.id+'">Mark returned</button></td></tr>'})]]);
  else h+='<p class="mute">Nothing borrowed is waiting to go back.</p>';
  $('v-buy').innerHTML=h;
 
  if(fk){var el=Array.prototype.filter.call(document.querySelectorAll('[data-fk]'),function(x){return x.getAttribute('data-fk')===fk&&x.offsetParent!==null})[0];
   if(el){el.focus({preventScroll:true});if(val!==null&&el.type==='text'){el.value=val;try{el.setSelectionRange(sel[0],sel[1])}catch(e){}}}}
  window.scrollTo(window.scrollX,sy);
+ var now=topOf(anchor);if(at!==null&&now!==null)window.scrollBy(0,now-at);
  rendering=false;
 }
+function fkEl(k){return k&&Array.prototype.filter.call(document.querySelectorAll('[data-fk]'),function(x){return x.getAttribute('data-fk')===k&&x.offsetParent!==null})[0]}
+function topOf(k){var e=fkEl(k);return e?e.getBoundingClientRect().top:null}
 function applyFilter(){var f=filter.trim().toLowerCase();document.querySelectorAll('#v-props .prop').forEach(function(d){d.hidden=!!f&&d.getAttribute('data-name').indexOf(f)<0})}
 
 /* ---- dialogs ---- */
@@ -606,8 +711,8 @@ document.querySelectorAll('dialog').forEach(function(d){
  d.querySelectorAll('[data-close]').forEach(function(b){b.addEventListener('click',function(){d.close()})});
 });
 var confirmFn=null;
-function ask(text,yes,fn){$('c-text').textContent=text;$('c-yes').textContent=yes;confirmFn=fn;lastAt=performance.now();lastTick=false;$('d-confirm').showModal()}
-$('c-yes').addEventListener('click',function(){if(!guard('yes'))return;$('d-confirm').close();var f=confirmFn;confirmFn=null;if(f){var m=f();if(m)say(m)}});
+function ask(text,yes,fn){$('c-text').textContent=text;$('c-yes').textContent=yes;$('c-hint').textContent='';confirmFn=fn;lastAt=performance.now();lastKey='confirm';$('d-confirm').showModal()}
+$('c-yes').addEventListener('click',function(){if(!guard('yes')){$('c-hint').textContent='One moment, then tap again.';return}$('d-confirm').close();var f=confirmFn;confirmFn=null;if(f){var m=f();if(m)say(m)}});
 function say(m){$('iomsg').textContent=m;var r=$('savewarn');r.hidden=false;r.textContent=m;r.scrollIntoView({block:'center'})}
 function num(d,id,key,min,max){var v=$(id).value.trim();if(!/^\d+$/.test(v)||+v<min||+v>max){err(d,key,'Enter a whole number from '+min+' to '+max+'.');return null}return +v}
 function dateVal(d,id,key,required){
@@ -636,12 +741,12 @@ $('d-show').querySelector('form').addEventListener('submit',function(e){
  if(ctx.show)m=commit(ctx.show,function(sh){
   if(Object.keys(sh.done).some(function(n){return +n>perfs}))return 'Performance '+Math.max.apply(null,Object.keys(sh.done).map(Number))+' is already finished, so there cannot be fewer than that.';
   sh.title=title;sh.opening=opening;sh.perfs=perfs;sh.perf=Math.min(sh.perf,perfs);
-  Object.keys(sh.ticks).forEach(function(n){if(+n>perfs)delete sh.ticks[n]});
+  Object.keys(sh.ticks).forEach(function(n){if(+n>perfs)delete sh.ticks[n]});Object.keys(sh.tickDay).forEach(function(n){if(+n>perfs)delete sh.tickDay[n]});
  });
  else{var id=uid();m=commit(null,function(x,st){
   if(st.shows.length>=10)return 'You can keep 10 shows. Delete one first (download a backup before you do).';
   var scenes=[];[a1,a2].forEach(function(n,act){for(var i=1;i<=n;i++)scenes.push({id:uid(),label:'Act '+(act+1)+' Scene '+i,inter:act===0&&i===n&&a2>0})});
-  st.shows.push({id:id,title:title,opening:opening,perfs:perfs,rehLeft:0,useReh:false,sample:false,perf:1,scenes:scenes,props:[],assign:{},done:{},ticks:{}});st.cur=id;
+  st.shows.push({id:id,title:title,opening:opening,perfs:perfs,rehLeft:0,useReh:false,sample:false,perf:1,scenes:scenes,props:[],assign:{},done:{},ticks:{},tickDay:{}});st.cur=id;
  });if(!m){tab='props';render()}}
  if(m)err(d,'all',m);else d.close();
 });
@@ -649,7 +754,7 @@ function openProp(pid){
  var d=$('d-prop'),sh=show(),p=pid&&findProp(sh,pid);ctx={show:sh.id,prop:pid};clearErr(d);
  $('h-prop').textContent=p?'Edit prop':'Add prop';
  $('p-status').innerHTML=Object.keys(STATUS).map(function(k){return '<option value="'+k+'">'+STATUS[k]+'</option>'}).join('');
- $('p-name').value=p?p.name:'';$('p-qty').value=p?p.qty:1;$('p-status').value=p?p.status:'find';$('p-note').value=p?p.note:'';
+ $('p-name').value=p?p.name:'';$('p-qty').value=p?p.qty:1;$('p-status').value=p?p.status:'find';$('p-note').value=p?p.note:'';$('p-wing').value=p?p.wing:'';
  $('p-from').value=p?p.from:'';$('p-due').value=p?p.due:'';$('p-per').value=p?p.per:0;$('p-stock').value=p?p.stock:0;
  d.showModal();
 }
@@ -659,7 +764,7 @@ $('d-prop').querySelector('form').addEventListener('submit',function(e){
  var qty=num(d,'p-qty','qty',1,99),per=num(d,'p-per','per',0,99),stock=num(d,'p-stock','stock',0,9999),due=dateVal(d,'p-due','due',false);
  if(!name||qty===null||per===null||stock===null||due===null)return;
  if(!guard('saveprop'))return;
- var v={name:name,qty:qty,status:$('p-status').value,note:$('p-note').value.trim(),from:$('p-from').value.trim(),due:due,per:per,stock:stock};
+ var v={name:name,qty:qty,status:$('p-status').value,note:$('p-note').value.trim(),wing:$('p-wing').value,from:$('p-from').value.trim(),due:due,per:per,stock:stock};
  var m=commit(ctx.show,function(sh){
   var p;
   if(ctx.prop){p=findProp(sh,ctx.prop);if(!p)return 'That prop has been deleted.';if(p.from!==v.from||p.due!==v.due)p.returned=false}
@@ -717,9 +822,8 @@ $('d-use').querySelector('form').addEventListener('submit',function(e){
 });
 
 /* ---- actions ---- */
-function pruneAssign(sh,useIds){Object.keys(sh.assign).forEach(function(k){if(useIds.has(k.split('|')[1]))delete sh.assign[k]})}
 function actions(act,b){
- var sh=show(),id=b.getAttribute('data-id'),m='';
+ var sh=show(),id=b.getAttribute('data-id'),m='',o;
  var sid=sh&&sh.id;
  if(act==='newshow')return openShow(null);
  if(act==='editshow')return openShow(sid);
@@ -736,24 +840,27 @@ function actions(act,b){
  if(!guard(act+':'+(id||'')+(b.getAttribute('data-use')||'')))return;
  if(act==='undo'){if(undoSnap){state=undoSnap.state;undoSnap=null;report=null;freshSamples();save();render()}return}
  if(act==='clearsample'){m=commit(null,function(x,st){st.shows=st.shows.filter(function(s){return !s.sample})},{undo:'Sample data cleared.'})}
- else if(act==='up'||act==='down')m=commit(sid,function(s){var i=s.scenes.map(function(x){return x.id}).indexOf(id),j=act==='up'?i-1:i+1;if(i<0||j<0||j>=s.scenes.length)return;var t=s.scenes[i];s.scenes[i]=s.scenes[j];s.scenes[j]=t},{report:'Scene order changed',undo:'Scene moved.'});
+ else if(act==='up'||act==='down')m=commit(sid,function(s){var i=s.scenes.map(function(x){return x.id}).indexOf(id),j=act==='up'?i-1:i+1;if(i<0||j<0||j>=s.scenes.length)return;var t=s.scenes[i];s.scenes[i]=s.scenes[j];s.scenes[j]=t;fixInter(s.scenes,o.notes)},o={report:'Scene order changed',undo:'Scene moved.',notes:[]});
  else if(act==='addscene'||act==='insert')m=commit(sid,function(s){var i=act==='insert'?s.scenes.map(function(x){return x.id}).indexOf(id)+1:s.scenes.length;var k=s.scenes.length+1,used=new Set(s.scenes.map(function(x){return x.label}));while(used.has('New scene '+k))k++;s.scenes.splice(i,0,{id:uid(),label:'New scene '+k,inter:false})},{report:'Scene added',undo:'Scene added.'});
  else if(act==='delscene'){var sc=sh.scenes.filter(function(x){return x.id===id})[0],n=0;sh.props.forEach(function(p){p.uses.forEach(function(u){if(u.scene===id)n++})});
-  return ask('Delete "'+sc.label+'"? '+(n?plural(n,'prop entry','prop entries')+' in this scene will be removed.':'No props are entered in it.'),'Delete scene',function(){return commit(sid,function(s){var gone=new Set();s.props.forEach(function(p){p.uses.forEach(function(u){if(u.scene===id)gone.add(u.id)});p.uses=p.uses.filter(function(u){return u.scene!==id})});s.scenes=s.scenes.filter(function(x){return x.id!==id});pruneAssign(s,gone)},{report:'Scene deleted',undo:'Scene deleted.'})});}
- else if(act==='delprop'){var p=findProp(sh,id);return ask('Delete "'+p.name+'" and its '+plural(p.uses.length,'scene entry','scene entries')+'?','Delete prop',function(){return commit(sid,function(s){var x=findProp(s,id);if(!x)return;pruneAssign(s,new Set(x.uses.map(function(u){return u.id})));s.props=s.props.filter(function(y){return y.id!==id})},{undo:'Prop deleted.'})});}
- else if(act==='deluse'){var use=b.getAttribute('data-use');m=commit(sid,function(s){var x=findProp(s,id);if(!x)return;x.uses=x.uses.filter(function(u){return u.id!==use});pruneAssign(s,new Set([use]))},{undo:'Scene entry removed.'})}
+  var trial=clone(sh),say2=removeScene(trial,id).map(function(x){return interNote(trial,x)}).join(' ');
+  return ask('Delete "'+sc.label+'"? '+(n?plural(n,'prop entry','prop entries')+' in this scene will be removed.':'No props are entered in it.')+(say2?' '+say2:''),'Delete scene',function(){var opt={report:'Scene deleted',undo:'Scene deleted.',notes:[]};return commit(sid,function(s){removeScene(s,id).forEach(function(x){opt.notes.push(x)})},opt)});}
+ else if(act==='delprop'){var p=findProp(sh,id);return ask('Delete "'+p.name+'" and its '+plural(p.uses.length,'scene entry','scene entries')+'?','Delete prop',function(){return commit(sid,function(s){var x=findProp(s,id);if(!x)return;s.props=s.props.filter(function(y){return y.id!==id})},{undo:'Prop deleted.'})});}
+ else if(act==='deluse'){var use=b.getAttribute('data-use');m=commit(sid,function(s){var x=findProp(s,id);if(!x)return;x.uses=x.uses.filter(function(u){return u.id!==use})},{undo:'Scene entry removed.'})}
  else if(act==='finish')m=commit(sid,function(s){
    if(s.done[s.perf])return;var took={};s.props.forEach(function(p){if(p.per>0){var t=Math.min(p.stock,p.per);p.stock-=t;took[p.id]=t}});s.done[s.perf]=took;
    for(var i=1;i<=s.perfs;i++){var n=(s.perf-1+i)%s.perfs+1;if(!s.done[n]){s.perf=n;break}}
   },{undo:'Performance '+sh.perf+' finished.'});
  else if(act==='reopen')m=commit(sid,function(s){var took=s.done[s.perf];if(!took)return;s.props.forEach(function(p){if(took[p.id])p.stock=Math.min(9999,p.stock+took[p.id])});delete s.done[s.perf]},{undo:'Performance '+sh.perf+' reopened.'});
+ else if(act==='keepticks')m=commit(sid,function(s){s.tickDay[s.perf]=TODAY},{keepSample:true});
+ else if(act==='clearticks')m=commit(sid,function(s){delete s.ticks[s.perf];delete s.tickDay[s.perf]},{undo:'Boxes emptied.'});
  else if(act==='returned')m=commit(sid,function(s){var x=findProp(s,id);if(x)x.returned=true},{undo:'Marked as returned.'});
  if(m){if(act==='addscene'||act==='insert')$('sceneerr').textContent=m;else say(m)}
 }
 document.addEventListener('click',function(e){
  var b=e.target.closest('button');if(!b||b.closest('dialog')||b.closest('#feedback'))return;
  if(b.hasAttribute('data-tab')){tab=b.getAttribute('data-tab');render();return}
- var a=b.getAttribute('data-act');if(a)actions(a,b);
+ var a=b.getAttribute('data-act');if(a){tapped=b.getAttribute('data-fk');actions(a,b)}
 });
 function saveField(el){
  if(rendering||!el.isConnected||el.value===el.getAttribute('data-saved'))return;
@@ -779,10 +886,10 @@ document.addEventListener('change',function(e){
  else if(t.classList.contains('perfsel')){var n=+t.value;m=commit(sh.id,function(s){s.perf=n},{keepSample:true})}
  else if(t.hasAttribute('data-tick')){
   var id=t.getAttribute('data-tick'),on=t.checked;
-  if(!guard('tick:'+id,true)){t.checked=!on;return}
-  m=commit(sh.id,function(s){if(s.done[s.perf])return 'That performance is finished.';var o=s.ticks[s.perf]||(s.ticks[s.perf]={});if(on)o[id]=true;else delete o[id]});
+  if(!guard('tick:'+id)){t.checked=!on;return}
+  m=commit(sh.id,function(s){if(s.done[s.perf])return 'That performance is finished.';var o=s.ticks[s.perf]||(s.ticks[s.perf]={});if(on){o[id]=true;s.tickDay[s.perf]=TODAY}else delete o[id]});
  }
- else if(t.hasAttribute('data-inter')){var sc=t.getAttribute('data-inter'),val=t.checked;
+ else if(t.hasAttribute('data-inter')){tapped=t.getAttribute('data-fk');var sc=t.getAttribute('data-inter'),val=t.checked;
   if(!guard('inter:'+sc)){t.checked=!val;return}
   m=commit(sh.id,function(s){s.scenes.forEach(function(x){if(x.id===sc)x.inter=val})},{report:val?'Intermission added':'Intermission removed'});}
  else if(t.id==='usereh'){var c=t.checked;if(!guard('usereh')){t.checked=!c;return}m=commit(sh.id,function(s){s.useReh=c})}

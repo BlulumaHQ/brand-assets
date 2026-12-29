@@ -8,7 +8,7 @@ import reference as ref
 core = (here.parent / "app.html").read_text().split("/*CORE-START*/")[1].split("/*CORE-END*/")[0]
 runner = core + r"""
 const cases=JSON.parse(require('fs').readFileSync(0,'utf8'));
-process.stdout.write(JSON.stringify(cases.map(c=>({a:compute(c.before),b:compute(c.after),r:returnsList(c.after,c.today),d:diffShows(c.before,c.after)}))));
+process.stdout.write(JSON.stringify(cases.map(c=>({a:compute(c.before),b:compute(c.after),r:returnsList(c.after,c.today),d:diffShows(c.before,c.after),k:carry(c.before,c.after),del:c.before.scenes.map(x=>{const s=JSON.parse(JSON.stringify(c.before));return {n:removeScene(s,x.id),s:s.scenes}}),fix:(()=>{const s=JSON.parse(JSON.stringify(c.after.scenes)),n=[];fixInter(s,n);return {n,s}})()}))));
 """
 ACTORS = ["Maria", "  maria ", "Joe", "JOE", "Ana Lu", "ana   lu", "Zoë"]
 N = int(sys.argv[1]) if len(sys.argv) > 1 else 6000
@@ -33,7 +33,7 @@ def make(rng, n):
             uses.append({"id": f"u{k}", "scene": f"s{rng.randrange(S)}", "unit": rng.randint(1, qty), "s": place(rng, ["L", "R", "ON", "A"]), "e": e})
         props.append({"id": f"p{p}", "name": f"Prop {p}", "qty": qty, "note": "", "status": rng.choice(["find", "borrowed", "bought", "made", "ready"]),
                       "from": rng.choice(["", "", "Ann"]), "due": rng.choice(["", rand_day(rng), "2027-01-01"]), "returned": rng.random() < .2,
-                      "per": rng.choice([0, 0, 1, 2, 7, 99]), "stock": rng.choice([0, 1, 3, 10, 50, 9999]), "uses": uses})
+                      "wing": rng.choice(["", "L", "R"]), "per": rng.choice([0, 0, 1, 2, 7, 99]), "stock": rng.choice([0, 1, 3, 10, 50, 9999]), "uses": uses})
     perfs = rng.choice([1, 2, 4, 8, 500])
     done = {str(i): {} for i in rng.sample(range(1, perfs + 1), rng.randrange(0, min(perfs, 5) + 1))}
     return {"id": "show", "title": "T", "opening": rand_day(rng), "perfs": perfs, "rehLeft": rng.choice([0, 1, 5, 500]), "useReh": rng.random() < .5,
@@ -43,10 +43,20 @@ def change(rng, show):
     s = copy.deepcopy(show)
     ops = []
     for _ in range(rng.randrange(1, 4)):
-        op = rng.choice(["reorder", "swap", "delete", "insert", "inter", "rename"])
+        op = rng.choice(["reorder", "swap", "delete", "insert", "inter", "rename", "entry", "drop"])
         sc = s["scenes"]
         if op == "insert":
             sc.insert(rng.randrange(len(sc) + 1), {"id": f"n{len(sc)}{rng.randrange(999)}", "label": "New", "inter": False})
+        elif op in ("entry", "drop"):
+            have = [p for p in s["props"] if p["uses"]]
+            if not have:
+                continue
+            p = rng.choice(have)
+            u = rng.choice(p["uses"])
+            if op == "drop":
+                p["uses"].remove(u)
+            else:
+                u["s"], u["e"] = place(rng, ["L", "R", "ON", "A"]), place(rng, ["L", "R", "ON", "A", "X", "U"])
         elif not sc:
             continue
         elif op == "reorder":
@@ -98,11 +108,40 @@ for i, (case, got) in enumerate(zip(cases, out)):
                 if fails < 4: print("case", i, part, k, "\n ref", w[k], "\n app", g[k])
         for m in w["moves"]: tally[m["kind"]] = tally.get(m["kind"], 0) + 1
         for f in want[part]["flags"]: tally[f["type"]] = tally.get(f["type"], 0) + 1
-    for k in ("r", "d"):
+    want["k"] = ref.carry(case["before"], case["after"])
+    want["del"] = []
+    for x in case["before"]["scenes"]:
+        c2 = copy.deepcopy(case["before"])
+        want["del"].append({"n": ref.remove_scene(c2, x["id"]), "s": c2["scenes"]})
+    sc, notes = copy.deepcopy(case["after"]["scenes"]), []
+    ref.fix_inter(sc, notes)
+    want["fix"] = {"n": notes, "s": sc}
+    for k in ("r", "d", "k", "del", "fix"):
         if want[k] != got[k]:
             fails += 1
             if fails < 4: print("case", i, k, "\n ref", want[k], "\n app", got[k])
     for k, v in want["d"].items(): tally["diff_" + k] = tally.get("diff_" + k, 0) + len(v)
+    tally["names_lost"] = tally.get("names_lost", 0) + len(want["k"]["lost"])
+    # property: final place (worked out here from the entries) + reset row == preset place, every unit, both implementations
+    for part in ("a", "b"):
+        show = case["before" if part == "a" else "after"]
+        for c in (want[part], got[part]):
+            rows = {(r["pid"], r["unit"]): r for r in c["reset"]}
+            for x in c["preset"]:
+                prop = next(p for p in show["props"] if p["id"] == x["pid"])
+                pos = {s_["id"]: n for n, s_ in enumerate(show["scenes"])}
+                mine = sorted((pos[u_["scene"]], n, u_) for n, u_ in enumerate(prop["uses"]) if u_["unit"] == x["unit"] and u_["scene"] in pos)
+                end = ref.written(mine[-1][2]["e"])
+                strike = [m for m in c["moves"] if m["kind"] == "strike" and (m["pid"], m["unit"]) == (x["pid"], x["unit"])]
+                if strike: end = strike[0]["to"]
+                row = rows.get((x["pid"], x["unit"]))
+                if row:
+                    ok = row["from"] == end or (row["from"] == "STOCK" and end == "X" and prop["per"] > 0)
+                    end = row["to"] if ok else "WRONG-FROM"
+                tally["reset_property"] = tally.get("reset_property", 0) + 1
+                if end != x["loc"]:
+                    fails += 1
+                    if fails < 4: print("case", i, "reset property", x, end)
 
 # hand-worked example from spec.md
 def u(i, sc, s, e, a="", b=""): return {"id": i, "scene": sc, "unit": 1, "s": {"t": s, "a": a}, "e": {"t": e, "a": b}}

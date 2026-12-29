@@ -1,5 +1,5 @@
 """Browser tests against app.html: every shown number against reference.py, and regression tests. Run: python3 test/browser_test.py [random_shows]"""
-import copy, datetime as dt, json, os, pathlib, random, re, sys, tempfile
+import copy, datetime as dt, json, os, pathlib, random, re, subprocess, sys, tempfile
 from playwright.sync_api import sync_playwright
 here = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(here))
@@ -63,9 +63,9 @@ with sync_playwright() as p:
         d = pg.evaluate("""()=>{const q=s=>[...document.querySelectorAll(s)].map(e=>e.textContent);return {
           summary:q('#summary')[0],tabs:q('#nav button'),flags:q('#v-check .flag').length,checkh3:q('#v-check .card:not(.flag) h3'),stayli:q('#v-check .card:not(.flag) li'),
           scenes:q('#v-scenes li .row .mute'),props:q('#v-props h2')[0],cards:document.querySelectorAll('#v-props .prop').length,entries:document.querySelectorAll('#v-props .prop li').length,
-          counts:q('.count'),pcaps:q('#v-preset th.cap'),prows:document.querySelectorAll('#v-preset tbody tr').length,
+          counts:q('.count'),pcaps:q('#v-preset th.cap'),prows:document.querySelectorAll('#v-preset tbody tr:not(.grp)').length,
           rcount:q('#v-run > p')[0],mrows:[...document.querySelectorAll('#v-run tr.move')].map(tr=>({who:tr.querySelector('[data-who]').value,key:tr.querySelector('[data-who]').dataset.who,when:tr.children[2].querySelector('.mute').textContent,ch:tr.querySelector('input[type=checkbox]').checked})),
-          scap:q('#v-reset th.cap'),srows:document.querySelectorAll('#v-reset tbody tr').length,rule:q('#buyrule')[0],buy:q('#v-buy tr.buyrow'),ret:q('#v-buy tr.retrow'),
+          scap:q('#v-reset th.cap'),srows:document.querySelectorAll('#v-reset tbody tr:not(.grp)').length,rule:q('#buyrule')[0],buy:q('#v-buy tr.buyrow'),ret:q('#v-buy tr.retrow'),
           sw:document.documentElement.scrollWidth}}""")
         k = c["counts"]; o = r["toOpening"]
         lead = f"Opens in {o} days" if o > 1 else "Opens tomorrow" if o == 1 else "Opens today" if o == 0 else f"Opened {plural(-o,'day')} ago"
@@ -118,21 +118,17 @@ with sync_playwright() as p:
         sh["done"] = {}
         pg = page(state(sh)); tab(pg, "scenes")
         i = rng.randrange(len(sh["scenes"]) - 1); sid = sh["scenes"][i]["id"]
-        after = copy.deepcopy(sh)
+        after, notes = copy.deepcopy(sh), []
         if n % 2:
             pg.click(f"[data-act=down][data-id={sid}]")
             after["scenes"][i], after["scenes"][i + 1] = after["scenes"][i + 1], after["scenes"][i]
+            ref.fix_inter(after["scenes"], notes)
         else:
             pg.click(f"[data-act=delscene][data-id={sid}]"); wait(pg); pg.click("#c-yes")
-            gone = set()
-            after["scenes"].pop(i)
-            for pr in after["props"]:
-                gone |= {u["id"] for u in pr["uses"] if u["scene"] == sid}
-                pr["uses"] = [u for u in pr["uses"] if u["scene"] != sid]
-            after["assign"] = {k: v for k, v in after["assign"].items() if k.split("|")[1] not in gone}
-        # the report compares with the names as they were before the change
+            notes = ref.remove_scene(after, sid)
         d = ref.diff(sh, after)
-        want = sum(len(d[k]) for k in ("added", "removed", "retimed", "flagsNew", "flagsGone"))
+        after["assign"] = ref.carry(sh, after)["assign"]
+        want = len(notes) + sum(len(d[k]) for k in ("added", "removed", "retimed", "flagsNew", "flagsGone"))
         items = pg.locator("#report li").count()
         more = pg.locator("#report").text_content()
         x = re.search(r"And (\d+) more", more)
@@ -217,8 +213,6 @@ with sync_playwright() as p:
     check("fresh confirm ignores instant tap", any(s["id"] == ids[2] for s in stored(pg)["shows"][0]["scenes"]) and pg.is_visible("#d-confirm"))
     pg.keyboard.press("Escape"); check("Esc closes confirm", not pg.is_visible("#d-confirm"))
     wait(pg); pg.click(f"[data-act=delscene][data-id={ids[2]}]"); wait(pg); pg.click("#c-yes")
-    pg.click("#undo button")
-    check("instant undo tap swallowed, undo stays", pg.is_visible("#undo") and not any(s["id"] == ids[2] for s in stored(pg)["shows"][0]["scenes"]))
     wait(pg); pg.click("#undo button"); check("undo restores scene and entries", any(s["id"] == ids[2] for s in stored(pg)["shows"][0]["scenes"]) and any(u["scene"] == ids[2] for x in stored(pg)["shows"][0]["props"] for u in x["uses"]))
     wait(pg); pg.click(f"[data-act=delscene][data-id={ids[2]}]"); wait(pg); pg.click("#c-yes")
     wait(pg); pg.fill(f"[data-label={ids[1]}]", "Newer work"); pg.locator(f"[data-label={ids[1]}]").press("Enter")
@@ -372,6 +366,109 @@ with sync_playwright() as p:
     wait(pg); n = pg.locator("#prop-sx-p3 li").count(); pg.locator("#prop-sx-p3 [data-act=deluse]").first.click()
     check("remove entry", pg.locator("#prop-sx-p3 li").count() == n - 1)
     tab(pg, "check"); wait(pg); pg.locator("#v-check [data-act=goprop]").first.click(); check("open prop from a problem", pg.is_visible("#v-props .prop >> nth=0"))
+    pg.context.close()
+
+    # ---------- review items, one regression each ----------
+    def E(i, sc, s, e, unit=1, a="", b_=""): return {"id": i, "scene": sc, "unit": unit, "s": {"t": s, "a": a}, "e": {"t": e, "a": b_}}
+    def P(i, name, uses, **kw): return {"id": i, "name": name, "qty": 1, "note": "", "status": "ready", "from": "", "due": "", "returned": False, "wing": "", "per": 0, "stock": 0, "uses": uses, **kw}
+    def S(scenes, props, assign=None, inter=()):
+        return {"id": "r", "title": "Review Show", "opening": "2027-01-20", "perfs": 4, "rehLeft": 0, "useReh": False, "sample": False, "perf": 1,
+                "scenes": [{"id": f"s{i}", "label": l, "inter": i in inter} for i, l in enumerate(scenes)], "props": props, "assign": assign or {}, "done": {}, "ticks": {}, "tickDay": {}}
+    three = ["Act 1 Scene 1", "Act 1 Scene 2", "Act 1 Scene 3"]
+    def shown(pg): return stored(pg)["shows"][0]
+
+    # 1 reset: a prop that ends on a table but opened off stage goes back
+    pg = page(state(S(three, [P("radio", "Radio", [E("a", "s1", "ON", "ON"), E("c", "s2", "L", "L")])]))); tab(pg, "reset")
+    row = pg.text_content("#v-reset tbody tr:not(.grp)") if pg.locator("#v-reset tbody tr:not(.grp)").count() else ""
+    check("R1 radio goes from SL table back off stage", "Radio" in row and "Stage left table" in row and "Off stage" in row, row); pg.context.close()
+
+    # 2 intermission survives deleting / reordering the flagged scene
+    four = ["A1S1", "A1S2", "A2S1", "A2S2"]
+    pg = page(state(S(four, [P("p", "Cup", [E("a", "s0", "L", "L"), E("c", "s2", "R", "R")])], inter=(1,)))); tab(pg, "scenes")
+    pg.click("[data-act=delscene][data-id=s1]"); said = pg.text_content("#c-text"); wait(pg); pg.click("#c-yes")
+    check("B2 confirm says where the intermission goes", "intermission is now after A1S1" in said, said)
+    check("B2 intermission moved to previous scene", [x["inter"] for x in shown(pg)["scenes"]] == [True, False, False])
+    check("B2 report says so, no false quick cross", "intermission is now after A1S1" in pg.text_content("#report") and "Quick cross" not in pg.text_content("#report")); pg.context.close()
+    pg = page(state(S(four, [], inter=(0,)))); tab(pg, "scenes"); pg.click("[data-act=delscene][data-id=s0]")
+    check("B2 first scene: says removed", "intermission was removed" in pg.text_content("#c-text")); wait(pg); pg.click("#c-yes")
+    check("B2 first scene: removed and reported", not any(x["inter"] for x in shown(pg)["scenes"]) and "intermission was removed" in pg.text_content("#report")); pg.context.close()
+    pg = page(state(S(four, [], inter=(2,)))); tab(pg, "scenes"); pg.click("[data-act=delscene][data-id=s3]"); wait(pg); pg.click("#c-yes")
+    check("B2 last scene deleted: flag moves back", [x["inter"] for x in shown(pg)["scenes"]] == [False, True, False]); pg.context.close()
+    pg = page(state(S(four, [], inter=(2,)))); tab(pg, "scenes"); pg.click("[data-act=down][data-id=s2]")
+    check("B2 flagged scene moved to the end", [(x["id"], x["inter"]) for x in shown(pg)["scenes"]] == [("s0", False), ("s1", False), ("s3", True), ("s2", False)] and not pg.is_checked("[data-inter=s2]") and "intermission is now after A2S2" in pg.text_content("#report")); pg.context.close()
+
+    # 3 a name stays when the move is the same prop and direction
+    base = S(["Act 1 Scene 1", "Act 1 Scene 2", "Act 2 Scene 1", "Act 2 Scene 2"], [P("b", "Basket", [E("a", "s0", "R", "R"), E("c", "s3", "L", "L")])], {"b|1|R>L|c": "Ben"})
+    pg = page(state(base)); tab(pg, "props"); wait(pg); pg.click("[data-act=adduse][data-id=b]")
+    pg.select_option("#u-scene", "s2"); pg.select_option("#u-s", "L"); pg.select_option("#u-e", "L"); wait(pg); pg.click("#d-use button.pri")
+    check("S1 Ben keeps the R to L move", list(shown(pg)["assign"].values()) == ["Ben"]); tab(pg, "run")
+    check("S1 Ben on the sheet", pg.locator("#v-run [data-who]").input_value() == "Ben")
+    # and when a name really has to come off, it is said and can be undone
+    tab(pg, "props"); wait(pg); pg.locator("#prop-b [data-act=deluse]").first.click()
+    check("S1 lost name is reported with Undo", "Ben is no longer on" in pg.text_content("#report") and pg.is_visible("#undo"))
+    wait(pg); pg.click("#undo button"); check("S1 undo brings Ben back", list(shown(pg)["assign"].values()) == ["Ben"]); pg.context.close()
+
+    # 4 identical strike after a reorder is not "new and gone"
+    pg = page(state(S(["Sc 1", "Sc 2", "Sc 3"], [P("k", "Clock", [E("a", "s0", "ON", "ON"), E("c", "s1", "ON", "ON")])], {"k|1|ON>OFF|c.s": "Kim"}))); tab(pg, "scenes")
+    pg.click("[data-act=down][data-id=s0]"); rep = pg.text_content("#report")
+    check("S2 Kim kept, nothing listed as new and gone", list(shown(pg)["assign"].values()) == ["Kim"] and "New move" not in rep and "Move gone" not in rep and "New problem: Nobody" not in rep and "Problem cleared: Nobody" not in rep, rep); pg.context.close()
+
+    # 5 wings
+    pg = page(state(S(three, [P("radio", "Radio", [E("a", "s2", "ON", "ON")])])))
+    check("S3 missing wing flagged", "which wing does it wait in" in pg.text_content("#v-check"))
+    tab(pg, "props"); wait(pg); pg.click("[data-act=editprop][data-id=radio]"); pg.select_option("#p-wing", "L"); wait(pg); pg.click("#d-prop button[type=submit]")
+    check("S3 flag clears", "which wing" not in pg.text_content("#v-check"))
+    for t, sel in (("preset", "#v-preset"), ("run", "#v-run"), ("reset", "#v-reset")):
+        tab(pg, t); check(f"S3 wing shown in {t}", "left wing" in pg.text_content(sel).lower())
+    pg.context.close()
+
+    # 6 forgotten Finish: asked on a new date
+    pg = page(state(S(three, [P("pc", "Cup", [E("a", "s0", "L", "L")], per=1, stock=5)])), when=dt.datetime(2026, 12, 29, 20, 0)); tab(pg, "preset")
+    pg.locator("#v-preset input[data-tick]").check(); check("S4 no question the same night", not pg.is_visible("#night"))
+    pg.clock.run_for(5 * 3600_000)
+    check("S4 next date asks", "Finish performance 1 first?" in pg.text_content("#night") and pg.locator("#v-preset input[data-tick]").is_disabled())
+    wait(pg); pg.click("#night [data-act=finish]")
+    check("S4 finishing opens empty night 2", shown(pg)["perf"] == 2 and pg.locator("#v-preset input:checked").count() == 0 and not pg.is_visible("#night") and shown(pg)["props"][0]["stock"] == 4)
+    wait(pg); pg.locator("#v-preset input[data-tick]").check(); pg.clock.run_for(86400_000); wait(pg); pg.click("#night [data-act=keepticks]")
+    check("S4 same performance keeps ticks", not pg.is_visible("#night") and pg.is_checked("#v-preset input[data-tick]"))
+    pg.clock.run_for(86400_000); pg.click("#night [data-act=clearticks]")
+    check("S4 empty boxes", pg.locator("#v-preset input:checked").count() == 0 and shown(pg)["perf"] == 2); pg.context.close()
+
+    # 7 phone: the tapped button stays put when the report appears
+    pg = page(state(S([f"Sc {i}" for i in range(12)], [P("pc", "Cup", [E("a", "s4", "R", "R"), E("c", "s6", "L", "L")])]))); tab(pg, "scenes")
+    for act in ("down", "up"):
+        btn = pg.locator(f"[data-act={act}][data-id=s5]"); btn.evaluate("e=>window.scrollBy(0,e.getBoundingClientRect().top-500)")
+        y0 = btn.bounding_box()["y"]; wait(pg); btn.click(); y1 = btn.bounding_box()["y"]
+        check(f"S5 {act} button does not jump", pg.is_visible("#report") and abs(y1 - y0) < 3, (y0, y1))
+    pg.context.close()
+
+    # 8 guard: a different control elsewhere works at once; same spot does not
+    pg = page(state(S(three, [P("pc", "Cup", [E("a", "s0", "L", "L"), E("b", "s1", "L", "L"), E("c", "s2", "L", "L")])]))); tab(pg, "scenes")
+    pg.click("[data-act=down][data-id=s0]"); pg.click("[data-act=addscene]")
+    check("S6 different change within 0.7s is not ignored", len(shown(pg)["scenes"]) == 4)
+    tab(pg, "props"); wait(pg); btn = pg.locator("#prop-pc [data-act=deluse]").first; btn.scroll_into_view_if_needed(); bx = btn.bounding_box()
+    pg.mouse.click(bx["x"] + 20, bx["y"] + 20); pg.mouse.click(bx["x"] + 20, bx["y"] + 20)
+    check("S6 second tap on the same spot ignored", len(shown(pg)["props"][0]["uses"]) == 2 and not pg.is_visible("#savewarn")); pg.context.close()
+
+    # 9 phone first screen
+    pg = page(); top = pg.locator("#v-check").bounding_box()["y"]
+    for t in ("preset", "run", "reset"):
+        tab(pg, t); wd = min(x.bounding_box()["width"] for x in pg.locator(f"#v-{t} th.cap").all()); check(f"M1 phone group headings span the sheet ({t})", wd > 300, wd)
+    check("M1 content starts in the top half of a phone", top < 422, top); pg.context.close()
+
+    # 10, 11 running sheet density and continuation headers
+    scenes = [f"Act {1 + i // 13} Scene {1 + i % 13}" for i in range(26)]
+    props, left = [], 127
+    while left:
+        i = len(props); k = min(4, left); left -= k
+        props.append(P(f"p{i}", f"Silver serving tray {i}", [E(f"u{i}_{j}", f"s{(i % 6) + j * 5}", "L" if j % 2 == 0 else "R", "L" if j % 2 == 0 else "R") for j in range(k + 1)]))
+    dense = S(scenes, props, inter=(12,)); n_moves = len(ref.compute(dense)["moves"])
+    pg = page(state(dense), w=1440); pg.evaluate("document.body.setAttribute('data-print','run')")
+    out = pathlib.Path(tempfile.mkdtemp()) / "run.pdf"; pg.pdf(path=str(out), format="Letter", margin={"top": "12mm", "bottom": "12mm", "left": "12mm", "right": "12mm"})
+    sheets = [x for x in subprocess.run(["pdftotext", "-layout", str(out), "-"], capture_output=True, text=True, check=True).stdout.split("\f") if x.strip()]
+    print(f"dense running sheet: {n_moves} moves on {len(sheets)} pages ({out})")
+    check("M2 25+ moves a page", n_moves == 127 and n_moves / len(sheets) >= 25, len(sheets))
+    check("M3 every page names show and performance", all("Review Show: running sheet, performance 1 of 4" in x for x in sheets[1:]) and "Performance 1 of 4" in sheets[0], [x[:80] for x in sheets])
     pg.context.close()
 
     # ---------- layout and printing with large, long data ----------

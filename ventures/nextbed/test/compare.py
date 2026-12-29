@@ -28,13 +28,13 @@ def gen(rng, model, today, used):
         if not left: left = ["P%d" % len(used)]
         n = rng.choice(left); used.add(n); return n
     money = lambda: rng.choice(["0", "40", "40.5", "12.34", "0.01", "", "-1", "1.234", "abc", "100000", "100000.01", ".5"]) if rng.random() < .35 else "35"
-    hours = lambda: rng.choice(["0", "0.25", "1.5", "8", "24", "24.25", "", "-2", "0.1", "2.75", "1000", "1001"]) if rng.random() < .45 else rng.choice(["1", "2.5", "3.75"])
+    hours = lambda: rng.choice(["0", "0.25", "1.5", "8", "24", "24.25", "", "-2", "0.1", "2.75", "1000", "1001", ".5", ".25", "."]) if rng.random() < .45 else rng.choice(["1", "2.5", "3.75"])
     nplots = sum(not p["retired"] for p in g.plots)
     offered = [p["label"] for p in g.plots if not p["retired"] and g.live_for_plot(p)]
     sugg = [(r[0]["label"], r[1]["name"]) for r in g.suggestions() if r[1]]
     W = collections.OrderedDict(addPlot=8 if nplots < 6 else 1, editPlot=2, retirePlot=1, addPerson=14 if len(g.waitlist()) < 9 else 4, editPerson=3, hold=5,
                                 release=4, removePerson=3, addGardener=4, offer=18, outcome=18 if offered else 1, giveUp=5, editGardener=4, logHours=5,
-                                renew=3, newSeason=1, settings=3, undo=6)
+                                renew=3, markPaid=4, newSeason=1, settings=3, undo=6)
     t = rng.choices(list(W), list(W.values()))[0]
     e = {"type": t}
     if t == "addPlot": e.update(label=rng.choice(LABELS + [" ", "x" * 21]), size=rng.choice(SIZES))
@@ -56,7 +56,7 @@ def gen(rng, model, today, used):
         made = some_date(-20)
         try: by = iso(dt.date.fromisoformat(made) + dt.timedelta(days=rng.choice([-1, 0, 1, 3, 7, 7, 7, 14, 365, 366] if rng.random() < .3 else [7, 3])))
         except ValueError: by = around(0, 7)
-        e.update(plot=pl, person=pe, made=made, replyBy=by)
+        e.update(plot=pl, person=pe, made=made, replyBy=by, pastOk=rng.random() < .6)
     elif t == "outcome": e.update(plot=rng.choice(offered) if offered and rng.random() < .93 else plot(), result=rng.choice(["accepted", "declined", "noreply", "noreply", "withdrawn"]))
     elif t == "giveUp": e.update(person=who("gardener"))
     elif t == "editGardener":
@@ -64,6 +64,7 @@ def gen(rng, model, today, used):
         e.update(person=p, name=p, contact="", note="", fee=money(), hours=hours(), paidOn=rng.choice(["", some_date()]))
     elif t == "logHours": e.update(person=who("gardener"), date=some_date(), hours=hours())
     elif t == "renew": e.update(person=who("gardener"))
+    elif t == "markPaid": e.update(person=who("gardener"), paidOn=some_date())
     elif t == "settings":
         e.update(gardenName="G", replyDays=rng.choice(["1", "7", "14", "60", "61", "0", "", "x"]), onDecline=rng.choice(["keep", "end"]),
                  onNoReply=rng.choice(["keep", "end"]), fee=money(), hours=hours())

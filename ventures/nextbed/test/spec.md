@@ -44,9 +44,9 @@ hold needs a reason (1-200); release clears it. A hold does not cancel a live of
 ## Gardeners
 - Can be added directly to an open plot (for existing gardeners).
 - Season is a year number. Fee in integer cents (0..10,000,000); input allows at most 2 decimals, anything finer is rejected (so nothing is ever rounded). Paid date or blank (= owed).
-- Hours in integer quarter-hours. One entry 0.25..24 h; required 0..1000 h. Logged = sum of entries of the current season. Short = max(0, required - logged).
+- Hours in integer quarter-hours. One entry 0.25..24 h; required 0..1000 h. A season is a calendar year: logged = sum of entries DATED in the current season's year (a backdated December entry counts to that earlier year; the screen says so while you type). Short = max(0, required - logged).
 - Not renewed yet = gardeners whose renewed season < current season.
-- New season: season + 1; every gardener's fee paid date is cleared (fee set to the garden fee); required hours set to the garden's; earlier hour entries no longer count.
+- New season: season + 1; every gardener's fee paid date is cleared (fee set to the garden fee); required hours set to the garden's; only hours dated in the new year count.
 - Give up: person becomes former; the plot's openSince = today.
 
 ## Totals
@@ -56,7 +56,7 @@ open / on offer / gardened plots; waiting; on hold; lapsed; not renewed; gardene
 Waiting people in order: position and initials only. Initials = first character of each of the first 3 words (split on space and hyphen), upper case, each followed by ".".
 
 ## History
-Kinds: plot_added, plot_edited, plot_retired, joined, edited, held, released, removed, gardener_added, offered, accepted, declined, noreply, withdrawn, gave_up, renewed, new_season, hours.
+Kinds: plot_added, plot_edited, plot_retired, joined, edited, held, released, removed, gardener_added, offered, accepted, declined, noreply, withdrawn, gave_up, renewed, new_season, hours, paid, unpaid.
 Per plot: entries with that plot. Per person: entries about them, plus offers that passed them over.
 
 ## Undo
@@ -75,10 +75,27 @@ Ana declines on 03-09: moved to end: order Bo, Cy, Di, Ana. A -> Bo passed (size
 
 ## Input rules
 - Text is trimmed, runs of white space collapsed to one space, then length checked.
-- Money and hours: digits, optionally "." and 1-2 digits ("40", "40.5", "0.25"). Blank, "-1", ".5", "1e3" are rejected. Money whole part up to 9 digits, hours up to 6.
+- Money: digits, optionally "." and 1-2 digits ("40", "40.5"). Hours: the same, and also a bare fraction (".5"). Blank, "-1", "1e3" are rejected; money ".5" is rejected. Money whole part up to 9 digits, hours up to 6.
 - Days to reply: a whole number 1-60.
 - A plot's size cannot change while it has a live offer.
 - Remove-from-waitlist reason is optional (0-200).
 - Fee paid date and hours date: real dates, not in the future.
 - "Mark renewed" on someone already renewed is refused. Season cannot pass 2100.
 - A refused action changes nothing (and is not undoable).
+
+## Payments
+- "Mark fee paid" (only when a fee above 0 is unpaid) records paid date and a history entry "paid" with amount and date.
+- Editing a gardener logs "edited", then "paid" (amount, date) if a paid date is now set and the date or amount changed, or "unpaid" (old amount, old date) if a paid date was cleared.
+
+## Offer with a reply-by date already past
+Refused unless the coordinator ticks "record it anyway". reply-by = today needs no tick.
+
+## Samples (all or nothing)
+- The whole saved data is either sample or own; there are no mixed records.
+- First open shows samples, not saved. The first attempt to change anything (every card button that changes data, and Save settings) asks: "Start my own garden" or "Keep trying with samples". Asked once.
+- Start my own garden: a completely empty garden (no name, fee 0, hours 0, 7 days, keep/keep, season = this year). From "Add a plot" / "Add to waitlist" the form then opens; from Save settings only the fields the user changed are applied.
+- Keep trying: the data is a trial (banner; offer messages, public list and CSV file name say TRIAL/trial). Starting your own garden later asks first, says the trial changes will be removed, and can be undone.
+- Importing a backup replaces everything (after asking); a trial backup stays a trial.
+
+## Taps
+For 700 ms after any change (or closing a dialog with Close) further clicks are ignored: no second action, dialog or section switch.

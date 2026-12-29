@@ -57,7 +57,9 @@ class Gen:
         return st, m
     def dayoff(s, st, m):
         a = rday(m, s.r)
-        st["off"].append({"id": s.id("o"), "name": "Break", "from": a, "to": shift(a, s.r.choice([0, 0, 1, 6, 14]))})
+        o = {"id": s.id("o"), "name": "Break", "from": a, "to": shift(a, s.r.choice([0, 0, 1, 6, 14]))}
+        if st["students"] and s.r.random() < .15: o["only"] = [x["id"] for x in s.r.sample(st["students"], s.r.randint(1, len(st["students"])))]
+        st["off"].append(o)
 
 def edit(g, st, m0, cur):
     """one random teacher action on the data; returns a label"""
@@ -146,7 +148,7 @@ def check_view(page, st, m, label):
         status, s = R.view(st, f["id"], m)
         eq(g["status"], status, label + " status " + f["id"])
         eq(g["balance"], R.balance_now(st, f["id"]), label + " balance")
-        eq([(a["k"], a["delta"], a["why"]) for a in g["pending"]], [(a["k"], a["delta"], a["why"]) for a in R.pending(st, f["id"])], label + " pending")
+        eq([(a["k"], a["delta"], a["was"], a["kind"], a["wasMonth"]) for a in g["pending"]], [(a["k"], a["delta"], a["was"], a["kind"], a["wasMonth"]) for a in R.pending(st, f["id"])], label + " pending")
         if s is None:
             eq(f["name"] in byfam, False, "csv extra family")
             continue
@@ -166,6 +168,8 @@ def check_view(page, st, m, label):
         for e in s["entries"]:
             if e["kind"] not in ("off", "teacher"): want[e["charge"]] = want.get(e["charge"], 0) + 1
         eq(sorted((int(a.replace(",", "").replace(".", "")), int(n)) for n, a in groups), sorted(want.items()), "rate groups")
+        for a in s["adj"]:
+            eq(any(l.endswith(f"{a['name']}, {R.why_text(a, money)}: {money(a['delta'])}") for l in g["text"].split("\n  ") ) or f"{a['name']}, {R.why_text(a, money)}: {money(a['delta'])}" in g["text"], True, "change wording " + R.why_text(a, money))
         lines = [l for l in text if re.match(r"  \w{3} \d", l)]
         eq(len(lines), len(s["entries"]) + len(s["adj"]) + len(s["pays"]), "statement detail lines")
     return got

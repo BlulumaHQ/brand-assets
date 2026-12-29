@@ -9,8 +9,9 @@ Who sits in which chair at what time, worked backwards from the time everyone mu
 ## What the product does (only things tested in our app)
 - Takes: wedding date, ready-by time, buffer, changeover minutes, bride rule (last / second to last / none), optional break, 1-4 artists (hair, makeup or both, earliest arrival), 1-16 people (hair and makeup minutes, optional "must be done by", optional artist lock and pinned start).
 - Makes a schedule on a 5-minute grid and states the first start in large type ("First face in the chair at 7:35 AM" style).
-- Says "Latest possible start" only when its search proved it; otherwise "A schedule that works".
-- When nothing fits, prints no schedule; lists what blocks it (with minutes short) and changes that would fix it.
+- Says "Latest possible start" only when its search proved it; otherwise "A schedule that works". With larger parties and uneven minutes the second label is common.
+- With no schedule, it prints none. It says "No schedule fits these rules" only when proved; otherwise "We could not find a schedule in time - this does not prove there is none". It lists blocking limits it can see (with minutes short) and changes it has checked would work; there may be none to list.
+- Stops searching after about 2 seconds, plus 1.5 seconds for fix suggestions; stopping removes a claim, never adds one.
 - Views by artist and by person; a mirror sheet; plain text for the group chat.
 - "Running late from here": later chairs that depend on it move; shows who finishes after ready-by; the plan is kept.
 - Several saved weddings, duplicate, JSON backup export/import, undo. No account; data stays in this browser.
@@ -38,7 +39,7 @@ Complaints: we looked for user complaints about these tools and found none we co
 ## Copy / Avoid / Different
 - Copy: work backwards from the ready-by time; print, copy and share; the artist's own minutes per service.
 - Avoid: signup and monthly fees before the first sheet; a business suite around one schedule; stating a schedule is best when it is not proved.
-- Different: one job only, no account; says when the start is proved latest and when it is not; when it cannot fit, says what blocks it and by how many minutes; one-page mirror sheet. Do not claim others lack these: not verified.
+- Different: one job only, no account; says when the start is proved latest and when it is not; when it gives no schedule, says whether that is proved and what blocks it where it can tell; one-page mirror sheet. Do not claim others lack these: not verified.
 
 ## Facts usable in 7 posts and the site
 1. "Expect bridal party hair and makeup to take one to two hours per person." https://theknot.com/content/wedding-hair-and-makeup-timeline
@@ -47,13 +48,14 @@ Complaints: we looked for user complaints about these tools and found none we co
 4. A reply in the same thread: "half an hour between being done and your photographer arriving isn't much time at all" same URL
 5. "Static templates assume a fixed party size and a fixed number of artists." (a competitor's blog; do not name it in posts) https://www.glamourithm.com/blog/wedding-hair-and-makeup-timeline-template
 6. Tested in our app: it names the first chair time and whether that is proved the latest possible.
-7. Tested in our app: if the morning cannot fit, it says how many minutes short and what would fix it.
+7. Tested in our app: when a limit such as chair time is short, it says by how many minutes, and suggests changes it has checked.
 8. Tested in our app: tap a chair, mark it late, see who now finishes after ready-by; the original plan stays.
 9. Tested in our app: mirror sheet fit one Letter and one A4 page in Chromium with 4 artists and 14 or 16 people, long names.
 Quotes were taken through a page-fetch tool (direct download was blocked here); open each page once before publishing a quote.
 
 ## Things we must not claim
-- "Always the latest possible start" or "optimal schedule" (often it is only "a schedule that works" with large, uneven parties).
+- "Always the latest possible start" or "optimal schedule" (often it is only "a schedule that works").
+- "Tells you whether your morning fits" or "always says why it does not": sometimes it cannot decide in time, and sometimes no single blocking limit exists.
 - "Never wrong", "guarantees you finish on time", "saves X hours", any customer numbers, reviews or testimonials.
 - Sync between phones, sharing links, cloud backup, booking, payments, trials.
 - "Fits one page on any printer" (tested in Chromium only; not on paper, Safari or Firefox).
@@ -67,4 +69,4 @@ Quotes were taken through a page-fetch tool (direct download was blocked here); 
 - 1-4 artists, 1-16 people, 50 weddings. No travel time between rooms or venues; artists have arrival times but no leaving times.
 - Hair and makeup can be done in either order (no "hair first" rule).
 - One break per wedding.
-- With 4 artists and 12 or more people a calculation usually takes under a second; some take 1-2 seconds, longer on a slow phone.
+- A calculation usually takes well under a second; the cap is about 3.5 seconds (measured about 2.9 s worst on our three hard cases with the processor slowed 6x in Chromium; no real phone tested).

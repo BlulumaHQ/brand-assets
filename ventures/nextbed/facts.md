@@ -10,11 +10,13 @@ A plot is empty: who is next on the waitlist, have they been asked, and when doe
 ## What the product does (tested in our app)
 - "Who's next": for each empty plot, the first person on the list who takes that size, is not on hold, has no open offer, and has not declined or ignored an offer of that same plot. It says their position and who was passed over and why.
 - Several empty plots: filled in order (empty longest first, then order added); one person is suggested for only one plot at a time.
-- Offer: offered-on date, reply-by date (7 days by default, editable), a message to copy with preview. The app sends nothing.
+- Offer: offered-on date, reply-by date (7 days by default, editable), a message to copy with preview. The app sends nothing to people on the list (only the feedback form submits, to us, once the site wires it up).
 - From the day after the reply-by date the offer shows as lapsed; the coordinator confirms "no answer".
 - Accepted makes them the gardener. Declined / no answer: keep place or go to the end (two separate settings).
 - Hold with a reason (keeps their place). History per plot and per person, including why someone was passed over at the time of an offer.
-- Gardeners: season fee owed/paid with date, work hours required vs logged in quarter hours, "not renewed yet" list, start a new season, give up a plot.
+- Gardeners: season fee owed/paid with date, work hours required vs logged in quarter hours, "not renewed yet" list, start a new season, give up a plot. A fee marked paid is recorded in history with its amount and date.
+- Sample data is all or nothing: the first change asks "Start my own garden" (empty, no sample settings) or "Keep trying with samples" (labelled a trial).
+- A reply-by date already past needs an extra tick to record.
 - Public waitlist with position numbers and initials only, printable (repeating table header). CSV export of the waitlist. JSON backup and restore. Undo.
 - Data is saved only in this browser on this device. No account, no server.
 
@@ -48,7 +50,7 @@ Different: says in words who is next for each empty plot and who was passed over
 
 ## Things we must not claim
 - Any user, garden, customer, review, time saved, or number of plots filled.
-- That it sends emails or texts, reminds anyone, takes payments, syncs between devices or people, or backs up by itself.
+- That it sends emails or texts to gardeners or the waitlist, reminds anyone, takes payments, syncs between devices or people, or backs up by itself.
 - That it is the only or first tool that does this, or that it makes a waitlist legally fair or compliant.
 - That the city of Seattle or any quoted organisation uses or endorses it.
 - That a price exists (none has been decided).
@@ -61,6 +63,7 @@ Different: says in words who is next for each empty plot and who was passed over
 - One plot per gardener record; a second plot or a returning former gardener needs a new entry.
 - Someone who declined or did not answer for a plot is never offered that same plot again (only Undo reverses it).
 - You cannot offer out of order; to skip someone, put them on hold with a reason.
-- Hours count toward the season in which they are logged, whatever date is typed.
+- A season is a calendar year: hours count toward the year of the date worked. Seasons that cross New Year are not supported.
 - Caps: 500 plots, 2,000 people, 5,000 offers, latest 3,000 history entries; a history line keeps the first 100 passed-over names.
+- Trial changes made on top of samples cannot be moved into your own garden; starting your own clears them (after asking).
 - English only, dollars only.

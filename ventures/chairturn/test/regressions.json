@@ -1,0 +1,321 @@
+[
+ {
+  "name": "false \"nothing fits\" (case 11639)",
+  "latest": 300,
+  "w": {
+   "id": "x",
+   "name": "x",
+   "date": "2027-01-12",
+   "readyBy": 720,
+   "buffer": 5,
+   "gap": 15,
+   "rule": "last",
+   "brk": null,
+   "late": null,
+   "artists": [
+    {
+     "id": "a0",
+     "name": "A0",
+     "skill": "B",
+     "arrive": 300
+    },
+    {
+     "id": "a1",
+     "name": "A1",
+     "skill": "B",
+     "arrive": 540
+    }
+   ],
+   "people": [
+    {
+     "id": "p0",
+     "name": "P0",
+     "role": "bride",
+     "hair": 90,
+     "makeup": 45,
+     "doneBy": null,
+     "hairWith": "",
+     "makeupWith": "",
+     "hairAt": null,
+     "makeupAt": null
+    },
+    {
+     "id": "p1",
+     "name": "P1",
+     "role": "bridesmaid",
+     "hair": 40,
+     "makeup": 75,
+     "doneBy": null,
+     "hairWith": "",
+     "makeupWith": "",
+     "hairAt": null,
+     "makeupAt": null
+    },
+    {
+     "id": "p2",
+     "name": "P2",
+     "role": "bridesmaid",
+     "hair": 0,
+     "makeup": 75,
+     "doneBy": null,
+     "hairWith": "",
+     "makeupWith": "",
+     "hairAt": null,
+     "makeupAt": null
+    },
+    {
+     "id": "p3",
+     "name": "P3",
+     "role": "bridesmaid",
+     "hair": 75,
+     "makeup": 15,
+     "doneBy": null,
+     "hairWith": "",
+     "makeupWith": "",
+     "hairAt": null,
+     "makeupAt": null
+    },
+    {
+     "id": "p4",
+     "name": "P4",
+     "role": "bridesmaid",
+     "hair": 15,
+     "makeup": 15,
+     "doneBy": null,
+     "hairWith": "",
+     "makeupWith": "",
+     "hairAt": null,
+     "makeupAt": null
+    },
+    {
+     "id": "p5",
+     "name": "P5",
+     "role": "bridesmaid",
+     "hair": 45,
+     "makeup": 40,
+     "doneBy": null,
+     "hairWith": "",
+     "makeupWith": "",
+     "hairAt": null,
+     "makeupAt": null
+    }
+   ]
+  }
+ },
+ {
+  "name": "false \"latest\" (case 238)",
+  "latest": 500,
+  "w": {
+   "id": "x",
+   "name": "x",
+   "date": "2027-01-12",
+   "readyBy": 720,
+   "buffer": 0,
+   "gap": 15,
+   "rule": "last",
+   "brk": null,
+   "late": null,
+   "artists": [
+    {
+     "id": "a0",
+     "name": "A0",
+     "skill": "B",
+     "arrive": 300
+    },
+    {
+     "id": "a1",
+     "name": "A1",
+     "skill": "B",
+     "arrive": 360
+    },
+    {
+     "id": "a2",
+     "name": "A2",
+     "skill": "B",
+     "arrive": 240
+    }
+   ],
+   "people": [
+    {
+     "id": "p0",
+     "name": "P0",
+     "role": "bride",
+     "hair": 25,
+     "makeup": 40,
+     "doneBy": 630,
+     "hairWith": "",
+     "makeupWith": "",
+     "hairAt": null,
+     "makeupAt": null
+    },
+    {
+     "id": "p1",
+     "name": "P1",
+     "role": "bridesmaid",
+     "hair": 40,
+     "makeup": 50,
+     "doneBy": null,
+     "hairWith": "",
+     "makeupWith": "",
+     "hairAt": null,
+     "makeupAt": null
+    },
+    {
+     "id": "p2",
+     "name": "P2",
+     "role": "bridesmaid",
+     "hair": 0,
+     "makeup": 50,
+     "doneBy": null,
+     "hairWith": "",
+     "makeupWith": "",
+     "hairAt": null,
+     "makeupAt": null
+    },
+    {
+     "id": "p3",
+     "name": "P3",
+     "role": "bridesmaid",
+     "hair": 40,
+     "makeup": 40,
+     "doneBy": null,
+     "hairWith": "",
+     "makeupWith": "",
+     "hairAt": null,
+     "makeupAt": null
+    },
+    {
+     "id": "p4",
+     "name": "P4",
+     "role": "bridesmaid",
+     "hair": 25,
+     "makeup": 30,
+     "doneBy": null,
+     "hairWith": "",
+     "makeupWith": "",
+     "hairAt": null,
+     "makeupAt": null
+    }
+   ]
+  }
+ },
+ {
+  "name": "review case 769",
+  "latest": 530,
+  "w": {
+   "id": "x",
+   "name": "x",
+   "date": "2027-01-12",
+   "readyBy": 720,
+   "buffer": 0,
+   "gap": 15,
+   "rule": "none",
+   "brk": {
+    "start": 570,
+    "length": 45,
+    "who": "a0"
+   },
+   "late": null,
+   "artists": [
+    {
+     "id": "a0",
+     "name": "A0",
+     "skill": "B",
+     "arrive": 450
+    },
+    {
+     "id": "a1",
+     "name": "A1",
+     "skill": "B",
+     "arrive": 360
+    },
+    {
+     "id": "a2",
+     "name": "A2",
+     "skill": "B",
+     "arrive": 390
+    },
+    {
+     "id": "a3",
+     "name": "A3",
+     "skill": "M",
+     "arrive": 240
+    }
+   ],
+   "people": [
+    {
+     "id": "p0",
+     "name": "P0",
+     "role": "bride",
+     "hair": 90,
+     "makeup": 30,
+     "doneBy": null,
+     "hairWith": "",
+     "makeupWith": "",
+     "hairAt": null,
+     "makeupAt": null
+    },
+    {
+     "id": "p1",
+     "name": "P1",
+     "role": "bridesmaid",
+     "hair": 0,
+     "makeup": 90,
+     "doneBy": null,
+     "hairWith": "",
+     "makeupWith": "",
+     "hairAt": null,
+     "makeupAt": null
+    },
+    {
+     "id": "p2",
+     "name": "P2",
+     "role": "bridesmaid",
+     "hair": 90,
+     "makeup": 25,
+     "doneBy": null,
+     "hairWith": "",
+     "makeupWith": "",
+     "hairAt": null,
+     "makeupAt": null
+    },
+    {
+     "id": "p3",
+     "name": "P3",
+     "role": "bridesmaid",
+     "hair": 60,
+     "makeup": 60,
+     "doneBy": null,
+     "hairWith": "",
+     "makeupWith": "",
+     "hairAt": null,
+     "makeupAt": null
+    },
+    {
+     "id": "p4",
+     "name": "P4",
+     "role": "bridesmaid",
+     "hair": 90,
+     "makeup": 40,
+     "doneBy": null,
+     "hairWith": "",
+     "makeupWith": "",
+     "hairAt": null,
+     "makeupAt": null
+    },
+    {
+     "id": "p5",
+     "name": "P5",
+     "role": "bridesmaid",
+     "hair": 15,
+     "makeup": 40,
+     "doneBy": null,
+     "hairWith": "",
+     "makeupWith": "",
+     "hairAt": null,
+     "makeupAt": null
+    }
+   ]
+  }
+ }
+]

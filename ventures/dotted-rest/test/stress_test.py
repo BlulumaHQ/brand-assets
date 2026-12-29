@@ -35,5 +35,24 @@ with sync_playwright() as p:
     sheets = [x for x in text.split("\f") if x.strip()]
     repeated = len(sheets) >= 2 and all("Family 0" in x.strip().split("\n")[0] for x in sheets)
     print("long statement pages:", len(sheets), "header on each:", repeated)
-    ok = not built[0] and not errs and pages >= 30 and repeated
+    # page breaks: a name stays with its first lines, "Amount due" with the lines before it
+    broken = []; multi = 0
+    for weeks in range(1, 75, 1):
+        kids = [dict(st["students"][0], id=f"s{i}", fam="f0", name=f"Kid{i} zz", first="2027-03-01", last="", slots=[dict(st["students"][0]["slots"][0], id=f"t{i}")]) for i in range(1 + weeks // 6)]
+        extras = [dict(id=f"x{i}", sid="s0", date="2027-03-02", time="", len=30, cents=100, note="") for i in range(weeks % 45)]
+        one = dict(st, students=kids, families=[dict(st["families"][0], start="2027-03")], extras=extras, bills=[], settings=dict(st["settings"], studio=""))
+        pg.evaluate("(s)=>localStorage.setItem('dotted-rest:v1',JSON.stringify(s))", one); pg.clock.set_system_time(datetime.datetime(2027, 3, 5, 12)); pg.reload(); pg.wait_for_selector("#families article")
+        pg.evaluate("()=>{window.print=()=>{}}"); pg.clock.run_for(800); pg.click("#printAll")
+        data = pg.pdf(format="A4", margin=dict(top="15mm", bottom="15mm", left="15mm", right="15mm"))
+        with tempfile.NamedTemporaryFile(suffix=".pdf") as f:
+            f.write(data); f.flush(); text = subprocess.run(["pdftotext", "-layout", f.name, "-"], capture_output=True, text=True).stdout
+        pp = [[l.strip() for l in x.split("\n") if l.strip()] for x in text.split("\f") if x.strip()]
+        multi += len(pp) > 1
+        for i, lines in enumerate(pp):
+            if i < len(pp) - 1:
+                for j, l in enumerate(lines[-2:]):
+                    if re.match(r"Kid\d+ zz", l): broken.append((weeks, "name at page end"))
+            if any(l.startswith("Amount due") for l in lines) and not any(l.startswith("Previous balance") for l in lines): broken.append((weeks, "amount due alone"))
+    print("print break cases: 74, over one page:", multi, "broken:", broken[:6])
+    ok = not built[0] and not errs and pages >= 30 and repeated and not broken and multi > 10
     print("PASS" if ok else "FAIL"); b.close(); sys.exit(0 if ok else 1)

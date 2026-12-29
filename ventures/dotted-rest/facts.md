@@ -8,18 +8,19 @@ This month, how many lessons does each family owe for after days off and credits
 
 ## What the product does (only things tested in our app)
 - Keeps students, families (one bill per family), weekly times, every week or every other week, first and last lesson date, rate per lesson, and rate changes from a date.
-- Studio days off (one date or a range). Lessons on them are not billed and show as "no lesson".
+- Studio days off (one date or a range). Weekly lessons on them are not billed and show as "no lesson". A lesson you move onto a day off, or an extra lesson you add on one, is still billed; the app warns before saving.
 - Per lesson: absent with credit, absent without credit, cancelled by teacher, moved to another date; extra lessons with their own price.
-- A moved lesson stays on the bill for the month it was scheduled in, at the same price, even if it moves to another month.
+- A moved lesson is billed: it stays on the bill for the month it was scheduled in, at the same price, even if it moves to another month or onto a day off. The month it moves into lists it as "billed in <month>".
 - Month view per family: every date, lessons counted, rate, credits, changes to earlier lessons, previous balance, payments, amount due or credit carried forward.
 - Calls out months with 5 of a weekday ("Ava: 5 Mondays in this month"), and 3 dates for every-other-week students.
-- "Mark as sent" freezes the bill. Later changes show as a change line on the next bill. The latest bill can be un-sent on purpose.
+- "Mark as sent" freezes the bill. Later changes show as a change line on the next bill that says what happened (for example "was credited on the May 2027 bill, now charged"). The latest bill can be un-sent on purpose.
 - Partial payments and overpayments; refunds or corrections as negative payments.
 - Bill in advance or at month end (a studio setting; it changes the default month and wording, not the arithmetic).
 - Plain-text statement per family to copy, printable statements, CSV export of the month, student import by pasting spreadsheet rows with a preview and row errors.
 - JSON backup and import (checked first, asks before replacing, can be undone). Undo.
 - Data stays in the browser on this device. The app sends nothing to families.
 - Currency symbol setting. No tax calculation.
+- Sample data is kept apart from yours: its day off never applies to students you add, and sample families are left out of your totals and exports once you have your own.
 
 ## Name and name check (2026-12-29)
 **Dotted Rest** (first candidate). Slug `dotted-rest`.
@@ -52,7 +53,7 @@ A second Etsy listing (https://www.etsy.com/listing/4607338397) was not verified
 2. Worked example (tested in our app): $40 Monday lessons, March 2027, Easter Monday (29 March) off, 8 March absent with credit: lessons $160.00, credit $40.00, due $120.00; after a $100.00 payment, $20.00.
 3. Then (tested): 15 March marked absent with credit after sending, rate $45 from 1 April: April bill is $180.00 in lessons, a -$40.00 change line, $20.00 previous balance, $160.00 due. The March bill still reads $20.00.
 4. Some teachers who charge a flat monthly fee charge the same in five-week months. Source https://topmusic.co/how-to-change-to-monthly-billing-for-piano-lessons/ quote: "If a month has five weeks, the charge is the same." (This is one article's advice, not a survey. Our product is for per-lesson billing.)
-5. A moved lesson does not change the amount. Tested in our app.
+5. Moving a lesson you teach does not change the amount. Tested in our app.
 6. A sent bill never changes by itself. Tested in our app.
 7. The app sends nothing: you copy or print the statement yourself. Tested in our app.
 
@@ -74,4 +75,5 @@ Before quoting any competitor review publicly, re-open the page and compare word
 - Up to 200 students, 200 families, 7 weekly times per student, 30 rate entries per student.
 - Per-lesson price only: no flat monthly tuition, packages, late fees, discounts or tax.
 - One bill per family per month; bills are sent forward in time (a skipped month's lessons go on the next bill).
-- A moved lesson is listed under its original month; the month it moves into does not show it.
+- A moved lesson is always billed under its scheduled month. To not charge it, mark it as cancelled by you or absent with credit.
+- You cannot add your own students to a sample family.

@@ -28,9 +28,9 @@ def has_lesson(s, slot, d):
     if s["every"] == 2 and ((d - D(s["first"])).days // 7) % 2 == 1: return False
     return True
 
-def day_off(st, day):
+def day_off(st, sid, day):
     for o in st["off"]:
-        if o["from"] <= day <= o["to"]: return o
+        if o["from"] <= day <= o["to"] and ("only" not in o or sid in o["only"]): return o
     return None
 
 def month_lessons(st, fam, m):
@@ -46,9 +46,9 @@ def month_lessons(st, fam, m):
                 if not has_lesson(s, slot, d): continue
                 mark = marks.get((s["id"], day, slot["id"]))
                 status = mark["status"] if mark else ""
-                actual = (mark["to"] if mark and mark["to"] else day)
+                moved = bool(mark and mark["to"])
                 price = price_on(s, day)
-                off = day_off(st, actual)
+                off = (not moved) and day_off(st, s["id"], day) is not None
                 if off: kind, ch, cr = "off", 0, 0
                 elif status == "teacher": kind, ch, cr = "teacher", 0, 0
                 elif status == "credit": kind, ch, cr = "credit", price, price
@@ -66,14 +66,15 @@ def month_lessons(st, fam, m):
 def bills_of(st, fid): return sorted([b for b in st["bills"] if b["fam"] == fid], key=lambda b: b["month"])
 
 def billed(bills):
+    """total per key, and what the latest bill listing it said"""
     total, info = {}, {}
     for b in bills:
         for e in b["snap"]["entries"]:
-            v = e["charge"] - e["credit"]
-            if v:
-                total[e["k"]] = total.get(e["k"], 0) + v; info[e["k"]] = e
+            total[e["k"]] = total.get(e["k"], 0) + e["charge"] - e["credit"]
+            info[e["k"]] = dict(sid=e["sid"], name=e["name"], date=e["date"], kind=e["kind"], month=b["month"])
         for a in b["snap"]["adj"]:
-            total[a["k"]] = total.get(a["k"], 0) + a["delta"]; info[a["k"]] = a
+            total[a["k"]] = total.get(a["k"], 0) + a["delta"]
+            info[a["k"]] = dict(sid=a["sid"], name=a["name"], date=a["date"], kind=a["kind"], month=b["month"])
     return total, info
 
 def draft(st, fam, m):
@@ -90,14 +91,12 @@ def draft(st, fam, m):
     for k in set(older) | {k for k in total if k not in here}:
         cur = older.get(k)
         was = total.get(k, 0)
-        delta = (cur["charge"] - cur["credit"] if cur else 0) - was
-        if delta == 0: continue
+        net = cur["charge"] - cur["credit"] if cur else 0
+        if net - was == 0: continue
         src = cur or info[k]
-        if not cur: why = "removed"
-        elif cur["kind"] in ("off", "teacher", "credit"): why = cur["kind"]
-        elif was == 0: why = "charged"
-        else: why = "changed"
-        adj.append(dict(k=k, sid=src["sid"], name=src["name"], date=src["date"], delta=delta, why=why))
+        h = info.get(k)
+        adj.append(dict(k=k, sid=src["sid"], name=src["name"], date=src["date"], delta=net - was, net=net, wasNet=was,
+                        was=h["kind"] if h else "", wasMonth=h["month"] if h else "", kind=cur["kind"] if cur else "removed"))
     adj.sort(key=lambda a: (a["date"], a["k"]))
     used = {p["id"] for b in bills for p in b["snap"]["pays"]}
     pays = sorted([p for p in st["pays"] if p["fam"] == fam["id"] and p["id"] not in used], key=lambda p: (p["date"], p["id"]))
@@ -157,3 +156,12 @@ def callouts(st, m):
             n = sum(1 for d in days if has_lesson(s, slot, d))
             if (s["every"] == 1 and n == 5) or (s["every"] == 2 and n == 3): notes.append((s["id"], slot["wd"]))
     return five, notes
+
+MONTHS = "January February March April May June July August September October November December".split()
+def why_text(a, money):
+    if not a["was"]: return "not on an earlier bill"
+    charged = ("lesson", "nocredit", "extra")
+    was = "was charged " + money(a["wasNet"]) if a["was"] in charged else {"credit": "was credited", "off": "was a day off", "teacher": "was cancelled", "removed": "was removed from the schedule"}[a["was"]]
+    if a["kind"] in charged: now = "now " + money(a["net"]) if a["was"] in charged else "now charged"
+    else: now = {"credit": "now credited (absent)", "off": "now a day off", "teacher": "now cancelled by teacher", "removed": "now off the schedule"}[a["kind"]]
+    return f'{was} on the {MONTHS[int(a["wasMonth"][5:]) - 1]} {a["wasMonth"][:4]} bill, {now}'

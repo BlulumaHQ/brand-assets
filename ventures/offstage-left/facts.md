@@ -13,11 +13,14 @@ Before each scene, is every prop on the side of the stage where the actor needs 
 - Props: name, quantity, note, status (to find, borrowed, bought, made, ready), borrowed from and return-by date, used up per performance, spares on hand.
 - Each prop gets an entry per scene: where it must start (stage left table, stage right table, preset on stage, carried by a named actor) and where it ends (left, right, left on stage, with an actor, used up, not decided).
 - It works out each move between scenes, shows which scene changes are available and whether intermission is among them, and lets you put a name on the move.
-- It flags: quick cross (other table, very next scene, no intermission), one item entered twice in a scene, a prop on stage with nobody down to strike it, no end place, used up but not listed as a consumable.
+- It flags: quick cross (other table, very next scene, no intermission), one item entered twice in a scene, a prop on stage with nobody down to strike it, no wing chosen for a prop that waits or goes off stage, no end place, used up but not listed as a consumable.
+- A prop that waits or goes off stage can be given the left or right wing; it shows on the preset, running and reset sheets.
+- The reset sheet lists every tracked prop whose final place differs from its top-of-show place.
 - Printable sheets: preset by location, running sheet of moves, reset after the show, buy and return.
+- If ticks are left from an earlier date, it asks whether to finish that performance first.
 - Ticks belong to one performance. Finishing a performance locks them, takes one performance of consumables off stock and starts the next with empty boxes.
 - To buy = per performance x (performances left + rehearsals left, if you choose to count them) minus on hand, never below 0.
-- Moving, adding or deleting a scene keeps entries on their scene and lists which moves, names and problems changed.
+- Moving, adding or deleting a scene keeps entries on their scene and lists which moves, names and problems changed. A name stays with a move of the same prop and direction; if it has to come off, the app says so and offers Undo. If a change would lose the intermission, it moves to the previous scene (removed only when no scene is left before it) and the app says so.
 - Data stays in the browser on one device. Backup download and restore. No account.
 
 ## Name and name check
@@ -71,4 +74,5 @@ This is a first-pass name search, not a trademark lawyer's search.
 - A move is between consecutive scenes that use an item. It does not model where on stage, travel time, or what happens inside a scene.
 - Items of a prop with quantity above 1 are tracked one by one (#1, #2).
 - Rehearsal count is counted down by hand.
-- Very long shows print long: our worst-case test (120 props, 960 entries, names at maximum length) gave a 208-page running sheet. The made-up sample show prints all sheets in 5 pages.
+- Printing (Letter, checked as Chromium PDF only): a test show with 127 moves printed its running sheet on 5 pages. A worst-case test (120 props, 960 entries, names at maximum length) gave 90 pages.
+- A wing is chosen per prop, so identical items share it.

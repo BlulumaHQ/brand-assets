@@ -39,8 +39,12 @@ D = readyBy - buffer. A schedule is valid when ALL hold:
 first start = smallest start of all jobs. The app looks for the LARGEST first start over all valid schedules.
 - It says "Latest possible start" only when it has proved no valid schedule has a later first start.
   Otherwise it says "A schedule that works".
-- Ties between schedules with the same first start: any valid one, but the same input always gives the same one
-  (seeded search, work counted in steps, never in clock time). No claim is made about other qualities.
+- Ties between schedules with the same first start: any valid one. Work is counted in steps, so the same input
+  gives the same result, except when the time limit below cuts a search short (that depends on the device).
+
+## Time limit
+The schedule search stops after 2000 ms and the "what would fix it" search after a further 1500 ms. Stopping only
+removes a claim: "A schedule that works", or "We could not find a schedule in time - this does not prove there is none".
 
 ## Effective done-by
 due(person) = min(D, doneBy). Under rule "last" the due of everyone who is not a bride is also capped by each
@@ -49,10 +53,11 @@ bride's doneBy (none of them may finish after her). (A consequence of rule 8, us
 ## Blocking facts, exact counting
 - person short: need = their minutes; have = due - earliest arrival among artists who can do any of their
   services (never below 0). Reported when need > have; short = need - have.
-- chair time short, for Hair, Makeup, and both together, at each distinct due time T (first failing T only):
-  need = minutes of jobs of people with due <= T, plus one changeover per job (single skill) or per person (both);
-  have = over qualifying artists, every free stretch between arrival and T (break removed), each plus one changeover.
-  Reported when need > have; short = need - have.
+- chair time short, for Hair, Makeup, and both together, at each distinct due time T (first failing T only).
+  Take the jobs of people with due <= T: minutes = their sum; faces = number of jobs (single skill) or people (both).
+  stretches = free stretches between arrival and T (break removed) of qualifying artists; have = their total length.
+  No changeover is needed after the last face of a stretch: need = minutes + gap * max(0, faces - stretches).
+  It is blocking when minutes + gap*faces > have + gap*stretches; short = need - have.
 
 ## When there is no schedule
 - No schedule is ever printed. "Impossible" is said only when proved; else "We could not find a schedule".
@@ -94,3 +99,33 @@ Answer: "Latest possible start: First face in the chair at 6:55 AM"; maid 6:55-7
 No artist with a needed skill; two brides; bride only (rule second rejected); gap 0; break splitting the
 morning; arrival after D; doneBy before the earliest arrival; pins before 04:00 refused; identical people
 (symmetry); 16 people with 4 artists.
+
+## Past midnight
+Planned times stay between 04:00 and 23:55. Running late can push past 24:00; such times are shown as
+"2:10 AM next day" (or "+2 days").
+
+## Why a claim is allowed (soundness of every cut)
+"Latest possible" and "impossible" rest only on the items below. Everything else (the reorder finder) only finds
+schedules and proves nothing. Any step or time limit answers "unknown", never "no".
+Search frame: times reversed (r = D - end). For a fixed choice of chairs and order, move jobs earlier in r until
+none can move: the result still satisfies every rule (deadlines, breaks, changeovers, done-by and the bride lower
+bounds only get easier, pinned jobs do not move). So it is enough to build schedules in order of r, each job at its
+earliest place given the jobs before it.
+1. Order rule: each next job has a larger (r, class, artist) than the last (class: the "second" person, bride,
+   others). Jobs at the same r never depend on each other except in that class order.
+2. Twin people (same role class, due, minutes, locks, no pins) and twin artists (same skill, arrival, break; no
+   locks or pins anywhere on them): only the first unused one is tried. Swapping twins maps a schedule to a schedule,
+   and the smallest such relabelling uses them in index order. The "second" person is tried once per twin group.
+3. "Can never be placed" cut: tests only chair, person, break, pin, due and current-r limits, which only tighten.
+   It does not use the bride lower bound, which can still drop.
+4. Chair-time cut inside the search: minutes left plus one changeover per job (single skill) or per person (both)
+   must fit the free stretches from max(current r, chair free) to arrival, each stretch credited one changeover.
+5. Blocking facts (person too long, chair time, pin clashes, skill): each is a necessary condition of rules 1-7.
+6. Packing bound: split the jobs over free stretches ignoring order and overlap of a person; one changeover per
+   person per stretch is charged, one credited per stretch; cumulative by due time. Under "second" only the chair
+   with that person's last job may use the last 5 minutes. Two stretches are treated as interchangeable only if
+   their remaining room, skill (and artist, when locks exist) AND the set of still-unfinished people already in
+   them are equal. (An earlier version left out the last condition and made false claims.)
+7. Smallest-change claims: every kind of change is monotone (more of it never removes a schedule), and "smallest"
+   is said only when the next smaller step is proved impossible by the above.
+Independent check: test/cpsat.py (Google OR-Tools CP-SAT) written from this spec.

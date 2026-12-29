@@ -38,7 +38,9 @@ input[type=checkbox]{width:24px;min-height:24px;height:24px;flex:none;accent-col
 .ferr{color:var(--bad);font-weight:600;font-size:15px;margin:3px 0 0}
 .formbox{max-width:560px}
 .toast{position:fixed;left:10px;right:10px;bottom:10px;max-width:620px;margin:0 auto;background:var(--ink);color:#fff;border-radius:10px;padding:8px 10px 8px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;z-index:5}
-.toast button{background:transparent;color:#fff;border-color:#fff}
+.toast button{background:transparent;color:#fff;border-color:#fff;flex:none;white-space:nowrap}
+.toast span{min-width:0}
+summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--accent);font-weight:600;font-size:15px}
 .hp{position:absolute;left:-9999px;width:1px}
 .filebtn{display:inline-flex;align-items:center;margin:0}
 .filebtn input{position:absolute;opacity:0;width:1px;min-height:1px;height:1px;padding:0;border:0}
@@ -53,10 +55,10 @@ tr{break-inside:avoid}
 <div class="wrap">
 <header>
 <h1>Nextbed</h1>
-<p class="soft">Who is next for an empty garden plot, have they been asked, and when does the offer run out. Your data is saved only on this device, in this browser. Export a backup to keep a copy. Nextbed sends nothing: you copy the message and send it yourself.</p>
+<p class="soft">Who is next for an empty garden plot, have they been asked, and when does the offer run out. Your data is saved only on this device, in this browser. Export a backup to keep a copy. Nextbed sends nothing to people on your list: you copy the message and send it yourself.</p>
 </header>
 <div class="banner" id="savewarn" role="alert" hidden></div>
-<div class="banner" id="samplebar" hidden><span><b>Sample data.</b> These people and plots are made up so you can try it.</span><button type="button" id="clearsample">Clear sample data</button></div>
+<div class="banner" id="samplebar" hidden><span id="sampletext"></span><button type="button" id="clearsample">Start my own garden</button></div>
 <nav aria-label="Sections">
 <button type="button" data-tab="next">Who's next</button><button type="button" data-tab="waitlist">Waitlist</button><button type="button" data-tab="plots">Plots</button><button type="button" data-tab="gardeners">Gardeners</button><button type="button" data-tab="history">History</button><button type="button" data-tab="settings">Settings &amp; backup</button>
 </nav>
@@ -114,12 +116,12 @@ function clean(v){return String(v==null?'':v).replace(/[\u0000-\u001f\u007f]+/g,
 function text(v,field,min,max,what){var s=clean(v);need(s.length>=min,field,'Enter '+what+'.');need(s.length<=max,field,'Keep this to '+max+' characters or fewer.');return s}
 function sizeList(a){var r=['full','half','raised'].filter(function(k){return (a||[]).indexOf(k)>=0});need(r.length,'accepts','Pick at least one plot size.');return r}
 function money(v,field){var s=clean(v);need(s!=='',field,'Enter an amount (0 if there is no fee).');var m=/^(\d{1,9})(?:\.(\d{1,2}))?$/.exec(s);need(m,field,'Use a plain amount such as 40 or 40.50, not negative.');var c=+m[1]*100+ +((m[2]||'')+'00').slice(0,2);need(c<=LIM.fee,field,'The most is 100,000.00.');return c}
-function quarters(v,field,min,max){var s=clean(v);need(s!=='',field,'Enter a number of hours.');need(/^\d{1,6}(\.\d{1,2})?$/.test(s),field,'Use hours such as 2 or 1.25, not negative.');var q=Number(s)*4;need(Number.isInteger(q),field,'Use quarter-hour steps (.25, .5, .75).');need(q>=min&&q<=max,field,'Enter between '+min/4+' and '+max/4+' hours.');return q}
+function quarters(v,field,min,max){var s=clean(v);need(s!=='',field,'Enter a number of hours.');need(/^(\d{1,6}(\.\d{1,2})?|\.\d{1,2})$/.test(s),field,'Use hours such as 2 or 1.25, not negative.');var q=Number(s)*4;need(Number.isInteger(q),field,'Use quarter-hour steps (.25, .5, .75).');need(q>=min&&q<=max,field,'Enter between '+min/4+' and '+max/4+' hours.');return q}
 function intRange(v,field,min,max){var s=clean(v);need(/^\d{1,6}$/.test(s)&&+s>=min&&+s<=max,field,'Enter a whole number from '+min+' to '+max+'.');return +s}
 function fmtMoney(c){return '$'+Math.floor(c/100).toLocaleString('en-US')+'.'+pad(c%100)}
 function fmtH(q){return String(q/4)}
 function copy(o){return JSON.parse(JSON.stringify(o))}
-function emptyState(today){return {app:'nextbed',v:1,n:0,settings:{gardenName:'',replyDays:7,onDecline:'keep',onNoReply:'keep',fee:0,reqQ:0,season:+today.slice(0,4)},plots:[],people:[],offers:[],history:[]}}
+function emptyState(today){return {app:'nextbed',v:1,n:0,sample:false,trying:false,settings:{gardenName:'',replyDays:7,onDecline:'keep',onNoReply:'keep',fee:0,reqQ:0,season:+today.slice(0,4)},plots:[],people:[],offers:[],history:[]}}
 function byId(list,id){for(var i=0;i<list.length;i++)if(list[i].id===id)return list[i];return null}
 function liveOfferOfPlot(s,id){return s.offers.find(function(o){return !o.outcome&&o.plotId===id})||null}
 function liveOfferOfPerson(s,id){return s.offers.find(function(o){return !o.outcome&&o.personId===id})||null}
@@ -145,7 +147,8 @@ function suggestions(s){
     for(var i=0;i<q.length;i++){var why=passReason(s,q[i],plot,taken);if(!why){found=q[i];pos=i+1;break}passed.push({personId:q[i].id,name:q[i].name,pos:i+1,code:why.code,info:why.info})}
     if(found)taken[found.id]=plot.label;
     return {plot:plot,person:found,pos:pos,passed:passed}})}
-function hoursLogged(s,p){return p.hours.reduce(function(t,h){return t+(h.season===s.settings.season?h.q:0)},0)}
+function seasonOf(date){return +date.slice(0,4)}
+function hoursLogged(s,p){return p.hours.reduce(function(t,h){return t+(seasonOf(h.date)===s.settings.season?h.q:0)},0)}
 function initials(name){return name.split(/[ -]+/).filter(Boolean).slice(0,3).map(function(w){return Array.from(w)[0].toUpperCase()+'.'}).join('')}
 function view(s,today){
   var q=queue(s),sug=suggestions(s);
@@ -159,7 +162,6 @@ function view(s,today){
 function plotHistory(s,id){return s.history.filter(function(h){return h.plotId===id})}
 function personHistory(s,id){return s.history.filter(function(h){return h.personId===id||(h.passed||[]).some(function(x){return x.personId===id})})}
 function log(s,today,kind,plot,person,extra){var h=Object.assign({n:++s.n,date:today,kind:kind,plotId:plot?plot.id:null,plot:plot?plot.label:'',personId:person?person.id:null,person:person?person.name:''},extra||{});s.history.push(h);if(s.history.length>LIM.history)s.history.splice(0,s.history.length-LIM.history)}
-function touch(){for(var i=0;i<arguments.length;i++)if(arguments[i])delete arguments[i].sample}
 function thePlot(s,id){var p=byId(s.plots,id);need(p&&!p.retired,'form','That plot is no longer there.');return p}
 function thePerson(s,id,status){var p=byId(s.people,id);need(p&&(!status||p.status===status),'form','That person is no longer in this list.');return p}
 function labelFree(s,label,self){need(!activePlots(s).some(function(p){return p!==self&&p.label.toLowerCase()===label.toLowerCase()}),'label','There is already a plot with this label.')}
@@ -168,42 +170,35 @@ function newPerson(s,f,joined,accepts){need(s.people.length<LIM.people,'form','T
 function makeGardener(s,p,plot,today){p.status='gardener';p.plotId=plot.id;p.since=today;p.hold=null;p.fee=s.settings.fee;p.paidOn=null;p.reqQ=s.settings.reqQ;p.renewedSeason=s.settings.season}
 var ACTS={
 addPlot:function(s,e,today){var label=text(e.label,'label',1,20,'a plot label');need(SIZES[e.size],'size','Pick a size.');labelFree(s,label);need(s.plots.length<LIM.plots,'form','This app holds at most '+LIM.plots+' plots.');var n=++s.n,p={id:'L'+n,n:n,label:label,size:e.size,openSince:today,retired:false};s.plots.push(p);log(s,today,'plot_added',p)},
-editPlot:function(s,e,today){var p=thePlot(s,e.id),label=text(e.label,'label',1,20,'a plot label');need(SIZES[e.size],'size','Pick a size.');labelFree(s,label,p);need(e.size===p.size||!liveOfferOfPlot(s,p.id),'size','Close the live offer before changing the size.');p.label=label;p.size=e.size;touch(p);log(s,today,'plot_edited',p)},
-retirePlot:function(s,e,today){var p=thePlot(s,e.id);need(plotState(s,p)==='open','form','Only an open plot with no offer can be removed.');p.retired=true;touch(p);log(s,today,'plot_retired',p)},
+editPlot:function(s,e,today){var p=thePlot(s,e.id),label=text(e.label,'label',1,20,'a plot label');need(SIZES[e.size],'size','Pick a size.');labelFree(s,label,p);need(e.size===p.size||!liveOfferOfPlot(s,p.id),'size','Close the live offer before changing the size.');p.label=label;p.size=e.size;log(s,today,'plot_edited',p)},
+retirePlot:function(s,e,today){var p=thePlot(s,e.id);need(plotState(s,p)==='open','form','Only an open plot with no offer can be removed.');p.retired=true;log(s,today,'plot_retired',p)},
 addPerson:function(s,e,today){var f=personFields(e),j=pastDay(e.joined,'joined',today),a=sizeList(e.accepts),p=newPerson(s,f,j,a);log(s,today,'joined',null,p,{info:j})},
-editPerson:function(s,e,today){var p=thePerson(s,e.id,'waiting'),f=personFields(e),j=pastDay(e.joined,'joined',today),a=sizeList(e.accepts);Object.assign(p,f,{joined:j,accepts:a});touch(p);log(s,today,'edited',null,p,{info:j})},
-hold:function(s,e,today){var p=thePerson(s,e.id,'waiting');p.hold={reason:text(e.reason,'reason',1,200,'a reason'),date:today};touch(p);log(s,today,'held',null,p,{info:p.hold.reason})},
-release:function(s,e,today){var p=thePerson(s,e.id,'waiting');need(p.hold,'form','They are not on hold.');p.hold=null;touch(p);log(s,today,'released',null,p)},
-removePerson:function(s,e,today){var p=thePerson(s,e.id,'waiting'),why=text(e.reason,'reason',0,200),o=liveOfferOfPerson(s,p.id);if(o){o.outcome='withdrawn';o.closedOn=today;var pl=byId(s.plots,o.plotId);touch(o,pl);log(s,today,'withdrawn',pl,p)}p.status='removed';p.hold=null;touch(p);log(s,today,'removed',null,p,{info:why})},
-addGardener:function(s,e,today){var pl=thePlot(s,e.plotId);need(plotState(s,pl)==='open','form','That plot is not open.');var f=personFields(e),p=newPerson(s,f,today,[pl.size]);makeGardener(s,p,pl,today);touch(pl);log(s,today,'gardener_added',pl,p)},
-offer:function(s,e,today){var pl=thePlot(s,e.plotId),made=pastDay(e.made,'made',today);day(e.replyBy,'replyBy');need(e.replyBy>=made,'replyBy','The reply-by date cannot be before the offer date.');need(parseDay(e.replyBy)-parseDay(made)<=365,'replyBy','Keep the reply-by date within a year of the offer.');
+editPerson:function(s,e,today){var p=thePerson(s,e.id,'waiting'),f=personFields(e),j=pastDay(e.joined,'joined',today),a=sizeList(e.accepts);Object.assign(p,f,{joined:j,accepts:a});log(s,today,'edited',null,p,{info:j})},
+hold:function(s,e,today){var p=thePerson(s,e.id,'waiting');p.hold={reason:text(e.reason,'reason',1,200,'a reason'),date:today};log(s,today,'held',null,p,{info:p.hold.reason})},
+release:function(s,e,today){var p=thePerson(s,e.id,'waiting');need(p.hold,'form','They are not on hold.');p.hold=null;log(s,today,'released',null,p)},
+removePerson:function(s,e,today){var p=thePerson(s,e.id,'waiting'),why=text(e.reason,'reason',0,200),o=liveOfferOfPerson(s,p.id);if(o){o.outcome='withdrawn';o.closedOn=today;var pl=byId(s.plots,o.plotId);log(s,today,'withdrawn',pl,p)}p.status='removed';p.hold=null;log(s,today,'removed',null,p,{info:why})},
+addGardener:function(s,e,today){var pl=thePlot(s,e.plotId);need(plotState(s,pl)==='open','form','That plot is not open.');var f=personFields(e),p=newPerson(s,f,today,[pl.size]);makeGardener(s,p,pl,today);log(s,today,'gardener_added',pl,p)},
+offer:function(s,e,today){var pl=thePlot(s,e.plotId),made=pastDay(e.made,'made',today);day(e.replyBy,'replyBy');need(e.replyBy>=made,'replyBy','The reply-by date cannot be before the offer date.');need(parseDay(e.replyBy)-parseDay(made)<=365,'replyBy','Keep the reply-by date within a year of the offer.');need(e.replyBy>=today||e.pastOk===true,'pastOk','That reply-by date has already passed, so the offer would show as lapsed at once. Tick the box to record it anyway, or change the date.');
   var sg=suggestions(s).find(function(x){return x.plot.id===pl.id});need(sg&&sg.person&&sg.person.id===e.personId,'form','The list changed. Close this and check who is next.');need(s.offers.length<LIM.offers,'form','This app holds at most '+LIM.offers+' offers.');
-  var n=++s.n;s.offers.push({id:'O'+n,n:n,plotId:pl.id,personId:sg.person.id,made:made,replyBy:e.replyBy,outcome:null,closedOn:null});touch(pl,sg.person);
+  var n=++s.n;s.offers.push({id:'O'+n,n:n,plotId:pl.id,personId:sg.person.id,made:made,replyBy:e.replyBy,outcome:null,closedOn:null});
   log(s,today,'offered',pl,sg.person,{made:made,replyBy:e.replyBy,pos:sg.pos,passed:sg.passed.slice(0,LIM.passed),more:Math.max(0,sg.passed.length-LIM.passed)})},
 outcome:function(s,e,today){var o=byId(s.offers,e.offerId);need(o&&!o.outcome,'form','That offer is already closed.');need(['accepted','declined','noreply','withdrawn'].indexOf(e.result)>=0,'form','Unknown result.');var pl=byId(s.plots,o.plotId),p=byId(s.people,o.personId);
   need(e.result!=='noreply'||isLapsed(o,today),'form','You can record no answer only after the reply-by date has passed.');
-  o.outcome=e.result;o.closedOn=today;touch(o,pl,p);var moved=false;
+  o.outcome=e.result;o.closedOn=today;var moved=false;
   if(e.result==='accepted')makeGardener(s,p,pl,today);
   else if((e.result==='declined'&&s.settings.onDecline==='end')||(e.result==='noreply'&&s.settings.onNoReply==='end')){p.movedOn=today;p.moveN=++s.n;moved=true}
   log(s,today,e.result,pl,p,{moved:moved})},
-giveUp:function(s,e,today){var p=thePerson(s,e.id,'gardener'),pl=byId(s.plots,p.plotId);p.status='former';pl.openSince=today;touch(p,pl);log(s,today,'gave_up',pl,p)},
-editGardener:function(s,e,today){var p=thePerson(s,e.id,'gardener'),f=personFields(e),fee=money(e.fee,'fee'),q=quarters(e.hours,'hours',0,LIM.reqQ),paid=clean(e.paidOn)===''?null:pastDay(e.paidOn,'paidOn',today);Object.assign(p,f,{fee:fee,reqQ:q,paidOn:paid});var pl=byId(s.plots,p.plotId);touch(p,pl);log(s,today,'edited',pl,p)},
-logHours:function(s,e,today){var p=thePerson(s,e.id,'gardener'),d=pastDay(e.date,'date',today),q=quarters(e.hours,'hours',1,LIM.entryQ);need(p.hours.length<LIM.hours,'form','Too many hour entries for one person.');var n=++s.n;p.hours.push({id:'H'+n,date:d,q:q,season:s.settings.season});var pl=byId(s.plots,p.plotId);touch(p,pl);log(s,today,'hours',pl,p,{info:fmtH(q)+' h on '+d})},
-renew:function(s,e,today){var p=thePerson(s,e.id,'gardener');need(p.renewedSeason<s.settings.season,'form','Already renewed.');p.renewedSeason=s.settings.season;var pl=byId(s.plots,p.plotId);touch(p,pl);log(s,today,'renewed',pl,p,{info:String(s.settings.season)})},
+giveUp:function(s,e,today){var p=thePerson(s,e.id,'gardener'),pl=byId(s.plots,p.plotId);p.status='former';pl.openSince=today;log(s,today,'gave_up',pl,p)},
+editGardener:function(s,e,today){var p=thePerson(s,e.id,'gardener'),f=personFields(e),fee=money(e.fee,'fee'),q=quarters(e.hours,'hours',0,LIM.reqQ),paid=clean(e.paidOn)===''?null:pastDay(e.paidOn,'paidOn',today);var was=p.paidOn,wasFee=p.fee;Object.assign(p,f,{fee:fee,reqQ:q,paidOn:paid});var pl=byId(s.plots,p.plotId);log(s,today,'edited',pl,p);
+  if(paid&&(paid!==was||fee!==wasFee))log(s,today,'paid',pl,p,{fee:fee,paidOn:paid});else if(!paid&&was)log(s,today,'unpaid',pl,p,{fee:wasFee,paidOn:was})},
+markPaid:function(s,e,today){var p=thePerson(s,e.id,'gardener');need(!p.paidOn&&p.fee>0,'form','Nothing is owed.');p.paidOn=pastDay(e.paidOn,'paidOn',today);log(s,today,'paid',byId(s.plots,p.plotId),p,{fee:p.fee,paidOn:p.paidOn})},
+logHours:function(s,e,today){var p=thePerson(s,e.id,'gardener'),d=pastDay(e.date,'date',today),q=quarters(e.hours,'hours',1,LIM.entryQ);need(p.hours.length<LIM.hours,'form','Too many hour entries for one person.');var n=++s.n;p.hours.push({id:'H'+n,date:d,q:q});var pl=byId(s.plots,p.plotId);log(s,today,'hours',pl,p,{info:fmtH(q)+' h on '+d+' (season '+seasonOf(d)+')'})},
+renew:function(s,e,today){var p=thePerson(s,e.id,'gardener');need(p.renewedSeason<s.settings.season,'form','Already renewed.');p.renewedSeason=s.settings.season;var pl=byId(s.plots,p.plotId);log(s,today,'renewed',pl,p,{info:String(s.settings.season)})},
 newSeason:function(s,e,today){need(s.settings.season<2100,'form','No later season is supported.');s.settings.season++;s.people.forEach(function(p){if(p.status==='gardener'){p.paidOn=null;p.fee=s.settings.fee;p.reqQ=s.settings.reqQ}});log(s,today,'new_season',null,null,{info:String(s.settings.season)})},
-settings:function(s,e){var v={gardenName:text(e.gardenName,'gardenName',0,80),replyDays:intRange(e.replyDays,'replyDays',1,60)};need(e.onDecline==='keep'||e.onDecline==='end','onDecline','Pick one.');need(e.onNoReply==='keep'||e.onNoReply==='end','onNoReply','Pick one.');v.onDecline=e.onDecline;v.onNoReply=e.onNoReply;v.fee=money(e.fee,'fee');v.reqQ=quarters(e.hours,'hours',0,LIM.reqQ);Object.assign(s.settings,v);delete s.settings.sample}
+settings:function(s,e){var v={gardenName:text(e.gardenName,'gardenName',0,80),replyDays:intRange(e.replyDays,'replyDays',1,60)};need(e.onDecline==='keep'||e.onDecline==='end','onDecline','Pick one.');need(e.onNoReply==='keep'||e.onNoReply==='end','onNoReply','Pick one.');v.onDecline=e.onDecline;v.onNoReply=e.onNoReply;v.fee=money(e.fee,'fee');v.reqQ=quarters(e.hours,'hours',0,LIM.reqQ);Object.assign(s.settings,v)}
 };
 /* the only way data changes: returns a new state, or throws and changes nothing */
 function act(s,e,today){var c=copy(s);ACTS[e.type](c,e,today);return c}
-function hasSample(s){return !!s.settings.sample||[s.plots,s.people,s.offers,s.history].some(function(l){return l.some(function(x){return x.sample})})}
-function clearSample(s){var c=copy(s);
-  c.offers=c.offers.filter(function(o){return !o.sample});
-  c.people=c.people.filter(function(p){return !p.sample||c.offers.some(function(o){return o.personId===p.id})});
-  c.plots=c.plots.filter(function(p){return !p.sample||c.offers.some(function(o){return o.plotId===p.id})||!!gardenerOf(c,p.id)});
-  c.people.forEach(function(p){if(p.plotId&&!byId(c.plots,p.plotId))p.plotId=null});
-  c.history=c.history.filter(function(h){return !h.sample});
-  if(c.settings.sample){c.settings.gardenName='';c.settings.fee=0;c.settings.reqQ=0;delete c.settings.sample}
-  return c}
 /* import check: builds a clean copy with only known fields, or throws */
 function validate(raw){
   var ok=function(c,w){if(!c)throw Bad('form','This file is not a Nextbed backup ('+w+'). Nothing was changed.')};
@@ -218,22 +213,23 @@ function validate(raw){
   ['plots','people','offers','history'].forEach(function(k){ok(Array.isArray(raw[k])&&raw[k].length<=LIM[k]&&raw[k].every(obj),k)});
   var ids={},labels={},gp={},lp={},lx={};
   var id=function(x,pre){ok(typeof x.id==='string'&&x.id===pre+x.n&&int(x.n,1,raw.n)&&!ids[x.id],'ids');ids[x.id]=1};
-  var flag=function(src,out){if(src.sample===true)out.sample=true;return out};
-  var s={app:'nextbed',v:1,n:raw.n,settings:flag(t,{gardenName:t.gardenName,replyDays:t.replyDays,onDecline:t.onDecline,onNoReply:t.onNoReply,fee:t.fee,reqQ:t.reqQ,season:t.season})};
-  s.plots=raw.plots.map(function(p){id(p,'L');ok(str(p.label,1,20)&&SIZES.hasOwnProperty(p.size)&&dt(p.openSince)&&typeof p.retired==='boolean','plot');if(!p.retired){var k='$'+p.label.toLowerCase();ok(!labels[k],'two plots with one label');labels[k]=1}return flag(p,{id:p.id,n:p.n,label:p.label,size:p.size,openSince:p.openSince,retired:p.retired})});
+  ok(typeof raw.sample==='boolean'&&typeof raw.trying==='boolean','mode');
+  var s={app:'nextbed',v:1,n:raw.n,sample:raw.sample,trying:raw.trying,settings:{gardenName:t.gardenName,replyDays:t.replyDays,onDecline:t.onDecline,onNoReply:t.onNoReply,fee:t.fee,reqQ:t.reqQ,season:t.season}};
+  s.plots=raw.plots.map(function(p){id(p,'L');ok(str(p.label,1,20)&&SIZES.hasOwnProperty(p.size)&&dt(p.openSince)&&typeof p.retired==='boolean','plot');if(!p.retired){var k='$'+p.label.toLowerCase();ok(!labels[k],'two plots with one label');labels[k]=1}return {id:p.id,n:p.n,label:p.label,size:p.size,openSince:p.openSince,retired:p.retired}});
   s.people=raw.people.map(function(p){id(p,'P');ok(str(p.name,1,80)&&str(p.contact,0,120)&&str(p.note,0,300)&&dt(p.joined)&&Array.isArray(p.accepts)&&p.accepts.length>0&&p.accepts.length<=3&&p.accepts.every(function(a){return SIZES.hasOwnProperty(a)}),'person');
     ok(['waiting','gardener','former','removed'].indexOf(p.status)>=0&&(p.hold===null||obj(p.hold)&&str(p.hold.reason,1,200)&&dt(p.hold.date))&&odt(p.movedOn)&&int(p.moveN,0,raw.n)&&odt(p.since)&&odt(p.paidOn)&&int(p.fee,0,LIM.fee)&&int(p.reqQ,0,LIM.reqQ)&&int(p.renewedSeason,0,2100),'person');
-    ok(Array.isArray(p.hours)&&p.hours.length<=LIM.hours&&p.hours.every(function(h){return obj(h)&&str(h.id,1,20)&&dt(h.date)&&int(h.q,1,LIM.entryQ)&&int(h.season,2000,2100)}),'hours');
+    ok(Array.isArray(p.hours)&&p.hours.length<=LIM.hours&&p.hours.every(function(h){return obj(h)&&str(h.id,1,20)&&dt(h.date)&&int(h.q,1,LIM.entryQ)}),'hours');
     if(p.status==='gardener'){var pl=byId(s.plots,p.plotId);ok(pl&&!pl.retired&&!gp[pl.id],'gardener plot');gp[pl.id]=1}else ok(p.plotId===null||typeof p.plotId==='string','plot link');
-    return flag(p,{id:p.id,n:p.n,name:p.name,contact:p.contact,note:p.note,joined:p.joined,accepts:p.accepts.slice(),status:p.status,hold:p.hold?{reason:p.hold.reason,date:p.hold.date}:null,movedOn:p.movedOn,moveN:p.moveN,plotId:p.plotId,since:p.since,fee:p.fee,paidOn:p.paidOn,reqQ:p.reqQ,hours:p.hours.map(function(h){return {id:h.id,date:h.date,q:h.q,season:h.season}}),renewedSeason:p.renewedSeason})});
+    return {id:p.id,n:p.n,name:p.name,contact:p.contact,note:p.note,joined:p.joined,accepts:p.accepts.slice(),status:p.status,hold:p.hold?{reason:p.hold.reason,date:p.hold.date}:null,movedOn:p.movedOn,moveN:p.moveN,plotId:p.plotId,since:p.since,fee:p.fee,paidOn:p.paidOn,reqQ:p.reqQ,hours:p.hours.map(function(h){return {id:h.id,date:h.date,q:h.q}}),renewedSeason:p.renewedSeason}});
   s.offers=raw.offers.map(function(o){id(o,'O');var pl=byId(s.plots,o.plotId),p=byId(s.people,o.personId);ok(pl&&p&&dt(o.made)&&dt(o.replyBy)&&o.replyBy>=o.made,'offer');
     if(o.outcome===null){ok(o.closedOn===null&&!pl.retired&&!gp[pl.id]&&p.status==='waiting'&&!lp[pl.id]&&!lx[p.id],'live offer');lp[pl.id]=1;lx[p.id]=1}else ok(['accepted','declined','noreply','withdrawn'].indexOf(o.outcome)>=0&&dt(o.closedOn),'offer result');
-    return flag(o,{id:o.id,n:o.n,plotId:o.plotId,personId:o.personId,made:o.made,replyBy:o.replyBy,outcome:o.outcome,closedOn:o.closedOn})});
-  var KINDS=['plot_added','plot_edited','plot_retired','joined','edited','held','released','removed','gardener_added','offered','accepted','declined','noreply','withdrawn','gave_up','renewed','new_season','hours'];
+    return {id:o.id,n:o.n,plotId:o.plotId,personId:o.personId,made:o.made,replyBy:o.replyBy,outcome:o.outcome,closedOn:o.closedOn}});
+  var KINDS=['plot_added','plot_edited','plot_retired','joined','edited','held','released','removed','gardener_added','offered','accepted','declined','noreply','withdrawn','gave_up','renewed','new_season','hours','paid','unpaid'];
   s.history=raw.history.map(function(h){ok(int(h.n,1,raw.n)&&dt(h.date)&&KINDS.indexOf(h.kind)>=0&&(h.plotId===null||str(h.plotId,1,20))&&(h.personId===null||str(h.personId,1,20))&&str(h.plot,0,20)&&str(h.person,0,80),'history');
-    var r=flag(h,{n:h.n,date:h.date,kind:h.kind,plotId:h.plotId,plot:h.plot,personId:h.personId,person:h.person});
+    var r={n:h.n,date:h.date,kind:h.kind,plotId:h.plotId,plot:h.plot,personId:h.personId,person:h.person};
     if(h.info!==undefined){ok(str(h.info,0,200),'history');r.info=h.info}
     if(h.moved!==undefined){ok(typeof h.moved==='boolean','history');r.moved=h.moved}
+    if(h.kind==='paid'||h.kind==='unpaid'){ok(int(h.fee,0,LIM.fee)&&dt(h.paidOn),'history');r.fee=h.fee;r.paidOn=h.paidOn}
     if(h.kind==='offered'){ok(dt(h.made)&&dt(h.replyBy)&&int(h.pos,1,LIM.people)&&int(h.more,0,LIM.people)&&Array.isArray(h.passed)&&h.passed.length<=LIM.passed,'history');r.made=h.made;r.replyBy=h.replyBy;r.pos=h.pos;r.more=h.more;
       r.passed=h.passed.map(function(x){ok(obj(x)&&str(x.personId,1,20)&&str(x.name,1,80)&&int(x.pos,1,LIM.people)&&['offer','declined','noreply','size','hold','taken'].indexOf(x.code)>=0&&str(x.info,0,200),'history');return {personId:x.personId,name:x.name,pos:x.pos,code:x.code,info:x.info}})}
     return r});
@@ -245,7 +241,7 @@ function sampleState(today){
   var plots={};[['1','full'],['2','half'],['3','raised'],['4','full'],['5','half']].forEach(function(x){run({type:'addPlot',label:x[0],size:x[1]},d(-60));plots[x[0]]=s.plots[s.plots.length-1].id});
   var last=function(){return s.people[s.people.length-1].id};
   run({type:'addGardener',plotId:plots['1'],name:'Rosa Delgado',contact:'rosa@example.com',note:''},d(-40));var rosa=last();
-  run({type:'logHours',id:rosa,date:d(-12),hours:'2.5'});
+  run({type:'logHours',id:rosa,date:d(-12).slice(0,4)===today.slice(0,4)?d(-12):today,hours:'2.5'});
   run({type:'addGardener',plotId:plots['4'],name:'Sam Okafor',contact:'sam@example.com',note:''},d(-40));var sam=last();
   run({type:'giveUp',id:sam},d(-20));
   var add=function(name,back,acc){run({type:'addPerson',name:name,contact:name.split(' ')[0].toLowerCase()+'@example.com',joined:d(back),accepts:acc,note:''},d(back));return last()};
@@ -253,7 +249,7 @@ function sampleState(today){
   run({type:'hold',id:ben,reason:'Away until spring'},d(-30));
   var offer=function(plot,made){var g=suggestions(s).find(function(x){return x.plot.id===plots[plot]});run({type:'offer',plotId:plots[plot],personId:g.person.id,made:made,replyBy:addDays(made,7)},made)};
   offer('3',d(-9));offer('2',d(-2));
-  [s.plots,s.people,s.offers,s.history].forEach(function(l){l.forEach(function(x){x.sample=true})});s.settings.sample=true;
+  s.sample=true;
   return s}
 /*LOGIC-END*/
 
@@ -264,7 +260,7 @@ var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'
 function nice(s){var p=s.split('-');return MON[+p[1]-1]+' '+(+p[2])+', '+p[0]}
 function longDay(s){return WD[new Date(parseDay(s)*864e5).getUTCDay()]+', '+nice(s)}
 
-var state,stored=false,shownDay=todayStr(),undos=[],corrupt=null,lastTap=0,tab='next';
+var state,stored=false,shownDay=todayStr(),undos=[],corrupt=null,lastTap=0,lastChange=0,tab='next';
 function warn(m){$('savewarn').textContent=m;$('savewarn').hidden=!m}
 function load(){
   var raw=null;try{raw=localStorage.getItem(KEY)}catch(e){warn('This browser will not let Nextbed read its storage. Changes will be lost when you close the page.')}
@@ -274,15 +270,18 @@ function save(){
   try{if(corrupt!==null){localStorage.setItem(KEY+'.unreadable',corrupt);corrupt=null}localStorage.setItem(KEY,JSON.stringify(state));stored=true;warn('')}
   catch(e){warn('Not saved: this browser refused to store the data (storage full or blocked). Export a backup now.')}}
 function tap(){var t=Date.now();if(t-lastTap>=0&&t-lastTap<700)return false;lastTap=t;return true}
-function commit(next,label){undos.push({s:state,label:label});if(undos.length>30)undos.shift();state=next;save();render();toast(label)}
+function commit(next,label){lastChange=Date.now();undos.push({s:state,label:label});if(undos.length>30)undos.shift();state=next;save();render();toast(label)}
 function toast(label){$('toasttext').textContent=label;$('undo').hidden=!undos.length;$('toast').hidden=false}
 function apply(e,label){refreshDay();commit(act(state,e,todayStr()),label)}
 function quick(e,label){if(!tap())return;try{apply(e,label)}catch(x){if(!x.bad)throw x;render();toast(x.message)}}
-$('undo').onclick=function(){if(!undos.length||!tap())return;var u=undos.pop();state=u.s;save();render();$('toasttext').textContent='Undone: '+u.label;$('undo').hidden=!undos.length;$('undo').textContent='Undo'};
+$('undo').onclick=function(){if(!undos.length||!tap())return;var u=undos.pop();lastChange=Date.now();state=u.s;delete $('setform').dataset.dirty;save();render();$('toasttext').textContent='Undone: '+u.label;$('undo').hidden=!undos.length;$('undo').textContent='Undo'};
+
+/* a double tap: whatever slid under the finger after a change (a button, a tab) ignores the second tap */
+document.addEventListener('click',function(ev){var since=Date.now()-lastChange;if(ev.isTrusted&&since>=0&&since<700){ev.preventDefault();ev.stopPropagation()}},true);
 
 /* dialog forms */
 var dlg=$('dlg'),dlgTick=null;
-function openDialog(title,body,buttons){dlgTick=null;dlg.innerHTML='<form method="dialog" novalidate><h2 id="dlgtitle">'+esc(title)+'</h2>'+body+'<p class="ferr" data-err="form" role="alert" hidden></p><div class="row">'+(buttons||'')+'<button type="button" data-close>Close</button></div></form>';dlg.querySelector('[data-close]').onclick=function(){dlg.close()};dlg.showModal();lastTap=Date.now()}
+function openDialog(title,body,buttons){dlgTick=null;dlg.innerHTML='<form method="dialog" novalidate><h2 id="dlgtitle">'+esc(title)+'</h2>'+body+'<p class="ferr" data-err="form" role="alert" hidden></p><div class="row">'+(buttons||'')+'<button type="button" data-close>Close</button></div></form>';dlg.querySelector('[data-close]').onclick=function(){lastChange=Date.now();dlg.close()};dlg.showModal();lastTap=Date.now()}
 function field(name,label,value,attrs){return '<label for="d-'+name+'">'+esc(label)+'</label><input id="d-'+name+'" name="'+name+'" value="'+esc(value==null?'':value)+'" '+(attrs||'')+'><p class="ferr" data-err="'+name+'" role="alert" hidden></p>'}
 function dateField(name,label,value,auto){return field(name,label,value,'type="date" min="2000-01-01" max="2100-12-31"'+(auto?' data-auto':''))}
 function sizeSelect(v){return '<label for="d-size">Size</label><select id="d-size" name="size">'+Object.keys(SIZES).map(function(k){return '<option value="'+k+'"'+(k===v?' selected':'')+'>'+(k==='raised'?'Raised accessible bed':k==='full'?'Full plot':'Half plot')+'</option>'}).join('')+'</select><p class="ferr" data-err="size" hidden></p>'}
@@ -297,15 +296,23 @@ function formDialog(title,body,okText,build,label){
   f.onsubmit=function(ev){ev.preventDefault();if(!tap())return;try{refreshDay();var next=act(state,build(values(f)),todayStr());dlg.close();commit(next,label)}catch(x){if(!x.bad)throw x;showErr(f,x)}}}
 function confirmDialog(title,msg,okText,run){openDialog(title,'<p>'+esc(msg)+'</p>','<button class="pri" type="submit">'+esc(okText)+'</button>');dlg.querySelector('form').onsubmit=function(ev){ev.preventDefault();if(!tap())return;try{run();dlg.close()}catch(x){if(!x.bad)throw x;showErr(dlg,x)}}}
 
+function pristine(){return state.sample&&!state.trying}
+/* samples are all or nothing: your own records never sit next to sample settings, names or history */
+function startOwn(){var e=emptyState(todayStr());delete $('setform').dataset.dirty;commit(e,'Samples cleared. This is your own garden.')}
+function gate(go,own){
+  if(!pristine()){go();return}
+  openDialog('These are samples','<p><b>Start your own garden</b> clears every sample: plots, people, the garden name, fee and hours.</p><p><b>Keep trying with samples</b> lets you change things here. All of it, including what you add, is a trial and goes when you start your own garden.</p>','<button type="button" class="pri" id="own">Start my own garden</button><button type="button" id="try">Keep trying with samples</button>');
+  $('own').onclick=function(){if(!tap())return;dlg.close();startOwn();if(own)own()};
+  $('try').onclick=function(){if(!tap())return;dlg.close();state.trying=true;save();render();lastTap=0;go();lastChange=Date.now()}}
 function message(person,plot,replyBy){var g=state.settings.gardenName||'our community garden';var what=plot.size==='raised'?'raised accessible bed':plot.size+' plot';
-  return 'Hi '+person.name.split(' ')[0]+',\n\nA '+what+' (plot '+plot.label+') at '+g+' is open and you are next on the waitlist for it. Would you like it?\n'+(state.settings.fee?'The season fee is '+fmtMoney(state.settings.fee)+'.\n':'')+'\nPlease reply by '+longDay(replyBy)+'. If we do not hear from you by then, the plot may be offered to the next person.\n\nThank you,\n'+g}
+  return (state.sample?'TRIAL with sample data. Do not send.\n\n':'')+'Hi '+person.name.split(' ')[0]+',\n\nA '+what+' (plot '+plot.label+') at '+g+' is open and you are next on the waitlist for it. Would you like it?\n'+(state.settings.fee?'The season fee is '+fmtMoney(state.settings.fee)+'.\n':'')+'\nPlease reply by '+longDay(replyBy)+'. If we do not hear from you by then, the plot may be offered to the next person.\n\nThank you,\n'+g}
 function copyText(el){var done=function(ok){$('copied').textContent=ok?'Copied. Paste it into your email or text message.':'Could not copy automatically. The text is selected: copy it by hand.'};el.focus();el.select();if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(el.value).then(function(){done(true)},function(){done(false)});else{var ok=false;try{ok=document.execCommand('copy')}catch(e){}done(ok)}}
 var msgBox='<label for="d-msg">Message to send yourself</label><textarea id="d-msg" rows="10" readonly></textarea><p class="soft" id="copied" role="status"></p><button type="button" id="copymsg">Copy message</button>';
 function offerDialog(plotId){
   refreshDay();var g=suggestions(state).find(function(x){return x.plot.id===plotId});if(!g||!g.person)return;var t=todayStr(),days=state.settings.replyDays;
-  formDialog('Offer plot '+g.plot.label+' to '+g.person.name,'<p class="soft">Contact: '+esc(g.person.contact||'none recorded')+'</p>'+dateField('made','Offered on',t,true)+dateField('replyBy','Reply by',addDays(t,days),true)+msgBox+'<p class="soft">Nextbed does not send anything. Copy the message, send it, then record the offer.</p>','Record offer',function(v){return {type:'offer',plotId:plotId,personId:g.person.id,made:v.made,replyBy:v.replyBy}},'Offer recorded: plot '+g.plot.label+' to '+g.person.name);
+  formDialog('Offer plot '+g.plot.label+' to '+g.person.name,'<p class="soft">Contact: '+esc(g.person.contact||'none recorded')+'</p>'+dateField('made','Offered on',t,true)+dateField('replyBy','Reply by',addDays(t,days),true)+'<div id="pastbox" hidden><p class="ferr">That reply-by date has already passed.</p><label class="check"><input type="checkbox" name="pastOk" value="1">Record it anyway: it shows as lapsed at once</label></div><p class="ferr" data-err="pastOk" role="alert" hidden></p>'+msgBox+'<p class="soft">Nextbed sends nothing to people on your list. Copy the message, send it yourself, then record the offer.</p>','Record offer',function(v){return {type:'offer',plotId:plotId,personId:g.person.id,made:v.made,replyBy:v.replyBy,pastOk:!!(v.pastOk&&v.pastOk.length)}},'Offer recorded: plot '+g.plot.label+' to '+g.person.name);
   var f=dlg.querySelector('form'),box=$('d-msg'),replyTouched=false;
-  function preview(){var r=f.replyBy.value,ok=parseDay(r)!==null&&parseDay(f.made.value)!==null&&r>=f.made.value;box.value=ok?message(g.person,g.plot,r):'';$('copymsg').disabled=!ok;$('copied').textContent=ok?'':'Fix the dates to see the message.'}
+  function preview(){var r=f.replyBy.value,gone=parseDay(r)!==null&&r<todayStr();$('pastbox').hidden=!gone;if(!gone)f.pastOk.checked=false;var ok=parseDay(r)!==null&&parseDay(f.made.value)!==null&&r>=f.made.value;box.value=ok?message(g.person,g.plot,r):'';$('copymsg').disabled=!ok;$('copied').textContent=ok?'':'Fix the dates to see the message.'}
   f.replyBy.addEventListener('input',function(){replyTouched=true;preview()});
   f.made.addEventListener('input',function(){if(!replyTouched&&parseDay(f.made.value)!==null){var r=addDays(f.made.value,days);if(parseDay(r)!==null)f.replyBy.value=r}preview()});
   $('copymsg').onclick=function(){copyText(box)};
@@ -314,7 +321,9 @@ function offerDialog(plotId){
 function messageDialog(offerId){var o=byId(state.offers,offerId);if(!o)return;openDialog('Offer message','<p class="soft">Contact: '+esc(byId(state.people,o.personId).contact||'none recorded')+'</p>'+msgBox);$('d-msg').value=message(byId(state.people,o.personId),byId(state.plots,o.plotId),o.replyBy);$('copymsg').onclick=function(){copyText($('d-msg'))}}
 
 var WHY={offer:function(i){return 'already has an offer for plot '+i},declined:function(i){return 'declined this plot on '+nice(i)},noreply:function(i){return 'did not answer for this plot (recorded '+nice(i)+')'},size:function(i){return 'does not take a '+(i==='raised'?'raised accessible bed':i+' plot')},hold:function(i){return 'on hold: '+i},taken:function(i){return 'suggested for plot '+i+' first'}};
-function passedHtml(list,more){if(!list.length)return '';return '<p class="soft">Passed over:</p><ul class="why">'+list.map(function(x){return '<li><b>'+x.pos+'. '+esc(x.name)+'</b> '+esc(WHY[x.code](x.info))+'</li>'}).join('')+(more?'<li>and '+more+' more</li>':'')+'</ul>'}
+function passedItem(x){return '<li><b>'+x.pos+'. '+esc(x.name)+'</b> '+esc(WHY[x.code](x.info))+'</li>'}
+function passedHtml(list,shown,unsaved){if(!list.length)return '';var rest=list.slice(shown);
+  return '<p class="soft">Passed over:</p><ul class="why">'+list.slice(0,shown).map(passedItem).join('')+'</ul>'+(rest.length?'<details><summary>Show '+rest.length+' more passed over</summary><ul class="why">'+rest.map(passedItem).join('')+'</ul></details>':'')+(unsaved?'<p class="soft">'+unsaved+' more were not kept in history.</p>':'')}
 function histText(h){var p=h.person,l=h.plot;
   switch(h.kind){
   case 'plot_added':return 'Plot '+l+' added';case 'plot_edited':return 'Plot '+l+' edited';case 'plot_retired':return 'Plot '+l+' removed from the garden';
@@ -324,21 +333,23 @@ function histText(h){var p=h.person,l=h.plot;
   case 'accepted':return p+' accepted plot '+l;case 'declined':return p+' declined plot '+l+(h.moved?' and moved to the end of the list':' and kept their place');
   case 'noreply':return p+' did not answer for plot '+l+(h.moved?' and moved to the end of the list':' and kept their place');
   case 'withdrawn':return 'Offer of plot '+l+' to '+p+' cancelled';case 'gave_up':return p+' gave up plot '+l;case 'renewed':return p+' renewed for '+h.info;
+  case 'paid':return p+' paid the season fee of '+fmtMoney(h.fee)+' on '+nice(h.paidOn);case 'unpaid':return 'Payment of '+fmtMoney(h.fee)+' by '+p+' (dated '+nice(h.paidOn)+') taken back: fee shows as owed';
   case 'new_season':return 'Season '+h.info+' started';case 'hours':return p+' logged '+h.info}return h.kind}
-function histHtml(list){if(!list.length)return '<p class="soft">Nothing yet.</p>';return list.slice().reverse().map(function(h){return '<div class="card" style="margin-bottom:8px"><p><span class="soft">'+nice(h.date)+'</span><br>'+esc(histText(h))+'</p>'+(h.passed?passedHtml(h.passed,h.more):'')+'</div>'}).join('')}
+function histHtml(list){if(!list.length)return '<p class="soft">Nothing yet.</p>';return list.slice().reverse().map(function(h){return '<div class="card" style="margin-bottom:8px"><p><span class="soft">'+nice(h.date)+'</span><br>'+esc(histText(h))+'</p>'+(h.passed?passedHtml(h.passed,8,h.more):'')+'</div>'}).join('')}
 function btn(act,id,label,cls){return '<button type="button" class="'+(cls||'')+'" data-act="'+act+'" data-id="'+id+'">'+esc(label)+'</button>'}
 
 var histLimit=50;
 function render(){
   shownDay=todayStr();var v=view(state,shownDay),T=v.totals;
-  $('samplebar').hidden=!hasSample(state);
+  $('samplebar').hidden=!state.sample;
+  $('sampletext').innerHTML=state.trying?'<b>Trial with sample data.</b> Everything here, including what you add, is cleared when you start your own garden.':'<b>Sample data.</b> These people and plots are made up so you can try it.';
   document.querySelectorAll('nav button').forEach(function(b){if(b.dataset.tab===tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   ['next','waitlist','plots','gardeners','history','settings'].forEach(function(k){$('v-'+k).hidden=k!==tab});
   /* who's next */
   var liveCards=v.live.slice().sort(function(a,b){return b.lapsed-a.lapsed}).map(function(x){var o=x.offer;return '<article class="card'+(x.lapsed?' lapsed':'')+'"><h3>Plot '+esc(x.plot.label)+' <span class="tag">'+sizeName(x.plot.size)+'</span>'+(x.lapsed?'<span class="tag warn">Lapsed: no answer by the reply-by date</span>':'<span class="tag">Offered, waiting</span>')+'</h3><p class="name">'+esc(x.person.name)+'</p><p>Offered '+nice(o.made)+'. '+(x.lapsed?'Reply-by date was ':'Reply by ')+'<b>'+longDay(o.replyBy)+'</b>.</p><p class="soft">'+esc(x.person.contact)+'</p><div class="row">'+btn('accepted',o.id,'Accepted','pri')+btn('declined',o.id,'Declined')+(x.lapsed?btn('noreply',o.id,'Confirm no answer'):'')+btn('msg',o.id,'Message')+btn('withdrawn',o.id,'Cancel offer','danger')+'</div></article>'}).join('');
   var sugCards=v.suggestions.map(function(g){var pl=g.plot,h='<article class="card"><h3>Plot '+esc(pl.label)+' <span class="tag">'+sizeName(pl.size)+'</span></h3><p class="soft">Open since '+nice(pl.openSince)+'</p>';
-    if(g.person)h+='<p class="name">'+esc(g.person.name)+'</p><p>First on the list who can be offered this plot: position '+g.pos+' of '+T.waiting+', joined '+nice(g.person.joined)+(g.person.movedOn?', moved to the end on '+nice(g.person.movedOn):'')+'.</p>'+passedHtml(g.passed.slice(0,8),Math.max(0,g.passed.length-8))+'<div class="row">'+btn('offer',pl.id,'Offer this plot','pri')+btn('plothist',pl.id,'Plot history')+'</div>';
-    else h+='<p><b>Nobody on the list can be offered this plot now.</b></p>'+passedHtml(g.passed.slice(0,30),Math.max(0,g.passed.length-30))+(g.passed.length?'':'<p class="soft">The waitlist is empty.</p>')+'<div class="row">'+btn('plothist',pl.id,'Plot history')+'</div>';
+    if(g.person)h+='<p class="name">'+esc(g.person.name)+'</p><p>First on the list who can be offered this plot: position '+g.pos+' of '+T.waiting+', joined '+nice(g.person.joined)+(g.person.movedOn?', moved to the end on '+nice(g.person.movedOn):'')+'.</p>'+passedHtml(g.passed,8)+'<div class="row">'+btn('offer',pl.id,'Offer this plot','pri')+btn('plothist',pl.id,'Plot history')+'</div>';
+    else h+='<p><b>Nobody on the list can be offered this plot now.</b></p>'+passedHtml(g.passed,8)+(g.passed.length?'':'<p class="soft">The waitlist is empty.</p>')+'<div class="row">'+btn('plothist',pl.id,'Plot history')+'</div>';
     return h+'</article>'}).join('');
   $('v-next').innerHTML='<div class="totals" aria-label="Totals"><span><b>'+T.open+'</b>open</span><span><b>'+T.offer+'</b>on offer</span><span><b>'+T.lapsed+'</b>lapsed</span><span><b>'+T.gardened+'</b>gardened</span><span><b>'+T.waiting+'</b>waiting</span><span><b>'+T.held+'</b>on hold</span></div>'+
     (v.live.length?'<h2>Asked, waiting for an answer</h2><div class="grid">'+liveCards+'</div>':'')+'<h2>Empty plots: who is next</h2>'+
@@ -352,13 +363,13 @@ function render(){
   /* gardeners */
   var nr=v.gardeners.filter(function(g){return !g.renewed});
   $('v-gardeners').innerHTML='<h2>Gardeners, season '+state.settings.season+'</h2><div class="totals"><span><b>'+T.notRenewed+'</b>not renewed yet</span><span><b>'+T.owing+'</b>owe the fee ('+fmtMoney(T.owed)+')</span><span><b>'+T.short+'</b>short on hours</span></div><h2>Not renewed yet</h2>'+(nr.length?'<ul>'+nr.map(function(g){return '<li>'+esc(g.person.name)+' (plot '+esc(g.plot.label)+')</li>'}).join('')+'</ul>':'<p>Everyone listed has renewed.</p>')+'<div class="row">'+btn('newseason','','Start season '+(state.settings.season+1))+'</div><h2>All gardeners</h2><div class="grid">'+
-    (v.gardeners.map(function(g){var p=g.person;return '<article class="card"><h3>'+esc(p.name)+' <span class="tag">Plot '+esc(g.plot.label)+'</span>'+(g.renewed?'':'<span class="tag warn">Not renewed</span>')+'</h3><p>Fee '+fmtMoney(p.fee)+': '+(p.paidOn?'paid '+nice(p.paidOn):p.fee?'<b>owed</b>':'nothing owed')+'</p><p>Work hours: '+fmtH(g.logged)+' logged of '+fmtH(p.reqQ)+' required'+(g.short?', <b>'+fmtH(g.short)+' short</b>':'')+'</p><p class="soft">'+esc(p.contact)+(p.note?' · '+esc(p.note):'')+'</p><div class="row">'+btn('hours',p.id,'Log hours','pri')+(p.paidOn||!p.fee?'':btn('paid',p.id,'Mark fee paid'))+(g.renewed?'':btn('renew',p.id,'Mark renewed'))+btn('editgardener',p.id,'Edit')+btn('personhist',p.id,'History')+btn('giveup',p.id,'Gives up plot','danger')+'</div></article>'}).join('')||'<p>No gardeners yet. Use "Enter current gardener" on a plot.</p>')+'</div>';
+    (v.gardeners.map(function(g){var p=g.person;return '<article class="card"><h3>'+esc(p.name)+' <span class="tag">Plot '+esc(g.plot.label)+'</span>'+(g.renewed?'':'<span class="tag warn">Not renewed</span>')+'</h3><p>Fee '+fmtMoney(p.fee)+': '+(p.paidOn?'paid '+nice(p.paidOn):p.fee?'<b>owed</b>':'nothing owed')+'</p><p>Work hours in '+state.settings.season+': '+fmtH(g.logged)+' logged of '+fmtH(p.reqQ)+' required'+(g.short?', <b>'+fmtH(g.short)+' short</b>':'')+'</p><p class="soft">'+esc(p.contact)+(p.note?' · '+esc(p.note):'')+'</p><div class="row">'+btn('hours',p.id,'Log hours','pri')+(p.paidOn||!p.fee?'':btn('paid',p.id,'Mark fee paid'))+(g.renewed?'':btn('renew',p.id,'Mark renewed'))+btn('editgardener',p.id,'Edit')+btn('personhist',p.id,'History')+btn('giveup',p.id,'Gives up plot','danger')+'</div></article>'}).join('')||'<p>No gardeners yet. Use "Enter current gardener" on a plot.</p>')+'</div>';
   /* history */
   var past=state.people.filter(function(p){return p.status==='former'||p.status==='removed'});
   $('v-history').innerHTML='<h2>History</h2><p class="soft">For one plot or person, use the History button on their card.</p>'+(past.length?'<p>Former gardeners and removed people:</p><div class="row">'+past.slice(-60).map(function(p){return btn('personhist',p.id,p.name)}).join('')+'</div>':'')+'<h2>Latest entries</h2>'+histHtml(state.history.slice(-histLimit))+(state.history.length>histLimit?btn('more','','Show older entries'):'');
   var f=$('setform');if(!f.dataset.dirty){var t=state.settings;f.gardenName.value=t.gardenName;f.replyDays.value=t.replyDays;f.onDecline.value=t.onDecline;f.onNoReply.value=t.onNoReply;f.fee.value=(t.fee/100).toFixed(2);f.hours.value=fmtH(t.reqQ)}
   $('printarea').innerHTML=publicHtml(v)}
-function publicHtml(v){return '<h2>'+esc(state.settings.gardenName||'Community garden')+': waitlist</h2><p>As of '+nice(shownDay)+'. Initials only.</p><table><thead><tr><th>Position</th><th>Initials</th></tr></thead><tbody>'+v.queue.map(function(x){return '<tr><td>'+x.pos+'</td><td>'+esc(x.initials)+'</td></tr>'}).join('')+'</tbody></table>'}
+function publicHtml(v){return '<h2>'+esc(state.settings.gardenName||'Community garden')+': waitlist'+(state.sample?' (trial with sample data)':'')+'</h2><p>As of '+nice(shownDay)+'. Initials only.</p><table><thead><tr><th>Position</th><th>Initials</th></tr></thead><tbody>'+v.queue.map(function(x){return '<tr><td>'+x.pos+'</td><td>'+esc(x.initials)+'</td></tr>'}).join('')+'</tbody></table>'}
 function csvCell(x){var s=String(x);if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}
 function download(name,type,body){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body],{type:type}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},1000)}
 
@@ -370,7 +381,7 @@ noreply:function(id){quick({type:'outcome',offerId:id,result:'noreply'},'Recorde
 withdrawn:function(id){quick({type:'outcome',offerId:id,result:'withdrawn'},'Offer cancelled')},
 release:function(id){quick({type:'release',id:id},'Hold ended')},
 renew:function(id){quick({type:'renew',id:id},'Marked renewed')},
-paid:function(id){var p=byId(state.people,id);if(!p)return;formDialog('Fee paid by '+p.name,dateField('paidOn','Paid on',todayStr(),true),'Mark paid',function(v){need(v.paidOn!=='','paidOn','Enter the date paid.');return {type:'editGardener',id:id,name:p.name,contact:p.contact,note:p.note,fee:(p.fee/100).toFixed(2),hours:fmtH(p.reqQ),paidOn:v.paidOn}},'Fee marked paid')},
+paid:function(id){var p=byId(state.people,id);if(!p)return;formDialog('Fee paid by '+p.name,dateField('paidOn','Paid on',todayStr(),true),'Mark paid',function(v){return {type:'markPaid',id:id,paidOn:v.paidOn}},'Fee marked paid')},
 addperson:function(){formDialog('Add to waitlist',field('name','Name','','maxlength="80" autocomplete="off"')+field('contact','Email or phone','','maxlength="120" autocomplete="off"')+dateField('joined','Date joined',todayStr(),true)+sizeChecks(['full','half'])+field('note','Note (optional)','','maxlength="300"'),'Add',function(v){v.type='addPerson';return v},'Added to the waitlist')},
 editperson:function(id){var p=byId(state.people,id);if(!p)return;formDialog('Edit '+p.name,field('name','Name',p.name,'maxlength="80"')+field('contact','Email or phone',p.contact,'maxlength="120"')+dateField('joined','Date joined',p.joined)+sizeChecks(p.accepts)+field('note','Note (optional)',p.note,'maxlength="300"'),'Save',function(v){v.type='editPerson';v.id=id;return v},'Saved')},
 hold:function(id){var p=byId(state.people,id);if(!p)return;formDialog('Hold '+p.name,'<p>They keep their place and are skipped until you end the hold.</p>'+field('reason','Reason','','maxlength="200"'),'Put on hold',function(v){return {type:'hold',id:id,reason:v.reason}},'Put on hold')},
@@ -380,30 +391,38 @@ editplot:function(id){var p=byId(state.plots,id);if(!p)return;formDialog('Edit p
 retire:function(id){var p=byId(state.plots,id);if(!p)return;confirmDialog('Remove plot '+p.label+'?','It disappears from the lists. Its history is kept.','Remove plot',function(){apply({type:'retirePlot',id:id},'Plot removed')})},
 addgardener:function(id){var p=byId(state.plots,id);if(!p)return;formDialog('Current gardener of plot '+p.label,'<p class="soft">For people who already garden here. New people should come from the waitlist.</p>'+field('name','Name','','maxlength="80"')+field('contact','Email or phone','','maxlength="120"')+field('note','Note (optional)','','maxlength="300"'),'Save gardener',function(v){v.type='addGardener';v.plotId=id;return v},'Gardener entered')},
 editgardener:function(id){var p=byId(state.people,id);if(!p)return;formDialog('Edit '+p.name,field('name','Name',p.name,'maxlength="80"')+field('contact','Email or phone',p.contact,'maxlength="120"')+field('fee','Season fee',(p.fee/100).toFixed(2),'inputmode="decimal"')+dateField('paidOn','Fee paid on (blank = owed)',p.paidOn||'')+field('hours','Work hours required',fmtH(p.reqQ),'inputmode="decimal"')+field('note','Note (optional)',p.note,'maxlength="300"'),'Save',function(v){v.type='editGardener';v.id=id;return v},'Saved')},
-hours:function(id){var p=byId(state.people,id);if(!p)return;formDialog('Log hours for '+p.name,dateField('date','Date worked',todayStr(),true)+field('hours','Hours (quarter-hour steps)','','inputmode="decimal"'),'Log hours',function(v){return {type:'logHours',id:id,date:v.date,hours:v.hours}},'Hours logged')},
+hours:function(id){var p=byId(state.people,id);if(!p)return;formDialog('Log hours for '+p.name,dateField('date','Date worked',todayStr(),true)+field('hours','Hours (quarter-hour steps)','','inputmode="decimal"')+'<p class="ferr" id="seasonnote" role="status"></p>','Log hours',function(v){return {type:'logHours',id:id,date:v.date,hours:v.hours}},'Hours logged');
+  var f=dlg.querySelector('form');function note(){var d=f.date.value,n=$('seasonnote');n.textContent=parseDay(d)!==null&&seasonOf(d)!==state.settings.season?'This date counts toward season '+seasonOf(d)+', not the current season '+state.settings.season+'.':''}f.date.addEventListener('input',note);dlgTick=function(){if(f.date.hasAttribute('data-auto'))f.date.value=todayStr();note()};note()},
 giveup:function(id){var p=byId(state.people,id);if(!p)return;confirmDialog(p.name+' gives up their plot?','The plot becomes open and goes to Who\'s next. Their history is kept.','Open the plot',function(){apply({type:'giveUp',id:id},'Plot is now open')})},
-newseason:function(){confirmDialog('Start season '+(state.settings.season+1)+'?','Every gardener shows as not renewed, fees show as owed and logged hours start again at zero.','Start new season',function(){apply({type:'newSeason'},'New season started')})},
+newseason:function(){confirmDialog('Start season '+(state.settings.season+1)+'?','Every gardener shows as not renewed and fees show as owed. Only hours dated in '+(state.settings.season+1)+' count toward the new season.','Start new season',function(){apply({type:'newSeason'},'New season started')})},
 plothist:function(id){var p=byId(state.plots,id);if(p)openDialog('History of plot '+p.label,histHtml(plotHistory(state,id)))},
 personhist:function(id){var p=byId(state.people,id);if(p)openDialog('History of '+p.name,'<p class="soft">Includes offers where they were passed over, and why.</p>'+histHtml(personHistory(state,id)))},
 public:function(){refreshDay();openDialog('Public waitlist',publicHtml(view(state,todayStr())),'<button type="button" class="pri" id="doprint">Print</button>');$('doprint').onclick=function(){window.print()}},
-csv:function(){refreshDay();var rows=[['Position','Name','Contact','Joined','Sizes','Hold reason','Note']].concat(view(state,todayStr()).queue.map(function(x){var p=x.person;return [x.pos,p.name,p.contact,p.joined,p.accepts.map(sizeName).join('; '),p.hold?p.hold.reason:'',p.note]}));download('nextbed-waitlist-'+todayStr()+'.csv','text/csv;charset=utf-8','\ufeff'+rows.map(function(r){return r.map(csvCell).join(',')}).join('\r\n'))},
+csv:function(){refreshDay();var rows=[['Position','Name','Contact','Joined','Sizes','Hold reason','Note']].concat(view(state,todayStr()).queue.map(function(x){var p=x.person;return [x.pos,p.name,p.contact,p.joined,p.accepts.map(sizeName).join('; '),p.hold?p.hold.reason:'',p.note]}));download('nextbed-'+(state.sample?'TRIAL-':'')+'waitlist-'+todayStr()+'.csv','text/csv;charset=utf-8','\ufeff'+rows.map(function(r){return r.map(csvCell).join(',')}).join('\r\n'))},
 more:function(){histLimit+=100;render()}
 };
-document.querySelector('.wrap').addEventListener('click',function(ev){var b=ev.target.closest('button[data-act]');if(b){refreshDay();HANDLERS[b.dataset.act](b.dataset.id)}});
+var CHANGES=['offer','accepted','declined','noreply','withdrawn','release','renew','paid','addperson','editperson','hold','remove','addplot','editplot','retire','addgardener','editgardener','hours','giveup','newseason'];
+document.querySelector('.wrap').addEventListener('click',function(ev){var b=ev.target.closest('button[data-act]');if(!b)return;refreshDay();var a=b.dataset.act,id=b.dataset.id,run=function(){HANDLERS[a](id)};
+  if(CHANGES.indexOf(a)<0)run();else gate(run,a==='addplot'||a==='addperson'?run:null)});
 function go(t){tab=['next','waitlist','plots','gardeners','history','settings'].indexOf(t)>=0?t:'next';render()}
 document.querySelectorAll('nav button').forEach(function(b){b.onclick=function(){if(tab===b.dataset.tab)return;try{window.history.pushState(null,'','#'+b.dataset.tab)}catch(e){}go(b.dataset.tab)}});
 window.addEventListener('popstate',function(){if(dlg.open)dlg.close();go(location.hash.slice(1))});
-$('clearsample').onclick=function(){if(!tap())return;commit(clearSample(state),'Sample data cleared')};
+$('clearsample').onclick=function(){if(!state.trying){if(tap())startOwn();return}
+  confirmDialog('Start your own garden?','This removes the samples and everything you added or changed while trying. Export a backup first if you want a copy. You can undo right after.','Clear and start',startOwn)};
 var sf=$('setform');
 sf.addEventListener('input',function(){sf.dataset.dirty='1';$('seterr').hidden=true});
-sf.onsubmit=function(ev){ev.preventDefault();if(!tap())return;var v=values(sf);v.type='settings';try{refreshDay();var next=act(state,v,todayStr());delete sf.dataset.dirty;$('seterr').hidden=true;commit(next,'Settings saved')}catch(x){if(!x.bad)throw x;var names={gardenName:'Garden name',replyDays:'Days to reply',fee:'Season fee',hours:'Work hours'};$('seterr').textContent=(names[x.field]?names[x.field]+': ':'')+x.message;$('seterr').hidden=false;if(sf[x.field])sf[x.field].focus()}};
+sf.onsubmit=function(ev){ev.preventDefault();if(!tap())return;var v=values(sf);v.type='settings';
+  var send=function(e){try{refreshDay();var next=act(state,e,todayStr());delete sf.dataset.dirty;$('seterr').hidden=true;commit(next,'Settings saved')}catch(x){if(!x.bad)throw x;var names={gardenName:'Garden name',replyDays:'Days to reply',fee:'Season fee',hours:'Work hours'};$('seterr').textContent=(names[x.field]?names[x.field]+': ':'')+x.message;$('seterr').hidden=false;if(sf[x.field])sf[x.field].focus()}};
+  /* starting your own garden from here keeps only the fields you actually changed, never the sample values */
+  var t=state.settings,shown={gardenName:t.gardenName,replyDays:String(t.replyDays),onDecline:t.onDecline,onNoReply:t.onNoReply,fee:(t.fee/100).toFixed(2),hours:fmtH(t.reqQ)};
+  gate(function(){send(v)},function(){var e=emptyState(todayStr()).settings,o={type:'settings',gardenName:'',replyDays:String(e.replyDays),onDecline:e.onDecline,onNoReply:e.onNoReply,fee:'0',hours:'0'};for(var k in shown)if(v[k]!==shown[k])o[k]=v[k];send(o)})};
 $('export').onclick=function(){refreshDay();download('nextbed-backup-'+todayStr()+'.json','application/json',JSON.stringify(state))};
 $('import').onchange=function(){var file=this.files[0];this.value='';if(!file)return;$('imperr').hidden=true;
   var fail=function(m){$('imperr').textContent=m;$('imperr').hidden=false};
   if(file.size>40e6){fail('That file is too large to be a Nextbed backup. Nothing was changed.');return}
   var r=new FileReader();r.onerror=function(){fail('Could not read that file. Nothing was changed.')};
   r.onload=function(){var s;try{s=validate(JSON.parse(r.result))}catch(x){fail(x.bad?x.message:'That file is not valid JSON. Nothing was changed.');return}
-    confirmDialog('Replace everything with this backup?','The backup has '+activePlots(s).length+' plots and '+s.people.length+' people. It replaces what is on this device. You can undo right after.','Replace',function(){delete sf.dataset.dirty;commit(s,'Backup imported')})};
+    confirmDialog('Replace everything with this backup?',(s.sample?'This backup is a trial with sample data. ':'')+'The backup has '+activePlots(s).length+' plots and '+s.people.length+' people. It replaces what is on this device. You can undo right after.','Replace',function(){delete sf.dataset.dirty;commit(s,'Backup imported')})};
   r.readAsText(file)};
 function refreshDay(){if(todayStr()===shownDay)return;if(!stored&&!undos.length)state=sampleState(todayStr());render();if(dlg.open){if(dlgTick)dlgTick();else dlg.querySelectorAll('input[data-auto]').forEach(function(i){i.value=todayStr()})}}
 setInterval(refreshDay,60000);window.addEventListener('focus',refreshDay);document.addEventListener('visibilitychange',refreshDay);

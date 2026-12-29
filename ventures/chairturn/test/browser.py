@@ -10,8 +10,10 @@ def ok(name, cond, extra=''):
     (passed if cond else failed).append(name)
     if not cond: print('FAIL', name, str(extra)[:400])
 
-def fmt(t): return f"{(t // 60) % 12 or 12}:{t % 60:02d} {'AM' if t < 720 else 'PM'}"
-def rng(a, b): return (fmt(a)[:-3] if (a < 720) == (b < 720) else fmt(a)) + '\u2013' + fmt(b)
+def fmt(t):
+    day = t // 1440
+    return f"{(t // 60) % 12 or 12}:{t % 60:02d} {'AM' if t % 1440 < 720 else 'PM'}" + (' next day' if day == 1 else f' +{day} days' if day else '')
+def rng(a, b): return (re.sub(r' [AP]M.*$', '', fmt(a)) if a // 720 == b // 720 else fmt(a)) + '\u2013' + fmt(b)
 
 def page(b, when=dt.datetime(2026, 12, 29, 12, 0), w=1440, h=900, init=None):
     ctx = b.new_context(viewport={'width': w, 'height': h}, accept_downloads=True)
@@ -44,8 +46,6 @@ def with_data(b, weddings, **k):
     payload = json.dumps(dict(app='chairturn', v=1, sampleGone=True, currentId=weddings[0]['id'], weddings=weddings))
     return page(b, init=f'if(!sessionStorage.getItem("seeded")){{localStorage.setItem("{KEY}",{json.dumps(payload)});sessionStorage.setItem("seeded","1")}}', **k)
 
-def short(t): return t[:15] + '\u2026' if len(t) > 16 else t
-
 def screen_matches(pg, label):
     """every number on screen against the engine run on the same data"""
     data = pg.evaluate("""()=>{const s=JSON.parse(localStorage.getItem('chairturn.v1'));return s.weddings.find(w=>w.id===s.currentId)||s.weddings[0]}""")
@@ -57,7 +57,7 @@ def screen_matches(pg, label):
     chair = sum(p['hair'] + p['makeup'] for p in data['people'])
     spare = data['readyBy'] - done
     s = text(pg, '#summary')
-    ok(label + ' summary', s == f"Last chair done {fmt(done)}. Ready-by {fmt(data['readyBy'])} (buffer {data['buffer']} min). " + (f'{spare} min to spare. ' if spare >= 0 else f'{-spare} min past ready-by. ') + f"{len(data['people'])} faces, {chair} min of chair time.", s)
+    ok(label + ' summary', s == f"Last chair done {fmt(done)}. Ready-by {fmt(data['readyBy'])} (buffer {data['buffer']} min). " + (f'{spare} min to spare. ' if spare >= 0 else f'{-spare} min past ready-by. ') + f"{len(data['people'])} {'face' if len(data['people']) == 1 else 'faces'}, {chair} min of chair time.", s)
     P = {p['id']: p for p in data['people']}; A = {a['id']: a for a in data['artists']}
     lanes = pg.locator('.lanes .job').all()
     ok(label + ' chair count', len(lanes) == len(jobs), (len(lanes), len(jobs)))
@@ -74,7 +74,7 @@ def screen_matches(pg, label):
     got = sorted((t[0], t[1].replace(' (bride)', ''), t[2], t[3]) for t in trs if not t[1].startswith('Break'))
     last = {}
     for x in jobs: last[x['p']] = max(last.get(x['p'], 0), x['end'])
-    want = sorted((rng(x['start'], x['end']), P[x['p']]['name'], ('Hair' if x['s'] == 'H' else 'Makeup') + ', ' + short(A[x['a']]['name']), fmt(x['end'])[:-3] if last[x['p']] == x['end'] else '') for x in jobs)
+    want = sorted((rng(x['start'], x['end']), P[x['p']]['name'], ('Hair' if x['s'] == 'H' else 'Makeup') + ', ' + A[x['a']]['name'], fmt(x['end']) if last[x['p']] == x['end'] else '') for x in jobs)
     ok(label + ' sheet rows', got == want, (got[:3], want[:3]))
     tap(pg, '#copyBtn'); copy = pg.input_value('#copyArea'); pg.keyboard.press('Escape')
     ok(label + ' esc closes dialog', not pg.evaluate("document.getElementById('dlg').open"))
@@ -284,6 +284,58 @@ with sync_playwright() as pw:
     pg = page(b, init=f'if(!sessionStorage.getItem("s")){{localStorage.setItem("{KEY}","{{oops");sessionStorage.setItem("s","1")}}')
     ok('corrupt storage warned, untouched on boot', pg.is_visible('#storeWarn') and pg.evaluate(f'localStorage.getItem("{KEY}")') == '{oops')
     tap(pg, '#newW'); ok('corrupt copy kept aside', pg.evaluate(f'localStorage.getItem("{KEY}.unreadable")') == '{oops')
+    pg.close()
+
+    # review regressions: the engine in the browser
+    reg = json.loads((pathlib.Path(__file__).parent / 'regressions.json').read_text())
+    pg = page(b)
+    for c in reg:
+        r = pg.evaluate('w=>CT.schedule(w)', c['w'])
+        # "latest" in the file is the true latest first start, from CP-SAT
+        ok('regression: ' + c['name'], r['ok'] and r['firstStart'] <= c['latest'] and (not r['proven'] or r['firstStart'] == c['latest']), (r.get('kind'), r.get('firstStart'), r.get('proven')))
+    pg.close()
+
+    # one chair, one face: no changeover after the last face
+    w, P = wedding(readyBy=600, buffer=0, gap=30, rule='none')
+    w['artists'][0]['arrive'] = 540; w['people'] = [P(1, 'Solo', 'bride', 90, 0)]
+    pg = with_data(b, [w])
+    ok('chair time figures', 'needs at least 90 min of chair time, but the team has 60 (short 30 min)' in text(pg, '#result'), text(pg, '#result'))
+    pg.close()
+
+    # running late past midnight
+    w, P = wedding(readyBy=1435, buffer=0, rule='none')
+    w['artists'][0]['arrive'] = 1260; w['people'] = [P(1, 'Night', 'bride', 0, 60)]
+    pg = with_data(b, [w])
+    tap(pg, '.lanes .job[data-job="p1:M"]'); pg.fill('#lateMin', '240'); tap(pg, '#lateGo')
+    ok('past midnight headline', text(pg, '#first') == 'First face in the chair at 2:55 AM next day', text(pg, '#first'))
+    screen_matches(pg, 'past midnight')
+    ok('past midnight latebox', 'finishes 3:55 AM next day' in text(pg, '#latebox'), text(pg, '#latebox'))
+    pg.close()
+
+    # similar long artist names stay different on the sheet
+    w, P = wedding()
+    w['artists'] = [dict(id='a1', name='Alexandra Johnson A', skill='B', arrive=300), dict(id='a2', name='Alexandra Johnson B', skill='B', arrive=300)]
+    pg = with_data(b, [w])
+    sheet = pg.evaluate("[...document.querySelectorAll('#sheet tbody td:nth-child(3)')].map(e=>e.textContent)")
+    ok('artist names not cut', {x.split(', ')[1] for x in sheet} == {'Alexandra Johnson A', 'Alexandra Johnson B'}, sheet)
+    pg.close()
+
+    # time limit on a slowed-down processor
+    hard = []
+    for n, gap, ready in ((16, 15, 720), (16, 10, 840), (14, 30, 660)):
+        w, P = wedding(readyBy=ready, gap=gap, rule='second')
+        w['artists'] = [dict(id=f'a{i}', name=f'A{i}', skill='HMBB'[i], arrive=240 + 35 * i) for i in range(4)]
+        w['people'] = [P(i, f'P{i}', 'bride' if i == 0 else 'bridesmaid', 25 + 5 * (i * 7 % 9), 20 + 5 * (i * 5 % 11)) for i in range(n)]
+        hard.append(w)
+    pg = b.new_page(); pg.goto(APP)
+    pg.context.new_cdp_session(pg).send('Emulation.setCPUThrottlingRate', {'rate': 6})
+    worst = 0
+    for w in hard:
+        ms = pg.evaluate("w=>{const t=performance.now();CT.schedule(w);return performance.now()-t}", w)
+        worst = max(worst, ms)
+    ok('time limit holds at 6x slower CPU (under 4.5 s)', worst < 4500, worst); print('worst ms at 6x throttle', round(worst))
+    r = pg.evaluate("w=>CT.schedule(w,{search:0,fix:0})", hard[0])
+    ok('out of time claims nothing', (r['ok'] and not r['proven']) or (not r['ok'] and not r['proven'] and not r['fixes']), r)
     pg.close()
 
     # maximum data: widths, speed, one printed page

@@ -1,0 +1,521 @@
+<style>
+:root{--bg:#fff;--fg:#222629;--muted:#545b62;--line:#c9ced3;--soft:#f3f4f5;--accent:#1f4e79;--on-accent:#fff;--bad:#9b1c1c;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:12px 14px 110px;overflow-wrap:anywhere}
+h1{font-size:1.35rem;margin:0}
+h2{font-size:1.1rem;margin:22px 0 8px}
+p{margin:6px 0}
+.muted{color:var(--muted);font-size:.93rem}
+.box{border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0}
+#answer{border:2px solid var(--accent)}
+#headline{font-size:1.2rem;font-weight:700;margin:0}
+button,.file{font:inherit;min-height:44px;min-width:44px;padding:8px 14px;border:1px solid var(--accent);border-radius:8px;background:var(--bg);color:var(--accent);cursor:pointer}
+button.main{background:var(--accent);color:var(--on-accent)}
+button:disabled{border-color:var(--line);color:var(--muted);cursor:default}
+input,textarea,select{font:inherit;font-size:16px;width:100%;min-height:44px;padding:8px;border:1px solid var(--muted);border-radius:8px;background:var(--bg);color:var(--fg)}
+input[type=checkbox]{width:24px;height:24px;min-height:0;flex:none;margin:0}
+textarea{min-height:110px;resize:vertical}
+label{display:block;font-weight:600;margin:8px 0 3px}
+label.check{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:400}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+.row>div{flex:1 1 130px}
+.err{color:var(--bad);font-weight:600;font-size:.93rem}
+.err:empty,.note:empty{display:none}
+.tag{display:inline-block;border:1px solid var(--muted);border-radius:20px;padding:0 8px;font-size:.82rem;color:var(--muted)}
+summary{min-height:44px;padding:10px 0;cursor:pointer;color:var(--accent)}
+#bar{position:fixed;left:0;right:0;bottom:0;background:var(--soft);border-top:1px solid var(--line);padding:8px 14px}
+#bar div{max-width:692px;margin:0 auto;display:flex;gap:10px;align-items:center;justify-content:space-between}
+#msg{font-size:.93rem}
+.warn{background:var(--soft);border-color:var(--bad)}
+ul{padding-left:20px;margin:6px 0}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+[hidden]{display:none!important}
+#answer h2{margin-top:14px}li{margin:6px 0}
+.row>.wide{flex-basis:100%}
+</style>
+<main class="wrap">
+<h1>While You're Here</h1>
+<p>Your pro bills a minimum. See which other repairs fit in the time you are already paying for.</p>
+<p class="muted">Your list stays only on this device, in this browser. It is not uploaded.</p>
+<div id="storewarn" class="box warn" role="alert" hidden></div>
+<div id="damaged" class="box warn" role="alert" hidden>
+<p>The saved data could not be read. It has not been changed. Download it before you start fresh.</p>
+<button type="button" data-act="dlbad">Download damaged data</button>
+<button type="button" data-act="fresh">Start fresh</button>
+</div>
+<div id="samplebar" class="box" hidden><p>Items marked "sample" are made up, to show how it works.</p><button type="button" data-act="clearsample">Clear sample data</button></div>
+<label for="f-trade">This visit is with</label><select id="f-trade"></select>
+<section id="answer" class="box" aria-live="polite"></section>
+<p class="box muted" id="disclaimer">Times are your own guesses from what a pro told you. Ask the pro before booking. This is not a safety or code judgment. Anything about gas, electrical or structural work goes to a licensed pro. This page does not find or book anyone.</p>
+
+<h2>What this pro charges</h2>
+<div class="box" id="termsbox">
+<div class="row">
+<div><label for="t-fee">Call-out / trip fee ($)</label><input id="t-fee" data-term="fee" inputmode="decimal" autocomplete="off"><p class="err" id="e-fee"></p></div>
+<div><label for="t-rate">Hourly rate ($)</label><input id="t-rate" data-term="rate" inputmode="decimal" autocomplete="off"><p class="err" id="e-rate"></p></div>
+</div>
+<div class="row">
+<div><label for="t-min">Minimum billed (minutes)</label><input id="t-min" data-term="min" inputmode="numeric" autocomplete="off"><p class="err" id="e-min"></p></div>
+<div><label for="t-step">Then billed in steps of (minutes)</label><input id="t-step" data-term="step" inputmode="numeric" autocomplete="off"><p class="err" id="e-step"></p></div>
+</div>
+<label for="t-date">Visit date (optional)</label><input id="t-date" data-term="date" type="date" min="2000-01-01" max="2100-12-31"><p class="err" id="e-date"></p>
+<p class="muted" id="termsnote"></p>
+</div>
+
+<h2>Jobs for this pro</h2>
+<p class="muted">Tick the main job or jobs you are booking the visit for.</p>
+<div id="jobs"></div>
+
+<h2>Add a job</h2>
+<div class="box" id="addbox">
+<label for="a-name">Job</label><input id="a-name" data-draft="name" autocomplete="off">
+<label for="a-trade">Type of pro</label><input id="a-trade" data-draft="trade" list="trades" autocomplete="off" placeholder="Handyman, Plumber..."><datalist id="trades"></datalist>
+<div class="row">
+<div><label for="a-mins">Minutes the pro estimated</label><input id="a-mins" data-draft="mins" inputmode="numeric" autocomplete="off"></div>
+<div><label for="a-pri">Priority</label><select id="a-pri" data-draft="pri"><option value="1">Must</option><option value="2">Soon</option><option value="3">Someday</option></select></div>
+</div>
+<p class="err" id="e-add"></p>
+<button type="button" class="main" data-act="add">Add job</button>
+</div>
+
+<h2>Copy list for the pro</h2>
+<div class="box">
+<textarea id="protext" readonly rows="9" aria-label="List for the pro"></textarea>
+<button type="button" class="main" data-act="copy" id="copybtn">Copy list for the pro</button>
+</div>
+
+<h2>Done</h2>
+<div id="done"></div>
+
+<h2>Backup</h2>
+<div class="box">
+<p class="muted">Your data is only on this device. Clearing this browser's data erases it. Export a copy to keep it.</p>
+<button type="button" data-act="export">Export a copy</button>
+<label for="import">Import a copy</label><input type="file" id="import" accept=".json,application/json">
+<p id="e-import" class="err"></p>
+</div>
+<div id="confirm" class="box warn" role="alertdialog" aria-labelledby="confirmtext" hidden><p id="confirmtext"></p>
+<button type="button" class="main" data-act="yes">Yes, replace</button> <button type="button" data-act="no">Cancel</button></div>
+<details><summary>How the best set is picked</summary>
+<p>Only jobs that fit in the spare minutes, so billed time does not change. Most Must jobs first, then most Soon, then most Someday, then the most minutes used, then the order of your list. A pro may need setup or travel between rooms that your minutes do not include.</p></details>
+
+<h2>Tell us what is missing</h2>
+<form data-signup data-ok="Thanks. We got it." class="box">
+<label for="s-email">Email</label><input id="s-email" type="email" name="email" required autocomplete="email">
+<label for="s-note">Note (optional)</label><textarea id="s-note" name="note"></textarea>
+<label class="check"><input type="checkbox" name="consent" value="1" required> <span>I agree to receive email updates about this project from Bluluma Design. I can unsubscribe at any time.</span></label>
+<div class="hp" aria-hidden="true"><label for="s-web">Website</label><input id="s-web" name="website" tabindex="-1" autocomplete="off"></div>
+<button type="submit" class="main">Send</button>
+</form>
+</main>
+<div id="bar"><div><span id="msg" role="status"></span><button type="button" data-act="undo" id="undo" disabled>Undo</button></div></div>
+<script>
+(function(){
+"use strict";
+var KEY="while-youre-here.v1",DKEY="while-youre-here.draft",MAXJ=100,PRI=["","Must","Soon","Someday"],TF=["fee","rate","min","step","date"];
+/*ENGINE-START*/
+function clean(s){return String(s).normalize("NFKC").trim().replace(/\s+/g," ");}
+function tkey(s){return clean(s).toLowerCase();}
+function money(v){
+  var s=String(v).trim().replace(/^\$\s*/,"");
+  if(!/^(\d{1,3}(,\d{3})+|\d*)(\.\d{0,2})?$/.test(s)||!/\d/.test(s))return null;
+  var p=s.replace(/,/g,"").split("."),c=Number(p[0]||0)*100+Number(((p[1]||"")+"00").slice(0,2));
+  return c<=1000000?c:null;
+}
+function whole(v,lo,hi){var s=String(v).trim();if(!/^\d{1,6}$/.test(s))return null;var n=Number(s);return n>=lo&&n<=hi?n:null;}
+function billed(w,min,step){return w<=min?min:min+Math.ceil((w-min)/step)*step;}
+function cost(t,b){return t.fee+Math.floor((t.rate*b*2+60)/120);}
+/* jobs: [{m,p}] in list order; returns indexes of the best set with total <= cap */
+function best(jobs,cap){
+  var W=[1e12,1e9,1e6],n=jobs.length,tab=new Array(n+1),i,c;
+  function val(j){return W[j.p-1]*1+j.m;} /* must, soon, someday, minutes packed into one exact integer */
+  tab[n]=new Array(cap+1).fill(0);
+  for(i=n-1;i>=0;i--){
+    var j=jobs[i],nx=tab[i+1],row=nx.slice();
+    for(c=j.m;c<=cap;c++){var v=nx[c-j.m]+val(j);if(v>row[c])row[c]=v;}
+    tab[i]=row;
+  }
+  var out=[];c=cap;
+  for(i=0;i<n;i++){var k=jobs[i];if(k.m<=c&&tab[i+1][c-k.m]+val(k)===tab[i][c]){out.push(i);c-=k.m;}}
+  return out;
+}
+/*ENGINE-END*/
+function money$(c){var s=String(Math.floor(c/100)).replace(/\B(?=(\d{3})+(?!\d))/g,",");return "$"+s+"."+String(c%100).padStart(2,"0");}
+function pad(n){return String(n).padStart(2,"0");}
+function iso(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());}
+function today(off){var d=new Date();return iso(new Date(d.getFullYear(),d.getMonth(),d.getDate()+(off||0),12));}
+function realDate(s){var m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s);if(!m||m[1]<"2000"||m[1]>"2100")return false;var d=new Date(Number(m[1]),m[2]-1,Number(m[3]),12);return iso(d)===s;}
+function dateOf(v){var m=/^rel:(-?\d{1,3})$/.exec(v);return m?today(Number(m[1])):v;}
+function human(s){if(!realDate(s))return s;var p=s.split("-");return new Date(Number(p[0]),p[1]-1,Number(p[2]),12).toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",year:"numeric"});}
+
+function sampleState(){
+  var J=[["Fix the sticking back door","Handyman","45",1,true],["Re-caulk the bathtub","Handyman","40",1],["Reattach loose handrail bracket","Handyman","20",1],
+   ["Patch drywall hole in hallway","Handyman","30",2],["Replace torn window screen","Handyman","25",2],["Tighten wobbly toilet seat","Handyman","10",3],
+   ["Adjust closet door","Handyman","20",3],["Clear window well leaves","Handyman","15",3,false,"rel:-5"],["Replace dripping kitchen faucet","Plumber","60",1,true],["Fix running toilet","Plumber","20",2]];
+  function t(k,fee,rate,min,step,date){return {key:k,fee:fee,rate:rate,min:min,step:step,date:date,s:{fee:true,rate:true,min:true,step:true,date:date!==""}};}
+  return {v:1,seq:J.length,cur:"handyman",jobs:J.map(function(a,i){return {id:i+1,name:a[0],trade:a[1],mins:a[2],pri:a[3],main:!!a[4],done:a[5]||"",sample:true,added:false};}),
+    terms:[t("handyman","45","80","120","30","rel:10"),t("plumber","90","130","60","15","")]};
+}
+function str(v,n){return typeof v==="string"&&v.length<=n;}
+function valid(o){
+  if(!o||typeof o!=="object"||o.v!==1||!Number.isSafeInteger(o.seq)||o.seq<0||!str(o.cur,80)||!Array.isArray(o.jobs)||o.jobs.length>MAXJ||!Array.isArray(o.terms)||o.terms.length>300)return false;
+  var seen=new Set(),keys=new Set();
+  return o.jobs.every(function(j){
+    if(!j||!Number.isSafeInteger(j.id)||j.id<1||j.id>o.seq||seen.has(j.id))return false;seen.add(j.id);
+    return str(j.name,80)&&str(j.trade,40)&&clean(j.trade)!==""&&str(j.mins,20)&&[1,2,3].indexOf(j.pri)>=0&&typeof j.main==="boolean"&&typeof j.sample==="boolean"&&typeof j.added==="boolean"&&
+      str(j.done,10)&&(j.done===""||realDate(j.done)||(j.sample&&/^rel:-?\d{1,3}$/.test(j.done)));
+  })&&o.terms.every(function(t){
+    if(!t||!str(t.key,80)||keys.has(t.key)||!t.s)return false;keys.add(t.key);
+    return TF.every(function(f){return str(t[f],20)&&typeof t.s[f]==="boolean";})&&(t.date===""||realDate(t.date)||(t.s.date&&/^rel:-?\d{1,3}$/.test(t.date)));
+  });
+}
+function pick(o){return {v:1,seq:o.seq,cur:o.cur,
+  jobs:o.jobs.map(function(j){return {id:j.id,name:j.name,trade:j.trade,mins:j.mins,pri:j.pri,main:j.main,done:j.done,sample:j.sample,added:j.added};}),
+  terms:o.terms.map(function(t){var r={key:t.key,s:{}};TF.forEach(function(f){r[f]=t[f];r.s[f]=t.s[f];});return r;})};}
+
+var $=function(i){return document.getElementById(i);};
+var state=sampleState(),lastRaw=null,damaged=null,history=[],editKey=null,pending=null,shownDay=today();
+function readRaw(){try{return {ok:true,raw:window.localStorage.getItem(KEY)};}catch(e){return {ok:false,raw:null};}}
+function parseState(raw){try{var o=JSON.parse(raw);return valid(o)?pick(o):null;}catch(e){return null;}}
+function storeWarn(m){var el=$("storewarn");el.hidden=!m;el.textContent=m||"";}
+function load(){
+  var r=readRaw();
+  if(!r.ok){storeWarn("This browser is blocking storage. Your work is only on this screen. Export a copy before you close it.");return;}
+  lastRaw=r.raw;
+  if(r.raw===null)return;
+  var o=parseState(r.raw);
+  if(o)state=o;else damaged=r.raw;
+}
+function save(){
+  if(damaged!==null)return;
+  var raw=JSON.stringify(state);
+  try{window.localStorage.setItem(KEY,raw);lastRaw=raw;storeWarn("");}
+  catch(e){storeWarn("Not saved: this browser's storage is full or blocked. Your work is still on this screen. Export a copy now.");}
+}
+function sync(){
+  var r=readRaw();
+  if(!r.ok||r.raw===lastRaw)return false;
+  lastRaw=r.raw;
+  if(r.raw===null)return false;
+  var o=parseState(r.raw);
+  if(!o){damaged=r.raw;renderAll();return false;}
+  state=o;damaged=null;history=[];editKey=null;pending=null;$("confirm").hidden=true;
+  renderAll();say("Updated from another tab. Undo starts again from here.");
+  return true;
+}
+function say(m){$("msg").textContent=m;}
+function snapshot(){history.push(JSON.stringify(state));if(history.length>50)history.shift();}
+function commit(fn){
+  sync();snapshot();editKey=null;
+  if(fn()===false){history.pop();return;}
+  save();renderAll();
+}
+function jobById(id){return state.jobs.filter(function(j){return j.id===id;})[0];}
+function trades(){
+  var out=[],seen=new Set();
+  state.jobs.forEach(function(j){var k=tkey(j.trade);if(!seen.has(k)){seen.add(k);out.push({key:k,name:clean(j.trade)});}});
+  return out;
+}
+function curKey(){var t=trades();return t.some(function(x){return x.key===state.cur;})?state.cur:(t[0]?t[0].key:"");}
+function termsOf(k){return state.terms.filter(function(t){return t.key===k;})[0];}
+function blankTerms(k){return {key:k,fee:"",rate:"",min:"",step:"",date:"",s:{fee:false,rate:false,min:false,step:false,date:false}};}
+function needTerms(k){var t=termsOf(k);if(!t){t=blankTerms(k);state.terms.push(t);}return t;}
+function blankSample(t){var n=0;TF.forEach(function(f){if(t.s[f]){t[f]="";t.s[f]=false;n++;}});return n;}
+function counts(j,k){
+  if(j.done!==""||tkey(j.trade)!==k)return false;
+  return !(j.sample&&state.jobs.some(function(x){return x.added&&tkey(x.trade)===k;}));
+}
+function readTerms(k){
+  var t=termsOf(k)||blankTerms(k),r={errors:{},missing:[],t:t};
+  [["fee",money,"Type dollars from 0 to 10,000, like 45 or 45.50.","call-out fee"],["rate",money,"Type dollars from 0 to 10,000, like 80 or 82.50.","hourly rate"],
+   ["min",function(v){return whole(v,0,1440);},"Type whole minutes from 0 to 1440.","minimum minutes"],["step",function(v){return whole(v,1,240);},"Type whole minutes from 1 to 240.","billing step"]].forEach(function(f){
+    if(String(t[f[0]]).trim()===""){r.missing.push(f[3]);return;}
+    var v=f[1](t[f[0]]);if(v===null)r.errors[f[0]]=f[2];else r[f[0]]=v;
+  });
+  var d=dateOf(t.date);if(d!==""&&!realDate(d))r.errors.date="Use a date in the years 2000 to 2100.";
+  return r;
+}
+function compute(k){
+  var T=readTerms(k),list=state.jobs.filter(function(j){return counts(j,k);}),r={T:T,list:list,why:""};
+  var bad=list.filter(function(j){return j.mins.trim()!==""&&whole(j.mins,1,1440)===null;});
+  var main=list.filter(function(j){return j.main;});
+  r.main=main;
+  if(!list.length)r.why="No open jobs here. Add one below.";
+  else if(bad.length)r.why="Fix the minutes marked in red.";
+  else if(!main.length)r.why="Tick the main job you are booking this visit for.";
+  else if(main.some(function(j){return j.mins.trim()==="";}))r.why="Add the minutes for your main job. Ask the pro if you do not know.";
+  else if(T.errors.fee||T.errors.rate||T.errors.min||T.errors.step)r.why="Fix the field marked in red under What this pro charges.";
+  else if(T.missing.length)r.why="Add what this pro charges: "+T.missing.join(", ")+".";
+  if(r.why)return r;
+  var others=list.filter(function(j){return !j.main&&j.mins.trim()!=="";});
+  r.blank=list.filter(function(j){return !j.main&&j.mins.trim()==="";});
+  r.mainMin=main.reduce(function(a,j){return a+Number(j.mins);},0);
+  r.billed=billed(r.mainMin,T.min,T.step);r.spare=r.billed-r.mainMin;
+  var set=new Set(best(others.map(function(j){return {m:Number(j.mins),p:j.pri};}),r.spare));
+  r.fit=others.filter(function(j,i){return set.has(i);});
+  r.used=r.fit.reduce(function(a,j){return a+Number(j.mins);},0);
+  r.total=cost(T,r.billed);r.fee=T.fee;r.labour=r.total-T.fee;r.rounded=(T.rate*r.billed)%60!==0;
+  r.left=others.filter(function(j,i){return !set.has(i);}).map(function(j){
+    var b=billed(r.mainMin+r.used+Number(j.mins),T.min,T.step),c=cost(T,b);
+    return {job:j,total:c,add:c-r.total,extra:b-r.billed};
+  });
+  r.leftMin=r.left.reduce(function(a,x){return a+Number(x.job.mins);},0);
+  if(r.left.length){r.secondB=billed(r.leftMin,T.min,T.step);r.second=cost(T,r.secondB);}
+  return r;
+}
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
+function label(j){return (j.name.trim()||"(no name)")+(j.sample?" (sample)":"");}
+function plural(n,w){return n+" "+w+(n===1?"":"s");}
+function sampleFields(T){var names={fee:"fee",rate:"rate",min:"minimum",step:"step"};return Object.keys(names).filter(function(f){return T.t.s[f];}).map(function(f){return names[f];});}
+function renderAnswer(k){
+  var box=$("answer"),r=compute(k),T=r.T;box.textContent="";
+  function p(text,cls,id){var e=el("p",cls,text);if(id)e.id=id;box.appendChild(e);}
+  function ul(id,items){var u=el("ul");u.id=id;items.forEach(function(t){u.appendChild(el("li","",t));});box.appendChild(u);}
+  ["fee","rate","min","step","date"].forEach(function(f){$("e-"+f).textContent=T.errors[f]||"";$("t-"+f).setAttribute("aria-invalid",T.errors[f]?"true":"false");});
+  var sf=sampleFields(T);
+  $("termsnote").textContent=sf.length?"Sample numbers, not from a real pro: "+sf.join(", ")+".":"";
+  if(r.why){p(r.why,"","headline");return r;}
+  p(r.fit.length?plural(r.fit.length,"more job")+" "+(r.fit.length===1?"fits":"fit")+" in time you are already paying for.":
+    (r.spare?"No other job on your list fits in the "+r.spare+" spare minutes.":"No spare minutes: your main work fills the billed time."),"","headline");
+  if(sf.length)p("Uses sample visit numbers ("+sf.join(", ")+"), not your pro's.","muted");
+  p("Billed: "+r.billed+" min. Main work: "+r.mainMin+" min. Spare already paid for: "+r.spare+" min.","","times");
+  if(r.fit.length){
+    ul("fit",byPri(r.fit).map(function(j){return label(j)+" - "+j.mins+" min, "+PRI[j.pri];}));
+    p("These use "+r.used+" of the "+r.spare+" spare minutes; "+(r.spare-r.used)+" min still unused. No added cost by these numbers.","","used");
+  }
+  p("This visit: "+money$(r.total)+" = "+money$(r.fee)+" call-out + "+money$(r.labour)+" for "+r.billed+" billed minutes"+(r.rounded?" (rounded to the cent)":"")+". Parts and tax not included.","","visit");
+  if(r.left.length){
+    box.appendChild(el("h2","","Left over"));
+    ul("left",r.left.map(function(x){return label(x.job)+" - "+x.job.mins+" min, "+PRI[x.job.pri]+". Adding only this one: visit "+money$(x.total)+" (+"+money$(x.add)+", "+x.extra+" more billed min).";}));
+    p("All "+plural(r.left.length,"left-over job")+" as a second separate visit: "+money$(r.second)+" ("+r.leftMin+" min of work, "+r.secondB+" billed, call-out fee included).","","second");
+  }else p("Nothing with a time is left over.","","second");
+  if(r.blank.length)p("No time yet, so not counted: "+r.blank.map(label).join("; ")+".","","blank");
+  return r;
+}
+function byPri(list){return list.map(function(j,i){return [j,i];}).sort(function(a,b){return a[0].pri-b[0].pri||a[1]-b[1];}).map(function(x){return x[0];});}
+function proText(r){
+  if(r.why)return "";
+  var d=dateOf(r.T.t.date),name=(trades().filter(function(t){return t.key===curKey();})[0]||{}).name||"";
+  var L=[name+" visit"+(d&&realDate(d)?" - "+human(d):""),"","Main:"];
+  r.main.forEach(function(j){L.push("- "+label(j)+" (about "+j.mins+" min)");});
+  if(r.fit.length){L.push("","If time allows, in this order:");byPri(r.fit).forEach(function(j){L.push("- "+label(j)+" (about "+j.mins+" min)");});}
+  L.push("","Total about "+(r.mainMin+r.used)+" min. Please tell me if this will not fit, or if a job needs a different pro.");
+  return L.join("\n");
+}
+function renderResults(){
+  var k=curKey(),r=renderAnswer(k);
+  $("protext").value=proText(r);$("copybtn").disabled=!!r.why;
+  $("samplebar").hidden=!(state.jobs.some(function(j){return j.sample;})||state.terms.some(function(t){return TF.some(function(f){return t.s[f];});}));
+  $("damaged").hidden=damaged===null;
+  $("undo").disabled=!history.length;
+  state.jobs.forEach(function(j){
+    var c=$("job"+j.id);if(!c)return;
+    c.querySelector(".name").textContent=j.name.trim()||"(no name)";
+    var tag=c.querySelector(".tag");if(tag){tag.hidden=!j.sample;tag.textContent=counts(j,tkey(j.trade))||j.done?"sample":"sample, not counted";}
+    var info=c.querySelector(".info");
+    if(info)info.textContent=(j.mins.trim()?(whole(j.mins,1,1440)!==null?Number(j.mins)+" min":"minutes need fixing"):"no time yet")+" · "+PRI[j.pri];
+    var e=c.querySelector(".em");if(e)e.textContent=j.mins.trim()!==""&&whole(j.mins,1,1440)===null?"Type whole minutes from 1 to 1440, or leave blank.":"";
+    var n=c.querySelector(".en");if(n)n.textContent=j.name.trim()?"":"Type a name for this job.";
+  });
+}
+function makeCard(j){
+  var c=el("article","box");c.id="job"+j.id;c.dataset.id=j.id;
+  c.innerHTML='<p><strong class="name"></strong> <span class="tag" hidden></span></p><p class="info muted"></p>'+
+  '<label class="check"><input type="checkbox" class="ismain"> Main job for this visit</label><p><button type="button" data-act="done">Mark done</button></p><p class="em err"></p>'+
+  '<details><summary>Edit or delete</summary><label class="ln">Job</label><input class="jname" data-f="name" maxlength="80" autocomplete="off"><p class="en err"></p>'+
+  '<label class="lm">Minutes the pro estimated</label><input class="jmins" data-f="mins" maxlength="20" inputmode="numeric" autocomplete="off">'+
+  '<label class="lt">Type of pro</label><input class="jtrade" data-f="trade" maxlength="40" list="trades" autocomplete="off"><p class="et err"></p>'+
+  '<label class="lp">Priority</label><select class="jpri" data-f="pri"><option value="1">Must</option><option value="2">Soon</option><option value="3">Someday</option></select>'+
+  '<p><button type="button" data-act="del">Delete job</button></p></details>';
+  [["jname","ln","name"],["jmins","lm","mins"],["jtrade","lt","trade"],["jpri","lp","pri"]].forEach(function(f){
+    var i=c.querySelector("."+f[0]);i.id="j"+j.id+"-"+f[2];c.querySelector("."+f[1]).htmlFor=i.id;i.value=String(j[f[2]]);
+  });
+  c.querySelector(".ismain").checked=j.main;
+  return c;
+}
+function renderTerms(){
+  var t=termsOf(curKey())||blankTerms("");
+  TF.forEach(function(f){var i=$("t-"+f),v=f==="date"?dateOf(t[f]):t[f];if(i.value!==v&&!(document.activeElement===i&&f==="date"&&v===""))i.value=v;});
+  TF.forEach(function(f){$("t-"+f).disabled=!curKey();});
+}
+function renderAll(){
+  var k=curKey(),sel=$("f-trade");sel.textContent="";$("trades").textContent="";
+  trades().forEach(function(t){var o=el("option","",t.name);o.value=t.key;sel.appendChild(o);var d=el("option");d.value=t.name;$("trades").appendChild(d);});
+  sel.value=k;
+  var box=$("jobs"),open={},a=document.activeElement,keep=a&&a.id&&/^j\d+-/.test(a.id)?{id:a.id,s:a.selectionStart,e:a.selectionEnd}:null;
+  document.querySelectorAll("#jobs article").forEach(function(c){open[c.id]=c.querySelector("details").open;});
+  box.textContent="";$("done").textContent="";
+  state.jobs.forEach(function(j){
+    if(tkey(j.trade)!==k&&j.done==="")return;
+    if(j.done===""){var c=makeCard(j);c.querySelector("details").open=!!open[c.id];box.appendChild(c);}
+    else{
+      var d=el("article","box");d.id="job"+j.id;d.dataset.id=j.id;
+      d.innerHTML='<p><strong class="name"></strong> <span class="tag" hidden></span></p><p class="muted when"></p><button type="button" data-act="reopen">Not done</button> <button type="button" data-act="del">Delete job</button>';
+      d.querySelector(".when").textContent=clean(j.trade)+" · done "+human(dateOf(j.done));$("done").appendChild(d);
+    }
+  });
+  if(!box.children.length)box.appendChild(el("p","muted","No open jobs. Add one below."));
+  if(!$("done").children.length)$("done").appendChild(el("p","muted","Nothing marked done yet."));
+  if(keep&&$(keep.id)){$(keep.id).focus({preventScroll:true});try{$(keep.id).setSelectionRange(keep.s,keep.e);}catch(x){}}
+  renderTerms();renderResults();
+}
+/* a changed sample item is the user's now: fix its relative date */
+function own(j){if(j.sample){j.done=dateOf(j.done);j.sample=false;}}
+function draft(){var o={};document.querySelectorAll("[data-draft]").forEach(function(i){o[i.dataset.draft]=i.value;});return o;}
+function saveDraft(){try{window.localStorage.setItem(DKEY,JSON.stringify(draft()));}catch(e){}}
+function loadDraft(){
+  try{var o=JSON.parse(window.localStorage.getItem(DKEY));
+    document.querySelectorAll("[data-draft]").forEach(function(i){var v=o&&o[i.dataset.draft];if(typeof v==="string"&&v.length<=80&&(i.tagName!=="SELECT"||/^[123]$/.test(v)))i.value=v;});
+  }catch(e){}
+}
+function download(name,text){
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([text],{type:"application/json"}));a.download=name;
+  document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
+}
+var ACT={
+  add:function(){
+    sync();
+    var d=draft(),name=d.name.trim(),trade=clean(d.trade),mins=d.mins.trim(),err="",bad=null;
+    if(!name){err="Type the job.";bad="a-name";}
+    else if(name.length>80){err="Job: 80 characters at most.";bad="a-name";}
+    else if(!trade){err="Type the type of pro, like Handyman.";bad="a-trade";}
+    else if(trade.length>40){err="Type of pro: 40 characters at most.";bad="a-trade";}
+    else if(mins!==""&&whole(mins,1,1440)===null){err="Minutes: a whole number from 1 to 1440, or leave blank.";bad="a-mins";}
+    else if(state.jobs.length>=MAXJ)err="The most is "+MAXJ+" jobs. Delete one first.";
+    ["a-name","a-trade","a-mins"].forEach(function(i){$(i).setAttribute("aria-invalid",i===bad?"true":"false");});
+    $("e-add").textContent=err;
+    if(err)return;
+    var cleared=0;
+    commit(function(){
+      var k=tkey(trade),t=termsOf(k);if(t)cleared=blankSample(t);
+      state.seq++;state.jobs.push({id:state.seq,name:name,trade:trade,mins:mins,pri:Number(d.pri),main:false,done:"",sample:false,added:true});state.cur=k;
+    });
+    $("a-name").value="";$("a-mins").value="";saveDraft();
+    say(cleared?"Job added. Sample prices removed: type your pro's.":"Job added.");
+  },
+  del:function(id){commit(function(){var j=jobById(id);if(!j)return false;state.jobs.splice(state.jobs.indexOf(j),1);say("Job deleted. Undo brings it back.");});},
+  done:function(id){commit(function(){var j=jobById(id);if(!j||j.done!=="")return false;own(j);j.done=today();j.main=false;say("Marked done.");});},
+  reopen:function(id){commit(function(){var j=jobById(id);if(!j||j.done==="")return false;own(j);j.done="";state.cur=tkey(j.trade);say("Back on the list.");});},
+  clearsample:function(){commit(function(){
+    state.jobs=state.jobs.filter(function(j){return !j.sample;});
+    state.terms.forEach(blankSample);
+    state.terms=state.terms.filter(function(t){return TF.some(function(f){return t[f]!=="";})||state.jobs.some(function(j){return tkey(j.trade)===t.key;});});
+    say("Sample cleared.");
+  });},
+  copy:function(){
+    var t=$("protext");if(!t.value)return;
+    function manual(){t.focus();t.select();var ok=false;try{ok=document.execCommand("copy");}catch(e){}say(ok?"List copied.":"Select the text and copy it.");}
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t.value).then(function(){say("List copied.");},manual);else manual();
+  },
+  yes:function(){var f=pending;pending=null;$("confirm").hidden=true;if(f)f();},
+  no:function(){pending=null;$("confirm").hidden=true;},
+  undo:function(){
+    sync();if(!history.length)return;
+    state=JSON.parse(history.pop());editKey=null;save();renderAll();say("Undone.");
+  },
+  "export":function(){sync();download("while-youre-here-"+today()+".json",JSON.stringify(state,null,1));say("Copy downloaded.");},
+  dlbad:function(){download("while-youre-here-damaged.json",damaged||"");},
+  fresh:function(){damaged=null;state=sampleState();history=[];save();renderAll();say("Started fresh.");}
+};
+/* one gate for every tap, so a slow double tap does one thing only */
+var last={t:-1e9,x:0,y:0,key:"",sy:0};
+function gate(node,e,key){
+  var x=e.clientX,y=e.clientY;
+  if(!x&&!y){var b=node.getBoundingClientRect();x=b.left+b.width/2;y=b.top+b.height/2;}
+  var now=performance.now();
+  if(now-last.t<1200&&(key===last.key||(Math.abs(x-last.x)<=32&&Math.abs(y-last.y)<=32&&Math.abs(window.scrollY-last.sy)<=100)))return false;
+  last={t:now,x:x,y:y,key:key,sy:window.scrollY};return true;
+}
+document.addEventListener("click",function(e){
+  var chk=e.target.closest("#jobs label.check");
+  if(chk){
+    var bx=chk.querySelector(".ismain");
+    if(e.target===bx&&!gate(chk,e,"main"+bx.closest("article").dataset.id))e.preventDefault();
+    return;
+  }
+  var b=e.target.closest("[data-act]");if(!b)return;
+  var card=b.closest("article"),id=card?Number(card.dataset.id):null;
+  if(!gate(b,e,b.dataset.act+(id||"")))return;
+  ACT[b.dataset.act](id);
+  last.sy=window.scrollY;
+});
+document.addEventListener("keydown",function(e){
+  if(e.key==="Enter"&&!e.repeat&&e.target.closest("#addbox")&&e.target.tagName==="INPUT"){e.preventDefault();ACT.add();}
+});
+document.addEventListener("change",function(e){
+  var t=e.target;
+  if(t.classList.contains("ismain")){
+    var id=Number(t.closest("article").dataset.id),v=t.checked;
+    commit(function(){var j=jobById(id);if(!j){renderAll();return false;}own(j);j.main=v;});
+  }else if(t.id==="f-trade"){
+    var k=t.value;sync();state.cur=k;editKey=null;save();renderAll();
+  }else if(t.id==="import")importFile(t);
+  else if(t.dataset.f==="trade"){
+    var j=jobById(Number(t.closest("article").dataset.id));
+    if(j&&clean(t.value)){state.cur=tkey(j.trade);save();}
+    renderAll();
+  }
+});
+document.addEventListener("input",function(e){
+  var t=e.target;
+  if(t.dataset.draft){saveDraft();return;}
+  var term=t.dataset.term,f=t.dataset.f;
+  if(!term&&!f)return;
+  var value=t.value,dateBad=false;
+  if(term){
+    if(term==="date"&&(t.validity.badInput||(value&&!realDate(value)))){dateBad=true;value="";}
+    value=value.slice(0,20);
+    sync();
+    var k=curKey();if(!k)return;
+    var ek="t-"+k+term;if(ek!==editKey){snapshot();editKey=ek;}
+    var tm=needTerms(k);tm[term]=value;tm.s[term]=false;state.cur=k;
+    if(t.value!==value&&!dateBad)t.value=value;
+  }else{
+    var id=Number(t.closest("article").dataset.id);
+    sync();
+    var j=jobById(id);if(!j){renderAll();return;}
+    var card=$("job"+id);
+    if(f==="trade"){
+      var err=card.querySelector(".et");
+      if(!clean(value)){err.textContent="Type the type of pro. The last one is kept.";return;}
+      err.textContent="";
+    }
+    var key=id+f;if(key!==editKey){snapshot();editKey=key;}
+    own(j);
+    if(f==="pri")j.pri=Number(value);else j[f]=value.slice(0,f==="name"?80:f==="trade"?40:20);
+    if(f==="trade"){
+      var nt=termsOf(tkey(j.trade));if(nt&&j.added)blankSample(nt);
+      state.cur=tkey(j.trade);save();renderTerms();renderResults();return; /* the card list is redrawn when the field is left */
+    }
+    if(!t.isConnected)renderAll();
+  }
+  save();renderResults();
+  if(dateBad)$("e-date").textContent="Use a full date in the years 2000 to 2100. No date is saved.";
+});
+document.addEventListener("focusout",function(){editKey=null;});
+function importFile(input){
+  var f=input.files&&input.files[0];if(!f)return;
+  $("e-import").textContent="";
+  var bad=function(){$("e-import").textContent="That file is not a While You're Here copy, or it is damaged. Nothing was changed.";};
+  if(f.size>1e6){input.value="";bad();return;}
+  var rd=new FileReader();
+  rd.onload=function(){
+    input.value="";
+    var o=parseState(String(rd.result));
+    if(!o){bad();return;}
+    pending=function(){commit(function(){state=o;});say("Copy imported. Undo brings the old list back.");};
+    $("confirmtext").textContent="Replace your "+plural(state.jobs.length,"job")+" and visit numbers with "+plural(o.jobs.length,"job")+" from this file? You can undo.";
+    $("confirm").hidden=false;$("confirm").scrollIntoView({block:"center"});
+  };
+  rd.onerror=bad;rd.readAsText(f);
+}
+function newDay(){if(today()!==shownDay){shownDay=today();renderAll();}}
+setInterval(newDay,30000);
+document.addEventListener("visibilitychange",newDay);
+window.addEventListener("focus",newDay);
+window.addEventListener("storage",function(e){if(e.key===KEY||e.key===null)sync();});
+load();loadDraft();renderAll();
+})();
+</script>

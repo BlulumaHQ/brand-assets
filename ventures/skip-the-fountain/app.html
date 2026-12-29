@@ -1,0 +1,500 @@
+<style>
+:root{--bg:#fff;--fg:#222629;--muted:#545b62;--line:#c9ced3;--soft:#f3f4f5;--accent:#1f4e79;--on-accent:#fff;--bad:#9b1c1c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:12px 14px 110px;overflow-wrap:anywhere}
+h1{font-size:1.35rem;margin:0}
+h2{font-size:1.1rem;margin:22px 0 8px}
+p{margin:6px 0}
+.muted{color:var(--muted);font-size:.93rem}
+.box{border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0}
+#answer{border:2px solid var(--accent)}
+#headline{font-size:1.2rem;font-weight:700;margin:0}
+button{font:inherit;min-height:44px;min-width:44px;padding:8px 14px;border:1px solid var(--accent);border-radius:8px;background:var(--bg);color:var(--accent);cursor:pointer}
+button.main{background:var(--accent);color:var(--on-accent)}
+button:disabled{border-color:var(--line);color:var(--muted);cursor:default}
+input,textarea,select{font:inherit;font-size:16px;width:100%;min-width:0;min-height:44px;padding:8px;border:1px solid var(--muted);border-radius:8px;background:var(--bg);color:var(--fg)}
+input[type=checkbox]{width:24px;height:24px;min-height:0;flex:none;margin:0}
+textarea{min-height:90px;resize:vertical}
+:focus-visible{outline:3px solid #b35c00;outline-offset:2px}
+label{display:block;font-weight:600;margin:8px 0 3px}
+label.check{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:400}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+.row>div{flex:1 1 130px;min-width:0}
+.err{color:var(--bad);font-weight:600;font-size:.93rem}
+.err:empty,.note:empty{display:none}
+#plan{list-style:none;padding:0;margin:8px 0}
+#plan li{border-top:1px solid var(--line);padding:8px 0}
+#plan li.skip{color:var(--bad);font-weight:700}
+#bar{position:fixed;left:0;right:0;bottom:0;background:var(--soft);border-top:1px solid var(--line);padding:8px 14px}
+#bar div{max-width:692px;margin:0 auto;display:flex;gap:10px;align-items:center;justify-content:space-between}
+#msg{font-size:.93rem}
+.warn{background:var(--soft);border-color:var(--bad)}
+summary{min-height:44px;padding:10px 0;cursor:pointer;color:var(--accent)}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+[hidden]{display:none!important}
+</style>
+<main class="wrap">
+<h1>Skip the Fountain</h1>
+<p>Running late on your walking tour? See what to shorten or skip and still finish on time.</p>
+<p class="muted">Walking times are your own. There is no map or GPS. Allow for crossings and anyone who needs more time. It does not find or book guides.</p>
+<p class="muted">Your tour is saved only on this device, in this browser.</p>
+<div id="storewarn" class="box warn" role="alert" hidden></div>
+<div id="damaged" class="box warn" role="alert" hidden>
+<p>The saved data could not be read. It has not been changed. Download it before you start fresh.</p>
+<button type="button" data-act="dlbad">Download damaged data</button>
+<button type="button" data-act="fresh">Start fresh</button>
+</div>
+<div id="samplebar" class="box" hidden><p id="sampletext"></p><button type="button" data-act="clearsample">Clear sample data</button></div>
+<section id="answer" class="box" aria-live="polite">
+<p id="headline"></p>
+<p id="sub"></p>
+</section>
+<div class="box">
+<label for="pos-stop">I am leaving</label><select id="pos-stop"></select>
+<div class="row">
+<div><label for="pos-time">at (time)</label><input id="pos-time" type="time"></div>
+<div><button type="button" class="main" data-act="now">Leaving now</button> <button type="button" data-act="restart">Back to start</button></div>
+</div>
+<p id="posnote" class="note muted"></p><p id="e-pos" class="err"></p>
+</div>
+<ol id="plan"></ol>
+<p id="planrule" class="muted"></p>
+<h2>Your tour</h2>
+<div class="box">
+<label for="f-name">Tour name</label><input id="f-name" data-set="name" maxlength="60" autocomplete="off">
+<div class="row">
+<div><label for="f-start">Start time</label><input id="f-start" data-set="start" type="time"></div>
+<div><label for="f-finish">Fixed finish time</label><input id="f-finish" data-set="finish" type="time"></div>
+</div>
+<p id="e-times" class="err"></p>
+<div class="row">
+<div><label for="f-pct">Group pace: percent</label><input id="f-pct" data-set="pct" inputmode="numeric" autocomplete="off"></div>
+<div><label for="f-dir">than your walking times</label><select id="f-dir" data-set="dir"><option value="slower">slower</option><option value="faster">faster</option></select></div>
+</div>
+<p id="e-pct" class="err"></p>
+</div>
+<h2>Stops in order</h2>
+<p class="muted">The last stop is where the tour ends, so it is never skipped. If you move or delete a stop, walking times that no longer fit are emptied for you to type again.</p>
+<div id="stops"></div>
+<button type="button" class="main" data-act="add">Add a stop</button>
+<p id="e-add" class="err"></p>
+<details><summary>How the plan is chosen</summary>
+<p>First, skip as few stops as possible. Then trim as few minutes as possible. Then keep the most talking time. If still tied, skip the later stop.</p>
+<p>Trimmed minutes come one at a time from the stop with the most left to give; on a tie, the later stop. Talks never go below your shortest, and are never made longer.</p>
+<p>When stops are skipped, the walks are added together. If exactly one stop is skipped and you typed a walk "if the stop before is skipped", that is used instead. Each walk is adjusted for pace, then rounded up to a whole minute.</p>
+</details>
+<div id="confirm" class="box warn" role="alertdialog" aria-labelledby="confirmtext" hidden><p id="confirmtext"></p>
+<button type="button" class="main" data-act="yes">Yes, replace</button> <button type="button" data-act="no">Cancel</button></div>
+<h2>Backup</h2>
+<div class="box">
+<p class="muted">Clearing this browser's data erases your tour. Export a copy to keep it.</p>
+<button type="button" data-act="export">Export a copy</button>
+<label for="import">Import a copy</label><input type="file" id="import" accept=".json,application/json">
+<p id="e-import" class="err"></p>
+</div>
+<h2>Tell us what is missing</h2>
+<form data-signup data-ok="Thanks. We got it." class="box">
+<label for="s-email">Email</label><input id="s-email" type="email" name="email" required autocomplete="email">
+<label for="s-note">Note (optional)</label><textarea id="s-note" name="note"></textarea>
+<label class="check"><input type="checkbox" name="consent" value="1" required> <span>I agree to receive email updates about this project from Bluluma Design. I can unsubscribe at any time.</span></label>
+<div class="hp" aria-hidden="true"><label for="s-web">Website</label><input id="s-web" name="website" tabindex="-1" autocomplete="off"></div>
+<button type="submit" class="main">Send</button>
+</form>
+</main>
+<div id="bar"><div><span id="msg" role="status"></span><button type="button" data-act="undo" id="undo" disabled>Undo</button></div></div>
+<script>
+(function(){
+"use strict";
+/*ENGINE-START*/
+/* stops: [{p,s,w,d(null if blank),must}], L stops already left, T and D minutes from start, f = 100 +/- pct */
+function legs(stops,L,kept,f){
+  var a=L,out=[];
+  kept.forEach(function(j){
+    var st=stops[j-1],raw=0;
+    if(j-a===2&&st.d!==null)raw=st.d;
+    else for(var k=a+1;k<=j;k++)raw+=stops[k-1].w;
+    out.push(Math.floor((raw*f+99)/100));a=j;
+  });
+  return out;
+}
+function sum(a){return a.reduce(function(x,y){return x+y;},0);}
+function laterSkips(a,b){for(var i=0;i<a.length;i++)if(a[i]!==b[i])return a[i]>b[i];return false;}
+function solve(stops,L,T,D,f){
+  var n=stops.length,rem=[],i,j;
+  for(j=L+1;j<=n;j++)rem.push(j);
+  var all=legs(stops,L,rem,f),finish0=T+sum(all)+sum(rem.map(function(j){return stops[j-1].p;}));
+  var opt=rem.filter(function(j){return !stops[j-1].must&&j!==n;}),best=null,A=D-T;
+  for(var mask=0;mask<(1<<opt.length);mask++){
+    var skipped=[];
+    for(i=0;i<opt.length;i++)if(mask>>i&1)skipped.push(opt[i]);
+    var kept=rem.filter(function(j){return skipped.indexOf(j)<0;}),lg=legs(stops,L,kept,f),walk=sum(lg),P=0,S=0;
+    for(i=0;i<kept.length;i++){P+=stops[kept[i]-1].p;S+=stops[kept[i]-1].s;}
+    var fits=walk+S<=A,cut=fits?Math.max(0,walk+P-A):0;
+    var key=fits?[0,skipped.length,cut,cut-P]:[1,walk+S,skipped.length,-P];
+    var cmp=0;
+    if(best)for(i=0;i<4&&!cmp;i++)cmp=key[i]-best.key[i];
+    if(!best||cmp<0||(!cmp&&laterSkips(skipped,best.skipped)))best={key:key,fits:fits,skipped:skipped,kept:kept,legs:lg,cut:cut};
+  }
+  var take=best.kept.map(function(){return 0;});
+  if(best.fits){
+    for(var c=0;c<best.cut;c++){
+      var pick=-1,room=0;
+      for(i=0;i<best.kept.length;i++){var st=stops[best.kept[i]-1],r=st.p-st.s-take[i];if(r>0&&r>=room){room=r;pick=i;}}
+      take[pick]++;
+    }
+  }else take=best.kept.map(function(j){return stops[j-1].p-stops[j-1].s;});
+  var t=T,rows=best.kept.map(function(j,i){
+    var talk=stops[j-1].p-take[i],arrive=t+best.legs[i];t=arrive+talk;
+    return {no:j,walk:best.legs[i],arrive:arrive,leave:t,talk:talk,take:take[i]};
+  });
+  return {finish0:finish0,fits:best.fits,skipped:best.skipped,rows:rows,finish:t,trim:sum(take)};
+}
+/*ENGINE-END*/
+
+var KEY="skip-the-fountain.v1",MAXSTOPS=15,MAXNAME=60;
+var $=function(i){return document.getElementById(i);};
+var SF=["name","start","finish","pct","dir"];
+function mk(id,name,p,s,w,d,must){return {id:id,name:name,p:p,s:s,w:w,d:d,must:must,sample:true};}
+function sampleState(){return {v:1,seq:7,set:{name:"Old Town morning walk",start:"10:00",finish:"12:30",pct:"10",dir:"slower"},
+  touched:{name:false,start:false,finish:false,pct:false,dir:false},
+  pos:{left:3,time:"11:12",at:0,sample:true},
+  stops:[mk(1,"Market Cross","10","6","0","",true),mk(2,"Old Customs House","15","10","6","",false),mk(3,"Fish Market","15","8","7","",false),
+    mk(4,"Drummer's Fountain","8","6","5","",false),mk(5,"Cathedral","25","21","8","11",true),mk(6,"Clockmakers' Lane","15","13","6","",true),mk(7,"Harbour Steps","10","9","9","",true)]};}
+function cpl(s){return Array.from(s).length;}
+function str(v,max){return typeof v==="string"&&cpl(v)<=max;}
+function valid(o){
+  if(!o||o.v!==1||!Number.isSafeInteger(o.seq)||o.seq<0||!o.set||!o.touched||!Array.isArray(o.stops)||o.stops.length>MAXSTOPS)return false;
+  if(!SF.every(function(k){return str(o.set[k],MAXNAME)&&typeof o.touched[k]==="boolean";}))return false;
+  if(o.set.dir!=="slower"&&o.set.dir!=="faster")return false;
+  var time=function(v){return v===""||/^([01]\d|2[0-3]):[0-5]\d$/.test(v);};
+  if(!time(o.set.start)||!time(o.set.finish))return false;
+  var seen={};
+  if(!o.stops.every(function(x){
+    if(!x||!Number.isSafeInteger(x.id)||x.id<1||x.id>o.seq||seen[x.id])return false;seen[x.id]=1;
+    return str(x.name,MAXNAME)&&["p","s","w","d"].every(function(k){return str(x[k],12);})&&typeof x.must==="boolean"&&typeof x.sample==="boolean";
+  }))return false;
+  var q=o.pos;
+  return q===null||(!!q&&(q.left===0||!!seen[q.left])&&time(q.time)&&Number.isSafeInteger(q.at)&&q.at>=0&&typeof q.sample==="boolean");
+}
+function clone(o){return JSON.parse(JSON.stringify(o));}
+function pickState(o){var set={},t={};SF.forEach(function(k){set[k]=o.set[k];t[k]=o.touched[k];});
+  return {v:1,seq:o.seq,set:set,touched:t,pos:o.pos&&{left:o.pos.left,time:o.pos.time,at:o.pos.at,sample:o.pos.sample},
+    stops:o.stops.map(function(x){return {id:x.id,name:x.name,p:x.p,s:x.s,w:x.w,d:x.d,must:x.must,sample:x.sample};})};}
+
+var state=sampleState(),lastRaw=null,damaged=null,history=[],editKey=null,pending=null,cards={},shownIds="";
+function readRaw(){try{return {ok:true,raw:window.localStorage.getItem(KEY)};}catch(e){return {ok:false,raw:null};}}
+function parseState(raw){try{var o=JSON.parse(raw);return valid(o)?pickState(o):null;}catch(e){return null;}}
+function storeWarn(m){var el=$("storewarn");el.hidden=!m;el.textContent=m||"";}
+function load(){
+  var r=readRaw();
+  if(!r.ok){storeWarn("This browser is blocking storage. Your work is only on this screen. Export a copy before you close it.");return;}
+  lastRaw=r.raw;
+  if(r.raw===null)return;
+  var o=parseState(r.raw);
+  if(o)state=o;else damaged=r.raw;
+}
+function save(){
+  if(damaged!==null)return;
+  var raw=JSON.stringify(state);
+  try{window.localStorage.setItem(KEY,raw);lastRaw=raw;storeWarn("");}
+  catch(e){storeWarn("Not saved: this browser's storage is full or blocked. Your work is still on this screen. Export a copy now.");}
+}
+/* pick up what another tab saved before changing anything */
+function sync(){
+  var r=readRaw();
+  if(!r.ok||r.raw===lastRaw)return false;
+  lastRaw=r.raw;
+  if(r.raw===null)return false;
+  var o=parseState(r.raw);
+  if(!o){damaged=r.raw;render();return false;}
+  state=o;damaged=null;history=[];editKey=null;pending=null;$("confirm").hidden=true;
+  render();say("Updated from another tab. Undo starts again from here.");
+  return true;
+}
+function say(m){$("msg").textContent=m;}
+function snapshot(){history.push(clone(state));if(history.length>50)history.shift();}
+function commit(fn){
+  sync();snapshot();editKey=null;
+  if(fn()===false){history.pop();return false;}
+  save();render();return true;
+}
+function stopById(id){return state.stops.filter(function(s){return s.id===id;})[0];}
+
+/* change the stop list; walks that no longer join the same two stops are emptied, never guessed */
+function restructure(fn,useDirect){
+  var rel=function(){var m={};state.stops.forEach(function(s,i){m[s.id]=[i?state.stops[i-1].id:0,i>1?state.stops[i-2].id:(i?0:-1)];});return m;};
+  var before=rel(),emptied=[];
+  fn();
+  var after=rel();
+  state.stops.forEach(function(s){
+    var a=before[s.id],b=after[s.id];if(!a)return;
+    if(a[0]!==b[0]){
+      if(useDirect&&s.d!==""&&a[1]===b[0])s.w=s.d;else{if(s.w!=="")emptied.push((s.name.trim()||"a stop")+" (was "+s.w+" min)");s.w="";}
+      s.d="";
+    }else if(a[1]!==b[1])s.d="";
+  });
+  if(state.pos&&state.pos.left&&!stopById(state.pos.left))state.pos=null;
+  return emptied;
+}
+
+function mins(v,max){v=v.normalize("NFKC").trim();if(!/^\d{1,4}$/.test(v))return null;var n=Number(v);return n<=max?n:null;}
+function clockMin(v){return v===""?null:Number(v.slice(0,2))*60+Number(v.slice(3));}
+function clock(off,start){
+  var t=start+off,day=Math.floor(t/1440),m=((t%1440)+1440)%1440,h=Math.floor(m/60),mm=m%60;
+  return (h%12||12)+":"+(mm<10?"0":"")+mm+(h<12?" am":" pm")+(day>0?" (next day)":day<0?" (day before)":"");
+}
+function isBlank(s){return [s.name,s.p,s.s,s.w,s.d].every(function(v){return v.trim()==="";});}
+function label(s,no){return s.name.trim()||"Stop "+no;}
+function read(){
+  var set=state.set,r={errors:{},stops:[],used:[],bad:[]};
+  var st=clockMin(set.start),fi=clockMin(set.finish),D=null;
+  if(st===null||fi===null)r.errors.times="Type both the start time and the finish time.";
+  else{D=(fi-st+1440)%1440;if(D===0)r.errors.times="Start and finish are the same time.";else if(D>720){r.errors.times="That is more than 12 hours from start to finish. Check the times.";D=null;}}
+  var dir=set.dir,pct=mins(set.pct,dir==="slower"?200:50);
+  if(pct===null)r.errors.pct="Type a whole number from 0 to "+(dir==="slower"?200:50)+". Type 0 if your group keeps your pace.";
+  state.stops.forEach(function(s){
+    if(isBlank(s))return;
+    var p=mins(s.p,240),sh=mins(s.s,240),w=mins(s.w,120),d=s.d.trim()===""?null:mins(s.d,120),e={};
+    if(p===null)e.p="Planned: whole minutes, 0 to 240.";
+    if(sh===null)e.s="Shortest: whole minutes, 0 to 240.";else if(p!==null&&sh>p)e.s="Shortest cannot be more than planned.";
+    if(w===null)e.w="Walk: whole minutes, 0 to 120.";
+    if(s.d.trim()!==""&&d===null)e.d="Whole minutes, 0 to 120, or leave empty.";
+    r.used.push(s);r.stops.push({p:p,s:sh,w:w,d:d,must:s.must});
+    if(Object.keys(e).length)r.bad.push({id:s.id,e:e});
+  });
+  r.start=st;r.D=D;r.f=pct===null?null:dir==="slower"?100+pct:100-pct;
+  var q=state.pos;r.L=0;r.T=0;
+  if(q){
+    if(q.left){r.L=r.used.map(function(s){return s.id;}).indexOf(q.left)+1;if(!r.L)r.errors.pos="The stop you are leaving has no details yet.";}
+    var t=clockMin(q.time);
+    if(t===null)r.errors.pos="Type the time you left, or tap Leaving now.";
+    else if(st!==null){r.T=(t-st+1440)%1440;if(r.T>1260)r.T-=1440;}
+  }
+  return r;
+}
+function lateText(x){return x>0?x+" min late":x<0?(-x)+" min to spare":"right on time";}
+function names(list){return list.length<3?list.join(" and "):list.slice(0,-1).join(", ")+" and "+list[list.length-1];}
+function el(tag,text,cls){var e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;}
+function results(){
+  var r=read(),plan=$("plan");plan.textContent="";$("planrule").textContent="";$("sub").textContent="";
+  ["times","pct","pos"].forEach(function(k){$("e-"+k).textContent=r.errors[k]||"";});
+  state.stops.forEach(function(s){
+    var c=cards[s.id];if(!c)return;
+    var b=r.bad.filter(function(x){return x.id===s.id;})[0];
+    ["p","s","w","d"].forEach(function(k){var t=(b&&b.e[k])||"";c.querySelector(".e-"+k).textContent=t;c.querySelector("[data-f="+k+"]").setAttribute("aria-invalid",t?"true":"false");});
+    c.querySelector(".blank").textContent=isBlank(s)?"Empty stop: not counted yet.":"";
+  });
+  if(!r.stops.length){$("headline").textContent="Add your stops to see a plan.";return;}
+  if(Object.keys(r.errors).length||r.bad.length){
+    $("headline").textContent="No plan yet.";
+    var first=r.errors.times||r.errors.pct||r.errors.pos;
+    if(!first){var b=r.bad[0],i=state.stops.map(function(s){return s.id;}).indexOf(b.id);first="Check stop "+(i+1)+": "+b.e[Object.keys(b.e)[0]];}
+    $("sub").textContent=first;return;
+  }
+  var n=r.stops.length,x=solve(r.stops,r.L,r.T,r.D,r.f),nameOf=function(no){return label(r.used[no-1],state.stops.indexOf(r.used[no-1])+1);};
+  if(r.L===n){$("headline").textContent="Tour over: finished "+(r.T>r.D?(r.T-r.D)+" min late.":r.T<r.D?(r.D-r.T)+" min early.":"right on time.");return;}
+  var todo=[];
+  if(x.skipped.length)todo.push("skip "+names(x.skipped.map(nameOf)));
+  if(x.trim)todo.push("trim "+x.trim+" min of talk");
+  var over=x.finish-r.D,head;
+  if(!x.fits)head="Even the shortest version is "+over+" min late. "+(todo.length?todo.join("; ").replace(/^./,function(c){return c.toUpperCase();})+". ":"")+"Finish "+clock(x.finish,r.start)+".";
+  else head=(todo.length?todo.join("; ").replace(/^./,function(c){return c.toUpperCase();}):"Keep everything")+". Finish "+clock(x.finish,r.start)+", "+lateText(over)+".";
+  $("headline").textContent=head;
+  $("sub").textContent="Fixed finish "+clock(r.D,r.start)+". If you change nothing: finish "+clock(x.finish0,r.start)+", "+lateText(x.finish0-r.D)+".";
+  var k=0;
+  for(var no=r.L+1;no<=n;no++){
+    var s=r.used[no-1],idx=state.stops.indexOf(s)+1;
+    if(x.skipped.indexOf(no)>=0){plan.appendChild(el("li",idx+". "+nameOf(no)+": SKIP","skip"));continue;}
+    var row=x.rows[k++],li=el("li");
+    li.appendChild(el("strong",idx+". "+nameOf(no)+(s.must?" (must keep)":"")));
+    li.appendChild(el("div","Walk "+row.walk+" min. Arrive "+clock(row.arrive,r.start)+", leave "+clock(row.leave,r.start)+"."));
+    li.appendChild(el("div","Talk "+row.talk+" min"+(row.take?" ("+row.take+" less than planned)":"")+"."));
+    plan.appendChild(li);
+  }
+  $("planrule").textContent="Walks include your pace setting and are rounded up to whole minutes.";
+}
+function field(card,id,k,text,mode){
+  var d=el("div"),l=el("label",text),i=el("input");i.id=k+"-"+id;l.htmlFor=i.id;i.dataset.f=k;i.autocomplete="off";
+  if(mode)i.inputMode=mode;else i.maxLength=MAXNAME;
+  d.appendChild(l);d.appendChild(i);d.appendChild(el("p","","err e-"+k));card.appendChild(d);return d;
+}
+function buildStops(){
+  var box=$("stops");box.textContent="";cards={};
+  state.stops.forEach(function(s,i){
+    var c=el("article",undefined,"box");c.dataset.id=s.id;cards[s.id]=c;
+    c.appendChild(el("strong","Stop "+(i+1)));
+    field(c,s.id,"name","Name");
+    var row=el("div",undefined,"row");c.appendChild(row);
+    field(row,s.id,"p","Planned minutes","numeric");field(row,s.id,"s","Shortest minutes","numeric");
+    row=el("div",undefined,"row");c.appendChild(row);
+    field(row,s.id,"w",i?"Walk from stop "+i+" (min)":"Walk from meeting point (min)","numeric");
+    var d=field(row,s.id,"d","Walk if stop "+i+" is skipped (optional)","numeric");d.hidden=!i;
+    var l=el("label",undefined,"check"),m=el("input");m.type="checkbox";m.className="must";l.appendChild(m);l.appendChild(el("span","Must keep (never skip)"));c.appendChild(l);
+    c.appendChild(el("p","","muted blank note"));
+    var btns=el("div",undefined,"row");
+    [["up","Move up"],["down","Move down"],["del","Delete"]].forEach(function(a){var b=el("button",a[1]);b.type="button";b.dataset.act=a[0];b.setAttribute("aria-label",a[1]+" stop "+(i+1));if((a[0]==="up"&&!i)||(a[0]==="down"&&i===state.stops.length-1))b.disabled=true;btns.appendChild(b);});
+    c.appendChild(btns);box.appendChild(c);
+  });
+}
+function setVal(i,v){if(i.value!==v)i.value=v;}
+function posUI(){
+  var sel=$("pos-stop"),q=state.pos;
+  var opts=[[0,"the meeting point (tour start)"]].concat(state.stops.map(function(s,i){return [s.id,"stop "+(i+1)+": "+label(s,i+1)];}));
+  var sig=JSON.stringify(opts);
+  if(sel.dataset.sig!==sig){sel.textContent="";opts.forEach(function(o){var e=el("option",o[1]);e.value=o[0];sel.appendChild(e);});sel.dataset.sig=sig;}
+  sel.value=String(q?q.left:0);
+  setVal($("pos-time"),q?q.time:state.set.start);
+  $("posnote").textContent=!q?"Showing the plan from the start of the tour.":q.at&&Date.now()-q.at>14*36e5?"This position was set more than 14 hours ago. Tap Back to start for a new tour.":"";
+}
+function sampleUI(){
+  var st=state.stops.filter(function(s){return s.sample;}).length,set=SF.filter(function(k){return !state.touched[k]&&k!=="dir"&&state.set[k]!=="";}).length;
+  var isSample=st>0||set>0||!!(state.pos&&state.pos.sample);
+  $("samplebar").hidden=!isSample;
+  if(isSample)$("sampletext").textContent="Sample tour (made up). "+st+" sample stop"+(st===1?"":"s")+" still unchanged"+(set?", and some sample tour settings":"")+". Anything you changed is kept when you clear.";
+}
+function render(){
+  $("damaged").hidden=damaged===null;
+  $("undo").disabled=!history.length;
+  SF.forEach(function(k){setVal($("f-"+k),state.set[k]);});
+  var ids=state.stops.map(function(s){return s.id;}).join();
+  if(ids!==shownIds){buildStops();shownIds=ids;}
+  state.stops.forEach(function(s){
+    var c=cards[s.id];["name","p","s","w","d"].forEach(function(k){setVal(c.querySelector("[data-f="+k+"]"),s[k]);});
+    c.querySelector(".must").checked=s.must;
+  });
+  posUI();sampleUI();results();
+}
+function download(name,text){
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([text],{type:"application/json"}));a.download=name;
+  document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
+}
+function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function ask(text,fn){pending=fn;$("confirmtext").textContent=text;$("confirm").hidden=false;$("confirm").scrollIntoView({block:"center"});}
+function setPos(left,time){state.pos={left:left,time:time,at:Date.now(),sample:false};}
+function again(a){return a.length?" Type the walk again for: "+a.join(", ")+".":"";}
+function move(id,d){
+  var emptied=[];
+  if(commit(function(){
+    var s=stopById(id);if(!s)return false;
+    var i=state.stops.indexOf(s),j=i+d;
+    if(j<0||j>=state.stops.length)return false;
+    emptied=restructure(function(){state.stops[i]=state.stops[j];state.stops[j]=s;s.sample=false;});
+  }))say("Stop moved."+again(emptied));
+}
+var ACT={
+  add:function(){
+    $("e-add").textContent="";sync();
+    if(state.stops.length>=MAXSTOPS){$("e-add").textContent="The most is "+MAXSTOPS+" stops.";return;}
+    commit(function(){state.seq++;state.stops.push({id:state.seq,name:"",p:"",s:"",w:"",d:"",must:false,sample:false});});say("Stop added.");
+  },
+  up:function(id){move(id,-1);},down:function(id){move(id,1);},
+  del:function(id){
+    var emptied=[],lost=false;
+    if(commit(function(){
+      var s=stopById(id);if(!s)return false;
+      lost=!!state.pos&&state.pos.left===id;
+      emptied=restructure(function(){state.stops.splice(state.stops.indexOf(s),1);},true);
+    }))say("Stop deleted."+again(emptied)+(lost?" Position reset to the start.":""));
+  },
+  now:function(){
+    var d=new Date(),t=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"),left=Number($("pos-stop").value);
+    commit(function(){setPos(left&&stopById(left)?left:0,t);});say("Time set to now.");
+  },
+  restart:function(){if(commit(function(){if(!state.pos)return false;state.pos=null;}))say("Back to the start of the tour.");},
+  clearsample:function(){
+    var emptied=[];
+    if(commit(function(){
+      emptied=restructure(function(){state.stops=state.stops.filter(function(s){return !s.sample;});});
+      SF.forEach(function(k){if(!state.touched[k]&&k!=="dir")state.set[k]="";});
+      if(state.pos&&state.pos.sample)state.pos=null;
+      state.stops.forEach(function(s){s.sample=false;});
+    }))say("Sample cleared."+again(emptied));
+  },
+  undo:function(){sync();if(!history.length)return;state=history.pop();editKey=null;save();render();say("Undone.");},
+  yes:function(){var f=pending;pending=null;$("confirm").hidden=true;if(f)f();},
+  no:function(){pending=null;$("confirm").hidden=true;},
+  "export":function(){sync();download("skip-the-fountain-"+today()+".json",JSON.stringify(state,null,1));say("Copy downloaded.");},
+  dlbad:function(){download("skip-the-fountain-damaged.json",damaged||"");},
+  fresh:function(){damaged=null;state=sampleState();history=[];save();render();say("Started fresh.");}
+};
+/* one gate for every tap, so a slow double tap does one thing only */
+var last={t:-1e9,x:0,y:0,key:"",sy:0};
+function gate(node,e,key){
+  var x=e.clientX,y=e.clientY;
+  if(!x&&!y){var b=node.getBoundingClientRect();x=b.left+b.width/2;y=b.top+b.height/2;}
+  var now=performance.now();
+  if(now-last.t<1200&&(key===last.key||(Math.abs(x-last.x)<=32&&Math.abs(y-last.y)<=32&&Math.abs(window.scrollY-last.sy)<=100)))return false;
+  last={t:now,x:x,y:y,key:key,sy:window.scrollY};return true;
+}
+document.addEventListener("click",function(e){
+  var chk=e.target.closest("label.check");
+  if(chk){
+    var box=chk.querySelector(".must");
+    if(box){
+      if(e.target!==box)return; /* the label forwards a second click to the box */
+      if(!gate(chk,e,"must"+box.closest("article").dataset.id))e.preventDefault();
+      return;
+    }
+  }
+  var b=e.target.closest("[data-act]");if(!b)return;
+  var card=b.closest("article"),id=card?Number(card.dataset.id):null;
+  if(!gate(b,e,b.dataset.act+(id||"")))return;
+  ACT[b.dataset.act](id);
+  last.sy=window.scrollY;
+});
+function typed(t){
+  var card=t.closest("article"),f=t.dataset.f,k=t.dataset.set,pos=t.id==="pos-time";
+  if(!f&&!k&&!pos)return;
+  var value=t.value;
+  if(cpl(value)>(f==="name"||k==="name"?MAXNAME:12))value=Array.from(value).slice(0,f==="name"||k==="name"?MAXNAME:12).join("");
+  var id=card?Number(card.dataset.id):null,left=Number($("pos-stop").value);
+  sync();
+  var s=card?stopById(id):null;
+  if(card&&!s){render();return;}
+  var cur=pos?(state.pos?state.pos.time:state.set.start):k?state.set[k]:s[f];
+  if(cur===value){if(t.value!==value)t.value=value;return;}
+  var ek=pos?"pos":k?"set-"+k:id+f;
+  if(ek!==editKey){snapshot();editKey=ek;}
+  if(pos)setPos(state.pos?state.pos.left:0,value);
+  else if(k){state.set[k]=value;state.touched[k]=true;}
+  else{s[f]=value;s.sample=false;}
+  if(t.value!==value)t.value=value;
+  save();$("undo").disabled=false;posUI();sampleUI();results();
+  if(!t.isConnected)render();
+}
+document.addEventListener("input",function(e){typed(e.target);});
+document.addEventListener("change",function(e){
+  var t=e.target;
+  if(t.classList.contains("must")){
+    var id=Number(t.closest("article").dataset.id),v=t.checked;
+    commit(function(){var s=stopById(id);if(!s)return false;s.must=v;s.sample=false;});
+    render();
+  }else if(t.id==="pos-stop"){
+    var left=Number(t.value),time=$("pos-time").value;
+    commit(function(){if(left&&!stopById(left))return false;setPos(left,time);});
+  }else if(t.id==="import")importFile(t);
+});
+function importFile(input){
+  var f=input.files&&input.files[0];if(!f)return;
+  $("e-import").textContent="";
+  var bad=function(){$("e-import").textContent="That file is not a Skip the Fountain copy, or it is damaged. Nothing was changed.";};
+  if(f.size>1e6){input.value="";bad();return;}
+  var rd=new FileReader();
+  rd.onload=function(){
+    input.value="";
+    var o=parseState(String(rd.result));
+    if(!o){bad();return;}
+    ask("Replace your tour ("+state.stops.length+" stops) with the one in this file ("+o.stops.length+" stops)? You can undo.",function(){
+      commit(function(){state=o;});say("Copy imported.");
+    });
+  };
+  rd.onerror=bad;rd.readAsText(f);
+}
+document.addEventListener("focusout",function(){editKey=null;});
+window.addEventListener("storage",function(e){if(e.key===KEY||e.key===null)sync();});
+document.addEventListener("visibilitychange",function(){if(!document.hidden){sync();posUI();}});
+load();render();
+})();
+</script>

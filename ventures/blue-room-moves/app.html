@@ -1,0 +1,548 @@
+<style>
+:root{--bg:#fff;--fg:#222629;--muted:#545b62;--line:#c9ced3;--soft:#f3f4f5;--accent:#1f4e79;--on-accent:#fff;--bad:#9b1c1c;--hit:#ffe08a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:12px 14px 110px;overflow-wrap:anywhere}
+h1{font-size:1.35rem;margin:0}
+h2{font-size:1.1rem;margin:22px 0 8px}
+p{margin:6px 0}
+.muted{color:var(--muted);font-size:.93rem}
+.box{border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0}
+#answer{border:2px solid var(--accent)}
+#headline{font-size:1.2rem;font-weight:700;margin:0}
+button,.file{font:inherit;min-height:44px;min-width:44px;padding:8px 14px;border:1px solid var(--accent);border-radius:8px;background:var(--bg);color:var(--accent);cursor:pointer}
+button.main{background:var(--accent);color:var(--on-accent)}
+button:disabled{border-color:var(--line);color:var(--muted);cursor:default}
+input,textarea{font:inherit;font-size:16px;width:100%;min-height:44px;padding:8px;border:1px solid var(--muted);border-radius:8px;background:var(--bg);color:var(--fg)}
+input[type=checkbox]{width:24px;height:24px;min-height:0;flex:none;margin:0}
+textarea{min-height:110px;resize:vertical}
+label{display:block;font-weight:600;margin:8px 0 3px}
+label.check{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:400}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+.row>div{flex:1 1 130px}
+.err{color:var(--bad);font-weight:600;font-size:.93rem}
+.err:empty,.note:empty{display:none}
+.tag{display:inline-block;border:1px solid var(--muted);border-radius:20px;padding:0 8px;font-size:.82rem;color:var(--muted)}
+#bar{position:fixed;left:0;right:0;bottom:0;background:var(--soft);border-top:1px solid var(--line);padding:8px 14px}
+#bar div{max-width:692px;margin:0 auto;display:flex;gap:10px;align-items:center;justify-content:space-between}
+#msg{font-size:.93rem}
+.warn{background:var(--soft);border-color:var(--bad)}
+ul{padding-left:20px;margin:6px 0}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+[hidden]{display:none!important}
+.cards .box{padding:8px 12px}
+select{font:inherit;font-size:16px;width:100%;min-height:44px;border:1px solid var(--muted);border-radius:8px;background:var(--bg);color:var(--fg)}
+table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:11px}
+th,td{border:1px solid var(--line);text-align:center;padding:0;height:30px;overflow:hidden;white-space:nowrap}
+th.r{width:22%;text-align:left;padding-left:2px;text-overflow:ellipsis}
+td.b{background:#dbe7f2}
+td.f{background:#c9ced3}
+td.m{background:#ffe08a;font-weight:700;border:2px solid #7a5b00}
+td.c{background:var(--accent);color:#fff;font-weight:700}
+td.s{border-left:2px solid var(--fg)}
+</style>
+<main class="wrap">
+<h1>Blue Room Moves</h1>
+<p>A caller wants several nights and every room looks taken. See which bookings to move so they fit.</p>
+<p class="muted">Ask guests before moving them. This does not connect to booking sites, take payment or send messages. Your data is only on this device, in this browser.</p>
+<div id="storewarn" class="box warn" role="alert" hidden></div>
+<div id="damaged" class="box warn" role="alert" hidden><p>The saved data could not be read. It has not been changed. Download it before you start fresh.</p>
+<button type="button" data-act="dlbad">Download damaged data</button> <button type="button" data-act="fresh">Start fresh</button></div>
+<div id="samplebar" class="box" hidden><p>This is a made-up sample inn.</p><button type="button" data-act="clearsample">Clear sample data</button></div>
+<section id="answer" class="box" aria-live="polite"><p id="headline"></p><p id="sub"></p><ul id="moves"></ul><p id="extra" class="muted"></p>
+<button type="button" class="main" data-act="apply" id="apply" hidden>Apply this plan</button><p id="e-apply" class="err"></p></section>
+
+<h2>The caller</h2>
+<div class="box">
+<div class="row"><div><label for="q-arrive">Arrives</label><input type="date" id="q-arrive" data-q="arrive" min="2000-01-01" max="2100-12-31"><p class="err" id="e-arrive"></p></div></div>
+<div class="row"><div><label for="q-nights">Nights</label><input id="q-nights" data-q="nights" inputmode="numeric" autocomplete="off"><p class="err" id="e-nights"></p></div>
+<div><label for="q-people">People</label><input id="q-people" data-q="people" inputmode="numeric" autocomplete="off"><p class="err" id="e-people"></p></div></div>
+<label for="q-need">Room must have (optional tag)</label><input id="q-need" data-q="need" autocomplete="off" maxlength="30" list="tags">
+<label for="q-guest">Caller name or initials (to apply)</label><input id="q-guest" data-q="guest" autocomplete="off" maxlength="20">
+<datalist id="tags"></datalist>
+</div>
+
+<h2>14 nights</h2>
+<p id="range" class="muted"></p>
+<table id="grid"></table>
+<p class="muted">Blue: booked. Grey: stays put (arrived or do not move). Yellow: would move. Dark "+": the caller. A thick left edge starts a stay.</p>
+
+<h2>Bookings</h2>
+<div class="box" id="bform">
+<p><strong id="btitle">Add a booking</strong></p>
+<label for="b-guest">Guest name or initials</label><input id="b-guest" autocomplete="off" maxlength="20"><p class="err" id="e-b-guest"></p>
+<label for="b-room">Room</label><select id="b-room"></select><p class="err" id="e-b-room"></p>
+<div class="row"><div><label for="b-arrive">Arrival</label><input type="date" id="b-arrive" min="2000-01-01" max="2100-12-31"><p class="err" id="e-b-arrive"></p></div>
+<div><label for="b-depart">Departure</label><input type="date" id="b-depart" min="2000-01-01" max="2100-12-31"><p class="err" id="e-b-depart"></p></div></div>
+<label for="b-people">People</label><input id="b-people" inputmode="numeric" autocomplete="off"><p class="err" id="e-b-people"></p>
+<label for="b-need">Needs (optional tag)</label><input id="b-need" autocomplete="off" maxlength="30" list="tags">
+<label class="check"><input type="checkbox" id="b-lock"> Do not move</label>
+<label class="check"><input type="checkbox" id="b-here"> Already arrived (only matters if arrival is today)</label>
+<button type="button" class="main" data-act="bsave" id="bsave">Add booking</button> <button type="button" data-act="bcancel" id="bcancel" hidden>Cancel edit</button>
+</div>
+<div id="blist" class="cards"></div>
+
+<h2>Rooms</h2>
+<div id="rlist" class="cards"></div>
+<div class="box">
+<p><strong id="rtitle">Add a room</strong></p>
+<label for="r-name">Room name</label><input id="r-name" autocomplete="off" maxlength="30"><p class="err" id="e-r-name"></p>
+<label for="r-sleeps">Sleeps</label><input id="r-sleeps" inputmode="numeric" autocomplete="off"><p class="err" id="e-r-sleeps"></p>
+<label for="r-tag">Tag (optional, like ground floor)</label><input id="r-tag" autocomplete="off" maxlength="30">
+<button type="button" class="main" data-act="rsave" id="rsave">Add room</button> <button type="button" data-act="rcancel" id="rcancel" hidden>Cancel edit</button>
+<p class="err" id="e-rlist"></p>
+</div>
+
+<h2>Backup</h2>
+<div class="box"><p class="muted">Clearing this browser's data erases your bookings. Export a copy to keep it.</p>
+<button type="button" data-act="export">Export a copy</button>
+<label for="import">Import a copy</label><input type="file" id="import" accept=".json,application/json"><p id="e-import" class="err"></p></div>
+<div id="confirm" class="box warn" role="alertdialog" aria-labelledby="confirmtext" hidden><p id="confirmtext"></p>
+<button type="button" class="main" data-act="yes">Yes, replace</button> <button type="button" data-act="no">Cancel</button></div>
+
+<h2>Tell us what is missing</h2>
+<form data-signup data-ok="Thanks. We got it." class="box">
+<label for="s-email">Email</label><input id="s-email" type="email" name="email" required autocomplete="email">
+<label for="s-note">Note (optional)</label><textarea id="s-note" name="note"></textarea>
+<label class="check"><input type="checkbox" name="consent" value="1" required> <span>I agree to receive email updates about this project from Bluluma Design. I can unsubscribe at any time.</span></label>
+<div class="hp" aria-hidden="true"><label for="s-web">Website</label><input id="s-web" name="website" tabindex="-1" autocomplete="off"></div>
+<button type="submit" class="main">Send</button></form>
+</main>
+<div id="bar"><div><span id="msg" role="status"></span><button type="button" data-act="undo" id="undo" disabled>Undo</button></div></div>
+<script>
+(function(){
+"use strict";
+/*ENGINE-START*/
+var LIMIT=2000000,MAXCONN=60;
+function dnum(s){
+  var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s);if(!m)return null;
+  var y=+m[1],t=Date.UTC(y,+m[2]-1,+m[3]),d=new Date(t);
+  if(y<2000||y>2100||d.getUTCMonth()!==+m[2]-1||d.getUTCDate()!==+m[3])return null;
+  return t/864e5;
+}
+function dstr(n){return new Date(n*864e5).toISOString().slice(0,10);}
+function low(s){return String(s).trim().toLowerCase();}
+function suits(room,p,need){return room.sleeps>=p&&(!low(need)||low(room.tag)===low(need));}
+/* rooms:[{id,sleeps,tag}] books:[{room,s,e,people,need,lock,here}] req:{s,e,people,need} */
+function solve(rooms,books,req,today){
+  var R=rooms.length,at={};rooms.forEach(function(r,i){at[r.id]=i;});
+  var act=[];books.forEach(function(b,i){if(b.e>today)act.push({i:i,s:b.s,e:b.e,o:at[b.room],
+    fixed:b.lock||b.s<today||(b.s===today&&b.here),
+    ok:rooms.map(function(r,k){return k===at[b.room]||suits(r,b.people,b.need);})});});
+  var cr=[];rooms.forEach(function(r,k){if(suits(r,req.people,req.need))cr.push(k);});
+  if(!cr.length)return {type:"noroom"};
+  var full=[],d;
+  for(d=req.s;d<req.e;d++){
+    var taken={},need=[];
+    act.forEach(function(b){if(b.s<=d&&d<b.e){if(b.fixed)taken[b.o]=1;else need.push(b.ok);}});
+    need.push(rooms.map(function(r){return suits(r,req.people,req.need);}));
+    var owner=[],place=function(j,seen){
+      for(var k=0;k<R;k++){
+        if(taken[k]||!need[j][k]||seen[k])continue;seen[k]=1;
+        if(owner[k]===undefined||place(owner[k],seen)){owner[k]=j;return true;}
+      }
+      return false;
+    };
+    for(var j=0;j<need.length;j++)if(!place(j,{})){full.push(d);break;}
+  }
+  if(full.length)return {type:"full",nights:full};
+  function hit(a,s,e){return a.s<e&&s<a.e;}
+  var free=cr.filter(function(k){return !act.some(function(b){return b.o===k&&hit(b,req.s,req.e);});});
+  if(free.length)return {type:"direct",room:free[0],also:free.slice(1),moves:[]};
+  /* movable bookings linked to the request by overlapping dates */
+  var mv=act.filter(function(b){return !b.fixed;}),inc=[],grew=true,spans=[[req.s,req.e]];
+  while(grew){grew=false;mv.forEach(function(b){
+    if(inc.indexOf(b)<0&&spans.some(function(x){return hit(b,x[0],x[1]);})){inc.push(b);spans.push([b.s,b.e]);grew=true;}});}
+  if(inc.length>MAXCONN)return {type:"unproven",why:"size"};
+  inc.sort(function(a,b){return a.s-b.s||a.e-b.e||a.i-b.i;});
+  var occ=rooms.map(function(){return [];});
+  act.forEach(function(b){if(inc.indexOf(b)<0)occ[b.o].push(b);});
+  function isFree(k,b){var l=occ[k];for(var x=0;x<l.length;x++)if(l[x].s<b.e&&b.s<l[x].e)return false;return true;}
+  var croom=cr.filter(function(k){return isFree(k,req);});
+  var n=inc.length,pick=new Array(n),steps=0,stop=false,best=null,maxK=n,any=true,c=0;
+  function dfs(i,moves,nights){
+    if(stop)return false;
+    if(++steps>LIMIT){stop=true;return false;}
+    var lm=0,ln=0,x,k,b;
+    for(x=i;x<n;x++){
+      b=inc[x];
+      if(!isFree(b.o,b)){
+        lm++;ln+=b.e-b.s;
+        for(k=0;k<R;k++)if(b.ok[k]&&isFree(k,b))break;
+        if(k===R)return false;
+      }
+    }
+    if(moves+lm>maxK)return false;
+    if(!any&&best&&nights+ln>=best.nights)return false;
+    if(i===n){best={room:c,moves:moves,nights:nights,pick:pick.slice()};return true;}
+    b=inc[i];
+    var order=[];if(any)order.push(b.o);
+    for(k=0;k<R;k++)if(!(any&&k===b.o))order.push(k);
+    for(var y=0;y<order.length;y++){
+      k=order[y];
+      if(!b.ok[k]||!isFree(k,b))continue;
+      var m=k===b.o?0:1;
+      occ[k].push(b);pick[i]=k;
+      var got=dfs(i+1,moves+m,nights+m*(b.e-b.s));
+      occ[k].pop();
+      if(got&&any)return true;
+    }
+    return false;
+  }
+  function run(){
+    for(var y=0;y<croom.length;y++){
+      c=croom[y];occ[c].push(req);
+      var got=dfs(0,0,0);occ[c].pop();
+      if((got&&any)||stop)return;
+    }
+  }
+  function out(p,fewest){
+    var moves=[];inc.forEach(function(b,i){if(p.pick[i]!==b.o)moves.push({i:b.i,from:b.o,to:p.pick[i]});});
+    return {type:"move",room:p.room,moves:moves,fewest:fewest};
+  }
+  run();
+  if(!best)return stop?{type:"unproven",why:"steps"}:{type:"stay"};
+  var first=best;any=false;
+  for(var K=1;K<=first.moves;K++){
+    maxK=K;best=null;run();
+    if(stop)return out(best||first,false);
+    if(best)return out(best,true);
+  }
+  return out(first,false);
+}
+/*ENGINE-END*/
+
+var KEY="blue-room-moves.v1",MAXR=8,MAXB=200;
+var $=function(i){return document.getElementById(i);};
+function pad(n){return (n<10?"0":"")+n;}
+function todayStr(){var d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());}
+function T(){return Math.round(Date.UTC(new Date().getFullYear(),new Date().getMonth(),new Date().getDate())/864e5);}
+var MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function fd(n){var d=new Date(n*864e5),y=d.getUTCFullYear();return MON[d.getUTCMonth()]+" "+d.getUTCDate()+(y!==new Date(T()*864e5).getUTCFullYear()?", "+y:"");}
+function plural(n,w){return n+" "+w+(n===1?"":"s");}
+function sampleState(){
+  var rooms=[["Garden",2,"ground floor"],["Maple",2,""],["Cedar",3,"has tub"],["Loft",4,""]].map(function(r,i){return {id:i+1,name:r[0],sleeps:r[1],tag:r[2],sample:true};});
+  var b=[["A.K.",1,1,4,2],["N.D.",1,5,8,2],["P.L.",2,1,3,1],["R.S.",2,5,7,2],["J.D.",3,2,5,2],["E.V.",3,6,8,2],["M.T.",4,-1,4,3],["B.W.",4,5,6,4]];
+  var o={v:1,seq:20,rooms:rooms,books:b.map(function(x,i){return {id:i+5,guest:x[0],room:x[1],arrive:"",depart:"",off:[x[2],x[3]],people:x[4],need:"",lock:false,here:false,sample:true};}),
+    req:{arrive:"",off:3,nights:"3",people:"2",need:"",guest:""}};
+  follow(o);return o;
+}
+/* sample dates follow today while they still carry an offset */
+function follow(o){
+  var t=T();
+  o.books.forEach(function(b){if(b.off){b.arrive=dstr(t+b.off[0]);b.depart=dstr(t+b.off[1]);}});
+  if(typeof o.req.off==="number")o.req.arrive=dstr(t+o.req.off);
+}
+function str(v,max){return typeof v==="string"&&v.length<=max;}
+function whole(v,a,b){return Number.isInteger(v)&&v>=a&&v<=b;}
+function valid(o){
+  if(!o||typeof o!=="object"||o.v!==1||!whole(o.seq,0,1e12))return false;
+  if(!Array.isArray(o.rooms)||o.rooms.length>MAXR||!Array.isArray(o.books)||o.books.length>MAXB||!o.req)return false;
+  var ids={},names={},rm={};
+  if(!o.rooms.every(function(r){
+    if(!r||!whole(r.id,1,o.seq)||ids[r.id]||!str(r.name,30)||!r.name.trim()||names["n"+low(r.name)]||!whole(r.sleeps,1,20)||!str(r.tag,30)||typeof r.sample!=="boolean")return false;
+    ids[r.id]=rm[r.id]=1;names["n"+low(r.name)]=1;return true;}))return false;
+  var q=o.req;
+  if(!["arrive","nights","people","need","guest"].every(function(k){return str(q[k],30);}))return false;
+  if(q.off!==undefined&&!whole(q.off,0,60))return false;
+  var by={};
+  return o.books.every(function(b){
+    if(!b||!whole(b.id,1,o.seq)||ids[b.id]||!str(b.guest,20)||!b.guest.trim()||!rm[b.room]||!whole(b.people,1,20)||!str(b.need,30))return false;
+    if(typeof b.lock!=="boolean"||typeof b.here!=="boolean"||typeof b.sample!=="boolean")return false;
+    if(b.off!==undefined&&!(Array.isArray(b.off)&&whole(b.off[0],-30,60)&&whole(b.off[1],-30,90)&&b.off[1]>b.off[0]))return false;
+    ids[b.id]=1;
+    var s,e;
+    if(b.off){s=T()+b.off[0];e=T()+b.off[1];}else{s=dnum(b.arrive);e=dnum(b.depart);}
+    if(s===null||e===null||e<=s||e-s>365)return false;
+    var l=by[b.room]||(by[b.room]=[]);
+    if(l.some(function(x){return x[0]<e&&s<x[1];}))return false;
+    l.push([s,e]);return true;
+  });
+}
+var state=sampleState(),lastRaw=null,damaged=null,history=[],editKey=null,storeOK=true,editB=null,editR=null,pending=null,shown=null,day=todayStr();
+function clone(o){return JSON.parse(JSON.stringify(o));}
+function parseState(raw){try{var o=JSON.parse(raw);if(!valid(o))return null;follow(o);return o;}catch(e){return null;}}
+function readRaw(){try{return {ok:true,raw:window.localStorage.getItem(KEY)};}catch(e){return {ok:false,raw:null};}}
+function storeWarn(m){var el=$("storewarn");el.hidden=!m;el.textContent=m||"";}
+function load(){
+  var r=readRaw();
+  if(!r.ok){storeWarn("This browser is blocking storage. Your work is only on this screen. Export a copy before you close it.");return;}
+  lastRaw=r.raw;if(r.raw===null)return;
+  var o=parseState(r.raw);if(o)state=o;else damaged=r.raw;
+}
+function save(){
+  if(damaged!==null)return;
+  var raw=JSON.stringify(state);
+  try{window.localStorage.setItem(KEY,raw);lastRaw=raw;storeWarn("");}
+  catch(e){storeWarn("Not saved: this browser's storage is full or blocked. Your work is still on this screen. Export a copy now.");}
+}
+function sync(){
+  var r=readRaw();
+  if(!r.ok||r.raw===lastRaw)return false;
+  lastRaw=r.raw;if(r.raw===null)return false;
+  var o=parseState(r.raw);
+  if(!o){damaged=r.raw;renderAll();return true;}
+  state=o;damaged=null;history=[];editKey=null;pending=null;$("confirm").hidden=true;
+  if(editB!==null)clearB();if(editR!==null)clearR();
+  renderAll();say("Updated from another tab. Undo starts again from here.");return true;
+}
+function say(m){$("msg").textContent=m;}
+function snapshot(){history.push(clone(state));if(history.length>30)history.shift();}
+/* once you have a booking of your own, sample dates stop moving */
+function freeze(){if(state.books.some(function(b){return !b.sample;})){state.books.forEach(function(b){delete b.off;});delete state.req.off;}}
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
+function room(id){return state.rooms.filter(function(r){return r.id===id;})[0];}
+function book(id){return state.books.filter(function(b){return b.id===id;})[0];}
+function int(v,a,b){v=String(v).trim();return /^\d+$/.test(v)&&+v>=a&&+v<=b?+v:null;}
+function readReq(){
+  var q=state.req,t=T(),e={},r={errors:e,req:null,blank:false};
+  var a=q.arrive?dnum(q.arrive):null,n=int(q.nights,1,30),p=int(q.people,1,20);
+  if(q.arrive&&a===null)e.arrive="Use a date from 2000 to 2100.";
+  else if(a!==null&&a<t)e.arrive="That date is before today.";
+  if(q.nights.trim()&&n===null)e.nights="A whole number from 1 to 30.";
+  if(q.people.trim()&&p===null)e.people="A whole number from 1 to 20.";
+  if(!e.arrive&&!e.nights&&a!==null&&n!==null&&dnum(dstr(a+n))===null)e.nights="The stay must end by Dec 31, 2100.";
+  if(Object.keys(e).length)return r;
+  if(a===null||n===null||p===null){r.blank=true;return r;}
+  r.req={s:a,e:a+n,people:p,need:q.need};return r;
+}
+function engineBooks(){return state.books.map(function(b){return {room:b.room,s:dnum(b.arrive),e:dnum(b.depart),people:b.people,need:b.need,lock:b.lock,here:b.here};});}
+function renderAnswer(){
+  var q=readReq(),head="",sub="",extra="",items=[],res=null,req=q.req;
+  ["arrive","nights","people"].forEach(function(k){
+    $("e-"+k).textContent=q.errors[k]||($("q-"+k).validity.badInput?"That is not a real date.":"");
+    $("q-"+k).setAttribute("aria-invalid",q.errors[k]?"true":"false");
+  });
+  if(!state.rooms.length)head="Add your rooms first.";
+  else if(Object.keys(q.errors).length){head="No answer yet.";sub="Fix the field marked in red.";}
+  else if(q.blank)head="Type the caller's arrival, nights and people.";
+  else{
+    res=solve(state.rooms,engineBooks(),req,T());
+    var who=fd(req.s)+" to "+fd(req.e)+", "+plural(req.e-req.s,"night")+", "+(req.people===1?"1 person":req.people+" people")+(req.need.trim()?", needs "+req.need.trim():"")+".";
+    var name=function(k){return state.rooms[k].name;};
+    if(res.type==="direct"){head="Yes. "+name(res.room)+" is free, no moves.";sub=who;if(res.also.length)extra="Also free: "+res.also.map(name).join(", ")+".";}
+    else if(res.type==="move"){
+      head="Yes, in "+name(res.room)+", if you move "+plural(res.moves.length,"booking")+".";sub=who;
+      res.moves.forEach(function(m){var b=state.books[m.i];items.push("Move "+b.guest+" ("+fd(dnum(b.arrive))+" to "+fd(dnum(b.depart))+") from "+name(m.from)+" to "+name(m.to)+".");});
+      extra=(res.fewest?"Fewest moves possible.":"The search stopped early: this works, but may not be the fewest moves.")+" Ask each guest first.";
+    }
+    else if(res.type==="noroom"){head="No. It cannot fit.";sub=who;extra="No room sleeps "+req.people+(req.need.trim()?" with the tag "+req.need.trim():"")+".";}
+    else if(res.type==="full"){head="No. It cannot fit.";sub=who;extra="No suitable room can be freed, even by moving guests, on: "+res.nights.map(fd).join("; ")+".";}
+    else if(res.type==="stay"){head="No. It cannot fit.";sub=who;extra="No single night is full, but no arrangement keeps every guest in one room for the whole stay without moving someone who must stay put.";}
+    else{head="Not proven.";sub=who;extra="The search hit its limit before finding a plan. That is not a no: check by hand.";}
+  }
+  $("headline").textContent=head;$("sub").textContent=sub;$("extra").textContent=extra;
+  var ul=$("moves");ul.textContent="";items.forEach(function(t){ul.appendChild(el("li","",t));});
+  var can=res&&(res.type==="direct"||res.type==="move");
+  $("apply").hidden=!can;$("apply").textContent=res&&res.type==="move"?"Apply this plan":"Book this room";
+  $("e-apply").textContent="";
+  shown=can?JSON.stringify([res.room,res.moves,req]):null;
+  renderGrid(res,req);
+}
+function renderGrid(res,req){
+  var t=T(),start=req?Math.max(t,req.s-2):t,g=$("grid"),moving={};
+  if(res&&res.moves)res.moves.forEach(function(m){moving[m.i]=1;});
+  g.textContent="";
+  $("range").textContent=fd(start)+" to "+fd(start+13);
+  var h=el("tr");h.appendChild(el("th","r","Room"));
+  for(var i=0;i<14;i++)h.appendChild(el("th","",String(new Date((start+i)*864e5).getUTCDate())));
+  g.appendChild(h);
+  state.rooms.forEach(function(r,k){
+    var tr=el("tr");tr.appendChild(el("th","r",r.name));
+    for(var i=0;i<14;i++){
+      var d=start+i,td=el("td"),cls=[],txt="";
+      state.books.forEach(function(b,bi){
+        var s=dnum(b.arrive);
+        if(b.room!==r.id||d<s||d>=dnum(b.depart))return;
+        txt=Array.from(b.guest.trim()).slice(0,2).join("");
+        cls.push(moving[bi]?"m":(b.lock||s<t||(s===t&&b.here))?"f":"b");
+        if(d===s)cls.push("s");
+        td.title=b.guest;
+      });
+      if(req&&res&&res.room===k&&d>=req.s&&d<req.e){
+        if(cls.indexOf("m")<0){cls=["c"];txt="+";}
+        else txt+="+";
+      }
+      td.className=cls.join(" ");td.textContent=txt;tr.appendChild(td);
+    }
+    g.appendChild(tr);
+  });
+}
+function row(text,sample,kind,id){
+  var c=el("div","box"),p=el("p","",text);
+  if(sample){p.appendChild(document.createTextNode(" "));p.appendChild(el("span","tag","sample"));}
+  c.appendChild(p);
+  [["edit","Edit"],["del","Delete"]].forEach(function(a){
+    var b=el("button","",a[1]);b.type="button";b.dataset.act=kind+a[0];b.dataset.id=id;c.appendChild(b);c.appendChild(document.createTextNode(" "));});
+  return c;
+}
+function renderLists(){
+  var bl=$("blist"),rl=$("rlist"),t=T();bl.textContent="";rl.textContent="";
+  state.books.slice().sort(function(a,b){return a.arrive<b.arrive?-1:a.arrive>b.arrive?1:a.room-b.room;}).forEach(function(b){
+    var s=dnum(b.arrive),e=dnum(b.depart),r=room(b.room),f=[];
+    if(e<=t)f.push("past");else if(s<t||(s===t&&b.here))f.push("already arrived");
+    if(b.lock)f.push("do not move");
+    if(r.sleeps<b.people||(low(b.need)&&low(r.tag)!==low(b.need)))f.push("room does not match");
+    bl.appendChild(row(b.guest+": "+r.name+", "+fd(s)+" to "+fd(e)+", "+b.people+(b.people===1?" person":" people")+(b.need.trim()?", needs "+b.need.trim():"")+(f.length?" ("+f.join(", ")+")":""),b.sample,"b",b.id));
+  });
+  if(!state.books.length)bl.appendChild(el("p","muted","No bookings yet."));
+  state.rooms.forEach(function(r){rl.appendChild(row(r.name+": sleeps "+r.sleeps+(r.tag?", "+r.tag:""),r.sample,"r",r.id));});
+  var sel=$("b-room"),v=sel.value;sel.textContent="";
+  var o=el("option","",state.rooms.length?"Choose a room":"Add a room first");o.value="";sel.appendChild(o);
+  state.rooms.forEach(function(r){var o=el("option","",r.name);o.value=r.id;sel.appendChild(o);});
+  sel.value=room(+v)?v:"";
+  var dl=$("tags"),seen={};dl.textContent="";
+  state.rooms.forEach(function(r){if(r.tag&&!seen["t"+low(r.tag)]){seen["t"+low(r.tag)]=1;var o=el("option");o.value=r.tag;dl.appendChild(o);}});
+}
+function renderReq(){["arrive","nights","people","need","guest"].forEach(function(k){var i=$("q-"+k);if(i.value!==state.req[k])i.value=state.req[k];});}
+function renderAll(){
+  day=todayStr();follow(state);renderReq();renderLists();renderAnswer();
+  $("samplebar").hidden=!(state.books.some(function(b){return b.sample;})||state.rooms.some(function(r){return r.sample;}));
+  $("damaged").hidden=damaged===null;$("undo").disabled=!history.length;
+}
+function commit(msg){freeze();save();renderAll();say(msg);}
+function clearErr(p){Array.prototype.forEach.call(document.querySelectorAll("[id^='e-"+p+"-']"),function(x){x.textContent="";});}
+function clearB(){editB=null;clearErr("b");["guest","arrive","depart","people","need","room"].forEach(function(k){$("b-"+k).value="";});$("b-lock").checked=$("b-here").checked=false;$("btitle").textContent="Add a booking";$("bsave").textContent="Add booking";$("bcancel").hidden=true;}
+function clearR(){editR=null;clearErr("r");["name","sleeps","tag"].forEach(function(k){$("r-"+k).value="";});$("rtitle").textContent="Add a room";$("rsave").textContent="Add room";$("rcancel").hidden=true;}
+function download(name,text){
+  var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"application/json"}));a.download=name;
+  document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
+}
+var ACT={
+  bsave:function(){
+    var ed=editB;if(sync()&&(damaged!==null||ed!==null))return;clearErr("b");
+    var g=$("b-guest").value.trim(),r=+$("b-room").value,s=dnum($("b-arrive").value),e=dnum($("b-depart").value),p=int($("b-people").value,1,20),ok=true;
+    function bad(k,m){$("e-b-"+k).textContent=m;ok=false;}
+    if(!g||g.length>20)bad("guest","Type a name or initials (up to 20 characters).");
+    if(!room(r))bad("room","Choose a room.");
+    if(s===null)bad("arrive","Pick a date from 2000 to 2100.");
+    if(e===null)bad("depart","Pick a date from 2000 to 2100.");
+    else if(s!==null&&e<=s)bad("depart","Departure must be after arrival.");
+    else if(s!==null&&e-s>365)bad("depart","At most 365 nights.");
+    if(p===null)bad("people","A whole number from 1 to 20.");
+    if(ok){
+      var clash=state.books.filter(function(b){return b.id!==editB&&b.room===r&&dnum(b.arrive)<e&&s<dnum(b.depart);})[0];
+      if(clash)bad("room","That room already has "+clash.guest+", "+fd(dnum(clash.arrive))+" to "+fd(dnum(clash.depart))+".");
+      else if(editB===null&&state.books.length>=MAXB)bad("guest","The most is "+MAXB+" bookings. Delete old ones first.");
+    }
+    if(!ok)return;
+    snapshot();
+    var b=editB===null?null:book(editB);
+    if(!b){b={id:++state.seq};state.books.push(b);}
+    b.guest=g;b.room=r;b.arrive=dstr(s);b.depart=dstr(e);b.people=p;b.need=$("b-need").value.trim().slice(0,30);b.lock=$("b-lock").checked;b.here=$("b-here").checked;b.sample=false;delete b.off;
+    var was=editB!==null;clearB();commit(was?"Booking saved.":"Booking added.");
+  },
+  bcancel:function(){clearB();},
+  bedit:function(id){
+    var b=book(id);if(!b)return;clearB();editB=id;
+    ["guest","arrive","depart","people","need","room"].forEach(function(k){$("b-"+k).value=b[k];});$("b-lock").checked=b.lock;$("b-here").checked=b.here;
+    $("btitle").textContent="Edit booking";$("bsave").textContent="Save booking";$("bcancel").hidden=false;$("bform").scrollIntoView({block:"start"});
+  },
+  bdel:function(id){var b=book(id);if(!b)return;snapshot();state.books.splice(state.books.indexOf(b),1);if(editB===id)clearB();commit("Booking deleted.");},
+  rsave:function(){
+    var ed=editR;if(sync()&&(damaged!==null||ed!==null))return;clearErr("r");$("e-rlist").textContent="";
+    var n=$("r-name").value.trim(),p=int($("r-sleeps").value,1,20),ok=true;
+    if(!n||n.length>30){$("e-r-name").textContent="Type a room name (up to 30 characters).";ok=false;}
+    else if(state.rooms.some(function(r){return r.id!==editR&&low(r.name)===low(n);})){$("e-r-name").textContent="You already have a room with that name.";ok=false;}
+    else if(editR===null&&state.rooms.length>=MAXR){$("e-r-name").textContent="The most is "+MAXR+" rooms.";ok=false;}
+    if(p===null){$("e-r-sleeps").textContent="A whole number from 1 to 20.";ok=false;}
+    if(!ok)return;
+    snapshot();
+    var r=editR===null?null:room(editR);
+    if(!r){r={id:++state.seq};state.rooms.push(r);}
+    r.name=n;r.sleeps=p;r.tag=$("r-tag").value.trim().slice(0,30);r.sample=false;
+    clearR();commit("Room saved.");
+  },
+  rcancel:function(){clearR();},
+  redit:function(id){
+    var r=room(id);if(!r)return;clearR();editR=id;
+    ["name","sleeps","tag"].forEach(function(k){$("r-"+k).value=r[k];});
+    $("rtitle").textContent="Edit room";$("rsave").textContent="Save room";$("rcancel").hidden=false;$("r-name").focus();
+  },
+  rdel:function(id){
+    var r=room(id);if(!r)return;$("e-rlist").textContent="";
+    var n=state.books.filter(function(b){return b.room===id;}).length;
+    if(n){$("e-rlist").textContent=r.name+" has "+plural(n,"booking")+". Delete or move them first.";$("e-rlist").scrollIntoView({block:"center"});return;}
+    snapshot();state.rooms.splice(state.rooms.indexOf(r),1);if(editR===id)clearR();commit("Room deleted.");
+  },
+  apply:function(){
+    var was=shown;sync();if(day!==todayStr())renderAll();
+    var q=readReq();if(!q.req||damaged!==null)return;
+    var res=solve(state.rooms,engineBooks(),q.req,T());
+    if((res.type!=="direct"&&res.type!=="move")||JSON.stringify([res.room,res.moves,q.req])!==was){renderAll();say("Things changed. Check the answer again.");return;}
+    var g=state.req.guest.trim();
+    if(!g){$("e-apply").textContent="Type the caller's name or initials under The caller first.";return;}
+    if(state.books.length>=MAXB){$("e-apply").textContent="The most is "+MAXB+" bookings. Delete old ones first.";return;}
+    snapshot();
+    res.moves.forEach(function(m){var b=state.books[m.i];b.room=state.rooms[m.to].id;b.sample=false;delete b.off;});
+    var rm=state.rooms[res.room];
+    state.books.push({id:++state.seq,guest:g,room:rm.id,arrive:dstr(q.req.s),depart:dstr(q.req.e),people:q.req.people,need:q.req.need.trim(),lock:false,here:false,sample:false});
+    state.req={arrive:"",nights:"",people:"",need:"",guest:""};clearB();
+    commit("Done: "+g+" booked in "+rm.name+(res.moves.length?", "+plural(res.moves.length,"booking")+" moved":"")+".");
+  },
+  clearsample:function(){
+    snapshot();
+    state.books=state.books.filter(function(b){return !b.sample;});
+    state.rooms=state.rooms.filter(function(r){var used=state.books.some(function(b){return b.room===r.id;});if(used)r.sample=false;return !r.sample;});
+    if(typeof state.req.off==="number")state.req={arrive:"",nights:"",people:"",need:"",guest:state.req.guest};
+    clearB();clearR();commit("Sample cleared.");
+  },
+  yes:function(){var f=pending;pending=null;$("confirm").hidden=true;if(f)f();},
+  no:function(){pending=null;$("confirm").hidden=true;},
+  undo:function(){sync();if(!history.length)return;state=history.pop();editKey=null;clearB();clearR();save();renderAll();say("Undone.");},
+  "export":function(){sync();download("blue-room-moves-"+todayStr()+".json",JSON.stringify(state,null,1));say("Copy downloaded.");},
+  dlbad:function(){download("blue-room-moves-damaged.json",damaged||"");},
+  fresh:function(){damaged=null;state=sampleState();history=[];save();renderAll();say("Started fresh.");}
+};
+/* one gate for every tap, so a slow double tap does one thing only */
+var last={t:-1e9,x:0,y:0,key:"",sy:0};
+function gate(node,e,key){
+  var x=e.clientX,y=e.clientY;
+  if(!x&&!y){var b=node.getBoundingClientRect();x=b.left+b.width/2;y=b.top+b.height/2;}
+  var now=performance.now();
+  if(now-last.t<1200&&(key===last.key||(Math.abs(x-last.x)<=32&&Math.abs(y-last.y)<=32&&Math.abs(window.scrollY-last.sy)<=100)))return false;
+  last={t:now,x:x,y:y,key:key,sy:window.scrollY};return true;
+}
+document.addEventListener("click",function(e){
+  var b=e.target.closest("[data-act]");if(!b)return;
+  var id=b.dataset.id?+b.dataset.id:null;
+  if(!gate(b,e,b.dataset.act+(id||"")))return;
+  ACT[b.dataset.act](id);
+  last.sy=window.scrollY;
+});
+document.addEventListener("input",function(e){
+  var t=e.target,k=t.dataset.q;if(!k)return;
+  var v=t.value.slice(0,30);
+  sync();
+  var ek="q-"+k;
+  if(state.req[k]!==v){
+    if(ek!==editKey){snapshot();editKey=ek;}
+    state.req[k]=v;
+    if(k!=="guest"){delete state.req.off;state.books.forEach(function(b){delete b.off;});}
+    save();
+  }
+  renderAnswer();$("undo").disabled=!history.length;
+});
+document.addEventListener("focusout",function(){editKey=null;});
+document.addEventListener("change",function(e){
+  var t=e.target;if(t.id!=="import")return;
+  var f=t.files&&t.files[0];if(!f)return;
+  $("e-import").textContent="";
+  var bad=function(){$("e-import").textContent="That file is not a Blue Room Moves copy, or it is damaged. Nothing was changed.";};
+  if(f.size>2e6){t.value="";bad();return;}
+  var rd=new FileReader();
+  rd.onload=function(){
+    t.value="";var o=parseState(String(rd.result));if(!o){bad();return;}
+    pending=function(){sync();snapshot();state=o;damaged=null;clearB();clearR();save();renderAll();say("Copy imported.");};
+    $("confirmtext").textContent="Replace your "+plural(state.rooms.length,"room")+" and "+plural(state.books.length,"booking")+" with "+plural(o.rooms.length,"room")+" and "+plural(o.books.length,"booking")+" from this file? You can undo.";
+    $("confirm").hidden=false;$("confirm").scrollIntoView({block:"center"});
+  };
+  rd.onerror=bad;rd.readAsText(f);
+});
+window.addEventListener("storage",function(e){if(e.key===KEY||e.key===null)sync();});
+function newDay(){if(day!==todayStr())renderAll();}
+setInterval(newDay,15000);document.addEventListener("visibilitychange",newDay);
+window.BRM={solve:solve,dnum:dnum};
+load();renderAll();
+})();
+</script>

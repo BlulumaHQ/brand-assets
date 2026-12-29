@@ -81,20 +81,28 @@ form[data-signup] .chk{display:flex;gap:10px;align-items:flex-start;font-weight:
 form[data-signup] .chk input{width:22px;height:22px;flex:none}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 [hidden]{display:none!important}
+#tb,.ov,.toast,#print{overflow-wrap:anywhere}
+.btn{max-width:100%;min-width:0}
+details.other summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weight:600}
 #print{display:none}
 @media print{
- @page{margin:12mm}
+ @page{size:auto;margin:10mm}
  body{background:#fff}
  body>*:not(#print){display:none!important}
- #print{display:block!important;color:#000;font-size:11pt}
- #print h2{font-size:22pt;border-bottom:3pt solid #000;padding-bottom:4pt}
- #print h3{font-size:13pt;margin:10pt 0 3pt}
+ #print{display:block!important;color:#000;font-size:10pt;line-height:1.3}
  #print table{width:100%;border-collapse:collapse}
- #print th,#print td{border:1px solid #555;padding:3pt 5pt;text-align:left;vertical-align:middle;overflow-wrap:anywhere}
- #print td img{height:30pt;width:100pt;object-fit:contain;display:block}
- #print tr{page-break-inside:avoid}
- #print ul{list-style:disc;padding-left:16pt}
- #print p.fine{font-size:9pt;margin-top:12pt}
+ #print table.page>thead{display:table-header-group}
+ #print table.page>thead>tr>th{text-align:left;font-weight:400;padding:0 0 6pt;border-bottom:2.5pt solid #000}
+ #print table.page>tbody>tr>td{padding:0;vertical-align:top}
+ #print h2{font-size:17pt;margin:0 0 2pt}
+ #print h3{font-size:12pt;margin:7pt 0 2pt;break-after:avoid}
+ #print .in th,#print .in td{border:1px solid #555;padding:2pt 5pt;text-align:left;vertical-align:middle}
+ #print .in{margin-top:5pt}
+ #print .in tr{break-inside:avoid}
+ #print .hzt th:nth-child(n+3),#print .hzt td:nth-child(n+3){white-space:nowrap;width:1%}
+ #print .in td img{height:21pt;width:84pt;object-fit:contain;display:block}
+ #print ul{list-style:disc;padding-left:14pt}
+ #print p.fine{font-size:8.5pt;margin-top:8pt}
 }
 </style>
 
@@ -145,11 +153,12 @@ form[data-signup] .chk input{width:22px;height:22px;flex:none}
     <div class="block">
      <h2>Hazards</h2>
      <ul id="hazards"></ul>
+     <details class="other" id="otherBox" hidden><summary id="otherSum"></summary><ul id="otherList"></ul></details>
      <div class="field"><label for="hzText">Hazard you saw</label><input type="text" id="hzText" maxlength="160"></div>
      <div class="field"><label for="hzOwner">Who is handling it</label><input type="text" id="hzOwner" maxlength="40" list="crewNames"><datalist id="crewNames"></datalist></div>
      <p class="err" id="hzErr" role="alert"></p>
      <button class="btn field" data-act="addHz">Add hazard</button>
-     <p class="note field">Open hazards stay on the list every day until someone marks them done.</p>
+     <p class="note field">An open hazard comes back on every later talk at the same address until someone marks it done.</p>
     </div>
    </div>
   </div>
@@ -193,7 +202,7 @@ form[data-signup] .chk input{width:22px;height:22px;flex:none}
 </div>
 
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="padName">
- <div class="pad">
+ <div class="pad" tabindex="-1">
   <h2 id="padName"></h2>
   <p class="note" id="padWhat"></p>
   <canvas id="cv" width="600" height="210" aria-label="Signature box. Draw your signature with a finger or mouse."></canvas>
@@ -268,14 +277,15 @@ function valid(d){
   return d.crew.every(function(m){return id(m.id)&&str(m.name,40)&&m.name.trim()})&&
   d.talks.every(function(t){return id(t.id)&&parseDate(t.date)&&str(t.site,120)&&TOPICS.hasOwnProperty(t.topic)&&str(t.custom,80)&&WEATHER.indexOf(t.weather)>-1&&SURFACE.indexOf(t.surface)>-1&&str(t.notes,600)&&Array.isArray(t.roster)&&
    t.roster.every(function(r){return id(r.id)&&str(r.name,40)&&['waiting','signed','absent'].indexOf(r.status)>-1&&str(r.sig,400000)&&str(r.time,40)&&(r.status!=='signed'||(/^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(r.sig)&&!isNaN(Date.parse(r.time))))})})&&
-  d.hazards.every(function(h){return id(h.id)&&str(h.text,160)&&str(h.owner,40)&&parseDate(h.date)&&str(h.site,120)&&(h.done===''||parseDate(h.done))})
+  d.hazards.every(function(h){return id(h.id)&&str(h.text,160)&&str(h.owner,40)&&parseDate(h.date)&&(h.site===undefined||str(h.site,120))&&(h.done===''||parseDate(h.done))})
  }catch(e){return false}
 }
+function clean(d){d.hazards.forEach(function(h){h.site=h.site||''})}
 var db,cur=null,tab='today',undoFn=null,toastT;
 function load(){
  var raw=null;
  try{raw=localStorage.getItem(KEY)}catch(e){$('#storeErr').textContent='This browser is blocking storage. Nothing you enter will be kept after you close the page.'}
- if(raw){try{var d=JSON.parse(raw);if(valid(d)){db=d;if(db.demo&&!db.touched)db=sample();return}}catch(e){}
+ if(raw){try{var d=JSON.parse(raw);if(valid(d)){clean(d);db=d;if(db.demo&&!db.touched)db=sample();return}}catch(e){}
   try{localStorage.setItem(KEY+'.broken',raw)}catch(e){}
   $('#storeErr').textContent='The saved data on this device could not be read, so you are seeing sample data. Import a backup from the Backup tab.'}
  db=sample();
@@ -289,13 +299,24 @@ function talk(){return db.talks.filter(function(t){return t.id===cur})[0]||null}
 function pickToday(){var t=db.talks.filter(function(t){return t.date===today()}).pop();cur=t?t.id:null}
 function topicName(t){return t.topic==='custom'&&t.custom?t.custom:TOPICS[t.topic][0]}
 function nums(t){var o={signed:0,waiting:[],absent:0};t.roster.forEach(function(r){if(r.status==='signed')o.signed++;else if(r.status==='absent')o.absent++;else o.waiting.push(r)});o.onSite=o.signed+o.waiting.length;return o}
-function hazardsFor(date){return db.hazards.filter(function(h){return h.date<=date&&(!h.done||h.done>=date)})}
+function norm(x){return String(x||'').replace(/\s+/g,'').toLowerCase()}
+function sameSite(h,t){return !!norm(t.site)&&norm(h.site)===norm(t.site)}
+function hazardsFor(t){return db.hazards.filter(function(h){return sameSite(h,t)&&h.date<=t.date&&(!h.done||h.done>=t.date)})}
+function otherOpen(t){return db.hazards.filter(function(h){return !sameSite(h,t)&&h.date<=t.date&&!h.done})}
 function nameList(a){var n=a.map(function(r){return r.name.split(' ')[0]});var full=a.map(function(r){return r.name});
  n=n.map(function(x,i){return n.indexOf(x)!==n.lastIndexOf(x)?full[i]:x});
  if(n.length>3)return n.slice(0,2).join(', ')+' and '+(n.length-2)+' more';
  return n.length>1?n.slice(0,-1).join(', ')+' and '+n[n.length-1]:n[0]}
 function firstName(t,r){var f=r.name.split(' ')[0];return t.roster.filter(function(x){return x.name.split(' ')[0]===f}).length>1?r.name:f}
 
+var viewDay=today();
+function dayCheck(){
+ if(today()===viewDay)return false;
+ viewDay=today();var had=$('#ov').classList.contains('on');closePad();render();
+ var t=talk();if(had&&t)$('#signErr').textContent=canSign(t)+' That signature was not saved.';
+ return true}
+document.addEventListener('visibilitychange',function(){if(!document.hidden)dayCheck()});
+window.addEventListener('focus',dayCheck);window.addEventListener('pageshow',dayCheck);setInterval(dayCheck,60000);
 function renderToday(){
  var t=talk(),open=db.hazards.filter(function(h){return !h.done}).length;
  $('#talkCols').hidden=!t;
@@ -306,19 +327,20 @@ function renderToday(){
   $('#answerBtns').innerHTML=db.crew.length?'<button class="btn rust" data-act="newTalk">Start today\'s talk</button>':'<button class="btn rust" data-act="goCrew">Add crew members</button>';
   return}
  var n=nums(t),isToday=t.date===today(),h='',sub=[];
- $('#when').textContent=(isToday?'Today, ':'')+fmtDate(t.date)+(t.site?' · '+t.site:'');
+ $('#when').textContent=(isToday?'Today, '+fmtDate(t.date):t.date<today()?'This sheet is from '+fmtDate(t.date,1)+(t.date.slice(0,4)!==today().slice(0,4)?', '+t.date.slice(0,4):''):fmtDate(t.date))+(t.site?' · '+t.site:'');
+ $('#signErr').textContent='';
  if(!t.roster.length)h='No one is on this sheet yet.';
  else if(!n.onSite)h='Everyone on the list is marked absent.';
  else if(!n.waiting.length)h=n.onSite===1?'1 on site '+(isToday?'today':'that day')+', and <em>signed</em>.':'All '+n.onSite+' '+(isToday?'on site today':'on site that day')+' <em>signed</em>.';
  else h=n.onSite+' on site '+(isToday?'today':'that day')+', '+n.signed+' signed. <em>'+(isToday?'Still need ':'Missing ')+esc(nameList(n.waiting))+'.</em>';
  $('#answer').innerHTML=h;
  if(n.absent)sub.push(n.absent+' marked absent.');
- var hz=hazardsFor(t.date).filter(function(x){return !x.done}).length;
+ var hz=hazardsFor(t).filter(function(x){return !x.done}).length;
  sub.push(hz?hz+(hz===1?' hazard':' hazards')+' open.':'No open hazards.');
  $('#answerSub').textContent=sub.join(' ');
  var b='';
- if(n.waiting.length&&t.date<=today())b='<button class="btn rust" data-act="sign" data-id="'+esc(n.waiting[0].id)+'">'+esc(firstName(t,n.waiting[0]))+' signs now</button>';
- if(!isToday)b+='<button class="btn" data-act="toToday">Go to today</button>';
+ if(n.waiting.length&&isToday)b='<button class="btn rust" data-act="sign" data-id="'+esc(n.waiting[0].id)+'">'+esc(firstName(t,n.waiting[0]))+' signs now</button>';
+ if(!isToday)b+=db.talks.some(function(x){return x.date===today()})?'<button class="btn rust" data-act="toToday">Go to today\'s talk</button>':'<button class="btn rust" data-act="newTalk">New talk for today</button>';
  $('#answerBtns').innerHTML=b;
  $('#count').textContent=n.signed+' of '+n.onSite+' signed';
  $('#roster').innerHTML=t.roster.map(function(r){
@@ -330,14 +352,16 @@ function renderToday(){
  $('#date').value=t.date;$('#topic').value=t.topic;$('#site').value=t.site;$('#custom').value=t.custom;$('#weather').value=t.weather;$('#surface').value=t.surface;$('#notes').value=t.notes;
  $('#customBox').hidden=t.topic!=='custom';
  $('#qs').innerHTML=TOPICS[t.topic][1].map(function(q){return'<li>'+esc(q)+'</li>'}).join('');
- $('#hazards').innerHTML=hazardsFor(t.date).map(function(x){
-  return'<li class="hz'+(x.done?' done':'')+'"><div>'+(x.date<t.date?'<span class="tag">Carried over</span>':'')+esc(x.text)+'<small>'+esc(x.owner)+' is handling it · seen '+esc(fmtDate(x.date,1))+(x.done?' · done '+esc(fmtDate(x.done,1)):'')+'</small></div><button class="btn small" data-act="'+(x.done?'reopen':'done')+'" data-id="'+esc(x.id)+'">'+(x.done?'Reopen':'Done')+'</button></li>'}).join('')||'<li class="hz"><div>Nothing open on this date.</div></li>';
+ $('#hazards').innerHTML=hazardsFor(t).map(function(x){
+  return'<li class="hz'+(x.done?' done':'')+'"><div>'+(x.date<t.date?'<span class="tag">Carried over</span>':'')+esc(x.text)+'<small>'+esc(x.owner)+' is handling it · seen '+esc(fmtDate(x.date,1))+(x.done?' · done '+esc(fmtDate(x.done,1)):'')+'</small></div><button class="btn small" data-act="'+(x.done?'reopen':'done')+'" data-id="'+esc(x.id)+'">'+(x.done?'Reopen':'Done')+'</button></li>'}).join('')||'<li class="hz"><div>'+(t.site.trim()?'Nothing open at this address.':'Type the job address to see the hazards for it.')+'</div></li>';
+ var oth=otherOpen(t);$('#otherBox').hidden=!oth.length;$('#otherSum').textContent=oth.length+(oth.length===1?' open at another address':' open at other addresses');
+ $('#otherList').innerHTML=oth.map(function(x){return'<li class="hz"><div>'+esc(x.text)+'<small>'+esc(x.site||'No address recorded')+' · '+esc(x.owner)+' is handling it · seen '+esc(fmtDate(x.date,1))+'</small></div><button class="btn small" data-act="done" data-id="'+esc(x.id)+'">Done</button></li>'}).join('');
  $('#crewNames').innerHTML=db.crew.map(function(m){return'<option value="'+esc(m.name)+'">'}).join('');
 }
 function renderRecords(){
  var q=$('#search').value.trim().toLowerCase();
  var list=db.talks.slice().sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:0}).filter(function(t){
-  return !q||(t.date+' '+fmtDate(t.date)+' '+t.site+' '+topicName(t)+' '+t.roster.map(function(r){return r.name}).join(' ')).toLowerCase().indexOf(q)>-1});
+  return !q||(t.date+' '+fmtDate(t.date)+' '+fmtDate(t.date,1)+' '+t.site+' '+topicName(t)+' '+t.roster.map(function(r){return r.name}).join(' ')).toLowerCase().indexOf(q)>-1});
  $('#recTitle').textContent=db.talks.length+(db.talks.length===1?' talk':' talks')+' on file';
  $('#records').innerHTML=list.map(function(t){var n=nums(t),y=t.date.slice(0,4);
   return'<li><button class="rec" data-act="open" data-id="'+esc(t.id)+'"><b>'+esc(fmtDate(t.date,1))+(y!==today().slice(0,4)?'<small>'+y+'</small>':'')+'</b><span>'+esc(topicName(t))+'<small>'+esc(t.site||'No address yet')+'</small></span><span>'+n.signed+'/'+n.onSite+' signed</span></button></li>'}).join('')||'<li class="note">'+(q?'Nothing matches that search.':'No talks yet.')+'</li>';
@@ -357,7 +381,7 @@ function toast(msg,fn){undoFn=fn;$('#toastMsg').textContent=msg;$('#toast').clas
 function hideToast(){$('#toast').classList.remove('on');undoFn=null}
 
 /* signature pad */
-var cv=$('#cv'),cx=cv.getContext('2d'),drawing=false,ink=0,last,signing=null;
+var cv=$('#cv'),cx=cv.getContext('2d'),drawing=false,ink=0,last,signing=null,opener=null;
 function clearPad(){cx.clearRect(0,0,cv.width,cv.height);ink=0;$('#padErr').textContent=''}
 function pos(e){var r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*cv.width/r.width,y:(e.clientY-r.top)*cv.height/r.height}}
 cv.addEventListener('pointerdown',function(e){e.preventDefault();drawing=true;last=pos(e);try{cv.setPointerCapture(e.pointerId)}catch(x){}});
@@ -367,14 +391,21 @@ function canSign(t){
  if(!t.site.trim())return'Type the job address before anyone signs.';
  if(t.topic==='custom'&&!t.custom.trim())return'Name your topic before anyone signs.';
  if(t.date>today())return'This talk is dated in the future. Signing opens on that day.';
+ if(t.date<today())return'This sheet is from '+fmtDate(t.date,1)+'. Start a new talk for today to collect signatures.';
  return''}
 function openPad(id){
  var t=talk(),r=t.roster.filter(function(x){return x.id===id})[0];if(!r)return;
  var e=canSign(t);$('#signErr').textContent=e;if(e){$('#signSheet').scrollIntoView();return}
- signing=id;$('#padName').textContent=r.name;$('#padWhat').textContent='I was at the talk: '+topicName(t)+', '+fmtDate(t.date)+', '+t.site;
- clearPad();$('#ov').classList.add('on');document.body.style.overflow='hidden';
+ signing=id;var f=document.activeElement;opener={id:id,top:!!(f&&f.closest&&f.closest('#answerBtns'))};$('#padName').textContent=r.name;$('#padWhat').textContent='I was at the talk: '+topicName(t)+', '+fmtDate(t.date)+', '+t.site;
+ clearPad();$('#ov').classList.add('on');document.body.style.overflow='hidden';$('#tb').inert=true;$('#toast').inert=true;$('.pad').focus();
 }
-function closePad(){$('#ov').classList.remove('on');document.body.style.overflow='';signing=null}
+function closePad(){
+ if(!$('#ov').classList.contains('on'))return;
+ $('#ov').classList.remove('on');document.body.style.overflow='';$('#tb').inert=false;$('#toast').inert=false;signing=null}
+function backFocus(){
+ if(!opener)return;var q='[data-id="'+opener.id+'"]';
+ var el=(opener.top&&$('#answerBtns button'))||$('#roster [data-act=sign]'+q)||$('#roster [data-act=unsign]'+q);
+ if(el)el.focus({preventScroll:true});opener=null}
 
 /* changes to date, address or topic void signatures */
 function setKey(field,value){
@@ -384,6 +415,9 @@ function setKey(field,value){
   if(!confirm('This clears '+n+(n===1?' signature':' signatures')+' on this talk, because they were for the old date, address or topic. Continue?')){render();return}
   t.roster.forEach(function(r){if(r.status==='signed'){r.status='waiting';r.sig='';r.time=''}});
  }
+ if(field==='site'&&norm(value)!==norm(t.site)&&!db.talks.some(function(x){return x!==t&&x.date===t.date&&norm(x.site)===norm(t.site)})){
+  var mv=db.hazards.filter(function(h){return h.date===t.date&&sameSite(h,t)});
+  if(mv.length&&confirm(mv.length+(mv.length===1?' hazard was':' hazards were')+' recorded today under "'+t.site+'". Fixing a typo? OK moves them to the new address. Cancel leaves them at the old one.'))mv.forEach(function(h){h.site=value})}
  t[field]=value;save();render();
 }
 $('#date').addEventListener('change',function(){
@@ -401,7 +435,7 @@ function newTalk(){
  var t=talk();
  var blankNow=db.talks.filter(function(x){return x.date===today()&&!x.site&&!nums(x).signed})[0];
  if(blankNow){cur=blankNow.id;go('today');$('#site').focus();return}
- var latest=db.talks.slice().sort(function(a,b){return a.date<b.date?1:-1})[0];
+ var latest=db.talks.filter(function(x){return x.date<=today()}).sort(function(a,b){return a.date<b.date?1:-1})[0];
  var haveToday=db.talks.some(function(x){return x.date===today()});
  var n={id:uid(),date:today(),site:haveToday||!latest?'':latest.site,topic:'ladder',custom:'',weather:'Clear',surface:'Dry',notes:'',
   roster:db.crew.map(function(m){return{id:m.id,name:m.name,status:'waiting',sig:'',time:''}})};
@@ -409,34 +443,37 @@ function newTalk(){
  if(!n.site)$('#site').focus();
 }
 function buildPrint(){
- var t=talk(),n=nums(t),hz=hazardsFor(t.date);
- $('#print').innerHTML='<h2>Toolbox talk sign-in'+(db.company?' · '+esc(db.company):'')+'</h2>'+
- '<table><tr><th>Date</th><td>'+esc(fmtDate(t.date))+'</td><th>Crew lead</th><td>'+esc(db.lead)+'</td></tr><tr><th>Job address</th><td colspan="3">'+esc(t.site)+'</td></tr><tr><th>Weather</th><td>'+esc(t.weather)+'</td><th>Roof surface</th><td>'+esc(t.surface)+'</td></tr><tr><th>Topic</th><td colspan="3">'+esc(topicName(t))+'</td></tr></table>'+
+ var t=talk(),n=nums(t),hz=hazardsFor(t);
+ $('#print').innerHTML='<table class="page"><thead><tr><th><h2>Toolbox talk sign-in'+(db.company?' · '+esc(db.company):'')+'</h2><div><b>Date</b> '+esc(fmtDate(t.date))+' &nbsp; <b>Job address</b> '+esc(t.site)+'<br><b>Topic</b> '+esc(topicName(t))+'</div></th></tr></thead><tbody><tr><td>'+
+ '<table class="in"><tr><th>Weather</th><td>'+esc(t.weather)+'</td><th>Roof surface</th><td>'+esc(t.surface)+'</td><th>Crew lead</th><td>'+esc(db.lead)+'</td></tr></table>'+
  '<h3>Questions for the crew</h3><ul>'+TOPICS[t.topic][1].map(function(q){return'<li>'+esc(q)+'</li>'}).join('')+'</ul>'+
  (t.notes?'<h3>What the crew said</h3><p>'+esc(t.notes)+'</p>':'')+
- '<h3>Hazards</h3>'+(hz.length?'<table><tr><th>Hazard</th><th>Handled by</th><th>Seen</th><th>Done</th></tr>'+hz.map(function(h){return'<tr><td>'+esc(h.text)+'</td><td>'+esc(h.owner)+'</td><td>'+esc(h.date)+'</td><td>'+esc(h.done||'Open')+'</td></tr>'}).join('')+'</table>':'<p>None recorded.</p>')+
- '<h3>Sign-in: '+n.signed+' of '+n.onSite+' on site signed'+(n.absent?', '+n.absent+' absent':'')+'</h3><table><tr><th>Name</th><th>Signature</th><th>Signed at</th></tr>'+
+ '<h3>Hazards at this address</h3>'+(hz.length?'<table class="in hzt"><thead><tr><th>Hazard</th><th>Handled by</th><th>Seen</th><th>Done</th></tr></thead>'+hz.map(function(h){return'<tr><td>'+esc(h.text)+'</td><td>'+esc(h.owner)+'</td><td>'+esc(h.date)+'</td><td>'+esc(h.done||'Open')+'</td></tr>'}).join('')+'</table>':'<p>None recorded.</p>')+
+ '<h3>Sign-in: '+n.signed+' of '+n.onSite+' on site signed'+(n.absent?', '+n.absent+' absent':'')+'</h3><table class="in"><thead><tr><th>Name</th><th>Signature</th><th>Signed at</th></tr></thead>'+
  t.roster.map(function(r){return'<tr><td>'+esc(r.name)+'</td><td>'+(r.status==='signed'?'<img alt="" src="'+esc(r.sig)+'">':r.status==='absent'?'Absent':'<b>Not signed</b>')+'</td><td>'+(r.status==='signed'?esc(fmtSigned(r.time,t.date)):'')+'</td></tr>'}).join('')+'</table>'+
- '<p class="fine">Recorded with Toeboard'+(db.demo?' (sample data)':'')+'. This is a record-keeping sheet. It is not safety training and does not mean any OSHA, WorkSafeBC or other rule has been met.</p>';
+ '<p class="fine">Recorded with Toeboard'+(db.demo?' (sample data)':'')+'. This is a record-keeping sheet. It is not safety training and does not mean any OSHA, WorkSafeBC or other rule has been met.</p></td></tr></tbody></table>';
 }
 window.addEventListener('beforeprint',function(){if(talk())buildPrint();else $('#print').innerHTML='<p>No talk is open to print.</p>'});
 
 document.addEventListener('click',function(e){
  var el=e.target.closest('[data-tab],[data-act]');if(!el)return;
  if(el.dataset.tab){if(el.dataset.tab==='today'&&(!talk()||talk().date!==today()))pickToday();go(el.dataset.tab);return}
- var a=el.dataset.act,id=el.dataset.id,t=talk();
+ var a=el.dataset.act,id=el.dataset.id;
+ if(/^(sign|saveSig|addHz|absent|present)$/.test(a)&&dayCheck())return;
+ var t=talk();
  var r=t&&id?t.roster.filter(function(x){return x.id===id})[0]:null;
  if(a==='sign')openPad(id);
- else if(a==='closePad')closePad();
+ else if(a==='closePad'){closePad();backFocus()}
  else if(a==='clearPad')clearPad();
  else if(a==='saveSig'){
   if(ink<120){$('#padErr').textContent='That is too short to be a signature. Draw your name or initials.';return}
+  if(canSign(t)){$('#padErr').textContent=canSign(t);return}
   var who=t.roster.filter(function(x){return x.id===signing})[0];
   var s=document.createElement('canvas');s.width=300;s.height=105;s.getContext('2d').drawImage(cv,0,0,300,105);
   var prev={status:who.status,sig:who.sig,time:who.time};
   who.status='signed';who.sig=s.toDataURL('image/png');who.time=new Date().toISOString();
   if(!save()){who.status=prev.status;who.sig=prev.sig;who.time=prev.time;$('#padErr').textContent='Not saved: browser storage is full or blocked.';return}
-  closePad();render()}
+  closePad();render();backFocus()}
  else if(a==='unsign'&&r){var old={sig:r.sig,time:r.time};r.status='waiting';r.sig='';r.time='';save();render();toast('Removed the signature of '+r.name+'.',function(){r.status='signed';r.sig=old.sig;r.time=old.time;save();render()})}
  else if(a==='absent'&&r){r.status='absent';save();render()}
  else if(a==='present'&&r){r.status='waiting';save();render()}
@@ -453,6 +490,7 @@ document.addEventListener('click',function(e){
   var x=$('#hzText').value.trim(),o=$('#hzOwner').value.trim();
   if(!x){$('#hzErr').textContent='Describe the hazard.';return}
   if(!o){$('#hzErr').textContent='Say who is handling it.';return}
+  if(!t.site.trim()){$('#hzErr').textContent='Type the job address first, so the hazard is filed under it.';return}
   if(t.date>today()){$('#hzErr').textContent='This talk is dated in the future, so there is nothing to have seen yet.';return}
   $('#hzErr').textContent='';db.hazards.push({id:uid(),text:x,owner:o,date:t.date,site:t.site,done:''});$('#hzText').value='';$('#hzOwner').value='';save();render()}
  else if(a==='done'||a==='reopen'){var h=db.hazards.filter(function(x){return x.id===id})[0];h.done=a==='done'?(today()>h.date?today():h.date):'';save();render()}
@@ -486,7 +524,7 @@ function addCrew(){
  save();$('#newName').value='';render();
 }
 $('#newName').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();addCrew()}});
-document.addEventListener('keydown',function(e){if(e.key==='Escape')closePad()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&$('#ov').classList.contains('on')){closePad();backFocus()}});
 $('#file').addEventListener('change',function(){
  var f=this.files[0],input=this;if(!f)return;
  var msg=$('#backupMsg');
@@ -497,7 +535,7 @@ $('#file').addEventListener('change',function(){
   var d;try{d=JSON.parse(rd.result)}catch(e){bad();return}
   if(!valid(d)){bad();return}
   if(!confirm('Replace what is on this device with the backup ('+d.talks.length+' talks, '+d.crew.length+' people)?')){input.value='';return}
-  var old=db;db=d;if(!save()){db=old;msg.textContent='The backup is too large for this browser. Nothing was changed.';input.value='';return}
+  clean(d);var old=db;db=d;if(!save()){db=old;msg.textContent='The backup is too large for this browser. Nothing was changed.';input.value='';return}
   pickToday();input.value='';render();msg.textContent='Backup restored: '+d.talks.length+' talks, '+d.crew.length+' people.';
  };
  rd.onerror=bad;rd.readAsText(f);

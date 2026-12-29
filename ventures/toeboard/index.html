@@ -8,7 +8,7 @@ body{margin:0;background:var(--galv);color:var(--ink);font:400 17px/1.55 var(--b
 .strip{background:var(--ink);color:#fff;text-align:center;font-size:14px;font-weight:600;padding:7px 12px}
 header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:10px;padding-bottom:10px}
 .brand{display:flex;align-items:center;gap:10px;font:800 28px/1 var(--head);letter-spacing:.02em;color:var(--ink);text-decoration:none;min-height:44px}
-header nav a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-weight:600;margin-left:18px}
+header nav a{white-space:nowrap;display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-weight:600;margin-left:18px}
 header nav a.q{display:none}
 @media(min-width:700px){header nav a.q{display:inline-flex}}
 h1,h2,h3{font-family:var(--head);font-weight:800;margin:0;line-height:1.03;text-wrap:balance}
@@ -105,7 +105,7 @@ footer a{color:#fff;display:inline-flex;align-items:center;min-height:44px;margi
    <li><b>It gets rained on</b><span>A sheet on a tailgate soaks up drizzle and frost. Ink runs, and the names are the part you needed.</span></li>
    <li><b>It goes missing</b><span>It rides around in the cab, under coffee cups and invoices. When someone asks about a date last month, you dig.</span></li>
    <li><b>A blank line hides</b><span>Six people, five signatures. On paper you have to count to notice. Toeboard puts the missing name at the top of the screen.</span></li>
-   <li><b>Yesterday’s hazard drops off</b><span>A new sheet starts empty. Toeboard keeps each open hazard, and who is handling it, until you mark it done.</span></li>
+   <li><b>Yesterday’s hazard drops off</b><span>A new sheet starts empty. Toeboard brings each open hazard, and who is handling it, to the next talk at that address until you mark it done.</span></li>
   </ol>
  </div>
 </section>
@@ -121,7 +121,7 @@ footer a{color:#fff;display:inline-flex;align-items:center;min-height:44px;margi
   <img src="/a/toeboard/screen-pad.png" width="780" height="842" alt="Signature box for one crew member" loading="lazy">
  </div>
  <div class="step">
-  <div><h3>Name who is handling each hazard</h3><p>Write what you saw and who has it. It shows up again the next day, tagged as carried over. Past talks can be searched by address, topic, name or date, and any one of them prints on a page.</p></div>
+  <div><h3>Name who is handling each hazard</h3><p>Write what you saw and who has it. It comes back on the next talk at the same address, tagged as carried over. Past talks can be searched by address, topic, name or date, and any one of them can be printed. A sheet for 10 people with three hazards fits on one Letter page.</p></div>
   <img src="/a/toeboard/screen-hazards.png" width="716" height="570" alt="Hazard list with one carried over from the day before" loading="lazy">
  </div>
 </section>

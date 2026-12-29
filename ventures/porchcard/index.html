@@ -1,203 +1,181 @@
 <style>@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&family=Gilda+Display&display=swap');
-:root{--olive:#3F4A1C;--linen:#F3F1E6;--lamp:#FFD978;--ink:#23280F;--soft:#596040;--paper:#FFFEF8}
+:root{--olive:#3F4A1C;--cotton:#F3F1E6;--lamp:#FFD978;--ink:#23280F;--soft:#50573A;--paper:#FBFAF4}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--linen);color:var(--ink);font:400 17px/1.6 'Be Vietnam Pro',system-ui,sans-serif;overflow-x:hidden}
+body{margin:0;background:var(--cotton);color:var(--ink);font:400 17px/1.62 'Be Vietnam Pro',system-ui,sans-serif;overflow-x:hidden}
 h1,h2,h3{font-family:'Gilda Display',Georgia,serif;font-weight:400;color:var(--olive);margin:0;line-height:1.12;text-wrap:balance}
-h1{font-size:clamp(38px,6.2vw,80px)}
-h2{font-size:clamp(30px,4.2vw,52px)}
-h3{font-size:25px;margin-bottom:6px}
-p{margin:0 0 12px}
+h2{font-size:clamp(32px,4vw,56px)}
+p{margin:0;text-wrap:pretty}
+.say p,.say small,.lead,.room p,.hang p{text-wrap:balance}
 a{color:var(--olive)}
-:focus-visible{outline:3px solid #1C5C8C;outline-offset:3px}
-.bar{background:var(--olive);color:var(--linen);text-align:center;padding:8px 16px;font-size:14px}
-.top{max-width:1180px;margin:0 auto;padding:18px 20px;display:flex;justify-content:space-between;align-items:center;gap:14px}
-.top .logo{display:inline-flex;min-height:44px;align-items:center}
-.top .logo svg{width:230px;height:auto;display:block}
-.top nav{display:flex;gap:22px}
-.top nav a{display:inline-flex;min-height:44px;align-items:center}
-.go{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:12px 30px;background:var(--olive);color:var(--linen);text-decoration:none;font-weight:500;border-radius:2px;border:0;font-size:17px;font-family:inherit;cursor:pointer}
-.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
-.hero{text-align:center;padding-top:34px}
-.hero h1{max-width:15em;margin:0 auto}
-.hero p{max-width:46em;margin:18px auto 24px;font-size:19px}
-.hero small{display:block;margin-top:10px;font-size:14px;color:var(--soft)}
-.wall{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:34px;align-items:start;padding:56px 0 20px}
-.pin{position:relative;margin:0}
-.pin img{display:block;aspect-ratio:3/4;overflow:hidden;width:100%;height:auto;background:#fff;box-shadow:0 1px 3px rgba(35,40,15,.25),0 26px 40px -24px rgba(35,40,15,.55)}
-.pin:before{content:"";position:absolute;left:50%;top:-10px;margin-left:-8px;width:16px;height:16px;border-radius:50%;background:var(--olive);z-index:1}
-.pin.lit:before{background:var(--lamp);box-shadow:0 0 0 2px var(--olive)}
-.p1{transform:rotate(-2.2deg);margin-top:26px}.p2{transform:rotate(1.4deg);margin-top:0}.p3{transform:rotate(-1deg);margin-top:44px}.p4{transform:rotate(2deg);margin-top:12px}
-.wallnote{text-align:center;font-size:14px;color:var(--soft)}
-section.s{padding-top:110px}
-.trouble{display:grid;grid-template-columns:repeat(12,1fr);gap:26px 28px;align-items:start;margin-top:40px}
-.note{position:relative;background:var(--paper);padding:30px 28px 22px;box-shadow:0 20px 34px -26px rgba(35,40,15,.6)}
-.note:before{content:"";position:absolute;width:74px;height:22px;top:-11px;left:30px;background:#DCD9C4;transform:rotate(-3deg)}
-.n1{grid-column:1/6;transform:rotate(-1.2deg)}
-.n2{grid-column:7/13;margin-top:70px;border-top:6px solid var(--olive)}
-.n2:before,.n3:before{display:none}
-.n3{grid-column:3/10;background:var(--olive);color:var(--linen);margin-top:-6px}
-.n3 h3{color:var(--linen)}.n3 a{color:var(--lamp)}
-.poster{margin:44px 0 0;position:relative;background:var(--paper);padding:14px;box-shadow:0 30px 50px -34px rgba(35,40,15,.7)}
-.poster img{display:block;aspect-ratio:64/45;overflow:hidden;width:100%;height:auto}
-.how{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:56px;align-items:start}
-.steps{list-style:none;margin:60px 0 0;padding:0;counter-reset:s}
-.steps li{counter-increment:s;position:relative;padding:0 0 30px 62px}
-.steps li:before{content:counter(s);position:absolute;left:0;top:-4px;font:400 46px/1 'Gilda Display',Georgia,serif;color:var(--olive)}
-.sheet{margin-top:40px;background:var(--paper);padding:clamp(18px,4vw,48px);box-shadow:0 30px 50px -36px rgba(35,40,15,.7);position:relative}
-.sheet:before,.sheet:after{content:"";position:absolute;top:-8px;width:16px;height:16px;border-radius:50%;background:var(--olive)}
-.sheet:before{left:30px}.sheet:after{right:30px}
-table{width:100%;border-collapse:collapse;font-size:16px;text-align:left}
-th,td{padding:14px 12px 14px 0;border-bottom:1px solid #D6D5C1;vertical-align:top}
-thead th{font-family:'Gilda Display',Georgia,serif;font-weight:400;font-size:20px;color:var(--olive);border-bottom:2px solid var(--olive)}
-tbody th{font-weight:500;width:24%}
-.src{font-size:14px;color:var(--soft);margin-top:14px}
-.sizes{display:flex;gap:56px;align-items:flex-end;justify-content:center;margin-top:44px}
-.sizes figure{margin:0;text-align:center}
-.sizes img{display:block;aspect-ratio:3/4;overflow:hidden;max-width:100%;background:#fff;box-shadow:0 22px 36px -24px rgba(35,40,15,.6);height:auto}
-.sizes .small img{width:225px}.sizes .big img{width:360px}
-.sizes figcaption{margin-top:14px;font-size:15px}
-.faq{margin:36px auto 0;max-width:780px}
-details{border-bottom:1.5px solid var(--olive)}
-summary{cursor:pointer;min-height:56px;padding:14px 0;font:400 22px/1.35 'Gilda Display',Georgia,serif;color:var(--olive)}
-details p{padding-bottom:8px}
-.signup{max-width:560px;margin:36px auto 0;background:var(--paper);padding:30px;box-shadow:0 26px 40px -30px rgba(35,40,15,.6)}
-.signup label{display:block;font-weight:500;margin-bottom:4px}
-.signup input[type=email],.signup textarea{width:100%;min-height:46px;margin-bottom:14px;padding:10px;font:400 16px 'Be Vietnam Pro',system-ui,sans-serif;border:1.5px solid #8C9070;border-radius:2px;background:#fff;color:var(--ink)}
-.signup .ck{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:15px}
-.signup .ck input{width:22px;height:22px;flex:none;accent-color:var(--olive)}
+img{display:block;max-width:100%;height:auto}
+:focus-visible{outline:3px solid #1C5C8C;outline-offset:3px;box-shadow:0 0 0 3px var(--cotton)}
 .hp{position:absolute;left:-9999px;min-height:44px}
-.doorway{padding:120px 20px 0;display:flex;flex-direction:column;align-items:center}
-.door{width:min(420px,calc(100% - 40px));background:var(--olive);color:var(--linen);padding:40px 34px 54px;text-align:center;position:relative}
-.door:before{content:"";position:absolute;left:-20px;right:-20px;top:-20px;bottom:0;border:10px solid var(--olive);border-bottom:0;pointer-events:none}
-.door .window{width:126px;height:126px;margin:0 auto 30px;border:18px solid var(--linen);background:var(--olive);position:relative}
-.door .window:after{content:"";position:absolute;inset:18px;background:var(--lamp)}
-.door h2{color:var(--linen);font-size:34px;margin-bottom:18px}
-.door .go{background:var(--linen);color:var(--olive)}
-.door ul{list-style:none;padding:0;margin:26px 0}
-.door li a{display:inline-flex;min-height:44px;align-items:center;color:var(--linen)}
-.door p{font-size:13px;margin:0}
-.knob{position:absolute;right:20px;top:54%;width:18px;height:18px;background:var(--linen)}
-.step{width:min(500px,100%);height:22px;background:var(--olive);margin:10px 0 40px}
-@media (max-width:860px){
- .top .logo svg{width:170px}
- .top nav a.hide{display:none}
- .hero{padding-top:16px}
- .hero p{font-size:17px;margin:14px auto 18px}
- .wall{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 16px;padding-top:40px}
- .how{grid-template-columns:minmax(0,1fr);gap:0}
- .steps{margin-top:36px}
- section.s{padding-top:80px}
- .trouble{display:block}
- .note{margin:0 0 30px!important}
- .sizes{flex-direction:column;align-items:center;gap:36px}
- .sizes .small img{width:188px}.sizes .big img{width:300px;max-width:100%}
- table,thead,tbody,tr,th,td{display:block;width:auto!important}
- thead{position:absolute;left:-9999px}
- tbody th{padding-bottom:4px;border:0;font-family:'Gilda Display',Georgia,serif;font-weight:400;font-size:21px}
- td{padding:4px 0;border:0}
- td:before{content:attr(data-h) ": ";font-weight:700}
- tr{border-bottom:1.5px solid var(--olive);padding-bottom:10px}
- .doorway{padding-top:80px}
+.bar{background:var(--cotton);color:var(--olive);text-align:center;padding:7px 16px;font-size:14px}
+.go{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:12px 34px;background:var(--olive);color:var(--cotton);text-decoration:none;font:500 17px/1.2 'Be Vietnam Pro',system-ui,sans-serif;border:0;border-radius:10px;cursor:pointer}
+.go:hover{background:#2C3511}
+
+/* the letter on the table */
+.desk{--w:100vw;position:relative;overflow:hidden;height:calc(var(--w)*.735);background:#2b2e1b}
+.desk picture img{position:absolute;top:0;left:50%;width:var(--w);max-width:none;height:auto;transform:translateX(-50%)}
+.desk nav{position:absolute;z-index:2;top:calc(var(--w)*.026);left:0;right:0;display:flex;justify-content:center;gap:34px}
+.desk nav a{color:#FBFAF4;display:inline-flex;align-items:center;min-height:44px;padding:0 10px;text-underline-offset:5px;background:rgba(30,33,18,.72);border-radius:8px;text-decoration:none}
+.desk nav a:hover{text-decoration:underline}
+.say{position:absolute;z-index:1;top:calc(var(--w)*.311);left:49.5%;transform:translateX(-50%);width:calc(var(--w)*.62);text-align:center;color:var(--ink)}
+.say h1{font-size:calc(var(--w)*.041);text-shadow:0 1px 0 rgba(255,255,255,.7)}
+.say p{font-size:max(16px,calc(var(--w)*.0125));max-width:39em;margin:calc(var(--w)*.012) auto calc(var(--w)*.017)}
+.say small{display:block;font-size:max(14px,calc(var(--w)*.0102));margin-top:calc(var(--w)*.008);color:var(--soft)}
+.peek{position:absolute;z-index:1;left:49.5%;top:calc(var(--w)*.585);width:calc(var(--w)*.165);transform:translateX(-50%) rotate(-3deg);box-shadow:0 2px 3px rgba(20,22,8,.35),0 18px 26px -4px rgba(20,22,8,.5)}
+
+/* the house, cut open */
+.walk{padding:clamp(72px,9vw,130px) 0 0}
+.walk>h2,.type h2{text-align:center;padding:0 24px}
+.lead{text-align:center;max-width:36em;margin:14px auto 0;padding:0 24px}
+.house{list-style:none;margin:46px 0 0;padding:0;display:flex;align-items:flex-start;position:relative}
+.house:before{content:"";position:absolute;left:0;right:0;top:0;height:14px;background:var(--olive);z-index:1}
+.room{flex:1 1 0;min-width:0;transition:flex-grow .55s cubic-bezier(.3,.7,.2,1);text-align:center}
+.room.on{flex-grow:1.75}
+.room button{display:block;width:100%;height:clamp(430px,44vw,660px);padding:0;border:0;border-bottom:14px solid var(--olive);background:var(--olive);cursor:pointer;overflow:hidden;position:relative}
+.room+.room button{border-left:14px solid var(--olive)}
+.room button:focus-visible{outline-offset:-10px;box-shadow:none;outline-color:var(--lamp)}
+.room img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.5) saturate(.75);transition:filter .5s}
+.room.on img,.room button:hover img{filter:none}
+.room:nth-child(1) img{object-position:84% 78%}.room:nth-child(2) img{object-position:50% 38%}.room:nth-child(3) img{object-position:56% 46%}.room:nth-child(4) img{object-position:36% 40%}
+.room h3{font-size:27px;margin:24px 18px 8px}
+.room h3:before{content:"";display:block;width:12px;height:12px;border-radius:50%;margin:0 auto 10px;border:1.5px solid var(--olive);transition:background .4s,box-shadow .4s}
+.room.on h3:before{background:var(--lamp);box-shadow:0 0 0 5px rgba(255,217,120,.45)}
+.room p{font-size:16px;max-width:21em;margin:0 auto;padding:0 18px}
+
+/* the editor, edge to edge */
+.type{padding:clamp(84px,10vw,150px) 0 0}
+.type picture{display:block;margin-top:44px;border-top:1px solid var(--olive);border-bottom:1px solid var(--olive)}
+.type picture img{width:100%;height:auto}
+
+/* a letter to the owner */
+.letter{background:#E9E4D4 url(/a/porchcard/letter.webp) center/cover;padding:clamp(84px,11vw,170px) 24px;margin-top:0}
+.letter div{max-width:35em;margin:0 auto;font-size:clamp(17px,1.35vw,19px);line-height:1.75}
+.letter h2{text-align:center;margin-bottom:34px;text-shadow:0 1px 0 rgba(255,255,255,.7)}
+.letter p+p{margin-top:1.35em}
+.letter .sign{text-align:center;margin-top:2.2em;font:400 26px/1.3 'Gilda Display',Georgia,serif;color:var(--olive)}
+
+/* questions: the hole in the tag lights when it is open */
+.ask{max-width:820px;margin:0 auto;padding:clamp(84px,10vw,140px) 24px}
+.ask h2{text-align:center;margin-bottom:34px}
+details{border-top:1px solid #A9AB8D}details:last-child{border-bottom:1px solid #A9AB8D}
+summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:20px;min-height:76px;padding:14px 4px;font:400 clamp(21px,2vw,26px)/1.25 'Gilda Display',Georgia,serif;color:var(--olive)}
+summary::-webkit-details-marker{display:none}
+summary:before{content:"";flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--olive);background:var(--paper);transition:background .25s}
+details[open] summary:before{background:var(--lamp)}
+summary:focus{outline:none}summary:focus-visible{outline:3px solid #1C5C8C;outline-offset:-4px;box-shadow:none;border-radius:8px}
+details p{padding:8px 4px 26px 46px;max-width:42em}
+
+/* the porch at night, and the guest register */
+.porch{position:relative;background:#0f0f0b url(/a/porchcard/night.webp) 50% 58%/cover;padding:clamp(60px,7vw,110px) 7vw;min-height:760px;display:flex;align-items:center}
+.reg{background:var(--paper);width:min(460px,100%);padding:38px 36px 34px;border-radius:12px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.reg h2{font-size:36px;margin-bottom:8px;text-align:center}
+.reg>p{text-align:center;font-size:16px;margin-bottom:18px}
+.reg label{display:block;font-weight:500;font-size:15px;margin-top:16px}
+.reg input[type=email],.reg textarea{width:100%;border:0;border-bottom:1.5px solid var(--olive);background:transparent;font:400 17px/1.5 'Be Vietnam Pro',system-ui,sans-serif;color:var(--ink);min-height:46px;padding:8px 2px;border-radius:0;resize:vertical}
+.reg .ck{display:flex;gap:12px;font-weight:400;font-size:14px;line-height:1.5;margin:20px 0}
+.reg .ck input{width:24px;height:24px;flex:none;accent-color:var(--olive);margin:0}
+.reg .go{width:100%}
+
+/* the footer is a tag on the handle */
+footer{position:relative;padding:56px 20px 70px;overflow:hidden}
+footer:before{content:"";position:absolute;z-index:2;top:104px;height:30px;left:calc(50% - 15px);right:0;background:var(--lamp);border-radius:15px 0 0 15px;box-shadow:0 6px 8px -3px rgba(35,40,15,.4)}
+.hang{width:min(400px,100%);margin:0 auto;padding:148px 34px 40px;text-align:center;color:var(--cotton);border-radius:18px;background:radial-gradient(circle at 50% 63px,transparent 37px,var(--olive) 38px);transform:rotate(-1.6deg);transform-origin:50% 63px;filter:drop-shadow(0 16px 18px rgba(35,40,15,.35))}
+.hang svg{width:190px;height:auto;display:block;margin:0 auto 26px}
+.hang .go{background:var(--cotton);color:var(--olive)}.hang .go:hover{background:#fff}
+.hang ul{list-style:none;padding:0;margin:14px 0 12px;display:flex;justify-content:center;gap:10px}
+.hang li a{color:var(--cotton);display:inline-flex;min-height:44px;align-items:center;padding:0 10px}
+.hang p{font-size:14px;line-height:1.55}
+
+@media (max-width:999px){
+ .desk{--w:max(100vw,760px);height:calc(var(--w)*1.2)}
+ .desk nav{top:26px;gap:8px}
+ .desk nav a{font-size:15px}
+ .say{top:calc(var(--w)*.41);width:min(calc(100vw - 44px),520px);left:50%}
+ .say h1{font-size:clamp(33px,5.4vw,48px)}
+ .say p{font-size:16.5px;line-height:1.5;margin:12px auto 18px}
+ .say small{font-size:14px;margin-top:10px}
+ .peek{left:50%;top:calc(var(--w)*.925);width:calc(var(--w)*.27)}
+ .house{overflow-x:auto;scroll-snap-type:x mandatory;margin-top:34px;scrollbar-width:none;padding-bottom:6px}
+ .house::-webkit-scrollbar{display:none}
+ .house:before{display:none}
+ .room,.room.on{flex:0 0 min(82vw,470px);scroll-snap-align:center}
+ .room button{height:min(104vw,560px);border-top:14px solid var(--olive)}
+ .room:first-child button{border-left:14px solid var(--olive)}.room:last-child button{border-right:14px solid var(--olive)}
 }
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-</style>
+@media (max-width:999px){
+ .porch{display:block;--n:max(100vw,640px);padding:calc(var(--n)*.66) 16px 48px;min-height:0;background:linear-gradient(transparent 62%,#0f0f0b 97%) 0 0/100% calc(var(--n)*.868) no-repeat,url(/a/porchcard/night.webp) 52% 0/var(--n) auto no-repeat #0f0f0b}
+ .reg{margin:0 auto}
+}
+@media (max-width:700px){
+ .reg{padding:30px 24px 26px}
+ details p{padding-left:4px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+.nb{white-space:nowrap}</style>
 <div class="bar">Early test. Free to use while we test.</div>
-<header class="top"><a class="logo" href="/porchcard" aria-label="Porchcard home"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="50 50 653 180"><g transform="translate(85.000 85.000) scale(0.83333)"><path fill="#3F4A1C" fill-rule="evenodd" d="M10 0H100V130H10ZM27 15H83V71H27ZM77 90V101H88V90Z"/><path fill="#3F4A1C" d="M35 23H75V63H35Z"/><path fill="#FFD978" d="M43 31H67V55H43Z"/><path fill="#3F4A1C" d="M-8 -18H118V130H108V-8H2V130H-8ZM-18 136H128V150H-18Z"/></g><path fill="#3F4A1C" transform="translate(226.7 176)" d="M5 -70H31.2Q36.2 -70 40.95 -69.1Q45.7 -68.2 49.5 -66Q53.3 -63.8 55.5 -59.85Q57.7 -55.9 57.7 -49.8Q57.7 -43.8 54.75 -39.2Q51.8 -34.6 46.95 -32.05Q42.1 -29.5 36.3 -29.5Q31.1 -29.5 27.75 -30.35Q24.4 -31.2 22 -32.3V-22.6Q22 -15.3 22.3 -11Q22.6 -6.7 23.55 -4.6Q24.5 -2.5 26.45 -1.85Q28.4 -1.2 31.8 -1.2L32 0H5L5.2 -1.2Q8.6 -1.2 10.55 -1.85Q12.5 -2.5 13.45 -4.6Q14.4 -6.7 14.7 -11Q15 -15.3 15 -22.6V-47.4Q15 -54.7 14.7 -59Q14.4 -63.3 13.45 -65.4Q12.5 -67.5 10.55 -68.15Q8.6 -68.8 5.2 -68.8ZM22 -65V-35H47V-65Z M85.9 -48.3Q93.1 -48.3 98.25 -44.95Q103.4 -41.6 106.15 -36Q108.9 -30.4 108.9 -23.6Q108.9 -16.9 106.25 -11.3Q103.6 -5.7 98.6 -2.35Q93.6 1 86.5 1Q79.5 1 74.35 -2.35Q69.2 -5.7 66.45 -11.3Q63.7 -16.9 63.7 -23.6Q63.7 -30.4 66.3 -36Q68.9 -41.6 73.9 -44.95Q78.9 -48.3 85.9 -48.3ZM72.5 -37.5V-9.5H100.5V-37.5Z M147.7 -48.8Q150 -48.8 152 -47.75Q154 -46.7 154 -44.7Q154 -42.7 152.7 -41.65Q151.4 -40.6 150 -40.6Q148.5 -40.6 147.45 -41.25Q146.4 -41.9 145.15 -42.55Q143.9 -43.2 141.6 -43.2Q138.9 -43.2 136.9 -39.75Q134.9 -36.3 133.85 -30.8Q132.8 -25.3 132.8 -19.3Q132.8 -13 133.05 -9.3Q133.3 -5.6 134.1 -3.9Q134.9 -2.2 136.6 -1.7Q138.3 -1.2 141.3 -1.2L141.5 0H117.2L117.4 -1.2Q120.3 -1.2 122 -1.7Q123.7 -2.2 124.5 -3.9Q125.3 -5.6 125.55 -9.3Q125.8 -13 125.8 -19.3V-25.1Q125.8 -32.4 125.55 -36.65Q125.3 -40.9 124.35 -42.9Q123.4 -44.9 121.45 -45.45Q119.5 -46 116.1 -46L115.9 -47.1Q115.9 -47.1 118.4 -47.4Q120.9 -47.7 124.75 -48Q128.6 -48.3 132.8 -48.3V-33.6Q133.9 -40.7 137.75 -44.75Q141.6 -48.8 147.7 -48.8Z M195 -9.9 196.5 -9.1Q193.7 -3.6 189.2 -1.3Q184.7 1 179.4 1Q173.9 1 169 -1.75Q164.1 -4.5 161.05 -10Q158 -15.5 158 -23.6Q158 -30.4 160.45 -36Q162.9 -41.6 167.8 -44.95Q172.7 -48.3 180.1 -48.3Q184.2 -48.3 187.95 -47.4Q191.7 -46.5 194.1 -44.7Q196.5 -42.9 196.5 -40.2Q196.5 -38.6 195.5 -37.7Q194.5 -36.8 192.8 -36.8Q191 -36.8 190.05 -37.75Q189.1 -38.7 188.45 -40.15Q187.8 -41.6 186.95 -43Q186.1 -44.4 184.55 -45.35Q183 -46.3 180.2 -46.3Q175.2 -46.3 171.95 -43.45Q168.7 -40.6 167.15 -35.7Q165.6 -30.8 165.6 -24.8Q165.6 -16.7 167.75 -11.65Q169.9 -6.6 173.4 -4.25Q176.9 -1.9 180.9 -1.9Q185 -1.9 188.9 -3.75Q192.8 -5.6 195 -9.9Z M218.6 -73.6V-30.4Q219.2 -34.6 221.05 -38.75Q222.9 -42.9 226.25 -45.6Q229.6 -48.3 234.5 -48.3Q242.2 -48.3 246 -44.15Q249.8 -40 249.8 -32.3V-16.5Q249.8 -9.7 250.3 -6.4Q250.8 -3.1 252.6 -2.15Q254.4 -1.2 258.3 -1.2L258.5 0H234.2L234.4 -1.2Q237.5 -1.2 239.2 -1.7Q240.9 -2.2 241.65 -3.8Q242.4 -5.4 242.6 -8.65Q242.8 -11.9 242.8 -17.4V-31.3Q242.8 -37.8 240.8 -41.5Q238.8 -45.2 233.3 -45.2Q229.8 -45.2 227.25 -43.1Q224.7 -41 223.05 -37.65Q221.4 -34.3 220.4 -30.4Q219.4 -26.5 219 -22.85Q218.6 -19.2 218.6 -16.5Q218.6 -11.3 218.8 -8.25Q219 -5.2 219.8 -3.7Q220.6 -2.2 222.3 -1.7Q224 -1.2 227 -1.2L227.2 0H202.8L203 -1.2Q206.1 -1.2 207.85 -1.7Q209.6 -2.2 210.4 -3.75Q211.2 -5.3 211.4 -8.4Q211.6 -11.5 211.6 -16.7V-50Q211.6 -57.3 211.35 -61.6Q211.1 -65.9 210.1 -68Q209.1 -70.1 207.15 -70.75Q205.2 -71.4 201.7 -71.4L201.5 -72.5Q201.5 -72.5 204.05 -72.8Q206.6 -73.1 210.5 -73.35Q214.4 -73.6 218.6 -73.6Z M302.5 -9.9 304 -9.1Q301.2 -3.6 296.7 -1.3Q292.2 1 286.9 1Q281.4 1 276.5 -1.75Q271.6 -4.5 268.55 -10Q265.5 -15.5 265.5 -23.6Q265.5 -30.4 267.95 -36Q270.4 -41.6 275.3 -44.95Q280.2 -48.3 287.6 -48.3Q291.7 -48.3 295.45 -47.4Q299.2 -46.5 301.6 -44.7Q304 -42.9 304 -40.2Q304 -38.6 303 -37.7Q302 -36.8 300.3 -36.8Q298.5 -36.8 297.55 -37.75Q296.6 -38.7 295.95 -40.15Q295.3 -41.6 294.45 -43Q293.6 -44.4 292.05 -45.35Q290.5 -46.3 287.7 -46.3Q282.7 -46.3 279.45 -43.45Q276.2 -40.6 274.65 -35.7Q273.1 -30.8 273.1 -24.8Q273.1 -16.7 275.25 -11.65Q277.4 -6.6 280.9 -4.25Q284.4 -1.9 288.4 -1.9Q292.5 -1.9 296.4 -3.75Q300.3 -5.6 302.5 -9.9Z M347.7 -32.3V-22.2Q347.7 -15.1 347.95 -11.2Q348.2 -7.3 349.1 -5.75Q350 -4.2 351.8 -4.2Q353.1 -4.2 354.2 -4.65Q355.3 -5.1 356.3 -5.6L356.8 -4.6Q356.8 -4.6 354.8 -3.35Q352.8 -2.1 349.35 -0.8Q345.9 0.5 341.7 0.5Q341.3 -1.4 341 -5.1Q340.7 -8.8 340.7 -12.9Q339.6 -9.6 337.75 -6.4Q335.9 -3.2 332.8 -1.1Q329.7 1 324.8 1Q318.9 1 315.2 -2.3Q311.5 -5.6 311.5 -11.5Q311.5 -16.3 314.4 -19.95Q317.3 -23.6 323.7 -25.65Q330.1 -27.7 340.7 -27.7V-31.3Q340.7 -35.6 339.95 -38.95Q339.2 -42.3 337.05 -44.2Q334.9 -46.1 330.8 -46.1Q328 -46.1 326.4 -45.05Q324.8 -44 323.85 -42.5Q322.9 -41 322.2 -39.45Q321.5 -37.9 320.55 -36.85Q319.6 -35.8 317.9 -35.8Q314.5 -35.8 314.5 -39.2Q314.5 -42.1 316.9 -44.1Q319.3 -46.1 323.15 -47.2Q327 -48.3 331.2 -48.3Q338.3 -48.3 343 -44.45Q347.7 -40.6 347.7 -32.3ZM326.4 -2.1Q330.3 -2.1 333 -4.4Q335.7 -6.7 337.35 -10.3Q339 -13.9 339.8 -17.95Q340.6 -22 340.7 -25.4Q332.8 -25.3 328.05 -23.3Q323.3 -21.3 321.2 -18.1Q319.1 -14.9 319.1 -11.1Q319.1 -7.4 320.9 -4.75Q322.7 -2.1 326.4 -2.1Z M394.1 -48.8Q396.4 -48.8 398.4 -47.75Q400.4 -46.7 400.4 -44.7Q400.4 -42.7 399.1 -41.65Q397.8 -40.6 396.4 -40.6Q394.9 -40.6 393.85 -41.25Q392.8 -41.9 391.55 -42.55Q390.3 -43.2 388 -43.2Q385.3 -43.2 383.3 -39.75Q381.3 -36.3 380.25 -30.8Q379.2 -25.3 379.2 -19.3Q379.2 -13 379.45 -9.3Q379.7 -5.6 380.5 -3.9Q381.3 -2.2 383 -1.7Q384.7 -1.2 387.7 -1.2L387.9 0H363.6L363.8 -1.2Q366.7 -1.2 368.4 -1.7Q370.1 -2.2 370.9 -3.9Q371.7 -5.6 371.95 -9.3Q372.2 -13 372.2 -19.3V-25.1Q372.2 -32.4 371.95 -36.65Q371.7 -40.9 370.75 -42.9Q369.8 -44.9 367.85 -45.45Q365.9 -46 362.5 -46L362.3 -47.1Q362.3 -47.1 364.8 -47.4Q367.3 -47.7 371.15 -48Q375 -48.3 379.2 -48.3V-33.6Q380.3 -40.7 384.15 -44.75Q388 -48.8 394.1 -48.8Z M438.2 -11.1Q437.3 -8 435.35 -5.25Q433.4 -2.5 430.3 -0.75Q427.2 1 422.7 1Q417.6 1 414.05 -1.2Q410.5 -3.4 408.4 -6.95Q406.3 -10.5 405.35 -14.7Q404.4 -18.9 404.4 -22.9Q404.4 -29.9 407.4 -35.65Q410.4 -41.4 416 -44.85Q421.6 -48.3 429.4 -48.3Q432.2 -48.3 434.45 -47.95Q436.7 -47.6 438.5 -47.1V-56.6Q438.5 -61.7 438.3 -64.65Q438.1 -67.6 437.3 -69Q436.5 -70.4 434.8 -70.8Q433.1 -71.2 430.1 -71.2L429.9 -72.3Q429.9 -72.3 432.05 -72.6Q434.2 -72.9 437.75 -73.2Q441.3 -73.5 445.5 -73.5V-22.2Q445.5 -15.1 445.75 -11.2Q446 -7.3 446.9 -5.75Q447.8 -4.2 449.6 -4.2Q450.9 -4.2 452 -4.65Q453.1 -5.1 454.1 -5.6L454.6 -4.6Q454.6 -4.6 452.6 -3.35Q450.6 -2.1 447.15 -0.8Q443.7 0.5 439.5 0.5Q439.1 -1.4 438.65 -4.2Q438.2 -7 438.2 -11.1ZM424.2 -2.1Q428.3 -2.1 431.05 -4.6Q433.8 -7.1 435.4 -10.9Q437 -14.7 437.75 -18.9Q438.5 -23.1 438.5 -26.5V-41.8Q434.2 -45.2 428.6 -45.2Q423.8 -45.2 420.55 -43Q417.3 -40.8 415.45 -37.35Q413.6 -33.9 412.8 -30.05Q412 -26.2 412 -22.9Q412 -19.8 412.55 -16.15Q413.1 -12.5 414.4 -9.35Q415.7 -6.2 418.1 -4.15Q420.5 -2.1 424.2 -2.1Z"/></svg></a><nav aria-label="Main"><a class="hide" href="#how">How it works</a><a class="hide" href="#questions">Questions</a><a href="/porchcard/app">Make my cards</a></nav></header>
+<header class="desk">
+ <picture><source media="(max-width:999px)" srcset="/a/porchcard/hero-tall.webp"><img src="/a/porchcard/hero-wide.webp" width="2300" height="1840" alt="Porchcard logo pressed into a sheet of cotton paper on an old olive table"></picture>
+ <nav aria-label="Main"><a href="#walk">The cards</a><a href="#questions">Questions</a><a href="/porchcard/app">Make my cards</a></nav>
+ <div class="say">
+  <h1>Print the <span class="nb">Wi-Fi</span> card your rental guests can scan</h1>
+  <p>For owners who look after one to three short-term rentals themselves. Type your place in once and print four cards: <span style="white-space:nowrap"><span class="nb">Wi-Fi</span></span>, house guide, check-out and review.</p>
+  <a class="go" href="/porchcard/app">Make my cards</a>
+  <small>No account. Your password stays on your own device.</small>
+ </div>
+ <img class="peek" src="/a/porchcard/card-wifi.webp" width="600" height="800" alt="Example Wi-Fi card with a QR code">
+</header>
 <main>
-<div class="wrap">
- <div class="hero">
-  <h1>Print the Wi-Fi card your rental guests can scan</h1>
-  <p>For owners who look after one to three short-term rentals themselves. Fill in your place once and get a Wi-Fi card, a house guide card, a check-out list and a review card, laid out for Letter or A4.</p>
-  <a class="go" href="/porchcard/app">Make my cards</a>
-  <small>No account. Your Wi-Fi password stays on your own device.</small>
-  <div class="wall">
-   <figure class="pin p1 lit"><img src="/a/porchcard/card-wifi.webp" width="600" height="800" alt="Example Wi-Fi card with a QR code, network name and password"></figure>
-   <figure class="pin p2"><img src="/a/porchcard/card-guide.webp" width="600" height="800" alt="Example house guide card with a QR code"></figure>
-   <figure class="pin p3"><img src="/a/porchcard/card-checkout.webp" width="600" height="800" alt="Example check-out card with a list of five things to do"></figure>
-   <figure class="pin p4"><img src="/a/porchcard/card-review.webp" width="600" height="800" alt="Example review card with a QR code"></figure>
-  </div>
-  <p class="wallnote">These four cards came straight out of Porchcard with made-up details. The codes really scan.</p>
- </div>
-
- <section class="s" aria-labelledby="t">
-  <h2 id="t">What goes wrong with a scrap of paper on the fridge</h2>
-  <div class="trouble">
-   <div class="note n1"><h3>The password gets mistyped</h3><p>A zero looks like an O and a capital I looks like an l. Your guest tries three times, then messages you. A Wi-Fi code lets the phone camera fill it in.</p></div>
-   <div class="note n2"><h3>Check-out rules are buried in a message</h3><p>You sent them a week before arrival. On the last morning nobody scrolls back that far. A printed list by the door is there when they are leaving.</p></div>
-   <div class="note n3"><h3>Some codes stop working later</h3><p>A “dynamic” QR code points at the maker’s own web address, which then forwards the guest. The maker of one popular generator says those codes stop working when a free trial ends or a paid plan lapses. <a href="https://www.qr-code-generator.com/blog/do-qr-codes-expire/" rel="noopener">Read their page</a>.</p></div>
-  </div>
- </section>
-
- <section class="s how" id="how" aria-labelledby="h">
-  <div>
-   <h2 id="h">Type it once, print the set</h2>
-   <figure class="poster"><img src="/a/porchcard/app-screen.webp" width="1600" height="1125" alt="The Porchcard editor: a form on the left and the finished Wi-Fi and house guide cards on the right"></figure>
-  </div>
-  <ol class="steps">
-   <li><h3>Fill in your place</h3><p>Network name and password, a link to your house guide, your check-out list and a review link. Leave out what you do not use.</p></li>
-   <li><h3>Look over the cards</h3><p>Each one shows its real size in inches and centimetres, and an estimate of how far away a phone can scan it.</p></li>
-   <li><h3>Print and cut</h3><p>Four small cards on a sheet, or one large card per sheet. You can also save a single card as PNG or SVG.</p></li>
-   <li><h3>Scan it yourself</h3><p>Stand where your guest will stand and test every code before you hang it.</p></li>
-  </ol>
- </section>
-
- <section class="s" aria-labelledby="d">
-  <h2 id="d">How this differs from other ways to make the cards</h2>
-  <div class="sheet">
-   <table>
-    <thead><tr><th scope="col"><span class="hp">Question</span></th><th scope="col">Porchcard</th><th scope="col">Dynamic QR service</th><th scope="col">Wi-Fi-only code maker</th></tr></thead>
-    <tbody>
-     <tr><th scope="row">What is in the code</th><td data-h="Porchcard">Your Wi-Fi details or your link, directly</td><td data-h="Dynamic QR service">The service’s address, which forwards to yours</td><td data-h="Wi-Fi-only code maker">Usually the Wi-Fi details</td></tr>
-     <tr><th scope="row">Changing what it opens</th><td data-h="Porchcard">Print a new card</td><td data-h="Dynamic QR service">Edit online, keep the printed card</td><td data-h="Wi-Fi-only code maker">Print a new card</td></tr>
-     <tr><th scope="row">Counting scans</th><td data-h="Porchcard">No</td><td data-h="Dynamic QR service">Often offered</td><td data-h="Wi-Fi-only code maker">Depends on the tool</td></tr>
-     <tr><th scope="row">Guide, check-out and review cards</th><td data-h="Porchcard">Made from the same form</td><td data-h="Dynamic QR service">Depends on the service</td><td data-h="Wi-Fi-only code maker">Made separately</td></tr>
-    </tbody>
-   </table>
-   <p class="src">If you need to change a link often without reprinting, a dynamic service is the better fit. Read its terms about what happens when you stop paying.</p>
-  </div>
- </section>
-
- <section class="s" aria-labelledby="z">
-  <h2 id="z">Two card sizes, with how far each one scans</h2>
-  <div class="sizes">
-   <figure class="small"><img src="/a/porchcard/card-wifi.webp" width="600" height="800" alt="Small Wi-Fi card"><figcaption><b>3.75 × 5 in (9.5 × 12.7 cm)</b><br>Bedside or desk. Up to about 21 in (53 cm).</figcaption></figure>
-   <figure class="big"><img src="/a/porchcard/card-wifi.webp" width="600" height="800" alt="Large Wi-Fi card"><figcaption><b>6 × 8 in (15.2 × 20.3 cm)</b><br>Entry wall. Up to about 34 in (85 cm).</figcaption></figure>
-  </div>
-  <p class="wallnote" style="max-width:40em;margin:18px auto 0">Distances are estimates for the example network, using roughly ten times the width of the code. Longer names and links make smaller squares, and the editor tells you when to shorten them.</p>
- </section>
-
- <section class="s" id="questions" aria-labelledby="q">
-  <h2 id="q" style="text-align:center">Questions hosts ask</h2>
-  <div class="faq">
-   <details><summary>Will the code expire?</summary><p>The code itself is static. The details are inside the picture and do not pass through our server, so we cannot switch it off. A web link inside a code still depends on that page staying online, and a Wi-Fi code only works while the network keeps the same name and password.</p></details>
-   <details><summary>I changed my Wi-Fi password. What now?</summary><p>Type the new one and print a new Wi-Fi card. The old card still holds the old password.</p></details>
-   <details><summary>Where is my password kept?</summary><p>In this browser on your device. It is not sent to us. A backup file you download contains it in plain text, so keep that file private. Anyone who can scan or read the printed card gets the password too, so hang it inside and consider a separate guest network.</p></details>
-   <details><summary>Will every phone connect from the code?</summary><p>Recent iPhone and Android cameras read Wi-Fi codes, but some older phones do not. That is why the card can also print the network name and password as text. Test with your own phone first.</p></details>
-   <details><summary>Are you connected to Airbnb or Vrbo?</summary><p>No. Porchcard is an independent tool from Bluluma Design. It only prints cards, and it does not read your listing or your account.</p></details>
-  </div>
- </section>
-
- <section class="s" aria-labelledby="u">
-  <h2 id="u" style="text-align:center">Hear about changes while we test</h2>
-  <form class="signup" data-signup data-ok="You are on the list. Thank you.">
-   <label for="em">Email</label><input id="em" type="email" name="email" required autocomplete="email">
-   <label for="nt">What card do you wish you had? (optional)</label><textarea id="nt" name="note" rows="2"></textarea>
-   <label class="ck"><input type="checkbox" name="consent" value="1" required><span>I agree to receive email updates about this project from Bluluma Design. I can unsubscribe at any time.</span></label>
-   <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-   <button class="go" type="submit">Send me updates</button>
-  </form>
- </section>
-</div>
+<section class="walk" id="walk" aria-labelledby="w">
+ <h2 id="w">Four spots in the house</h2>
+ <p class="lead">Each card answers a question in the place where guests ask it. Pick a room to turn the light on.</p>
+ <ol class="house"><li class="room on"><button type="button" aria-pressed="true" aria-label="Light up: Entry"><img src="/a/porchcard/room-entry.webp" width="1040" height="1300" alt="A tipped suitcase on a worn entry floor with an example Wi-Fi card beside it"></button><h3>Entry</h3><p><span class="nb">Wi-Fi</span> goes by the front door, where the bags get dropped. Phones come out before shoes come off.</p></li><li class="room"><button type="button" aria-pressed="false" aria-label="Light up: Kitchen"><img src="/a/porchcard/room-kitchen.webp" width="1040" height="1300" alt="A small rental kitchen counter with an example house guide card between the kettle and the coffee maker"></button><h3>Kitchen</h3><p>The house guide sits next to whatever guests ask you about most. Here that is the coffee maker.</p></li><li class="room"><button type="button" aria-pressed="false" aria-label="Light up: Bedside"><img src="/a/porchcard/room-bed.webp" width="1040" height="1300" alt="A nightstand with a lamp, a glass of water and an example Wi-Fi card"></button><h3>Bedside</h3><p>A second <span class="nb">Wi-Fi</span> card, for the phone that only connects once everyone is lying down.</p></li><li class="room"><button type="button" aria-pressed="false" aria-label="Light up: On the way out"><img src="/a/porchcard/room-door.webp" width="1040" height="1300" alt="Example check-out and review cards on a painted table next to two brass keys"></button><h3>On the way out</h3><p>The check-out list lies where the keys come back. The review card goes beside it.</p></li></ol>
+</section>
+<section class="type" aria-labelledby="t">
+ <h2 id="t">Type it once, print the set</h2>
+ <p class="lead">Every card shows its real size and how far away a phone can scan it. Letter or A4, four small cards to a sheet or one large.</p>
+ <picture><source media="(max-width:700px)" srcset="/a/porchcard/app-phone.webp" width="936" height="1680"><img src="/a/porchcard/app-screen.webp" width="2048" height="1280" alt="The Porchcard editor with a form on the left and the finished Wi-Fi and house guide cards on the right" loading="lazy"></picture>
+</section>
+<section class="letter" aria-labelledby="l"><div>
+ <h2 id="l">Dear host,</h2>
+ <p>You will be typing your <span class="nb">Wi-Fi</span> password into this page, so here is where it goes. It stays in your browser, on your device. We never receive it.</p>
+ <p>The code on the card is static. Your network name and password are inside the picture itself, so a guest’s phone reads them straight off the paper and there is nothing for us to switch off.</p>
+ <p>Some QR services work another way. A “dynamic” code points at the service’s own address first, which then forwards your guest. The maker of one popular generator says those codes stop working when a free trial ends or a paid plan lapses. <a href="https://www.qr-code-generator.com/blog/do-qr-codes-expire/" rel="noopener">Read their page</a>.</p>
+ <p>Static has a catch too. If you change the password, you print a new card. If you need to change a link often without reprinting, a dynamic service is the better fit. Porchcard does not count scans either.</p>
+ <p>Before you hang one, stand where your guest will stand and scan it. The small card, 3.75 × 5 in (9.5 × 12.7 cm), reads from up to about 21 in (53 cm). The large one, 6 × 8 in (15.2 × 20.3 cm), from about 34 in (85 cm). Those are estimates for our example network, at roughly ten times the width of the code. Longer names and links make smaller squares.</p>
+ <p class="sign">Bluluma Design,<br>who make Porchcard</p>
+</div></section>
+<section class="ask" id="questions" aria-labelledby="q"><h2 id="q">Questions hosts ask</h2><details><summary><span>Will the code expire?</span></summary><p>The code itself is static. The details are inside the picture and do not pass through our server, so we cannot switch it off. A web link inside a code still depends on that page staying online, and a <span class="nb">Wi-Fi</span> code only works while the network keeps the same name and password.</p></details><details><summary><span>I changed my <span class="nb">Wi-Fi</span> password. What now?</span></summary><p>Type the new one and print a new <span class="nb">Wi-Fi</span> card. The old card still holds the old password.</p></details><details><summary><span>Where is my password kept?</span></summary><p>In this browser on your device. It is not sent to us. A backup file you download contains it in plain text, so keep that file private. Anyone who can scan or read the printed card gets the password too, so hang it inside and consider a separate guest network.</p></details><details><summary><span>Will every phone connect from the code?</span></summary><p>Recent iPhone and Android cameras read <span class="nb">Wi-Fi</span> codes, but some older phones do not. That is why the card can also print the network name and password as text. Test with your own phone first.</p></details><details><summary><span>Can I print just one card?</span></summary><p>Yes. Leave out what you do not use. You can also save a single card as PNG or SVG.</p></details><details><summary><span>Are you connected to Airbnb or Vrbo?</span></summary><p>No. Porchcard is an independent tool from Bluluma Design. It only prints cards, and it does not read your listing or your account.</p></details></section>
+<section class="porch" aria-labelledby="u">
+ <form class="reg" data-signup data-ok="You are on the list. Thank you.">
+  <h2 id="u">Sign the guest book</h2>
+  <p>We write when something changes in the test.</p>
+  <label for="em">Email</label><input id="em" type="email" name="email" required autocomplete="email">
+  <label for="nt">What card do you wish you had? (optional)</label><textarea id="nt" name="note" rows="2"></textarea>
+  <label class="ck"><input type="checkbox" name="consent" value="1" required><span>I agree to receive email updates about this project from Bluluma Design. I can unsubscribe at any time.</span></label>
+  <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <button class="go" type="submit">Send me updates</button>
+ </form>
+</section>
 </main>
-<footer class="doorway">
- <div class="door">
-  <div class="window" aria-hidden="true"></div>
-  <h2>Put a card by the door</h2>
-  <a class="go" href="/porchcard/app">Make my cards</a>
-  <ul><li><a href="#how">How it works</a></li><li><a href="#questions">Questions</a></li></ul>
-  <p>Porchcard is a Bluluma Design project. Not affiliated with any booking platform. QR Code is a registered trademark of DENSO WAVE.</p>
-  <span class="knob" aria-hidden="true"></span>
- </div>
- <div class="step" aria-hidden="true"></div>
-</footer>
+<footer><div class="hang"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -374.5 476.97 375.5" aria-hidden="true"><path fill="#F3F1E6" d="M148.714 -374.5H328.256V-298.288H231.939C225.484 -298.288 220.25 -293.055 220.25 -286.599C220.25 -280.144 225.484 -274.91 231.939 -274.91H328.256V-129.5H148.714Z"/><path fill="#3F4A1C" d="M163.389 -324.18Q161.827 -335.293 172.94 -336.854L224.796 -344.142C253.02 -348.142 279.675 -331.061 288.168 -304.366H253.654C247.654 -311.686 238.093 -315.793 228.035 -314.38C212.692 -312.223 202.003 -298.038 204.159 -282.695C206.315 -267.352 220.501 -256.663 235.843 -258.819C243.114 -259.841 249.34 -263.564 253.649 -268.832H288.081C282.428 -251.468 268.691 -237.122 250.09 -231.359L259.044 -167.649Q259.825 -162.093 257.437 -158.924Q255.05 -155.756 249.493 -154.975L199.489 -147.947Q188.377 -146.386 186.815 -157.498Z"/><path fill="#F3F1E6" d="M4 -70H31.07C44.049 -70 54.57 -59.479 54.57 -46.5C54.57 -33.521 44.049 -23 31.07 -23H21.2V-11.7H23.4C25.609 -11.7 27.4 -9.909 27.4 -7.7V-4C27.4 -1.791 25.609 0 23.4 0H4C1.791 0 0 -1.791 0 -4V-7.7C0 -9.909 1.791 -11.7 4 -11.7H6.2V-58.3H4C1.791 -58.3 0 -60.091 0 -62.3V-66C0 -68.209 1.791 -70 4 -70ZM20.07 -46.5C20.07 -40.425 24.995 -35.5 31.07 -35.5C37.145 -35.5 42.07 -40.425 42.07 -46.5C42.07 -52.575 37.145 -57.5 31.07 -57.5C24.995 -57.5 20.07 -52.575 20.07 -46.5Z"/><path fill="#F3F1E6" d="M57.17 -25C57.17 -39.359 68.811 -51 83.17 -51C97.529 -51 109.17 -39.359 109.17 -25C109.17 -10.641 97.529 1 83.17 1C68.811 1 57.17 -10.641 57.17 -25ZM70.37 -25C70.37 -17.931 76.101 -12.2 83.17 -12.2C90.239 -12.2 95.97 -17.931 95.97 -25C95.97 -32.069 90.239 -37.8 83.17 -37.8C76.101 -37.8 70.37 -32.069 70.37 -25Z"/><path fill="#F3F1E6" d="M157.67 -41.6Q157.67 -37.8 155.27 -35.3Q152.87 -32.8 149.07 -32.8Q146.07 -32.8 144.02 -34.5Q141.97 -36.2 141.37 -39.1Q137.97 -38 135.67 -34.25Q133.37 -30.5 133.37 -25.8V-11.7H137.07Q141.37 -11.7 141.37 -7.8V-3.9Q141.37 0 137.07 0H117.67Q115.77 0 114.57 -0.95Q113.37 -1.9 113.37 -3.9V-7.8Q113.37 -9.8 114.57 -10.75Q115.77 -11.7 117.67 -11.7H119.57V-38.3H117.67Q115.77 -38.3 114.57 -39.25Q113.37 -40.2 113.37 -42.2V-46.1Q113.37 -50 117.67 -50H128.77Q130.77 -50 132.07 -48.7Q133.37 -47.4 133.37 -45.4V-38.3Q135.07 -44.2 139.02 -47.6Q142.97 -51 147.87 -51Q152.67 -51 155.17 -48.45Q157.67 -45.9 157.67 -41.6Z"/><path fill="#F3F1E6" d="M204.57 -12Q204.57 -9.6 202.87 -7.2Q200.17 -3.5 195.82 -1.25Q191.47 1 185.27 1Q177.47 1 171.72 -2.3Q165.97 -5.6 162.92 -11.55Q159.87 -17.5 159.87 -25.3Q159.87 -33.2 163.02 -39Q166.17 -44.8 171.82 -47.9Q177.47 -51 184.67 -51Q190.57 -51 195.32 -48.9Q200.07 -46.8 202.77 -43.15Q205.47 -39.5 205.47 -35Q205.47 -31.3 203.07 -29Q200.67 -26.7 196.87 -26.7Q193.07 -26.7 190.77 -28.85Q188.47 -31 188.47 -34.4Q188.47 -36.5 189.17 -38Q187.27 -39.5 184.07 -39.5Q179.07 -39.5 176.52 -35.9Q173.97 -32.3 173.97 -25.4Q173.97 -18.6 177.12 -14.55Q180.27 -10.5 185.87 -10.5Q189.07 -10.5 191.02 -11.45Q192.97 -12.4 194.87 -14.6Q196.87 -16.8 199.17 -16.8Q201.37 -16.8 202.97 -15.5Q204.57 -14.2 204.57 -12Z"/><path fill="#F3F1E6" d="M268.27 -7.8V-3.9Q268.27 0 263.97 0H246.47Q242.17 0 242.17 -3.9V-7.8Q242.17 -11.7 246.47 -11.7H248.27V-26.6Q248.27 -33.8 246.67 -36.65Q245.07 -39.5 241.07 -39.5Q238.17 -39.5 235.57 -37.65Q232.97 -35.8 231.42 -32.8Q229.87 -29.8 229.87 -26.4V-11.7H231.77Q233.67 -11.7 234.87 -10.75Q236.07 -9.8 236.07 -7.8V-3.9Q236.07 -1.9 234.87 -0.95Q233.67 0 231.77 0H214.27Q212.27 0 211.07 -0.95Q209.87 -1.9 209.87 -3.9V-7.8Q209.87 -9.8 211.07 -10.75Q212.27 -11.7 214.27 -11.7H216.07V-62.3H214.27Q212.27 -62.3 211.07 -63.25Q209.87 -64.2 209.87 -66.2V-70.1Q209.87 -72.1 211.07 -73.05Q212.27 -74 214.17 -74H225.27Q227.27 -74 228.57 -72.7Q229.87 -71.4 229.87 -69.4V-40Q231.87 -44.8 236.12 -47.9Q240.37 -51 244.97 -51Q253.17 -51 257.67 -45.65Q262.17 -40.3 262.17 -30.5V-11.7H263.97Q268.27 -11.7 268.27 -7.8Z"/><path fill="#F3F1E6" d="M317.17 -12Q317.17 -9.6 315.47 -7.2Q312.77 -3.5 308.42 -1.25Q304.07 1 297.87 1Q290.07 1 284.32 -2.3Q278.57 -5.6 275.52 -11.55Q272.47 -17.5 272.47 -25.3Q272.47 -33.2 275.62 -39Q278.77 -44.8 284.42 -47.9Q290.07 -51 297.27 -51Q303.17 -51 307.92 -48.9Q312.67 -46.8 315.37 -43.15Q318.07 -39.5 318.07 -35Q318.07 -31.3 315.67 -29Q313.27 -26.7 309.47 -26.7Q305.67 -26.7 303.37 -28.85Q301.07 -31 301.07 -34.4Q301.07 -36.5 301.77 -38Q299.87 -39.5 296.67 -39.5Q291.67 -39.5 289.12 -35.9Q286.57 -32.3 286.57 -25.4Q286.57 -18.6 289.72 -14.55Q292.87 -10.5 298.47 -10.5Q301.67 -10.5 303.62 -11.45Q305.57 -12.4 307.47 -14.6Q309.47 -16.8 311.77 -16.8Q313.97 -16.8 315.57 -15.5Q317.17 -14.2 317.17 -12Z"/><path fill="#F3F1E6" d="M372.17 -7.8V-3.9Q372.17 -1.9 370.97 -0.95Q369.77 0 367.87 0H356.77Q354.87 0 353.52 -1.35Q352.17 -2.7 352.17 -4.6V-9.4Q350.17 -4.8 346.12 -1.9Q342.07 1 337.47 1Q330.57 1 326.32 -3.1Q322.07 -7.2 322.07 -13.9Q322.07 -21.5 326.97 -25.15Q331.87 -28.8 341.77 -28.8Q346.37 -28.8 352.17 -27.7V-31.4Q352.17 -35.7 349.92 -38Q347.67 -40.3 343.47 -40.3Q340.77 -40.3 339.47 -39.4Q339.27 -36.3 337.17 -34.25Q335.07 -32.2 331.97 -32.2Q328.57 -32.2 326.47 -34.25Q324.37 -36.3 324.37 -39.6Q324.37 -44.8 329.67 -47.9Q334.97 -51 343.47 -51Q354.57 -51 360.27 -45.35Q365.97 -39.7 365.97 -29.5V-11.7H367.87Q369.77 -11.7 370.97 -10.75Q372.17 -9.8 372.17 -7.8ZM352.17 -20.6Q348.87 -21.2 343.87 -21.2Q339.67 -21.2 337.77 -19.65Q335.87 -18.1 335.87 -14.7Q335.87 -12.2 337.47 -10.7Q339.07 -9.2 341.67 -9.2Q345.67 -9.2 348.72 -12.55Q351.77 -15.9 352.17 -20.6Z"/><path fill="#F3F1E6" d="M419.07 -41.6Q419.07 -37.8 416.67 -35.3Q414.27 -32.8 410.47 -32.8Q407.47 -32.8 405.42 -34.5Q403.37 -36.2 402.77 -39.1Q399.37 -38 397.07 -34.25Q394.77 -30.5 394.77 -25.8V-11.7H398.47Q402.77 -11.7 402.77 -7.8V-3.9Q402.77 0 398.47 0H379.07Q377.17 0 375.97 -0.95Q374.77 -1.9 374.77 -3.9V-7.8Q374.77 -9.8 375.97 -10.75Q377.17 -11.7 379.07 -11.7H380.97V-38.3H379.07Q377.17 -38.3 375.97 -39.25Q374.77 -40.2 374.77 -42.2V-46.1Q374.77 -50 379.07 -50H390.17Q392.17 -50 393.47 -48.7Q394.77 -47.4 394.77 -45.4V-38.3Q396.47 -44.2 400.42 -47.6Q404.37 -51 409.27 -51Q414.07 -51 416.57 -48.45Q419.07 -45.9 419.07 -41.6Z"/><path fill="#F3F1E6" d="M476.97 -7.8V-3.9Q476.97 -1.9 475.77 -0.95Q474.57 0 472.57 0H461.57Q459.67 0 458.32 -1.35Q456.97 -2.7 456.97 -4.6V-9.4Q455.17 -4.7 450.87 -1.85Q446.57 1 441.37 1Q432.37 1 427.12 -5.75Q421.87 -12.5 421.87 -24Q421.87 -36.8 427.77 -43.9Q433.67 -51 444.27 -51Q448.07 -51 451.32 -49.45Q454.57 -47.9 456.97 -45.1V-62.3H455.07Q453.17 -62.3 451.97 -63.25Q450.77 -64.2 450.77 -66.2V-70.1Q450.77 -72.1 451.97 -73.05Q453.17 -74 455.07 -74H466.27Q468.17 -74 469.47 -72.7Q470.77 -71.4 470.77 -69.4V-11.7H472.57Q474.57 -11.7 475.77 -10.75Q476.97 -9.8 476.97 -7.8ZM456.97 -24.8V-34.7Q454.97 -37 452.17 -38.25Q449.37 -39.5 446.37 -39.5Q441.37 -39.5 438.67 -35.55Q435.97 -31.6 435.97 -24.2Q435.97 -17.7 438.52 -14.1Q441.07 -10.5 445.67 -10.5Q448.77 -10.5 451.37 -12.4Q453.97 -14.3 455.47 -17.6Q456.97 -20.9 456.97 -24.8Z"/></svg>
+ <a class="go" href="/porchcard/app">Make my cards</a>
+ <ul><li><a href="#walk">The cards</a></li><li><a href="#questions">Questions</a></li></ul>
+ <p>Porchcard is a Bluluma Design project. Not affiliated with any booking platform. QR Code is a registered trademark of DENSO WAVE.</p>
+</div></footer>
+<script>
+(function(){
+ var house=document.querySelector('.house'),rooms=[].slice.call(house.children),calm=matchMedia('(prefers-reduced-motion:reduce)');
+ function light(r){rooms.forEach(function(x){var on=x===r;x.classList.toggle('on',on);x.querySelector('button').setAttribute('aria-pressed',on)})}
+ function slides(){return house.scrollWidth>house.clientWidth+4}
+ rooms.forEach(function(r,i){
+  var b=r.querySelector('button');
+  b.addEventListener('click',function(){light(r);if(slides())house.scrollTo({left:r.offsetLeft-(house.clientWidth-r.offsetWidth)/2,behavior:calm.matches?'auto':'smooth'})});
+  b.addEventListener('keydown',function(e){var d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!d||!rooms[i+d])return;e.preventDefault();var n=rooms[i+d].querySelector('button');n.focus({preventScroll:true});n.click()});
+ });
+ var t;house.addEventListener('scroll',function(){clearTimeout(t);t=setTimeout(function(){if(!slides())return;var m=house.scrollLeft+house.clientWidth/2,best=rooms[0],gap=1e9;rooms.forEach(function(r){var g=Math.abs(r.offsetLeft+r.offsetWidth/2-m);if(g<gap){gap=g;best=r}});light(best)},90)},{passive:true});
+})();
+</script>

@@ -1,0 +1,321 @@
+{
+ "what_zh": "幫自己顧 1 到 3 間短租房的屋主，填一次資料就印出 Wi-Fi 卡和入住小卡",
+ "tagline": "Welcome cards for short stays",
+ "category": "Product/service, Software, Vacation Home Rental",
+ "bio": "Wi-Fi, house guide, check-out and review cards for small rental hosts. Early test.",
+ "about": "Porchcard lays out printable guest cards for hosts who run one to three short-term rentals: Wi-Fi by QR, house guide, check-out list and review link, on Letter or A4. The codes are static. Early test, free while we test. A Bluluma Design project, not affiliated with any booking platform.\n\nPorchcard 幫自己顧一到三間短租房的屋主排好可以直接列印的房客小卡：掃了就連的 Wi-Fi、房屋手冊、退房清單、評價連結，Letter 和 A4 都行。QR 是靜態的。早期測試中，測試期間免費。Bluluma Design 的專案，跟任何訂房平台沒有合作關係。",
+ "usernames": [
+  "porchcard",
+  "porchcardco",
+  "getporchcard"
+ ],
+ "name_check": "查名日期 2026-12-29。名字 Porchcard。\n查了：WebSearch「\"Porchcard\" app OR company」「\"porch card\" OR \"porchcard\" printable rental host」「\"Porchcard\" Facebook page OR Google Play」「porchcard.com」「\"Porchcard\" trademark OR LLC」。\n看到：以上結果沒有出現叫 Porchcard 的同類產品或公司。最接近的是 Porch（Porch Group，美國居家服務大公司，有 Porch app，類別不同）、App Store 上的 Porch Swing、Common Porch、PorchQ，以及 Justia 上的 PorchPal、PORCHPAY、PORCHLY 商標。這些名字共用 Porch 這個常見字。\nHQ 的 pcc_ventures 和 pcc_projects 沒有同名或很像的（Keyfold 不像）。\n未查：Facebook 站內搜尋、App Store／Google Play 站內搜尋、網域註冊狀態、USPTO／CIPO 資料庫。\n這是初步查名，不是商標律師檢索。\n新 logo 撞款（2026-12-29）：logo 圖庫（1,400 多個）查 door、arch、wifi、hanger、doorway、handle、letter h、letter p、tag、key、hole，看圖比對（含 producthunt、patreon、pipedrive、paypal）沒有同款；另網搜短租手冊同類（Hostfully、Touch Stay、Hostbook）和吊牌 P，只看搜尋結果標題，沒有逐一打開圖片。\n未確認：商標圖沒有逐張比對；沒有做以圖搜圖；圖庫很小，不代表市面上沒有。\n事實來源：\n1. 動態 QR 在試用或付費結束後停用：https://www.qr-code-generator.com/blog/do-qr-codes-expire/\n2. 掃描距離約為碼寬 10 倍（經驗法則）：https://www.qr-code-generator.com/blog/qr-code-distance/\n3. 動態碼經由服務商網址轉送、靜態碼直接含內容：https://wpforms.com/do-qr-codes-expire/\n有 AI 照片的貼文：第 1、2、3、4、5、6、7 篇；封面、作品牆和這些貼文發佈時要開 AI 標示",
+ "avatar": "avatar.png",
+ "cover": "cover.jpg",
+ "cover_check": "cover-check.jpg",
+ "posts": [
+  {
+   "img": "post-1.png",
+   "text": "Our new logo is hanging on the door.\n\nIt is a tag on a door handle. The tag is also the P, and the hole you hang it by is the hole in the letter. We spent an odd amount of time looking at door handles.\n\nWhat did you see first, the tag or the P? If something looks off, please say so.\n\n新 logo 掛出來了。\n\n它是一張掛在門把上的吊牌，吊牌本身就是字母 P，掛門把的那個洞剛好是 P 的洞。為了這個，我們看門把看了很久。\n\n你第一眼看到的是吊牌還是 P？哪裡怪怪的請直說，我們受得了。\n\nLink in the first comment／連結放在第一則留言\n\n#NewLogo #LogoDesign #ShortTermRental #VacationRentalHost",
+   "first_comment": "https://ventures.designpreview.dev/porchcard?utm_source=facebook&utm_medium=organic&utm_campaign=post-1",
+   "ai_photo": true
+  },
+  {
+   "img": "post-2.png",
+   "text": "Before you hang a Wi-Fi card in your rental, check the capitals.\n\nCopy the network name exactly. Print the password under the code for older phones. Then scan it yourself from where a guest will stand. If you change the password later, print a new card, because the old code still holds the old one.\n\nWhich of these caught you out last time?\n\nWi-Fi 卡掛上去之前，先看一下大小寫。\n\n網路名稱要一字不差。密碼也印成文字，舊手機掃不了還能自己打。掛好之後，站在客人會站的位置掃一次。以後改密碼記得重印，舊的 QR 裡還是舊密碼。\n\n你之前是在哪一項出過包？\n\nLink in the first comment／連結放在第一則留言\n\n#ShortTermRental #VacationRentalHost #GuestWiFi #HostTips",
+   "first_comment": "https://ventures.designpreview.dev/porchcard?utm_source=facebook&utm_medium=organic&utm_campaign=post-2",
+   "ai_photo": true
+  },
+  {
+   "img": "post-3.png",
+   "text": "Guests drop their bags, then ask for the Wi-Fi.\n\nSo that is where the Wi-Fi card goes. The house guide goes next to whatever people ask you about most. The check-out list belongs by the door they leave from, with the review card beside it.\n\nWhat is the question your guests ask you the most?\n\n客人行李一放，下一句就是問 Wi-Fi。\n\n所以 Wi-Fi 卡就放在行李落地的地方。房屋手冊放在最常被問的那個東西旁邊。退房清單放在出門的那扇門邊，評價卡放它旁邊。\n\n你的客人最常問你什麼？\n\nLink in the first comment／連結放在第一則留言\n\n#VacationRental #HostTips #GuestExperience #ShortTermRental",
+   "first_comment": "https://ventures.designpreview.dev/porchcard?utm_source=facebook&utm_medium=organic&utm_campaign=post-3",
+   "ai_photo": true
+  },
+  {
+   "img": "post-4.png",
+   "text": "How far away can a phone read your QR code?\n\nAbout ten times the width of the code. A 2 inch code works from about 20 inches, which is the gap in this picture. Treat it as an estimate: a long link makes the squares smaller, lighting matters, and phones differ.\n\nWhere does your code hang right now?\n\nQR 要站多遠還掃得到？\n\n大概是圖碼寬度的十倍。2 吋寬的碼，大約 20 吋內掃得到，就是照片裡這段距離。這只是估計，網址越長格子越小，燈光和手機也有差，站過去試一次最準。\n\n你的 QR 現在貼在哪裡？\n\nLink in the first comment／連結放在第一則留言\n\n#QRCode #ShortTermRental #HostTips #PrintAtHome",
+   "first_comment": "https://ventures.designpreview.dev/porchcard?utm_source=facebook&utm_medium=organic&utm_campaign=post-4",
+   "ai_photo": true
+  },
+  {
+   "img": "post-5.png",
+   "text": "One semicolon in your Wi-Fi name can break the QR code.\n\nWi-Fi codes use ; to separate the parts, so a name like Cafe; Loft has to be written with a backslash in front. The same goes for , : \" and \\. We are testing Porchcard, and we check this by reading our codes back with a separate decoder, including names with accents.\n\nDoes your network name have anything unusual in it?\n\nWi-Fi 名稱裡有一個分號，QR 可能就壞了。\n\nWi-Fi 的 QR 是用分號隔開每一段的，像 Cafe; Loft 這種名字，分號前面要加一個反斜線，逗號、冒號、引號、反斜線也一樣。Porchcard 還在測試中，我們是拿另一套解碼工具把做出來的碼讀回來核對，有重音字母的名字也有測。\n\n你家的網路名稱有沒有特殊符號？\n\nLink in the first comment／連結放在第一則留言\n\n#GuestWiFi #QRCode #VacationRentalHost #EarlyTest",
+   "first_comment": "https://ventures.designpreview.dev/porchcard?utm_source=facebook&utm_medium=organic&utm_campaign=post-5",
+   "ai_photo": true
+  },
+  {
+   "img": "post-6.png",
+   "text": "One form, four cards, one pair of scissors.\n\nThe cards in the picture came out of Porchcard with made-up details for a made-up cottage. Type in your own and they are laid out for Letter or A4. Your Wi-Fi password stays in your own browser.\n\nWhich card would you print first?\n\n填一次，出四張卡，再找一把剪刀。\n\n照片裡這四張是 Porchcard 排出來的，房子和資料都是示範用的。換成你家的資料，Letter 或 A4 的版面就排好了。Wi-Fi 密碼只留在你自己的瀏覽器裡。\n\n你會先印哪一張？\n\nLink in the first comment／連結放在第一則留言\n\n#VacationRental #PrintAtHome #ShortTermRental #GuestExperience",
+   "first_comment": "https://ventures.designpreview.dev/porchcard?utm_source=facebook&utm_medium=organic&utm_campaign=post-6",
+   "ai_photo": true
+  },
+  {
+   "img": "post-7.png",
+   "text": "The door is open, and so is the test.\n\nIf you host one to three places yourself, try Porchcard with your own details. It is free while we test, with no account. Print a card, scan it from the spot where your guest will stand, and tell us what is missing.\n\nWhat would you want on a fifth card?\n\n燈幫你留著，門也沒關。\n\n自己顧一到三間短租房的屋主，拿你家的資料試試看。Porchcard 還在早期測試，測試期間免費，不用註冊。印一張出來，站在客人會站的位置掃掃看，缺什麼跟我們說。\n\n如果有第五張卡，你希望上面放什麼？\n\nLink in the first comment／連結放在第一則留言\n\n#ShortTermRental #VacationRentalHost #EarlyTest #HostTips",
+   "first_comment": "https://ventures.designpreview.dev/porchcard?utm_source=facebook&utm_medium=organic&utm_campaign=post-7",
+   "ai_photo": true
+  }
+ ],
+ "tagline_zh": "給短租客人的歡迎小卡",
+ "logo_story": "門把上掛著一張吊牌，吊牌本身就是字母 P，吊牌的洞是 P 的洞，黃色那一條是門把。",
+ "style_zh": "精品民宿的信紙和房卡：厚棉紙、壓凹、置中的小襯線字，舊木門和黃銅鑰匙，字很少；黃色只用在門把和亮著的燈。",
+ "brand": "brand.png",
+ "wall": "wall.jpg",
+ "logos": [
+  {
+   "label": "主要 logo",
+   "file": "logo.svg"
+  },
+  {
+   "label": "直排",
+   "file": "logo-stacked.svg"
+  },
+  {
+   "label": "加 tagline",
+   "file": "logo-tagline.svg"
+  },
+  {
+   "label": "單色",
+   "file": "logo-mono.svg"
+  },
+  {
+   "label": "深色底",
+   "file": "logo-white.svg",
+   "bg": "#3F4A1C"
+  }
+ ],
+ "logo_review": {
+  "final": "r3-c1",
+  "gate": "每項平均 7 分以上，平均不低於門檻 6 個 logo",
+  "judges": "每輪換兩位沒參與製作的新評審；門檻 logo 每張都出現，評審看得出哪些是重複的，所以不是完全盲",
+  "dims": [
+   "點子",
+   "簡單",
+   "工藝",
+   "好記",
+   "小尺寸",
+   "圖字關係"
+  ],
+  "rounds": [
+   {
+    "round": "r1",
+    "candidates": [
+     {
+      "id": "c1",
+      "avg": 7.38,
+      "scores": [
+       7.5,
+       7.75,
+       7.25,
+       7.5,
+       7.75,
+       6.5
+      ],
+      "pass": false,
+      "notes": [
+       {
+        "see": "一扇打開的門，拱形門洞透出暖光",
+        "second": "門加門洞組成小寫 h（home／house）",
+        "fix": "品牌是 P 開頭，圖示卻讀成 h，要讓字母跟名字對得上；字尾切角跟門的透視也可以更一致"
+       },
+       {
+        "see": "一扇打開的門，拱形門口透出暖光，整體是小寫 h",
+        "second": "h 字母加打開的門、家",
+        "fix": "名字是 P 開頭，圖卻是 h，看圖想不到 Porchcard；要在字標裡讓 h 直接成為那扇門"
+       }
+      ]
+     },
+     {
+      "id": "c3",
+      "avg": 7.54,
+      "scores": [
+       8.5,
+       7.25,
+       7.0,
+       8.0,
+       7.5,
+       7.0
+      ],
+      "pass": true,
+      "notes": [
+       {
+        "see": "掛在門把上的門掛牌",
+        "second": "門掛牌本身就是字母 P，圓孔是 P 的字腔",
+        "fix": "完整版門把收在框內、圖示版卻衝出邊界，要統一；字標 P 的缺口在小尺寸會像破字，要簡化"
+       },
+       {
+        "see": "掛在黃色門把上的門把吊牌，形狀是 P",
+        "second": "P 字母加門把吊牌，正好是放在門口的卡",
+        "fix": "字標的 P 缺口和旁邊襯線字不合，像另一套字；外框深綠長方形也有點悶，把手在框內斷得突然"
+       }
+      ]
+     },
+     {
+      "id": "c2",
+      "avg": 6.79,
+      "scores": [
+       6.5,
+       7.5,
+       7.0,
+       6.25,
+       7.0,
+       6.5
+      ],
+      "pass": false,
+      "notes": [
+       {
+        "see": "一扇拱形的門，上面有扇形氣窗",
+        "second": "氣窗像 Wi-Fi 或感應訊號，也像日出",
+        "fix": "第一眼只是一扇普通的門，訊號的意思太弱，要讓氣窗的弧線更像感應波紋"
+       },
+       {
+        "see": "墨綠拱門，上方扇形窗和門把",
+        "second": "扇形窗像無線訊號；門加感應卡",
+        "fix": "扇窗太像 Wi-Fi 標誌，容易誤認成智慧門鎖；要補上卡片或更專屬的特徵"
+       }
+      ]
+     }
+    ],
+    "benchmark_avg": 6.71
+   },
+   {
+    "round": "r2",
+    "candidates": [
+     {
+      "id": "c3",
+      "avg": 7.12,
+      "scores": [
+       7.5,
+       7.0,
+       7.0,
+       7.0,
+       7.25,
+       7.0
+      ],
+      "pass": true,
+      "notes": [
+       {
+        "see": "深綠拱門裡一個斜放的奶油色 P，圓孔中有黃點",
+        "second": "拱門是門廊，P 像門把掛牌，黃點像門鈴或門燈",
+        "fix": "拱門、掛牌、門鈴疊了三層意思，P 的斜度看起來沒理由；讓 P 更明確像掛牌，並和門的底邊建立關係"
+       },
+       {
+        "see": "深綠拱門裡一個歪斜的白色 P，圓孔中有黃點",
+        "second": "拱門加 P；P 像門把掛牌，黃點像門把或門鈴",
+        "fix": "門、掛牌、門把三件事擠在一起，P 為什麼歪不夠清楚；P 稍微放大並讓掛在門把上更明確"
+       }
+      ]
+     },
+     {
+      "id": "c1",
+      "avg": 7.12,
+      "scores": [
+       7.5,
+       7.75,
+       6.75,
+       7.25,
+       6.25,
+       7.25
+      ],
+      "pass": false,
+      "notes": [
+       {
+        "see": "斜的深綠 P，黃色圓頭橫桿插進圓孔",
+        "second": "像門把掛牌套在門把上，也有點像鑰匙或插銷",
+        "fix": "黃桿和奶油底對比太低，伸出左邊的一截在小尺寸消失；加深黃色，並讓它一眼像門把"
+       },
+       {
+        "see": "歪斜的深綠 P，圓孔裡插著一支黃色橫桿",
+        "second": "P 是掛在門把上的吊牌；黃桿也像鑰匙或火柴",
+        "fix": "黃色橫桿在淺底上對比太低，32px 幾乎看不到；加深黃色並加粗把手"
+       }
+      ]
+     },
+     {
+      "id": "c2",
+      "avg": 6.92,
+      "scores": [
+       7.75,
+       6.5,
+       6.75,
+       7.0,
+       6.5,
+       7.0
+      ],
+      "pass": false,
+      "notes": [
+       {
+        "see": "深綠直式長方形裡的斜 P，黃色橫桿從左邊伸進圓孔",
+        "second": "門板加門把，P 是掛在門把上的牌子",
+        "fix": "元素擠在窄長方形裡，P 幾乎頂到上緣和右緣；留出邊距，黃桿和 P 的重疊處再簡化"
+       },
+       {
+        "see": "深綠長方形門上一個歪斜的白 P，黃色門把從左邊伸進來",
+        "second": "門加門把加掛牌 P",
+        "fix": "黃桿切斷 P 的筆畫，縮小後 P 變碎；長方形又窄又硬，和圓潤的粗襯線字不搭，要簡化層次"
+       }
+      ]
+     }
+    ],
+    "benchmark_avg": 6.97
+   },
+   {
+    "round": "r3",
+    "candidates": [
+     {
+      "id": "c2",
+      "avg": 7.42,
+      "scores": [
+       8.5,
+       6.5,
+       7.5,
+       8.0,
+       6.5,
+       7.5
+      ],
+      "pass": false,
+      "notes": [
+       {
+        "see": "墨綠拱門裡掛著一張米白色門把吊卡，黃色門把穿過圓孔",
+        "second": "吊卡就是字母 P，拱門是門廊的門",
+        "fix": "拱門、吊卡、門把三層在小尺寸偏擠，吊卡要放大並和門邊拉開"
+       },
+       {
+        "see": "墨綠拱門上掛著一張白色門把吊牌，黃色門把穿過",
+        "second": "吊牌本身就是字母 P，拱形是門",
+        "fix": "門、吊牌、門把三層在 32px 偏擠，圖示外面又多一塊米色底，要讓門直接滿版"
+       }
+      ]
+     },
+     {
+      "id": "c1",
+      "avg": 7.67,
+      "scores": [
+       8.5,
+       7.5,
+       7.5,
+       7.75,
+       7.5,
+       7.25
+      ],
+      "pass": true,
+      "notes": [
+       {
+        "see": "墨綠長方形門上斜掛一張米白色吊卡，黃色門把穿過圓孔",
+        "second": "吊卡就是字母 P，方塊是門板",
+        "fix": "方形外框太普通，門的感覺弱；吊卡左上角太貼門邊，要重新留白"
+       },
+       {
+        "see": "墨綠方塊上一張斜掛的白色門把吊牌，黃色門把從右邊伸入",
+        "second": "吊牌本身就是字母 P，方塊是門板",
+        "fix": "直角方塊當門的線索較弱，外形普通；可調整比例或圓角，讓它更像門並呼應圓潤的字體"
+       }
+      ]
+     }
+    ],
+    "benchmark_avg": 6.67
+   }
+  ]
+ }
+}

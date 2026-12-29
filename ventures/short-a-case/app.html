@@ -1,0 +1,751 @@
+<style>
+:root{--ink:#1c1f22;--paper:#ffffff;--accent:#0b5d51;--line:#d5d9dc;--soft:#f4f5f6;--muted:#565d63;--warn:#9a3412;--warnbg:#fdf0e6;--head:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 var(--body);-webkit-text-size-adjust:100%}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px 48px}
+header{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;padding:12px 0 4px}
+h1{font:700 22px/1.2 var(--head);margin:0}
+h1 a{color:var(--ink);text-decoration:none}
+h2{font:700 18px/1.3 var(--head);margin:20px 0 8px}
+.who{flex-basis:100%;margin:2px 0 0;font-size:15px}
+h3{font:700 17px/1.3 var(--head);margin:0}
+p{margin:6px 0}
+.muted{color:var(--muted);font-size:14px}
+button,input,select,textarea{font:inherit;color:inherit;min-height:44px;border:1px solid var(--line);border-radius:6px;background:var(--paper)}
+button{padding:8px 14px;cursor:pointer;font-weight:600;border-color:#aab0b5}
+button.main{background:var(--accent);border-color:var(--accent);color:#fff}
+button:disabled{opacity:.5;cursor:default}
+input,select,textarea{padding:8px 10px;width:100%;min-width:0;border-color:#8b9298}
+input[type=checkbox]{width:22px;height:22px;min-height:0;margin:0;flex:none;accent-color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.check{display:flex;gap:10px;align-items:center;min-height:44px}
+summary{cursor:pointer;padding:10px 0;min-height:44px}
+nav{display:flex;border-bottom:1px solid var(--line);margin:8px 0 0;position:sticky;top:0;background:var(--paper);z-index:2}
+nav button{flex:1;border:0;border-radius:0;border-bottom:3px solid transparent;background:none;padding:8px 2px;color:var(--muted)}
+nav button[aria-current=page]{color:var(--ink);border-bottom-color:var(--accent)}
+@media(min-width:700px){nav button{flex:none;padding:8px 24px}}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.demo{background:var(--soft);border-radius:6px;padding:6px 8px 6px 12px;display:flex;gap:10px;align-items:center;justify-content:space-between;font-size:14px}
+.alert{background:var(--warnbg);color:var(--warn);border-radius:6px;padding:8px 12px;margin:8px 0}
+.alert button{color:var(--ink);margin-top:4px}
+.grid{display:grid;gap:0 32px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
+.sup{border-top:2px solid var(--ink);padding:10px 0 18px}
+.sup.done{border-top-color:var(--line)}
+.row{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.left{font:700 20px/1.2 var(--head);white-space:nowrap}
+.left.soon{color:var(--warn)}
+.verdict{font:700 19px/1.35 var(--head);margin:8px 0}
+.verdict.bad{color:var(--warn)}
+.verdict.good{color:var(--accent)}
+.adds{display:flex;flex-direction:column;gap:6px;margin:6px 0 8px}
+.adds button{display:flex;justify-content:space-between;gap:10px;text-align:left;font-weight:500}
+ul.lines{list-style:none;margin:6px 0;padding:0}
+.lines li{border-top:1px solid var(--line);padding:6px 0;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.lines .nm{min-width:0;overflow-wrap:anywhere;flex:1}
+.lines small{display:block;color:var(--muted);font-size:13px}
+.qty{display:flex;align-items:center;gap:6px;flex:none}
+.qty input{width:64px;text-align:center;padding:6px 2px}
+.tag{display:inline-block;background:var(--warnbg);color:var(--warn);border-radius:4px;padding:0 6px;font-size:13px;font-weight:600}
+.link{border:0;background:none;text-decoration:underline;padding:8px 4px;font-weight:500}
+.cnt li{display:grid;grid-template-columns:minmax(0,1fr) 108px;gap:2px 12px}
+.cnt input{font-size:18px;text-align:right}
+.err{color:var(--warn);font-size:14px;margin:2px 0 0;grid-column:1/-1}
+.err:empty{display:none}
+dialog{border:1px solid var(--line);border-radius:10px;padding:16px;width:min(560px,calc(100vw - 24px));max-height:92vh;color:var(--ink);background:var(--paper)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.f{margin:10px 0}
+.f label{display:block;font-weight:600;font-size:14px;margin-bottom:3px}
+.f label.check{display:flex;font-weight:400;font-size:15px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
+fieldset{border:0;border-top:1px solid var(--line);margin:8px 0 0;padding:4px 0}
+legend{font-weight:700;padding:0 6px 0 0}
+.day .sub{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:8px}
+.day .sub .check{grid-column:1/-1}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--soft);border-radius:6px;padding:12px;font:15px/1.5 ui-monospace,Menlo,Consolas,monospace;user-select:all}
+form[data-signup]{max-width:460px;border-top:1px solid var(--line);margin-top:28px;padding-top:4px}
+form[data-signup] .hp{position:absolute;left:-9999px;width:1px;height:1px}
+form[data-signup] .check{align-items:flex-start;font-size:14px;margin:8px 0}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#print{display:none}
+@media print{
+.wrap,dialog{display:none!important}
+#print{display:block;color:#000;font-size:12px}
+#print table{width:100%;border-collapse:collapse;margin:4px 0 14px}
+#print th,#print td{border:1px solid #777;padding:5px 6px;text-align:left;vertical-align:top}
+#print td.w{width:22%}
+#print h2{margin:12px 0 2px;font-size:15px;break-after:avoid}
+#print tr{break-inside:avoid}
+}
+</style>
+
+<div class="wrap">
+<header>
+<h1><a href="/short-a-case">Short a Case</a></h1>
+<span class="muted">Early test. Free to use while we test.</span>
+<p class="who">For the kitchen lead: who to order from before tonight's cutoff, how many cases, and how far you are from each minimum.</p>
+</header>
+<nav aria-label="Sections">
+<button type="button" data-tab="tonight" aria-current="page">Tonight</button>
+<button type="button" data-tab="count">Count</button>
+<button type="button" data-tab="sent">Sent</button>
+<button type="button" data-tab="setup">Setup</button>
+</nav>
+<div id="notices"></div>
+<main id="view"></main>
+<p class="vh" id="live" role="status" aria-live="polite"></p>
+<p class="muted">Short a Case does not connect to supplier systems and never sends an order. You copy the text and send it yourself. Your data stays in this browser on this device.</p>
+
+<form data-signup data-ok="Thanks. We got your note.">
+<h2>Tell us what is missing</h2>
+<div class="f"><label for="fb-email">Email</label><input id="fb-email" type="email" name="email" required autocomplete="email"></div>
+<div class="f"><label for="fb-note">Note (optional)</label><textarea id="fb-note" name="note" rows="3"></textarea></div>
+<label class="check"><input type="checkbox" name="consent" value="1" required><span>I agree to receive email updates about this project from Bluluma Design. I can unsubscribe at any time.</span></label>
+<input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+<button type="submit" class="main">Send</button>
+</form>
+</div>
+
+<dialog id="dlg" aria-labelledby="dlg-t"></dialog>
+<div id="print"></div>
+
+<script>
+(function(){
+"use strict";
+var KEY='short-a-case:v1', DAY=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+var LONG=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+var UNITS=['case','bag','box','each'];
+
+/* ---------- calculation ---------- */
+function pad(n){return (n<10?'0':'')+n}
+function ymd(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function dayAdd(s,n){var p=s.split('-');return ymd(new Date(+p[0],+p[1]-1,+p[2]+n,12))}
+function dowOf(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2],12).getDay()}
+function wall(s,hm){var p=s.split('-'),t=hm.split(':');return new Date(+p[0],+p[1]-1,+p[2],+t[0],+t[1],0,0).getTime()}
+function cycles(slots,now){
+  var today=ymd(new Date(now)),up=null,prev=null,i,D,s,c,k;
+  for(i=-9;i<=9;i++){D=dayAdd(today,i);for(k=0;k<slots.length;k++){s=slots[k];if(s.dow!==dowOf(D))continue;
+    c={date:D,at:wall(s.next?dayAdd(D,1):D,s.time),delivery:dayAdd(D,s.lead)};
+    if(c.at>now){if(!up||c.at<up.at)up=c}else{if(!prev||c.at>prev.at)prev=c}}}
+  return {up:up,prev:prev}
+}
+function sc(x){return Math.round(x*10000)}
+function casesFor(par,q,pack){var P=sc(par),Q=sc(q),K=sc(pack);return P>Q?Math.floor((P-Q+K-1)/K):0}
+function parOf(it,busy){return busy&&it.busy!==null?it.busy:it.par}
+function cmp(a,b){return a<b?-1:a>b?1:0}
+function left(ms){var m=Math.ceil(ms/60000);if(m>=1440)return Math.floor(m/1440)+'d '+Math.floor((m%1440)/60)+'h';if(m>=60)return Math.floor(m/60)+'h '+(m%60)+'m';return m+'m'}
+/* sent but not checked in: due today or later, or due in the last 7 days */
+function onWay(st,sid,now){
+  var today=ymd(new Date(now)),from=dayAdd(today,-7),by={};
+  st.sent.filter(function(r){return r.sid===sid&&r.delivery>=from}).sort(function(a,b){return a.at-b.at||cmp(a.id,b.id)}).forEach(function(r){
+    r.lines.forEach(function(l,i){if(r.received[i]!==undefined)return;var g=by[r.delivery]||(by[r.delivery]=[]),x=g.filter(function(y){return y.name===l.name&&y.unit===l.unit})[0];if(x)x.n+=l.n;else g.push({name:l.name,unit:l.unit,n:l.n})})});
+  return Object.keys(by).sort().map(function(d){return {date:d,late:d<today,lines:by[d]}})
+}
+function summary(st,sup,now){
+  var items=st.items.filter(function(i){return i.sid===sup.id}),total=0,boxes=0,unc=[],old=0,touched=false,expired=false;
+  var cy=cycles(sup.slots,now),cut=cy.prev&&cy.prev.at>=sup.since?cy.prev.at:null;
+  var lines=items.map(function(it){
+    var c=st.counts[it.id],h=st.hand[it.id],was=null;
+    /* a hand quantity belongs to the order it was set for */
+    if(h&&cut!==null&&h.at<cut){was=h.n;h=undefined;if(was>0)expired=true}
+    var sug=c?casesFor(parOf(it,st.busy),c.q,it.pack):null,n=h?h.n:sug;
+    if(c||h)touched=true;
+    if(!c&&!h)unc.push(it.id);
+    if(c&&now-c.at>86400000)old++;
+    if(n>0){total+=n*it.price;boxes+=n}
+    return {id:it.id,sug:sug,n:n,hand:!!h,was:was,line:n>0?n*it.price:0}
+  });
+  var sh=boxes>0?Math.max(0,sup.min-total):0,adds=[];
+  if(sh>0)adds=items.filter(function(i){return i.price>=sh&&unc.indexOf(i.id)<0}).sort(function(a,b){return a.price-b.price||cmp(a.name.toLowerCase(),b.name.toLowerCase())||cmp(a.id,b.id)}).slice(0,3).map(function(i){return i.id});
+  var sentNow=null,i,r;
+  if(cy.up)for(i=0;i<st.sent.length;i++){r=st.sent[i];if(r.sid===sup.id&&r.cycle===cy.up.date&&(!sentNow||r.at>sentNow.at))sentNow=r}
+  var missed=null;
+  if(cy.prev&&cy.prev.at>=sup.since&&items.length&&(boxes>0||unc.length>0||expired)&&st.dismissed.indexOf(sup.id+'|'+cy.prev.date)<0&&!st.sent.some(function(r){return r.sid===sup.id&&r.cycle===cy.prev.date}))
+    missed={date:cy.prev.date,at:cy.prev.at};
+  return {sid:sup.id,up:cy.up,leftText:cy.up?left(cy.up.at-now):null,lines:lines,total:total,boxes:boxes,short:sh,adds:adds,uncounted:unc,old:old,
+    way:onWay(st,sup.id,now),sentId:sentNow?sentNow.id:null,done:!!sentNow&&!touched,second:!!sentNow&&touched,missed:missed}
+}
+function model(st,now){
+  var nm={};st.suppliers.forEach(function(s){nm[s.id]=s.name.toLowerCase()});
+  return st.suppliers.map(function(s){return summary(st,s,now)}).sort(function(a,b){
+    var ra=!a.up?2:a.done?1:0,rb=!b.up?2:b.done?1:0;
+    return ra-rb||(a.up&&b.up?a.up.at-b.up.at:0)||cmp(nm[a.sid],nm[b.sid])||cmp(a.sid,b.sid)})
+}
+function money(c){var s=String(Math.floor(c/100)).replace(/\B(?=(\d{3})+(?!\d))/g,',');return '$'+s+'.'+pad(c%100)}
+function receipt(rec){var sh=[],ov=[],seen=0;rec.lines.forEach(function(l,i){var g=rec.received[i];if(g===undefined)return;seen++;if(g<l.n)sh.push([i,l.n-g]);else if(g>l.n)ov.push([i,g-l.n])});return {short:sh,over:ov,checked:seen}}
+window.__calc={cycles:cycles,casesFor:casesFor,left:left,summary:summary,model:model,money:money,receipt:receipt};
+
+/* ---------- demo ---------- */
+function demoAnchor(now){
+  var t=new Date(now+100*60000);
+  t.setMinutes(t.getMinutes()>30?60:t.getMinutes()>0?30:0,0,0);
+  var next=t.getHours()<6,D=ymd(t);if(next)D=dayAdd(D,-1);
+  return {date:D,time:pad(t.getHours())+':'+pad(t.getMinutes()),next:next}
+}
+function seed(now){
+  var a=demoAnchor(now),d=dowOf(a.date),since=now;
+  function slot(off,time,lead,next){return {dow:(d+off)%7,time:time,next:!!next,lead:lead}}
+  var daily=[0,1,2,3,4,5,6].map(function(o){return slot(o,a.time,a.next?2:1,a.next)});
+  var sups=[
+    {id:'dp',name:'Harbor Produce (example)',min:18000,note:'Text Sam. Example contact.',since:since,demo:true,slots:daily},
+    {id:'dd',name:'Meadow Dairy (example)',min:15000,note:'',since:since,demo:true,slots:[slot(1,'15:00',1),slot(4,'15:00',2)]},
+    {id:'dg',name:'Northfield Dry Goods (example)',min:25000,note:'Email the order desk.',since:since,demo:true,slots:[slot(2,'17:00',2),slot(5,'17:00',3)]},
+    {id:'dm',name:'Pier Nine Meat and Fish (example)',min:0,note:'',since:since,demo:true,slots:[slot(1,'21:00',1),slot(3,'21:00',1),slot(5,'21:00',2)]}];
+  var rows=[
+    ['i1','dp','Romaine hearts','case',24,'heads',36,48,3900,'Walk-in',9],
+    ['i2','dp','Roma tomatoes','case',25,'lb',40,60,3250,'Walk-in',12],
+    ['i3','dp','Yellow onions','bag',50,'lb',60,null,2200,'Dry store',20],
+    ['i4','dp','Lemons','case',115,'each',100,150,4400,'Walk-in',60],
+    ['i5','dp','Flat parsley','box',30,'bunches',20,null,1800,'Walk-in',24],
+    ['i6','dd','Heavy cream','case',12,'qt',18,24,5400,'Walk-in',5],
+    ['i7','dd','Butter, unsalted','case',36,'lb',30,45,11800,'Walk-in',14],
+    ['i8','dd','Eggs, large','case',15,'dozen',20,30,4200,'Walk-in',8.5],
+    ['i9','dd','Mozzarella','case',4,'loaves',6,8,6600,'Walk-in',null],
+    ['i10','dg','Crushed tomatoes','case',6,'#10 cans',14,20,4800,'Dry store',5],
+    ['i11','dg','Flour, all purpose','bag',50,'lb',100,150,2400,'Dry store',70],
+    ['i12','dg','Olive oil','case',4,'gallons',5,null,9800,'Dry store',1.5],
+    ['i13','dg','Rice, arborio','bag',25,'lb',30,null,4100,'Dry store',22],
+    ['i14','dm','Chicken thighs','case',40,'lb',60,80,9600,'Walk-in',15],
+    ['i15','dm','Salmon fillet','case',10,'lb',15,20,11500,'Walk-in',6],
+    ['i16','dm','Fries, shoestring','case',30,'lb',60,90,4300,'Freezer',34]];
+  var st={v:1,suppliers:sups,items:[],counts:{},hand:{},sent:[],dismissed:[],busy:false,locs:['Walk-in','Dry store','Freezer'],shop:'',pristine:true,demoDay:ymd(new Date(now)),mine:{}};
+  sups.forEach(function(x){x.ex=x.note?['name','min','slots','note']:['name','min','slots']});
+  rows.forEach(function(r){st.items.push({id:r[0],sid:r[1],name:r[2],unit:r[3],pack:r[4],cu:r[5],par:r[6],busy:r[7],price:r[8],loc:r[9],demo:true,ex:r[7]===null?['price','par','pack']:['price','par','pack','busy']});if(r[10]!==null)st.counts[r[0]]={q:r[10],at:now-25*60000,ex:true}});
+  return st
+}
+function makeDemo(now){
+  var st=seed(now);
+  st.counts.i1.q=8;   /* 28 short of 36 -> 2 cases  $78.00 */
+  st.counts.i2.q=17;  /* 23 short of 40 -> 1 case   $32.50 */
+  st.counts.i3.q=20;  /* 40 short of 60 -> 1 bag    $22.00 */
+  st.counts.i4.q=60;  /* 40 short of 100 -> 1 case  $44.00 */
+  st.counts.i5.q=24;  /* over par -> 0 */
+  return st            /* $176.50 of $180.00, $3.50 short */
+}
+
+/* ---------- storage ---------- */
+var mem=null,saveFailed=false,corrupt=false,flash='';
+function isNum(x,a,b){return typeof x==='number'&&isFinite(x)&&x>=a&&x<=b}
+function isInt(x,a,b){return isNum(x,a,b)&&Math.floor(x)===x}
+function isStr(x,max,req){return typeof x==='string'&&x.length<=max&&(!req||x.trim().length>0)}
+function isId(x){return typeof x==='string'&&/^[A-Za-z0-9_-]{1,40}$/.test(x)&&!(x in {})&&x!=='prototype'}
+function isDate(x){if(typeof x!=='string'||!/^(20\d\d|2100)-\d\d-\d\d$/.test(x))return false;return dayAdd(x,0)===x}
+var T0=new Date(2000,0,1).getTime(),T1=new Date(2101,0,1).getTime()-1;
+function isMs(x){return isNum(x,T0,T1)}
+var EXL={name:'supplier name',min:'minimum order',slots:'order days and cutoffs',note:'contact note',price:'price',par:'par',pack:'pack size',busy:'busy week par',count:'count'};
+function exOk(a){return a===undefined||(Array.isArray(a)&&a.length<=8&&a.every(function(k){return typeof k==='string'&&Object.prototype.hasOwnProperty.call(EXL,k)}))}
+/* made-up values still sitting in something that is now the user's */
+function exOf(o,st){if(o.demo)return [];var a=(o.ex||[]).slice();if(st&&st.counts[o.id]&&st.counts[o.id].ex)a.push('count');return a}
+function exText(a){return a.map(function(k){return EXL[k]}).join(', ')}
+function exList(sup){
+  var out=[],a=exOf(sup);if(a.length)out.push('Supplier: '+exText(a));
+  S.items.forEach(function(i){if(i.sid!==sup.id)return;var b=exOf(i,S);if(b.length)out.push(i.name+': '+exText(b))});
+  return out
+}
+function exNote(sup,btn){var a=exList(sup);return a.length?'<div class="alert exv"><b>Made-up example values are still here.</b> Check before you order.<br>'+a.map(esc).join('<br>')+btn+'</div>':''}
+function isObj(x){return !!x&&typeof x==='object'&&!Array.isArray(x)}
+function problem(st){
+  if(!isObj(st)||st.v!==1)return 'not a Short a Case backup';
+  if(!Array.isArray(st.suppliers)||!Array.isArray(st.items)||!Array.isArray(st.sent)||!Array.isArray(st.dismissed)||!Array.isArray(st.locs)||!isObj(st.counts)||!isObj(st.hand)||!isObj(st.mine)||typeof st.busy!=='boolean'||typeof st.pristine!=='boolean'||!isStr(st.shop,80)||!isDate(st.demoDay))return 'parts of the file are missing or the wrong type';
+  if(st.suppliers.length>60||st.items.length>1000||st.sent.length>60||st.locs.length>60||st.dismissed.length>500)return 'too many entries';
+  var sid=Object.create(null),iid=Object.create(null),i,s,k,dows,o;
+  for(i=0;i<st.suppliers.length;i++){s=st.suppliers[i];
+    if(!isObj(s)||!isId(s.id)||sid[s.id]||!isStr(s.name,80,true)||!isInt(s.min,0,100000000)||!isStr(s.note,200)||!isMs(s.since)||typeof s.demo!=='boolean'||!exOk(s.ex)||!Array.isArray(s.slots)||s.slots.length>7)return 'a supplier entry is not valid';
+    sid[s.id]=1;dows={};
+    for(k=0;k<s.slots.length;k++){o=s.slots[k];if(!isObj(o)||!isInt(o.dow,0,6)||dows[o.dow]||typeof o.time!=='string'||!/^([01]\d|2[0-3]):[0-5]\d$/.test(o.time)||typeof o.next!=='boolean'||!isInt(o.lead,0,6)||(o.next&&o.lead<1))return 'an order day is not valid';dows[o.dow]=1}}
+  for(i=0;i<st.items.length;i++){s=st.items[i];
+    if(!isObj(s)||!isId(s.id)||iid[s.id]||!sid[s.sid]||!isStr(s.name,80,true)||UNITS.indexOf(s.unit)<0||!isNum(s.pack,0.0001,100000)||!isStr(s.cu,30,true)||!isNum(s.par,0,100000)||!(s.busy===null||isNum(s.busy,0,100000))||!isInt(s.price,0,10000000)||!isStr(s.loc,40,true)||typeof s.demo!=='boolean'||!exOk(s.ex))return 'an item entry is not valid';
+    iid[s.id]=1}
+  for(k in st.counts){o=st.counts[k];if(!iid[k]||!isObj(o)||!isNum(o.q,0,100000)||!isMs(o.at))return 'a count is not valid'}
+  for(k in st.hand){o=st.hand[k];if(!iid[k]||!isObj(o)||!isInt(o.n,0,9999)||!isMs(o.at))return 'a hand-changed quantity is not valid'}
+  for(k in st.mine){if(!isId(k)||st.mine[k]!==1)return 'the file has an unknown marker'}
+  var rid=Object.create(null);
+  for(i=0;i<st.sent.length;i++){s=st.sent[i];
+    if(!isObj(s)||!isId(s.id)||rid[s.id]||!isId(s.sid)||!isStr(s.name,80,true)||!isDate(s.cycle)||!isDate(s.delivery)||!isMs(s.at)||!isMs(s.cutoff)||!isInt(s.total,0,1e13)||!isInt(s.min,0,100000000)||!isStr(s.text,100000)||!isObj(s.received)||!isObj(s.prevC)||!isObj(s.prevH)||!Array.isArray(s.lines)||s.lines.length>1000)return 'a sent order is not valid';
+    rid[s.id]=1;
+    for(k=0;k<s.lines.length;k++){o=s.lines[k];if(!isObj(o)||!isId(o.id)||!isStr(o.name,80,true)||UNITS.indexOf(o.unit)<0||!isInt(o.n,1,9999999999)||!isInt(o.price,0,10000000)||typeof o.hand!=='boolean')return 'a sent order line is not valid'}
+    for(k in s.received){if(!/^\d{1,4}$/.test(k)||!isInt(s.received[k],0,9999))return 'a received quantity is not valid'}
+    for(k in s.prevC){o=s.prevC[k];if(!isId(k)||!isObj(o)||!isNum(o.q,0,100000)||!isMs(o.at))return 'a saved count is not valid'}
+    for(k in s.prevH){o=s.prevH[k];if(!isId(k)||!isObj(o)||!isInt(o.n,0,9999)||!isMs(o.at))return 'a saved quantity is not valid'}}
+  if(!st.dismissed.every(function(x){return isStr(x,60,true)}))return 'a dismissed reminder is not valid';
+  if(!st.locs.every(function(x){return isStr(x,40,true)}))return 'a storage area is not valid';
+  return ''
+}
+/* this visit only: someone working in the example keeps its cutoffs, so a passed one is shown instead of swapped away */
+var engaged=false;
+function refreshDemo(st,now){
+  var today=ymd(new Date(now));
+  if(st.pristine&&!engaged){
+    var p=st.suppliers.filter(function(s){return s.id==='dp'})[0],passed=false;
+    if(p&&p.slots.length){var cy=cycles(p.slots,now);passed=!!cy.prev&&cy.prev.at>=p.since}
+    if(st.demoDay!==today||passed){var f=makeDemo(now);f.shop=st.shop;return f}
+  }else if(st.demoDay!==today){
+    st.items.forEach(function(i){if(i.demo&&!st.mine[i.id]&&st.counts[i.id])st.counts[i.id].at=now-25*60000});st.demoDay=today;return st
+  }
+  return null
+}
+function fresh(st,now){var f=refreshDemo(st,now);if(f)save(f);return f||st}
+function load(){
+  var raw=null,now=Date.now();
+  if(saveFailed&&mem)return fresh(mem,now);
+  try{raw=localStorage.getItem(KEY)}catch(e){saveFailed=true}
+  if(raw!==null){
+    try{var st=JSON.parse(raw);if(!problem(st)){mem=st;return fresh(st,now)}}catch(e){}
+    corrupt=true;try{localStorage.setItem(KEY+':unreadable',raw);localStorage.removeItem(KEY)}catch(e){saveFailed=true}
+  }
+  if(mem&&raw===null&&saveFailed)return mem;
+  mem=makeDemo(now);save(mem);return mem
+}
+function save(st){mem=st;try{localStorage.setItem(KEY,JSON.stringify(st));saveFailed=false}catch(e){saveFailed=true}}
+var S;
+/* every change starts from what is stored now, so a second tab cannot be silently overwritten */
+function change(fn){S=load();var r=fn(S);if(r===false)return false;save(S);return true}
+function uid(p){return p+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function byId(a,id){for(var i=0;i<a.length;i++)if(a[i].id===id)return a[i];return null}
+
+/* ---------- text helpers ---------- */
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function clock(ms){var d=new Date(ms),h=d.getHours();return (h%12||12)+':'+pad(d.getMinutes())+(h<12?' AM':' PM')}
+function dateText(s){var p=s.split('-');return DAY[dowOf(s)]+' '+MON[+p[1]-1]+' '+(+p[2])}
+function whenDay(ms,now){var d=ymd(new Date(ms)),t=ymd(new Date(now));if(d===t)return 'today';if(d===dayAdd(t,1))return 'tomorrow';if(d===dayAdd(t,-1))return 'yesterday';return dateText(d)}
+function stamp(ms,now){return whenDay(ms,now)+' '+clock(ms)}
+function uw(u){return u==='each'?'piece':u}
+function plural(n,u){u=uw(u);return n+' '+(n===1?u:u==='box'?'boxes':u+'s')}
+function orderLine(l){return l.unit==='each'?l.n+' x '+l.name:plural(l.n,l.unit)+' - '+l.name}
+function num(x){return String(Math.round(x*10000)/10000)}
+function parseNum(s,max,dec){
+  s=String(s).trim();if(s==='')return {blank:true};
+  if(/^-/.test(s))return {error:'Cannot be negative.'};
+  if(!/^(\d+(\.\d*)?|\.\d+)$/.test(s))return {error:'Use digits only, like 3 or 2.5.'};
+  if(dec===2&&/\.\d\d\d*[1-9]/.test(s))return {error:'Use at most 2 decimals, like 12.50.'};
+  var v=Number(s);if(v>max)return {error:'Too large. The most is '+max+'.'};
+  if(dec===0&&Math.floor(v)!==v)return {error:'Whole numbers only.'};
+  return {v:Math.round(v*Math.pow(10,dec))/Math.pow(10,dec)}
+}
+function say(t){var l=document.getElementById('live');l.textContent='';setTimeout(function(){l.textContent=t},30)}
+
+/* ---------- views ---------- */
+var tab='tonight',view=document.getElementById('view'),dlg=document.getElementById('dlg'),sig='';
+function $(s,r){return (r||document).querySelector(s)}
+function notices(){
+  var h='';
+  if(saveFailed)h+='<div class="alert" role="alert">This browser is not saving. Anything you enter will be lost when you close the page. Use Setup, Export backup.</div>';
+  if(corrupt)h+='<div class="alert" role="alert">The saved data could not be read, so the example is showing. The unreadable copy was set aside in this browser.</div>';
+  var ex=S.suppliers.some(function(s){return s.demo})||S.items.some(function(i){return i.demo});
+  if(ex)h+='<div class="bar demo"><span>Example kitchen with made-up suppliers and prices.</span><button type="button" data-act="cleardemo">Clear example</button></div>';
+  if(flash)h+='<p class="alert">'+esc(flash)+'</p>';
+  $('#notices').innerHTML=h
+}
+function lineRow(it,l,now){
+  var c=S.counts[it.id],meta=plural(1,it.unit)+' = '+num(it.pack)+' '+esc(it.cu)+' · '+money(it.price)+' each';
+  if(c)meta+=' · have '+num(c.q)+' of '+num(parOf(it,S.busy));
+  var extra='<small class="extra">'+extraText(it,l)+'</small><small class="err" role="alert"></small>';
+  return '<li><div class="nm">'+esc(it.name)+'<small>'+meta+'</small>'+extra+'</div><div class="qty"><label class="vh" for="q-'+it.id+'">'+esc(it.name)+', quantity in '+esc(uw(it.unit))+' units</label><input id="q-'+it.id+'" data-hand="'+it.id+'" inputmode="numeric" value="'+(l.n===null?'':l.n)+'"><span class="muted">'+esc(uw(it.unit))+'</span></div></li>'
+}
+function extraText(it,l){if(l.was!==null)return '<span class="tag">You had set '+l.was+' for the last order</span> <button type="button" class="link" data-act="useagain" data-id="'+it.id+'" data-n="'+l.was+'">Use '+l.was+' again</button>';return l.hand?'<span class="tag">changed by hand</span> '+(l.sug===null?'not counted':'suggested '+l.sug)+' <button type="button" class="link" data-act="unhand" data-id="'+it.id+'">Use suggestion</button>':''}
+function wayNote(m){
+  return m.way.map(function(w){var u=[],t={};w.lines.forEach(function(l){if(!t[l.unit]){t[l.unit]=0;u.push(l.unit)}t[l.unit]+=l.n});
+    var n=u.map(function(k){return plural(t[k],k)}).join(' and '),list=w.lines.map(function(l){return esc(l.name)+' '+l.n}).join(', ');
+    return '<p class="alert way">'+(w.late?n+' were due '+dateText(w.date)+' and are not checked in on the Sent tab':n+' already on the way, due '+dateText(w.date))+': '+list+'. <b>Not subtracted</b> from this order.</p>'}).join('')
+}
+function verdict(m,s){
+  var h='';
+  if(m.second)h+='<p class="alert">Second order for this cutoff. The first one is in Sent and stays as it was. The minimum below counts only this new one.</p>';
+  if(m.boxes===0){
+    if(m.uncounted.length===m.lines.length)h+='<p class="verdict">Not counted yet</p>';
+    else if(m.uncounted.length)h+='<p class="verdict">Nothing to order so far</p>';
+    else h+='<p class="verdict good">Nothing to order</p>'
+  }else{
+    h+='<p class="verdict '+(m.short?'bad':'good')+'">'+m.boxes+' to order · '+money(m.total)+'<br>'+(m.short?money(m.short)+' short of the minimum':(s.min?'Minimum met':'No minimum'))+'</p>';
+    if(m.short){
+      if(m.adds.length){h+='<p>Add 1 of any of these to get there:</p><div class="adds">'+m.adds.map(function(id){var it=byId(S.items,id);return '<button type="button" data-act="add1" data-id="'+id+'"><span>+1 '+esc(uw(it.unit))+' '+esc(it.name)+'</span><span>'+money(it.price)+'</span></button>'}).join('')+'</div>'}
+      else h+='<p>No single '+(m.uncounted.length?'counted ':'')+'item closes the gap. Add '+money(m.short)+' more.</p>'
+    }
+  }
+  h+=wayNote(m)+exNote(s,'<br><button type="button" data-act="gosetup">Check in Setup</button>');
+  if(m.uncounted.length)h+='<p class="alert"><b>'+m.uncounted.length+' not counted</b>, so not in this order: '+m.uncounted.map(function(id){return esc(byId(S.items,id).name)}).join(', ')+'.<br><button type="button" data-act="gocount">Go to Count</button></p>';
+  if(m.old)h+='<p class="alert">'+m.old+' count'+(m.old>1?'s are':' is')+' more than 24 hours old. Check before you send.</p>';
+  return h
+}
+function card(m,now){
+  var s=byId(S.suppliers,m.sid),h='<section class="sup'+(m.done?' done':'')+'" data-sid="'+s.id+'"><div class="top"><div class="row"><h3>'+esc(s.name)+'</h3>';
+  if(m.up&&!m.done)h+='<span class="left'+(m.up.at-now<=10800000?' soon':'')+'" data-left="'+m.up.at+'">'+m.leftText+'</span>';
+  h+='</div>';
+  if(m.up)h+='<p class="muted">Order by <b>'+clock(m.up.at)+' '+whenDay(m.up.at,now)+'</b> · delivers '+dateText(m.up.delivery)+' · minimum '+(s.min?money(s.min):'none')+(s.note?'<br>'+esc(s.note):'')+'</p>';
+  else h+='<p class="alert">No order days yet. Add them in Setup.</p>';
+  if(m.missed)h+='<div class="alert">'+esc(s.name)+': '+'missed the '+dateText(ymd(new Date(m.missed.at)))+' cutoff at '+clock(m.missed.at)+' and nothing is marked sent.<br><button type="button" data-act="dismiss" data-id="'+s.id+'" data-d="'+m.missed.date+'">I have dealt with it</button></div>';
+  h+='</div>';
+  if(!m.lines.length)return h+'<p class="muted">No items for this supplier yet. Add them in Setup.</p></section>';
+  if(m.done){var r=byId(S.sent,m.sentId);
+    return h+'<p class="verdict good">Sent '+stamp(r.at,now)+': '+boxText(r)+', '+money(r.total)+'</p><p class="muted">Counts for this supplier were cleared. Count again for the next order. Anything you add before this cutoff becomes a second order.</p><button type="button" data-act="gosent">See sent order</button></section>'}
+  h+='<div class="sum">'+verdict(m,s)+'</div>';
+  var on=m.lines.filter(function(l){return l.n>0||l.hand||l.was!==null}),off=m.lines.filter(function(l){return !(l.n>0||l.hand||l.was!==null)});
+  if(on.length)h+='<ul class="lines">'+on.map(function(l){return lineRow(byId(S.items,l.id),l,now)}).join('')+'</ul>';
+  if(off.length)h+='<details data-open="'+s.id+'"><summary>'+off.length+' not on this order</summary><ul class="lines">'+off.map(function(l){var it=byId(S.items,l.id);return '<li><div class="nm">'+esc(it.name)+'<small>'+(l.sug===null?'not counted':'enough on hand')+' · '+money(it.price)+' per '+esc(uw(it.unit))+'</small></div><button type="button" data-act="add1" data-id="'+it.id+'" aria-label="Add 1 '+esc(uw(it.unit))+' '+esc(it.name)+'">+1</button></li>'}).join('')+'</ul></details>';
+  h+='<div class="bar"><button type="button" class="main" data-act="preview" data-id="'+s.id+'"'+(m.boxes?'':' disabled')+'>Preview order</button></div>';
+  return h+'</section>'
+}
+function boxText(r){var n=r.lines.reduce(function(a,l){return a+l.n},0);return n+' to receive'}
+function tonight(now){
+  var ms=model(S,now);
+  var h='<div class="bar" style="justify-content:space-between"><label class="check"><input type="checkbox" id="busy"'+(S.busy?' checked':'')+'> Busy week pars</label><button type="button" data-act="printorders">Print orders</button></div>';
+  if(!ms.length)return h+'<p>No suppliers yet. Start in Setup: add a supplier, its order days and its items.</p><button type="button" class="main" data-act="newsup">Add a supplier</button>';
+  return h+'<div class="grid">'+ms.map(function(m){return card(m,now)}).join('')+'</div>'
+}
+function locOrder(){var seen=S.locs.slice();S.items.forEach(function(i){if(seen.indexOf(i.loc)<0)seen.push(i.loc)});return seen.filter(function(l){return S.items.some(function(i){return i.loc===l})})}
+function countMeta(it,now){var c=S.counts[it.id];var base=esc(it.cu)+' · par '+num(parOf(it,S.busy))+' · ';
+  if(!c)return base+'not counted';if(c.ex)return base+'example number, counted '+stamp(c.at,now)+(S.items.some(function(x){return x.id===it.id&&!x.demo})?' <span class="tag">check</span>':'');return base+'counted '+stamp(c.at,now)+(now-c.at>86400000?' <span class="tag">old</span>':'')}
+function countView(now){
+  if(!S.items.length)return '<p>No items yet. Add them in Setup.</p>';
+  var h='<p>Walk the shelves and type what you have. Leave it empty if you have not looked. Type 0 if there is none.</p><div class="bar"><button type="button" data-act="printsheet">Print count sheet</button><button type="button" data-act="clearcounts">Clear all counts</button></div><div class="grid">';
+  locOrder().forEach(function(loc){
+    h+='<section><h2>'+esc(loc)+'</h2><ul class="lines cnt">'+S.items.filter(function(i){return i.loc===loc}).map(function(it){
+      var c=S.counts[it.id];return '<li><label class="nm" for="c-'+it.id+'">'+esc(it.name)+'<small data-meta="'+it.id+'">'+countMeta(it,now)+'</small></label><input id="c-'+it.id+'" data-count="'+it.id+'" inputmode="decimal" autocomplete="off" value="'+(c?num(c.q):'')+'" aria-describedby="e-'+it.id+'"><p class="err" id="e-'+it.id+'" role="alert"></p></li>'}).join('')+'</ul></section>'});
+  return h+'</div><div class="bar"><button type="button" class="main" data-act="gotonight">See tonight\'s orders</button></div>'
+}
+function recNote(l,g){return g===undefined?'':g<l.n?' <span class="tag">short '+(l.n-g)+'</span>':g>l.n?' <span class="tag">over '+(g-l.n)+'</span>':' · all here'}
+function recSum(r){var rc=receipt(r);
+  if(rc.short.length)return '<p class="alert">Short: '+rc.short.map(function(x){return esc(r.lines[x[0]].name)+' '+plural(x[1],r.lines[x[0]].unit)}).join(', ')+'</p>';
+  return rc.checked===r.lines.length?'<p class="verdict good">Nothing short</p>':''}
+function sentMeta(r,now){return 'Sent '+stamp(r.at,now)+' · delivers '+dateText(r.delivery)+' · '+money(r.total)+(r.total<r.min?' (under the '+money(r.min)+' minimum)':'')}
+function sentView(now){
+  if(!S.sent.length)return '<h2>Sent orders</h2><p>Nothing marked as sent yet. Orders you mark as sent are kept here, unchanged, and you can check the delivery against them.</p>';
+  return '<h2>Sent orders</h2><div class="grid">'+S.sent.slice().sort(function(a,b){return b.at-a.at}).map(function(r){
+    var h='<section class="sup" data-rid="'+r.id+'"><h3>'+esc(r.name)+'</h3><p class="muted when">'+sentMeta(r,now)+'</p><ul class="lines">';
+    h+=r.lines.map(function(l,i){var g=r.received[i];
+      return '<li><div class="nm">'+esc(l.name)+'<small>ordered '+plural(l.n,l.unit)+(l.hand?' · changed by hand':'')+'<span class="note">'+recNote(l,g)+'</span></small><small class="err" role="alert"></small></div><div class="qty"><label class="vh" for="r-'+r.id+'-'+i+'">'+esc(l.name)+' received</label><input id="r-'+r.id+'-'+i+'" data-recv="'+r.id+'" data-i="'+i+'" inputmode="numeric" placeholder="got" value="'+(g===undefined?'':g)+'"></div></li>'}).join('');
+    h+='</ul>';
+    return h+'<div class="rsum">'+recSum(r)+'</div><div class="bar"><button type="button" data-act="allin" data-id="'+r.id+'">All arrived</button><button type="button" data-act="viewtext" data-id="'+r.id+'">View text</button><button type="button" data-act="undo" data-id="'+r.id+'">Undo sent</button></div></section>'}).join('')+'</div>'
+}
+function setupView(){
+  var h='<div class="f" style="max-width:420px"><label for="shop">Restaurant name (goes on each order)</label><input id="shop" maxlength="80" value="'+esc(S.shop)+'"></div><div class="bar"><button type="button" class="main" data-act="newsup">Add a supplier</button><button type="button" data-act="newitem"'+(S.suppliers.length?'':' disabled')+'>Add an item</button></div><div class="grid">';
+  h+=S.suppliers.map(function(s){
+    var days=s.slots.slice().sort(function(a,b){return (a.dow+6)%7-(b.dow+6)%7}).map(function(o){var p=o.time.split(':');return DAY[o.dow]+' '+clock(new Date(2026,0,15,+p[0],+p[1]).getTime())+(o.next?' (after midnight)':'')+', '+(o.lead===0?'same day':DAY[(o.dow+o.lead)%7]+' delivery')}).join('<br>');
+    return '<section class="sup"><h3>'+esc(s.name)+'</h3><p class="muted">Minimum '+(s.min?money(s.min):'none')+'<br>'+(days||'No order days')+'</p><div class="bar"><button type="button" data-act="editsup" data-id="'+s.id+'">Edit supplier</button><button type="button" data-act="delsup" data-id="'+s.id+'">Delete</button></div>'+exNote(s,'<br><button type="button" data-act="keepvals" data-id="'+s.id+'">These are right, remove the marks</button>')+'<ul class="lines">'+
+    S.items.filter(function(i){return i.sid===s.id}).map(function(it){return '<li><div class="nm">'+esc(it.name)+(exOf(it,S).length?' <span class="tag">example '+exText(exOf(it,S))+'</span>':'')+'<small>'+esc(it.loc)+' · par '+num(it.par)+(it.busy!==null?' (busy '+num(it.busy)+')':'')+' '+esc(it.cu)+' · '+money(it.price)+' per '+esc(uw(it.unit))+'</small></div><button type="button" data-act="up" data-id="'+it.id+'" aria-label="Move '+esc(it.name)+' up the count sheet">&#8593;</button><button type="button" data-act="edititem" data-id="'+it.id+'">Edit</button></li>'}).join('')+'</ul></section>'}).join('');
+  h+='</div><h2>Backup</h2><p class="muted">Data is only on this device. Export a file to keep a copy or move it.</p><div class="bar"><button type="button" data-act="export">Export backup</button><button type="button" data-act="import">Import backup</button><input type="file" id="file" accept="application/json,.json" hidden></div><p class="err" id="imerr" role="alert"></p>';
+  return h
+}
+function cycleSig(now){return model(S,now).map(function(m){return m.sid+':'+(m.up?m.up.at:'-')+':'+(m.missed?m.missed.date+m.missed.tonight:'')+':'+m.old+':'+m.done+':'+(m.up&&m.up.at-now<=10800000)}).join('|')+ymd(new Date(now))}
+function render(){
+  S=load();var now=Date.now(),a=document.activeElement,fid=a&&view.contains(a)?a.id:null,fkey=a&&view.contains(a)&&a.dataset.act?'[data-act="'+a.dataset.act+'"]'+(a.dataset.id?'[data-id="'+a.dataset.id+'"]':''):null;
+  var open=[].map.call(view.querySelectorAll('details[open]'),function(d){return d.dataset.open});
+  var typed=fid&&a.dataset.typing?{v:a.value}:null,y=window.scrollY;
+  notices();
+  view.innerHTML=tab==='tonight'?tonight(now):tab==='count'?countView(now):tab==='sent'?sentView(now):setupView();
+  open.forEach(function(id){var d=$('details[data-open="'+id+'"]',view);if(d)d.open=true});
+  var f=fid?document.getElementById(fid):fkey?$(fkey,view):null;
+  if(f){if(typed){f.value=typed.v;f.dataset.typing='1'}f.focus({preventScroll:true})}
+  window.scrollTo(0,y);
+  [].forEach.call(document.querySelectorAll('nav button'),function(b){if(b.dataset.tab===tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  sig=cycleSig(now);psig=''
+}
+/* refresh one card around the box being typed in: the box itself is never replaced */
+function patchCard(old,nu){
+  old.className=nu.className;
+  $('.top',old).innerHTML=$('.top',nu).innerHTML;
+  if($('.sum',old)&&$('.sum',nu))$('.sum',old).innerHTML=$('.sum',nu).innerHTML;
+  var p=$('[data-act="preview"]',old),q=$('[data-act="preview"]',nu);if(p&&q)p.disabled=q.disabled;
+  [].forEach.call(old.querySelectorAll('[data-hand]'),function(i){var j=nu.querySelector('#'+i.id);if(!j)return;$('.extra',i.closest('li')).innerHTML=$('.extra',j.closest('li')).innerHTML;if(i!==document.activeElement)i.value=j.getAttribute('value')})
+}
+function build(m,now){var t=document.createElement('div');t.innerHTML=card(m,now);return t.firstChild}
+function patchCards(now){
+  var a=document.activeElement;
+  model(S,now).forEach(function(m){
+    var old=$('.sup[data-sid="'+m.sid+'"]',view);if(!old)return;var nu=build(m,now);
+    if(old.contains(a)){patchCard(old,nu);return}
+    var d=$('details[open]',old);if(d&&$('details',nu))$('details',nu).open=true;
+    old.replaceWith(nu)});
+  notices()
+}
+var psig='';
+function tick(){
+  var before=mem?JSON.stringify(mem):'';S=load();var now=Date.now();
+  var reseeded=before!==JSON.stringify(S);
+  if(reseeded){save(S)}
+  if(dlg.open&&$('[data-act="marksent"]',dlg)&&draft&&now>=draft.m.up.at)preview(draft.s.id,passedNote(draft),draft);
+  [].forEach.call(view.querySelectorAll('[data-left]'),function(e){var at=+e.dataset.left;if(at>now)e.textContent=left(at-now)});
+  var s=cycleSig(now);
+  if(s===sig&&!reseeded)return;
+  var a=document.activeElement,inView=a&&view.contains(a);
+  if(tab==='count'){S.items.forEach(function(it){var m=$('[data-meta="'+it.id+'"]',view),i=document.getElementById('c-'+it.id);if(m)m.innerHTML=countMeta(it,now);if(i&&i!==document.activeElement&&i.getAttribute('aria-invalid')!=='true')i.value=S.counts[it.id]?num(S.counts[it.id].q):''});notices();sig=s}
+  else if(tab==='setup'){sig=s}
+  else if(tab==='tonight'&&inView&&a.dataset.hand){
+    /* the cards are put back in cutoff order once the box is left */
+    if(s!==psig||reseeded){patchCards(now);psig=s}
+  }else if(tab==='sent'&&inView&&a.dataset.recv){
+    S.sent.forEach(function(r){var p=$('.sup[data-rid="'+r.id+'"] .when',view);if(p)p.textContent=sentMeta(r,now)});sig=s
+  }else render()
+}
+
+/* ---------- dialogs ---------- */
+function openDlg(html){dlg.innerHTML=html;if(!dlg.open)dlg.showModal()}
+function closeDlg(){if(dlg.open)dlg.close();dlg.innerHTML=''}
+function confirmDlg(title,body,yes,fn,extra){openDlg('<h2 id="dlg-t" style="margin-top:0">'+esc(title)+'</h2><p>'+body+'</p>'+(extra||'')+'<div class="bar"><button type="button" class="main" data-act="yes">'+esc(yes)+'</button><button type="button" data-act="close">Cancel</button></div>');dlg._yes=fn}
+function f(id,label,val,attrs){return '<div class="f"><label for="'+id+'">'+label+'</label><input id="'+id+'" value="'+esc(val)+'" aria-describedby="'+id+'-e" '+(attrs||'')+'><p class="err" id="'+id+'-e" role="alert"></p></div>'}
+function supForm(id){
+  var s=id?byId(S.suppliers,id):null,h='<form id="supform" novalidate data-id="'+(id||'')+'"><h2 id="dlg-t" style="margin-top:0">'+(s?'Edit supplier':'Add a supplier')+'</h2>';
+  h+=f('s-name','Name',s?s.name:'','maxlength="80"')+f('s-min','Minimum order in dollars (0 if none)',s?num(s.min/100):'0','inputmode="decimal"')+f('s-note','Contact note (optional)',s?s.note:'','maxlength="200"');
+  h+='<h3>Order days</h3><p class="muted">Tick each day you can order. The cutoff belongs to that day. If it falls after midnight (say 1:00 AM for Monday\'s order, which is early Tuesday), tick "after midnight".</p><p class="err" id="s-days-e" role="alert"></p>';
+  [1,2,3,4,5,6,0].forEach(function(d){
+    var o=s?s.slots.filter(function(x){return x.dow===d})[0]:null,opts='';
+    for(var n=0;n<7;n++)opts+='<option value="'+n+'"'+((o?o.lead:1)===n?' selected':'')+'>'+(n===0?'same day':DAY[(d+n)%7]+' ('+n+(n>1?' days)':' day)'))+'</option>';
+    h+='<fieldset class="day"><label class="check"><input type="checkbox" id="d-on-'+d+'" data-day="'+d+'"'+(o?' checked':'')+'> <b>'+LONG[d]+'</b></label><div class="sub" id="d-sub-'+d+'"'+(o?'':' hidden')+'><div class="f"><label for="d-t-'+d+'">Cutoff</label><input type="time" id="d-t-'+d+'" value="'+(o?o.time:'16:00')+'"></div><div class="f"><label for="d-l-'+d+'">Delivery</label><select id="d-l-'+d+'">'+opts+'</select></div><label class="check"><input type="checkbox" id="d-n-'+d+'"'+(o&&o.next?' checked':'')+'> Cutoff is after midnight</label><p class="err" id="d-'+d+'-e" role="alert"></p></div></fieldset>'});
+  openDlg(h+'<div class="bar"><button type="submit" class="main">Save supplier</button><button type="button" data-act="close">Cancel</button></div></form>')
+}
+function itemForm(id){
+  var it=id?byId(S.items,id):null,h='<form id="itemform" novalidate data-id="'+(id||'')+'"><h2 id="dlg-t" style="margin-top:0">'+(it?'Edit item':'Add an item')+'</h2>';
+  h+=f('i-name','Name',it?it.name:'','maxlength="80"');
+  h+='<div class="f"><label for="i-sid">Supplier</label><select id="i-sid">'+S.suppliers.map(function(s){return '<option value="'+s.id+'"'+(it&&it.sid===s.id?' selected':'')+'>'+esc(s.name)+'</option>'}).join('')+'</select></div>';
+  h+='<div class="two"><div class="f"><label for="i-unit">You order it by the</label><select id="i-unit">'+UNITS.map(function(u){return '<option value="'+u+'"'+(it&&it.unit===u?' selected':'')+'>'+(u==='each'?'piece (each)':u)+'</option>'}).join('')+'</select></div>'+f('i-price','Price for one ($)',it?num(it.price/100):'','inputmode="decimal"')+'</div>';
+  h+='<div class="two">'+f('i-pack','How many in one',it?num(it.pack):'','inputmode="decimal"')+f('i-cu','You count in',it?it.cu:'','maxlength="30" placeholder="lb, cans, each"')+'</div>';
+  h+='<div class="two">'+f('i-par','Par (in count units)',it?num(it.par):'','inputmode="decimal"')+f('i-busy','Busy week par (optional)',it&&it.busy!==null?num(it.busy):'','inputmode="decimal"')+'</div>';
+  h+=f('i-loc','Where it is stored',it?it.loc:'Walk-in','maxlength="40" list="locs"')+'<datalist id="locs">'+locOrder().map(function(l){return '<option value="'+esc(l)+'">'}).join('')+'</datalist>';
+  h+='<div class="bar"><button type="submit" class="main">Save item</button><button type="button" data-act="close">Cancel</button>'+(it?'<button type="button" data-act="delitem" data-id="'+it.id+'">Delete item</button>':'')+'</div></form>';
+  openDlg(h)
+}
+function orderDraft(sid,now){
+  var s=byId(S.suppliers,sid);if(!s)return null;var m=summary(S,s,now);if(!m.up||!m.boxes)return null;
+  var lines=m.lines.filter(function(l){return l.n>0}).map(function(l){var i=byId(S.items,l.id);return {id:i.id,name:i.name,unit:i.unit,n:l.n,price:i.price,hand:l.hand}});
+  var text=(S.shop.trim()||'Our kitchen')+'\nOrder for '+s.name+'\nDelivery: '+dateText(m.up.delivery)+'\n\n'+lines.map(function(l){return orderLine(l)}).join('\n')+(m.second?'\n\nThis is in addition to our earlier order.':'')+'\n\nThank you';
+  return {s:s,m:m,lines:lines,text:text,sig:JSON.stringify([sid,m.up.date,m.up.delivery,m.total,s.min,lines,text])}
+}
+var draft=null;
+function passedNote(d){return 'The '+dateText(ymd(new Date(d.m.up.at)))+' '+clock(d.m.up.at)+' cutoff has passed. The text below is worked out again for the next cutoff and delivery date.'}
+function preview(sid,note,late){
+  var now=Date.now();S=load();draft=orderDraft(sid,now);
+  if(!draft&&late){
+    /* nothing left for the next cutoff, but the earlier order may still have gone out in time */
+    draft={s:late.s,m:{up:{at:Infinity}},late:late};openedAt=Date.now();
+    openDlg('<h2 id="dlg-t" style="margin-top:0">'+esc(late.s.name)+'</h2><p class="alert" role="alert">The '+dateText(ymd(new Date(late.m.up.at)))+' '+clock(late.m.up.at)+' cutoff has passed. Nothing is down for the next cutoff yet.</p><p>Did the earlier text reach them in time?</p><div class="bar"><button type="button" data-act="marklate">I sent it before the '+clock(late.m.up.at)+' cutoff</button><button type="button" data-act="close">Close</button></div>');return}
+  if(!draft){closeDlg();flash='That order changed. Check it again.';render();return}
+  draft.late=late||null;if(note)openedAt=Date.now();
+  var m=draft.m,h='<h2 id="dlg-t" style="margin-top:0">'+esc(draft.s.name)+'</h2>'+(note?'<p class="alert" role="alert">'+note+'</p>':'');
+  h+='<p class="muted">Cutoff '+stamp(m.up.at,now)+' · delivers '+dateText(m.up.delivery)+' · '+money(m.total)+'. Prices are not in the text.</p>';
+  h+=exNote(draft.s,'')+wayNote(m);
+  if(m.short)h+='<p class="alert">'+money(m.short)+' short of the '+money(draft.s.min)+' minimum.</p>';
+  if(m.uncounted.length)h+='<p class="alert">'+m.uncounted.length+' item'+(m.uncounted.length>1?'s':'')+' not counted and not in this order.</p>';
+  h+='<pre id="otext" tabindex="0">'+esc(draft.text)+'</pre><p class="muted" id="copied" role="status">Nothing is sent from here. Copy it, send it your usual way, then mark it sent.</p><div class="bar"><button type="button" class="main" data-act="copy">Copy text</button><button type="button" data-act="marksent">Mark as sent</button><button type="button" data-act="close">Close</button></div>';
+  if(late)h+='<p>Did the earlier text reach them in time?</p><button type="button" data-act="marklate">I sent it before the '+clock(late.m.up.at)+' cutoff</button>';
+  openDlg(h)
+}
+function markSent(){
+  if(!draft)return;var d=draft,now=Date.now();
+  S=load();
+  /* never file under a cutoff that has passed unless the user says they sent it in time */
+  if(now>=d.m.up.at){preview(d.s.id,passedNote(d),d);return}
+  var cur=orderDraft(d.s.id,now);
+  if(!cur||cur.sig!==d.sig){preview(d.s.id,'The counts or settings changed. This is the new text. Copy it again before marking it sent.',d.late);return}
+  record(d,now)
+}
+function record(d,now){
+  change(function(st){
+    var rec={id:uid('o'),sid:d.s.id,name:d.s.name,cycle:d.m.up.date,cutoff:d.m.up.at,delivery:d.m.up.delivery,at:now,lines:d.lines,total:d.m.total,min:d.s.min,text:d.text,received:{},prevC:{},prevH:{}};
+    st.items.forEach(function(i){if(i.sid!==d.s.id)return;if(st.counts[i.id]){rec.prevC[i.id]=st.counts[i.id];delete st.counts[i.id]}if(st.hand[i.id]){rec.prevH[i.id]=st.hand[i.id];delete st.hand[i.id]}mineMark(st,i.id)});
+    st.sent.push(rec);st.sent.sort(function(a,b){return a.at-b.at});if(st.sent.length>60)st.sent=st.sent.slice(-60);st.pristine=false
+  });
+  draft=null;closeDlg();render();say('Marked as sent. Counts for '+d.s.name+' are cleared.')
+}
+/* an example item you counted or ordered counts as yours */
+function mineMark(st,id){var i=byId(st.items,id);if(i&&i.demo)st.mine[id]=1}
+
+/* ---------- print ---------- */
+function printSheet(){
+  S=load();var now=Date.now();
+  return '<h2 style="font-size:18px">Count sheet'+(S.shop?' · '+esc(S.shop):'')+'</h2><p>Date: ____________   By: ____________'+(S.busy?'   (busy week pars)':'')+'</p>'+locOrder().map(function(loc){return '<h2>'+esc(loc)+'</h2><table><tr><th>Item</th><th>Count in</th><th>Par</th><th>On hand</th></tr>'+S.items.filter(function(i){return i.loc===loc}).map(function(i){return '<tr><td>'+esc(i.name)+'</td><td>'+esc(i.cu)+'</td><td>'+num(parOf(i,S.busy))+'</td><td class="w"></td></tr>'}).join('')+'</table>'}).join('')
+}
+function printOrders(){
+  S=load();var now=Date.now(),ms=model(S,now).filter(function(m){return m.up});
+  var soon=ms.filter(function(m){return m.up.at-now<=86400000}),far=!soon.length&&ms.length>0;if(far){soon=[ms.slice().sort(function(a,b){return a.up.at-b.up.at})[0]]}
+  function names(a){return a.map(function(m){return esc(byId(S.suppliers,m.sid).name)}).join(', ')}
+  var rest=S.suppliers.filter(function(x){return !soon.some(function(m){return m.sid===x.id})}).map(function(x){return {sid:x.id}});
+  var scope=!soon.length?'No supplier has order days set.':(far?'No cutoff in the next 24 hours, so only the next one is printed: ':'Only suppliers with a cutoff in the next 24 hours are printed: ')+names(soon)+'.'+(rest.length?' Not printed: '+names(rest)+'.':'');
+  return '<h2 style="font-size:18px">Orders due'+(S.shop?' · '+esc(S.shop):'')+'</h2><p>Printed '+dateText(ymd(new Date(now)))+' '+clock(now)+' · Busy week pars: '+(S.busy?'ON':'off')+'</p><p>'+scope+'</p>'+soon.map(function(m){
+    var s=byId(S.suppliers,m.sid),h='<h2>'+esc(s.name)+'</h2><p>Order by '+clock(m.up.at)+' '+dateText(ymd(new Date(m.up.at)))+' · delivers '+dateText(m.up.delivery)+(s.note?' · '+esc(s.note):'')+'</p>';
+    if(m.done){var r=byId(S.sent,m.sentId);return h+'<p>Already marked sent: '+money(r.total)+'</p><table>'+r.lines.map(function(l){return '<tr><td>'+esc(l.name)+'</td><td>'+plural(l.n,l.unit)+'</td></tr>'}).join('')+'</table>'}
+    h+=exNote(s,'')+wayNote(m);
+    h+='<table><tr><th>Item</th><th>Order</th><th>Amount</th></tr>'+m.lines.filter(function(l){return l.n>0}).map(function(l){var i=byId(S.items,l.id);return '<tr><td>'+esc(i.name)+(l.hand?' (changed by hand)':'')+'</td><td>'+plural(l.n,i.unit)+'</td><td>'+money(l.line)+'</td></tr>'}).join('')+'</table><p><b>Total '+money(m.total)+'</b>'+(m.short?' · '+money(m.short)+' short of minimum':'')+(m.uncounted.length?' · '+m.uncounted.length+' not counted':'')+'</p>';
+    return h}).join('')
+}
+var printing=null;
+function doPrint(h){printing=h;$('#print').innerHTML=h;window.print()}
+window.addEventListener('beforeprint',function(){$('#print').innerHTML=printing||printOrders()});
+window.addEventListener('afterprint',function(){printing=null});
+
+/* ---------- actions ---------- */
+var last={};
+function locked(key){var t=Date.now();if(last[key]&&t-last[key]<600)return true;last[key]=t;return false}
+var mutating={cleardemo:1,dismiss:1,add1:1,unhand:1,useagain:1,marksent:1,marklate:1,keepvals:1,yes:1,undo:1,allin:1,up:1,clearcounts:1,delsup:1,delitem:1,submit:1};
+function exportData(){S=load();var c=JSON.parse(JSON.stringify(S));c.pristine=false;return JSON.stringify({app:'short-a-case',format:1,data:c},null,1)}
+var acts={
+  close:function(){closeDlg()},
+  yes:function(){var fn=dlg._yes;dlg._yes=null;if(!fn)return;var keep=fn();if(keep!==true){closeDlg();render()}},
+  gocount:function(){go('count')},gotonight:function(){go('tonight')},gosent:function(){go('sent')},
+  cleardemo:function(){
+    S=load();var kept=Object.keys(S.mine).length;
+    confirmDlg('Clear the example?','This removes the made-up suppliers, items and counts. Anything you added or edited stays, with made-up values marked for you to check.'+(kept?' '+kept+' example item'+(kept>1?'s':'')+' you counted or ordered will stay unless you tick the box.':''),'Clear example',function(){
+      var also=$('#also',dlg)&&$('#also',dlg).checked;
+      change(function(st){
+        st.items=st.items.filter(function(i){return !(i.demo&&(also||!st.mine[i.id]))});
+        st.suppliers=st.suppliers.filter(function(s){return !s.demo||st.items.some(function(i){return i.sid===s.id})});
+        st.suppliers.forEach(function(s){if(s.ex&&s.ex.indexOf('name')>=0)s.name=s.name.replace(/ \(example\)$/,'');s.demo=false});st.items.forEach(function(i){i.demo=false});
+        Object.keys(st.counts).forEach(function(k){if(st.counts[k].ex)delete st.counts[k]});
+        st.sent.forEach(function(r){Object.keys(r.prevC).forEach(function(k){if(r.prevC[k].ex)delete r.prevC[k]})});
+        prune(st);st.mine={};st.pristine=false;st.busy=st.busy&&st.items.length>0;
+        st.locs=st.locs.filter(function(l){return st.items.some(function(i){return i.loc===l})})
+      });say('Example cleared.')
+    },kept?'<label class="check"><input type="checkbox" id="also"> Also remove the ones I only counted or ordered</label>':'')},
+  dismiss:function(b){change(function(st){var k=b.dataset.id+'|'+b.dataset.d;if(st.dismissed.indexOf(k)<0)st.dismissed.push(k);st.dismissed=st.dismissed.slice(-200);st.pristine=false});render()},
+  add1:function(b){var id=b.dataset.id;change(function(st){var i=byId(st.items,id);if(!i)return false;var n=summary(st,byId(st.suppliers,i.sid),Date.now()).lines.filter(function(l){return l.id===id})[0].n||0;st.hand[id]={n:Math.min(9999,n+1),at:Date.now()};mineMark(st,id);st.pristine=false});render();say('Added one.')},
+  useagain:function(b){var id=b.dataset.id;change(function(st){if(!byId(st.items,id))return false;st.hand[id]={n:+b.dataset.n,at:Date.now()};mineMark(st,id);st.pristine=false});render()},
+  unhand:function(b){change(function(st){delete st.hand[b.dataset.id];st.pristine=false});render()},
+  preview:function(b){flash='';engaged=true;preview(b.dataset.id)},
+  copy:function(){var t=draft?draft.text:$('#otext',dlg).textContent,out=$('#copied',dlg);
+    function fail(){var r=document.createRange();r.selectNodeContents($('#otext',dlg));var s=getSelection();s.removeAllRanges();s.addRange(r);out.textContent='Could not copy automatically. The text is selected: copy it by hand.'}
+    try{navigator.clipboard.writeText(t).then(function(){out.textContent='Copied. Send it, then mark it sent.'},fail)}catch(e){fail()}},
+  marksent:function(){markSent()},
+  marklate:function(){if(draft&&draft.late){S=load();record(draft.late,Date.now())}},
+  gosetup:function(){go('setup')},
+  keepvals:function(b){change(function(st){var x=byId(st.suppliers,b.dataset.id);if(!x||x.demo)return false;x.ex=[];st.items.forEach(function(i){if(i.sid!==x.id||i.demo)return;i.ex=[];if(st.counts[i.id])delete st.counts[i.id].ex});st.pristine=false});render()},
+  viewtext:function(b){S=load();var r=byId(S.sent,b.dataset.id);if(!r)return;draft={text:r.text};openDlg('<h2 id="dlg-t" style="margin-top:0">'+esc(r.name)+'</h2><pre id="otext" tabindex="0">'+esc(r.text)+'</pre><p class="muted" id="copied" role="status">Saved as it was when you marked it sent.</p><div class="bar"><button type="button" class="main" data-act="copy">Copy text</button><button type="button" data-act="close">Close</button></div>')},
+  undo:function(b){var id=b.dataset.id;confirmDlg('Undo this sent order?','It leaves the Sent list and its counts come back, unless you have counted those items again. This does not recall anything you already sent your supplier.','Undo sent',function(){
+    change(function(st){var r=byId(st.sent,id);if(!r)return false;var k;
+      for(k in r.prevC)if(byId(st.items,k)&&!st.counts[k]&&!st.hand[k]){st.counts[k]=r.prevC[k];if(r.prevH[k])st.hand[k]=r.prevH[k]}
+      for(k in r.prevH)if(byId(st.items,k)&&!r.prevC[k]&&!st.counts[k]&&!st.hand[k])st.hand[k]=r.prevH[k];
+      st.sent=st.sent.filter(function(x){return x.id!==id});st.pristine=false});say('Sent mark removed.')})},
+  allin:function(b){change(function(st){var r=byId(st.sent,b.dataset.id);if(!r)return false;r.lines.forEach(function(l,i){if(r.received[i]===undefined)r.received[i]=Math.min(9999,l.n)});st.pristine=false});render()},
+  clearcounts:function(){confirmDlg('Clear all counts?','All counts and hand-changed quantities are emptied. Sent orders stay.','Clear counts',function(){change(function(st){Object.keys(st.counts).concat(Object.keys(st.hand)).forEach(function(k){mineMark(st,k)});st.counts={};st.hand={};st.pristine=false})})},
+  newsup:function(){supForm()},editsup:function(b){S=load();supForm(b.dataset.id)},
+  newitem:function(){S=load();itemForm()},edititem:function(b){S=load();itemForm(b.dataset.id)},
+  delsup:function(b){S=load();var s=byId(S.suppliers,b.dataset.id);if(!s)return;var n=S.items.filter(function(i){return i.sid===s.id}).length;
+    confirmDlg('Delete '+s.name+'?','This also deletes its '+n+' item'+(n===1?'':'s')+' and their counts. Sent orders stay in Sent.','Delete supplier',function(){change(function(st){st.suppliers=st.suppliers.filter(function(x){return x.id!==s.id});st.items=st.items.filter(function(i){return i.sid!==s.id});prune(st);st.pristine=false})})},
+  delitem:function(b){S=load();var it=byId(S.items,b.dataset.id);if(!it)return;confirmDlg('Delete '+it.name+'?','Its count goes with it. Sent orders are not changed.','Delete item',function(){change(function(st){st.items=st.items.filter(function(x){return x.id!==it.id});prune(st);st.pristine=false})})},
+  up:function(b){change(function(st){var i=st.items.map(function(x){return x.id}).indexOf(b.dataset.id);if(i<0)return false;var it=st.items[i];for(var j=i-1;j>=0;j--)if(st.items[j].sid===it.sid){st.items[i]=st.items[j];st.items[j]=it;st.pristine=false;return}return false});render()},
+  printsheet:function(){doPrint(printSheet())},printorders:function(){doPrint(printOrders())},
+  export:function(){var blob=new Blob([exportData()],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='short-a-case-backup-'+ymd(new Date())+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},2000);say('Backup file saved.')},
+  "import":function(){$('#file').click()}
+};
+function slotKey(a){return a.map(function(o){return [o.dow,o.time,o.next,o.lead].join(' ')}).sort().join()}
+function prune(st){var ids={};st.items.forEach(function(i){ids[i.id]=1});[st.counts,st.hand,st.mine].forEach(function(o){Object.keys(o).forEach(function(k){if(!ids[k])delete o[k]})})}
+function go(t){tab=t;flash='';render();window.scrollTo(0,0)}
+window.__export=exportData;
+
+document.addEventListener('click',function(e){
+  var t=e.target.closest('[data-tab]');if(t){go(t.dataset.tab);return}
+  var b=e.target.closest('[data-act]');if(!b||b.disabled)return;
+  var a=b.dataset.act;
+  if(mutating[a]){if(e.detail>1)return;var broad=a==='delsup'||a==='delitem'||a==='undo'||a==='yes'||a==='marksent'||a==='marklate';if(locked(broad?a:a+'|'+(b.dataset.id||'')))return}
+  /* a second click of a double-click must not fall through to a button that just appeared */
+  if(e.detail>1&&(a==='preview'||a==='close'))return;
+  if((a==='marksent'||a==='marklate')&&Date.now()-openedAt<500)return;
+  if(a==='preview')openedAt=Date.now();
+  if(acts[a])acts[a](b)
+});
+var openedAt=0;
+function fieldErr(id,msg){var p=document.getElementById(id+'-e'),i=document.getElementById(id);if(p)p.textContent=msg;if(i){if(msg)i.setAttribute('aria-invalid','true');else i.removeAttribute('aria-invalid')}}
+view.addEventListener('input',function(e){
+  var el=e.target,id;
+  if(el.dataset.count){
+    el.dataset.typing='1';id=el.dataset.count;var r=parseNum(el.value,100000,4),er=document.getElementById('e-'+id);
+    er.textContent=r.error?r.error+' Not counted until fixed.':'';if(r.error)el.setAttribute('aria-invalid','true');else el.removeAttribute('aria-invalid');
+    change(function(st){if(!byId(st.items,id))return false;if(r.v===undefined)delete st.counts[id];else st.counts[id]={q:r.v,at:Date.now()};delete st.hand[id];mineMark(st,id);st.pristine=false});
+    var it=byId(S.items,id);if(it)$('[data-meta="'+id+'"]',view).innerHTML=countMeta(it,Date.now());
+    notices();sig=cycleSig(Date.now())
+  }else if(el.dataset.hand){handInput(el)}
+  else if(el.dataset.recv){recvInput(el)}
+  else if(el.id==='shop'){change(function(st){st.shop=el.value.slice(0,80);st.pristine=false})}
+});
+function handInput(el){
+  var id=el.dataset.hand,r=parseNum(el.value,9999,0),li=el.closest('li');el.dataset.typing='1';
+  $('.err',li).textContent=r.error?r.error+' Using the suggestion.':'';if(r.error)el.setAttribute('aria-invalid','true');else el.removeAttribute('aria-invalid');
+  change(function(st){if(!byId(st.items,id))return false;if(r.v===undefined)delete st.hand[id];else st.hand[id]={n:r.v,at:Date.now()};mineMark(st,id);st.pristine=false});
+  var it=byId(S.items,id);if(!it){render();return}
+  var now=Date.now(),sup=byId(S.suppliers,it.sid),m=summary(S,sup,now),box=el.closest('.sup');
+  patchCard(box,build(m,now));$('.extra',li).innerHTML=extraText(it,m.lines.filter(function(x){return x.id===id})[0]);
+  notices()
+}
+function recvInput(el){
+  var r=parseNum(el.value,9999,0),rid=el.dataset.recv,i=el.dataset.i,li=el.closest('li');el.dataset.typing='1';
+  var old=origs[el.id],v=r.error?old:r.v;
+  $('.err',li).textContent=r.error?r.error+' Not saved.'+(old===undefined?'':' Still '+old+'.'):'';if(r.error)el.setAttribute('aria-invalid','true');else el.removeAttribute('aria-invalid');
+  change(function(st){var rec=byId(st.sent,rid);if(!rec)return false;if(v===undefined)delete rec.received[i];else rec.received[i]=v;st.pristine=false});
+  var rec=byId(S.sent,rid);if(!rec){render();return}
+  $('.note',li).innerHTML=recNote(rec.lines[+i],rec.received[i]);$('.rsum',el.closest('.sup')).innerHTML=recSum(rec)
+}
+var origs={};
+view.addEventListener('focusin',function(e){var el=e.target;if(el.dataset.recv||el.dataset.hand||el.dataset.count)engaged=true;if(el.dataset.recv){S=load();var rec=byId(S.sent,el.dataset.recv);origs[el.id]=rec?rec.received[el.dataset.i]:undefined}});
+view.addEventListener('change',function(e){
+  var el=e.target;
+  if(el.id==='busy'){change(function(st){st.busy=el.checked;st.pristine=false});render();say(el.checked?'Busy week pars on.':'Busy week pars off.')}
+  else if(el.dataset.hand){
+    /* saved as you type; here the box is only tidied, without replacing any button you may be tapping */
+    var m=summary(S,byId(S.suppliers,byId(S.items,el.dataset.hand).sid),Date.now()),l=m.lines.filter(function(x){return x.id===el.dataset.hand})[0];
+    el.value=l.n===null?'':l.n;delete el.dataset.typing
+  }else if(el.dataset.recv){
+    var rec=byId(S.sent,el.dataset.recv),g=rec&&rec.received[el.dataset.i];el.value=g===undefined?'':g;delete el.dataset.typing
+  }else if(el.id==='file'){
+    var file=el.files[0];el.value='';if(!file)return;
+    var fail=function(m){var p=$('#imerr');if(p)p.textContent='Not imported: '+m+'. Your data is unchanged.'};
+    fail('');$('#imerr').textContent='';
+    if(file.size>3000000){fail('the file is too large');return}
+    var rd=new FileReader();
+    rd.onload=function(){
+      var o,why;try{o=JSON.parse(rd.result);why=!o||o.app!=='short-a-case'||o.format!==1?'not a Short a Case backup':problem(o.data)}catch(x){why='the file cannot be read'}
+      if(why){fail(why);return}
+      var d=o.data;
+      confirmDlg('Replace everything on this device?','The file has '+d.suppliers.length+' suppliers, '+d.items.length+' items and '+d.sent.length+' sent orders. It replaces your '+S.suppliers.length+' suppliers, '+S.items.length+' items, '+S.sent.length+' sent orders and all counts.','Replace with file',function(){d.pristine=false;save(d);S=d;corrupt=false;say('Backup imported.')})
+    };
+    rd.onerror=function(){fail('the file cannot be read')};
+    rd.readAsText(file)
+  }
+});
+dlg.addEventListener('change',function(e){var d=e.target.dataset.day;if(d!==undefined)document.getElementById('d-sub-'+d).hidden=!e.target.checked});
+dlg.addEventListener('input',function(e){var el=e.target;if(el.id&&el.getAttribute('aria-invalid'))fieldErr(el.id,'');var m=el.id&&el.id.match(/^d-[tnl]-(\d)$/);if(m)document.getElementById('d-'+m[1]+'-e').textContent='';if(el.dataset.day!==undefined)document.getElementById('s-days-e').textContent=''});
+dlg.addEventListener('submit',function(e){
+  e.preventDefault();if(locked('submit'))return;
+  var form=e.target,id=form.dataset.id,bad=null;
+  function v(x){return document.getElementById(x).value}
+  function err(x,m){fieldErr(x,m);if(m&&!bad)bad=x}
+  function text(x){var s=v(x).trim();err(x,s?'':'Required.');return s}
+  function numf(x,max,dec,opt,min){var r=parseNum(v(x),max,dec),m=r.error||'';if(r.blank)m=opt?'':'Required.';else if(!m&&min!==undefined&&r.v<min)m='Must be more than 0.';err(x,m);return r.blank?null:r.v}
+  S=load();
+  if(form.id==='supform'){
+    var name=text('s-name'),min=numf('s-min',1000000,2),slots=[];
+    [0,1,2,3,4,5,6].forEach(function(d){var p=document.getElementById('d-'+d+'-e');p.textContent='';
+      if(!document.getElementById('d-on-'+d).checked)return;
+      var o={dow:d,time:v('d-t-'+d).slice(0,5),next:document.getElementById('d-n-'+d).checked,lead:+v('d-l-'+d)};
+      var m='';if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(o.time))m='Enter a cutoff time.';else if(o.next&&o.lead<1)m='A cutoff after midnight cannot deliver the same day. Pick a later delivery.';
+      if(m){p.textContent=m;if(!bad)bad='d-t-'+d}slots.push(o)});
+    var none=!slots.length;document.getElementById('s-days-e').textContent=none?'Tick at least one order day.':'';if(none&&!bad)bad='d-on-1';
+    if(bad){document.getElementById(bad).focus();return}
+    var gone=false;
+    change(function(st){var s=id?byId(st.suppliers,id):null;if(id&&!s){gone=true;return false}
+      var slotsChanged=!s||slotKey(s.slots)!==slotKey(slots);
+      if(!s){s={id:uid('s')};st.suppliers.push(s)}
+      else if(s.ex)s.ex=s.ex.filter(function(k){return k==='name'?s.name===name:k==='min'?s.min===Math.round(min*100):k==='note'?s.note===v('s-note').trim():k==='slots'?!slotsChanged:false});
+      s.name=name;s.min=Math.round(min*100);s.note=v('s-note').trim();s.slots=slots;s.demo=false;if(slotsChanged)s.since=Date.now();st.pristine=false});
+    if(gone){flash='That supplier was deleted in another tab.'}
+  }else{
+    var nm=text('i-name'),price=numf('i-price',100000,2),pack=numf('i-pack',100000,4,false,0.0001),cu=text('i-cu'),par=numf('i-par',100000,4),busy=numf('i-busy',100000,4,true),loc=text('i-loc'),sid=v('i-sid');
+    if(bad){document.getElementById(bad).focus();return}
+    var gone2=false;
+    change(function(st){if(!byId(st.suppliers,sid)){gone2=true;return false}var it=id?byId(st.items,id):null;if(id&&!it){gone2=true;return false}
+      if(!it){it={id:uid('i')};st.items.push(it)}
+      else if(it.pack!==pack||it.cu!==cu){delete st.counts[it.id];delete st.hand[it.id]}
+      if(it.ex)it.ex=it.ex.filter(function(k){return k==='price'?it.price===Math.round(price*100):k==='par'?it.par===par:k==='pack'?it.pack===pack:k==='busy'?it.busy===busy:false});
+      it.sid=sid;it.name=nm;it.unit=v('i-unit');it.pack=pack;it.cu=cu;it.par=par;it.busy=busy;it.price=Math.round(price*100);it.loc=loc;it.demo=false;delete st.mine[it.id];
+      var s=byId(st.suppliers,sid);s.demo=false;
+      if(st.locs.indexOf(loc)<0&&st.locs.length<60)st.locs.push(loc);st.pristine=false});
+    if(gone2)flash='That item or supplier was deleted in another tab.';
+  }
+  closeDlg();render();say('Saved.')
+});
+dlg.addEventListener('close',function(){dlg._yes=null});
+window.addEventListener('storage',function(e){if(e.key!==KEY&&e.key!==null)return;saveFailed=false;
+  if(dlg.open&&$('[data-act="marksent"]',dlg)&&draft){render();var c=orderDraft(draft.s.id,Date.now());if(!c||c.sig!==draft.sig)preview(draft.s.id,'This changed in another tab. Copy the text again.')}else render()});
+document.addEventListener('visibilitychange',function(){if(!document.hidden)tick()});
+
+S=load();render();
+setInterval(tick,5000);
+})();
+</script>

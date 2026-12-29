@@ -1,0 +1,889 @@
+<style>
+:root{--ink:#1f2326;--paper:#ffffff;--accent:#2f5d62;--line:#d5d9dc;--mute:#565e64;--warn:#8a3b12;--head:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 var(--body)}
+.wrap{max-width:1140px;margin:0 auto;padding:0 16px 48px}
+header{padding:12px 0 10px;border-bottom:1px solid var(--line)}
+header p{margin:2px 0;font-size:14px;color:var(--mute)}
+.brand{font:700 19px var(--head);color:var(--ink);text-decoration:none;display:inline-block;min-height:44px;line-height:44px}
+h1,h2,h3{font-family:var(--head);line-height:1.25;margin:0}
+h1{font-size:15px;color:var(--mute);font-weight:600;margin:14px 0 6px}
+h2{font-size:19px;margin:28px 0 8px;padding-bottom:6px;border-bottom:2px solid var(--ink)}
+h3{font-size:18px}
+button,input,select,textarea{font:inherit;color:inherit}
+button,.btn{min-height:44px;padding:8px 14px;border:1px solid var(--accent);background:var(--paper);color:var(--accent);border-radius:6px;cursor:pointer;font-weight:600}
+button.go{background:var(--accent);color:#fff}
+button.quiet{border-color:var(--line);color:var(--ink);font-weight:500}
+input:not([type=checkbox]):not([type=radio]),select,textarea{width:100%;min-height:44px;padding:8px 10px;border:1px solid #8b949a;border-radius:6px;background:var(--paper)}
+textarea{min-height:88px;resize:vertical}
+input[type=checkbox],input[type=radio]{width:22px;height:22px;margin:0 10px 0 0;flex:none;accent-color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+label{display:block;font-size:14px;font-weight:600;margin:10px 0 4px}
+label.check{display:flex;align-items:center;min-height:44px;font-weight:500;font-size:16px;margin:0}
+fieldset{border:0;padding:0;margin:10px 0 0;min-width:0}
+legend{font-size:14px;font-weight:600;padding:0}
+.err{color:var(--warn);font-size:14px;font-weight:600;margin:4px 0 0}
+.err:empty{display:none}
+.u{overflow-wrap:anywhere;white-space:pre-wrap}
+.n{white-space:nowrap}
+.mute{color:var(--mute);font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:4px;padding:0 6px;font-size:12px;font-weight:600;color:var(--mute);white-space:nowrap;vertical-align:middle}
+.tag.w{border-color:var(--warn);color:var(--warn)}
+#demoBar,#loadBar,#saveBar{border:1px solid var(--line);border-left:4px solid var(--accent);padding:8px 12px;margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;font-size:14px}
+#loadBar,#saveBar{border-left-color:var(--warn)}
+[hidden]{display:none!important}
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:0 36px}
+@media(min-width:900px){.cols{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}
+#rules{margin-top:20px}
+#rules summary{min-height:44px;line-height:44px;cursor:pointer;font-weight:600;color:var(--accent)}
+#next{border:2px solid var(--accent);border-radius:8px;padding:14px}
+#next .name{font:700 26px/1.2 var(--head);margin:0}
+.why{margin:4px 0 8px;font-size:14px;color:var(--accent);font-weight:600}
+dl{display:grid;grid-template-columns:minmax(0,7.5em) minmax(0,1fr);gap:2px 10px;margin:8px 0 0;font-size:15px}
+dt{color:var(--mute)}
+dd{margin:0;overflow-wrap:break-word}
+.acct{border-bottom:1px solid var(--line);padding:14px 0}
+ul{list-style:none;margin:0;padding:0}
+.facts{display:flex;flex-wrap:wrap;gap:10px 28px;margin:12px 0 0}
+.facts b{display:block;font:700 22px var(--head);white-space:nowrap}
+.facts span{font-size:14px;color:var(--mute)}
+dialog{width:min(620px,100% - 16px);max-height:calc(100% - 16px);border:1px solid var(--ink);border-radius:8px;padding:0 16px 20px;background:var(--paper);color:var(--ink);overflow-x:hidden}
+dialog::backdrop{background:rgba(20,24,28,.55)}
+.dhead{position:sticky;top:0;background:var(--paper);display:flex;justify-content:space-between;gap:10px;align-items:flex-start;padding:12px 0 8px;border-bottom:1px solid var(--line);z-index:1}
+.dhead h2{border:0;margin:0;padding:0;font-size:22px;min-width:0;line-height:1.25;max-height:2.5em;overflow:hidden}
+.big{font-size:19px;line-height:1.45}
+.big .num{font:700 26px var(--head)}
+.doclist li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0}
+#toast{position:fixed;left:8px;right:8px;bottom:8px;max-width:560px;margin:0 auto;background:var(--ink);color:#fff;border-radius:8px;padding:10px 12px;display:flex;gap:10px;align-items:center;justify-content:space-between;z-index:20}
+#toast:empty{display:none}
+#toast button{border-color:#fff;background:transparent;color:#fff}
+footer{margin-top:36px;border-top:1px solid var(--line);padding-top:14px}
+.off{position:absolute;left:-9999px}
+form[data-signup]{max-width:460px}
+#print{display:none}
+@media print{
+ .wrap,dialog,#toast{display:none!important}
+ #print{display:block;font-size:12px;color:#000}
+ #print h2{font-size:17px;margin:0 0 4px}
+ #print h3{font-size:14px;margin:14px 0 4px;break-after:avoid}
+ #print .pa{border-top:1px solid #999;padding:6px 0;break-inside:avoid}
+ #print .pc{border-top:1px solid #bbb;padding:6px 0}
+}
+</style>
+<div class="wrap">
+<header>
+ <a class="brand" href="/on-behalf-of">On Behalf Of</a>
+ <p>For sons and daughters closing a late parent's accounts: who to call next, and what was said last time.</p>
+ <p>Early test. Free to use while we test.</p>
+</header>
+<div id="loadBar" hidden><span id="loadMsg"></span><span class="row" style="margin:0"><button type="button" data-act="raw">Download the saved data</button><button type="button" class="quiet" data-act="fresh">Start over</button></span></div>
+<div id="saveBar" role="alert" hidden><span>This browser could not save your last change. Export a backup before you close the page.</span><button type="button" data-act="backup">Export backup</button></div>
+<div id="demoBar" hidden><span>You are looking at an example family. The companies and numbers are made up.</span><button type="button" data-act="clearDemo">Clear example</button></div>
+<main>
+<div class="cols">
+<section>
+ <h1>Who to call next</h1>
+ <div id="next" aria-live="polite"></div>
+ <div class="facts" id="facts" aria-live="polite"></div>
+ <div class="row"><button type="button" data-act="add">Add an account</button><button type="button" class="quiet" data-act="printAll">Print all accounts</button></div>
+ <div id="lists"></div>
+ <details id="rules"><summary>How the order works</summary>
+  <ol>
+   <li>Follow-ups that are past due, the oldest first.</li>
+   <li>Follow-ups due today.</li>
+   <li>Accounts not started that still charge every month, the largest charge first. A blank amount counts as $0.</li>
+   <li>Other accounts not started.</li>
+   <li>Accounts waiting on us with no follow-up date.</li>
+  </ol>
+  <p class="mute">Ties keep the order you added them. An account with a later follow-up date is listed further down until that day. Closed accounts are never in the call list. Logging a call as No change and leaving the date blank keeps the date you had.</p>
+ </details>
+</section>
+<section>
+ <h2>Certified death certificates</h2>
+ <div id="certSum" aria-live="polite"></div>
+ <form id="totalForm" novalidate>
+  <label for="certTotal">Certified copies you ordered</label>
+  <div class="row" style="margin:0;flex-wrap:nowrap"><input id="certTotal" inputmode="numeric" autocomplete="off" aria-describedby="totalErr"><button>Save</button></div>
+  <p class="err" id="totalErr" role="alert"></p>
+ </form>
+ <form id="certForm" novalidate>
+  <h3 style="margin-top:16px">Record a copy you sent</h3>
+  <label for="cTo">Sent to</label><input id="cTo" autocomplete="off" list="companies" aria-describedby="cToErr"><p class="err" id="cToErr" role="alert"></p>
+  <datalist id="companies"></datalist>
+  <label for="cDate">Date sent (blank means today)</label><input id="cDate" type="date" aria-describedby="cDateErr"><p class="err" id="cDateErr" role="alert"></p>
+  <label for="cCount">How many copies (blank means 1)</label><input id="cCount" inputmode="numeric" autocomplete="off" aria-describedby="cCountErr"><p class="err" id="cCountErr" role="alert"></p>
+  <label class="check"><input type="checkbox" id="cBack" checked>They should send it back</label>
+  <div class="row"><button class="go">Record it</button></div>
+ </form>
+ <ul id="certList"></ul>
+ <h2>Still charging</h2>
+ <div id="money" aria-live="polite"></div>
+</section>
+</div>
+<h2>Keep a copy</h2>
+<p class="mute">Your notes are stored only in this browser, on this device. Nothing is sent to us. Clearing browser data removes them, so export a backup now and then.</p>
+<div class="row">
+ <button type="button" class="quiet" data-act="backup">Export backup</button>
+ <button type="button" class="quiet" data-act="importPick">Import backup</button>
+ <button type="button" class="quiet" data-act="csvA">Accounts as CSV</button>
+ <button type="button" class="quiet" data-act="csvC">Call log as CSV</button>
+ <input type="file" id="file" accept=".json,application/json" hidden>
+</div>
+<p class="err" id="fileErr" role="alert"></p>
+</main>
+<footer>
+ <p class="mute">This is a place to keep your own notes. It does not give legal, tax or estate advice. Ask a lawyer or the company what applies to you.</p>
+ <p class="mute">Do not type passwords, full account or card numbers, or Social Security or Social Insurance numbers. Numbers that look like them are stopped before saving, but the check can miss some.</p>
+ <h2>Tell us what is missing</h2>
+ <form data-signup data-ok="Thank you. Your note was received.">
+  <label for="fEmail">Email</label><input id="fEmail" type="email" name="email" required autocomplete="email">
+  <label for="fNote">Note (optional)</label><textarea id="fNote" name="note"></textarea>
+  <p class="err" id="fNoteErr" role="alert"></p>
+  <label class="check" style="align-items:flex-start;padding:8px 0"><input type="checkbox" name="consent" value="1" required>I agree to receive email updates about this project from Bluluma Design. I can unsubscribe at any time.</label>
+  <input type="text" name="website" class="off" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <div class="row"><button>Send</button></div>
+ </form>
+</footer>
+</div>
+
+<dialog id="callDlg" aria-labelledby="dTitle">
+ <div class="dhead"><h2 id="dTitle" class="u"></h2><button type="button" class="quiet" data-act="close">Close</button></div>
+ <p class="mute" style="margin:8px 0 0">Before you call</p>
+ <div id="brief"></div>
+ <form id="callForm" novalidate>
+  <h3 style="margin-top:20px;border-top:2px solid var(--ink);padding-top:12px">Log this call</h3>
+  <p class="mute" id="draftNote" aria-live="polite"></p>
+  <label for="kWho">Who you spoke to</label><input id="kWho" autocomplete="off" aria-describedby="kWhoErr"><p class="err" id="kWhoErr" role="alert"></p>
+  <label for="kCase">Case or reference number</label><input id="kCase" autocomplete="off" aria-describedby="kCaseErr"><p class="err" id="kCaseErr" role="alert"></p>
+  <label class="check" id="caseOkRow" hidden><input type="checkbox" id="kCaseOk">This is a case number, not a card number</label>
+  <label for="kSaid">What they said</label><textarea id="kSaid" aria-describedby="kSaidErr"></textarea><p class="err" id="kSaidErr" role="alert"></p>
+  <fieldset><legend>Documents they asked for</legend><div id="kAsked"></div>
+   <label for="kAskedOther">Other documents they asked for, one per line</label><textarea id="kAskedOther" aria-describedby="kAskedOtherErr"></textarea><p class="err" id="kAskedOtherErr" role="alert"></p></fieldset>
+  <fieldset><legend>Documents you have now sent</legend><div id="kSent"></div>
+   <label for="kSentOther">Other documents you sent, one per line</label><textarea id="kSentOther" aria-describedby="kSentOtherErr"></textarea><p class="err" id="kSentOtherErr" role="alert"></p></fieldset>
+  <label for="kNext">Whose move is next</label>
+  <select id="kNext"><option value="them">Theirs: waiting on them</option><option value="us">Ours: waiting on us</option><option value="closed">Nobody's: the account is closed</option><option value="none">No change (for example, no answer)</option></select>
+  <p class="err" id="reopenNote"></p>
+  <label class="check" id="reopenRow" hidden><input type="checkbox" id="kReopen">Yes, reopen this account</label>
+  <p class="err" id="kReopenErr" role="alert"></p>
+  <label for="kFollow">Follow up on (optional)</label><input id="kFollow" type="date" aria-describedby="kFollowErr"><p class="err" id="kFollowErr" role="alert"></p>
+  <label for="kAt">Date and time of the call (blank means now)</label><input id="kAt" type="datetime-local" aria-describedby="kAtErr"><p class="err" id="kAtErr" role="alert"></p>
+  <div class="row"><button class="go">Save call</button><button type="button" class="quiet" data-act="discard">Discard draft</button></div>
+  <p class="err" id="callErr" role="alert"></p>
+ </form>
+ <h3 style="margin-top:24px">Earlier calls</h3>
+ <div id="history"></div>
+</dialog>
+
+<dialog id="acctDlg" aria-labelledby="aTitle">
+ <div class="dhead"><h2 id="aTitle">Add an account</h2><button type="button" class="quiet" data-act="close">Close</button></div>
+ <form id="acctForm" novalidate>
+  <label for="aCompany">Company name</label><input id="aCompany" autocomplete="off" aria-describedby="aCompanyErr"><p class="err" id="aCompanyErr" role="alert"></p>
+  <label for="aCat">Category</label><select id="aCat"></select>
+  <label for="aLast4">Last 4 digits of the account (optional)</label><input id="aLast4" inputmode="numeric" autocomplete="off" aria-describedby="aLast4Err"><p class="err" id="aLast4Err" role="alert"></p>
+  <label for="aPhone">Phone number (optional)</label><input id="aPhone" autocomplete="off" inputmode="tel" aria-describedby="aPhoneErr"><p class="err" id="aPhoneErr" role="alert"></p>
+  <label class="check"><input type="checkbox" id="aCharging">It is still charging</label>
+  <label for="aAmount">Amount of each charge (optional)</label><input id="aAmount" inputmode="decimal" autocomplete="off" aria-describedby="aAmountErr"><p class="err" id="aAmountErr" role="alert"></p>
+  <label for="aCycle">How often it charges</label><select id="aCycle"><option value="month">Every month</option><option value="year">Every year</option></select>
+  <label for="aStatus">Status</label><select id="aStatus"></select>
+  <label for="aNotes">Notes (optional)</label><textarea id="aNotes" aria-describedby="aNotesErr"></textarea><p class="err" id="aNotesErr" role="alert"></p>
+  <div class="row"><button class="go">Save account</button><button type="button" class="quiet" data-act="delAcct" id="delAcct">Delete account</button></div>
+ </form>
+</dialog>
+
+<dialog id="impDlg" aria-labelledby="iTitle">
+ <div class="dhead"><h2 id="iTitle">Replace what is here?</h2><button type="button" class="quiet" data-act="close">Close</button></div>
+ <p id="impMsg" class="u"></p>
+ <div class="row"><button type="button" class="go" data-act="importDo">Replace with the backup</button><button type="button" class="quiet" data-act="close">Keep what I have</button></div>
+</dialog>
+<dialog id="delDlg" aria-labelledby="xTitle">
+ <div class="dhead"><h2 id="xTitle">Delete this account?</h2><button type="button" class="quiet" data-act="close">Close</button></div>
+ <p id="delMsg" class="u"></p>
+ <div class="row"><button type="button" class="go" data-act="delGo">Delete it</button><button type="button" class="quiet" data-act="close">Keep it</button></div>
+</dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="print"></div>
+
+<script>
+(function(){
+'use strict';
+var KEY='on-behalf-of.v1', DKEY='on-behalf-of.draft.';
+var CATS=[['bank','Bank'],['utility','Utility'],['phone','Phone'],['subscription','Subscription'],['insurance','Insurance'],['government','Government'],['email','Email or social'],['other','Other']];
+var STAT=[['new','Not started'],['them','Waiting on them'],['us','Waiting on us'],['closed','Closed']];
+var DOCS=[['cert','Certified death certificate'],['authority','Letter of authority or probate paper'],['photoid','Photo ID'],['form','Their form']];
+var $=function(id){return document.getElementById(id)};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function U(s){return '<span class="u">'+esc(s)+'</span>'}
+function pad(n){return (n<10?'0':'')+n}
+function ymd(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function today(){return ymd(new Date())}
+function nowStr(){var d=new Date();return ymd(d)+'T'+pad(d.getHours())+':'+pad(d.getMinutes())}
+function dayNum(s){return Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10))/864e5}
+function fromDay(n){var d=new Date(n*864e5);return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate())}
+function addDays(s,n){return fromDay(dayNum(s)+n)}
+function validDate(s){return /^\d{4}-\d{2}-\d{2}$/.test(s)&&fromDay(dayNum(s))===s&&+s.slice(0,4)>=2000&&+s.slice(0,4)<=2100}
+function validAt(s){return /^\d{4}-\d{2}-\d{2}T([01]\d|2[0-3]):[0-5]\d$/.test(s)&&validDate(s.slice(0,10))}
+/* "@-3T10:15" is an example date counted from today */
+function rd(s,t){if(!s||s.charAt(0)!=='@')return s||'';var m=/^@(-?\d{1,4})(T\d\d:\d\d)?$/.exec(s);return m?addDays(t,+m[1])+(m[2]||''):''}
+var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],DAY=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+function dow(s){return new Date(dayNum(s)*864e5).getUTCDay()}
+function nice(s){if(!s)return '';return DAY[dow(s)]+', '+MON[+s.slice(5,7)-1]+' '+(+s.slice(8,10))+', '+s.slice(0,4)}
+function niceAt(s){return nice(s.slice(0,10))+(s.length>10?' at '+s.slice(11):'')}
+function money(c){var d=Math.floor(c/100),r=c%100;return '$'+String(d).replace(/\B(?=(\d{3})+(?!\d))/g,',')+'.'+pad(r)}
+function plural(n,w,ws){return n+' '+(n===1?w:(ws||w+'s'))}
+function label(list,k){for(var i=0;i<list.length;i++)if(list[i][0]===k)return list[i][1];return k}
+
+/* ---------- sensitive numbers ---------- */
+var SEP='[\\s\\-\\u2010-\\u2015\\u2212._/\\u00ad\\u200b]';
+function half(s){return String(s).replace(/[\uff10-\uff19]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-65248)}).replace(/[\uff0d]/g,'-')}
+function luhn(d){var sum=0,alt=false;for(var i=d.length-1;i>=0;i--){var n=+d.charAt(i);if(alt){n*=2;if(n>9)n-=9}sum+=n;alt=!alt}return sum%10===0}
+function each(re,s,fn){var m;re.lastIndex=0;while((m=re.exec(s))){fn(m);if(re.lastIndex===m.index)re.lastIndex++}}
+function blank(s,a,b){return s.slice(0,a)+new Array(b-a+1).join('x')+s.slice(b)}
+var PHONE='(?<!\\d)(?:1[\\s.\\-]{0,2})?\\(?[2-9]\\d\\d\\)?[\\s.\\-]{0,2}[2-9]\\d\\d[\\s.\\-]{0,2}\\d{4}(?!\\d)';
+function sensitive(text,field){
+ var s=half(text),hits=[],isCase=field==='case';
+ function hit(a,b,type,level){hits.push({start:a,end:b,type:type,level:level||'block'})}
+ var S=SEP;
+ each(new RegExp('(?:\\bssn\\b|social[\\s\\-]*(?:security|insurance)(?:[\\s\\-]*(?:number|no\\b\\.?|#))?|\\bsin\\b\\s*(?:number\\b|no\\b\\.?|#))[^0-9]{0,12}(\\d(?:'+S+'{0,3}\\d){8})(?!\\d)','gi'),s,function(m){var a=m.index+m[0].length-m[1].length;hit(a,a+m[1].length,'ssn')});
+ each(new RegExp('(?<!\\d)\\d{3}'+S+'{1,3}\\d{2}'+S+'{1,3}\\d{4}(?!\\d)','g'),s,function(m){hit(m.index,m.index+m[0].length,'ssn')});
+ each(new RegExp('(?<!\\d)(?<!\\d'+S+')\\d{3}'+S+'{1,3}\\d{3}'+S+'{1,3}\\d{3}(?!'+S+'?\\d)','g'),s,function(m){if(luhn(m[0].replace(/\D/g,'')))hit(m.index,m.index+m[0].length,'sin')});
+ if(!isCase)each(/(?<!\d)\d{9}(?!\d)/g,s,function(m){hit(m.index,m.index+9,'nine')});
+ var c=s;
+ each(/(?<!\d)(19|20)\d\d[\-\/.](0?[1-9]|1[0-2])[\-\/.](0?[1-9]|[12]\d|3[01])(?!\d)/g,s,function(m){c=blank(c,m.index,m.index+m[0].length)});
+ each(new RegExp('\\+\\d(?:[\\s.()\\-]{0,2}\\d){9,14}(?!\\d)','g'),c,function(m){c=blank(c,m.index,m.index+m[0].length)});
+ each(new RegExp(PHONE,'g'),c,function(m){c=blank(c,m.index,m.index+m[0].length)});
+ each(new RegExp('\\d(?:'+S+'{0,3}\\d){12,}','g'),c,function(run){
+  var g=[];each(/\d+/g,run[0],function(m){g.push({d:m[0],a:run.index+m.index,b:run.index+m.index+m[0].length})});
+  for(var i=0;i<g.length;i++){var d='',shape=[];for(var j=i;j<g.length;j++){d+=g[j].d;shape.push(g[j].d.length);if(d.length>19)break;
+    if(d.length<13||!/^[2-6]/.test(d))continue;
+    var sh=shape.join('-'),known=sh==='4-4-4-4'||(sh==='4-6-5'&&/^3[47]/.test(d))||(sh==='4-6-4'&&/^3[068]/.test(d));
+    var wide=shape.length===1||shape.every(function(n){return n>=3});
+    if((known&&!isCase)||(wide&&luhn(d))){hit(g[i].a,g[j].b,'card',isCase?'confirm':'block')}
+  }}
+ });
+ if(!isCase&&field!=='phone'){
+  var nd=s;each(/(?<!\d)(19|20)\d\d[\-\/.](0?[1-9]|1[0-2])[\-\/.](0?[1-9]|[12]\d|3[01])(?!\d)/g,s,function(m){nd=blank(nd,m.index,m.index+m[0].length)});
+  var NW='(?:numbers?\\b|num\\b|no\\b\\.?|#)';
+  each(new RegExp('\\b(?:(?:account|acct|a/c|card)s?\\b\\.?(\\s*'+NW+')?|(?:member(?:ship)?|customer|client)\\b\\.?(\\s*'+NW+'))((?:\\s*(?:\\bis\\b|\\bwas\\b|[:#=\\-]))*)\\s*(\\(?\\d(?:[\\s.()\\-]{0,2}\\d){6,})(?!\\d)','gi'),nd,function(m){
+   var num=m[4],said=m[1]||m[2];
+   /* "account: 800-555-0100" is a phone number written as one; "account number ..." is not */
+   if(!said&&/\D/.test(num)&&new RegExp('^'+PHONE+'$').test(num))return;
+   var a=m.index+m[0].length-num.length;hit(a,a+num.length,'account')});
+ }
+ return hits;
+}
+var SMSG={ssn:'This looks like a Social Security or Social Insurance number. It is not saved. Remove it.',sin:'This looks like a Social Insurance number. It is not saved. Remove it.',nine:'A 9 digit number can be a Social Security or Social Insurance number. It is not saved here. If it is a case number, put it in the Case number box when you log a call.',card:'This looks like a full card number. It is not saved. Keep the last 4 digits only.',account:'This looks like a full account number. It is not saved. Keep the last 4 digits only.'};
+function blockMsg(text,field,caseOk){var h=sensitive(text,field);for(var i=0;i<h.length;i++)if(h[i].level==='block')return SMSG[h[i].type];
+ if(h.length&&!caseOk)return 'This looks like a card number. If it really is a case number, tick the box below. Otherwise remove it.';return ''}
+function mask(text,field,caseOk){var h=sensitive(text,field),a=String(text).split('');h.forEach(function(x){if(x.level==='confirm'&&caseOk)return;for(var i=x.start;i<x.end;i++)if(/\d/.test(half(a[i])))a[i]='•'});return a.join('')}
+
+/* ---------- calculations ---------- */
+function order(a,b){return a.at<b.at?-1:a.at>b.at?1:a.seq-b.seq}
+function entries(st,aid,t){return st.calls.filter(function(c){return c.aid===aid}).map(function(c){var o={};for(var k in c)o[k]=c[k];o.at=rd(c.at,t);o.follow=rd(c.follow,t);return o}).sort(order)}
+function attempt(e){return e.kind==='call'&&e.next==='none'&&!e.who&&!e.caseNo&&!e.asked.length&&!e.sent.length}
+function docKey(x){return x.indexOf('c:')===0?'c:'+x.slice(2).replace(/\s+/g,' ').trim().toLowerCase():x}
+function info(st,a,t){
+ var es=entries(st,a.id,t),calls=es.filter(function(e){return e.kind==='call'}),m={},keys=[],last=null,tried=null,follow='',followId='';
+ calls.forEach(function(e){
+  if(attempt(e))tried=e;else{last=e;tried=null}
+  /* "No change" with the date left blank keeps the date you already had */
+  if(e.follow){follow=e.follow;followId=e.id}else if(e.next!=='none'){follow='';followId=''}
+ });
+ es.forEach(function(e){
+  e.asked.forEach(function(x){var k=docKey(x);if(!m[k]){m[k]={key:k,label:k.indexOf('c:')?label(DOCS,k):x.slice(2)};keys.push(k)}m[k].out=true;m[k].asked=true});
+  e.sent.forEach(function(x){var k=docKey(x);if(!m[k]){m[k]={key:k,label:k.indexOf('c:')?label(DOCS,k):x.slice(2)};keys.push(k)}m[k].out=false;m[k].done=true});
+ });
+ var caseE=null;calls.forEach(function(e){if(e.caseNo)caseE=e});
+ var docs=keys.map(function(k){return m[k]});
+ return {entries:es,last:last,tried:tried,follow:follow,followId:followId,caseNo:caseE?caseE.caseNo:'',caseAt:caseE?caseE.at:'',
+  asked:docs.filter(function(d){return d.asked}),outstanding:docs.filter(function(d){return d.out}),sent:docs.filter(function(d){return d.done&&!d.out})}
+}
+function rank(st,t){
+ var q=[],later=[],us=[],them=[],closed=[];
+ st.accounts.forEach(function(a){
+  var i=info(st,a,t),r={a:a,i:i,follow:i.follow};
+  if(a.status==='closed'){closed.push(r);return}
+  var f=i.follow;
+  if(f&&f<t){r.tier=1;q.push(r)}else if(f===t){r.tier=2;q.push(r)}
+  else if(a.status==='new'&&!f){r.tier=(a.charging&&a.cycle==='month')?3:4;q.push(r)}
+  else if(a.status==='us'&&!f){r.tier=5;q.push(r)}
+  else if(a.status==='new')later.push(r);
+  else if(a.status==='us')us.push(r);else them.push(r);
+ });
+ q.sort(function(x,y){if(x.tier!==y.tier)return x.tier-y.tier;
+  if(x.tier===1&&x.follow!==y.follow)return x.follow<y.follow?-1:1;
+  if(x.tier===3){var p=x.a.amountCents||0,n=y.a.amountCents||0;if(p!==n)return n-p}
+  return x.a.seq-y.a.seq});
+ function w(x,y){if(x.follow!==y.follow){if(!x.follow)return 1;if(!y.follow)return -1;return x.follow<y.follow?-1:1}return x.a.seq-y.a.seq}
+ later.sort(w);us.sort(w);them.sort(w);closed.sort(function(x,y){return x.a.seq-y.a.seq});
+ return {queue:q,later:later,us:us,them:them,closed:closed}
+}
+function totals(st){
+ var o={month:0,year:0,nMonth:0,nYear:0,noAmountMonth:0,noAmountYear:0,stopped:[]};
+ st.accounts.forEach(function(a){if(!a.charging)return;if(a.status==='closed'){o.stopped.push(a);return}
+  var y=a.cycle==='year';o[y?'year':'month']+=a.amountCents||0;o[y?'nYear':'nMonth']++;if(a.amountCents==null)o[y?'noAmountYear':'noAmountMonth']++});
+ return o
+}
+function certCalc(st){
+ var o={total:st.certTotal,outBack:0,outKept:0,returned:0};
+ st.certs.forEach(function(c){if(c.returned)o.returned+=c.count;else if(c.back)o.outBack+=c.count;else o.outKept+=c.count});
+ o.out=o.outBack+o.outKept;o.over=o.total==null?0:Math.max(0,o.out-o.total);o.inHand=o.total==null?null:Math.max(0,o.total-o.out);return o
+}
+function monday(s){var d=dow(s);return d===6?addDays(s,2):d===0?addDays(s,1):s}
+function weekend(s){var d=dow(s);return d===0||d===6}
+function parseAmount(v){var s=String(v).trim();if(!s)return null;var m=/^\$?\s*(\d{1,3}(,\d{3})+|\d+)(\.\d{1,2})?$|^\$?\s*(\.\d{1,2})$/.exec(s);if(!m)return NaN;var n=Math.round(parseFloat(s.replace(/[$,\s]/g,''))*100);return n>1e8?NaN:n}
+function csvCell(v){var s=String(v==null?'':v);if(/^\s*[=+\-@\uFF1D\uFF0B\uFF0D\uFF20]/.test(s)||/^[\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}
+window.__calc={rank:rank,info:info,totals:totals,certs:certCalc,sensitive:sensitive,blockMsg:blockMsg,mask:mask,monday:monday,weekend:weekend,parseAmount:parseAmount,csvCell:csvCell,money:money,today:today};
+
+/* ---------- data ---------- */
+function empty(){return {v:1,seq:1,certTotal:null,certDemo:false,accounts:[],calls:[],certs:[]}}
+function demo(){
+ var s=empty();s.certTotal=10;s.certDemo=true;var n=1;
+ function A(id,company,cat,last4,phone,charging,cents,cycle,status,notes){s.accounts.push({id:id,seq:n++,company:company,category:cat,last4:last4,phone:phone,charging:charging,amountCents:cents,cycle:cycle,status:status,notes:notes,demo:true,ex:['last4','phone','amount']})}
+ function C(aid,at,who,caseNo,said,asked,sent,next,follow){s.calls.push({id:'dc'+n,seq:n++,aid:aid,kind:'call',at:at,who:who,caseNo:caseNo,caseOk:false,said:said,asked:asked,sent:sent,next:next,follow:follow,demo:true,ex:true})}
+ A('d1','Example Valley Bank','bank','4821','1-800-555-0142',false,null,'month','them','Mom\'s chequing and savings.');
+ A('d2','Example Power','utility','7730','1-800-555-0117',true,8640,'month','us','Keep the heat on until the house is sorted.');
+ A('d3','Example Mobile','phone','0193','1-800-555-0163',true,5500,'month','new','Keep the number until the bank stops texting codes to it.');
+ A('d4','Example Streaming','subscription','','1-800-555-0108',true,1799,'month','new','');
+ A('d5','Example Life Insurance','insurance','5512','1-800-555-0176',false,null,'month','them','Mom\'s policy.');
+ A('d6','Example Pension Office','government','','1-800-555-0129',false,null,'month','them','');
+ A('d7','Example Mail and Photos','email','','',true,2999,'year','new','Save the photos first.');
+ A('d8','Example Gym','subscription','3306','1-800-555-0154',true,4200,'month','closed','');
+ C('d1','@-12T10:05','Dana, estate desk','EST-20931','They opened an estate file. Accounts are frozen for withdrawals.',['cert','authority','photoid'],['cert'],'them','@-3');
+ C('d2','@-6T14:20','Luis','PW-88-1407','They can close or move the account once they have the certificate and their form.',['cert','form'],[],'us','@0');
+ C('d5','@-4T11:40','Priya, claims','CLM-55-204','Claim packet is in the mail. They need one certified copy.',['cert','form','c:Original policy, if found'],['cert'],'them','@9');
+ C('d6','@-2T09:15','Agent did not give a name','','Death was already reported. A letter will follow.',[],[],'them','');
+ C('d8','@-9T16:00','Front desk, Sam','GYM-311','Membership cancelled. No more charges.',['c:Copy of death notice'],['c:Copy of death notice'],'closed','');
+ function R(id,to,date,count,back,returned){s.certs.push({id:id,seq:n++,to:to,date:date,count:count,back:back,returned:returned,demo:true,ex:true})}
+ R('r1','Example Valley Bank','@-11',1,true,'');
+ R('r2','Example Life Insurance','@-4',1,false,'');
+ R('r3','County records office','@-20',1,true,'@-8');
+ s.seq=n;return s
+}
+function str(v){return typeof v==='string'?v:v==null?'':String(v)}
+function oneOf(v,list,d){return list.some(function(x){return x[0]===v})?v:d}
+function int(v,min,max){return typeof v==='number'&&Number.isInteger(v)&&v>=min&&v<=max}
+function dateOk(v){return validDate(v)||/^@-?\d{1,4}$/.test(v)}
+function atOk(v){return validAt(v)||/^@-?\d{1,4}T([01]\d|2[0-3]):[0-5]\d$/.test(v)}
+/* One odd field is repaired or flagged. Only a file that is not ours is refused. */
+function normalize(o){
+ if(!o||typeof o!=='object'||o.v!==1||!Array.isArray(o.accounts)||!Array.isArray(o.calls)||!Array.isArray(o.certs))return null;
+ var s=empty(),masked=0,seq=1,ids={};
+ function T(v,field,ok){var a=str(v),b=mask(a,field,ok);if(a!==b)masked++;return b}
+ function obj(x){return x&&typeof x==='object'&&!Array.isArray(x)}
+ function id(v){var i=str(v).replace(/[^A-Za-z0-9_\-]/g,'')||'i';while(ids['$'+i])i+='x';ids['$'+i]=1;return i}
+ function sq(v){var n=int(v,0,1e12)?v:seq;seq=Math.max(seq,n+1);return n}
+ o.accounts.filter(obj).forEach(function(a){
+  var l=str(a.last4);if(!/^\d{0,4}$/.test(l)){masked++;l=l.replace(/\D/g,'').slice(-4)}
+  s.accounts.push({id:id(a.id),seq:sq(a.seq),company:T(a.company)||'(no name)',category:oneOf(a.category,CATS,'other'),last4:l,phone:T(a.phone,'phone'),charging:a.charging===true,amountCents:int(a.amountCents,0,1e8)?a.amountCents:null,cycle:a.cycle==='year'?'year':'month',status:oneOf(a.status,STAT,'new'),notes:T(a.notes),demo:a.demo===true,ex:Array.isArray(a.ex)?a.ex.filter(function(x){return ['last4','phone','amount'].indexOf(x)>=0}):[]})});
+ function docs(v){return (Array.isArray(v)?v:[]).filter(function(x){return typeof x==='string'&&x}).map(function(x){return x.indexOf('c:')===0?'c:'+T(x.slice(2)):oneOf(x,DOCS,null)?x:'c:'+T(x)})}
+ var have={};s.accounts.forEach(function(a){have['$'+a.id]=1});
+ o.calls.filter(obj).forEach(function(c){
+  if(!have['$'+str(c.aid)])return;
+  var ok=c.caseOk===true;
+  s.calls.push({id:id(c.id),seq:sq(c.seq),aid:str(c.aid),kind:c.kind==='sent'?'sent':'call',at:atOk(str(c.at))?c.at:'2000-01-01T00:00',who:T(c.who),caseNo:T(c.caseNo,'case',ok),caseOk:ok,said:T(c.said),asked:docs(c.asked),sent:docs(c.sent),next:['them','us','closed','none'].indexOf(c.next)>=0?c.next:'none',follow:dateOk(str(c.follow))?c.follow:'',demo:c.demo===true,ex:c.ex===true})});
+ o.certs.filter(obj).forEach(function(c){
+  s.certs.push({id:id(c.id),seq:sq(c.seq),to:T(c.to)||'(not noted)',date:dateOk(str(c.date))?c.date:'2000-01-01',count:int(c.count,1,999)?c.count:1,back:c.back!==false,returned:dateOk(str(c.returned))?c.returned:'',demo:c.demo===true,ex:c.ex===true})});
+ s.certTotal=int(o.certTotal,0,999)?o.certTotal:null;s.certDemo=o.certDemo===true;
+ s.seq=Math.max(seq,int(o.seq,0,1e12)?o.seq:1);
+ return {state:s,masked:masked}
+}
+var broken=null,memory=null;
+function load(){
+ var raw=null;
+ try{raw=localStorage.getItem(KEY)}catch(e){return memory||demo()}
+ if(raw==null)return memory||demo();
+ try{var n=normalize(JSON.parse(raw));if(n){broken=null;return n.state}}catch(e){}
+ broken=raw;return empty()
+}
+function write(s){
+ try{localStorage.setItem(KEY,JSON.stringify(s));memory=null;$('saveBar').hidden=true}
+ catch(e){memory=s;$('saveBar').hidden=false}
+}
+var state=load();
+/* every change starts from what is stored now, so another tab is not overwritten */
+function mutate(fn){
+ if(broken!=null){toast('Saved data could not be read. Download it or start over first.');return false}
+ var s=memory?memory:load();var r=fn(s);if(r===false){state=s;render();return false}
+ write(s);state=s;render();return true
+}
+function nid(s){return 'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function find(list,id){for(var i=0;i<list.length;i++)if(list[i].id===id)return list[i];return null}
+/* an account the user has worked on is theirs, and its example dates stop moving */
+function own(s,aid){
+ var a=find(s.accounts,aid),t=today();if(!a)return null;a.demo=false;
+ s.calls.forEach(function(c){if(c.aid===aid){c.at=rd(c.at,t);c.follow=rd(c.follow,t)}});return a
+}
+function getDraft(id){try{var r=localStorage.getItem(DKEY+id);if(r){var o=JSON.parse(r);return o&&typeof o==='object'?o:null}}catch(e){}return memDrafts[id]||null}
+var memDrafts={};
+function setDraft(id,d){try{if(d)localStorage.setItem(DKEY+id,JSON.stringify(d));else localStorage.removeItem(DKEY+id);delete memDrafts[id];return true}catch(e){if(d)memDrafts[id]=d;else delete memDrafts[id];$('saveBar').hidden=false;return false}}
+
+/* ---------- screen ---------- */
+function tel(p){return p.replace(/(ext|x|,|;).*$/i,'').replace(/[^0-9+]/g,'')}
+function exTag(a,f){return a.ex.indexOf(f)>=0&&!a.demo?' <span class="tag">example value</span>':''}
+function exRow(x){return x.demo||x.ex?' <span class="tag">Example</span>':''}
+function weekendHtml(r){
+ if(!r.follow||!weekend(r.follow)||r.a.status==='closed')return '';
+ return ' <span class="tag w">falls on a weekend</span> <button type="button" class="quiet" data-act="monday" data-id="'+esc(r.i.followId)+'">Move to Monday</button>'
+}
+function facts(r){
+ var a=r.a,i=r.i,l=i.last;
+ function row(k,v){return '<dt>'+k+'</dt><dd>'+v+'</dd>'}
+ var h=row('Last talked to',l?(l.who?U(l.who):'name not noted')+' <span class="mute n">'+nice(l.at.slice(0,10))+'</span>'+exRow(l):(i.tried?'no one yet':'no call yet'));
+ if(i.tried)h+=row('Tried','<span class="n">'+nice(i.tried.at.slice(0,10))+'</span>, no answer');
+ h+=row('Case number',i.caseNo?'<strong class="u">'+esc(i.caseNo)+'</strong>':'none yet');
+ h+=row('They asked for',i.asked.length?i.asked.map(function(d){return U(d.label)}).join('; '):'nothing noted');
+ h+=row('Not sent yet',i.outstanding.length?'<strong>'+i.outstanding.map(function(d){return U(d.label)}).join('; ')+'</strong>':(i.asked.length?'all sent':'nothing'));
+ if(r.follow)h+=row('Follow up','<span class="n">'+nice(r.follow)+'</span>'+weekendHtml(r));
+ if(a.charging&&a.status!=='closed')h+=row('Charging',(a.amountCents==null?'amount not entered':'<span class="n">'+money(a.amountCents)+'</span>')+' <span class="n">every '+a.cycle+'</span>'+exTag(a,'amount'));
+ return '<dl>'+h+'</dl>'
+}
+function why(r,t,first){
+ var a=r.a;
+ if(r.tier===1){var d=dayNum(t)-dayNum(r.follow);return 'Follow-up was due '+plural(d,'day')+' ago'+(first?', the longest overdue':'')+'.'}
+ if(r.tier===2)return 'Follow-up is due today.';
+ if(r.tier===5)return 'Waiting on us and no follow-up date is set.';
+ if(r.tier===3)return 'Not started and still charging every month'+(a.amountCents==null?'. Amount not entered, so it is ranked as $0.':': '+money(a.amountCents)+'.');
+ return 'Not started yet.'+(a.charging?' It charges every year.':'')
+}
+function btns(a){return '<div class="row"><button type="button" class="go" data-act="open" data-id="'+esc(a.id)+'">Before you call</button><button type="button" class="quiet" data-act="edit" data-id="'+esc(a.id)+'">Edit</button><button type="button" class="quiet" data-act="printOne" data-id="'+esc(a.id)+'">Print log</button></div>'}
+function head(a){return '<span class="u">'+esc(a.company)+'</span>'+(a.demo?' <span class="tag">Example</span>':'')}
+function sub(a){return '<div class="mute">'+esc(label(CATS,a.category))+(a.last4?' · <span class="n">ends '+esc(a.last4)+'</span>'+exTag(a,'last4'):'')+' · '+esc(label(STAT,a.status))+(getDraft(a.id)?' · <strong>draft note waiting</strong>':'')+'</div>'}
+function card(r,t){return '<li class="acct"><h3>'+head(r.a)+'</h3>'+sub(r.a)+(r.tier?'<p class="why">'+why(r,t)+'</p>':'')+facts(r)+btns(r.a)+'</li>'}
+function render(){
+ var t=today(),k=rank(state,t),q=k.queue;
+ shownDay=t;
+ $('loadBar').hidden=broken==null;
+ $('loadMsg').textContent='The saved data on this device could not be read. Nothing has been changed or deleted.';
+ $('demoBar').hidden=!(state.certDemo||state.accounts.some(function(a){return a.demo})||state.calls.some(function(c){return c.demo})||state.certs.some(function(c){return c.demo}));
+ var n=$('next');
+ if(q.length){var r=q[0],a=r.a;
+  n.innerHTML='<p class="name">'+head(a)+'</p><p class="why">'+why(r,t,true)+'</p>'+(a.phone?'<div><a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="tel:'+esc(tel(a.phone))+'">Call <span class="u" style="margin-left:6px">'+esc(a.phone)+'</span></a>'+exTag(a,'phone')+'</div>':'<div class="mute">No phone number entered.</div>')+facts(r)+btns(a);
+ }else{
+  var nx=k.later.concat(k.us,k.them).filter(function(r){return r.follow}).sort(function(x,y){return x.follow<y.follow?-1:x.follow>y.follow?1:x.a.seq-y.a.seq})[0];
+  n.innerHTML=state.accounts.length?'<p class="name">No call is due today</p><p>'+(nx?'Next follow-up: '+U(nx.a.company)+', <span class="n">'+nice(nx.follow)+'</span>.':'No follow-up date is set.')+'</p>':'<p class="name">No accounts yet</p><p>Add the first company you need to call.</p>';
+ }
+ var c=certCalc(state),m=totals(state);
+ $('facts').innerHTML='<div><b>'+c.out+'</b><span>death certificate '+(c.out===1?'copy':'copies')+' out</span></div><div><b>'+(c.inHand==null?'?':c.inHand)+'</b><span>'+(c.inHand==null?'in hand (total not entered)':'in hand')+'</span></div><div><b>'+money(m.month)+'</b><span>a month still charging</span></div>';
+ var h='';
+ function sec(title,list,empty){h+='<h2>'+title+' <span class="mute">('+list.length+')</span></h2>'+(list.length?'<ul>'+list.map(function(r){return card(r,t)}).join('')+'</ul>':'<p class="mute">'+empty+'</p>')}
+ sec('Then call',q.slice(1),'Nothing else is waiting for a call.');
+ sec('Call later',k.later,'No unstarted account is set for a later day.');
+ sec('Waiting on us',k.us,'Nothing with a later date. Ones with no date are in the call list above.');
+ sec('Waiting on them',k.them,'Nothing waiting on anyone else.');
+ sec('Closed',k.closed,'Nothing closed yet.');
+ $('lists').innerHTML=h;
+ $('certSum').innerHTML='<dl><dt>Ordered</dt><dd>'+(c.total==null?'not entered':c.total)+(state.certDemo?' <span class="tag">Example</span>':'')+'</dd><dt>In hand</dt><dd><strong>'+(c.inHand==null?'not known until you enter the total':c.inHand)+'</strong></dd><dt>Out, due back</dt><dd><strong>'+c.outBack+'</strong></dd><dt>Out, kept by them</dt><dd>'+c.outKept+'</dd><dt>Came back</dt><dd>'+c.returned+'</dd></dl>'+(c.over?'<p class="err">Your records show '+plural(c.over,'more copy','more copies')+' out than you ordered. Check the total or the records.</p>':'');
+ if(document.activeElement!==$('certTotal')&&!totalDirty)$('certTotal').value=state.certTotal==null?'':state.certTotal;
+ $('companies').innerHTML=state.accounts.map(function(a){return '<option value="'+esc(a.company)+'"></option>'}).join('');
+ $('certList').innerHTML=state.certs.slice().sort(function(a,b){var x=rd(a.date,t),y=rd(b.date,t);return x<y?1:x>y?-1:b.seq-a.seq}).map(function(c){
+  var ret=rd(c.returned,t);
+  return '<li class="acct"><strong class="u">'+esc(c.to)+'</strong>'+exRow(c)+'<div>'+plural(c.count,'copy','copies')+', sent <span class="n">'+nice(rd(c.date,t))+'</span></div><div class="mute">'+(ret?'Came back <span class="n">'+nice(ret)+'</span>':c.back?'Due back, not back yet':'Not expected back')+'</div><div class="row">'+(ret?'<button type="button" class="quiet" data-act="unreturn" data-id="'+esc(c.id)+'">Not back after all</button>':'<button type="button" data-act="returned" data-id="'+esc(c.id)+'">It came back today</button>')+'<button type="button" class="quiet" data-act="delCert" data-id="'+esc(c.id)+'">Delete record</button></div></li>'}).join('')||'<li class="mute">No copies recorded as sent.</li>';
+ var mh='<dl><dt>Every month</dt><dd><strong class="n">'+money(m.month)+'</strong> from '+plural(m.nMonth,'account')+(m.noAmountMonth?'. '+plural(m.noAmountMonth,'account')+' with no amount counted as $0.00':'')+'</dd><dt>Every year</dt><dd><strong class="n">'+money(m.year)+'</strong> from '+plural(m.nYear,'account')+(m.noAmountYear?'. '+plural(m.noAmountYear,'account')+' with no amount counted as $0.00':'')+'</dd></dl><p class="mute">Yearly charges are kept separate and are not turned into a monthly figure.</p>';
+ if(state.accounts.some(function(a){return a.charging&&a.ex.indexOf('amount')>=0&&!a.demo&&a.amountCents!=null}))mh+='<p class="err">Some amounts are still example values. Edit those accounts.</p>';
+ if(m.stopped.length)mh+='<ul>'+m.stopped.map(function(a){return '<li>'+U(a.company)+': <span class="n">'+(a.amountCents==null?'amount not entered':money(a.amountCents))+'</span> <span class="n">every '+a.cycle+'</span> <span class="tag">stopped</span></li>'}).join('')+'</ul>';
+ $('money').innerHTML=mh;
+ if($('callDlg').open)renderBrief();
+}
+
+/* ---------- before you call ---------- */
+var cur=null,curEdit=null,totalDirty=false,shownDay='';
+function renderBrief(){
+ var a=find(state.accounts,cur);
+ if(!a){$('callDlg').close();toast('That account was removed.');return}
+ var t=today(),i=info(state,a,t),l=i.last,c=certCalc(state);
+ $('dTitle').textContent=a.company;
+ var h='<div class="big">';
+ if(a.company.length>60)h+='<p class="u" style="margin:6px 0">'+esc(a.company)+'</p>';
+ h+='<p style="margin:6px 0">Case number<br><span class="num u">'+(i.caseNo?esc(i.caseNo):'none yet')+'</span></p>';
+ h+='<p style="margin:6px 0">Last 4 of account<br><span class="num n">'+(a.last4?esc(a.last4):'not entered')+'</span>'+exTag(a,'last4')+'</p>';
+ if(a.phone)h+='<p style="margin:6px 0">Phone <a href="tel:'+esc(tel(a.phone))+'" class="u" style="display:inline-block;min-height:44px;line-height:44px">'+esc(a.phone)+'</a>'+exTag(a,'phone')+'</p>';
+ h+='<p style="margin:6px 0">'+(l?'Last time, '+esc(niceAt(l.at))+', '+(l.who?'with '+U(l.who):'name not noted')+exRow(l)+':<br>'+(l.said?U(l.said):'<span class="mute">nothing written down</span>'):(i.tried?'Nobody reached yet.':'No call logged yet.'))+'</p>';
+ if(i.tried)h+='<p style="margin:6px 0">Tried '+esc(nice(i.tried.at.slice(0,10)))+', no answer.'+(i.tried.said?' '+U(i.tried.said):'')+'</p>';
+ if(a.notes)h+='<p style="margin:6px 0">Your notes: '+U(a.notes)+'</p>';
+ h+='</div><h3>Still to send</h3>';
+ h+=i.outstanding.length?'<ul class="doclist big">'+i.outstanding.map(function(d){return '<li>'+U(d.label)+'<button type="button" class="quiet" data-act="markSent" data-id="'+esc(a.id)+'" data-doc="'+esc(d.key.indexOf('c:')?d.key:'c:'+d.label)+'">Mark as sent today</button></li>'}).join('')+'</ul>':'<p>Nothing on the list.</p>';
+ if(i.sent.length)h+='<p><span class="mute">Already sent:</span> '+i.sent.map(function(d){return U(d.label)}).join('; ')+'</p>';
+ if(i.outstanding.some(function(d){return d.key==='cert'}))h+='<p class="mute">Certified copies in hand: '+(c.inHand==null?'total not entered':c.inHand)+'. Marking it sent here does not change the copy count. Record the copy under Certified death certificates.</p>';
+ $('brief').innerHTML=h;
+ var es=i.entries.slice().reverse();
+ $('history').innerHTML=es.length?'<ul>'+es.map(function(e){return '<li class="acct">'+entryHtml(e)+'<div class="row"><button type="button" class="quiet" data-act="delCall" data-id="'+esc(e.id)+'">Delete entry</button></div></li>'}).join('')+'</ul>':'<p class="mute">None yet.</p>';
+}
+function docNames(l){return l.map(function(x){return U(x.indexOf('c:')===0?x.slice(2):label(DOCS,x))}).join('; ')}
+function entryHtml(e){
+ var h='<strong class="n">'+esc(niceAt(e.at))+'</strong>'+exRow(e)+'<div>'+(e.kind==='sent'?'Marked as sent':(e.who?'Spoke to '+U(e.who):attempt(e)?'Tried, no answer':'Name not noted'))+'</div>';
+ if(e.caseNo)h+='<div>Case number: '+U(e.caseNo)+'</div>';
+ if(e.said)h+='<div>'+U(e.said)+'</div>';
+ if(e.asked.length)h+='<div>Asked for: '+docNames(e.asked)+'</div>';
+ if(e.sent.length)h+='<div>Sent: '+docNames(e.sent)+'</div>';
+ if(e.kind==='call')h+='<div class="mute">Next: '+{them:'waiting on them',us:'waiting on us',closed:'account closed',none:'no change'}[e.next]+(e.follow?'. Follow up '+esc(nice(e.follow)):'')+'</div>';
+ return h
+}
+function checks(box,prefix){$(box).innerHTML=DOCS.map(function(d){return '<label class="check"><input type="checkbox" id="'+prefix+d[0]+'" value="'+d[0]+'">'+d[1]+'</label>'}).join('')}
+checks('kAsked','ka_');checks('kSent','ks_');
+var TF=['kWho','kCase','kSaid','kAskedOther','kSentOther','kFollow','kAt'];
+function formData(){
+ var d={};TF.forEach(function(id){d[id]=$(id).value});d.kNext=$('kNext').value;d.ok=$('kCaseOk').checked;
+ d.asked=DOCS.filter(function(x){return $('ka_'+x[0]).checked}).map(function(x){return x[0]});
+ d.sent=DOCS.filter(function(x){return $('ks_'+x[0]).checked}).map(function(x){return x[0]});return d
+}
+function isClosed(){var a=find(state.accounts,cur);return !!a&&a.status==='closed'}
+function defNext(){return isClosed()?'none':'them'}
+function hasContent(d){return TF.some(function(id){return d[id]})||d.asked.length||d.sent.length||d.kNext!==defNext()}
+/* a closed account is reopened only by the newest call, so an older one needs no question */
+function reopens(s,a,next,at){
+ if(!a||a.status!=='closed'||(next!=='them'&&next!=='us'))return false;
+ var calls=entries(s,a.id,today()).filter(function(c){return c.kind==='call'});
+ return !calls.length||calls[calls.length-1].at<=(at||nowStr())
+}
+function reopenRow(){
+ var a=find(state.accounts,cur),on=reopens(state,a,$('kNext').value,$('kAt').value);
+ $('reopenRow').hidden=!on;if(!on){$('kReopen').checked=false;$('kReopenErr').textContent=''}
+ $('reopenNote').textContent=!on?'':'This account is closed. Saving this way reopens it and puts it back on your lists. '+(!a.charging?'It is not marked as charging, so the charge totals do not change.':'Its charge'+(a.amountCents==null?'':' of '+money(a.amountCents))+' every '+a.cycle+' counts again under Still charging.');
+}
+function saveDraft(){
+ if(!cur||!find(load().accounts,cur)&&broken==null&&!memory)return;
+ var d=formData();
+ if(!hasContent(d)){setDraft(cur,null);$('draftNote').textContent='';render();return}
+ ['kWho','kSaid','kAskedOther','kSentOther'].forEach(function(id){d[id]=mask(d[id])});d.kCase=mask(d.kCase,'case',d.ok);
+ var ok=setDraft(cur,d);$('draftNote').textContent=ok?'Draft saved on this device. It stays with this company.':'The draft could not be saved on this device.';
+}
+function fill(d){
+ $('callForm').reset();clearErr($('callForm'));
+ $('kNext').value=defNext();
+ if(d){TF.forEach(function(id){$(id).value=str(d[id])});$('kNext').value=d.kNext||defNext();$('kCaseOk').checked=!!d.ok;
+  (d.asked||[]).forEach(function(k){if($('ka_'+k))$('ka_'+k).checked=true});(d.sent||[]).forEach(function(k){if($('ks_'+k))$('ks_'+k).checked=true})}
+ $('draftNote').textContent=d?'This is your unfinished note for this company.':'';
+ caseRow();reopenRow();
+}
+function caseRow(){var h=sensitive($('kCase').value,'case');$('caseOkRow').hidden=!h.some(function(x){return x.level==='confirm'})}
+function clearErr(f){Array.prototype.forEach.call(f.querySelectorAll('.err'),function(e){e.textContent=''});Array.prototype.forEach.call(f.querySelectorAll('[aria-invalid]'),function(e){e.removeAttribute('aria-invalid')})}
+function fail(id,msg){$(id+'Err').textContent=msg;var el=$(id);if(el)el.setAttribute('aria-invalid','true');return el}
+function openCall(id){cur=id;state=memory||load();var a=find(state.accounts,id);if(!a)return;$('callDlg').showModal();fill(getDraft(id));renderBrief();$('callDlg').scrollTop=0}
+function lines(v){return v.split(/\n/).map(function(x){return x.replace(/\s+/g,' ').trim()}).filter(Boolean)}
+function saveCall(){
+ var f=$('callForm'),d=formData(),first=null,t=today();clearErr(f);
+ function bad(id,m){var el=fail(id,m);first=first||el}
+ [['kWho'],['kSaid'],['kAskedOther'],['kSentOther']].forEach(function(x){var id=x[0],m=blockMsg($(id).value);
+  if(!m&&/Other$/.test(id))lines($(id).value).forEach(function(l){m=m||blockMsg(l)});
+  if(m)bad(id,m)});
+ var cm=blockMsg(d.kCase.trim(),'case',d.ok);if(cm)bad('kCase',cm);
+ var at=d.kAt||nowStr(),atGood=true;
+ if($('kAt').validity.badInput){bad('kAt','Enter both the date and the time, or clear the box.');atGood=false}
+ else if(!validAt(at)){bad('kAt','Enter a date and time between 2000 and 2100.');atGood=false}
+ else if(d.kAt&&new Date(+at.slice(0,4),+at.slice(5,7)-1,+at.slice(8,10),+at.slice(11,13),+at.slice(14))-Date.now()>120000){bad('kAt','This is in the future. Log a call after it happens.');atGood=false}
+ if($('kFollow').validity.badInput)bad('kFollow','Finish the date, or clear the box.');
+ else if(d.kFollow&&!validDate(d.kFollow))bad('kFollow','Use a year between 2000 and 2100.');
+ else if(d.kFollow&&atGood&&d.kFollow<at.slice(0,10))bad('kFollow','The follow-up is before the day of the call.');
+ var asked=d.asked.concat(lines(d.kAskedOther).map(function(x){return 'c:'+x})),sent=d.sent.concat(lines(d.kSentOther).map(function(x){return 'c:'+x}));
+ if(!first&&!d.kWho.trim()&&!d.kCase.trim()&&!d.kSaid.trim()&&!asked.length&&!sent.length&&!d.kFollow&&(d.kNext==='them'||d.kNext==='us'||(d.kNext==='none'&&isClosed()))){$('callErr').textContent='Nothing to save yet. Add who you spoke to, what they said, or a document.';return}
+ reopenRow();
+ if(!first&&reopens(state,find(state.accounts,cur),d.kNext,d.kAt)&&!$('kReopen').checked)bad('kReopen','Tick the box to reopen it, or choose No change.');
+ if(first){first.focus();$('callErr').textContent='Not saved. Check the marked boxes.';return}
+ var id=cur,gone=false,sure=$('kReopen').checked;
+ var done=mutate(function(s){
+  var a=find(s.accounts,id);if(!a){gone=true;return false}
+  if(!sure&&reopens(s,a,d.kNext,at))return false;
+  a=own(s,id);
+  var e={id:nid(),seq:s.seq++,aid:id,kind:'call',at:at,who:d.kWho.trim(),caseNo:d.kCase.trim(),caseOk:!!d.ok&&sensitive(d.kCase.trim(),'case').length>0,said:d.kSaid.trim(),asked:asked,sent:sent,next:d.kNext,follow:d.kFollow,demo:false,ex:false};
+  s.calls.push(e);
+  var calls=entries(s,id,t).filter(function(c){return c.kind==='call'});
+  if(calls[calls.length-1].id===e.id&&d.kNext!=='none')a.status=d.kNext;
+ });
+ if(gone){$('callErr').textContent='This account was removed, so the call was not saved. Copy your text before closing.';return}
+ if(!done)return;
+ setDraft(id,null);$('callDlg').close();render();toast('Call saved.');
+}
+
+/* ---------- account form ---------- */
+$('aCat').innerHTML=CATS.map(function(c){return '<option value="'+c[0]+'">'+c[1]+'</option>'}).join('');
+$('aStatus').innerHTML=STAT.map(function(c){return '<option value="'+c[0]+'">'+c[1]+'</option>'}).join('');
+var opened=null;
+function openAcct(id){
+ curEdit=id;$('acctForm').reset();clearErr($('acctForm'));state=memory||load();
+ var a=id?find(state.accounts,id):null;if(id&&!a)return;
+ $('aTitle').textContent=a?'Edit account':'Add an account';$('delAcct').hidden=!a;
+ if(a){$('aCompany').value=a.company;$('aCat').value=a.category;$('aLast4').value=a.last4;$('aPhone').value=a.phone;$('aCharging').checked=a.charging;$('aAmount').value=a.amountCents==null?'':money(a.amountCents).slice(1);$('aCycle').value=a.cycle;$('aStatus').value=a.status;$('aNotes').value=a.notes}
+ opened=acctValues();$('acctDlg').showModal();
+}
+function acctValues(){return {company:$('aCompany').value,category:$('aCat').value,last4:$('aLast4').value,phone:$('aPhone').value,charging:$('aCharging').checked,amount:$('aAmount').value,cycle:$('aCycle').value,status:$('aStatus').value,notes:$('aNotes').value}}
+function saveAcct(){
+ var f=$('acctForm'),v=acctValues(),first=null;clearErr(f);
+ function bad(id,m){var el=fail(id,m);first=first||el}
+ if(!v.company.trim())bad('aCompany','Enter the company name.');else{var m=blockMsg(v.company);if(m)bad('aCompany',m)}
+ if(!/^\d{0,4}$/.test(v.last4.trim()))bad('aLast4','Digits only, 4 at most. Do not enter the full number.');
+ if(blockMsg(v.phone,'phone'))bad('aPhone',blockMsg(v.phone,'phone'));
+ if(blockMsg(v.notes))bad('aNotes',blockMsg(v.notes));
+ var cents=parseAmount(v.amount);if(Number.isNaN(cents))bad('aAmount','Enter an amount from 0 to 1,000,000 with up to 2 decimals, or leave it blank.');
+ if(first){first.focus();return}
+ var id=curEdit,gone=false,changed={};for(var k in v)if(v[k]!==opened[k])changed[k]=1;
+ if(id&&!Object.keys(changed).length){$('acctDlg').close();return}
+ var vals={company:v.company.trim(),category:v.category,last4:v.last4.trim(),phone:v.phone.trim(),charging:v.charging,amountCents:cents,cycle:v.cycle,status:v.status,notes:v.notes.trim()};
+ var done=mutate(function(s){
+  if(!id){var o={id:nid(),seq:s.seq++,demo:false,ex:[]};for(var k in vals)o[k]=vals[k];s.accounts.push(o);return}
+  var a=own(s,id);if(!a){gone=true;return false}
+  /* only the fields you changed are written, so a change from another tab stays */
+  for(var f2 in changed){var key=f2==='amount'?'amountCents':f2;a[key]=vals[key];a.ex=a.ex.filter(function(x){return x!==f2})}
+ });
+ if(gone){fail('aCompany','This account was removed in another tab.');return}
+ if(done){$('acctDlg').close();toast(id?'Account saved.':'Account added.')}
+}
+function askDelete(){
+ state=memory||load();var a=find(state.accounts,curEdit);if(!a)return;
+ var n=state.calls.filter(function(c){return c.aid===a.id}).length;
+ $('delMsg').textContent=a.company+': this deletes the account and '+plural(n,'log entry','log entries')+' (calls and documents marked sent)'+(getDraft(a.id)?', plus the unfinished note':'')+'. Certificate records stay.';
+ $('delDlg').showModal();
+}
+function deleteAcct(){
+ var id=curEdit,a,cs,draft=getDraft(id);
+ var done=mutate(function(s){a=find(s.accounts,id);if(!a)return false;cs=s.calls.filter(function(c){return c.aid===id});s.accounts=s.accounts.filter(function(x){return x.id!==id});s.calls=s.calls.filter(function(c){return c.aid!==id})});
+ $('delDlg').close();$('acctDlg').close();if(!done)return;
+ setDraft(id,null);render();
+ toast('Account and its call log deleted. Certificate records stay.',function(){
+  if(mutate(function(s){if(find(s.accounts,id))return false;s.accounts.push(a);s.calls=s.calls.concat(cs)})){if(draft)setDraft(id,draft);render();toast('Restored.')}
+ });
+}
+
+/* ---------- certificates ---------- */
+function intIn(v,min,max){var s=v.trim();if(!/^\d+$/.test(s))return null;var n=+s;return n>=min&&n<=max?n:null}
+function saveTotal(){
+ var v=$('certTotal').value.trim();clearErr($('totalForm'));
+ var n=v===''?null:intIn(v,0,999);
+ if(v!==''&&n==null){$('totalErr').textContent='Enter a whole number from 0 to 999. The saved total has not changed.';$('certTotal').setAttribute('aria-invalid','true');return}
+ var msg='';
+ var done=mutate(function(s){var c=certCalc(s);
+  if(n==null&&c.out){msg='Copies are recorded as out, so the total cannot be blank.';return false}
+  if(n!=null&&n<c.out){msg=plural(c.out,'copy is','copies are')+' recorded as out, so the total cannot be lower than that. The saved total has not changed.';return false}
+  s.certTotal=n;s.certDemo=false});
+ if(!done){$('totalErr').textContent=msg;return}
+ totalDirty=false;render();$('certTotal').value=n==null?'':n;toast(n==null?'Total cleared.':'Total saved.');
+}
+function saveCert(){
+ var f=$('certForm'),first=null,t=today();clearErr(f);
+ function bad(id,m){var el=fail(id,m);first=first||el}
+ var to=$('cTo').value.trim(),date=$('cDate').value||t,cv=$('cCount').value.trim(),count=cv===''?1:intIn(cv,1,999),back=$('cBack').checked;
+ if(!to)bad('cTo','Enter who you sent it to.');else if(blockMsg(to))bad('cTo',blockMsg(to));
+ if($('cDate').validity.badInput)bad('cDate','Finish the date, or clear the box.');
+ else if(!validDate(date))bad('cDate','Use a year between 2000 and 2100.');else if(date>t)bad('cDate','This date is in the future.');
+ if(count==null)bad('cCount','Enter a whole number from 1 to 999.');
+ if(first){first.focus();return}
+ var msg='';
+ var done=mutate(function(s){var c=certCalc(s);
+  if(c.inHand==null){msg='Enter how many copies you ordered first, then record this.';return false}
+  if(count>c.inHand){msg='You have '+plural(c.inHand,'copy','copies')+' in hand, so you cannot send '+count+'.';return false}
+  s.certs.push({id:nid(),seq:s.seq++,to:to,date:date,count:count,back:back,returned:'',demo:false,ex:false})});
+ if(!done){fail('cCount',msg);return}
+ f.reset();toast('Recorded.');
+}
+function certReturn(id,yes){
+ var msg='',t=today(),was='';
+ var done=mutate(function(s){var c=find(s.certs,id);if(!c)return false;
+  if(yes){if(c.returned)return false;c.date=rd(c.date,t);if(c.date>t){msg='The sent date is after today.';return false}c.returned=t}
+  else{if(!c.returned)return false;var k=certCalc(s);if(k.inHand!=null&&c.count>k.inHand){msg='Those copies are already recorded as sent again. Delete that record first.';return false}c.date=rd(c.date,t);was=rd(c.returned,t);c.returned=''}
+  c.demo=false});
+ if(msg)toast(msg);else if(done)toast(yes?'Marked as back.':'Marked as still out.',function(){
+  if(yes){certReturn(id,false);return}
+  if(mutate(function(s){var c=find(s.certs,id);if(!c||c.returned)return false;c.returned=was}))toast('Restored.')});
+}
+function delCert(id){
+ var rec,done=mutate(function(s){rec=find(s.certs,id);if(!rec)return false;s.certs=s.certs.filter(function(x){return x.id!==id})});
+ if(done)toast('Record deleted.',function(){var msg='';
+  var ok=mutate(function(s){if(find(s.certs,id))return false;var k=certCalc(s);if(!rec.returned&&(k.inHand==null||rec.count>k.inHand)){msg='Not restored: there are not enough copies in hand for it now.';return false}s.certs.push(rec)});
+  toast(ok?'Restored.':msg)});
+}
+
+/* ---------- demo ---------- */
+function clearDemo(){
+ var ra,rc,rr,total,had;
+ var done=mutate(function(s){
+  ra=s.accounts.filter(function(a){return a.demo});var gone={};ra.forEach(function(a){gone[a.id]=1});
+  /* an account with your own draft note is yours */
+  ra=ra.filter(function(a){if(getDraft(a.id)){a.demo=false;delete gone[a.id];return false}return true});
+  rc=s.calls.filter(function(c){return c.demo||gone[c.aid]});rr=s.certs.filter(function(c){return c.demo});
+  had=s.certDemo;total=s.certTotal;
+  s.accounts=s.accounts.filter(function(a){return !gone[a.id]});
+  s.calls=s.calls.filter(function(c){return rc.indexOf(c)<0});
+  s.certs=s.certs.filter(function(c){return !c.demo});
+  if(s.certDemo){s.certTotal=null;s.certDemo=false}
+ });
+ if(!done)return;
+ totalDirty=false;render();
+ toast('Example cleared. Anything you changed or added is still here.',function(){var skipped=0;
+  mutate(function(s){
+   ra.forEach(function(a){if(!find(s.accounts,a.id))s.accounts.push(a)});
+   rc.forEach(function(c){if(!find(s.calls,c.id)&&find(s.accounts,c.aid))s.calls.push(c)});
+   if(had&&s.certTotal==null){s.certTotal=total;s.certDemo=true}
+   rr.forEach(function(c){if(find(s.certs,c.id))return;var k=certCalc(s);if(!c.returned&&(k.inHand==null||c.count>k.inHand)){skipped++;return}s.certs.push(c)});
+  });
+  toast(skipped?'Example restored, except '+plural(skipped,'certificate record')+' that no longer fits your total.':'Example restored.')});
+}
+
+/* ---------- files and print ---------- */
+function download(name,text,type){var u=URL.createObjectURL(new Blob([text],{type:type})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},2000)}
+function backupObj(){
+ var s=memory||load(),o=JSON.parse(JSON.stringify(s));o.drafts={};
+ s.accounts.forEach(function(a){var d=getDraft(a.id);if(d)o.drafts[a.id]=d});return o
+}
+function parseBackup(text){
+ var o;try{o=JSON.parse(text)}catch(e){return null}
+ var n=normalize(o);if(!n)return null;
+ n.drafts={};
+ if(o.drafts&&typeof o.drafts==='object')n.state.accounts.forEach(function(a){
+  var d=Object.prototype.hasOwnProperty.call(o.drafts,a.id)?o.drafts[a.id]:null;if(!d||typeof d!=='object')return;
+  var c={};TF.forEach(function(k){var v=str(d[k]),m=k==='kFollow'||k==='kAt'?v:mask(v,k==='kCase'?'case':'',d.ok===true);if(m!==v)n.masked++;c[k]=m});
+  c.kNext=['them','us','closed','none'].indexOf(d.kNext)>=0?d.kNext:'them';c.ok=d.ok===true;
+  ['asked','sent'].forEach(function(k){c[k]=(Array.isArray(d[k])?d[k]:[]).filter(function(x){return oneOf(x,DOCS,null)})});
+  n.drafts[a.id]=c});
+ return n
+}
+var pending=null;
+function readFile(file){
+ $('fileErr').textContent='';
+ var r=new FileReader();
+ r.onerror=function(){$('fileErr').textContent='That file could not be opened. Nothing was changed.'};
+ r.onload=function(){
+  var n=parseBackup(String(r.result));
+  if(!n){$('fileErr').textContent='That file is not an On Behalf Of backup. Nothing was changed.';return}
+  pending=n;var now=broken==null?(memory||load()):empty();
+  $('impMsg').textContent='The backup has '+plural(n.state.accounts.length,'account')+', '+plural(n.state.calls.length,'log entry','log entries')+' and '+plural(n.state.certs.length,'certificate record')+'. It will replace what is on this device now: '+plural(now.accounts.length,'account')+', '+plural(now.calls.length,'log entry','log entries')+' and '+plural(now.certs.length,'certificate record')+', plus any draft notes.'+(n.masked?' '+plural(n.masked,'field')+' looked like a full number and will be covered with dots.':'');
+  $('impDlg').showModal();
+ };
+ r.readAsText(file);
+}
+function removeDrafts(){try{Object.keys(localStorage).forEach(function(k){if(k.indexOf(DKEY)===0)localStorage.removeItem(k)})}catch(e){}memDrafts={}}
+function doImport(){
+ if(!pending)return;var n=pending;pending=null;
+ broken=null;removeDrafts();write(n.state);state=n.state;
+ for(var id in n.drafts)setDraft(id,n.drafts[id]);
+ totalDirty=false;$('impDlg').close();render();toast('Backup loaded.');
+}
+function csv(rows){return '\ufeff'+rows.map(function(r){return r.map(csvCell).join(',')}).join('\r\n')+'\r\n'}
+function csvAccounts(){
+ var s=memory||load(),t=today();
+ var rows=[['Company','Category','Last 4','Phone','Status','Still charging','Amount','Every','Case number','Last talked to','Last call','Tried, no answer','Follow up','Not sent yet','Notes','Example']];
+ s.accounts.forEach(function(a){var i=info(s,a,t);rows.push([a.company,label(CATS,a.category),a.last4,a.phone,label(STAT,a.status),a.charging?(a.status==='closed'?'stopped':'yes'):'no',a.amountCents==null?'':(a.amountCents/100).toFixed(2),a.charging?a.cycle:'',i.caseNo,i.last?i.last.who:'',i.last?i.last.at.replace('T',' '):'',i.tried?i.tried.at.replace('T',' '):'',i.follow,i.outstanding.map(function(d){return d.label}).join('; '),a.notes,a.demo?'example':a.ex.length?'has example values':''])});
+ return csv(rows)
+}
+function csvCalls(){
+ var s=memory||load(),t=today(),rows=[['Company','Date and time','Type','Spoke to','Case number','What they said','Asked for','Sent','Next','Follow up','Example']];
+ function n(l){return l.map(function(x){return x.indexOf('c:')===0?x.slice(2):label(DOCS,x)}).join('; ')}
+ s.accounts.forEach(function(a){info(s,a,t).entries.forEach(function(e){rows.push([a.company,e.at.replace('T',' '),e.kind==='sent'?'marked sent':'call',e.who,e.caseNo,e.said,n(e.asked),n(e.sent),e.kind==='call'?e.next:'',e.follow,e.demo||e.ex?'example':''])})});
+ return csv(rows)
+}
+function printHead(title,isEx){return '<h2>On Behalf Of: '+title+'</h2><div>Printed '+esc(niceAt(nowStr()))+(isEx?' · <strong>Includes Example data. The companies and numbers marked Example are made up.</strong>':'')+'</div><div>Family notes. Not legal, tax or estate advice.</div>'}
+function printAcct(s,a,t){
+ var i=info(s,a,t),l=i.last;
+ return '<div class="pa"><strong class="u">'+esc(a.company)+'</strong>'+(a.demo?' [Example]':a.ex.length?' [has example values]':'')+' · '+esc(label(CATS,a.category))+' · '+esc(label(STAT,a.status))+
+ '<div>'+(a.last4?'Ends '+esc(a.last4)+' · ':'')+(a.phone?U(a.phone)+' · ':'')+'Case number: '+(i.caseNo?U(i.caseNo):'none')+'</div>'+
+ '<div>Last call: '+(l?esc(nice(l.at.slice(0,10)))+', '+(l.who?U(l.who):'name not noted'):'none')+(i.tried?' · Tried '+esc(nice(i.tried.at.slice(0,10)))+', no answer':'')+(i.follow?' · Follow up '+esc(nice(i.follow)):'')+'</div>'+
+ '<div>Not sent yet: '+(i.outstanding.length?i.outstanding.map(function(d){return U(d.label)}).join('; '):'nothing listed')+'</div>'+
+ (a.charging?'<div>Charge: '+(a.amountCents==null?'amount not entered':money(a.amountCents))+' every '+a.cycle+(a.status==='closed'?' (stopped)':'')+'</div>':'')+
+ (a.notes?'<div>Notes: '+U(a.notes)+'</div>':'')+'</div>'
+}
+function summaryHtml(){
+ var s=memory||load(),t=today(),m=totals(s),c=certCalc(s);
+ var ex=s.certDemo||s.accounts.some(function(a){return a.demo||a.ex.length})||s.certs.some(function(x){return x.ex})||s.calls.some(function(x){return x.ex});
+ var h=printHead('all accounts',ex);
+ h+='<p>Still charging: '+money(m.month)+' every month and '+money(m.year)+' every year (kept separate).'+(m.noAmountMonth+m.noAmountYear?' '+plural(m.noAmountMonth+m.noAmountYear,'account')+' with no amount counted as $0.00.':'')+'<br>Certified death certificates: '+(c.total==null?'total not entered':c.total+' ordered, '+c.inHand+' in hand')+', '+c.outBack+' out and due back, '+c.outKept+' kept by the recipient.'+(c.over?' The records show '+c.over+' more out than ordered.':'')+'</p>';
+ h+=STAT.map(function(st){var l=s.accounts.filter(function(a){return a.status===st[0]});return l.length?'<h3>'+st[1]+' ('+l.length+')</h3>'+l.map(function(a){return printAcct(s,a,t)}).join(''):''}).join('');
+ if(s.certs.length)h+='<h3>Certificate copies sent</h3>'+s.certs.map(function(x){return '<div class="pa">'+U(x.to)+': '+plural(x.count,'copy','copies')+', sent '+esc(nice(rd(x.date,t)))+', '+(x.returned?'came back '+esc(nice(rd(x.returned,t))):x.back?'not back yet':'not expected back')+(x.demo||x.ex?' [Example]':'')+'</div>'}).join('');
+ return h
+}
+function oneHtml(id){
+ var s=memory||load(),t=today(),a=find(s.accounts,id);if(!a)return summaryHtml();
+ var i=info(s,a,t);
+ return printHead('call log',a.demo||a.ex.length>0||i.entries.some(function(e){return e.demo||e.ex}))+printAcct(s,a,t)+'<h3>Every entry, oldest first</h3>'+(i.entries.length?i.entries.map(function(e){return '<div class="pc">'+entryHtml(e)+'</div>'}).join(''):'<p>No calls logged.</p>')
+}
+var printSet=false;
+function doPrint(html){$('print').innerHTML=html;printSet=true;window.print()}
+window.addEventListener('beforeprint',function(){if(!printSet)$('print').innerHTML=summaryHtml()});
+window.addEventListener('afterprint',function(){printSet=false});
+window.__calc.summaryHtml=summaryHtml;
+
+/* ---------- events ---------- */
+var toastTimer;
+function toast(msg,undo){
+ var el=$('toast');clearTimeout(toastTimer);el.textContent='';
+ var host=document.querySelector('dialog[open]')||document.body;host.appendChild(el);
+ var s=document.createElement('span');s.textContent=msg;el.appendChild(s);
+ if(undo){var b=document.createElement('button');b.type='button';b.textContent='Undo';b.onclick=function(e){if(e.ghost||locked('undo'))return;el.textContent='';undo()};el.appendChild(b)}
+ toastTimer=setTimeout(function(){el.textContent=''},undo?12000:4000);
+}
+/* the second half of a double tap lands on whatever moved under the finger */
+var tap=null;
+document.addEventListener('click',function(e){
+ if(!e.target.closest('button'))return;
+ var n=performance.now();
+ e.ghost=!!(e.detail>1&&tap&&n-tap.n<600&&Math.abs(e.clientX-tap.x)<25&&Math.abs(e.clientY-tap.y)<25);
+ if(!e.ghost)tap={x:e.clientX,y:e.clientY,n:n};
+},true);
+document.addEventListener('keydown',function(){tap=null},true);
+var locks={};
+function locked(k){var n=performance.now();if(locks[k]&&n-locks[k]<600)return true;locks[k]=n;return false}
+document.addEventListener('click',function(e){
+ var b=e.target.closest('[data-act]');if(!b)return;
+ var act=b.dataset.act,id=b.dataset.id;
+ if(act==='close'){b.closest('dialog').close();return}
+ /* opening a panel changes nothing, so it is never held back */
+ if(e.ghost||(act!=='add'&&act!=='open'&&act!=='edit'&&act!=='delAcct'&&locked(act+'|'+(id||(act==='delGo'?curEdit:cur)||'')+'|'+(b.dataset.doc||''))))return;
+ if(act==='open')openCall(id);
+ else if(act==='edit')openAcct(id);
+ else if(act==='add')openAcct(null);
+ else if(act==='delAcct')askDelete();
+ else if(act==='delGo')deleteAcct();
+ else if(act==='clearDemo')clearDemo();
+ else if(act==='discard'){var old=getDraft(cur),of=cur;setDraft(cur,null);fill(null);render();toast('Draft discarded.',old?function(){setDraft(of,old);if(cur===of&&$('callDlg').open)fill(old);render()}:null)}
+ else if(act==='monday'){var prev;if(mutate(function(s){var c=find(s.calls,id);if(!c)return false;var f=rd(c.follow,today());if(!f||!weekend(f))return false;prev=f;own(s,c.aid);c.follow=monday(f);c.demo=false}))toast('Moved to Monday.',function(){mutate(function(s){var c=find(s.calls,id);if(!c)return false;c.follow=prev})})}
+ else if(act==='markSent'){var doc=b.dataset.doc,eid=nid();if(mutate(function(s){if(!own(s,id))return false;s.calls.push({id:eid,seq:s.seq++,aid:id,kind:'sent',at:nowStr(),who:'',caseNo:'',caseOk:false,said:'',asked:[],sent:[doc],next:'none',follow:'',demo:false,ex:false})}))toast('Marked as sent.',function(){mutate(function(s){s.calls=s.calls.filter(function(c){return c.id!==eid})})})}
+ else if(act==='delCall'){var rec;if(mutate(function(s){rec=find(s.calls,id);if(!rec)return false;own(s,rec.aid);s.calls=s.calls.filter(function(c){return c.id!==id})}))toast('Entry deleted. The account status was not changed.',function(){mutate(function(s){if(find(s.calls,id)||!find(s.accounts,rec.aid))return false;s.calls.push(rec)})})}
+ else if(act==='returned')certReturn(id,true);
+ else if(act==='unreturn')certReturn(id,false);
+ else if(act==='delCert')delCert(id);
+ else if(act==='backup')download('on-behalf-of-backup-'+today()+'.json',JSON.stringify(backupObj(),null,1),'application/json');
+ else if(act==='importPick'){$('file').value='';$('file').click()}
+ else if(act==='importDo')doImport();
+ else if(act==='csvA')download('accounts-'+today()+'.csv',csvAccounts(),'text/csv');
+ else if(act==='csvC')download('call-log-'+today()+'.csv',csvCalls(),'text/csv');
+ else if(act==='printAll')doPrint(summaryHtml());
+ else if(act==='printOne')doPrint(oneHtml(id));
+ else if(act==='raw')download('on-behalf-of-saved-data.txt',broken||'','text/plain');
+ else if(act==='fresh'){download('on-behalf-of-saved-data.txt',broken||'','text/plain');broken=null;state=empty();write(state);removeDrafts();render()}
+});
+[['callForm',saveCall],['acctForm',saveAcct],['totalForm',saveTotal],['certForm',saveCert]].forEach(function(p){
+ var lastSig='',lastAt=0;
+ $(p[0]).addEventListener('submit',function(e){e.preventDefault();
+  /* the same content submitted twice in a moment counts once */
+  var sig=Array.prototype.map.call(this.elements,function(x){return x.type==='checkbox'?x.checked:x.value}).join('\u0001')+'|'+(p[0]==='callForm'?cur:curEdit),n=performance.now();
+  if(sig===lastSig&&n-lastAt<600)return;lastSig=sig;lastAt=n;p[1]()});
+});
+function onEdit(e){
+ var f=e.target.closest('form');if(!f||f.hasAttribute('data-signup'))return;
+ var er=$(e.target.id+'Err');if(er){er.textContent='';e.target.removeAttribute('aria-invalid')}
+ if(f.id==='totalForm'){totalDirty=true;$('totalErr').textContent='';e.target.removeAttribute('aria-invalid')}
+ if(f.id==='certForm'){$('cCountErr').textContent=''}
+ if(f.id==='callForm'){$('callErr').textContent='';if(e.target.id==='kNext'||e.target.id==='kAt'){$('kReopen').checked=false;reopenRow()}if(e.target.id==='kCase'){$('kCaseOk').checked=false;caseRow()}if(e.target.id==='kCaseOk')$('kCaseErr').textContent='';if(e.target.id==='kAt')$('kFollowErr').textContent='';saveDraft()}
+}
+document.addEventListener('input',onEdit);
+document.addEventListener('change',function(e){if(e.target.type==='checkbox'||e.target.tagName==='SELECT'||e.target.type==='date'||e.target.type==='datetime-local')onEdit(e)});
+$('callDlg').addEventListener('close',function(){cur=null;render()});
+Array.prototype.forEach.call(document.querySelectorAll('dialog'),function(d){d.addEventListener('close',function(){var t=$('toast');if(d.contains(t))document.body.appendChild(t)})});
+$('file').addEventListener('change',function(){if(this.files[0])readFile(this.files[0])});
+/* keep full numbers out of the feedback note too */
+document.addEventListener('submit',function(e){
+ var f=e.target;if(!f.hasAttribute||!f.hasAttribute('data-signup'))return;
+ var m=blockMsg($('fNote').value);$('fNoteErr').textContent=m;
+ if(m){e.preventDefault();e.stopImmediatePropagation();$('fNote').focus()}
+},true);
+window.addEventListener('storage',function(e){
+ if(e.key!==null&&e.key.indexOf('on-behalf-of.')!==0)return;
+ memory=null;broken=null;state=load();render();
+ /* the same company's note was changed in another tab: show that one, so this tab does not write an old copy over it */
+ if(cur&&e.key===DKEY+cur&&$('callDlg').open)fill(getDraft(cur));
+});
+function tick(){if(today()!==shownDay)render()}
+setInterval(tick,15000);
+window.addEventListener('focus',tick);document.addEventListener('visibilitychange',tick);
+render();
+})();
+</script>

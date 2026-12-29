@@ -73,6 +73,8 @@ textarea{width:100%;min-height:90px;font:inherit;padding:10px;border:2px solid #
 .note-box{border-left:6px solid var(--aqua);padding:4px 14px;font-size:15px;max-width:76ch}
 .fb{display:grid;gap:10px;max-width:520px}
 .fb .hp{position:absolute;left:-5000px}
+.mix{background:#fff;border:3px solid var(--wine);border-radius:6px;padding:10px 14px;margin:0 0 10px;font-weight:700}
+.mix button{margin-top:6px}
 .undo{position:fixed;left:12px;right:12px;bottom:12px;background:var(--ink);color:#fff;padding:10px 14px;border-radius:6px;display:none;justify-content:space-between;align-items:center;gap:10px;z-index:5;max-width:520px;margin:0 auto}
 .undo button{color:#fff;border-color:#fff}
 .trim{margin-top:48px;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;height:30px;overflow:hidden;grid-auto-rows:30px}
@@ -86,6 +88,7 @@ footer .big{font-family:'Familjen Grotesk',Arial,sans-serif;font-weight:700;font
 <main class="wrap">
 <div id="banner" class="sample" hidden><span><strong>Sample numbers.</strong> Made up to show how it works.</span><button type="button" id="clear">Clear sample data</button></div>
 <h1>What will each quote really cost you?</h1>
+<div class="mix" hidden></div>
 <div id="results" class="wall res" aria-live="polite"></div>
 
 <section class="section" id="math"><h2>How each total adds up</h2>
@@ -93,10 +96,11 @@ footer .big{font-family:'Familjen Grotesk',Arial,sans-serif;font-weight:700;font
 <div id="breakdown" class="wall cols"></div></section>
 
 <section class="section" id="quotes"><h2>Your budget and quotes</h2>
+<div class="mix" hidden></div>
 <div class="wall cols">
 <div class="tile white fields">
-<div><label class="f" for="budget">Your budget ($)</label><input type="text" inputmode="decimal" id="budget" autocomplete="off"><span class="err" id="e-budget"></span></div>
-<div><label class="f" for="cont">Contingency for surprises (%)</label><input type="text" inputmode="decimal" id="cont" autocomplete="off"><span class="err" id="e-cont"></span></div>
+<div><label class="f" for="budget">Your budget ($)</label><input type="text" inputmode="decimal" id="budget" data-e="budget" aria-describedby="e-budget" autocomplete="off"><span class="err" id="e-budget"></span></div>
+<div><label class="f" for="cont">Contingency for surprises (%)</label><input type="text" inputmode="decimal" id="cont" data-e="cont" aria-describedby="e-cont" autocomplete="off"><span class="err" id="e-cont"></span></div>
 </div>
 <div id="qcards" style="display:contents"></div>
 </div>
@@ -147,10 +151,10 @@ function clean(o){
  if(!o||o.v!==1||!Array.isArray(o.quotes)||!Array.isArray(o.items)||o.quotes.length<1||o.quotes.length>MAXQ||o.items.length<1||o.items.length>60)return null;
  var bad=false;
  var s={v:1,sample:o.sample===true,budget:str(o.budget,20),cont:str(o.cont,10),
-  quotes:o.quotes.map(function(q,i){if(!q||typeof q.total!=='string'){bad=true;return{}}return{name:str(q.name,40),total:str(q.total,20),inc:q.inc===true,rate:str(q.rate,10)}}),
+  quotes:o.quotes.map(function(q,i){if(!q||typeof q.total!=='string'){bad=true;return{}}var w=q.own||{};return{name:str(q.name,40),total:str(q.total,20),inc:q.inc===true,rate:str(q.rate,10),own:{name:w.name===true,total:w.total===true,inc:w.inc===true,rate:w.rate===true}}}),
   items:o.items.map(function(t,i){if(!t||typeof t.name!=='string'||!Array.isArray(t.cells)){bad=true;return{}}
-   var cs=[0,1,2].map(function(k){var c=t.cells[k]||{};return{s:['in','allow','notin','unsure'].indexOf(c.s)>-1?c.s:'unsure',a:str(c.a,20)}});
-   return{id:str(t.id,20)||('c'+i),name:str(t.name,60),price:str(t.price,20),tax:t.tax===true,skip:t.skip===true,custom:t.custom===true,cells:cs}})};
+   var cs=[0,1,2].map(function(k){var c=t.cells[k]||{};return{s:['in','allow','notin','unsure'].indexOf(c.s)>-1?c.s:'unsure',a:str(c.a,20),own:c.own===true}});
+   return{id:str(t.id,20)||('c'+i),name:str(t.name,60),price:str(t.price,20),tax:t.tax===true,skip:t.skip===true,custom:t.custom===true,ownPrice:t.ownPrice===true,cells:cs}}),ownBudget:o.ownBudget===true};
  return bad?null:s;
 }
 var S=null;
@@ -164,9 +168,10 @@ function msg(t){$('msg').textContent=t}
 function num(s,max,pct){
  var t=String(s).trim(); if(!pct)t=t.replace(/^\$/,'').replace(/,(?=\d{3}(\D|$))/g,'').trim(); else t=t.replace(/%$/,'').trim();
  if(t==='')return{v:null};
- if(/^-/.test(t))return{v:null,e:'Cannot be below 0.'};
- if(!/^(\d+(\.\d{0,2})?|\.\d{1,2})$/.test(t)&&!(pct&&/^\d*\.\d+$/.test(t)))return{v:null,e:pct?'Numbers only, for example 7 or 8.25.':'Numbers only, for example 14200 or 249.99.'};
- var n=Number(t); if(!(n<=max))return{v:null,e:pct?'Use 0 to '+max+'.':'Too big. The limit is $'+max.toLocaleString('en-US')+'.'};
+ var range=' Use 0 to '+(pct?max:'$'+max.toLocaleString('en-US'))+'.';
+ if(/^-/.test(t))return{v:null,e:'Cannot be below 0.'+range};
+ if(!/^(\d+(\.\d{0,2})?|\.\d{1,2})$/.test(t)&&!(pct&&/^\d*\.\d+$/.test(t)))return{v:null,e:(pct?'Numbers only, for example 7 or 8.25.':'Numbers only, for example 14200 or 249.99.')+range};
+ var n=Number(t); if(!(n<=max))return{v:null,e:'Too big.'+range};
  return{v:n};
 }
 var cents=function(n){return Math.round(n*100)};
@@ -178,7 +183,7 @@ function compute(){
  var budget=chk('budget',S.budget,MAXMONEY),cont=chk('cont',S.cont,50,true)||0;
  var prices=S.items.map(function(t,i){return t.skip?null:chk('p'+i,t.price,MAXMONEY)});
  var res=S.quotes.map(function(q,k){
-  var total=chk('t'+k,q.total,MAXMONEY);if(total===0){errs['t'+k]='Must be more than 0.';count++;total=null}
+  var total=chk('t'+k,q.total,MAXMONEY);if(total===0){errs['t'+k]='Must be more than 0, up to $1,000,000.';count++;total=null}
   var rate=chk('r'+k,q.rate,25,true);
   var r={name:q.name.trim()||('Quote '+'ABC'[k]),ready:false,need:'',lines:[],missing:[],under:[]};
   var extras=0,taxable=0;
@@ -209,6 +214,7 @@ function update(){
  var C=compute(); paintErrors(C.errs);
  var R=$('results');R.style.setProperty('--n',C.res.length);
  $('banner').hidden=!S.sample;
+ mixed();
  if(C.count){
   R.innerHTML='<div class="tile white full"><h3>No totals yet</h3><p>Fix the '+(C.count===1?'highlighted field':C.count+' highlighted fields')+' below.</p><button type="button" id="jump">Show me</button></div>';
   $('jump').onclick=function(){var x=document.querySelector('[aria-invalid=true]');if(x){x.scrollIntoView({block:'center'});x.focus()}};
@@ -222,7 +228,7 @@ function update(){
  var open=ready.some(function(r){return r.missing.length});
  var h=C.res.map(function(r){
   if(!r.ready)return'<div class="tile white q"><h3>'+esc(r.name)+'</h3><p class="says">'+esc(r.need)+'</p></div>';
-  var best=winners.length===1&&winners[0]===r&&!open;
+  var best=winners.length===1&&winners[0]===r&&!open&&ready.every(function(x){return x===r||x.real-r.real>=100});
   var b='';if(C.budget!==null){var d=C.budget-r.real;b=d>0?whole(d)+' left in budget':d<0?whole(d)+' over budget':'Exactly on budget'; if(d!==0&&Math.abs(d)<50)b=money(Math.abs(d))+(d>0?' left in budget':' over budget')}
   return'<div class="tile q'+(best?' best':'')+'"><h3>'+esc(r.name)+'</h3><p class="says">Quote says <strong>'+money(r.base)+'</strong>'+(r.inc?' with tax':' before tax')+'</p><div class="disp real"><small>'+(r.missing.length?'At least':'Really about')+'</small>'+whole(r.real)+'</div><div class="budg">'+b+'</div></div>';
  }).join('');
@@ -231,10 +237,12 @@ function update(){
  else if(open)v='Not final yet. Some lines still need a price, so do not pick a winner.';
  else if(winners.length>1)v=(winners.length===ready.length?'The quotes come out the same':list(winners.map(function(r){return r.name}))+' tie for lowest')+' once everything is added.';
  else{
-  var w=winners[0],low=ready.slice().sort(function(a,b){return a.base-b.base})[0];
+  var w=winners[0],near=ready.filter(function(r){return r!==w&&r.real-w.real<100}),low=ready.slice().sort(function(a,b){return a.base-b.base})[0];
   var others=ready.filter(function(r){return r!==w}).sort(function(a,b){return a.real-b.real})[0];
-  if(low!==w&&low.base<w.base)v=low.name+' looks '+money(w.base-low.base)+' cheaper on paper. It ends up about '+whole(low.real-w.real)+' more expensive than '+w.name+'.';
-  else v=w.name+' is still the lower one, by about '+whole(others.real-w.real)+'.';
+  if(low!==w&&low.base<w.base&&low.real-w.real<100)v=low.name+' looks '+money(w.base-low.base)+' cheaper on paper. Once everything is added, it comes out about the same as '+w.name+'.';
+  else if(near.length)v=list([w.name].concat(near.map(function(r){return r.name})))+' come out about the same once everything is added.';
+  else if(low!==w&&low.base<w.base)v=low.name+' looks '+money(w.base-low.base)+' cheaper on paper. It ends up about '+whole(low.real-w.real)+' more expensive than '+w.name+'.';
+  else v=w.name+' is the lower one, by about '+whole(others.real-w.real)+'.';
   if(ready.some(function(r){return r.inc!==ready[0].inc}))v+=' One quote includes tax and another does not; both are compared with tax in.';
  }
  h+='<div class="tile white full" id="verdict">'+esc(v)+'</div>';
@@ -265,6 +273,23 @@ function notes(C){
   n.textContent=txt;
  })});
 }
+/* sample item prices must not slip silently into the user's own sum */
+function mixed(){
+ var on=S.sample&&(S.ownBudget===true||S.quotes.some(function(q){return q.own&&q.own.total}));
+ document.querySelectorAll('.mix').forEach(function(m){m.hidden=!on;if(on&&!m.firstChild)m.innerHTML='The sample prices below are still being added.<br><button type="button" class="solid" data-own>Start with my own quote</button>';if(!on)m.innerHTML=''});
+}
+function mine(){
+ var n=blank(),o=JSON.parse(JSON.stringify(S));
+ if(o.ownBudget)n.budget=o.budget;
+ n.cont=o.cont;n.ownBudget=o.ownBudget;
+ n.quotes=o.quotes.map(function(q,k){var w=q.own||{},d={name:'Quote '+'ABC'[k],total:'',inc:false,rate:'',own:w};
+  ['name','total','inc','rate'].forEach(function(f){if(w[f])d[f]=q[f]});return d});
+ n.items.forEach(function(t){var old=o.items.filter(function(x){return x.id===t.id})[0];if(!old)return;
+  t.skip=old.skip;if(old.ownPrice){t.price=old.price;t.tax=old.tax;t.ownPrice=true}
+  t.cells=t.cells.map(function(c,k){return old.cells[k].own?old.cells[k]:c})});
+ o.items.forEach(function(t){if(t.custom)n.items.push(t)});
+ return n;
+}
 var qtext=[];
 function questions(C){
  qtext=[];
@@ -272,7 +297,8 @@ function questions(C){
   var r=C.res[k],out=[];
   S.items.forEach(function(t,i){
    if(t.skip)return;var c=t.cells[k],p=C.prices[i],n=t.name.trim()||'this item';
-   if(c.s==='notin')out.push(n+': this is not in your quote. Can you add it in writing, and what will it cost?');
+   if(t.id==='permit'&&(c.s==='notin'||c.s==='unsure'))out.push(n+': '+(c.s==='notin'?'this is not in your quote.':'your quote does not say.')+' Who applies for the permit, and who pays the fee?');
+   else if(c.s==='notin')out.push(n+': this is not in your quote. Can you add it in writing, and what will it cost?');
    else if(c.s==='unsure')out.push(n+': does your price include it? If not, what would you charge?');
    else if(c.s==='allow'){var a=num(c.a,MAXMONEY).v;var head=n+': '+(a===null?'what is the allowance amount?':'the allowance is '+money(cents(a))+'.');
     head+=' Does it cover the product only, or installation too?';
@@ -317,16 +343,17 @@ function build(){
 function onEdit(e){
  var el=e.target,f=el.getAttribute('data-f');
  if(el.type!=='file'){$('undo').style.display='none'}
- if(el.id==='budget'||el.id==='cont'){S[el.id]=el.value;save();update();return}
+ if(el.id==='budget'||el.id==='cont'){S[el.id]=el.value;if(el.id==='budget')S.ownBudget=true;save();update();return}
  if(!f)return;
  var card=el.closest('#qcards [data-k]'),item=el.closest('.item');
  if(card){var q=S.quotes[+card.getAttribute('data-k')];
   if(f==='inc')q.inc=el.checked;else q[f]=el.value;
+  (q.own=q.own||{})[f]=true;
   if(f==='name')document.querySelectorAll('[data-who="'+card.getAttribute('data-k')+'"]').forEach(function(w){w.textContent=el.value.trim()||('Quote '+'ABC'[+card.getAttribute('data-k')])});
  }else if(item){var t=S.items[+item.getAttribute('data-i')],c=el.closest('.cell');
-  if(c){var x=t.cells[+c.getAttribute('data-k')];x[f]=el.value;if(f==='s'){c.className='tile cell '+el.value;c.querySelector('[data-f=a]').hidden=el.value!=='allow';if(el.value!=='allow'){x.a='';c.querySelector('[data-f=a]').value=''}}}
+  if(c){var x=t.cells[+c.getAttribute('data-k')];x[f]=el.value;x.own=true;if(f==='s'){c.className='tile cell '+el.value;c.querySelector('[data-f=a]').hidden=el.value!=='allow';if(el.value!=='allow'){x.a='';c.querySelector('[data-f=a]').value=''}}}
   else if(f==='iname')t.name=el.value;
-  else if(f==='price')t.price=el.value;
+  else if(f==='price'){t.price=el.value;t.ownPrice=true}
   else{t[f]=el.checked;if(f==='skip'){item.classList.toggle('skip',el.checked);item.querySelector('[data-f=price]').disabled=el.checked;if(el.checked&&num(t.price,MAXMONEY).e){t.price='';item.querySelector('[data-f=price]').value=''}}}
  }else return;
  save();update();
@@ -339,7 +366,8 @@ function replace(next,text){back=JSON.stringify(S);S=next;save();build();msg('')
 $('undobtn').onclick=function(){if(back){S=JSON.parse(back);back=null;save();build();$('undo').style.display='none'}};
 document.addEventListener('click',function(e){
  var b=e.target.closest('button');if(!b)return;
- if(b.hasAttribute('data-delq')){var k=+b.getAttribute('data-delq');var n=JSON.parse(JSON.stringify(S));n.quotes.splice(k,1);n.items.forEach(function(t){t.cells.splice(k,1);t.cells.push(cell())});replace(n,'Quote removed.')}
+ if(b.hasAttribute('data-own')){replace(mine(),'Sample prices removed. Your own numbers are kept.');window.scrollTo(0,0)}
+ else if(b.hasAttribute('data-delq')){var k=+b.getAttribute('data-delq');var n=JSON.parse(JSON.stringify(S));n.quotes.splice(k,1);n.items.forEach(function(t){t.cells.splice(k,1);t.cells.push(cell())});replace(n,'Quote removed.')}
  else if(b.hasAttribute('data-deli')){var m=JSON.parse(JSON.stringify(S));m.items.splice(+b.getAttribute('data-deli'),1);replace(m,'Item removed.')}
  else if(b.hasAttribute('data-copy')){var t=qtext[+b.getAttribute('data-copy')],note=b.nextElementSibling;
   var fail=function(){var ta=document.createElement('textarea');ta.value=t;ta.readOnly=true;b.parentNode.appendChild(ta);ta.select();note.textContent=' Select the text below and copy it.'};

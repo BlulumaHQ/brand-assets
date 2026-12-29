@@ -51,8 +51,8 @@ section{margin:56px 0}
 details{border-bottom:2px solid var(--line);padding:0}
 summary{cursor:pointer;font-weight:700;min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:12px;list-style:none}
 summary::-webkit-details-marker{display:none}
-summary::after{content:"";width:16px;height:16px;border-radius:3px;background:var(--aqua);flex:none}
-details[open] summary::after{background:var(--wine)}
+summary::after{content:"+";width:30px;height:30px;border-radius:4px;background:var(--aqua);color:var(--wine);font-size:24px;line-height:28px;text-align:center;flex:none}
+details[open] summary::after{content:"\2212";background:var(--wine);color:#fff}
 .faq{display:grid;gap:8px 48px}
 @media(min-width:900px){.faq{grid-template-columns:320px 1fr}}
 form{display:grid;gap:12px}
@@ -73,7 +73,7 @@ footer .big{font:700 22vw/1 'Familjen Grotesk',Arial,sans-serif;letter-spacing:-
 <main class="wrap">
 <div class="wall hero">
 <div class="t head"><h1>Your bathroom quote says $14,200. What will you pay?</h1>
-<p>Tubside is for homeowners holding one or two contractor quotes to redo their only bathroom. Mark what each quote leaves out, type your own prices, and see the real totals side by side.</p>
+<p>Tubside is for homeowners holding one, two or three contractor quotes to redo their only bathroom. Mark what each quote leaves out, type your own prices, and see the real totals side by side.</p>
 <a class="btn" href="/tubside/app">Compare my quotes</a></div>
 <div class="t blank deco" style="grid-column:7;grid-row:1"></div><div class="t p blank deco" style="grid-column:8;grid-row:1"></div>
 <div class="t p blank deco" style="grid-column:7;grid-row:2"></div><div class="t gone deco" style="grid-column:8;grid-row:2" aria-hidden="true"></div>
@@ -101,7 +101,7 @@ footer .big{font:700 22vw/1 'Familjen Grotesk',Arial,sans-serif;letter-spacing:-
 
 <section class="wall" aria-labelledby="h-diff">
 <div class="t w s8"><h2 id="h-diff">How it differs from what you may be using now</h2></div>
-<div class="t p s3"><h3>Online cost calculators</h3><p>Many give an average price for a bathroom of a certain size. Tubside has no average prices. It works from the two quotes on your table.</p></div>
+<div class="t p s3"><h3>Online cost calculators</h3><p>Many give an average price for a bathroom of a certain size. Tubside has no average prices. It works from the one, two or three quotes on your table.</p></div>
 <div class="t p s3"><h3>A spreadsheet or notes app</h3><p>You can do this yourself. You also have to remember the lines, handle allowances and work out tax on each extra.</p></div>
 <div class="t d s2"><h3>Where your numbers go</h3><p>They stay in your browser. No account, no upload, and no contractor gets your details from Tubside.</p></div>
 </section>

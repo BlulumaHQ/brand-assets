@@ -10,11 +10,12 @@
 - mode "c": around = C. mode "d": C = pi * d. r = C / 2pi. C must be 0.5..60 in.
 - height = straight part (>0, <=40 in). top, bottom >= 0. H = height - top - bottom; H <= 0 is an error.
 - full: W = C + overlap, 0 <= overlap <= C/2. gap: W = C - gap, 0 < gap < C. front: W = arc, 0 < arc <= C.
-- One shape only: straight sides. Not for tapered or curved jars (measure around at top and bottom of the label area; more than 1/16 in or 2 mm apart = does not fit).
+- One shape only: straight sides. Not for tapered or curved jars (measure around at top and bottom of the label area; more than 1/16 in (1.6 mm) apart = does not fit).
+- Optional "around the top" and "around the bottom" (across, in diameter mode). If either is filled, compare every filled value among these two and the main measure as distances around; largest minus smallest > 16000 u (1.6 mm, so exactly 1/16 in passes) = no size. Neither filled = the written warning only. Text that cannot be read = no size.
 
 ## Shown sizes
 - Height ALWAYS rounds down (to 1/16 in, to 0.001 in, to 0.1 mm), so the cut label is never taller than the space.
-- Width rounds to the nearest, half up (same steps).
+- Width (same steps): all the way round rounds UP, so it is never shorter than around + overlap. Gap rounds DOWN, so the gap is never smaller than asked. Front panel rounds DOWN, so it is never wider than asked. "Make art" uses the same two numbers. Other lengths on screen (seen, zone, input read-back) round to nearest.
 - A height under 1/16 in shows 0 sixteenths and a message.
 
 ## Front view (flat jar seen from far away, label centred on the front)
@@ -31,7 +32,10 @@
 ## Image
 - PNG/JPG: stretch = ((iw/ih) / (W/H) - 1) * 100 percent; |stretch| <= 2 = "shape matches".
 - dpi = floor(min(iw / (W in inches), ih / (H in inches))). >=300 sharp, 200..299 may look a little soft, <200 likely blurry.
-- SVG: shape checked from viewBox (or width/height); no dpi (vector; pictures inside it are not checked). Loaded only through <img>.
+- Mismatch text gives width/height of the picture and of the label (2 decimals; 3 significant digits below 1).
+- SVG size: width and height if both are absolute (px, none, mm, cm, in, pt, pc, em = 16 px; CSS 96 px per in), otherwise the viewBox. %, other units, zero or negative with no viewBox = refused. The same size drives shape check, preview and strip.
+- Adding, replacing or removing a picture is one undo step and ends the sample mark, like any change to the jar (paper, margin, gap and units do not).
+- SVG: shape checked from that size; no dpi (vector; pictures inside it are not checked). Loaded only through <img>.
 - The preview and test strip stretch the image to the label size.
 
 ## Test strip
@@ -44,5 +48,5 @@
 - Keys halfway-round.v1 (settings, jars) and halfway-round.img.<jar id>. Image too big: say so, settings still save.
 - Damaged save: never overwritten until the user chooses "Start fresh"; it can be downloaded.
 - rev counter; a tab with an older rev reloads instead of saving. Undo keeps 40 steps; typing in one field until you leave it is one step. Pictures of deleted jars are removed at the next load.
-- Add, delete, clear sample, import-replace: the same button is ignored for 1200 ms after use (and Replace for 1200 ms after it appears).
+- Add, delete, clear sample, import-replace: the same button is ignored for 1200 ms after use Replace only needs 400 ms after the question appears; an earlier press says to press again.
 - This app has no dates in any rule.

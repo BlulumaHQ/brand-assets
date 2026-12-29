@@ -11,12 +11,13 @@ How big should this jar's label be to wrap right, and which part can be seen fro
 - Jars are saved by name. Measure with a tape around, or type the diameter; straight height; space at top and bottom.
 - Styles: all the way round (with overlap), almost round (with gap), front panel only.
 - Inches (fractions such as 9 7/16) or mm. Switching units only changes what is shown.
-- Label width x height, in decimals and to the nearest 1/16 in. Height always rounds down.
+- Label width x height, in decimals and to the nearest 1/16 in. Height always rounds down. All-round width rounds up (never shorter than around plus overlap); gap and front widths round down.
 - How much of the label shows from straight on; a middle zone where the glass is turned 45 degrees or less; where the seam or gap is.
 - Labels per US Letter or A4 sheet, upright or sideways, with your margin and gap.
-- Your PNG, JPG or SVG wrapped on a turnable jar preview; stretch and dpi check. The picture is not uploaded.
+- Your PNG, JPG or SVG wrapped on a turnable jar preview; shape and dpi check. The picture is not uploaded.
 - Prints an actual-size test strip with a 1 in and a 50 mm check bar, in parts with join lines if longer than the page. In a headless Chromium PDF the label and bars measured within 0.3 mm (three cases); real printers not tested.
-- Export / import of jar sizes, undo, saved only in this browser. No account.
+- Optional top and bottom measurements: if they differ by more than 1/16 in (1.6 mm), no size is given.
+- Export / import of jar sizes, undo (including adding or removing a picture), saved only in this browser. No account.
 
 ## Name and name check (2026-12-29)
 Name: Halfway Round (first candidate). Slug: halfway-round.

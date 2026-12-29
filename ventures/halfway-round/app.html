@@ -14,6 +14,7 @@
 #hr .box{background:var(--soft);border-radius:8px;padding:12px;margin-top:8px}
 #hr .big{font-size:28px;font-weight:700}#hr .mut{color:var(--mut);font-size:14px}#hr .err{color:var(--bad);font-size:14px;font-weight:600}
 #hr canvas{display:block;width:100%;max-width:420px;height:auto;margin:auto}
+#hr .file:focus-within{outline:3px solid var(--acc);outline-offset:2px}
 #hr [hidden]{display:none!important}
 #hr-print{display:none}
 @media print{body>*:not(#hr-print){display:none!important}body{margin:0!important;padding:0!important;background:#fff!important}
@@ -42,7 +43,7 @@
 <label for="style">Label style</label><select id="style"><option value="full">All the way round (ends overlap)</option><option value="gap">Almost round (leave a gap)</option><option value="front">Front panel only</option></select>
 <label for="extra" id="l-extra"></label><input id="extra" autocomplete="off"><div id="h-extra"></div>
 </div>
-<div class="box"><b>Straight-sided round jars only.</b> Not for tapered or curved jars. Check: measure around the top and the bottom of where the label goes. If they differ by more than 1/16 in (2 mm), this will not fit right.</div>
+<div class="box"><b>Straight-sided round jars only.</b> Not for tapered or curved jars. Check: measure around the top and the bottom of where the label goes. If they differ by more than 1/16 in (1.6 mm), this will not fit right. Type both below and the page checks for you.<label for="wtop" id="l-wtop"></label><input id="wtop" autocomplete="off"><div id="h-wtop"></div><label for="wbot" id="l-wbot"></label><input id="wbot" autocomplete="off"><div id="h-wbot"></div></div>
 </div>
 <div>
 <h2>On the jar</h2>
@@ -112,9 +113,11 @@ function compute(j){
     else if(j.style==='gap'){if(x<=0||x>=C)e.extra='The gap must be more than 0 and less than the distance around.';else W=C-x;}
     else{if(x<=0||x>C)e.extra='The front width must be more than 0 and no more than the distance around.';else W=x;}
   }
+  if(j.wtop!=null||j.wbot!=null){var ar=[j.measure,j.wtop,j.wbot].filter(function(v){return v!=null;}).map(function(v){return j.mode==='d'?Math.PI*v:v;});
+    if(Math.max.apply(null,ar)-Math.min.apply(null,ar)>16000+1e-6){r.taper=true;return r;}}
   if(C===null||H===null||W===null)return r;
   var R=C/(2*Math.PI),a=Math.min(W,C)/2/R;
-  r.ok=true;r.C=C;r.H=H;r.W=W;r.R=R;
+  r.ok=true;r.round=j.style==='full'?'up':'down';r.C=C;r.H=H;r.W=W;r.R=R;
   r.look=2*R*Math.sin(Math.min(a,Math.PI/2));r.frontLen=Math.min(W,C/2);
   r.zoneLen=Math.min(W,C/4);r.zoneLook=2*R*Math.sin(Math.min(a,Math.PI/4));
   r.seamDeg=j.style==='front'?W/C*180:180;
@@ -122,8 +125,15 @@ function compute(j){
 }
 function near(u,step){return Math.floor(u/step+0.5);}
 function down(u,step){return Math.floor(u/step+1e-7);}
+function up(u,step){return Math.ceil(u/step-1e-7);}
+var ROUND={up:up,down:down};
 function frac(n){var w=Math.floor(n/16),f=n%16,d=16;while(f&&f%2===0){f/=2;d/=2;}return f?(w?w+' ':'')+f+'/'+d:String(w);}
-function dec(u,unit,isH){var step=unit==='in'?254:1000,n=isH?down(u,step):near(u,step);return (n/(unit==='in'?1000:10)).toFixed(unit==='in'?3:1)+' '+unit;}
+function dec(u,unit,how){var step=unit==='in'?254:1000,n=(ROUND[how]||near)(u,step);return (n/(unit==='in'?1000:10)).toFixed(unit==='in'?3:1)+' '+unit;}
+function svgLen(t){var m=/^\s*\+?((?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?)\s*(px|mm|cm|in|pt|pc|em)?\s*$/i.exec(String(t==null?'':t));if(!m)return null;
+  var v=Number(m[1])*{px:1,mm:96/25.4,cm:96/2.54,'in':96,pt:96/72,pc:16,em:16}[(m[2]||'px').toLowerCase()];return v>0&&isFinite(v)?v:null;}
+function svgSize(wa,ha,vb){var w=svgLen(wa),h=svgLen(ha);if(w&&h)return[w,h];
+  var v=String(vb||'').trim().split(/[\s,]+/).map(Number);return v.length===4&&v[2]>0&&v[3]>0?[v[2],v[3]]:null;}
+function ratio(v){return v<1?v.toPrecision(3):v.toFixed(2);}
 function count(pw,ph,m,g,w,h){var a=pw-2*m,b=ph-2*m;function n(s,l){return l<=s+0.001?Math.floor((s+g+0.001)/(l+g)):0;}return n(a,w)*n(b,h);}
 function sheet(paper,m,g,W,H){var p=PAPER[paper],up=count(p[0],p[1],m,g,W,H),side=count(p[0],p[1],m,g,H,W);return{up:up,side:side,best:Math.max(up,side),turned:side>up};}
 function imgCheck(iw,ih,W,H){var s=((iw/ih)/(W/H)-1)*100,d=Math.floor(Math.min(iw/(W/IN),ih/(H/IN))+1e-9);return{stretch:s,match:Math.abs(s)<=2,dpi:d,level:d>=300?'sharp':d>=200?'soft':'blurry'};}
@@ -135,19 +145,24 @@ function strip(paper,margin,W,H){var p=PAPER[paper],m=Math.max(margin,5*MM),L=p[
 /*END*/
 var KEY='halfway-round.v1',IMGK='halfway-round.img.';
 var $=function(id){return document.getElementById(id);};
-var FIELDS=['measure','height','top','bottom','extra'],state,undo=[],imgs={},draft={},badRaw=null,warnMsg='',lock={},pending=null,turn=0;
+var FIELDS=['measure','height','top','bottom','extra'],OPT=['wtop','wbot'],SNAME='Sample: jelly jar',state,undo=[],imgs={},draft={},badRaw=null,warnMsg='',lock={},pending=null,turn=0;
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
-function sampleState(){return{v:1,rev:0,unit:'in',paper:'letter',margin:Math.round(IN/4),space:Math.round(IN/8),sel:'sample',jars:[{id:'sample',name:'Sample: jelly jar',mode:'c',measure:9.4375*IN,height:2.5*IN,top:IN/4,bottom:IN/4,style:'full',extra:IN/4,sample:true}]};}
+function sampleState(){return{v:1,rev:0,unit:'in',paper:'letter',margin:Math.round(IN/4),space:Math.round(IN/8),sel:'sample',jars:[{id:'sample',name:SNAME,mode:'c',measure:9.4375*IN,height:2.5*IN,top:IN/4,bottom:IN/4,style:'full',extra:IN/4,sample:true}]};}
 function isLen(v){return v===null||(Number.isInteger(v)&&v>=0&&v<=100*IN);}
 function valid(s){
   if(!s||s.v!==1||(s.unit!=='in'&&s.unit!=='mm')||!PAPER[s.paper]||!isLen(s.margin)||!isLen(s.space)||!Array.isArray(s.jars)||s.jars.length>200)return false;
   var seen={};
-  return s.jars.every(function(j){if(!j||typeof j.id!=='string'||!/^[a-z0-9]{1,40}$/.test(j.id)||seen[j.id]||typeof j.name!=='string'||j.name.length>80||(j.mode!=='c'&&j.mode!=='d')||['full','gap','front'].indexOf(j.style)<0)return false;seen[j.id]=1;return FIELDS.every(function(k){return isLen(j[k]);});});
+  return s.jars.every(function(j){if(!j||typeof j.id!=='string'||!/^[a-z0-9]{1,40}$/.test(j.id)||seen[j.id]||typeof j.name!=='string'||j.name.length>80||(j.mode!=='c'&&j.mode!=='d')||['full','gap','front'].indexOf(j.style)<0)return false;seen[j.id]=1;return FIELDS.every(function(k){return isLen(j[k]);})&&OPT.every(function(k){return j[k]===undefined||isLen(j[k]);});});
 }
 function read(){var raw=null;try{raw=localStorage.getItem(KEY);}catch(e){warnMsg='This browser is not letting the page save. Your work stays on screen until you close it.';return null;}
   if(raw===null)return null;try{var s=JSON.parse(raw);if(valid(s))return s;}catch(e){}badRaw=raw;return null;}
-function loadImg(id){if(imgs[id]!==undefined)return;imgs[id]=null;var raw=null;try{raw=localStorage.getItem(IMGK+id);}catch(e){}if(!raw)return;try{var o=JSON.parse(raw);if(typeof o.url==='string'&&o.url.indexOf('data:image/')===0)useImg(id,o);}catch(e){}}
-function useImg(id,o,done){var im=new Image();im.onload=function(){o.el=im;imgs[id]=o;render();if(done)done(true);};im.onerror=function(){if(done)done(false);};im.src=o.url;}
+function loadImg(id){if(imgs[id]!==undefined)return;imgs[id]=null;var raw=null;try{raw=localStorage.getItem(IMGK+id);}catch(e){}if(!raw)return;try{var o=JSON.parse(raw);if(typeof o.url==='string'&&o.url.indexOf('data:image/')===0)useImg(o,function(ok){if(ok){imgs[id]=o;render();}});}catch(e){}}
+function useImg(o,done){var im=new Image();im.onload=function(){o.el=im;done(true);};im.onerror=function(){done(false);};im.src=o.url;}
+function setImg(id,o){imgs[id]=o;try{if(o){localStorage.setItem(IMGK+id,JSON.stringify({url:o.url,w:o.w,h:o.h,svg:o.svg}));delete o.unsaved;}else localStorage.removeItem(IMGK+id);}catch(e){if(o){o.unsaved=true;try{localStorage.removeItem(IMGK+id);}catch(x){}}}}
+function unmark(j){if(j&&j.sample){delete j.sample;if(j.name===SNAME)j.name='Jelly jar';}}
+function remember(step){undo.push(step);if(undo.length>40)undo.shift();}
+function pictureChange(id,o){var j=state.jars.filter(function(x){return x.id===id;})[0];if(!j)return;typing='';
+  var step={s:JSON.stringify(state),id:id,img:imgs[id]||null};unmark(j);setImg(id,o);remember(step);save();}
 function save(){
   if(badRaw!==null)return;
   try{var cur=localStorage.getItem(KEY);if(cur!==null){var c=JSON.parse(cur);if(c.rev>state.rev){state=c;undo=[];draft={};warnMsg='Another tab changed your jars. This tab reloaded them. Please redo your last change.';return;}}}catch(e){}
@@ -157,7 +172,7 @@ function save(){
 var typing='';
 function change(fn,key){
   var before=JSON.stringify(state);fn();if(JSON.stringify(state)===before)return;
-  if(!key||key!==typing||!undo.length){undo.push(before);if(undo.length>40)undo.shift();}
+  if(!key||key!==typing||!undo.length)remember({s:before});
   typing=key||'';save();
 }
 function jar(){return state.jars.filter(function(j){return j.id===state.sel;})[0]||null;}
@@ -212,7 +227,10 @@ function render(){
     $('l-extra').textContent={full:'How much the ends overlap',gap:'Gap to leave',front:'Front label width, measured along the curve'}[j.style];
     FIELDS.forEach(function(k){if(!draft[k])setField(k,show(j[k]));});
     var shown={};FIELDS.forEach(function(k){shown[k]=draft[k]&&draft[k].err?null:j[k];});
-    var jj=Object.assign({},j,shown);r=compute(jj);
+    var bad=false;OPT.forEach(function(k){var v=j[k]==null?null:j[k],d=draft[k]&&draft[k].err;
+      $('l-'+k).textContent=(j.mode==='c'?'Around':'Across')+' the '+(k==='wtop'?'top':'bottom')+' of the label area ('+state.unit+', optional)';
+      if(!draft[k])setField(k,show(v));hint(k,v);if(d)bad=true;shown[k]=d?null:v;});
+    var jj=Object.assign({},j,shown);if(!bad)r=compute(jj);
     FIELDS.forEach(function(k){hint(k,j[k]);if(!(draft[k]&&draft[k].err)&&r.errors[k]){$('h-'+k).className='err';$('h-'+k).textContent=r.errors[k];}});
   }
   current=r.ok?r:null;
@@ -220,13 +238,14 @@ function render(){
   if(!j)A.textContent='No jar yet. Press Add jar.';
   else if(!r.ok){var names={measure:j.mode==='c'?'distance around':'diameter',height:'height',top:'top space',bottom:'bottom space',extra:'overlap, gap or width'};
     var miss=FIELDS.filter(function(k){return j[k]===null&&!(draft[k]&&draft[k].err);});
-    A.textContent=miss.length?'No size yet. Fill in: '+miss.map(function(k){return names[k];}).join(', ')+'.':'No size yet. Fix the field marked in red.';}
+    A.textContent=r.taper?'No size: this jar does not fit this tool. Your measurements around it differ by more than 1/16 in (1.6 mm), so it looks tapered or curved.':miss.length?'No size yet. Fill in: '+miss.map(function(k){return names[k];}).join(', ')+'.':'No size yet. Fix the field marked in red.';}
   else{
-    var u=state.unit,nw=near(r.W,S16),nh=down(r.H,S16);
+    var u=state.unit,nw=ROUND[r.round](r.W,S16),nh=down(r.H,S16);
     var seam=j.style==='full'?'Seam: middle of the back. The ends overlap '+dec(j.extra,u)+'.':j.style==='gap'?'Gap of '+dec(j.extra,u)+' at the middle of the back.':'No seam. Each end is '+Math.round(r.seamDeg)+' degrees round from the front.';
-    A.innerHTML='<div class="mut">Label size, width x height</div><div class="big" id="a-dec"></div><div id="a-16"></div><div class="mut">Width goes to the nearest step. Height always rounds down, so it is never taller than the space.</div><p id="a-see"></p><p id="a-zone"></p><p id="a-seam"></p>';
-    $('a-dec').textContent=dec(r.W,u)+' x '+dec(r.H,u,true);
-    $('a-16').textContent='To the 1/16 in: '+frac(nw)+' x '+frac(nh)+' in'+(nh===0?' (the height is under 1/16 in)':'');
+    A.innerHTML='<div class="mut">Label size, width x height</div><div class="big" id="a-dec"></div><div id="a-16"></div><div class="mut" id="a-how"></div><p id="a-see"></p><p id="a-zone"></p><p id="a-seam"></p>';
+    $('a-dec').textContent=dec(r.W,u,r.round)+' x '+dec(r.H,u,'down');
+    $('a-how').textContent={full:'Width rounds up, so it is never shorter than the distance around plus the overlap.',gap:'Width rounds down, so the gap is never smaller than you asked.',front:'Width rounds down, so it is never wider than you asked.'}[j.style]+' Height rounds down, so it is never taller than the space.';
+    $('a-16').textContent='To the 1/16 in: '+frac(nw)+' x '+frac(nh)+' in'+(nw===0?' (the width is under 1/16 in)':'')+(nh===0?' (the height is under 1/16 in)':'');
     $('a-see').textContent='Seen straight on: the middle '+dec(r.frontLen,u)+' of the label shows. It looks '+dec(r.look,u)+' wide.';
     $('a-zone').textContent='Keep the name and key words in the middle '+dec(r.zoneLen,u)+' (looks '+dec(r.zoneLook,u)+' wide). There the glass is turned 45 degrees or less from you.';
     $('a-seam').textContent=seam;
@@ -234,7 +253,7 @@ function render(){
   var rec=j&&imgs[j.id],info=$('imginfo');$('noimg').hidden=!rec;info.textContent='';
   if(!rec)info.textContent='No picture yet. The preview shows a sample label.';
   else if(r.ok){var c=imgCheck(rec.w,rec.h,r.W,r.H),t=[rec.svg?'SVG picture.':'Picture: '+rec.w+' x '+rec.h+' pixels.'];
-    t.push(c.match?'Its shape matches the label.':'Shape does not match. To fill the label it is '+(c.stretch>0?'squeezed narrower':'stretched wider')+' (difference '+Math.abs(c.stretch).toFixed(1)+'%). Make art '+dec(r.W,state.unit)+' x '+dec(r.H,state.unit,true)+'.');
+    t.push(c.match?'Its shape matches the label.':'Shape does not match. Your picture is '+ratio(rec.w/rec.h)+' times as wide as it is tall; the label is '+ratio(r.W/r.H)+' times. To fill the label it would be stretched '+(c.stretch>0?'taller':'wider')+'. Make art '+dec(r.W,state.unit,r.round)+' x '+dec(r.H,state.unit,'down')+'.');
     t.push(rec.svg?'Vector art stays sharp; photos inside an SVG are not checked.':c.dpi+' dpi at this size: '+{sharp:'sharp enough (300 or more).',soft:'may print a little soft (under 300).',blurry:'likely blurry (under 200). Use a bigger picture.'}[c.level]);
     info.textContent=t.join(' ');if(rec.unsaved)info.textContent+=' This picture is too big to save here. Your jar settings are saved; choose the picture again next time.';}
   var sh=$('sheet');
@@ -265,18 +284,18 @@ function guard(a){var n=performance.now();if(lock[a]&&n-lock[a]<1200)return fals
 function download(name,text){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();a.remove();}
 function act(a){
   typing='';
-  if(['add','del','clear','impyes','fresh'].indexOf(a)>=0&&!guard(a))return;
+  if(['add','del','clear','fresh'].indexOf(a)>=0&&!guard(a))return;
   if(a==='add')change(function(){if(state.jars.length>=200){warnMsg='200 jars is the limit.';return;}var id=uid();state.jars.push({id:id,name:'Jar '+(state.jars.length+1),mode:'c',measure:null,height:null,top:null,bottom:null,style:'full',extra:null});state.sel=id;draft={};});
   else if(a==='del')change(function(){state.jars=state.jars.filter(function(j){return j.id!==state.sel;});state.sel=state.jars.length?state.jars[0].id:'';draft={};});
   else if(a==='clear')change(function(){state.jars=state.jars.filter(function(j){return !j.sample;});if(!jar())state.sel=state.jars.length?state.jars[0].id:'';draft={};});
-  else if(a==='undo'){if(undo.length){var rev=state.rev;state=JSON.parse(undo.pop());state.rev=rev;draft={};save();}}
+  else if(a==='undo'){if(undo.length){var rev=state.rev;var step=undo.pop();state=JSON.parse(step.s);state.rev=rev;draft={};if(step.id)setImg(step.id,step.img);save();}}
   else if(a==='in'||a==='mm'){draft={};change(function(){state.unit=a;});}
-  else if(a==='noimg'){var id=state.sel;delete imgs[id];imgs[id]=null;try{localStorage.removeItem(IMGK+id);}catch(e){}$('file').value='';}
+  else if(a==='noimg'){pictureChange(state.sel,null);$('file').value='';}
   else if(a==='print'){window.print();return;}
   else if(a==='export'){download('halfway-round-jars.json',JSON.stringify(state,null,1));return;}
   else if(a==='dlbad'){download('halfway-round-damaged.json',badRaw);return;}
   else if(a==='fresh'){badRaw=null;save();}
-  else if(a==='impyes'){if(!pending||performance.now()-pending.at<1200){lock.impyes=0;return;}var p=pending.s;pending=null;$('impbox').hidden=true;change(function(){var rev=state.rev;state=p;state.rev=rev;draft={};});}
+  else if(a==='impyes'){if(!pending)return;if(performance.now()-pending.at<400){$('imptext').textContent=pending.text+' Press Replace again to confirm.';return;}var p=pending.s;pending=null;$('impbox').hidden=true;change(function(){var rev=state.rev;state=p;state.rev=rev;draft={};});}
   else if(a==='impno'){pending=null;$('impbox').hidden=true;}
   render();
 }
@@ -285,14 +304,14 @@ root.addEventListener('click',function(e){var b=e.target.closest('button[data-ac
 function edit(id,v){
   var j=jar();
   if(id==='margin'||id==='space'){var p=parseLen(v,state.unit,true);if(p.err){draft[id]=p;}else{delete draft[id];change(function(){state[id]=p.empty?null:p.u;},id);}}
-  else if(j&&id==='name')change(function(){var n=Array.from(v);while(n.join('').length>80)n.pop();j.name=n.join('');delete j.sample;},j.id+id);
-  else if(j&&(id==='mode'||id==='style'))change(function(){if(j[id]===v)return;j[id]=v;if(id==='style')j.extra=null;if(id==='mode')j.measure=null;delete j.sample;delete draft.extra;delete draft.measure;});
-  else if(j&&FIELDS.indexOf(id)>=0){var q=parseLen(v,state.unit,id==='top'||id==='bottom'||id==='extra');if(q.err){draft[id]=q;}else{delete draft[id];change(function(){var n=q.empty?null:q.u;if(j[id]!==n){j[id]=n;delete j.sample;}},j.id+id);}}
+  else if(j&&id==='name')change(function(){var n=Array.from(v);while(n.join('').length>80)n.pop();unmark(j);j.name=n.join('');},j.id+id);
+  else if(j&&(id==='mode'||id==='style'))change(function(){if(j[id]===v)return;j[id]=v;if(id==='style')j.extra=null;if(id==='mode'){j.measure=null;OPT.forEach(function(k){delete j[k];delete draft[k];});}unmark(j);delete draft.extra;delete draft.measure;});
+  else if(j&&(FIELDS.indexOf(id)>=0||OPT.indexOf(id)>=0)){var q=parseLen(v,state.unit,id==='top'||id==='bottom'||id==='extra');if(q.err){draft[id]=q;change(function(){unmark(j);},j.id+id);}else{delete draft[id];change(function(){var n=q.empty?null:q.u;if((j[id]==null?null:j[id])!==n){j[id]=n;unmark(j);}},j.id+id);}}
   else return;
   render();
 }
 root.addEventListener('input',function(e){var t=e.target;if(t.id==='turn'){turn=Number(t.value);if(jar())draw(current||{ok:false},jar());return;}if(t.tagName==='INPUT'&&t.type!=='file'&&!t.closest('form'))edit(t.id,t.value);});
-root.addEventListener('focusout',function(e){var t=e.target;typing='';if(t.id&&!draft[t.id]&&(FIELDS.indexOf(t.id)>=0||t.id==='margin'||t.id==='space'))setTimeout(render,0);});
+root.addEventListener('focusout',function(e){var t=e.target;typing='';if(t.id&&!draft[t.id]&&(FIELDS.indexOf(t.id)>=0||OPT.indexOf(t.id)>=0||t.id==='margin'||t.id==='space'))setTimeout(render,0);});
 root.addEventListener('change',function(e){var t=e.target;
   if(t.id==='sel'){state.sel=t.value;draft={};$('file').value='';save();render();}
   else if(t.id==='mode'||t.id==='style')edit(t.id,t.value);
@@ -306,15 +325,16 @@ function pickImage(inp){
   if(!isSvg&&!/^image\/(png|jpeg)$/.test(f.type)){imgError('Choose a PNG, JPG or SVG file.');return;}
   if(f.size>15e6){imgError('That file is over 15 MB. Use a smaller one.');return;}
   var rd=new FileReader();
-  function done(o){useImg(id,o,function(ok){if(!ok){imgError('That picture could not be read.');return;}
-    try{localStorage.setItem(IMGK+id,JSON.stringify({url:o.url,w:o.w,h:o.h,svg:o.svg}));}catch(e){o.unsaved=true;try{localStorage.removeItem(IMGK+id);}catch(x){}}render();});}
+  function done(o){useImg(o,function(ok){if(!ok){imgError('That picture could not be read.');return;}pictureChange(id,o);render();});}
   rd.onload=function(){
     if(isSvg){var doc=new DOMParser().parseFromString(rd.result,'image/svg+xml'),el=doc.documentElement;
       if(!el||el.nodeName!=='svg'){imgError('That SVG could not be read.');return;}
-      var vb=(el.getAttribute('viewBox')||'').trim().split(/[\s,]+/).map(Number),w=vb[2],h=vb[3];
-      if(!(w>0&&h>0)){w=parseFloat(el.getAttribute('width'));h=parseFloat(el.getAttribute('height'));if(!(w>0&&h>0)){imgError('This SVG has no size (viewBox). Save it again with one, or use PNG.');return;}el.setAttribute('viewBox','0 0 '+w+' '+h);}
-      el.setAttribute('width',2400);el.setAttribute('height',Math.max(1,Math.round(2400*h/w)));el.setAttribute('preserveAspectRatio','none');
-      done({url:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(doc)),w:w,h:h,svg:true});}
+      var fs=el.getAttribute('font-size')||el.style.fontSize,len=function(n){var v=el.getAttribute(n);return fs&&/em\s*$/i.test(v||'')?null:v;};
+      var size=svgSize(len('width'),len('height'),el.getAttribute('viewBox'));
+      if(!size){imgError('This SVG has no size the page can read. Save it again with a viewBox, or with width and height in px, mm, cm or in. Or use PNG.');return;}
+      var w=size[0],h=size[1];el.setAttribute('width',w);el.setAttribute('height',h);el.removeAttribute('x');el.removeAttribute('y');el.style.removeProperty('width');el.style.removeProperty('height');
+      var out='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+w+' '+h+'" width="2400" height="'+Math.max(1,Math.round(2400*h/w))+'" preserveAspectRatio="none">'+new XMLSerializer().serializeToString(el)+'</svg>';
+      done({url:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(out),w:w,h:h,svg:true});}
     else{var url=rd.result,im=new Image();im.onload=function(){done({url:url,w:im.naturalWidth,h:im.naturalHeight,svg:false});};im.onerror=function(){imgError('That picture could not be read.');};im.src=url;}
   };
   if(isSvg)rd.readAsText(f);else rd.readAsDataURL(f);
@@ -326,14 +346,14 @@ function pickImport(inp){
     $('impbox').hidden=false;var yes=document.querySelector('#hr [data-act=impyes]');
     if(!valid(s)){pending=null;yes.hidden=true;$('imptext').textContent='That file is not a Halfway Round export. Nothing changed.';return;}
     if(!s.jars.some(function(j){return j.id===s.sel;}))s.sel=s.jars.length?s.jars[0].id:'';
-    pending={s:s,at:performance.now()};yes.hidden=false;$('imptext').textContent='Replace your '+state.jars.length+' jar(s) and settings with '+s.jars.length+' jar(s) from this file? You can undo.';};
+    pending={s:s,at:performance.now()};yes.hidden=false;$('imptext').textContent=pending.text='Replace your '+state.jars.length+' jar(s) and settings with '+s.jars.length+' jar(s) from this file? You can undo.';};
   rd.readAsText(f);
 }
-window.addEventListener('storage',function(e){if(e.key!==KEY)return;var keep=state.sel,s=read();if(s){state=s;if(state.jars.some(function(j){return j.id===keep;}))state.sel=keep;undo=[];draft={};render();}});
+window.addEventListener('storage',function(e){if(e.key&&e.key.indexOf(IMGK)===0){delete imgs[e.key.slice(IMGK.length)];render();return;}if(e.key!==KEY)return;var keep=state.sel,s=read();if(s){state=s;if(state.jars.some(function(j){return j.id===keep;}))state.sel=keep;undo=[];draft={};render();}});
 state=read()||sampleState();
 if(badRaw===null)try{Object.keys(localStorage).forEach(function(k){if(k.indexOf(IMGK)===0&&!state.jars.some(function(j){return IMGK+j.id===k;}))localStorage.removeItem(k);});}catch(e){}
 document.body.appendChild($('hr-print'));
 render();
-window.__hr={parseLen:parseLen,compute:compute};
+window.__hr={parseLen:parseLen,compute:compute,svgSize:svgSize};
 })();
 </script>

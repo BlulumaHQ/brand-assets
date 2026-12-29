@@ -65,10 +65,8 @@ with sync_playwright() as pw:
     with q.expect_download() as d: act(q,'export')
     f=TMP/'exp.json'; d.value.save_as(str(f))
     q.fill('#height','7'); q.set_input_files('#imp',str(f)); q.wait_for_timeout(200); check('Replace your 1' in txt(q,'imptext'),'import preview')
-    for gap in (350,600,900):
-        act(q,'impyes'); check(q.input_value('#height')=='7','replace too fast ignored'); q.wait_for_timeout(gap); 
-        if gap<900: q.set_input_files('#imp',str(f)); q.wait_for_timeout(100)
-    q.wait_for_timeout(400); act(q,'impyes'); check(txt(q,'answer')==before,'import same answer')
+    act(q,'impyes'); check(q.input_value('#height')=='7','replace under 400ms ignored')
+    q.wait_for_timeout(450); act(q,'impyes'); check(txt(q,'answer')==before,'import same answer')
     act(q,'undo'); check(q.input_value('#height')=='7','undo import')
     for name,content in [('a.json','{nope'),('b.json','{"v":1,"jars":[{"id":"<x>"}]}'),('c.json','null')]:
         (TMP/name).write_text(content); s=state(q); q.set_input_files('#imp',str(TMP/name)); q.wait_for_timeout(100)
@@ -91,7 +89,7 @@ with sync_playwright() as pw:
     # pictures
     c8,q=new()
     Image.new('RGB',(1000,300),'white').save(TMP/'a.png'); q.set_input_files('#file',str(TMP/'a.png')); q.wait_for_timeout(300)
-    check(txt(q,'imginfo')==imgtext(1000,300,int(9.6875*IN),2*IN,'in'),'image text '+txt(q,'imginfo'))
+    check(txt(q,'imginfo')==imgtext(1000,300,int(9.6875*IN),2*IN,'in','up'),'image text '+txt(q,'imginfo'))
     q.reload(); q.wait_for_timeout(300); check('1000 x 300' in txt(q,'imginfo'),'image persists')
     (TMP/'x.svg').write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 50" onload="window.pwn=1"><script>window.pwn=1</script><rect width="200" height="50" fill="red"/></svg>')
     q.set_input_files('#file',str(TMP/'x.svg')); q.wait_for_timeout(300); check(txt(q,'imginfo').startswith('SVG') and q.evaluate('window.pwn===undefined') and q.locator('#hr script').count()==0,'svg safe')
@@ -172,6 +170,25 @@ with sync_playwright() as pw:
         if got!=e or gp!=parts: wrong.append((j,s,{k:(got[k],e[k]) for k in e if got[k]!=e[k]},gp,parts))
         n+=1
     check(not wrong,'random '+str(wrong[:2])); print('random screen cases',n,'wrong',len(wrong))
+    # shown width never below around+overlap (full) or above the exact width (gap, front)
+    br=0
+    for _ in range(3000):
+        s,j=rand(rng); j.pop('wtop',None); j.pop('wbot',None)
+        if not screen(s,j): continue
+        rev+=1; s['rev']=rev; W=calc(j)['W']
+        t=q.evaluate("""s=>{localStorage.setItem('halfway-round.v1',s);dispatchEvent(new StorageEvent('storage',{key:'halfway-round.v1'}));return document.getElementById('a-dec').textContent}""",json.dumps(s))
+        v=float(t.split()[0])*(IN if s['unit']=='in' else MM)
+        br+= (v<W-0.01) if j['style']=='full' else (v>W+0.01)
+    check(br==0,'width bound'); print('width bound wrong',br)
+    # SVG size conversion, same function as the page uses
+    def attr():
+        if rng.random()<.1: return None
+        num=rng.choice([str(rng.randint(0,5000)),f'{rng.uniform(0,500):.3f}','.5','1e2','-3','abc','','5 5'])
+        return num+rng.choice(['','px','mm','cm','in','pt','pc','em','%','vw','rem','ex','MM',' mm'])
+    cases=[(attr(),attr(),rng.choice([None,'0 0 30 10','0,0,200,50','0 0 0 5','bad'])) for _ in range(5000)]
+    got=q.evaluate('c=>c.map(a=>__hr.svgSize(a[0],a[1],a[2]))',cases)
+    bs=[(c_,g,svgsize(*c_)) for c_,g in zip(cases,got) if (g is None)!=(svgsize(*c_) is None) or (g and any(abs(x-y)>1e-9*max(1,y) for x,y in zip(g,svgsize(*c_))))]
+    check(not bs,'svg sizes '+str(bs[:3])); print('svg size cases',len(cases),'wrong',len(bs))
     # random image shape/dpi against the real engine via upload
     rw=0
     for k in range(60):
@@ -179,7 +196,7 @@ with sync_playwright() as pw:
         while not screen(s,j): s,j=rand(rng)
         rev+=1; s['rev']=rev; j['id']=s['sel']=f'i{k}'; push(q,s)
         iw,ih=rng.randint(50,3000),rng.randint(50,1200); Image.new('RGB',(iw,ih),'white').save(TMP/'r.png'); q.set_input_files('#file',str(TMP/'r.png')); q.wait_for_timeout(120)
-        r=calc(j); want=imgtext(iw,ih,r['W'],r['H'],s['unit'])
+        r=calc(j); want=imgtext(iw,ih,r['W'],r['H'],s['unit'],'up' if j['style']=='full' else 'down')
         got=txt(q,'imginfo').split(' This picture is')[0]
         if got!=want: rw+=1; print(got,'|',want)
     check(rw==0,'random images'); print('random image cases 60 wrong',rw)

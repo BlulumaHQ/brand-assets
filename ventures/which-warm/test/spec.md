@@ -26,17 +26,35 @@ Everything else is compared, including Version, ProcessVersion, PresetType, Supp
 - Order: groups by first loaded file; pairs by difference count, then load order.
 
 ## Side by side
-Value shown is the file's own text (trimmed); lists and structures are written out. Difference = B - A only when both are plain decimals (exact, "+" on positive). Absent: "not in this preset (your photo's own value is left alone)".
+Value shown is the file's own text (trimmed); lists and structures are written out. Difference = B - A only when both are plain decimals (exact, "+" on positive). Absent: "not written in this file", plus ": <reason>" when a mode in the same file may change it. Present with a reason: "value (<reason>)". The page never claims the photo's own value is left alone: nothing was checked inside Lightroom.
 
-## What applying would touch
+## Mode links (first matching rule wins; same text in rows, "Every setting", cards, CSV, text)
+"On" means the value is True.
+1. AutoTone: Exposure, Contrast, Highlights, Shadows, Whites, Blacks, Vibrance, Saturation (and 2012 forms), Brightness, HighlightRecovery, FillLight: "may be recalculated by Auto Tone". Same wording for AutoExposure (Exposure), AutoContrast, AutoBrightness, AutoShadows (Shadows, Blacks2012), AutoGrayscaleMix (GrayMixer*), AutoWhiteBalance (white balance fields). Applies whether or not the number is written.
+2. WhiteBalance written: absent Temperature/Tint/offsets: "set by the white balance mode (As Shot|Auto)", "may be set by ..." for any other mode. Written number with a mode other than Custom: "the file also sets white balance mode X, which may override this number".
+3. Absent WhiteBalance with a temperature or tint written: "may be changed by the temperature or tint written in this file". Temperature/offset and Tint/offset likewise.
+4. Old/new pairs (Exposure, Contrast, Shadows, Clarity, ToneCurve and channels, ToneCurveName): the absent one is "may be set by <other> written in this file". An old one written alone: "old-process setting, may work differently on a newer photo".
+5. ProcessVersion below 6.7: absent Exposure/Contrast/Highlights/Shadows/Whites/Blacks/Clarity 2012: "may be affected by the old process version in this file".
+6. ConvertToGrayscale on (top level or in Look Parameters): Vibrance, Saturation, Hue/Saturation/Luminance adjustments, GrayMixer get "may ..." notes.
+7. "May" notes also for: absent curve with ToneCurveName; absent curve name with a curve; absent LensProfile*/VignetteAmount with LensProfileEnable or LensProfileSetup; absent crop fields with HasCrop, CropEnable or crop values; written crop values with HasCrop False; absent CameraProfile/ConvertToGrayscale with Look; absent Look with CameraProfile.
+Links without a source are worded "may". Sources (read 2026-12-29): As Shot "uses the camera's white balance settings" and Auto "calculates the white balance based on the image data", https://helpx.adobe.com/au/lightroom-classic/desktop/process-and-develop-photos/image-tone-color.html ; Auto settings edit Exposure, Contrast, Highlights, Shadows, Whites, Blacks, Saturation, Vibrance, https://helpx.adobe.com/uk/lightroom/mobile/adjust-light-and-color/apply-auto-settings.html ; process versions, https://helpx.adobe.com/lightroom/help/develop-module-options.html . No source was found for how a preset behaves across process versions.
+
+## What each file writes
 Every compared field present goes into one category by its name, even if its value is 0. Unlisted names go to "Not recognised" with the raw name.
-- Replaces exposure: Exposure2012 or Exposure present, or AutoTone / AutoExposure = True.
-- Replaces white balance: WhiteBalance, Temperature, Tint, IncrementalTemperature, IncrementalTint present, or AutoWhiteBalance = True.
-- This reports file contents only, not what Lightroom will render.
+
+## Cards and summary
+- Exposure / white balance state is yes, may or no. yes: "File writes exposure" / "File writes white balance". may: "Exposure <reason>" (reason of the Exposure2012 row) or "White balance may be recalculated by Auto White Balance". no: nothing written; both no: "No exposure or white balance written in file".
+- Summary counts yes; may is counted separately ("N more may change exposure").
+- PresetType "Look" is a profile: labelled on its card, CSV and text; not counted in preset, set or exposure/white balance numbers; no near pair between a profile and a preset.
+
+## Ignore list inside mask lists
+CorrectionSyncID, CorrectionID, MaskSyncID, MaskID (nested only) do not count for groups or differences; they are still shown. Mask names, digests and the Look UUID are compared.
 
 ## Files, saving, export
 - Same file name and identical full contents (labels included) = skipped as already loaded. Same name, different contents = kept, shown as "name (2)".
 - Samples are never mixed with real files: the first real load or restore removes them.
+- Confirm box: Cancel and Yes work from 350 ms after it opens. A pointer click on Yes within 40 px of the click that opened it is ignored for 1200 ms.
+- If a save failed and another tab saved meanwhile, the next save applies only this tab's additions, removals and ticks on top of the newer list and says so. Over 500 combined: kept on screen, not written.
 - Parsed settings (not the original file) are saved in localStorage. If saving fails they stay on screen and a warning says so.
 - A broken save is not overwritten until the user discards it; it can be downloaded.
 - CSV: every cell quoted; a cell starting (after spaces) with = + - @ or tab/CR gets a leading '. Keep ticks are the user's; nothing is deleted from disk.

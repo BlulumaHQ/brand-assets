@@ -50,7 +50,8 @@ def parse(xml):
         for k in d:
             out = []; leaves(k, (), out); s[k.tag] = out
     return {short(k): v for k, v in s.items() if k not in IGNORE}
-def canon(v): return frozenset((p, c) for p, c, _ in v)
+IDS = ('CorrectionSyncID', 'CorrectionID', 'MaskSyncID', 'MaskID')
+def canon(v): return frozenset((p, c) for p, c, _ in v if not any(x in IDS for x in p))
 def diff(a, b): return sorted(k for k in set(a) | set(b) if k not in a or k not in b or canon(a[k]) != canon(b[k]))
 def number(v):
     if v and len(v) == 1 and v[0][0] == ('=',) and DEC.fullmatch(v[0][1]): return Decimal(v[0][1])
@@ -82,11 +83,58 @@ def touches(p):
             if any(k.startswith(w[:-1]) if w.endswith('*') else k == w for w in words.split()): cats.setdefault(g, []).append(k); break
         else: other.append(k)
     on = lambda k: k in p and p[k][0][1] == 'True' and len(p[k]) == 1
-    return dict(cats=cats, other=other, exp=bool({'Exposure', 'Exposure2012'} & set(p)) or on('AutoTone') or on('AutoExposure'),
-                wb=bool({'WhiteBalance', 'Temperature', 'Tint', 'IncrementalTemperature', 'IncrementalTint'} & set(p)) or on('AutoWhiteBalance'))
+    n = note(p, 'Exposure2012')
+    exp = dict(s='may', why=n) if n and n.startswith('may') else dict(s='yes' if 'Exposure2012' in p else 'no', why='')
+    wb = dict(s='may', why='may be recalculated by Auto White Balance') if on('AutoWhiteBalance') else dict(s='yes' if set(WB5) & set(p) else 'no', why='')
+    return dict(cats=cats, other=other, exp=exp, wb=wb)
+WB5 = 'WhiteBalance Temperature Tint IncrementalTemperature IncrementalTint'.split()
+AUTOS = {'AutoTone': ('Auto Tone', 'Exposure Exposure2012 Contrast Contrast2012 Highlights2012 Shadows Shadows2012 Whites2012 Blacks2012 Vibrance Saturation Brightness HighlightRecovery FillLight'),
+ 'AutoExposure': ('Auto Exposure', 'Exposure Exposure2012'), 'AutoContrast': ('Auto Contrast', 'Contrast Contrast2012'), 'AutoBrightness': ('Auto Brightness', 'Brightness'),
+ 'AutoShadows': ('Auto Shadows', 'Shadows Shadows2012 Blacks2012'), 'AutoWhiteBalance': ('Auto White Balance', ' '.join(WB5)), 'AutoGrayscaleMix': ('Auto black and white mix', 'GrayMixerRed GrayMixerBlue')}
+NAMES = {'Exposure': 'Exposure (old process)', 'Exposure2012': 'Exposure', 'Contrast2012': 'Contrast', 'Contrast': 'Contrast', 'Shadows2012': 'Shadows', 'Shadows': 'Shadows', 'Clarity2012': 'Clarity', 'Clarity': 'Clarity',
+ 'ToneCurvePV2012': 'Tone curve', 'ToneCurve': 'Tone Curve', 'ToneCurveName2012': 'Tone curve name', 'ToneCurveName': 'Tone Curve Name', 'Temperature': 'Temperature', 'Tint': 'Tint', 'IncrementalTemperature': 'Temperature offset', 'IncrementalTint': 'Tint offset'}
+OLD = {'Exposure': 'Exposure2012', 'Contrast': 'Contrast2012', 'Shadows': 'Shadows2012', 'Clarity': 'Clarity2012', 'ToneCurve': 'ToneCurvePV2012', 'ToneCurveName': 'ToneCurveName2012'}
+PARTNER = dict(list(OLD.items()) + [(v, k) for k, v in OLD.items()])
+OFFSET = {'Temperature': 'IncrementalTemperature', 'Tint': 'IncrementalTint'}
+OFFSET.update({v: k for k, v in list(OFFSET.items())})
+CURVES = [a + c for a in ('ToneCurve', 'ToneCurvePV2012') for c in ('', 'Red', 'Green', 'Blue')]
+def val(p, k): return p[k][0][1] if k in p and len(p[k]) == 1 and p[k][0][0] == ('=',) else ''
+def note(p, k):
+    here = k in p; found = []
+    for key, (name, keys) in AUTOS.items():
+        if val(p, key) == 'True' and k in keys.split(): found.append('may be recalculated by ' + name)
+    mode = val(p, 'WhiteBalance')
+    if k in OFFSET and 'WhiteBalance' in p:
+        if not here: found.append(('' if mode in ('As Shot', 'Auto') else 'may be ') + 'set by the white balance mode (%s)' % (mode or 'empty'))
+        elif mode != 'Custom': found.append('the file also sets white balance mode %s, which may override this number' % (mode or '(empty)'))
+    if not here:
+        if k == 'WhiteBalance' and any(x in p for x in WB5[1:]): found.append('may be changed by the temperature or tint written in this file')
+        if OFFSET.get(k) in p: found.append('may be affected by %s written in this file' % NAMES[OFFSET[k]])
+        if PARTNER.get(k) in p: found.append('may be set by %s written in this file' % NAMES[PARTNER[k]])
+    elif k in ('Exposure', 'Contrast', 'Shadows', 'Clarity') and OLD[k] not in p: found.append('old-process setting, may work differently on a newer photo')
+    pv = val(p, 'ProcessVersion')
+    if not here and pv and DEC.fullmatch(pv) and Decimal(pv) < Decimal('6.7') and k in [x + '2012' for x in 'Exposure Contrast Highlights Shadows Whites Blacks Clarity'.split()]:
+        found.append('may be affected by the old process version in this file')
+    bw = val(p, 'ConvertToGrayscale') == 'True' or any(path == ('Parameters', 'ConvertToGrayscale', '=') and c == 'True' for path, c, _ in p.get('Look', []))
+    if bw and (k in ('Vibrance', 'Saturation') or re.match(r'(Hue|Saturation|Luminance)Adjustment|GrayMixer', k)):
+        if not here: found.append('may be changed by black and white in this file')
+        elif not k.startswith('GrayMixer'): found.append('may have no effect, the file turns on black and white')
+    if not here:
+        names = [n for n in ('ToneCurveName2012', 'ToneCurveName') if n in p]
+        if k in CURVES and names: found.append('may be set by the tone curve name (%s)' % val(p, names[0]))
+        if k.startswith('ToneCurveName') and any(c in p for c in CURVES): found.append('may be changed by the tone curve in this file')
+        if (k.startswith('LensProfile') or k == 'VignetteAmount') and ('LensProfileEnable' in p or 'LensProfileSetup' in p): found.append('may be set by the lens profile setting in this file')
+        if k.startswith('Crop') or k == 'HasCrop':
+            if 'HasCrop' in p or 'CropEnable' in p: found.append('may be set by the crop switch in this file')
+            elif any(x.startswith('Crop') for x in p): found.append('may be changed by the crop values in this file')
+        if k in ('CameraProfile', 'CameraProfileDigest', 'ConvertToGrayscale') and 'Look' in p: found.append('may be changed by the Look (profile) in this file')
+        if k == 'Look' and 'CameraProfile' in p: found.append('may be changed by the camera profile in this file')
+    elif k.startswith('Crop') and val(p, 'HasCrop') == 'False': found.append('may not be used, the file says no crop')
+    return found[0] if found else None
+def profile(p): return val(p, 'PresetType') == 'Look'
 # ---------- generator ----------
 NUMS = ['0', '1', '-1', '10', '-30', '0.5', '0.35', '5900', '6100', '12.25', '0.1', '100']
-KEYS = 'Exposure2012 Temperature Tint Contrast2012 Shadows2012 Highlights2012 Vibrance WhiteBalance AutoTone AutoExposure AutoWhiteBalance CropTop HasCrop LensProfileEnable GrainAmount Sharpness RedHue ProcessVersion Version SupportsAmount IncrementalTint Exposure FutureSlider99 MysteryMode ParametricDarks ColorGradeBlending HueAdjustmentRed PerspectiveScale CameraProfile'.split()
+KEYS = 'Exposure2012 Temperature Tint Contrast2012 Shadows2012 Highlights2012 Vibrance WhiteBalance AutoTone AutoExposure AutoWhiteBalance CropTop HasCrop LensProfileEnable GrainAmount Sharpness RedHue ProcessVersion Version SupportsAmount IncrementalTint Exposure FutureSlider99 MysteryMode ParametricDarks ColorGradeBlending HueAdjustmentRed PerspectiveScale CameraProfile AutoContrast AutoBrightness AutoShadows ConvertToGrayscale Saturation Vibrance SaturationAdjustmentRed GrayMixerRed Contrast Shadows Clarity Clarity2012 Blacks2012 Whites2012 IncrementalTemperature ToneCurveName2012 ToneCurveName LensProfileSetup VignetteAmount CropEnable CropLeft AutoGrayscaleMix'.split()
 def spell(rng, v):
     if v in ('True', 'False'): return rng.choice([v, v.lower(), v.upper()])
     if not DEC.fullmatch(v): return v
@@ -98,6 +146,10 @@ def spell(rng, v):
     return sign + b
 def value(rng, k):
     if k.startswith('Auto') or k.startswith('Has') or k.startswith('Supports'): return rng.choice(['True', 'False'])
+    if k == 'WhiteBalance': return rng.choice(['Custom', 'As Shot', 'Auto', 'Daylight', ''])
+    if k == 'ProcessVersion': return rng.choice(['5.0', '5.7', '6.7', '11.0', '15.4'])
+    if k == 'ConvertToGrayscale' or k == 'CropEnable': return rng.choice(['True', 'False'])
+    if k.startswith('ToneCurveName'): return rng.choice(['Linear', 'Custom'])
     if k in ('WhiteBalance', 'MysteryMode', 'CameraProfile'): return rng.choice(['Custom', 'As Shot', 'Adobe Color', 'x & <y>', ''])
     return rng.choice(NUMS)
 def model(rng):
@@ -105,6 +157,9 @@ def model(rng):
     if rng.random() < .5: m['ToneCurvePV2012'] = ['%s, %s' % (rng.choice(['0', '64']), rng.choice(['0', '12'])), '255, %s' % rng.choice(['250', '255'])]
     if rng.random() < .3: m['MaskGroupBasedCorrections'] = [{'What': 'Correction', 'LocalExposure2012': rng.choice(NUMS), 'Inner': {'Amount': rng.choice(NUMS)}} for _ in range(rng.randint(0, 2))]
     if rng.random() < .2: m['Look'] = {'Name': rng.choice(['Adobe Color', 'Modern 01']), 'Amount': rng.choice(NUMS), 'Group': {'alt': rng.choice(['Profiles', '暖色'])}}
+    for k, q, vs in (('WhiteBalance', .35, None), ('AutoTone', .2, None), ('ConvertToGrayscale', .1, None), ('HasCrop', .1, None)):
+        if rng.random() < q: m[k] = value(rng, k)
+    if 'Look' in m and rng.random() < .4: m['Look']['Parameters'] = {'ConvertToGrayscale': rng.choice(['True', 'False'])}
     return m
 def mutate(rng, m):
     m = json.loads(json.dumps(m))
@@ -114,6 +169,9 @@ def mutate(rng, m):
         elif r < .65: k = rng.choice(KEYS); m[k] = value(rng, k)
         elif 'ToneCurvePV2012' in m and r < .75: m['ToneCurvePV2012'] = m['ToneCurvePV2012'][::-1]
         elif r < .85: m['MaskGroupBasedCorrections'] = [{'What': 'Correction', 'LocalExposure2012': rng.choice(NUMS)}]
+        for c in m.get('MaskGroupBasedCorrections', []):
+            if rng.random() < .5: c['CorrectionSyncID'] = 'id%d' % rng.randint(0, 9999)
+            if rng.random() < .2: c['MaskSyncID'] = 'm%d' % rng.randint(0, 9999)
         else: m['Exposure2012'] = rng.choice(['0', '0.5'])
     return m
 def esc(s): return s.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;').replace('"', '&quot;')
@@ -144,16 +202,16 @@ def struct(rng, tag, d):
     if form == 1 and not a: return '<%s rdf:parseType="Resource">%s</%s>' % (tag, e, tag)
     return '<%s %s>%s</%s>' % (tag, a, e, tag) if (a or e) else '<%s rdf:parseType="Resource"></%s>' % (tag, tag)
 def xml(rng, m):
-    d = dict(m); d['PresetType'] = 'Normal'
+    d = dict(m); d['PresetType'] = 'Look' if rng.random() < .08 else 'Normal'
     d['UUID'] = '%032X' % rng.getrandbits(128); d['Name'] = {'alt': rng.choice(['Warm', 'Warm FINAL', '暖 2'])}
     if rng.random() < .5: d['Group'] = {'alt': rng.choice(['A', 'B'])}
     a, e = body(rng, d)
     extra = ' xmp:CreateDate="2026-0%d-01"' % rng.randint(1, 9) if rng.random() < .3 else ''
     return '<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="%s"><rdf:Description rdf:about="" xmlns:crs="%s" xmlns:xmp="%s"%s %s>%s</rdf:Description></rdf:RDF></x:xmpmeta>' % (R, C, XM, extra, a, e)
 # ---------- run ----------
-JS = '''([xs])=>{const P=xs.map(E.parse),a=P[0],b=P[1],A=E.analyse(P),d=E.diffKeys(a,b,Infinity);
+JS = '''([xs,U0])=>{const P=xs.map(E.parse),a=P[0],b=P[1],A=E.analyse(P),d=E.diffKeys(a,b,Infinity);
 const dl={};for(const k of d)dl[k]=E.delta(a.s[k],b.s[k]);
-return{keys:P.map(p=>Object.keys(p.s).sort()),diff:d,delta:dl,groups:A.groups,near:A.near.map(n=>[n.a,n.b,n.d]),touch:P.map(E.touches),
+const U=[...new Set([...U0,...Object.keys(a.s),...Object.keys(b.s)])];return{notes:P.map(p=>U.sort().map(k=>[k,E.note(p,k)])),prof:P.map(E.isProfile),keys:P.map(p=>Object.keys(p.s).sort()),diff:d,delta:dl,groups:A.groups,near:A.near.map(n=>[n.a,n.b,n.d]),touch:P.map(E.touches),
 show:P.map(p=>Object.fromEntries(Object.entries(p.s).filter(([k,v])=>v[0][0]==='"').map(([k,v])=>[k,v[1]])))}}'''
 def ui(br, rng, batches=60):
     """Numbers shown on screen for random sets of files, loaded through the real page."""
@@ -167,19 +225,25 @@ def ui(br, rng, batches=60):
             else: groups.append([j])
         near = sum(1 for x in range(len(groups)) for y in range(x + 1, len(groups)) if len(diff(P[groups[x][0]], P[groups[y][0]])) <= 3)
         T = [touches(q) for q in P]
+        near = sum(1 for x in range(len(groups)) for y in range(x + 1, len(groups)) if len(diff(P[groups[x][0]], P[groups[y][0]])) <= 3 and profile(P[groups[x][0]]) == profile(P[groups[y][0]]))
         pg = br.new_page(); pg.set_content('x'); pg.goto((HERE / 'app.html').as_uri())
         pg.set_input_files('#files', [{'name': 'f%d.xmp' % j, 'mimeType': 'text/xml', 'buffer': x.encode()} for j, x in enumerate(xs)])
-        pg.wait_for_function('document.querySelectorAll("#touch .card").length==%d' % len(xs))
+        pg.wait_for_function('document.getElementById("samplebar").hidden && document.querySelectorAll("#touch .card").length==%d' % len(xs))
         t = pg.inner_text('#summary')
-        want = ['%d presets, %d different set%s of settings.' % (len(xs), len(groups), 's' if len(groups) > 1 else ''),
-                '%d replace exposure. %d replace white balance. %d near pair%s.' % (sum(x['exp'] for x in T), sum(x['wb'] for x in T), near, '' if near == 1 else 's')]
+        np_ = sum(not profile(q) for q in P); ns = sum(not profile(P[g[0]]) for g in groups); nl = len(P) - np_
+        count = lambda k, v: sum(x[k]['s'] == v for x, q in zip(T, P) if not profile(q))
+        want = ['%d preset%s, %d different set%s of settings.' % (np_, '' if np_ == 1 else 's', ns, '' if ns == 1 else 's'),
+                '%d write exposure. %d write white balance. %d near pair%s.' % (count('exp', 'yes'), count('wb', 'yes'), near, '' if near == 1 else 's')]
+        if nl: want.append('%d profile file' % nl)
+        if count('exp', 'may'): want.append('%d more may change exposure' % count('exp', 'may'))
+        if count('wb', 'may'): want.append('%d more may change white balance' % count('wb', 'may'))
         dup = [g for g in groups if len(g) > 1]
         ok = all(w in t for w in want) and pg.locator('#groups .card').count() == len(dup) and pg.locator('#near .card').count() == min(near, 100)
         if len(dup) > 1: ok = ok and '(and %d more groups)' % (len(dup) - 1) in t
         a, b = rng.sample(range(len(xs)), 2)
         pg.select_option('#selA', label='f%d.xmp' % a); pg.select_option('#selB', label='f%d.xmp' % b)
         d = diff(P[a], P[b]); c = pg.locator('#cmp').text_content()
-        ok = ok and c.startswith('%d difference%s' % (len(d), 's' if len(d) > 1 else '') if d else 'Same settings.')
+        ok = ok and c.startswith('%d difference%s' % (len(d), 's' if len(d) > 1 else '') if d else 'Same written settings.')
         same = len(set(P[a]) | set(P[b])) - len(d)
         ok = ok and (('Same in both (%d)' % same) in c) == (same > 0)
         shown = sorted(x for x in (delta(P[a].get(k), P[b].get(k)) for k in d) if x not in (None, '0'))
@@ -187,6 +251,48 @@ def ui(br, rng, batches=60):
         if not ok: bad += 1; print('UI MISMATCH', i, t, want) if bad < 3 else None
         pg.context.close()
     print('ui batches=%d mismatches=%d' % (batches, bad)); return bad
+def flagtext(a, name): return 'File writes ' + name.lower() if a['s'] == 'yes' else name + ' ' + a['why']
+ROWS = '''([i,j])=>{const A=document.getElementById('selA'),B=document.getElementById('selB');A.selectedIndex=i;A.onchange({target:A});B.selectedIndex=j;B.onchange({target:B});
+const d=document.querySelector('#cmp details');if(d)d.open=true;
+return[...document.querySelectorAll('#cmp .diff')].map(r=>[...r.querySelectorAll('.vals > div')].map(x=>x.textContent))}'''
+CARDS = '''()=>[...document.querySelectorAll('#touch .card')].map(c=>({flags:[...c.querySelectorAll(':scope > .flag')].map(e=>e.textContent),none:c.textContent.includes('No exposure or white balance written'),profile:c.textContent.includes('profile, not a regular preset'),
+every:(c.querySelector('details').open=true,0)}))'''
+def rows_check(br, rng, pairs):
+    bad = 0; done = 0; rows = 0; notes = 0
+    while done < pairs:
+        xs = []
+        for _ in range(200):
+            m = model(rng); xs += [xml(rng, m), xml(rng, mutate(rng, m) if rng.random() < .8 else model(rng))]
+        P = [parse(x) for x in xs]
+        pg = br.new_page(); pg.goto((HERE / 'app.html').as_uri())
+        pg.set_input_files('#files', [{'name': 'f%d.xmp' % j, 'mimeType': 'text/xml', 'buffer': x.encode()} for j, x in enumerate(xs)])
+        pg.wait_for_function('document.getElementById("samplebar").hidden && document.querySelectorAll("#touch .card").length==400', timeout=60000)
+        cards = pg.evaluate(CARDS)
+        for q, c in zip(P, cards):
+            T = touches(q); want = [flagtext(T[k], n) for k, n in (('exp', 'Exposure'), ('wb', 'White balance')) if T[k]['s'] != 'no']
+            if c['flags'] != want or c['none'] != (not want) or c['profile'] != profile(q):
+                bad += 1
+                if bad < 4: print('CARD', c, want)
+        for n in range(200):
+            i, j = 2 * n, 2 * n + 1; a, b = P[i], P[j]; d = diff(a, b); keys = d + sorted(k for k in set(a) | set(b) if k not in d)
+            got = pg.evaluate(ROWS, [i, j]); done += 1; wrong = len(got) != len(keys)
+            for k, cells in zip(keys, got):
+                for side, (q, cell) in enumerate(zip((a, b), cells)):
+                    rows += 1; nt = note(q, k); notes += bool(nt); head = 'AB'[side]
+                    if k not in q: ok = cell == head + 'not written in this file' + (': ' + nt if nt else '')
+                    else:
+                        tail = ' (%s)' % nt if nt else ''
+                        if len(q[k]) == 1 and q[k][0][0] == ('=',): ok = cell == head + q[k][0][2] + tail
+                        else: ok = cell.startswith(head) and cell.endswith(tail)
+                    # a card that says nothing about an area must not sit next to a row that says it changes
+                    for area, ks in (('exp', ('Exposure', 'Exposure2012')), ('wb', tuple(WB5))):
+                        if k in ks and touches(q)[area]['s'] == 'no' and (k in q or nt): ok = ok and k == 'Exposure'
+                    if not ok:
+                        wrong = True
+                        if bad < 4: print('ROW', k, cell, nt)
+            bad += wrong
+        pg.close()
+    print('screen pairs=%d cells=%d with_note=%d mismatches=%d' % (done, rows, notes, bad)); return bad
 def main():
     n = int(sys.argv[1]) if len(sys.argv) > 1 else 3000
     seed = int(sys.argv[2]) if len(sys.argv) > 2 else 20261229
@@ -200,15 +306,19 @@ def main():
             m = model(rng); xs = [xml(rng, m), xml(rng, mutate(rng, m) if rng.random() < .9 else model(rng))]
             a, b = map(parse, xs); d = diff(a, b)
             stats['same' if not d else 'near' if len(d) <= 3 else 'far'] += 1
+            U = sorted(set(KEYS + list(NAMES) + CURVES + 'Highlights2012 LensProfileName CropBottom SaturationAdjustmentBlue GrayMixerBlue CameraProfileDigest Look'.split()) | set(a) | set(b))
+            exp_notes = [[[k, note(q, k)] for k in U] for q in (a, b)]
             exp = dict(keys=[sorted(a), sorted(b)], diff=d, delta={k: delta(a.get(k), b.get(k)) for k in d},
-                       groups=[[0, 1]] if not d else [[0], [1]], near=[[0, 1, d]] if 0 < len(d) <= 3 else [], touch=[touches(a), touches(b)],
+                       groups=[[0, 1]] if not d else [[0], [1]], near=[[0, 1, d]] if 0 < len(d) <= 3 and profile(a) == profile(b) else [], touch=[touches(a), touches(b)],
+                       notes=exp_notes, prof=[profile(a), profile(b)],
                        show=[{k: v[0][2] for k, v in s.items() if v[0][0] == ('=',)} for s in (a, b)])
-            got = pg.evaluate(JS, [xs])
+            got = pg.evaluate(JS, [xs, U])
             wrong = [k for k in exp if exp[k] != got[k]]
             if wrong:
                 bad += 1
                 if bad <= 3: print('MISMATCH', i, wrong, [(exp[k], got[k]) for k in wrong][:2], xs)
         bad += ui(br, rng)
+        bad += rows_check(br, rng, n)
         br.close()
     print('pairs=%d seed=%d mismatches=%d %s' % (n, seed, bad, stats))
     sys.exit(1 if bad else 0)

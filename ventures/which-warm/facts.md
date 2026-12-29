@@ -5,14 +5,15 @@ All web pages read 2026-12-29 through a page-fetch tool (some returned a stored 
 A wedding or portrait photographer with a folder full of "Warm v2 FINAL" and "Warm v2 FINAL 2" presets. (Our assumption from the brief; no customer interviews were done.)
 
 ## The one problem
-What is actually different between two .xmp presets, which are the same, and will applying one overwrite the exposure or white balance already set?
+What is actually different between two .xmp presets, which are the same, and does either one have exposure or white balance written in it?
 
 ## What the product does (tested in our app with preset files we wrote)
 - Choose or drag several .xmp files. They are read in the browser, not uploaded or changed.
 - Groups presets whose settings are identical, ignoring labels (names, group, cluster, UUID, description, copyright, contact, dates), and says which fields it ignored.
+- Labels profile files (PresetType Look) and does not count them as presets. Mask ID numbers are ignored when matching.
 - Lists near pairs (1 to 3 differences).
-- Side by side: plain setting names, both values, the difference for numbers; identical ones folded; a missing setting says "not in this preset (your photo's own value is left alone)".
-- Per preset: which areas the file contains, with "Replaces exposure" and "Replaces white balance" flags; unrecognised settings listed by raw name.
+- Side by side: plain setting names, both values, the difference for numbers; identical ones folded; a missing setting says "not written in this file", with a "may" or "set by" reason when a mode in the file (white balance mode, Auto Tone, old process fields, black and white, crop, lens profile, profile) could change it.
+- Per preset: which areas the file contains, with "File writes exposure / white balance" flags or a "may" reason; unrecognised settings listed by raw name.
 - Attribute style and element style, "+10" and "10", "0.50" and "0.5" count as the same.
 - Export CSV and text with the user's own "keep" ticks. It deletes no files.
 - Parsed settings saved in the browser; JSON backup and restore; Undo.
@@ -56,6 +57,8 @@ Different: many files at once, groups the identical ones, shows only what differ
 The app is neutral on purpose; design comes later.
 
 ## Limits
+- Not checked inside Lightroom. The page says so and tells people to try a preset on a copy first.
+- "May" notes are cautious rules, not confirmed behaviour.
 - .xmp only; up to 500 presets, 2 MB each.
 - Structure built from public documentation and our own test files; not yet checked against real exported presets.
 - Recognition of settings is by name; newer settings show as "Not recognised".

@@ -6,14 +6,21 @@ PAPER={'letter':(2159000,2794000),'a4':(2100000,2970000)}
 def fl(x): return math.floor(x)
 def near(u,st): return fl(F(u)/st+F(1,2))
 def down(u,st): return fl(F(u)/st)
-def dec(u,unit,isH=False):
+def ceil_(u,st): return math.ceil(F(u)/st-F(1,10**7))
+def dec(u,unit,isH=False,how=None):
     st=254 if unit=='in' else 1000
-    n=down(u,st) if isH else near(u,st)
+    n=down(u,st) if isH or how=='down' else ceil_(u,st) if how=='up' else near(u,st)
     return f'{n//1000}.{n%1000:03d} in' if unit=='in' else f'{n//10}.{n%10} mm'
 def frac(n):
     q=F(n,16); w=q.numerator//q.denominator; r=q-w
     if not r: return str(w)
     return (f'{w} ' if w else '')+f'{r.numerator}/{r.denominator}'
+def tapered(j):
+    extra=[j.get(k) for k in ('wtop','wbot') if j.get(k) is not None]
+    if not extra: return False
+    k=math.pi if j['mode']=='d' else 1
+    v=[x*k for x in extra+[j['measure']]]
+    return any(a-b>16000+1e-6 for a in v for b in v)
 def calc(j):
     C=math.pi*j['measure'] if j['mode']=='d' else j['measure']
     H=j['height']-j['top']-j['bottom']; x=j['extra']
@@ -37,12 +44,14 @@ def place(space,size,gap):
     return n
 def screen(s,j):
     r=calc(j)
-    if not r: return None
+    if not r or tapered(j): return None
     u=s['unit'];W=r['W'];H=r['H'];nh=down(H,15875)
-    out={'a-dec':dec(W,u)+' x '+dec(H,u,True),
-      'a-16':f'To the 1/16 in: {frac(near(W,15875))} x {frac(nh)} in'+(' (the height is under 1/16 in)' if nh==0 else ''),
+    how='up' if j['style']=='full' else 'down'; nw=(ceil_ if how=='up' else down)(W,15875)
+    out={'a-dec':dec(W,u,how=how)+' x '+dec(H,u,True),
+      'a-16':f'To the 1/16 in: {frac(nw)} x {frac(nh)} in'+(' (the width is under 1/16 in)' if nw==0 else '')+(' (the height is under 1/16 in)' if nh==0 else ''),
       'a-see':f"Seen straight on: the middle {dec(r['front'],u)} of the label shows. It looks {dec(r['look'],u)} wide.",
       'a-zone':f"Keep the name and key words in the middle {dec(r['zone'],u)} (looks {dec(r['zlook'],u)} wide). There the glass is turned 45 degrees or less from you."}
+    out['a-how']={'full':'Width rounds up, so it is never shorter than the distance around plus the overlap.','gap':'Width rounds down, so the gap is never smaller than you asked.','front':'Width rounds down, so it is never wider than you asked.'}[j['style']]+' Height rounds down, so it is never taller than the space.'
     if j['style']=='full': out['a-seam']=f"Seam: middle of the back. The ends overlap {dec(j['extra'],u)}."
     elif j['style']=='gap': out['a-seam']=f"Gap of {dec(j['extra'],u)} at the middle of the back."
     else: out['a-seam']=f"No seam. Each end is {fl(F(W)*180/F(r['C'])+F(1,2))} degrees round from the front."
@@ -69,11 +78,28 @@ def rand(rng):
     h=L(.3,12); style=rng.choice(['full','gap','front'])
     ex=L(0,min(1,C/IN/2)) if style=='full' else L(.02,C/IN*.95)
     j=dict(id='r1',name='R',mode=mode,measure=m,height=h,top=L(0,h/IN*.45),bottom=L(0,h/IN*.45),style=style,extra=ex)
+    for k in ('wtop','wbot'):
+        if rng.random()<.25: j[k]=max(1,m+rng.choice([0,0,15875,-15875,254,-254,int(rng.uniform(-6000,6000))])//(3 if mode=='d' else 1))
     s=dict(v=1,rev=0,unit=unit,paper=rng.choice(['letter','a4']),margin=L(0,1),space=L(0,.5),sel='r1',jars=[j])
     return s,j
-def imgtext(iw,ih,W,H,u):
+def rat(v): return f'{float(v):#.3g}' if v<1 else f'{float(v):.2f}'
+def svgsize(wa,ha,vb):
+    k={'':1.0,'px':1.0,'mm':96/25.4,'cm':96/2.54,'in':96.0,'pt':96/72,'pc':16.0,'em':16.0}
+    def one(t):
+        if t is None: return None
+        t=t.strip().lower(); unit=t[-2:] if t[-2:] in k else ''
+        num=t[:len(t)-len(unit)].strip()
+        if not num or any(c not in '0123456789.e+-' for c in num) or num[0] in '-e': return None
+        try: v=float(num)*k[unit]
+        except ValueError: return None
+        return v if 0<v<math.inf else None
+    w,h=one(wa),one(ha)
+    if w and h: return [w,h]
+    p=(vb or '').replace(',',' ').split()
+    return [float(p[2]),float(p[3])] if len(p)==4 and float(p[2])>0 and float(p[3])>0 else None
+def imgtext(iw,ih,W,H,u,how):
     s=(F(iw,ih)/(F(W)/F(H))-1)*100
     lim=min(F(iw)*IN/F(W),F(ih)*IN/F(H)); d=fl(lim)
     lvl='sharp enough (300 or more).' if d>=300 else 'may print a little soft (under 300).' if d>=200 else 'likely blurry (under 200). Use a bigger picture.'
-    mt='Its shape matches the label.' if abs(s)<=2 else f"Shape does not match. To fill the label it is {'squeezed narrower' if s>0 else 'stretched wider'} (difference {abs(float(s)):.1f}%). Make art {dec(W,u)} x {dec(H,u,True)}."
+    mt='Its shape matches the label.' if abs(s)<=2 else f"Shape does not match. Your picture is {rat(iw/ih)} times as wide as it is tall; the label is {rat(W/H)} times. To fill the label it would be stretched {'taller' if s>0 else 'wider'}. Make art {dec(W,u,how=how)} x {dec(H,u,True)}."
     return f'Picture: {iw} x {ih} pixels. {mt} {d} dpi at this size: {lvl}'

@@ -104,7 +104,7 @@ body>footer{display:none!important}
 <span class="local">Your sheet stays in this browser on this device.</span>
 </div>
 <h1>Where is it?</h1>
-<p class="lead hint">Write down where each of your parents' papers lives. Never write account numbers, ID numbers or passwords.</p>
+<p class="lead hint">Write down where each of your parents' papers lives. Never write account numbers, ID numbers or passwords. The sheet refuses what looks like a card, ID or account number or a password; it cannot catch everything.</p>
 <div class="demo" id="demo" hidden><span>This is an example sheet for made-up parents, so you can see how it works. Anything typed into it is cleared along with it.</span><button type="button" id="startown">Clear demo data</button></div>
 <p class="err" id="storeerr" role="alert"></p>
 <div class="work">
@@ -116,6 +116,7 @@ body>footer{display:none!important}
 <h2>Tell us what is missing</h2>
 <label class="f">Email<input type="email" name="email" required autocomplete="email"></label>
 <label class="f">Your note (please leave out private details)<input type="text" name="note" maxlength="500"></label>
+<p class="err noteerr" role="alert"></p>
 <label class="check"><input type="checkbox" name="consent" value="1" required><span>I agree to receive email updates about this project from Bluluma Design. I can unsubscribe at any time.</span></label>
 <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
 <button type="submit">Send note</button>
@@ -158,14 +159,55 @@ function parts(s){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');if(!m)return nul
 function dayNo(s){var p=parts(s);return Date.UTC(p[0],p[1]-1,p[2])/864e5}
 function nice(s){var p=parts(s);return p?['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][p[1]-1]+' '+p[2]+', '+p[0]:''}
 function dateError(s,label,noFuture){if(!s)return'';var p=parts(s);if(!p)return label+' is not a real date.';if(p[0]<2000||p[0]>2100)return label+' needs a year from 2000 to 2100.';if(noFuture&&dayNo(s)>dayNo(today()))return label+' cannot be in the future.';return''}
-/* Refuse anything shaped like a card, ID or account number, or a password. */
+/* A best-effort filter, not a guarantee: refuses what looks like a card, ID or account number or a password. */
 function secretError(text,allowPhone){
- var t=String(text).normalize('NFKC').replace(/[\u2010-\u2015\u2212]/g,'-');
- if(/\b(password|passcode|passwd|pwd|pin)\b\s*(is\b|:|=|#|-)?\s*\S*\d/i.test(t)||/\b(password|passcode|passwd|pwd)\b\s*(is\b|:|=)\s*\S+/i.test(t))return'That looks like a password or PIN. Write where to find it, never the code itself.';
- if(allowPhone)t=t.replace(/(^|[^\d])(\+?1[\s.\-]?)?(\([2-9]\d{2}\)|[2-9]\d{2})[\s.\-]?[2-9]\d{2}[\s.\-]?\d{4}(?![\s.\-]?\d)/g,'$1 phone ');
- t=t.replace(/\b(19|20)\d\d[\-\/.](0?[1-9]|1[0-2])[\-\/.](0?[1-9]|[12]\d|3[01])\b/g,' date ');
- if(/\d(?:[\s.\-_\/\\*]*\d){6,}/.test(t))return allowPhone?'That looks like a card, ID or account number, so it was not saved. A phone number with its area code is fine here.':'That looks like a card, ID or account number, so it was not saved. Phone numbers go in "Who to call".';
+ var NUM='That looks like a card, ID or account number, so it was not saved.',PW='That looks like a password or PIN, so it was not saved. Write where to find it, never the code itself.';
+ var t=String(text).normalize('NFKC').replace(/[\u2010-\u2015\u2212]/g,'-').replace(/[\u200b-\u200d\ufeff]/g,'');
+ var low=t.toLowerCase();
+ var PLACE=/^(in|on|at|inside|under|behind|near|with|by|book|notebook|list|manager|keeper|envelope|card|sheet|file|folder|binder|box|drawer|app|safe|word|words|hint|note|notes|page|reset|protected|kept|stored|written|lives|not|and|or|from|see|ask|located|somewhere|there|here|unknown)\b/;
+ var FILL=/^(is|are|was|for|to|the|a|an|of|her|his|their|my|our|mom's|dad's|wifi|wi-fi|email|laptop|phone|computer|ipad|bank|alarm|gate|door)\b[\s]*/;
+ /* password words: any value after them is refused */
+ var re=/\b(passwords?|passwd|passcodes?|passphrase|pwd|pw)(?![a-z])/g,m,rest,r,v;
+ while((m=re.exec(low))){
+  rest=low.slice(m.index+m[0].length).split(/[;.,](?:\s|$)|\n/)[0];
+  r=/(?:\bis\b|:|=)\s*(\S+)/.exec(rest);
+  if(r&&!PLACE.test(r[1])&&!FILL.test(r[1]))return PW;
+  v=rest.replace(/^[\s:=#\-"'(]+/,'');while(FILL.test(v))v=v.replace(FILL,'').replace(/^[\s:=#\-"'(]+/,'');
+  if(v&&!PLACE.test(v)&&/^[a-z0-9!@#$%^&*]/.test(v))return PW;
+ }
+ /* pin and code: refused when a number follows, or "is / :" and then a value */
+ re=/\b(pins?|codes?|combo|combination)(?![a-z])/g;
+ while((m=re.exec(low))){
+  if(/(postal|zip|area|dress)[\s\-]*$/.test(low.slice(0,m.index)))continue;
+  r=/^\s*(?:(?:no\.?|number)(?![a-z]))?\s*(is\b|:|=|#|-)?\s*(\S+)/.exec(low.slice(m.index+m[0].length));
+  if(r&&(/\d/.test(r[2])||(r[1]&&r[1]!=='-'&&!PLACE.test(r[2])&&!FILL.test(r[2]))))return PW;
+ }
+ if(/(密碼|密码)\s*(?:是|為|为|:|=)\s*(?![在放寫写收藏])\S/.test(t)||/(密碼|密码|帳號|账号|帐号|帳戶|账户|身分證|身份證|身分证|身份证|護照|护照|卡號|卡号)(?:字號|字号|號碼|号码|號|号)?\s*(?:是|為|为|:|=|#)?\s*[A-Za-z0-9!@#$%^&*]{3,}/.test(t))return PW;
+ /* ID words followed by a long value, and letter-plus-digit ID shapes */
+ if(/\b(passport|licen[cs]e|sin|ssn|id|account|acct|a\/c|health card|medicare|policy|card)\b\s*(?:(?:no\.?|number)(?![a-z]))?\s*(?:is\b|:|=|#)?\s*(?=[a-z]{0,3}[\s\-]?\d)[a-z]{0,3}[\s\-]?\d(?:[\s\-]?\d){4,}/.test(low))return NUM;
+ if(/(^|[^a-z])[a-z]{1,3}\d{6,}/.test(low)||/\b[A-Z]{1,2}[ \-]\d{6,}/.test(t))return NUM;
+ /* phone numbers, only where a phone belongs */
+ var bare=false;
+ if(allowPhone)t=t.replace(/\+?\(?\d(?:[\d \t.\-()]*\d)?/g,function(c){
+  var n=c.replace(/\D/g,'').length,sep=/\d[\s.\-()]+\d|\)/.test(c);
+  if(c.charAt(0)==='+'&&c.charAt(1)!=='0'&&n>=8&&n<=15)return' phone ';
+  if(sep&&/^(1[\s.\-]?)?(\([2-9]\d\d\)|[2-9]\d\d)[\s.\-]?[2-9]\d\d[\s.\-]?\d{4}$/.test(c))return' phone ';
+  if(sep&&/^\(?0\d{1,3}\)?[\s.\-]/.test(c)&&n>=9&&n<=11&&!/^\d{3}[\s.\-]\d{3}[\s.\-]\d{3}$/.test(c))return' phone ';
+  if(/^\d+$/.test(c)&&(n===10||(n===11&&c.charAt(0)==='1')))bare=true;
+  return c});
+ if(bare)return'Is this a phone number? Add spaces or dashes, like 604-555-0188 or 0912-345-678, and it can be saved.';
+ /* dates and year lists are not numbers to hide */
+ t=t.replace(/\b(19|20)\d\d[\-\/.](0?[1-9]|1[0-2])[\-\/.](0?[1-9]|[12]\d|3[01])\b/g,' date ').replace(/\b\d{1,2}[\-\/.]\d{1,2}[\-\/.](19|20)\d\d\b/g,' date ').replace(/\b(19|20)\d\d(?:\s*(?:,|-|\/|&|to|and)\s*(19|20)\d\d\b)+/g,' years ');
+ var runs=t.match(/\d(?:[\s,.\/\-_\\*·・、。|:'()#+]*\d)*/g)||[],i,parts;
+ for(i=0;i<runs.length;i++){
+  parts=runs[i].split(/,\s+|、\s*/);
+  if(parts.length>=3&&parts.every(function(p){return /^\d{3,4}$/.test(p)}))parts=[parts.join('')];
+  if(parts.some(function(p){return p.replace(/\D/g,'').length>=7}))return NUM+(allowPhone?' A phone number with its area code and dashes or spaces is fine here.':' Phone numbers go in "Who to call".');
+ }
  return''}
+/*END*/
+document.addEventListener('submit',function(e){var f=e.target;if(!f.matches('.bd form[data-signup]'))return;var n=f.elements.note,m=secretError(n.value,true);f.querySelector('.noteerr').textContent=m?'Your note was not sent. '+m.replace(', so it was not saved',''):'';if(m){e.preventDefault();e.stopImmediatePropagation();n.focus()}},true);
+document.addEventListener('input',function(e){if(e.target.name==='note'&&e.target.form)e.target.form.querySelector('.noteerr').textContent=''});
 function allDefs(){return BASE.concat(state.custom.map(function(c){return[c.id,c.group,c.name,'Where do you keep this: '+c.name+'?',50,true]}))}
 function rec(id){return state.items[id]||{status:'unknown',where:'',copy:'',call:'',renews:'',checked:''}}
 function blank(){return{v:1,demo:false,who:'',items:{},custom:[]}}
@@ -230,7 +272,7 @@ function groupView(){
  return h}
 function sheetView(){
  var h='<div class="noprint"><h2>Fridge sheet</h2><p class="hint">One page for the fridge or a folder. Blank lines are yours to fill in by hand. Anyone who sees the page can read where things are, so choose its spot with care.</p><label class="f" style="max-width:340px;margin-top:14px">Whose papers<input type="text" id="who" maxlength="40" value="'+esc(state.who)+'" placeholder="Mom and Dad" autocomplete="off"></label><p class="err" id="whoerr" role="alert"></p><p style="margin-top:12px"><button type="button" id="print">Print the sheet</button></p></div><div class="sheetbox"><div id="sheet">';
- h+='<h3>Where is it?'+(state.who?' '+esc(state.who):'')+(state.demo?' (example)':'')+'</h3><div>Printed '+nice(today())+'. Places only, no numbers or passwords. A memory aid, not legal advice.</div><table><colgroup><col style="width:23%"><col style="width:25%"><col style="width:19%"><col style="width:20%"><col style="width:13%"></colgroup><thead><tr><th>Paper</th><th>Where it is</th><th>Who has a copy</th><th>Who to call</th><th>Renews / checked</th></tr></thead><tbody>';
+ h+='<h3>Where is it?'+(state.who?' '+esc(state.who):'')+(state.demo?' (example)':'')+'</h3><div>Printed '+nice(today())+'. Meant for places, not numbers or passwords. A memory aid, not legal advice.</div><table><colgroup><col style="width:23%"><col style="width:25%"><col style="width:19%"><col style="width:20%"><col style="width:13%"></colgroup><thead><tr><th>Paper</th><th>Where it is</th><th>Who has a copy</th><th>Who to call</th><th>Renews / checked</th></tr></thead><tbody>';
  GROUPS.forEach(function(g){h+='<tr class="g"><td colspan="5">'+g[1]+'</td></tr>';allDefs().filter(function(d){return d[1]===g[0]}).forEach(function(d){var r=rec(d[0]);
   h+='<tr><td>'+esc(d[2])+'</td><td>'+(r.status==='found'?esc(r.where):r.status==='none'?'Doesn\'t exist':'<span class="blank">Don\'t know yet</span>')+'</td><td>'+esc(r.copy)+'</td><td>'+esc(r.call)+'</td><td>'+(r.renews?nice(r.renews)+'<br>':'')+(r.checked?'<span class="blank">ok '+nice(r.checked)+'</span>':'')+'</td></tr>'})});
  var chars=Object.keys(state.items).reduce(function(n,k){var r=state.items[k];return n+r.where.length+r.copy.length+r.call.length},0);

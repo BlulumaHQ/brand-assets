@@ -1,6 +1,6 @@
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Grandstander:wght@800&family=Figtree:wght@400;600;800&display=swap');
-.ob{--t:#C8371F;--i:#22252B;--m:#E8F0F4;--s:#C9D6DE;--d:'Grandstander','Trebuchet MS',sans-serif;background:var(--m);color:var(--i);font:400 17px/1.5 'Figtree','Segoe UI',sans-serif;min-height:100vh}
+.ob{--t:#C8371F;--i:#22252B;--m:#E8F0F4;--s:#C9D6DE;--d:'Grandstander','Trebuchet MS',sans-serif;background:var(--m);color:var(--i);font:400 17px/1.5 'Figtree','Segoe UI',sans-serif;min-height:100vh;overflow-wrap:anywhere}
 .ob *{box-sizing:border-box}
 .ob h1,.ob h2,.ob h3{font-family:var(--d);font-weight:800;line-height:1.15;margin:0}
 .ob h2{font-size:24px;margin:0 0 10px}.ob h3{font-size:18px}
@@ -38,7 +38,7 @@
 .ob .openhead strong{font-size:18px}
 .ob .need{color:var(--t);font-weight:800}
 .ob .who{display:grid;gap:0 28px;margin-top:8px}
-@media(min-width:900px){.ob .who{grid-template-columns:1fr 1.3fr}}
+@media(min-width:900px){.ob .who{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}}
 .ob .who ul{list-style:none;margin:0;padding:0}
 .ob .who li{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--s)}
 .ob .who h4{margin:8px 0 0;font-size:16px}
@@ -51,14 +51,29 @@
 .ob .tt td{border-top:2px solid var(--s);padding:6px 3px;vertical-align:middle}
 .ob .tt th:first-child,.ob .tt td:first-child{width:104px;position:sticky;left:0;background:#fff;z-index:2;font-weight:800;padding-left:0}
 .ob .lane{position:relative;height:46px;background:#f4f8fa;border-radius:6px;overflow:hidden}
-.ob .lane i{position:absolute;display:block;border-radius:4px;font-style:normal}
+.ob .lane i{position:absolute;display:block;left:var(--a);width:var(--w);border-radius:4px;font-style:normal}
 .ob .lane i.cls{top:0;bottom:0;background:repeating-linear-gradient(45deg,var(--s) 0 4px,#fff 4px 8px);border:1px solid #8da0ad}
 .ob .lane i.sh{top:11px;bottom:11px;background:var(--i)}
 .ob .lane i.off{inset:0;background:var(--s);font-size:13px;font-weight:600;padding:12px 6px}
 .ob .cap{font-size:13px;line-height:1.3;min-height:17px;font-weight:600;white-space:nowrap;overflow:hidden}
+@media(max-width:700px){
+ .ob #timetable{padding:12px 8px}
+ .ob table.tt{min-width:0}
+ .ob .tt th{font-size:13px;line-height:1.25;text-align:center;padding:4px 0}
+ .ob .tt th span{display:block}
+ .ob .tt td{padding:4px 1px;font-size:13px;line-height:1.25}
+ .ob .tt th:first-child,.ob .tt td:first-child{width:50px;text-align:left}
+ .ob .lane{height:72px}
+ .ob .lane i.cls,.ob .lane i.sh{left:0;right:0;width:auto;top:var(--a);bottom:auto;height:var(--w)}
+ .ob .lane i.sh{left:7px;right:7px;border-bottom:1px solid #fff}
+ .ob .lane i.off{width:auto;font-size:11px;line-height:1.2;padding:4px 1px;text-align:center;overflow-wrap:normal}
+ .ob .cap{display:none}
+ }
+.ob .wd-k .pt{display:none}
+@media(max-width:700px){.ob .wd-k .pt{display:inline}.ob .wd-k .wd{display:none}}
 .ob .key{display:flex;flex-wrap:wrap;gap:16px;font-size:16px;margin-top:8px}
-.ob .key span::before{content:'';display:inline-block;width:18px;height:14px;margin-right:6px;border-radius:3px;background:var(--i)}
-.ob .key span.k2::before{background:repeating-linear-gradient(45deg,var(--s) 0 3px,#fff 3px 6px);border:1px solid #8da0ad}
+.ob .key>span::before{content:'';display:inline-block;width:18px;height:14px;margin-right:6px;border-radius:3px;background:var(--i)}
+.ob .key>span.k2::before{background:repeating-linear-gradient(45deg,var(--s) 0 3px,#fff 3px 6px);border:1px solid #8da0ad}
 .ob .days{display:grid;gap:8px}
 @media(min-width:1100px){.ob .days{grid-template-columns:repeat(7,1fr)}}
 .ob .day{background:#fff;border-radius:12px;padding:10px}
@@ -109,7 +124,7 @@
 <div id="v-settings" hidden>
 <section class="panel"><h2>Rest between close and open</h2>
 <label class="f" style="max-width:260px">Hours of rest you want<input id="rest" type="number" min="0" max="24" step="0.5" inputmode="decimal"></label><span class="err" id="restErr"></span>
-<p>Offbell warns you when someone has less than this between a shift on one day and a shift on the next. Rules on breaks, rest and young workers differ by place. Check your local labour rules.</p></section>
+<p>Offbell warns you when someone has less than this between a shift on one day and a shift on the next. Rules on breaks, rest and young workers differ by place. Check your local labour rules. Nights when the clocks change are counted in real hours.</p></section>
 <section class="panel"><h2>New semester</h2><p>Remove every class time and keep people, roles and shifts. Then type in the new timetables.</p><button data-a="semester">Remove all class times</button></section>
 <section class="panel"><h2>Your data</h2><p>Everything stays on this device, in this browser. Nothing is uploaded. Save a backup file before you clear your browser or switch phones.</p>
 <div class="row"><button data-a="export">Export backup</button><label class="f">Import a backup file<input type="file" id="imp" accept=".json,application/json"></label></div><span class="err" id="impErr"></span>
@@ -126,6 +141,7 @@
 </main>
 <div class="dock" id="dock"><button class="pri" data-a="fill">Fill what you can</button><button data-a="copy">Copy for chat</button></div>
 <div class="toast" id="toast" role="status" hidden><span id="tmsg"></span><button id="undo" data-a="undo" hidden>Undo</button></div>
+<div class="toast" id="ccheck" role="alertdialog" aria-labelledby="cmsg" hidden style="flex-wrap:wrap"><span id="cmsg"></span><span class="row"><button data-a="copyanyway">Copy anyway</button><button data-a="seeproblems">Check first</button></span></div>
 <div id="print"></div>
 </div>
 <script>
@@ -175,14 +191,15 @@ function reasons(p,sh,wk){
  var would=total(p.id,wk)+(assigned(wk,sh.id).indexOf(p.id)>-1?0:len(sh));
  if(would>p.max+1e-9)out.push({k:'max',t:'Would be '+hrs(would)+' h, max is '+hrs(p.max)+' h'});
  if(S.rest>0){
-  var start=sh.day*1440+a,end=sh.day*1440+b;
+  /* real elapsed time, so a daylight saving night counts its true length */
+  var at=function(w,day,m){var x=pdate(addDays(w,day));return new Date(x.getFullYear(),x.getMonth(),x.getDate(),0,m).getTime()};
+  var start=at(wk,sh.day,a),end=at(wk,sh.day,b);
   [-7,0,7].forEach(function(off){
    var w=addDays(wk,off);
    shiftsOf(p.id,w).forEach(function(s){
     var day=s.day+off;if(day===sh.day)return;
     if(Math.abs(day-sh.day)>1)return;
-    var os=day*1440+mins(s.start),oe=day*1440+mins(s.end);
-    var gap=day<sh.day?(start-oe)/60:(os-end)/60;
+    var gap=day<sh.day?(start-at(w,s.day,mins(s.end)))/36e5:(at(w,s.day,mins(s.start))-end)/36e5;
     if(gap<S.rest)out.push({k:'rest',t:'Only '+hrs(gap)+' h rest '+(day<sh.day?'after '+DAYS[(s.day+7)%7]+' ends at '+clock(mins(s.end)):'before '+DAYS[s.day]+' starts at '+clock(mins(s.start)))+', you set '+hrs(S.rest)+' h'});
    });
   });
@@ -244,6 +261,17 @@ function clean(o){
  Object.keys(o.weeks).forEach(function(w){var x=pdate(w);if(!x||monday(x)!==w)return;var out={};Object.keys(o.weeks[w]||{}).forEach(function(sid){if(!sids[sid]||!Array.isArray(o.weeks[w][sid]))return;out[sid]=o.weeks[w][sid].filter(function(p,i,a){return ids[p]&&a.indexOf(p)===i})});d.weeks[w]=out});
  return d;
 }
+/* an imported file with an impossible number is refused, not silently corrected */
+function badValue(o){
+ function out(x,a,b,whole){return typeof x!=='number'||!(x>=a&&x<=b)||(whole&&x%1!==0)}
+ var i,p,s;
+ if(o.rest!==undefined&&out(o.rest,0,24))return 'The rest hours are '+JSON.stringify(o.rest)+'. They must be 0 to 24.';
+ for(i=0;i<o.people.length;i++){p=o.people[i];
+  if(out(p.max,1,80))return p.name.slice(0,40)+' has '+JSON.stringify(p.max===undefined?'no value':p.max)+' as most hours a week. It must be 1 to 80.';
+  if(p.travel!==undefined&&out(p.travel,0,240))return p.name.slice(0,40)+' has '+JSON.stringify(p.travel)+' as minutes to the shop. It must be 0 to 240.'}
+ for(i=0;i<o.shifts.length;i++){s=o.shifts[i];if(out(s.need,1,20,true))return 'A '+DAYS[s.day]+' shift needs '+JSON.stringify(s.need===undefined?'no value':s.need)+' people. It must be a whole number from 1 to 20.'}
+ return '';
+}
 var S=blank(),storeOk=true,loadBad=false;
 function load(){var raw=null;try{raw=localStorage.getItem(KEY)}catch(e){storeOk=false}
  if(raw===null)return sampleData();
@@ -296,8 +324,8 @@ function renderWeek(){
  var lo=420,hi=1320;
  S.shifts.forEach(function(s){lo=Math.min(lo,mins(s.start));hi=Math.max(hi,mins(s.end))});
  S.people.forEach(function(p){p.classes.forEach(function(c){lo=Math.min(lo,mins(c.start));hi=Math.max(hi,mins(c.end))})});
- function pos(a,b){return 'left:'+((a-lo)/(hi-lo)*100).toFixed(2)+'%;width:'+((b-a)/(hi-lo)*100).toFixed(2)+'%'}
- o+='<section class="panel" id="timetable"><h2>Shifts around classes</h2><div class="scroll"><table class="tt"><thead><tr><th>Name</th>'+DAYS.map(function(d,i){return '<th>'+d+' '+pdate(addDays(week,i)).getDate()+'</th>'}).join('')+'</tr></thead><tbody>';
+ function pos(a,b){return '--a:'+((a-lo)/(hi-lo)*100).toFixed(2)+'%;--w:'+((b-a)/(hi-lo)*100).toFixed(2)+'%'}
+ o+='<section class="panel" id="timetable"><h2>Shifts around classes</h2><div class="scroll"><table class="tt"><thead><tr><th>Name</th>'+DAYS.map(function(d,i){return '<th><span>'+d+'</span> <span>'+pdate(addDays(week,i)).getDate()+'</span></th>'}).join('')+'</tr></thead><tbody>';
  S.people.forEach(function(p){
   o+='<tr><td>'+esc(p.name)+'</td>';
   for(var d=0;d<7;d++){var date=addDays(week,d),off=p.off.filter(function(f){return f.date===date})[0],mine=shiftsOf(p.id,week).filter(function(s){return s.day===d});
@@ -306,7 +334,7 @@ function renderWeek(){
   }
   o+='</tr>';
  });
- o+='</tbody></table></div><div class="key"><span>Shift</span><span class="k2">Class</span><em class="muted">Each box runs from '+clock(lo)+' to '+clock(hi)+'.</em></div></section>';
+ o+='</tbody></table></div><div class="key"><span>Shift</span><span class="k2">Class</span><em class="muted wd-k">Each box runs from '+clock(lo)+' to '+clock(hi)+'<span class="wd">, left to right.</span><span class="pt">, top to bottom. Shift times are listed under “The week by day”.</span></em></div></section>';
  /* day list */
  o+='<section><h2>The week by day</h2><p class="muted">Tap a name to take them off.</p><div class="days">';
  for(var d=0;d<7;d++){
@@ -354,6 +382,7 @@ function renderShifts(){
  $('#slist').innerHTML='<h2>Your weekly shifts ('+l.length+')</h2>'+(l.length?l.map(function(s){return '<div class="item"><span><strong>'+label(s)+'</strong></span><span class="row" style="align-items:center">People needed <input type="number" data-need="'+s.id+'" value="'+s.need+'" aria-label="People needed for '+label(s)+'" style="width:80px"><button class="quiet" data-a="delshift" data-s="'+s.id+'">Delete</button></span></div>'}).join(''):'<p>No shifts yet.</p>');
 }
 function render(){
+ $('#ccheck').hidden=true;
  ['week','team','shifts','settings'].forEach(function(t){$('#v-'+t).hidden=t!==tab});
  root.querySelectorAll('[data-tab]').forEach(function(b){b.setAttribute('aria-selected',b.dataset.tab===tab)});
  $('#sample').hidden=!S.sample;
@@ -380,7 +409,9 @@ root.addEventListener('click',function(e){
  else if(a==='assign'){change(person(p).name+' added.',function(){put(week,s,p)})}
  else if(a==='unassign'){change(person(p).name+' taken off.',function(){S.weeks[week][s]=S.weeks[week][s].filter(function(x){return x!==p})})}
  else if(a==='fill'){note='';var n;change('',function(){n=fill(week)});var left=openSpots(week).length;toast(n?'Filled '+n+(n===1?' spot':' spots')+(left?'. '+left+(left===1?' shift':' shifts')+' still open.':'.'):'Nobody is free for the open spots. See the reasons under each shift.',n>0)}
- else if(a==='copy')copy();
+ else if(a==='copy'){var np=problems(week).length;if(!np){copy();return}$('#toast').hidden=true;$('#cmsg').textContent=np+(np===1?' thing needs':' things need')+' checking before you send this week.';$('#ccheck').hidden=false}
+ else if(a==='copyanyway'){$('#ccheck').hidden=true;copy()}
+ else if(a==='seeproblems'){$('#ccheck').hidden=true;var pl=$('#problems');if(pl)pl.scrollIntoView({block:'center'})}
  else if(a==='print'){renderPrint();window.print()}
  else if(a==='copylast'){var prev=addDays(week,-7),added=0,skip=[];
   change('',function(){S.shifts.slice().sort(function(x,y){return x.day-y.day||mins(x.start)-mins(y.start)}).forEach(function(sh){assigned(prev,sh.id).forEach(function(pid){if(assigned(week,sh.id).indexOf(pid)>-1||assigned(week,sh.id).length>=sh.need)return;var r=reasons(person(pid),sh,week);if(r.length)skip.push(person(pid).name+', '+label(sh)+': '+r[0].t);else{put(week,sh.id,pid);added++}})})});
@@ -449,7 +480,7 @@ root.addEventListener('change',function(e){
  if(t.id==='rest'){var v=+t.value;if(t.value===''||!(v>=0&&v<=24)){$('#restErr').textContent='Enter 0 to 24 hours. Still using '+S.rest+'.';return}S.rest=v;save();toast('Saved.')}
  else if(t.dataset.need){var n=+t.value,id=t.dataset.need;if(!(n>=1&&n<=20)||n%1){toast('People needed must be a whole number from 1 to 20.');render();return}change('Saved.',function(){S.shifts.forEach(function(s){if(s.id===id)s.need=n})})}
  else if(t.id==='imp'){var file=t.files[0];if(!file)return;var fr=new FileReader();
-  fr.onload=function(){var d;try{if(file.size>2e6)throw 0;d=clean(JSON.parse(fr.result))}catch(x){$('#impErr').textContent='That file is not an Offbell backup. Nothing was changed.';t.value='';return}
+  fr.onload=function(){var d,o,why;try{if(file.size>2e6)throw 0;o=JSON.parse(fr.result);d=clean(o);why=badValue(o);if(why){$('#impErr').textContent=why+' Nothing was changed.';t.value='';return}}catch(x){$('#impErr').textContent='That file is not an Offbell backup. Nothing was changed.';t.value='';return}
    if(S.people.length&&!S.sample&&!confirm('Replace what is on this device with the backup?')){t.value='';return}
    note='';week=monday(new Date());tab='week';t.value='';change('Backup loaded.',function(){S=d})};
   fr.readAsText(file)}

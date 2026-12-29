@@ -68,6 +68,13 @@
 .kf .modal .top,.kf .modal .bot{padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between}
 .kf .modal .stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:var(--tan);padding:8px}
 .kf .modal canvas{max-width:100%;max-height:100%;touch-action:pinch-zoom;cursor:crosshair;background:#fff;box-shadow:0 0 0 1px #8b8474}
+@media(orientation:landscape) and (max-height:520px){
+.kf .modal{display:grid;grid-template-columns:184px minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+.kf .modal .top{grid-column:1;grid-row:1;flex-direction:column;align-items:stretch;justify-content:flex-start;overflow:auto;font-size:16px}
+.kf .modal .bot{grid-column:1;grid-row:2;flex-direction:column;align-items:stretch}
+.kf .modal .bot .two{flex-direction:column;align-items:stretch}
+.kf .modal .stage{grid-column:2;grid-row:1/3;min-width:0;padding:4px}
+}
 .kf .toast{position:fixed;left:12px;right:12px;bottom:82px;max-width:460px;margin:0 auto;background:var(--ink);color:var(--paper);padding:10px 14px;display:flex;gap:12px;align-items:center;justify-content:space-between;z-index:10}
 .kf .toast button{color:var(--paper);border-color:var(--paper)}
 </style>
@@ -226,10 +233,10 @@ function mine(){var o={};for(var k in S)o[k]=S[k];if(sample)for(var f in SAMPLE)
 function save(){if(booting)return;try{var o=mine();o.sampleGone=!sample;localStorage.setItem(KEY,JSON.stringify(o))}catch(e){msg('This browser would not save your typed details. They will be gone when you close the page.')}}
 
 /* ---------- messages ---------- */
-function msg(text,note){var li=el('li',note?{'class':'note'}:{},[el('span',{text:text})]);li.appendChild(el('button',{type:'button',text:'OK',on:{click:function(){li.remove()}}}));$('msgs').appendChild(li);while($('msgs').children.length>5)$('msgs').firstChild.remove();if(!note&&li.scrollIntoView)li.scrollIntoView({block:'nearest'});return li}
+function msg(text,note){var li=el('li',note?{'class':'note'}:{},[el('span',{text:text})]);li.appendChild(el('button',{type:'button',text:'OK',on:{click:function(){li.remove()}}}));var box=$('msgs');box.appendChild(li);var old=box.querySelectorAll('li:not(.ask)');for(var i=0;i<old.length-5;i++)old[i].remove();if(!note&&!box.querySelector('.ask')&&li.scrollIntoView)li.scrollIntoView({block:'nearest'});return li}
 function askPassword(name,wrong){return new Promise(function(res){
  var inp=el('input',{type:'password','aria-label':'Password for '+name,autocomplete:'off'});
- var li=el('li',{},[el('span',{text:(wrong?'That password did not open ':'This PDF needs a password: ')+name+'. It is used here in your browser and is not saved.'}),inp]);
+ var li=el('li',{'class':'ask'},[el('span',{text:(wrong?'That password did not open ':'This PDF needs a password: ')+name+'. It is used here in your browser and is not saved.'}),inp]);
  function done(v){li.remove();res(v)}
  inp.addEventListener('keydown',function(e){if(e.key==='Enter')done(inp.value)});
  li.appendChild(el('button',{type:'button','class':'primary',text:'Open it',on:{click:function(){done(inp.value)}}}));
@@ -347,7 +354,7 @@ function checkDate(){
  return '';
 }
 function limitBytes(){if(S.limit==='0')return 0;if(S.limit!=='custom')return Number(S.limit)*1e6;var v=Number(S.custom);return S.custom!==''&&v>=0.2&&v<=100?Math.round(v*1e6):-1}
-function niceDate(v){if(!v)return 'Not given';var m=v.split('-').map(Number);return new Date(m[0],m[1]-1,m[2]).toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})}
+function niceDate(v){var m=v.split('-').map(Number);return new Date(m[0],m[1]-1,m[2]).toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})}
 function problems(){
  var e={name:S.name.trim()?'':'Type your name. It goes on the cover page.',address:S.address.trim()?'':'Type the address you are applying for.',date:checkDate(),limit:limitBytes()<0?'Type a limit from 0.2 to 100 MB.':''};
  $('eName').textContent=e.name;$('eAddress').textContent=e.address;$('eDate').textContent=e.date;$('eLimit').textContent=e.limit;
@@ -385,8 +392,8 @@ async function coverPage(doc,font,bold){
  var y=await write(doc,p,bold,S.name.trim(),54,668,30,504,ink);
  y-=22;p.drawText('Address applied for',{x:54,y:y,size:12,font:bold,color:ink});
  y=await write(doc,p,font,S.address.trim(),54,y-20,15,504,ink);
- y-=12;p.drawText('Move-in date',{x:54,y:y,size:12,font:bold,color:ink});
- y=await write(doc,p,font,niceDate(S.moveIn),54,y-20,15,504,ink);
+ if(S.moveIn){y-=12;p.drawText('Move-in date',{x:54,y:y,size:12,font:bold,color:ink});
+  y=await write(doc,p,font,niceDate(S.moveIn),54,y-20,15,504,ink)}
  y-=30;p.drawText('Contents',{x:54,y:y,size:18,font:bold,color:ink});y-=12;
  p.drawRectangle({x:54,y:y,width:504,height:1.5,color:ink});y-=24;
  contents().forEach(function(c){p.drawText(c.title,{x:54,y:y,size:13,font:font,color:ink});var n=c.from===c.to?'page '+c.from:'pages '+c.from+' to '+c.to;p.drawText(n,{x:558-font.widthOfTextAtSize(n,13),y:y,size:13,font:font,color:ink});p.drawRectangle({x:54,y:y-9,width:504,height:.6,color:R(.85,.835,.78)});y-=28});
@@ -471,13 +478,16 @@ function showSize(){
 }
 function fileName(){var n=S.name.trim().replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-+|-+$/g,'').slice(0,40);return sample?'SAMPLE-rental-application.pdf':'Rental-application'+(n?'-'+n:'')+'.pdf'}
 function saveBlob(data,name,type){var a=el('a',{href:URL.createObjectURL(new Blob([data],{type:type})),download:name});document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},30000)}
+var saving=false;
 async function download(){
+ if(saving)return;
  if(problems()){changed();return}
+ saving=true;
  $('download').disabled=$('download2').disabled=true;
  var ver=version;
  for(var i=0;i<3&&!(built&&built.ver===version);i++){clearTimeout(timer);await run()}
- $('download').disabled=$('download2').disabled=false;
  if(built&&built.ver===version)saveBlob(built.bytes,fileName(),'application/pdf');
+ setTimeout(function(){saving=false;$('download').disabled=$('download2').disabled=!!problems()||loading>0},1500);
 }
 
 /* ---------- screen ---------- */
@@ -490,7 +500,7 @@ function summary(){
  var pv=$('preview');pv.textContent='';
  pv.appendChild(el('b',{'class':'t',text:sample?'SAMPLE rental application':'Rental application'}));
  pv.appendChild(el('div',{'class':'who',text:S.name.trim()||'Your name'}));
- var dl=el('dl');[['Address applied for',S.address.trim()||'Not typed yet'],['Move-in date',checkDate()?'Check the date':niceDate(S.moveIn)]].forEach(function(r){dl.appendChild(el('dt',{text:r[0]}));dl.appendChild(el('dd',{text:r[1]}))});pv.appendChild(dl);
+ var dl=el('dl');[['Address applied for',S.address.trim()||'Not typed yet'],['Move-in date',checkDate()?'Check the date':S.moveIn?niceDate(S.moveIn):'']].filter(function(r){return r[1]}).forEach(function(r){dl.appendChild(el('dt',{text:r[0]}));dl.appendChild(el('dd',{text:r[1]}))});pv.appendChild(dl);
  var ol=el('ol');contents().forEach(function(c){ol.appendChild(el('li',{},[el('span',{text:c.title}),el('span',{text:range(c)})]))});
  if(!ol.children.length)ol.appendChild(el('li',{text:'No pages yet'}));pv.appendChild(ol);
 }
@@ -534,13 +544,30 @@ function render(){
 var pickSlot='other';
 
 /* ---------- black-out editor ---------- */
-var M=null;
-async function openModal(p){
+var M=null, opening=0, goingBack=false, pendingPush=null;
+/* the black-out screen gets its own history entry, so the Back button only closes it */
+function pushEntry(id){if(goingBack)pendingPush=id;else history.pushState({kfModal:id},'')}
+function stepBack(){goingBack=true;history.back()}
+function dismissModal(){closeModal();if(!goingBack&&history.state&&history.state.kfModal)stepBack()}
+window.addEventListener('popstate',function(e){
+ if(goingBack){goingBack=false;if(pendingPush){history.pushState({kfModal:pendingPush},'');pendingPush=null}return}
+ var id=e.state&&e.state.kfModal;
+ if(!id)return closeModal();
+ var p=pages.filter(function(q){return q.id===id})[0];
+ if(!p)return stepBack();
+ if(!$('modal').hidden&&M&&M.p!==p)closeModal();
+ openModal(p,true);
+});
+/* files are never saved, so warn before leaving or reloading while the user's own files are here */
+window.addEventListener('beforeunload',function(e){if(loading>0&&!booting||pages.some(function(p){return files[p.file]&&!files[p.file].sample})){e.preventDefault();e.returnValue=''}});
+async function openModal(p,fromHistory){
+ if(!$('modal').hidden)return;
+ var token=++opening,opener=document.activeElement;if(!fromHistory)pushEntry(p.id);
  var cv=$('mCanvas');$('modal').hidden=false;cv.width=cv.height=1;$('mCount').textContent='Loading the page...';document.body.style.overflow='hidden';
- var base=await renderPage(p,1600,false);M={p:p,base:base,drag:null,opener:document.activeElement};cv.width=base.width;cv.height=base.height;paint();$('mDone').focus();
+ $('mDone').focus();var base=await renderPage(p,1600,false);if(token!==opening)return;M={p:p,base:base,drag:null,opener:opener};cv.width=base.width;cv.height=base.height;paint();$('mDone').focus();
 }
 function paint(){if(!M)return;var cv=$('mCanvas'),x=cv.getContext('2d');x.drawImage(M.base,0,0);burn(cv,M.p.boxes.concat(M.drag?[M.drag]:[]));var n=M.p.boxes.length;$('mCount').textContent=n+(n===1?' box':' boxes')+' on this page';$('mUndo').disabled=$('mClear').disabled=!n}
-function closeModal(){$('modal').hidden=true;document.body.style.overflow='';if(!M)return;var id=M.p.id;M.p.thumb=null;M=null;render();changed();var b=document.querySelector('[data-page="'+id+'"] button');if(b)b.focus()}
+function closeModal(){if($('modal').hidden)return;opening++;pendingPush=null;$('modal').hidden=true;document.body.style.overflow='';if(!M)return;var id=M.p.id;M.p.thumb=null;M=null;render();changed();var b=document.querySelector('[data-page="'+id+'"] button');if(b)b.focus()}
 (function(){
  var cv=$('mCanvas'),start=null;
  function pt(e){var r=cv.getBoundingClientRect();return{x:Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),y:Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))}}
@@ -549,10 +576,10 @@ function closeModal(){$('modal').hidden=true;document.body.style.overflow='';if(
  cv.addEventListener('pointerup',function(){if(!M)return;var d=M.drag;start=null;M.drag=null;if(d&&d.w>.008&&d.h>.004){M.p.boxes.push(d);version++;built=null}paint()});
  cv.addEventListener('pointercancel',function(){start=null;if(M){M.drag=null;paint()}});
 })();
-$('mDone').onclick=closeModal;
-$('mUndo').onclick=function(){M.p.boxes.pop();version++;built=null;paint()};
-$('mClear').onclick=function(){M.p.boxes=[];version++;built=null;paint()};
-document.addEventListener('keydown',function(e){if(e.key==='Escape'&&M)closeModal()});
+$('mDone').onclick=dismissModal;
+$('mUndo').onclick=function(){if(!M)return;M.p.boxes.pop();version++;built=null;paint()};
+$('mClear').onclick=function(){if(!M)return;M.p.boxes=[];version++;built=null;paint()};
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('modal').hidden)dismissModal()});
 
 /* ---------- wiring ---------- */
 function fillForm(){$('name').value=S.name;$('address').value=S.address;$('moveIn').value=S.moveIn;$('limit').value=S.limit;$('custom').value=S.custom;$('numbers').checked=S.numbers;$('customBox').hidden=S.limit!=='custom'}
@@ -578,6 +605,9 @@ $('wipe').onclick=function(){
 };
 document.addEventListener('dragover',function(e){e.preventDefault()});
 document.addEventListener('drop',function(e){e.preventDefault();if(e.dataTransfer&&e.dataTransfer.files.length)msg('Drop the file onto one of the numbered parts, so Keyfold knows what it is.')});
+
+/* reloaded while the black-out screen was open: drop its leftover history entry */
+if(history.state&&history.state.kfModal)stepBack();
 
 (async function(){
  var had=load();

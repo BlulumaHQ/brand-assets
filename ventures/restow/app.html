@@ -17,7 +17,7 @@ button.pri{background:var(--p);border-color:var(--p);color:#fff}
 button.quiet{border-color:var(--g)}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--p);outline-offset:2px}
 input,select,textarea{min-height:44px;border:2px solid #8C87A0;border-radius:4px;padding:6px 10px;background:var(--c);width:100%;min-width:0}
-input[type=checkbox]{width:24px;height:24px;min-height:0;accent-color:var(--p)}
+input[type=checkbox]{width:24px;height:24px;min-height:0;flex-shrink:0;accent-color:var(--p)}
 label{font-weight:600;display:block}
 .note{color:var(--mut)}
 .sample{background:var(--ink);color:#fff;padding:10px 14px;border-radius:4px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px}
@@ -94,7 +94,7 @@ textarea.out{min-height:200px;font:15px/1.4 ui-monospace,monospace}
 "use strict";
 var KEY='restow:data:v1',MAX=100000,MATS=['Copper','PEX','PVC','Brass','Other'],UNITS=['each','ft','box'];
 var $=function(s){return document.querySelector(s)},view=$('#view');
-var S,tab='load',undoState=null,toastT,ui={van:null,countLoc:null,job:'',date:'',used:{},counts:{},edit:null,q:'',logAll:false};
+var S,tab='load',undoState=null,toastT,ui={van:null,uVan:null,countLoc:null,job:'',date:'',used:{},counts:{},edit:null,q:'',logAll:false};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function r2(n){return Math.round(n*100)/100}
 function uid(){return 'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
@@ -179,11 +179,13 @@ function plan(){
   var list=Object.keys(buy).map(function(id){return {p:part(id),qty:buy[id]}}).sort(function(a,b){return a.p.supplier.localeCompare(b.p.supplier)||label(a.p).localeCompare(label(b.p))});
   return {vans:vans,buy:list};
 }
+function vanShelf(s){s=String(s).trim();return /^\d+$/.test(s)?'Shelf '+s:s}
+function shopShelfName(s){s=String(s).trim();return /^\d+$/.test(s)?'Shop shelf '+s:/^shop\b/i.test(s)?s:'Shop '+s}
 function listText(){
   var pl=plan(),o=['Restow list, '+today()+(S.sample?' (SAMPLE DATA)':'')];
   pl.vans.forEach(function(g){
     o.push('','LOAD '+g.van.name.toUpperCase());var any=false;
-    g.rows.forEach(function(r){if(r.take>0){any=true;o.push('[ ] '+fq(r.take,r.p.unit)+'  '+label(r.p)+'  >  '+(r.s.shelf||'no shelf')+(r.p.shopShelf?'  (from '+r.p.shopShelf+')':''))}});
+    g.rows.forEach(function(r){if(r.take>0){any=true;o.push('[ ] '+fq(r.take,r.p.unit)+'  '+label(r.p)+':  '+(r.s.shelf?'to '+vanShelf(r.s.shelf):'no van shelf set')+(r.p.shopShelf?', from '+shopShelfName(r.p.shopShelf):''))}});
     if(!any)o.push('Nothing to take from the shop.');
   });
   o.push('','BUY');
@@ -228,14 +230,14 @@ V.load=function(){
     if(!g.rows.length)h+='<div class="row" style="grid-template-columns:1fr">Every bin is at its level. Nothing to load.</div>';
     var last=null;
     g.rows.forEach(function(r){
-      if(r.s.shelf!==last){last=r.s.shelf;h+='<div class="shelfname">'+esc(last||'No shelf set')+'</div>'}
-      h+='<div class="row"><div class="qty">'+(r.take>0?r.take:0)+'<small>'+esc(r.p.unit)+'</small></div><div><div class="pname">'+esc(label(r.p))+'</div><div class="meta">on van '+r.s.onHand+' of '+r.s.should+(r.take>0&&r.p.shopShelf?' · from '+esc(r.p.shopShelf):'')+'</div>'+(r.short>0?'<div class="buy">Shop is short, buy '+esc(fq(r.short,r.p.unit))+'</div>':'')+'</div>'+
+      if(r.s.shelf!==last){last=r.s.shelf;h+='<div class="shelfname">'+esc(vanShelf(last)||'No shelf set')+'</div>'}
+      h+='<div class="row"><div class="qty">'+(r.take>0?r.take:0)+'<small>'+esc(r.p.unit)+'</small></div><div><div class="pname">'+esc(label(r.p))+'</div><div class="meta">on van '+r.s.onHand+' of '+r.s.should+(r.take>0&&r.p.shopShelf?' · from '+esc(shopShelfName(r.p.shopShelf)):'')+'</div>'+(r.short>0?'<div class="buy">Shop is short, buy '+esc(fq(r.short,r.p.unit))+'</div>':'')+'</div>'+
       (r.take>0?'<button type="button" data-loaded="'+esc(g.van.id)+'|'+esc(r.p.id)+'" aria-label="Loaded '+esc(label(r.p))+'">Loaded</button>':'<span></span>')+'</div>';
     });
     h+='</div>';
     if(takes.length>1)h+='<div class="actions"><button type="button" class="pri" data-loadall="'+esc(g.van.id)+'">Mark all of '+esc(g.van.name)+' loaded</button></div>';
   });
-  h+='<div class="strip"><h2>Buy</h2><span>shop is short</span></div><div class="shelf">';
+  h+='<div class="strip"><h2>Buy</h2><span>'+(pl.buy.length?'shop is short':'nothing to buy')+'</span></div><div class="shelf">';
   if(!pl.buy.length)h+='<div class="row" style="grid-template-columns:1fr">The shop shelf covers everything.</div>';
   var cost=0,unpriced=false;
   pl.buy.forEach(function(b){
@@ -254,18 +256,18 @@ V.load=function(){
 };
 V.used=function(){
   if(!S.parts.length)return noParts();
-  if(!van(ui.van))ui.van=S.vans[0].id;
-  var lines=vanLines(ui.van),q=ui.q.toLowerCase();
-  var h='<div class="form two"><label>Van'+vanSelect('uVan',ui.van)+'</label><label>Date<input type="date" id="uDate" min="2000-01-01" max="2100-12-31" value="'+esc(ui.date||today())+'"><span class="err" id="eDate"></span></label><label class="wide">Job (address or name)<input id="uJob" maxlength="100" value="'+esc(ui.job)+'" placeholder="14 Cedar St, leaking shutoff"><span class="err" id="eJob"></span></label><label class="wide">Find a part<input id="uFind" type="search" value="'+esc(ui.q)+'" placeholder="elbow, 3/4, PEX"></label></div>';
+  if(!van(ui.uVan))ui.uVan=S.vans[0].id;
+  var lines=vanLines(ui.uVan),q=ui.q.toLowerCase();
+  var h='<div class="form two"><label>Van'+vanSelect('uVan',ui.uVan)+'</label><label>Date<input type="date" id="uDate" min="2000-01-01" max="2100-12-31" value="'+esc(ui.date||today())+'"><span class="err" id="eDate"></span></label><label class="wide">Job (address or name)<input id="uJob" maxlength="100" value="'+esc(ui.job)+'" placeholder="14 Cedar St, leaking shutoff"><span class="err" id="eJob"></span></label><label class="wide">Find a part<input id="uFind" type="search" value="'+esc(ui.q)+'" placeholder="elbow, 3/4, PEX"></label></div>';
   h+='<div class="strip"><h3>Tap what was used</h3></div><div class="shelf">';
   if(!lines.length)h+='<div class="useRow">This van has no parts. Add some under Parts.</div>';
   var last=null;
   lines.forEach(function(s){
     var p=part(s.partId),hide=q&&(label(p)+' '+s.shelf+' '+p.sku).toLowerCase().indexOf(q)<0&&!ui.used[p.id];
-    if(!hide&&s.shelf!==last){last=s.shelf;h+='<div class="shelfname">'+esc(last||'No shelf set')+'</div>'}
+    if(!hide&&s.shelf!==last){last=s.shelf;h+='<div class="shelfname">'+esc(vanShelf(last)||'No shelf set')+'</div>'}
     h+='<div class="useRow"'+(hide?' hidden':'')+'><div><div class="pname">'+esc(label(p))+'</div><div class="meta">'+esc(fq(s.onHand,p.unit))+' on van</div></div><div class="step"><button type="button" data-step="-1" data-id="'+esc(p.id)+'" aria-label="Less '+esc(label(p))+'">−</button><input inputmode="decimal" data-used="'+esc(p.id)+'" value="'+esc(ui.used[p.id]||'')+'" placeholder="0" aria-label="Used '+esc(label(p))+'"><button type="button" data-step="1" data-id="'+esc(p.id)+'" aria-label="More '+esc(label(p))+'">+</button></div><span class="err" data-err="'+esc(p.id)+'"></span></div>';
   });
-  return h+'</div><div class="sticky"><span class="err" id="eUse" role="alert"></span><button type="button" class="pri" id="saveUse">Save this job</button></div>';
+  return h+'</div><div class="sticky"><span class="err" id="eUse" role="alert"></span><button type="button" class="pri" id="saveUse">Save this job</button></div><div class="actions"><button type="button" id="clearUse">Clear this form</button></div>';
 };
 V.move=function(){
   if(!S.parts.length)return noParts();
@@ -280,7 +282,7 @@ V.count=function(){
   var rows=loc==='shop'?S.parts.map(function(p){return {p:p,shelf:p.shopShelf,have:p.shopQty}}).sort(function(a,b){return a.shelf.localeCompare(b.shelf,undefined,{numeric:true})}):vanLines(loc).map(function(s){return {p:part(s.partId),shelf:s.shelf,have:s.onHand}});
   var h='<div class="form"><label>Counting'+vanSelect('cLoc',loc,true)+'</label><p class="note" style="margin:0">Type what is really in the bin. Leave a box empty if you did not count it.</p></div><div class="shelf">',last=null;
   rows.forEach(function(r){
-    if(r.shelf!==last){last=r.shelf;h+='<div class="shelfname">'+esc(last||'No shelf set')+'</div>'}
+    if(r.shelf!==last){last=r.shelf;h+='<div class="shelfname">'+esc(last?(loc==='shop'?shopShelfName(last):vanShelf(last)):'No shelf set')+'</div>'}
     h+='<div class="useRow"><div><div class="pname">'+esc(label(r.p))+'</div><div class="meta">list says '+esc(fq(r.have,r.p.unit))+' <strong data-diff="'+esc(r.p.id)+'"></strong></div></div><div class="step"><input inputmode="decimal" data-count="'+esc(r.p.id)+'" data-have="'+r.have+'" value="'+esc(ui.counts[r.p.id]||'')+'" aria-label="Counted '+esc(label(r.p))+'"></div><span class="err" data-err="'+esc(r.p.id)+'"></span></div>';
   });
   return h+'</div><div class="sticky"><span class="err" id="eCount" role="alert"></span><p id="cSum" role="status" style="margin:0 0 6px"></p><button type="button" class="pri" id="saveCount">Update the list to my count</button></div>';
@@ -306,7 +308,7 @@ V.parts=function(){
   if(!S.parts.length)return h+noParts().replace(/<button.*<\/button>/,'');
   h+='<div class="strip"><h2>On '+esc(van(ui.van).name)+'</h2><span>should carry</span></div><div class="shelf">';
   var last=null;
-  vanLines(ui.van).forEach(function(s){var p=part(s.partId);if(s.shelf!==last){last=s.shelf;h+='<div class="shelfname">'+esc(last||'No shelf set')+'</div>'}h+='<div class="row"><div class="qty">'+s.should+'<small>'+esc(p.unit)+'</small></div><div><div class="pname">'+esc(label(p))+'</div><div class="meta">has '+s.onHand+' · shop '+p.shopQty+'</div></div><button type="button" data-edit="'+esc(p.id)+'" aria-label="Edit '+esc(label(p))+'">Edit</button></div>'});
+  vanLines(ui.van).forEach(function(s){var p=part(s.partId);if(s.shelf!==last){last=s.shelf;h+='<div class="shelfname">'+esc(vanShelf(last)||'No shelf set')+'</div>'}h+='<div class="row"><div class="qty">'+s.should+'<small>'+esc(p.unit)+'</small></div><div><div class="pname">'+esc(label(p))+'</div><div class="meta">has '+s.onHand+' · shop '+p.shopQty+'</div></div><button type="button" data-edit="'+esc(p.id)+'" aria-label="Edit '+esc(label(p))+'">Edit</button></div>'});
   h+='</div>';
   var other=S.parts.filter(function(p){return !line(ui.van,p.id)});
   if(other.length){h+='<div class="strip"><h3>Not carried on this van</h3></div><div class="shelf">';other.forEach(function(p){h+='<div class="row" style="grid-template-columns:1fr auto"><div><div class="pname">'+esc(label(p))+'</div><div class="meta">shop '+p.shopQty+'</div></div><button type="button" data-edit="'+esc(p.id)+'">Add to van</button></div>'});h+='</div>'}
@@ -322,7 +324,8 @@ function render(){
   $('#print').textContent=listText();
   if(tab==='count')countDiffs();
 }
-function go(t){tab=t;ui.edit=null;ui.used={};ui.counts={};ui.job='';ui.date='';ui.q='';render();scrollTo(0,0)}
+function clearDraft(){ui.used={};ui.job='';ui.date='';ui.q=''}
+function go(t){tab=t;ui.edit=null;ui.counts={};render();scrollTo(0,0)}
 
 /* ---------- actions ---------- */
 function logIt(type,where,job,text,date){S.log.unshift({id:uid(),date:date||today(),type:type,where:where,job:job,text:text.length>4000?text.slice(0,3997)+'...':text})}
@@ -353,7 +356,7 @@ view.addEventListener('input',function(e){
 });
 view.addEventListener('change',function(e){
   var t=e.target;
-  if(t.id==='uVan'){ui.van=t.value;ui.used={};render()}
+  if(t.id==='uVan'){ui.uVan=t.value;ui.used={};render()}
   if(t.id==='pVan'){ui.van=t.value;render()}
   if(t.id==='cLoc'){ui.countLoc=t.value;ui.counts={};render()}
   if(t.id==='mPart'){ui.pid=t.value;render()}
@@ -372,11 +375,12 @@ view.addEventListener('click',function(e){
     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(function(){out.innerHTML='<p><strong>Copied.</strong> Paste it into a text message or a note.</p>'},fallback);else fallback()}
   if(b.id==='printBtn'){$('#print').textContent=listText();print()}
   if(b.id==='logAll'){ui.logAll=!ui.logAll;render()}
-  if(d.step){var p=part(d.id),s=line(ui.van,d.id),inp=view.querySelector('[data-used="'+CSS.escape(d.id)+'"]'),er=view.querySelector('[data-err="'+CSS.escape(d.id)+'"]');
+  if(d.step){var p=part(d.id),s=line(ui.uVan,d.id),inp=view.querySelector('[data-used="'+CSS.escape(d.id)+'"]'),er=view.querySelector('[data-err="'+CSS.escape(d.id)+'"]');
     var cur=Number(inp.value)||0,next=r2(cur+Number(d.step));er.textContent='';
     if(next>s.onHand){if(s.onHand>cur)next=s.onHand;else{er.textContent='The list shows only '+fq(s.onHand,p.unit)+' on this van. If there were more, fix it under Count first.';return}}
     if(next<0)next=0;inp.value=next||'';ui.used[d.id]=inp.value;$('#eUse').textContent=''}
   if(b.id==='saveUse')saveUse();
+  if(b.id==='clearUse'){clearDraft();render();scrollTo(0,0)}
   if(b.id==='doMove')doMove();
   if(b.id==='saveCount')saveCount();
   if(d.edit!==undefined){ui.edit=d.edit;render();scrollTo(0,0)}
@@ -395,7 +399,7 @@ function saveUse(){
   var date=$('#uDate').value,job=$('#uJob').value.trim(),bad=false,items=[];
   var de=dateErr(date);$('#eDate').textContent=de;if(de)bad=true;
   if(!job){$('#eJob').textContent='Say which job, so you can find it later.';bad=true}
-  vanLines(ui.van).forEach(function(s){
+  vanLines(ui.uVan).forEach(function(s){
     var p=part(s.partId),i=view.querySelector('[data-used="'+CSS.escape(p.id)+'"]'),er=view.querySelector('[data-err="'+CSS.escape(p.id)+'"]');er.textContent='';
     if(i.value.trim()==='')return;var x=num(i.value,p.unit);
     if(x.e){er.textContent=x.e;bad=true;i.closest('.useRow').hidden=false;return}
@@ -404,7 +408,7 @@ function saveUse(){
   });
   if(bad){$('#eUse').textContent='Nothing was saved. Fix the red lines.';return}
   if(!items.length){$('#eUse').textContent='Tap + on at least one part.';return}
-  var v=van(ui.van);ui.used={};ui.job='';ui.date='';ui.q='';tab='load';
+  var v=van(ui.uVan);clearDraft();tab='load';
   commit('Saved. Load list updated.',function(){items.forEach(function(it){it.s.onHand=r2(it.s.onHand-it.q)});logIt('Used',v.name,job,items.map(function(it){return fq(it.q,it.p.unit)+' × '+label(it.p)}).join(', '),date)});scrollTo(0,0);
 }
 function doMove(){
@@ -458,20 +462,22 @@ view.addEventListener('submit',function(e){
     if(!s){s={vanId:ui.van,partId:id};S.stock.push(s)}s.shelf=g_.shelf;s.should=vals.should;s.onHand=vals.onHand;
   });
 },false);
+function dropStaleNotice(){if(Array.prototype.some.call(document.querySelectorAll('#view .err,#more .err'),function(x){return x.textContent}))$('#toast').hidden=true}
+['click','input','change','submit'].forEach(function(n){view.addEventListener(n,dropStaleNotice)});
 document.querySelectorAll('nav.tabs button').forEach(function(b){b.onclick=function(){go(b.dataset.tab)}});
-$('#banner').addEventListener('click',function(e){if(e.target.id==='clearSample')ask('Remove the sample shop and start with your own parts?','Clear sample',function(){ui.van=null;S=blank();save();undoState=null;$('#toast').hidden=true;go('parts')})});
+$('#banner').addEventListener('click',function(e){if(e.target.id==='clearSample')ask('Remove the sample shop and start with your own parts?','Clear sample',function(){ui.van=null;clearDraft();S=blank();save();undoState=null;$('#toast').hidden=true;go('parts')})});
 $('#export').onclick=function(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download='restow-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},2000)};
 $('#import').onchange=function(){
   var f=this.files[0],input=this,er=$('#importErr');er.textContent='';if(!f)return;
-  if(f.size>3e6){er.textContent='That file is too large to be a Restow backup.';input.value='';return}
+  if(f.size>3e6){er.textContent='That file is too large to be a Restow backup.';$('#toast').hidden=true;input.value='';return}
   var rd=new FileReader();rd.onload=function(){
     var d,m;try{d=JSON.parse(rd.result);m=validate(d)}catch(x){m='That file is not a Restow backup.'}
-    input.value='';if(m){er.textContent=m+' Nothing was changed.';return}
-    ask('Replace the list on this device with the one in the file ('+d.parts.length+' parts, '+d.vans.length+' vans)?','Replace',function(){ui.van=null;tab='load';commit('Backup imported.',function(){S=d})});
+    input.value='';if(m){er.textContent=m+' Nothing was changed.';$('#toast').hidden=true;return}
+    ask('Replace the list on this device with the one in the file ('+d.parts.length+' parts, '+d.vans.length+' vans)?','Replace',function(){clearDraft();ui.van=ui.uVan=null;tab='load';commit('Backup imported.',function(){S=d})});
   };rd.readAsText(f);
 };
-$('#wipe').onclick=function(){ask('Erase every van, part and log on this device? Export a backup first if you may want them back.','Erase',function(){ui.van=null;tab='parts';commit('Everything erased.',function(){S=blank()})})};
-$('#resample').onclick=function(){ask('Replace your list with the sample shop?','Replace',function(){ui.van=null;tab='load';commit('Sample shop loaded.',function(){S=sample()})})};
+$('#wipe').onclick=function(){ask('Erase every van, part and log on this device? Export a backup first if you may want them back.','Erase',function(){clearDraft();ui.van=ui.uVan=null;tab='parts';commit('Everything erased.',function(){S=blank()})})};
+$('#resample').onclick=function(){ask('Replace your list with the sample shop?','Replace',function(){clearDraft();ui.van=ui.uVan=null;tab='load';commit('Sample shop loaded.',function(){S=sample()})})};
 window.addEventListener('storage',function(e){if(e.key===KEY){S=load();undoState=null;$('#toast').hidden=true;render()}});
 S=load();render();
 })();

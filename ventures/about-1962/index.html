@@ -1,0 +1,257 @@
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Mulish:wght@400;600;700&family=Urbanist:wght@700;800&display=swap');
+:root{--plum:#5B2145;--ink:#331327;--lit:#FBFAF2;--peach:#F4A988;--card:#E8E3DA;--soft:#6A5361;--h:Urbanist,"Century Gothic","Avenir Next",system-ui,sans-serif;--b:Mulish,system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--lit);color:var(--ink);font:400 18px/1.55 var(--b)}
+h1,h2,h3{font-family:var(--h);font-weight:800;color:var(--plum);letter-spacing:-.022em;margin:0;text-wrap:balance}
+h2{font-size:clamp(40px,5vw,72px);line-height:1}
+h3{font-size:27px;line-height:1.1;letter-spacing:-.012em}
+p{margin:0 0 14px;text-wrap:pretty}
+img{display:block;max-width:100%}
+a{color:inherit;text-underline-offset:4px}
+:focus-visible{outline:3px solid var(--plum);outline-offset:4px}
+.w{max-width:1200px;margin:0 auto;padding:0 28px}
+.bar{background:var(--ink);color:var(--lit);text-align:center;font-size:15px;line-height:1.4;padding:8px 16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:8px 26px;border:0;border-radius:8px;background:var(--plum);color:var(--lit);font:700 18px/1.15 var(--b);text-decoration:none;cursor:pointer;text-align:center}
+.btn:hover{background:#74305a}
+.lnk{display:inline-flex;align-items:center;min-height:44px;font-weight:700;color:var(--plum)}
+
+/* a slide mount: the light sits behind, the photographed card on top */
+.s{position:relative;aspect-ratio:1;filter:drop-shadow(0 2px 3px rgba(60,20,45,.34)) drop-shadow(0 12px 18px rgba(60,20,45,.15))}
+.s>img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.s>.l{position:absolute;left:15.5%;right:15.5%;top:27%;bottom:27%;background:var(--peach) url(/a/about-1962/lit-peach.webp) center/cover;display:grid;place-items:center;text-align:center}
+.s.big>.l{left:16%;right:16%;top:29.5%;bottom:29.5%}
+
+/* 1: the whole first screen is a lightbox */
+.box{position:relative;background:var(--lit) url(/a/about-1962/lit.webp) right bottom/cover;overflow:hidden}
+.top{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:20px 40px 0}
+.top svg{display:block;width:208px;height:auto}
+.desk{display:grid;grid-template-columns:minmax(0,1fr) min(52vw,calc(100svh - 128px),760px) minmax(0,1fr);gap:clamp(24px,3.4vw,56px);align-items:center;padding:10px 40px 34px;max-width:1560px;margin:0 auto}
+.desk .big{min-width:0;container-type:inline-size;transform:rotate(-.6deg)}
+.big h1{position:absolute;left:8%;right:8%;top:7.4%;font-size:9.6cqw;line-height:.95;text-align:center;color:var(--plum)}
+.big .l{overflow:hidden;background:#a7737c}
+.big .l:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,#FFF1E5,#FBCBB1 48%,#F4A988);opacity:var(--g,.6);transition:opacity .5s}
+.big output{position:relative;display:block;color:var(--plum);font:800 13.6cqw/.88 var(--h);letter-spacing:-.04em;white-space:nowrap}
+.big .set{position:absolute;left:9%;right:9%;bottom:16.4%;text-align:center;font-weight:700;font-size:max(15px,2.75cqw);line-height:1.3;color:var(--plum);min-height:2.6em;display:grid;place-items:center;margin:0}
+.years{position:absolute;left:9%;right:9%;bottom:8.6%;display:flex;justify-content:space-between;align-items:center;font:700 max(13px,2.3cqw)/1 var(--h);color:var(--plum)}
+.years i{width:3.1cqw;height:3.1cqw;border-radius:50%;background:#7d5566;box-shadow:inset 0 .3cqw .5cqw rgba(51,19,39,.75);transition:background .4s,box-shadow .4s}
+.years i.on{background:#FFC9AA;box-shadow:inset 0 .25cqw .35cqw rgba(91,33,69,.5),0 0 1.5cqw rgba(247,160,120,.9)}
+.say{font-size:20px;line-height:1.5}
+.say p{margin-bottom:22px;max-width:21em}
+.say small{display:block;margin-top:12px;font-size:15px;color:var(--soft)}
+.clues{display:grid;gap:14px}
+.clues>p{margin:0;font-weight:700;color:var(--plum);max-width:15em}
+.clue{display:grid;grid-template-columns:clamp(104px,10vw,146px) minmax(0,1fr);gap:16px;align-items:center;border:0;background:none;padding:0;color:var(--ink);font:400 16px/1.35 var(--b);text-align:left;cursor:pointer;min-height:44px;border-radius:8px}
+.clue .l{background:#8b6272;transition:background .4s,box-shadow .4s}
+.clue .l:after{content:"";width:16px;height:16px;border-radius:50%;border:3px solid #E9CFC4}
+.clue[aria-pressed=true] .l{background:radial-gradient(#FFEBDD,#F9BD9E 70%,#F4A988)}
+.clue[aria-pressed=true] .l:after{background:var(--plum);border-color:var(--plum)}
+.clue b{display:block;font:800 23px/1.05 var(--h);color:var(--plum);letter-spacing:-.01em;margin-bottom:3px}
+.clue:nth-of-type(1) .s{transform:rotate(1.5deg)}.clue:nth-of-type(2) .s{transform:rotate(-2deg)}.clue:nth-of-type(3) .s{transform:rotate(1deg)}
+.clue:hover b{text-decoration:underline;text-underline-offset:4px}
+
+/* 2: slots cut in card, wide to narrow */
+.slots{background:var(--card) url(/a/about-1962/card-tile.webp);padding:112px 0 104px}
+.slots .w>p{font-size:20px;max-width:34em;margin:20px 0 0}
+.cuts{list-style:none;margin:58px 0 0;padding:0 40px;display:flex;gap:2.1vw;max-width:1680px;margin-inline:auto}
+.cuts li{flex:var(--f) 1 0;min-width:0}
+.cuts i{display:block;height:250px;background:radial-gradient(ellipse at 50% 40%,#FFF0E4,#FBCDB3 60%,#F4A988);box-shadow:inset 0 9px 12px -3px rgba(70,20,50,.62),inset 5px 0 8px -4px rgba(70,20,50,.4),0 2px 0 rgba(255,255,255,.65)}
+.cuts b{display:block;font:800 clamp(21px,1.9vw,31px)/1 var(--h);color:var(--plum);margin:18px 0 6px;letter-spacing:-.015em}
+.cuts span{font-size:16px;line-height:1.35;display:block}
+.real{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:70px;align-items:center;padding-top:100px}
+.real p{font-size:20px;margin-top:20px}
+.real img{width:100%;height:auto}
+.film{background:var(--lit);padding:34px 36px 26px;box-shadow:inset 0 9px 12px -3px rgba(70,20,50,.5),inset 5px 0 8px -4px rgba(70,20,50,.3),0 2px 0 rgba(255,255,255,.65)}
+
+/* 3: two slides that cannot both be right */
+.odds{background:var(--lit) url(/a/about-1962/lit.webp) left top/cover;padding:120px 0 116px;overflow:hidden}
+.odds .w{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:64px;align-items:center}
+.pair{position:relative;height:min(46vw,560px)}
+.pair .s{position:absolute;width:58%;transition:transform .5s,opacity .5s}
+.pair .a{left:0;top:0;transform:rotate(-5deg)}.pair .b{right:0;bottom:0;transform:rotate(4deg)}
+.pair .l{font:800 clamp(24px,3.1vw,45px)/.95 var(--h);letter-spacing:-.025em;color:var(--plum);background:radial-gradient(#FFEBDD,#F9BD9E 70%,#F4A988)}
+.pair span{position:absolute;left:6%;right:6%;bottom:8%;text-align:center;font-weight:700;font-size:clamp(14px,1.45vw,19px);line-height:1.2;color:var(--plum)}
+.pair .a span{bottom:auto;top:10%}
+.pair .out{opacity:.4}.pair .out .l{background:#8b6272;color:var(--lit)}
+.pair[data-k="0"] .a,.pair[data-k="1"] .b{z-index:2}
+.odds p{font-size:20px}
+.verdict{margin:30px 0 24px!important;font:800 clamp(34px,3.6vw,52px)/1 var(--h)!important;letter-spacing:-.02em;color:var(--plum);min-height:1em}
+.two{display:flex;flex-wrap:wrap;gap:12px}
+.two button{min-height:54px;padding:8px 20px;border:2px solid var(--plum);border-radius:8px;background:transparent;color:var(--plum);font:700 17px/1.2 var(--b);cursor:pointer}
+.two button[aria-pressed=true]{background:var(--plum);color:var(--lit)}
+
+/* 4: where the label goes */
+.where{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);background:#EDEBE5}
+.where>img{width:100%;height:100%;max-height:900px;object-fit:cover;object-position:0 62%}
+.where>div{padding:90px max(28px,calc(50vw - 572px)) 90px 68px;align-self:center}
+.where h2{font-size:clamp(38px,4.4vw,62px)}
+.where p{font-size:20px;margin-top:22px}.where small{font-size:15px;color:var(--soft);display:block}
+.no{position:relative;white-space:nowrap}
+.no svg{position:absolute;left:-3%;top:34%;width:106%;height:50%;overflow:visible}
+
+/* 5: other ways, one per slide */
+.ways{background:var(--peach) url(/a/about-1962/lit-peach.webp) center/cover;padding:112px 0 108px}
+.ways ul{list-style:none;margin:60px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px}
+.ways .l{background:#7b4a62;color:var(--lit);font:800 clamp(19px,1.85vw,26px)/1.02 var(--h);letter-spacing:-.01em;padding:4px}
+.ways li:last-child .l{background:radial-gradient(#fff,#FFF3E8);padding:9%}
+.ways li:last-child svg{width:100%;height:auto;display:block}
+.ways li:nth-child(1) .s{transform:rotate(-2deg)}.ways li:nth-child(2) .s{transform:rotate(1.4deg)}.ways li:nth-child(3) .s{transform:rotate(-1deg)}.ways li:nth-child(4) .s{transform:rotate(2deg)}
+.ways li p{margin:24px 6px 0;font-size:18px;line-height:1.5}
+.ways li:last-child p{font-weight:700}
+
+/* 6: questions */
+.faq{padding:116px 0 110px}
+.faq .w{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.3fr);gap:70px}
+.faq h2{position:sticky;top:40px;align-self:start}
+details{border-top:2px solid var(--plum)}details:last-of-type{border-bottom:2px solid var(--plum)}
+summary{cursor:pointer;min-height:66px;display:flex;align-items:center;justify-content:space-between;gap:18px;font:800 24px/1.15 var(--h);color:var(--plum);list-style:none;padding:10px 0}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"";flex:none;width:34px;height:23px;border-radius:3px;background:#8b6272;box-shadow:inset 0 3px 4px rgba(51,19,39,.6)}
+details[open] summary:after{background:#FBC3A5;box-shadow:inset 0 2px 3px rgba(91,33,69,.45),0 0 12px rgba(247,160,120,.9)}
+details p{padding:0 56px 12px 0;margin:0}
+
+/* 7: the box on the floor, and the form */
+.join{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:var(--card) url(/a/about-1962/card-tile.webp)}
+.join>img{width:100%;height:100%;min-height:640px;max-height:980px;object-fit:cover;object-position:50% 45%}
+form{padding:80px max(28px,calc(50vw - 572px)) 80px 68px;align-self:center;width:100%}
+form h2{font-size:clamp(36px,3.9vw,56px)}
+form label{display:block;font-weight:700;margin-top:20px;color:var(--plum)}
+input[type=email],textarea{display:block;width:100%;margin-top:7px;border:0;border-radius:4px;background:var(--lit);box-shadow:inset 0 3px 5px rgba(70,20,50,.35),0 1px 0 rgba(255,255,255,.7);min-height:54px;padding:12px 14px;font:400 18px/1.4 var(--b);color:var(--ink)}
+textarea{min-height:104px;resize:vertical}
+form .ck{display:flex;gap:12px;font-weight:400;font-size:16px;line-height:1.45;margin:22px 0;color:var(--ink)}
+.ck input{flex:none;width:24px;height:24px;margin:0;accent-color:var(--plum)}
+.hp{position:absolute;left:-9999px;min-height:44px}
+
+/* 8: lights off, the logo stays on */
+.off{position:relative;background:#1c0815 url(/a/about-1962/off.webp) center bottom/cover;color:#E9DCD9;min-height:min(50vw,680px);display:grid;align-content:space-between;justify-items:center;padding:clamp(90px,11vw,170px) 28px 0}
+.off>svg{display:block;width:min(66vw,780px);height:auto;overflow:visible;filter:drop-shadow(0 0 34px rgba(244,169,136,.32))}
+.off .lens{filter:drop-shadow(0 0 7px #F4A988) drop-shadow(0 0 26px #F4A988)}
+.off p{margin:120px -28px 0;padding:14px 28px;width:calc(100% + 56px);background:rgba(28,8,21,.88);font-size:15px;display:flex;justify-content:space-between;gap:6px 30px;flex-wrap:wrap}
+
+@media(min-width:901px) and (max-width:1180px){.desk{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:30px}.say{grid-column:1/-1;order:3}.say p{max-width:none}}
+@media(max-width:900px){
+ body{font-size:17px}.w{padding:0 20px}
+ .top{padding:12px 20px 0}.top svg{width:158px}.top .lnk{font-size:16px}
+ .desk{grid-template-columns:minmax(0,1fr);gap:16px;padding:6px 14px 40px}
+ .desk .big{transform:none;order:0;width:100%;max-width:600px;justify-self:center}
+ .big .years{bottom:6.8%}.big .set{bottom:13.4%;font-size:15px;line-height:1.25}
+ .clues{order:1;width:100%;max-width:600px;justify-self:center;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:0 2px}.clues>p{grid-column:1/-1;text-align:center;max-width:none;font-size:16px}
+ .clue{grid-template-columns:minmax(0,1fr);gap:7px;text-align:center;font-size:14px;align-content:start}.clue b{font-size:18px}
+ .say{order:2;padding:10px 6px 0;font-size:18px}.say .btn{width:100%}.say small{text-align:center}
+ .slots{padding:72px 0 70px}.cuts{display:block;padding:0 20px;margin-top:36px}
+ .cuts li{display:grid;grid-template-columns:minmax(0,1fr);margin-bottom:20px}.cuts i{height:58px;width:calc(var(--m)*1%)}.cuts b{font-size:25px;margin:9px 0 0}
+ .real{grid-template-columns:minmax(0,1fr);gap:28px;padding-top:52px}.film{margin:0 -10px;padding:20px 16px 14px}
+ .odds{padding:74px 0 72px}.odds .w{grid-template-columns:minmax(0,1fr);gap:38px}.pair{height:86vw}.pair .l{font-size:7vw}.pair span{font-size:14px}.two button{flex:1 1 100%}
+ .where{grid-template-columns:minmax(0,1fr)}.where>img{height:auto;aspect-ratio:1;object-position:50% 100%}.where>div{padding:48px 20px 66px}
+ .ways{padding:74px 0 70px}.ways ul{grid-template-columns:minmax(0,1fr);gap:24px;margin-top:36px}.ways li{display:grid;grid-template-columns:152px minmax(0,1fr);gap:16px;align-items:center}.ways li p{margin:0;font-size:17px}.ways .l{font-size:14.5px;letter-spacing:-.02em;padding:0}.ways li:last-child .l{padding:6%}
+ .faq{padding:74px 0}.faq .w{grid-template-columns:minmax(0,1fr);gap:30px}.faq h2{position:static}summary{font-size:22px}details p{padding-right:10px}
+ .join{grid-template-columns:minmax(0,1fr)}.join>img{min-height:0;height:auto;aspect-ratio:1}form{padding:48px 20px 66px}
+ .off{min-height:520px;background-size:auto 100%;background-position:36% bottom}.off>svg{width:78vw}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+<div class="bar">Early test. Free to use while we test.</div>
+<header class="box">
+ <div class="top"><a href="/about-1962"><svg role="img" aria-label="About 1962" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 981.74 176"><path fill="#F4A988" fill-rule="evenodd" d="M657.22 88C657.22 71.55 670.56 58.2 687.02 58.2C703.48 58.2 716.82 71.55 716.82 88C716.82 104.46 703.48 117.8 687.02 117.8C670.56 117.8 657.22 104.46 657.22 88Z"/><path fill="#F4A988" fill-rule="evenodd" d="M783.22 88C783.22 71.55 796.56 58.2 813.02 58.2C829.48 58.2 842.82 71.55 842.82 88C842.82 104.46 829.48 117.8 813.02 117.8C796.56 117.8 783.22 104.46 783.22 88Z"/><path fill="#5B2145" fill-rule="evenodd" d="M633.02 88C633.02 58.18 657.2 34 687.02 34C710.34 34 730.22 48.79 737.77 69.5L762.27 69.5C763.56 65.97 765.21 62.61 767.17 59.46L802.85 0L832 0L811.59 34.02C812.06 34.01 812.54 34 813.02 34C842.84 34 867.02 58.18 867.02 88C867.02 117.83 842.84 142 813.02 142C786.09 142 763.76 122.29 759.69 96.5L740.35 96.5C739.21 103.77 736.61 110.55 732.87 116.55L697.19 176L668.04 176L688.45 141.99C687.98 142 687.5 142 687.02 142C657.2 142 633.02 117.83 633.02 88ZM127 0L152 0L152 42.44C160.38 37.1 170.33 34 181 34C210.82 34 235 58.18 235 88C235 117.83 210.82 142 181 142C170.33 142 160.38 138.91 152 133.56L152 142L127 142ZM0 88C0 58.18 24.18 34 54 34C64.67 34 74.62 37.1 83 42.44L83 34L108 34L108 142L83 142L83 133.56C74.62 138.91 64.67 142 54 142C24.18 142 0 117.83 0 88ZM245 88C245 58.18 269.18 34 299 34C328.82 34 353 58.18 353 88C353 117.83 328.82 142 299 142C269.18 142 245 117.83 245 88ZM884.86 52.44L884.86 46.44Q884.86 38.79 887.31 31.55Q889.7 24.5 894.18 18.53Q898.67 12.57 904.78 8.32Q911.05 3.96 918.41 1.83Q925.77 -0.3 933.39 0.05Q940.84 0.38 947.81 3.04Q954.78 5.69 960.57 10.38Q966.5 15.19 970.58 21.67Q974.67 28.15 976.45 35.57Q978.2 42.82 977.59 50.25Q976.97 57.69 974.07 64.55Q971.1 71.58 966.01 77.3L930.7 117L981.74 117L981.74 142L875.02 142L947.32 60.69Q949.68 58.05 951.05 54.81Q952.39 51.64 952.67 48.2Q952.95 44.76 952.15 41.42Q951.33 38 949.44 35.01Q947.55 32.01 944.82 29.8Q942.15 27.63 938.92 26.4Q935.7 25.18 932.26 25.02Q928.75 24.86 925.35 25.85Q921.95 26.83 919.06 28.84Q916.24 30.8 914.17 33.56Q912.09 36.32 910.99 39.57Q909.86 42.9 909.86 46.44L909.86 52.44ZM388 34L388 91.24Q388 96.49 390.02 101.27Q391.97 105.89 395.54 109.46Q399.12 113.03 403.74 114.98Q408.51 117 413.76 117Q419.01 117 423.78 114.98Q428.4 113.03 431.98 109.46Q435.55 105.89 437.5 101.27Q439.52 96.5 439.52 91.26L439.52 34L464.52 34L464.52 142L439.52 142L439.52 134.99Q436.63 136.7 433.52 138.01Q428.9 139.97 423.98 140.97Q418.94 142 413.76 142Q408.58 142 403.54 140.97Q398.62 139.97 394 138.01Q389.46 136.09 385.37 133.33Q381.32 130.59 377.87 127.14Q374.41 123.68 371.68 119.63Q368.91 115.54 366.99 111.01Q365.04 106.38 364.03 101.46Q363 96.42 363 91.24L363 34ZM493.77 8.52L518.77 8.52L518.77 34L536.27 34L536.27 59L518.77 59L518.77 142L493.77 142L493.77 59L477.52 59L477.52 34L493.77 34ZM576.27 0L620.02 0L620.02 142L595.02 142L595.02 25L576.27 25ZM25 88C25 104.02 37.98 117 54 117C70.02 117 83 104.02 83 88C83 71.99 70.02 59 54 59C37.98 59 25 71.99 25 88ZM152 88C152 104.02 164.98 117 181 117C197.02 117 210 104.02 210 88C210 71.99 197.02 59 181 59C164.98 59 152 71.99 152 88ZM270 88C270 104.02 282.98 117 299 117C315.02 117 328 104.02 328 88C328 71.99 315.02 59 299 59C282.98 59 270 71.99 270 88ZM658.02 88C658.02 104.02 671 117 687.02 117C697.41 117 706.52 111.54 711.64 103.33L711.89 102.92L711.89 102.93C714.51 98.57 716.02 93.46 716.02 88C716.02 71.99 703.04 59 687.02 59C671 59 658.02 71.99 658.02 88ZM842.02 88C842.02 71.99 829.04 59 813.02 59C802.63 59 793.52 64.47 788.4 72.67L788.15 73.08L788.15 73.08C785.53 77.44 784.02 82.55 784.02 88C784.02 104.02 797 117 813.02 117C829.04 117 842.02 104.02 842.02 88Z"/></svg></a><a class="lnk" href="/about-1962/app">Open the app</a></div>
+ <div class="desk">
+  <div class="say"><p>For whoever ended up with the shoebox. Tell it who looks how old, which house that is, what's on the back. It narrows down the year, then prints a label for the sleeve.</p><a class="btn" href="/about-1962/app">Date my first photo</a><small>No account. The photo itself never leaves your hands.</small></div>
+  <div class="s big"><div class="l"><output id="yr" aria-live="polite">1958<br>to 1971</output></div><img src="/a/about-1962/mount.webp" width="1200" height="1198" alt="">
+   <h1>What year was<br>this taken?</h1>
+   <p class="set" id="set">About 1965. The house sets both ends.</p>
+   <div class="years" id="holes" aria-hidden="true"></div>
+  </div>
+  <div class="clues" id="clues"><p>Light up a clue. Watch the years go out.</p>
+   <button class="clue" type="button" aria-pressed="true"><span class="s"><span class="l"></span><img src="/a/about-1962/m1.webp" alt=""></span><span><b>The house</b>Alder Street, 1958 to 1971</span></button>
+   <button class="clue" type="button" aria-pressed="false"><span class="s"><span class="l"></span><img src="/a/about-1962/m5.webp" alt=""></span><span><b>The car</b>Green Rambler, 1963 to 1970</span></button>
+   <button class="clue" type="button" aria-pressed="false"><span class="s"><span class="l"></span><img src="/a/about-1962/m3.webp" alt=""></span><span><b>The girl</b>Carol, born 1955, looks 8 to 9</span></button>
+  </div>
+ </div>
+</header>
+
+<section class="slots">
+ <div class="w"><h2>You know more than you think</h2><p>Nobody wrote a date on this one. But you know some of the faces, and that rules out every year before the youngest was born. Each thing you add closes the gap.</p></div>
+ <ol class="cuts">
+  <li style="--f:30;--m:100"><i></i><b>1931 or later</b><span>June is in it, born 1931</span></li>
+  <li style="--f:23;--m:80"><i></i><b>1955 or later</b><span>So is Carol, born 1955</span></li>
+  <li style="--f:19;--m:66"><i></i><b>1958 or later</b><span>And Danny, born 1958</span></li>
+  <li style="--f:14;--m:48"><i></i><b>1958 to 1971</b><span>The Alder Street house</span></li>
+  <li style="--f:10.5;--m:32"><i></i><b>1963 to 1970</b><span>The green Rambler</span></li>
+  <li style="--f:8;--m:16"><i></i><b>1963 to 1965</b><span>Carol looks 8 to 9</span></li>
+ </ol>
+ <div class="w real"><div><h2>And it shows its work</h2><p>You get one year to put on the label, the range around it, and which clue set each end. If a clue is wrong, you can see where.</p><p>Change a birth year later and every photo with that person is worked out again.</p><a class="lnk" href="/about-1962/app">Open this example</a></div><div class="film"><img src="/a/about-1962/screen-panel.webp" width="1130" height="1150" loading="lazy" alt="The app's answer for example photo 2: About 1964, somewhere from 1963 to 1965, with a bar for each clue"></div></div>
+</section>
+
+<section class="odds"><div class="w">
+ <div class="pair" id="pair"><div class="s a"><div class="l">1958<br>to 1960</div><img src="/a/about-1962/m6.webp" alt=""><span>Carol looks 3 to 4</span></div><div class="s b"><div class="l">1963<br>to 1970</div><img src="/a/about-1962/m4.webp" alt=""><span>The green Rambler</span></div></div>
+ <div><h2>When two clues can't both be right</h2><p style="margin-top:22px">Here Carol looks 3 or 4, but the car in the picture came years later. The app won't split the difference. It names the two that clash and waits for you to set one aside.</p>
+  <p class="verdict" id="verdict" aria-live="polite">Clues disagree</p>
+  <div class="two" id="two"><button type="button" aria-pressed="false">Set Carol's age aside</button><button type="button" aria-pressed="false">Set the car aside</button></div></div>
+</div></section>
+
+<section class="where"><img src="/a/about-1962/scene-4.jpg" width="1400" height="1400" loading="lazy" alt="An old photo face down in a clear sleeve. The printed label is on the sleeve, below the photo."><div>
+ <h2><span class="no">On the photo.<svg viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true"><path d="M2 24C90 10 250 26 398 9" fill="none" stroke="#5B2145" stroke-width="5" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg></span><br>On the sleeve.</h2>
+ <p>The labels print on Avery 5160 sheets, 30 to a page, with the photo number, the year, and who is who from left to right.</p>
+ <p>Stick them to the sleeve or the envelope. The Library of Congress says to keep adhesives off photographs, and if you must mark one, to use a soft graphite pencil on the back, near the edge. <a href="https://loc.gov/preservation/care/photo.html" rel="noopener">Read their page</a>.</p>
+ <small>The label is a real print from the app, for a made-up family. The photo around it is a mock-up. We have not claimed the labels are archival, and you should test on plain paper first.</small>
+</div></section>
+
+<section class="ways"><div class="w"><h2>Other ways to get a year</h2><ul>
+ <li><div class="s"><div class="l">Ask around</div><img src="/a/about-1962/m2.webp" alt="" loading="lazy"></div><p>Still the best source. The app writes the questions for you, so you can print them and take the photos along.</p></li>
+ <li><div class="s"><div class="l">Paper or spreadsheet</div><img src="/a/about-1962/m5.webp" alt="" loading="lazy"></div><p>Works, until someone corrects a birth year. Then you redo every photo that person is in.</p></li>
+ <li><div class="s"><div class="l">MyHeritage PhotoDater</div><img src="/a/about-1962/m1.webp" alt="" loading="lazy"></div><p>Looks at the picture and estimates a year. Their help page says a photo with no people in it gets no date.</p></li>
+ <li><div class="s"><div class="l"><svg role="img" aria-label="About 1962" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 981.74 176"><path fill="#F4A988" fill-rule="evenodd" d="M657.22 88C657.22 71.55 670.56 58.2 687.02 58.2C703.48 58.2 716.82 71.55 716.82 88C716.82 104.46 703.48 117.8 687.02 117.8C670.56 117.8 657.22 104.46 657.22 88Z"/><path fill="#F4A988" fill-rule="evenodd" d="M783.22 88C783.22 71.55 796.56 58.2 813.02 58.2C829.48 58.2 842.82 71.55 842.82 88C842.82 104.46 829.48 117.8 813.02 117.8C796.56 117.8 783.22 104.46 783.22 88Z"/><path fill="#5B2145" fill-rule="evenodd" d="M633.02 88C633.02 58.18 657.2 34 687.02 34C710.34 34 730.22 48.79 737.77 69.5L762.27 69.5C763.56 65.97 765.21 62.61 767.17 59.46L802.85 0L832 0L811.59 34.02C812.06 34.01 812.54 34 813.02 34C842.84 34 867.02 58.18 867.02 88C867.02 117.83 842.84 142 813.02 142C786.09 142 763.76 122.29 759.69 96.5L740.35 96.5C739.21 103.77 736.61 110.55 732.87 116.55L697.19 176L668.04 176L688.45 141.99C687.98 142 687.5 142 687.02 142C657.2 142 633.02 117.83 633.02 88ZM127 0L152 0L152 42.44C160.38 37.1 170.33 34 181 34C210.82 34 235 58.18 235 88C235 117.83 210.82 142 181 142C170.33 142 160.38 138.91 152 133.56L152 142L127 142ZM0 88C0 58.18 24.18 34 54 34C64.67 34 74.62 37.1 83 42.44L83 34L108 34L108 142L83 142L83 133.56C74.62 138.91 64.67 142 54 142C24.18 142 0 117.83 0 88ZM245 88C245 58.18 269.18 34 299 34C328.82 34 353 58.18 353 88C353 117.83 328.82 142 299 142C269.18 142 245 117.83 245 88ZM884.86 52.44L884.86 46.44Q884.86 38.79 887.31 31.55Q889.7 24.5 894.18 18.53Q898.67 12.57 904.78 8.32Q911.05 3.96 918.41 1.83Q925.77 -0.3 933.39 0.05Q940.84 0.38 947.81 3.04Q954.78 5.69 960.57 10.38Q966.5 15.19 970.58 21.67Q974.67 28.15 976.45 35.57Q978.2 42.82 977.59 50.25Q976.97 57.69 974.07 64.55Q971.1 71.58 966.01 77.3L930.7 117L981.74 117L981.74 142L875.02 142L947.32 60.69Q949.68 58.05 951.05 54.81Q952.39 51.64 952.67 48.2Q952.95 44.76 952.15 41.42Q951.33 38 949.44 35.01Q947.55 32.01 944.82 29.8Q942.15 27.63 938.92 26.4Q935.7 25.18 932.26 25.02Q928.75 24.86 925.35 25.85Q921.95 26.83 919.06 28.84Q916.24 30.8 914.17 33.56Q912.09 36.32 910.99 39.57Q909.86 42.9 909.86 46.44L909.86 52.44ZM388 34L388 91.24Q388 96.49 390.02 101.27Q391.97 105.89 395.54 109.46Q399.12 113.03 403.74 114.98Q408.51 117 413.76 117Q419.01 117 423.78 114.98Q428.4 113.03 431.98 109.46Q435.55 105.89 437.5 101.27Q439.52 96.5 439.52 91.26L439.52 34L464.52 34L464.52 142L439.52 142L439.52 134.99Q436.63 136.7 433.52 138.01Q428.9 139.97 423.98 140.97Q418.94 142 413.76 142Q408.58 142 403.54 140.97Q398.62 139.97 394 138.01Q389.46 136.09 385.37 133.33Q381.32 130.59 377.87 127.14Q374.41 123.68 371.68 119.63Q368.91 115.54 366.99 111.01Q365.04 106.38 364.03 101.46Q363 96.42 363 91.24L363 34ZM493.77 8.52L518.77 8.52L518.77 34L536.27 34L536.27 59L518.77 59L518.77 142L493.77 142L493.77 59L477.52 59L477.52 34L493.77 34ZM576.27 0L620.02 0L620.02 142L595.02 142L595.02 25L576.27 25ZM25 88C25 104.02 37.98 117 54 117C70.02 117 83 104.02 83 88C83 71.99 70.02 59 54 59C37.98 59 25 71.99 25 88ZM152 88C152 104.02 164.98 117 181 117C197.02 117 210 104.02 210 88C210 71.99 197.02 59 181 59C164.98 59 152 71.99 152 88ZM270 88C270 104.02 282.98 117 299 117C315.02 117 328 104.02 328 88C328 71.99 315.02 59 299 59C282.98 59 270 71.99 270 88ZM658.02 88C658.02 104.02 671 117 687.02 117C697.41 117 706.52 111.54 711.64 103.33L711.89 102.92L711.89 102.93C714.51 98.57 716.02 93.46 716.02 88C716.02 71.99 703.04 59 687.02 59C671 59 658.02 71.99 658.02 88ZM842.02 88C842.02 71.99 829.04 59 813.02 59C802.63 59 793.52 64.47 788.4 72.67L788.15 73.08L788.15 73.08C785.53 77.44 784.02 82.55 784.02 88C784.02 104.02 797 117 813.02 117C829.04 117 842.02 104.02 842.02 88Z"/></svg></div><img src="/a/about-1962/m6.webp" alt="" loading="lazy"></div><p>Never sees the picture. It works from what your family knows, so a house or a car can be enough to start.</p></li>
+</ul></div></section>
+
+<section class="faq"><div class="w"><h2>Before you lift the lid</h2><div>
+ <details open><summary>Do I have to scan or upload my photos?</summary><p>No. You give each photo a number, write that number on its sleeve, and type in what you know. There is nowhere to upload a picture.</p></details>
+ <details><summary>How accurate is the year?</summary><p>Only as good as your clues. It shows a range, not a promise, and tells you which clue set each end. If someone looks 8 to you and was really 11, the answer will be off.</p></details>
+ <details><summary>What if two clues disagree?</summary><p>It lists the two that clash and gives no year until you set one aside.</p></details>
+ <details><summary>Can I stick the label on the back of the photo?</summary><p>Please don't. Put it on the sleeve or envelope. The <a href="https://loc.gov/preservation/care/photo.html" rel="noopener">Library of Congress</a> advises against adhesives on photographs.</p></details>
+ <details><summary>Where is everything saved?</summary><p>In this browser, on this device. It does not sync. If you clear your browser data it is gone, so export a backup file now and then.</p></details>
+ <details><summary>What can't it do?</summary><p>It doesn't recognise faces, clothes or photo paper. It works out years, not months or days. There is one numbering system, with no albums or boxes.</p></details>
+</div></div></section>
+
+<section class="join"><img src="/a/about-1962/photo-shoebox.jpg" width="1080" height="1350" loading="lazy" alt="An older hand steadies a shoebox of face-down photos while a younger one lifts out a slide">
+ <form data-signup data-ok="Thanks. We read every note."><h2>Which photo has you stuck?</h2>
+  <label>Email<input type="email" name="email" required autocomplete="email" maxlength="120"></label>
+  <label>Tell us about it, or what's missing here (optional)<textarea name="note" maxlength="2000"></textarea></label>
+  <label class="ck"><input type="checkbox" name="consent" value="1" required><span>I agree to receive email updates about this project from Bluluma Design. I can unsubscribe at any time.</span></label>
+  <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <button type="submit" class="btn">Send it</button>
+ </form>
+</section>
+
+<footer class="off"><svg role="img" aria-label="About 1962" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 981.74 176"><path class="lens" fill="#FFC3A4" fill-rule="evenodd" d="M657.22 88C657.22 71.55 670.56 58.2 687.02 58.2C703.48 58.2 716.82 71.55 716.82 88C716.82 104.46 703.48 117.8 687.02 117.8C670.56 117.8 657.22 104.46 657.22 88Z"/><path class="lens" fill="#FFC3A4" fill-rule="evenodd" d="M783.22 88C783.22 71.55 796.56 58.2 813.02 58.2C829.48 58.2 842.82 71.55 842.82 88C842.82 104.46 829.48 117.8 813.02 117.8C796.56 117.8 783.22 104.46 783.22 88Z"/><path fill="#FBFAF2" fill-rule="evenodd" d="M633.02 88C633.02 58.18 657.2 34 687.02 34C710.34 34 730.22 48.79 737.77 69.5L762.27 69.5C763.56 65.97 765.21 62.61 767.17 59.46L802.85 0L832 0L811.59 34.02C812.06 34.01 812.54 34 813.02 34C842.84 34 867.02 58.18 867.02 88C867.02 117.83 842.84 142 813.02 142C786.09 142 763.76 122.29 759.69 96.5L740.35 96.5C739.21 103.77 736.61 110.55 732.87 116.55L697.19 176L668.04 176L688.45 141.99C687.98 142 687.5 142 687.02 142C657.2 142 633.02 117.83 633.02 88ZM127 0L152 0L152 42.44C160.38 37.1 170.33 34 181 34C210.82 34 235 58.18 235 88C235 117.83 210.82 142 181 142C170.33 142 160.38 138.91 152 133.56L152 142L127 142ZM0 88C0 58.18 24.18 34 54 34C64.67 34 74.62 37.1 83 42.44L83 34L108 34L108 142L83 142L83 133.56C74.62 138.91 64.67 142 54 142C24.18 142 0 117.83 0 88ZM245 88C245 58.18 269.18 34 299 34C328.82 34 353 58.18 353 88C353 117.83 328.82 142 299 142C269.18 142 245 117.83 245 88ZM884.86 52.44L884.86 46.44Q884.86 38.79 887.31 31.55Q889.7 24.5 894.18 18.53Q898.67 12.57 904.78 8.32Q911.05 3.96 918.41 1.83Q925.77 -0.3 933.39 0.05Q940.84 0.38 947.81 3.04Q954.78 5.69 960.57 10.38Q966.5 15.19 970.58 21.67Q974.67 28.15 976.45 35.57Q978.2 42.82 977.59 50.25Q976.97 57.69 974.07 64.55Q971.1 71.58 966.01 77.3L930.7 117L981.74 117L981.74 142L875.02 142L947.32 60.69Q949.68 58.05 951.05 54.81Q952.39 51.64 952.67 48.2Q952.95 44.76 952.15 41.42Q951.33 38 949.44 35.01Q947.55 32.01 944.82 29.8Q942.15 27.63 938.92 26.4Q935.7 25.18 932.26 25.02Q928.75 24.86 925.35 25.85Q921.95 26.83 919.06 28.84Q916.24 30.8 914.17 33.56Q912.09 36.32 910.99 39.57Q909.86 42.9 909.86 46.44L909.86 52.44ZM388 34L388 91.24Q388 96.49 390.02 101.27Q391.97 105.89 395.54 109.46Q399.12 113.03 403.74 114.98Q408.51 117 413.76 117Q419.01 117 423.78 114.98Q428.4 113.03 431.98 109.46Q435.55 105.89 437.5 101.27Q439.52 96.5 439.52 91.26L439.52 34L464.52 34L464.52 142L439.52 142L439.52 134.99Q436.63 136.7 433.52 138.01Q428.9 139.97 423.98 140.97Q418.94 142 413.76 142Q408.58 142 403.54 140.97Q398.62 139.97 394 138.01Q389.46 136.09 385.37 133.33Q381.32 130.59 377.87 127.14Q374.41 123.68 371.68 119.63Q368.91 115.54 366.99 111.01Q365.04 106.38 364.03 101.46Q363 96.42 363 91.24L363 34ZM493.77 8.52L518.77 8.52L518.77 34L536.27 34L536.27 59L518.77 59L518.77 142L493.77 142L493.77 59L477.52 59L477.52 34L493.77 34ZM576.27 0L620.02 0L620.02 142L595.02 142L595.02 25L576.27 25ZM25 88C25 104.02 37.98 117 54 117C70.02 117 83 104.02 83 88C83 71.99 70.02 59 54 59C37.98 59 25 71.99 25 88ZM152 88C152 104.02 164.98 117 181 117C197.02 117 210 104.02 210 88C210 71.99 197.02 59 181 59C164.98 59 152 71.99 152 88ZM270 88C270 104.02 282.98 117 299 117C315.02 117 328 104.02 328 88C328 71.99 315.02 59 299 59C282.98 59 270 71.99 270 88ZM658.02 88C658.02 104.02 671 117 687.02 117C697.41 117 706.52 111.54 711.64 103.33L711.89 102.92L711.89 102.93C714.51 98.57 716.02 93.46 716.02 88C716.02 71.99 703.04 59 687.02 59C671 59 658.02 71.99 658.02 88ZM842.02 88C842.02 71.99 829.04 59 813.02 59C802.63 59 793.52 64.47 788.4 72.67L788.15 73.08L788.15 73.08C785.53 77.44 784.02 82.55 784.02 88C784.02 104.02 797 117 813.02 117C829.04 117 842.02 104.02 842.02 88Z"/></svg><p><span>About 1962 is an early test by Bluluma Design.</span><span>The Hale family is made up. Photos are AI-generated mock-ups.</span></p></footer>
+<script>
+(function(){
+ /* the app's own example, photo 2. Danny (born 1958) is in it, so it starts at 1958. */
+ var C=[{n:'the house',lo:1958,hi:1971},{n:'the car',lo:1963,hi:1970},{n:"Carol's age",lo:1963,hi:1965}];
+ var B=[].slice.call(document.querySelectorAll('#clues button')),Y=document.getElementById('yr'),S=document.getElementById('set'),H=document.getElementById('holes');
+ function el(t,x){var e=document.createElement(t);if(x)e.textContent=x;return e;}
+ H.appendChild(el('span','1958'));for(var y=1958;y<=1971;y++)H.appendChild(el('i'));H.appendChild(el('span','1971'));
+ var I=H.querySelectorAll('i');
+ function up(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+ function show(){
+  var on=C.filter(function(c,i){return B[i].getAttribute('aria-pressed')==='true';}),lo=1958,hi=null;
+  on.forEach(function(c){lo=Math.max(lo,c.lo);hi=hi===null?c.hi:Math.min(hi,c.hi);});
+  Y.innerHTML=hi===null?'1958<br>or later':lo+'<br>to '+hi;
+  if(hi===null)S.textContent='Danny is in the photo, and he was born in 1958.';
+  else{
+   var both=on.filter(function(c){return c.lo===lo&&c.hi===hi;})[0];
+   S.textContent='About '+Math.floor((lo+hi+1)/2)+'. '+up(both.n)+' sets both ends.';
+  }
+  [].forEach.call(I,function(e,i){var v=1958+i;e.className=v>=lo&&(hi===null||v<=hi)?'on':'';});
+  Y.parentNode.style.setProperty('--g',[.5,.8,.92,1][on.length]);
+ }
+ B.forEach(function(b){b.addEventListener('click',function(){b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');show();});});
+ show();
+ /* photo 3 of the same example */
+ var P=document.getElementById('pair'),V=document.getElementById('verdict'),T=[].slice.call(document.querySelectorAll('#two button')),R=['1963 to 1970','1958 to 1960'];
+ T.forEach(function(b,i){b.addEventListener('click',function(){
+  var was=b.getAttribute('aria-pressed')==='true';
+  T.forEach(function(x,j){x.setAttribute('aria-pressed',!was&&j===i);P.children[j].classList.toggle('out',!was&&j===i);});
+  V.textContent=was?'Clues disagree':R[i];if(was)P.removeAttribute('data-k');else P.setAttribute('data-k',1-i);
+ });});
+})();
+</script>

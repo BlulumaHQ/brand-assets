@@ -18,6 +18,11 @@ for n in ('favicon.svg','logo.svg','logo-white.svg','avatar.svg'):
         s=(d/n).read_text()
         if re.search(r'<text|<image|<foreignObject|@import|https?://(?!www\.w3\.org)',s): err.append(f'{n}: must be pure paths (no <text>, <image> or links)')
         if 'viewBox' not in s: err.append(f'{n}: no viewBox')
+full=(d/'brand.html').exists()
+if full:
+    for n in ('logo-stacked.svg','logo-mono.svg'):
+        if need(n) and re.search(r'<text|<image|<foreignObject',(d/n).read_text()): err.append(f'{n}: must be pure paths')
+else: warn.append('no brand.html: full logo set and brand sheet are still missing')
 RECTS='''sel=>{const o=[];const w=document.createTreeWalker(document.body,4);let n;while(n=w.nextNode()){if(!n.textContent.trim())continue;const e=n.parentElement;if(['SCRIPT','STYLE'].includes(e.tagName))continue;const c=getComputedStyle(e);if(c.visibility=='hidden'||c.display=='none')continue;const r=document.createRange();r.selectNodeContents(n);const t=e.closest('[data-t]');for(const b of r.getClientRects()){if(b.width<1)continue;o.push({x:b.left,y:b.top,r:b.right,b:b.bottom,f:parseFloat(c.fontSize),t:t?t.dataset.t:null,s:n.textContent.trim().slice(0,40),shot:!!e.closest('[data-screen]')})}}return o}'''
 def hit(a,z): return a['x']<z[2] and a['r']>z[0] and a['y']<z[3] and a['b']>z[1]
 with sync_playwright() as p:
@@ -63,6 +68,7 @@ with sync_playwright() as p:
             if r['shot']: continue
             if r['x']<80 or r['r']>1000 or r['y']<100 or r['b']>1250: err.append(f"{q.name}: '{r['s']}' outside the 8% margin")
             if r['f']<30: err.append(f"{q.name}: '{r['s']}' {r['f']:.0f}px, needs 30+")
+    if full: shot('brand.html','brand.png',1600,1200)
     if (d/'og.html').exists(): shot('og.html','og.png',1200,630)
     ck=d/'_check'; ck.mkdir(exist_ok=True)
     for n in ('index.html','app.html'):

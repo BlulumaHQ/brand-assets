@@ -4,6 +4,9 @@
 #bb *{box-sizing:border-box}
 #bb h1,#bb h2,#bb h3,#bb .fd{font-family:Gabarito,'Trebuchet MS',sans-serif;line-height:1.1;margin:0}
 #bb .wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+#bb,#bb dialog{overflow-wrap:anywhere}
+#bb header>div,#bb .dh>div,#bb .two>div,#bb .pair>*,#bb .who button{min-width:0;max-width:100%}
+#bb .slot .t{white-space:nowrap}
 #bb header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between;padding:20px 0 14px}
 #bb h1{font-size:30px;line-height:1}
 #bb .date{font-size:17px}
@@ -142,9 +145,12 @@ function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&am
 function uid(){return Date.now().toString(36)+(seq++).toString(36)+Math.random().toString(36).slice(2,6)}
 function pad(n){return (n<10?'0':'')+n}
 function iso(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
-function parseDay(s){var m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');if(!m)return null;var y=+m[1],d=new Date(y,m[2]-1,+m[3],12);return y>=2000&&y<=2100&&d.getMonth()===m[2]-1&&d.getDate()===+m[3]?d:null}
+/* dayOf reads any day the device clock can produce; parseDay also insists it is a year this log accepts */
+function dayOf(s){var p=String(s).split('-');return new Date(+p[0],p[1]-1,+p[2],12)}
+function parseDay(s){var m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');if(!m)return null;var y=+m[1],d=dayOf(s);return y>=2000&&y<=2100&&d.getMonth()===m[2]-1&&d.getDate()===+m[3]?d:null}
+function badClock(){var y=new Date().getFullYear();return y<2000||y>2100}
 function addDays(d,n){return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n,12)}
-function at(date,t){return new Date(+date.slice(0,4),date.slice(5,7)-1,+date.slice(8),+t.slice(0,2),+t.slice(3)).getTime()}
+function at(date,t){var d=dayOf(date);d.setHours(+t.slice(0,2),+t.slice(3),0,0);return d.getTime()}
 var MO='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' '),WD='Sun Mon Tue Wed Thu Fri Sat'.split(' ');
 function niceDay(d,year){return WD[d.getDay()]+', '+MO[d.getMonth()]+' '+d.getDate()+(year||d.getFullYear()!==new Date().getFullYear()?', '+d.getFullYear():'')}
 function t12(h,m){return ((h%12)||12)+':'+pad(m)+' '+(h<12?'AM':'PM')}
@@ -158,8 +164,8 @@ var FOOD={with:'With food',without:'Without food',either:'With or without food'}
 
 /* ---------- data ---------- */
 function blank(){return {v:3,demo:false,people:['Person 1','Person 2'],me:0,dogs:[{id:'d1',name:'Dog 1',meds:[]},{id:'d2',name:'Dog 2',meds:[]}],log:[],notes:[]}}
-function demo(){
- var now=new Date(),s=blank();s.demo=true;s.people=['Sam','Alex'];
+function demo(now){
+ now=now||new Date();var s=blank();s.demo=true;s.people=['Sam','Alex'];
  var from=addDays(now,-20);from.setHours(0,0,0,0);
  function med(id,name,amount,times,food,per,left){return {id:id,name:name,amount:amount,food:food,per:per,count:{n:left,at:now.getTime(),id:'demo'+id},removed:false,sched:[{set:from.getTime(),times:times}]}}
  s.dogs[0].name='Biscuit';s.dogs[0].meds=[med('m1','Morning tablet','1 tablet (demo label)',['07:30'],'with',1,9),med('m2','Joint chew','1 chew (demo label)',['07:30','19:30'],'either',1,22)];
@@ -169,10 +175,55 @@ function demo(){
   if(k===0&&(when>now.getTime()||m.id==='m4'))return;
   if(m.id==='m2'&&k===3&&i===1)return;
   var skip=(m.id==='m2'&&k===6&&i===1)||(m.id==='m3'&&k===11);
-  s.log.push({id:uid(),dog:g.id,med:m.id,name:m.name,date:day,slot:t,status:skip?'skipped':'given',by:(k+i)%2?'Alex':'Sam',at:when,used:skip?0:m.per,cid:''});
+  s.log.push({id:uid(),demo:true,dog:g.id,med:m.id,name:m.name,date:day,slot:t,status:skip?'skipped':'given',by:(k+i)%2?'Alex':'Sam',at:when,used:skip?0:m.per,cid:''});
  })})})}
- s.notes.push({id:uid(),dog:'d1',date:iso(addDays(now,-6)),text:'Ate little at dinner',by:'Alex'},{id:uid(),dog:'d2',date:iso(addDays(now,-2)),text:'Slow on the back steps',by:'Sam'});
+ s.notes.push({id:uid(),demo:true,dog:'d1',date:iso(addDays(now,-6)),text:'Ate little at dinner',by:'Alex'},{id:uid(),demo:true,dog:'d2',date:iso(addDays(now,-2)),text:'Slow on the back steps',by:'Sam'});
  return s;
+}
+/* the demo belongs to the day it was made: while nobody has changed anything, a later day gets a fresh one */
+function plain(o){function noId(x){var c=JSON.parse(JSON.stringify(x));delete c.id;delete c.demo;return c}return JSON.stringify([o.people,o.dogs,o.log.map(noId),o.notes.map(noId)])}
+function oldDemo(){
+ var m=S.demo&&S.dogs[0].meds[0],c=m&&m.count;
+ return !!c&&!badClock()&&iso(new Date(c.at))!==iso(new Date())&&plain(S)===plain(demo(new Date(c.at)));
+}
+var DEMO_DOGS=['Biscuit','Moose'];
+/* demo records are marked. Those saved before the mark are known by their exact time, or for notes by day and words. */
+function demoEntry(e){return e.demo===true||(/^m[1-4]$/.test(e.med)&&e.cid===''&&e.at===at(e.date,e.slot)+12*6e4)}
+function demoDay(){
+ var d=null;S.dogs.forEach(function(g){g.meds.forEach(function(m){if(m.count&&m.count.id==='demo'+m.id)d=new Date(m.count.at)})});
+ if(d)return d;
+ var days=S.log.filter(demoEntry).map(function(e){return e.date}).sort();
+ return days.length?addDays(dayOf(days[0]),20):null;
+}
+function demoNote(n){
+ if(n.demo===true)return true;
+ var day=demoDay();
+ return !!day&&[['d1',6,'Ate little at dinner','Alex'],['d2',2,'Slow on the back steps','Sam']].some(function(x){return n.dog===x[0]&&n.date===iso(addDays(day,-x[1]))&&n.text===x[2]&&n.by===x[3]});
+}
+function demoLeft(g){return g.meds.some(function(m){return !m.removed&&m.amount.indexOf('(demo label)')>=0})||S.log.some(function(e){return e.dog===g.id&&demoEntry(e)})||S.notes.some(function(n){return n.dog===g.id&&demoNote(n)})}
+function renamed(i){return S.dogs[i].name!==DEMO_DOGS[i]}
+/* takes out only what the demo made up. Anything added or changed by hand stays. */
+function clearDemo(){
+ var base=demo(),now=Date.now();
+ var notes=S.notes.filter(function(n){return !demoNote(n)});
+ S.log=S.log.filter(function(e){return !demoEntry(e)});S.notes=notes;
+ S.log.forEach(function(e){if(e.was)e.was=e.was.filter(function(x){return !demoEntry(x)})});
+ S.dogs.forEach(function(g,i){
+  if(g.name===base.dogs[i].name)g.name='Dog '+(i+1);
+  g.meds=g.meds.filter(function(m){
+   var b=medById(base.dogs[i],m.id);if(!b)return true;
+   var mine=S.log.filter(function(e){return e.dog===g.id&&e.med===m.id}),fake=!!m.count&&m.count.id==='demo'+m.id;
+   var same=fake&&m.count.n===b.count.n&&!m.removed&&m.name===b.name&&m.amount===b.amount&&m.food===b.food&&m.per===b.per&&m.sched.length===1&&m.sched[0].times.join()===b.sched[0].times.join();
+   if(!mine.length&&(same||m.removed))return false;
+   if(fake)m.count=null;
+   m.amount=m.amount.replace(/\s*\(demo label\)/g,'');
+   /* the made-up days before today must not show up as missed */
+   m.sched[0].set=Math.min.apply(null,[now].concat(m.sched[1]?[m.sched[1].set]:[],mine.map(function(e){return at(e.date,'00:00')})));
+   return true;
+  });
+ });
+ if(S.people.join()===base.people.join())S.people=blank().people;
+ S.demo=false;
 }
 function str(x,n){return typeof x==='string'&&x.length<=n}
 function fin(x){return typeof x==='number'&&isFinite(x)}
@@ -180,9 +231,10 @@ function validate(o){
  if(!o||o.v!==3||!Array.isArray(o.dogs)||o.dogs.length!==2||!Array.isArray(o.log)||!Array.isArray(o.notes)||!Array.isArray(o.people)||o.people.length!==2)return false;
  if(!o.people.every(function(p){return str(p,30)&&p})||(o.me!==0&&o.me!==1))return false;
  var ids=/^[A-Za-z0-9]{1,40}$/;
+ function entry(e){return e&&ids.test(e.id)&&ids.test(e.dog)&&ids.test(e.med)&&str(e.name,60)&&!!parseDay(e.date)&&okTime(e.slot)&&(e.status==='given'||e.status==='skipped')&&str(e.by,30)&&fin(e.at)&&fin(e.used)&&e.used>=0&&e.used<=20&&str(e.cid,60)}
  return o.dogs.every(function(g){return g&&ids.test(g.id)&&str(g.name,30)&&Array.isArray(g.meds)&&g.meds.length<=200&&g.meds.every(function(m){
    return m&&ids.test(m.id)&&str(m.name,60)&&m.name&&str(m.amount,120)&&['with','without','either'].indexOf(m.food)>=0&&fin(m.per)&&m.per>0&&m.per<=20&&typeof m.removed==='boolean'&&(m.count===null||(m.count&&fin(m.count.n)&&m.count.n>=0&&m.count.n<=10000&&fin(m.count.at)&&str(m.count.id,60)))&&Array.isArray(m.sched)&&m.sched.length>=1&&m.sched.every(function(v){return v&&fin(v.set)&&Array.isArray(v.times)&&v.times.length<=4&&v.times.every(okTime)})&&(m.removed||m.sched[m.sched.length-1].times.length>=1)})})
- &&o.log.every(function(e){return e&&ids.test(e.id)&&ids.test(e.dog)&&ids.test(e.med)&&str(e.name,60)&&!!parseDay(e.date)&&okTime(e.slot)&&(e.status==='given'||e.status==='skipped')&&str(e.by,30)&&fin(e.at)&&fin(e.used)&&e.used>=0&&e.used<=20&&str(e.cid,60)})
+ &&o.log.every(function(e){return entry(e)&&(e.was===undefined||(Array.isArray(e.was)&&e.was.every(entry)))})
  &&o.notes.every(function(n){return n&&ids.test(n.id)&&ids.test(n.dog)&&!!parseDay(n.date)&&str(n.text,300)&&str(n.by,30)});
 }
 /* data and backups from earlier versions */
@@ -213,8 +265,8 @@ function migrate(o){
 function load(){
  var raw=null,old=false;
  try{raw=localStorage.getItem(KEY);for(var i=0;raw===null&&i<OLD.length;i++){raw=localStorage.getItem(OLD[i]);old=raw!==null}}catch(e){saveBroken=true}
- if(raw===null){if(!S){S=demo();save()}return}
- try{var o=migrate(JSON.parse(raw));if(!validate(o))throw 0;S=o;if(old)save()}
+ if(raw===null){if(!S){if(badClock())S=blank();else{S=demo();save()}}return}
+ try{var o=migrate(JSON.parse(raw));if(!validate(o))throw 0;S=o;if(oldDemo()){var me=S.me;S=demo();S.me=me;save()}else if(old)save()}
  catch(e){try{localStorage.setItem('bothbowls.unreadable',raw)}catch(x){}S=blank();save();$('warn').textContent='The saved data on this device could not be read. A copy was kept and an empty log was started. Import a backup if you have one.'}
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));saveBroken=false}catch(e){saveBroken=true}if(saveBroken)$('warn').textContent='This browser is not saving. Anything you log will be lost when you close the page. Turn off private browsing, then try again.'}
@@ -229,7 +281,7 @@ function expected(m,date){
  var out=[];m.sched.forEach(function(v,i){var next=m.sched[i+1];v.times.forEach(function(t){var T=at(date,t);if(T>=v.set&&(!next||T<next.set)&&out.indexOf(t)<0)out.push(t)})});
  return out.sort();
 }
-function dayEnd(date){var d=parseDay(date);d.setHours(23,59,59,999);return d.getTime()}
+function dayEnd(date){var d=dayOf(date);d.setHours(23,59,59,999);return d.getTime()}
 /* the list as it stood at the end of that day */
 function finalTimes(m,date){
  if(date>=iso(new Date()))return curTimes(m);
@@ -272,7 +324,13 @@ function leftNow(g,m){
  S.log.forEach(function(e){if(e.dog===g.id&&e.status==='given'&&e.cid===m.count.id)n-=e.used});
  return Math.max(0,Math.round(n*100)/100);
 }
-/* only times still to come use up the pills that are in the bottle now */
+/* What still needs a pill from the bottle: every time to come, and any time earlier today with nothing
+   logged that fell after the count (the count cannot have missed that pill). If the count was typed after
+   the time, there is no telling, so it is left out. Days before today with nothing logged are left out too. */
+function waiting(g,m){
+ var today=iso(new Date()),now=Math.floor(Date.now()/6e4)*6e4,c=cover(g,m,today);
+ return curTimes(m).filter(function(t){var T=at(today,t);return T<now&&T>m.count.at&&!c.ex[t]&&!c.via[t]});
+}
 function shortAt(g,m){
  var left=leftNow(g,m),now=Math.floor(Date.now()/6e4)*6e4,times=curTimes(m),day=new Date(),doses=Math.floor(left/m.per+1e-9);
  if(!times.length)return null;
@@ -280,7 +338,7 @@ function shortAt(g,m){
  for(var i=0;i<20000;i++){
   var date=iso(addDays(day,i)),c=i<2?cover(g,m,date):null;
   for(var j=0;j<times.length;j++){
-   var t=times[j];if(at(date,t)<now||(c&&(c.ex[t]||c.via[t])))continue;
+   var t=times[j],T=at(date,t);if((T<now&&!(i===0&&T>m.count.at))||(c&&(c.ex[t]||c.via[t])))continue;
    if(doses<1)return {date:date,slot:t};
    doses--;
   }
@@ -290,9 +348,9 @@ function shortAt(g,m){
 function runout(g,m){
  if(!m.count)return 'Not counting pills for this one.';
  var s=shortAt(g,m),head=num(leftNow(g,m))+' left, '+num(m.per)+' each time. ';
- var tail=' Counted '+niceDay(new Date(m.count.at))+'.';
+ var w=waiting(g,m),tail=' Counted '+niceDay(new Date(m.count.at))+'.'+(w.length?' Includes '+w.map(slotText).join(' and ')+' today, not logged yet.':'');
  if(s==='far'||!s)return head+'Enough for more than 10 years on this schedule.'+tail;
- return head+'First time you will be short: '+(s.date===iso(new Date())?'today':niceDay(parseDay(s.date)))+' at '+slotText(s.slot)+'.'+tail;
+ return head+'First time you will be short: '+(s.date===iso(new Date())?'today':niceDay(dayOf(s.date)))+' at '+slotText(s.slot)+'.'+tail;
 }
 
 /* ---------- log view ---------- */
@@ -319,10 +377,10 @@ function slotHtml(g,m,t,date,c){
   else st='Later today';
   acts='<button class="g fill" data-a="given" '+k+' aria-label="Given: '+nm+'">Given</button><button class="s" data-a="skipped" '+k+' aria-label="Skipped: '+nm+'">Skipped</button>';
  }
- return '<div class="'+cls+'"><span class="t">'+slotText(t)+'</span><span class="st">'+st+'</span><div class="acts">'+acts+'</div>'+(miss?'<p class="miss">'+miss+'</p>':'')+(e?saved(e.id):'')+'</div>';
+ return '<div class="'+cls+'"><span class="t">'+slotText(t)+'</span><span class="st">'+st+'</span><div class="acts">'+acts+'</div>'+(miss?'<p class="miss">'+miss+'</p>':'')+(e?countLine(g,m,e)+saved(e.id):'')+'</div>';
 }
 function orphanHtml(g,m,e){
- return '<div class="slot '+e.status+'"><span class="t">'+slotText(e.slot)+'</span><span class="st">'+(e.status==='given'?'Given ':'Skipped, noted ')+when(e)+' by '+esc(e.by)+'</span><div class="acts"><button class="s" data-a="undo" data-id="'+e.id+'" aria-label="Undo: '+esc(m.name)+' for '+esc(g.name)+', old time '+slotText(e.slot)+'">Undo</button></div><p class="miss">Old time, no longer on the list.</p>'+saved(e.id)+'</div>';
+ return '<div class="slot '+e.status+'"><span class="t">'+slotText(e.slot)+'</span><span class="st">'+(e.status==='given'?'Given ':'Skipped, noted ')+when(e)+' by '+esc(e.by)+'</span><div class="acts"><button class="s" data-a="undo" data-id="'+e.id+'" aria-label="Undo: '+esc(m.name)+' for '+esc(g.name)+', old time '+slotText(e.slot)+'">Undo</button></div><p class="miss">Old time, no longer on the list.</p>'+countLine(g,m,e)+saved(e.id)+'</div>';
 }
 function openCount(g,date){var n=0;active(g).forEach(function(m){var c=cover(g,m,date);n+=c.slots.filter(function(t){return !c.ex[t]&&!c.via[t]}).length});return n}
 function renderLog(){
@@ -338,7 +396,7 @@ function renderLog(){
   });
   var ns=S.notes.filter(function(x){return x.dog===g.id&&x.date===date});
   h+='<form class="note" data-note="'+g.id+'" novalidate><label for="n'+g.id+'">Note about '+esc(g.name)+' for the vet</label>'+ns.map(function(x){return '<p>'+esc(x.text)+' <button type="button" class="plain" data-a="delnote" data-id="'+x.id+'">Remove</button></p>'}).join('')+
-  '<div class="chips">'+['Ate little','Did not eat','Threw up','Very sleepy'].map(function(c){return '<button type="button" data-a="chip" data-d="'+g.id+'">'+c+'</button>'}).join('')+'</div>'+(drafts[g.id]&&drafts[g.id].day!==date?'<p class="miss"><b>You typed this on '+niceDay(parseDay(drafts[g.id].day))+' and have not saved it. It will be saved under that day.</b></p>':'')+'<input id="n'+g.id+'" data-draft="'+g.id+'" maxlength="300" value="'+esc(drafts[g.id]?drafts[g.id].text:'')+'" placeholder="Or type what you saw"><div class="row"><button type="submit">Save note</button></div><p class="err" role="alert"></p></form></section>';
+  '<div class="chips">'+['Ate little','Did not eat','Threw up','Very sleepy'].map(function(c){return '<button type="button" data-a="chip" data-d="'+g.id+'">'+c+'</button>'}).join('')+'</div>'+(drafts[g.id]&&drafts[g.id].day!==date?'<p class="miss"><b>You typed this on '+niceDay(dayOf(drafts[g.id].day))+' and have not saved it. It will be saved under that day.</b></p>':'')+'<input id="n'+g.id+'" data-draft="'+g.id+'" maxlength="300" value="'+esc(drafts[g.id]?drafts[g.id].text:'')+'" placeholder="Or type what you saw"><div class="row"><button type="submit">Save note</button></div><p class="err" role="alert"></p></form></section>';
  });
  return h+'</div>';
 }
@@ -371,7 +429,7 @@ function renderMeds(){
 }
 
 /* ---------- vet sheet: one grid per dog, days down, times across ---------- */
-function sheetDog(g,days){
+function sheetDog(g,days,i){
  var today=iso(new Date()),now=Date.now(),cols=[],gaps=[],names={};
  /* one medicine per name: the one on the list, else the last removed */
  g.meds.forEach(function(m){var k=norm(m.name);if(!names[k]||!m.removed)names[k]=m});
@@ -392,26 +450,26 @@ function sheetDog(g,days){
    if(d===today&&at(d,col.t)>now)return 'later';
    tally[i].none++;gaps.push({d:d,text:col.name+' '+slotText(col.t)});return '<b>NO ENTRY</b>';
   });
-  var dd=parseDay(d);
+  var dd=dayOf(d);
   return '<tr><th>'+WD[dd.getDay()]+' '+MO[dd.getMonth()]+' '+dd.getDate()+'</th>'+cells.map(function(x){return '<td>'+x+'</td>'}).join('')+'</tr>';
  });
  var notes=S.notes.filter(function(n){return n.dog===g.id&&days.indexOf(n.date)>=0}).sort(function(a,b){return a.date<b.date?1:-1});
- var h='<section class="page"><h2>'+esc(g.name)+'</h2><p class="meta">Medicine record, '+niceDay(parseDay(days[days.length-1]),true)+' to '+niceDay(parseDay(days[0]),true)+'. Written down by '+esc(S.people[0])+' and '+esc(S.people[1])+'.'+(S.demo?' <b>Demo data, not a real dog.</b>':'')+'</p>';
+ var h='<section class="page"><h2>'+esc(g.name)+'</h2><p class="meta">Medicine record, '+niceDay(dayOf(days[days.length-1]),true)+' to '+niceDay(dayOf(days[0]),true)+'. Written down by '+esc(S.people[0])+' and '+esc(S.people[1])+'.'+(!S.demo?'':!renamed(i)?' <b>Demo data, not a real dog.</b>':demoLeft(g)?' <b>Still includes made-up demo records.</b>':'')+'</p>';
  if(!cols.length)h+='<p>No medicines or entries in these 30 days.</p>';
  else{
   h+='<div class="scroll"><table class="grid"><thead><tr><th>Day</th>'+cols.map(function(c){return '<th>'+esc(c.name)+'<br>'+slotText(c.t)+'</th>'}).join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody><tfoot><tr><th>Given / skipped / no entry</th>'+tally.map(function(x){return '<td>'+x.given+' / '+x.skipped+' / '+x.none+'</td>'}).join('')+'</tr></tfoot></table></div>';
   h+='<p class="meta">Each box shows when it was logged and by whom (a = AM, p = PM). - means that time was not on the list then. Today is counted up to the time of printing. &quot;see&quot; means the dose was logged before the time was changed.</p>';
   var by={};gaps.forEach(function(x){(by[x.d]=by[x.d]||[]).push(x.text)});
-  h+='<h3>Times with no entry</h3><p class="meta">'+(gaps.length?Object.keys(by).sort().reverse().map(function(d){return '<b>'+niceDay(parseDay(d))+':</b> '+esc(by[d].join(', '))}).join('; ')+'.':'None.')+'</p>';
+  h+='<h3>Times with no entry</h3><p class="meta">'+(gaps.length?Object.keys(by).sort().reverse().map(function(d){return '<b>'+niceDay(dayOf(d))+':</b> '+esc(by[d].join(', '))}).join('; ')+'.':'None.')+'</p>';
  }
- h+='<h3>Notes</h3><p class="meta">'+(notes.length?notes.map(function(n){return '<b>'+niceDay(parseDay(n.date))+':</b> '+esc(n.text)+' ('+esc(n.by)+')'}).join('; '):'No notes.')+'</p>';
+ h+='<h3>Notes</h3><p class="meta">'+(notes.length?notes.map(function(n){return '<b>'+niceDay(dayOf(n.date))+':</b> '+esc(n.text)+' ('+esc(n.by)+')'}).join('; '):'No notes.')+'</p>';
  var on=active(g);
  h+='<p class="meta">On the list now: '+(on.length?on.map(function(m){return esc(m.name)+', '+esc(m.amount)+', '+FOOD[m.food].toLowerCase()}).join('; '):'nothing')+'.</p></section>';
  return h;
 }
 function renderSheet(){
  var days=[];for(var i=0;i<30;i++)days.push(iso(addDays(new Date(),-i)));
- return '<div class="row noprint"><button class="fill" data-a="print">Print this sheet</button></div><div class="sheet">'+S.dogs.map(function(g){return sheetDog(g,days)}).join('')+'</div>';
+ return '<div class="row noprint"><button class="fill" data-a="print">Print this sheet</button></div><div class="sheet">'+S.dogs.map(function(g,i){return sheetDog(g,days,i)}).join('')+'</div>';
 }
 function renderData(){
  return '<div class="edit" style="max-width:560px"><h3>Backup</h3><p>The log lives in this browser on this device only. Clearing browser data erases it. Save a backup file now and then, or to move to another device.</p><div class="row"><button class="fill" data-a="export">Export backup file</button></div><label for="imp">Import a backup file (replaces what is here)</label><input id="imp" type="file" accept=".json,application/json"><p class="err" id="imperr" role="alert"></p><p id="impok" role="status"></p><div class="row"><button class="plain" data-a="erase">Erase everything on this device</button></div></div>';
@@ -425,13 +483,16 @@ function render(){
  shownDay=today;$('today').textContent=niceDay(now,true);
  if(now.getFullYear()<2000||now.getFullYear()>2100)$('warn').textContent='The date on this device is outside 2000 to 2100. Fix the clock before logging.';
  $('who').innerHTML='<span>I am</span>'+S.people.map(function(p,i){return '<button data-a="me" data-i="'+i+'" aria-pressed="'+(S.me===i)+'">'+esc(p)+'</button>'}).join('');
- $('demo').innerHTML=S.demo?'<div class="demo"><span>You are looking at two made-up dogs with made-up labels.</span><button data-a="clear">Clear demo data</button></div>':'';
+ var own=S.demo&&(renamed(0)||renamed(1)),mixed=own&&S.dogs.some(demoLeft);
+ $('demo').innerHTML=S.demo&&(!own||mixed)?'<div class="demo"><span>'+(own?'This log still includes made-up demo records.':'You are looking at two made-up dogs with made-up labels.')+'</span><button data-a="clear">Clear demo data</button></div>':'';
  root.querySelectorAll('nav button').forEach(function(b){if(b.dataset.v===view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
  $('view').innerHTML=view==='log'?renderLog():view==='meds'?renderMeds():view==='sheet'?renderSheet():renderData();
 }
 function notice(title,body){var d=$('dlg');if(d.open)d.close();d.innerHTML='<h2 id="dt">'+esc(title)+'</h2><p>'+esc(body)+'</p><div class="row"><button class="fill" data-x="no" autofocus>OK</button></div>';d.onclick=function(ev){if(ev.target.dataset.x)d.close()};d.showModal()}
 /* every write asks this first: if the day changed, nothing is written */
 function stale(keepForm){
+ /* a date the log cannot read back would spoil the whole saved file */
+ if(!parseDay(iso(new Date()))||!parseDay(viewDate())){notice('Check the date on this device','Nothing was saved. The date is outside 2000 to 2100. Fix the clock, then tap again.');return true}
  var today=iso(new Date());if(shownDay===today)return false;
  if(keepForm){shownDay=today;dayOff=0;$('today').textContent=niceDay(new Date(),true)}else{load();render()}
  notice('It is a new day','Nothing was saved. The screen now shows '+niceDay(new Date())+'. Check it, then tap again.');
@@ -439,7 +500,7 @@ function stale(keepForm){
 }
 function ask(title,body,yes,fn){
  var d=$('dlg');d.innerHTML='<h2 id="dt">'+esc(title)+'</h2><p>'+esc(body)+'</p><div class="row"><button class="fill" data-x="no" autofocus>Cancel, change nothing</button><button data-x="yes">'+esc(yes)+'</button></div>';
- d.onclick=function(ev){var x=ev.target.dataset.x;if(!x)return;d.close();if(x==='yes')fn()};
+ d.onclick=function(ev){var x=ev.target.dataset.x;if(!x||bounced(ev))return;d.close();if(x==='yes')fn()};
  d.showModal();
 }
 function write(gid,mid,slot,status,date,after){
@@ -447,21 +508,80 @@ function write(gid,mid,slot,status,date,after){
  load();var g=dogById(gid),m=medById(g,mid);if(!m||m.removed){render();return}
  var ids=relOf(g,m).map(function(x){return x.id});
  /* a new answer for a skipped time replaces the skip */
- S.log=S.log.filter(function(e){return !(e.dog===gid&&e.date===date&&e.slot===slot&&e.status==='skipped'&&ids.indexOf(e.med)>=0)});
+ function replaced(e){return e.dog===gid&&e.date===date&&e.slot===slot&&e.status==='skipped'&&ids.indexOf(e.med)>=0}
+ var was=S.log.filter(replaced);S.log=S.log.filter(function(e){return !replaced(e)});
  var sub=status==='given'&&m.count&&!after;
  var e={id:uid(),dog:gid,med:mid,name:m.name,date:date,slot:slot,status:status,by:S.people[S.me],at:Date.now(),used:status==='given'?m.per:0,cid:sub?m.count.id:''};
+ if(status==='given'&&was.length)e.was=was;
  S.log.push(e);save();flash=e.id;
  say(g.name+', '+m.name+': '+(status==='given'?'given':'skipped')+', saved by '+e.by+'.');
  render();
 }
-/* if the dose was due before the pills were counted, only the person knows whether it was still in the bottle */
+/* PILL COUNT RULE. A count is a snapshot of the bottle at count.at. What one Given does to it:
+   1. Given tapped before the count was typed: the pill was already out. Not taken off (the entry keeps the old cid).
+   2. Counted EARLY_MS or more before the dose was due: the pill was still in the bottle. Taken off, no question.
+   3. Counted less than EARLY_MS before the dose was due, or any time after it (also days later, when
+      yesterday is filled in): the pill may or may not have been out. Ask, and keep the answer in the entry:
+      cid = count.id (counted before giving, taken off) or '' (counted after giving, not taken off).
+   Skipped, Undo and removed medicines need nothing extra: the number left is always worked out from the entries.
+   EARLY_MS is 4 hours: pills given a little ahead (before going out, before bed) are covered, while a morning
+   count does not make an evening dose ask. It is cut to the gap since the previous time of the same medicine,
+   so with times close together one count does not question the dose after next. A pill given even earlier
+   can still be put right with "Change" on the entry. */
+var EARLY_MS=4*36e5;
+function mayBeBeforeCount(m,date,slot){
+ var fin=finalTimes(m,date),start=at(date,'00:00'),end=dayEnd(date),times=[slot];
+ /* a time changed that day: the pill may have gone out for the old time */
+ m.sched.forEach(function(v,i){var next=m.sched[i+1];if(v.set<=end&&(!next||next.set>start))v.times.forEach(function(t){
+  if(fin.indexOf(t)<0&&fin.every(function(f){return Math.abs(mins(slot)-mins(t))<=Math.abs(mins(f)-mins(t))}))times.push(t)})});
+ return times.some(function(t){
+  var gap=1440;fin.forEach(function(p){var g=(mins(t)-mins(p)+1440)%1440;if(g&&g<gap)gap=g});
+  return at(date,t)-m.count.at<=Math.min(EARLY_MS,gap*6e4);
+ });
+}
+/* the second half of a double tap lands on whatever just appeared under the finger. Touch screens do not
+   always mark it as a second click, so (not for a mouse) a quick tap on the same spot counts as one too. */
+var lastTap={t:-1e9,x:0,y:0};
+function bounced(ev){
+ if(!ev.detail)return false;
+ if(ev.detail>1||(ev.pointerType!=='mouse'&&Math.abs(ev.timeStamp-lastTap.t)<450&&Math.abs(ev.clientX-lastTap.x)<30&&Math.abs(ev.clientY-lastTap.y)<30))return true;
+ lastTap={t:ev.timeStamp,x:ev.clientX,y:ev.clientY};return false;
+}
+function askCount(g,m,slot,answer){
+ var d=$('dlg');if(d.open)d.close();
+ d.innerHTML='<h2 id="dt">Did you count the pills before or after giving this one?</h2><p>'+esc(g.name+', '+m.name+', '+slotText(slot)+'. You typed the count on '+niceDay(new Date(m.count.at))+' at '+clock(m.count.at)+'.')+'</p><div class="row"><button data-x="before">I counted before giving it</button><button data-x="after">I counted after giving it</button><button class="plain" data-x="no" autofocus>Cancel, change nothing</button></div>';
+ d.onclick=function(ev){var x=ev.target.dataset.x;if(!x||bounced(ev))return;d.close();if(x!=='no')answer(x==='after')};
+ d.showModal();
+}
 function give(gid,mid,slot,date){
  if(stale())return;
  load();var g=dogById(gid),m=medById(g,mid);
- if(!m||!m.count||at(date,slot)>m.count.at){write(gid,mid,slot,'given',date,false);return}
- var d=$('dlg');d.innerHTML='<h2 id="dt">Did you count the pills before or after giving this one?</h2><p>'+esc(g.name+', '+m.name+', '+slotText(slot)+'. You typed the count on '+niceDay(new Date(m.count.at))+' at '+clock(m.count.at)+'.')+'</p><div class="row"><button data-x="before">I counted before giving it</button><button data-x="after">I counted after giving it</button><button class="plain" data-x="no">Cancel, change nothing</button></div>';
- d.onclick=function(ev){var x=ev.target.dataset.x;if(!x)return;d.close();if(x!=='no')write(gid,mid,slot,'given',date,x==='after')};
- d.showModal();
+ if(!m||!m.count||!mayBeBeforeCount(m,date,slot)){write(gid,mid,slot,'given',date,false);return}
+ var asked=m.count.id;
+ askCount(g,m,slot,function(after){
+  load();var m=medById(dogById(gid),mid);
+  /* counted again while the question was open: ask about the new count */
+  if(m&&m.count&&m.count.id!==asked){give(gid,mid,slot,date);return}
+  write(gid,mid,slot,'given',date,after);
+ });
+}
+/* change the answer on an entry that was logged after the current count */
+function recount(gid,mid,id){
+ if(stale())return;
+ load();var g=dogById(gid),m=medById(g,mid),e=S.log.filter(function(e){return e.id===id})[0];
+ if(!m||!m.count||!e){render();return}
+ var asked=m.count.id;
+ askCount(g,m,e.slot,function(after){
+  if(stale())return;
+  load();var m=medById(dogById(gid),mid),e=S.log.filter(function(e){return e.id===id})[0];
+  if(!e||!m||!m.count||m.count.id!==asked){render();return}
+  e.cid=after?'':asked;save();say('Count updated.');render();
+ });
+}
+function countLine(g,m,e){
+ var c=m.count;
+ if(e.status!=='given'||!c||e.at<c.at)return '';
+ return '<p class="miss">'+(e.cid===c.id?'Taken off the pill count.':'Counted after giving, so not taken off the pill count.')+' <button class="plain" data-a="recount" data-d="'+g.id+'" data-m="'+m.id+'" data-id="'+e.id+'" aria-label="Change count answer: '+esc(m.name)+' for '+esc(g.name)+', '+slotText(e.slot)+'">Change</button></p>';
 }
 function tap(gid,mid,slot,status){
  if(stale())return;
@@ -478,7 +598,14 @@ function tap(gid,mid,slot,status){
 }
 function undo(id){
  if(stale())return;
- load();S.log=S.log.filter(function(e){return e.id!==id});save();flash='';say('Entry removed.');render();
+ load();var gone=S.log.filter(function(e){return e.id===id})[0];S.log=S.log.filter(function(e){return e.id!==id});
+ if(gone&&gone.was){
+  /* another Given for the same time keeps holding the skip; with none left, the skip comes back */
+  var g=dogById(gone.dog),m=medById(g,gone.med),ids=m?relOf(g,m).map(function(x){return x.id}):[gone.med];
+  var other=S.log.filter(function(e){return e.dog===gone.dog&&e.date===gone.date&&e.slot===gone.slot&&e.status==='given'&&ids.indexOf(e.med)>=0})[0];
+  if(other)other.was=(other.was||[]).concat(gone.was);else S.log=S.log.concat(gone.was);
+ }
+ save();flash='';say('Entry removed.');render();
 }
 function addNote(gid,text,typed){if(stale())return;load();S.notes.push({id:uid(),dog:gid,date:typed&&drafts[gid]?drafts[gid].day:viewDate(),text:text,by:S.people[S.me]});if(typed)delete drafts[gid];save();say('Note saved.');render()}
 
@@ -486,8 +613,10 @@ root.addEventListener('click',function(ev){
  var b=ev.target.closest('button');if(!b||b.closest('dialog'))return;
  if(b.dataset.v){view=b.dataset.v;editing=null;flash='';say('');load();render();return}
  var a=b.dataset.a,d=b.dataset;if(!a)return;
+ if(/^(given|skipped|undo|recount|chip)$/.test(a)&&bounced(ev))return;
  if(a==='given'||a==='skipped')tap(d.d,d.m,d.t,a);
  else if(a==='undo')undo(d.id);
+ else if(a==='recount')recount(d.d,d.m,d.id);
  else if(a==='me'){load();S.me=+d.i;save();render()}
  else if(a==='day'){dayOff=+d.o;flash='';load();render()}
  else if(a==='jump')$('dog'+d.i).scrollIntoView({block:'start'});
@@ -497,12 +626,12 @@ root.addEventListener('click',function(ev){
  else if(a==='edit'){editing={d:d.d,m:d.m};render();$('mn').focus()}
  else if(a==='cancel'){editing=null;render()}
  else if(a==='delmed')ask('Remove this medicine?','Its past entries stay on the vet sheet. If you add the same name again, today\'s entries come back with it.','Remove it',function(){if(stale())return;load();var m=medById(dogById(d.d),d.m);if(m){m.removed=true;m.sched.push({set:Date.now(),times:[]})}editing=null;save();render()});
- else if(a==='clear')ask('Clear demo data?','Both made-up dogs and their entries will be removed. You start with an empty log.','Clear it',function(){S=blank();view='meds';editing=null;save();render()});
+ else if(a==='clear')ask('Clear demo data?','The made-up medicines, entries and notes will be removed. Anything you added or changed stays.','Clear it',function(){if(stale())return;load();clearDemo();view='meds';editing=null;save();render()});
  else if(a==='erase')ask('Erase everything?','All medicines, entries and notes on this device will be gone. Export a backup first if you want to keep them.','Erase it all',function(){S=blank();view='log';save();$('warn').textContent='';render()});
  else if(a==='print')window.print();
  else if(a==='export'){load();var bl=new Blob([JSON.stringify(S,null,1)],{type:'application/json'}),u=URL.createObjectURL(bl),l=document.createElement('a');l.href=u;l.download='bothbowls-backup-'+iso(new Date())+'.json';document.body.appendChild(l);l.click();l.remove();setTimeout(function(){URL.revokeObjectURL(u)},1000)}
 });
-root.addEventListener('input',function(ev){var k=ev.target.dataset&&ev.target.dataset.draft;if(k){if(ev.target.value)drafts[k]={text:ev.target.value,day:drafts[k]?drafts[k].day:iso(addDays(parseDay(shownDay),dayOff))};else delete drafts[k]}
+root.addEventListener('input',function(ev){if(ev.target.name==='left')ev.target.dataset.typed='1';var k=ev.target.dataset&&ev.target.dataset.draft;if(k){if(ev.target.value)drafts[k]={text:ev.target.value,day:drafts[k]?drafts[k].day:iso(addDays(dayOf(shownDay),dayOff))};else delete drafts[k]}
  var f=ev.target.closest('form');if(f&&!f.hasAttribute('data-signup')){var e=f.querySelector('.err');if(e)e.textContent=''}});
 root.addEventListener('submit',function(ev){
  var f=ev.target;if(f.hasAttribute('data-signup'))return;
@@ -532,7 +661,7 @@ root.addEventListener('submit',function(ev){
   else{m={id:uid(),removed:false,count:null,sched:[{set:Date.now(),times:times}]};g.meds.push(m)}
  }else if(curTimes(m).join()!==times.join())m.sched.push({set:Date.now(),times:times});
  if(left===null)m.count=null;
- else if(fresh||leftS!==was||!m.count)m.count={n:left,at:Date.now(),id:uid()};
+ else if(fresh||leftS!==was||q('left').dataset.typed||!m.count)m.count={n:left,at:Date.now(),id:uid()};
  m.name=name;m.amount=amount;m.per=per;m.food=q('food').value;
  editing=null;save();say('Medicine saved.');render();
 });
@@ -554,7 +683,7 @@ function tick(){
  if(changed){
   if($('dlg').open)$('dlg').close();
   /* never leave yesterday's rows under today's date. A half-typed medicine form is the only thing left alone. */
-  if(editing){dayOff=0;$('today').textContent=niceDay(new Date(),true);say('It is a new day: '+niceDay(new Date())+'.')}
+  if(editing){shownDay=iso(new Date());dayOff=0;$('today').textContent=niceDay(new Date(),true);say('It is a new day: '+niceDay(new Date())+'.')}
   else{load();render()}
  }else if(view==='log'&&!editing&&!typing){load();render()}
 }

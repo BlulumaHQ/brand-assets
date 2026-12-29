@@ -7,6 +7,7 @@
 .bd{--g:#F4F6FA;--b:#1D3F8C;--i:#141B2D;--m:#465170;--l:#C9D1E3;--e:#98260F;background:var(--g);color:var(--i);font:400 17px/1.5 'BD Asap',Asap,system-ui,sans-serif;min-height:100vh;padding:0 0 64px}
 body{margin:0}
 .bd *{box-sizing:border-box;margin:0;padding:0}
+.bd [hidden]{display:none!important}
 .bd h1,.bd h2,.bd h3{font-family:'BD Young','Young Serif',Georgia,serif;font-weight:400;line-height:1.15}
 .bd a{color:var(--b)}
 .bd .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
@@ -85,7 +86,20 @@ body{margin:0}
 .bd .ask li{grid-template-columns:30px minmax(0,1fr)}
 .bd .ask li button{grid-column:2;justify-self:start}
 }
-@page{size:letter portrait;margin:10mm}
+/* off-screen copy used to find the type size that fits one page; keep in step with the print sizes below */
+.bd #sheet.measure{position:absolute;left:-9999px;top:0;visibility:hidden;width:190mm;min-width:0;padding:0;font-size:9.5pt}
+.bd #sheet.measure table{font-size:inherit;line-height:inherit}
+.bd #sheet.measure th{font-size:8pt}
+.bd #sheet.measure.dense{font-size:8pt;line-height:1.18}
+.bd #sheet.measure.dense td{padding-top:1.5px;padding-bottom:1.5px}
+.bd #sheet.measure.dense tr.g td{font-size:9pt;padding-top:3px}
+.bd #sheet.measure.dense h3{font-size:15pt}
+.bd #sheet.measure.tight{font-size:7pt;line-height:1.1}
+.bd #sheet.measure.tight th{font-size:7pt}
+.bd #sheet.measure.tight td{padding-top:1px;padding-bottom:1px}
+.bd #sheet.measure.tight tr.g td{font-size:8pt;padding-top:2px}
+.bd #sheet.measure.tight h3{font-size:13pt}
+@page{size:portrait;margin:10mm}
 @media print{
 html,body{background:#fff!important}
 body *{visibility:hidden}
@@ -96,11 +110,20 @@ body>footer{display:none!important}
 .bd .sheetbox{border:0;overflow:visible;margin:0}
 .bd #sheet,.bd #sheet *{visibility:visible}
 .bd #sheet{min-width:0;padding:0;font-size:9.5pt}
+.bd #sheet table{font-size:inherit;line-height:inherit}
 .bd #sheet th{font-size:8pt}
 .bd #sheet.dense{font-size:8pt;line-height:1.18}
 .bd #sheet.dense td{padding-top:1.5px;padding-bottom:1.5px}
 .bd #sheet.dense tr.g td{font-size:9pt;padding-top:3px}
 .bd #sheet.dense h3{font-size:15pt}
+.bd #sheet.tight{font-size:7pt;line-height:1.1}
+.bd #sheet.tight th{font-size:7pt}
+.bd #sheet.tight td{padding-top:1px;padding-bottom:1px}
+.bd #sheet.tight tr.g td{font-size:8pt;padding-top:2px}
+.bd #sheet.tight h3{font-size:13pt}
+.bd #sheet thead{display:table-header-group;break-inside:avoid}
+.bd #sheet tr{break-inside:avoid}
+.bd #sheet tr.g{break-after:avoid}
 }
 .bd{font-variant-numeric:lining-nums}
 </style>
@@ -112,8 +135,9 @@ body>footer{display:none!important}
 </div>
 <h1>Where is it?</h1>
 <p class="lead hint">Write down where each of your parents' papers lives. Never write account numbers, ID numbers or passwords. The sheet refuses what looks like a card, ID or account number or a password; it cannot catch everything.</p>
-<div class="demo" id="demo" hidden><span>This is an example sheet for made-up parents, so you can see how it works. Anything typed into it is cleared along with it.</span><button type="button" id="startown">Clear demo data</button></div>
-<p class="err" id="storeerr" role="alert"></p>
+<div class="demo" id="demo" hidden><span>This is an example sheet for made-up parents, so you can see how it works. Clearing it removes only the example entries you have not changed.</span><button type="button" id="startown">Clear demo data</button></div>
+<p class="err noprint" id="storeerr" role="alert"></p>
+<p class="noprint" id="dmg"></p>
 <div class="work">
 <nav id="tabs" aria-label="Sheet sections"></nav>
 <main class="panel" id="panel"></main>
@@ -155,7 +179,7 @@ var BASE=[
 ['keys','other','Spare keys','If you were away, how would I get in?',6],
 ['funeral','other','Funeral wishes or prepaid plan','Is anything written down or paid for? Where?',18]];
 var FIELDS={where:50,copy:36,call:44};
-var view='ask',open=null,state;
+var view='ask',open=null,state,lastRaw=null,locked=false,held=null,openBase=null;
 function $(s){return document.querySelector(s)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function pad(n){return(n<10?'0':'')+n}
@@ -240,6 +264,8 @@ function secretError(text,allowPhone){
  if(bare)return'Is this a phone number? Add spaces or dashes, like 604-555-0188 or 0912-345-678, and it can be saved.';
  /* dates and year lists are not numbers to hide */
  t=t.replace(/\b(19|20)\d\d[\-\/.](0?[1-9]|1[0-2])[\-\/.](0?[1-9]|[12]\d|3[01])\b/g,' date ').replace(/\b\d{1,2}[\-\/.]\d{1,2}[\-\/.](19|20)\d\d\b/g,' date ').replace(/\b(19|20)\d\d(?:\s*(?:,|-|\/|&|to|and)\s*(19|20)\d\d\b)+/g,' years ');
+ /* "200-1055 West Georgia": unit and street number. Only two short groups, 8 digits at most, followed by a street name */
+ t=t.replace(/\b(\d{1,4}) ?- ?(\d{1,5})(?= +(?:(?:west|east|north|south|[wens]\b\.?) +(?:[a-z]{3,}|\d{1,3}(?:st|nd|rd|th))|(?:(?!(?:in|on|at|by|the|is|of|my|to|an|and|for|from)\b)(?:[a-z][a-z'.]*|\d{1,3}(?:st|nd|rd|th)) +){1,3}(?:street|st|avenue|ave|road|rd|drive|dr|boulevard|blvd|way|lane|crescent|cres|place|court|highway|hwy|terrace|parkway)\b|broadway\b|kingsway\b))/gi,function(c,a,b,at,all){return(a+b).length>8||/\d[\s,.\/\-_\\*·・、。|:'()#+]*$/.test(all.slice(0,at))&&!/#[ ]*$/.test(all.slice(0,at))?c:' address '});
  var runs=t.match(/\d(?:[\s,.\/\-_\\*·・、。|:'()#+]*\d)*/g)||[],i,parts;
  for(i=0;i<runs.length;i++){
   parts=runs[i].split(/,\s+|、\s*/);
@@ -254,8 +280,8 @@ function allDefs(){return BASE.concat(state.custom.map(function(c){return[c.id,c
 function rec(id){return state.items[id]||{status:'unknown',where:'',copy:'',call:'',renews:'',checked:''}}
 function blank(){return{v:1,demo:false,who:'',items:{},custom:[]}}
 function example(){
- var s=blank();s.demo=true;s.who='Rose and Frank';
- function f(id,where,copy,call,renews,ago){s.items[id]={status:'found',where:where,copy:copy,call:call,renews:renews,checked:plus(-ago)}}
+ var s=blank();s.demo=true;s.who='Rose and Frank';s.whoEx=true;
+ function f(id,where,copy,call,renews,ago){s.items[id]={status:'found',where:where,copy:copy,call:call,renews:renews,checked:plus(-ago),ex:true}}
  f('cards','Mom\'s brown wallet, Dad\'s shirt drawer','','','',20);
  f('keys','Fake rock by the side gate','Neighbour Lina has one','Lina 604-555-0142','',20);
  f('homeins','Blue tin, hall closet','I have a photo','Broker: Sam Ortiz 604-555-0188',plus(58),34);
@@ -266,8 +292,23 @@ function example(){
  f('tax','Box marked TAXES, basement shelf','Their accountant','Ana, accountant 604-555-0107','',61);
  f('utils','Basket on the kitchen counter','','','',20);
  f('deed','Blue tin, hall closet','','','',34);
- s.items.funeral={status:'none',where:'',copy:'',call:'',renews:'',checked:plus(-20)};
+ s.items.funeral={status:'none',where:'',copy:'',call:'',renews:'',checked:plus(-20),ex:true};
  return s}
+/* "ex" marks an entry (whoEx the name) that is still exactly the example; only those are ever cleared. */
+function sameText(a,b){return ['status','where','copy','call'].every(function(k){return a[k]===b[k]})}
+/* Sheets saved before the marks existed: example text whose dates all count from one same day. Unsure means keep. */
+function oldMarks(s){
+ var ex=example().items,now=dayNo(today()),days={},best=[],tie=false;
+ Object.keys(ex).forEach(function(id){var r=s.items[id],e=ex[id];if(!r||!r.checked||!sameText(r,e))return;
+  var day=dayNo(r.checked)+now-dayNo(e.checked);
+  if(day>now||(e.renews?!r.renews||dayNo(r.renews)-day!==dayNo(e.renews)-now:r.renews))return;
+  (days[day]=days[day]||[]).push(id)});
+ Object.keys(days).forEach(function(k){if(days[k].length>best.length){best=days[k];tie=false}else if(days[k].length===best.length)tie=true});
+ if(best.length>1&&!tie)best.forEach(function(id){s.items[id].ex=true});
+ if(s.who==='Rose and Frank')s.whoEx=true}
+/* no example left means the sheet is no longer an example */
+function settle(){if(state.demo&&!state.whoEx&&!Object.keys(state.items).some(function(k){return state.items[k].ex}))state.demo=false}
+function hasOwnWork(){return state.custom.length>0||(!!state.who&&!state.whoEx)||Object.keys(state.items).some(function(k){return !state.items[k].ex})}
 function clean(o){
  if(!o||o.v!==1||typeof o.items!=='object'||!o.items||!Array.isArray(o.custom))throw new Error('This is not a Biscuit Drawer backup file.');
  var s=blank();s.demo=o.demo===true;
@@ -276,13 +317,33 @@ function clean(o){
  if(o.custom.length>3)throw new Error('The file has too many added papers.');
  o.custom.forEach(function(c){if(!c||!/^c\d+$/.test(c.id)||!GROUPS.some(function(g){return g[0]===c.group}))throw new Error('An added paper in the file is damaged.');var n=str(c.name,40,false,'Paper name');if(!n.trim())throw new Error('An added paper has no name.');s.custom.push({id:c.id,group:c.group,name:n})});
  var ids={};BASE.forEach(function(b){ids[b[0]]=1});s.custom.forEach(function(c){ids[c.id]=1});
- Object.keys(o.items).forEach(function(id){if(!ids.hasOwnProperty(id))throw new Error('The file has a paper this sheet does not know.');var r=o.items[id];if(!r||['found','unknown','none'].indexOf(r.status)<0)throw new Error('A status in the file is damaged.');var x={status:r.status};Object.keys(FIELDS).forEach(function(k){x[k]=str(r[k],FIELDS[k],k==='call',k)});['renews','checked'].forEach(function(k){var v=r[k]||'';var e=typeof v==='string'?dateError(v,k==='renews'?'Renewal date':'Checked date',k==='checked'):'A date is not text.';if(e)throw new Error(e);x[k]=v});if(x.status==='found'&&!x.where.trim())throw new Error('A found paper has no place written down.');s.items[id]=x});
+ Object.keys(o.items).forEach(function(id){if(!ids.hasOwnProperty(id))throw new Error('The file has a paper this sheet does not know.');var r=o.items[id];if(!r||['found','unknown','none'].indexOf(r.status)<0)throw new Error('A status in the file is damaged.');var x={status:r.status};Object.keys(FIELDS).forEach(function(k){x[k]=str(r[k],FIELDS[k],k==='call',k)});['renews','checked'].forEach(function(k){var v=r[k]||'';/* a clock or time zone change must not reject the sheet: a day or two ahead is kept, further is cleared */
+  if(k==='checked'&&typeof v==='string'&&parts(v)&&dayNo(v)-dayNo(today())>2)v='';var e=typeof v==='string'?dateError(v,k==='renews'?'Renewal date':'Checked date'):'A date is not text.';if(e)throw new Error(e);x[k]=v});if(x.status==='found'&&!x.where.trim())throw new Error('A found paper has no place written down.');if(s.demo&&r.ex===true)x.ex=true;s.items[id]=x});
+ if(s.demo){
+  if(o.whoEx===true&&s.who==='Rose and Frank')s.whoEx=true;
+  if(o.whoEx===undefined&&!Object.keys(o.items).some(function(id){return o.items[id].ex!==undefined}))oldMarks(s);
+  /* untouched example entries move with today's date */
+  var ex=example().items;Object.keys(s.items).forEach(function(id){if(!s.items[id].ex)return;if(ex[id]&&sameText(s.items[id],ex[id]))s.items[id]=ex[id];else delete s.items[id].ex});
+  if(!s.whoEx&&!Object.keys(s.items).some(function(id){return s.items[id].ex}))s.demo=false}
  return s}
 function storeMsg(m){$('#storeerr').textContent=m}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){storeMsg('This browser is not letting the page save. Keep this tab open and download a backup.')}}
-function load(){var raw=null;try{raw=localStorage.getItem(KEY)}catch(e){storeMsg('This browser is not letting the page save.')}
+function save(){settle();if(locked)return;var raw=JSON.stringify(state);try{localStorage.setItem(KEY,raw);lastRaw=raw}catch(e){storeMsg('This browser is not letting the page save. Keep this tab open and download a backup.')}}
+/* every unreadable copy gets its own key, so a second one never replaces the first */
+function copies(){var l=[],i,v;try{for(i=1;(v=localStorage.getItem(KEY+'.damaged'+(i>1?'.'+i:'')))!==null;i++)l.push(v)}catch(e){}if(held!==null&&l.indexOf(held)<0)l.push(held);return l}
+function keep(raw){try{for(var i=1;;i++){var k=KEY+'.damaged'+(i>1?'.'+i:''),v=localStorage.getItem(k);if(v===raw)return true;if(v===null){localStorage.setItem(k,raw);return true}}}catch(e){held=raw;locked=true;return false}}
+function dmgButtons(){return copies().map(function(c,i){return'<button type="button" class="ghost" data-dmg="'+i+'">Download the unreadable copy'+(i?' '+(i+1):'')+'</button>'}).join(' ')}
+function unreadable(raw){storeMsg(keep(raw)?'The saved sheet could not be read, so this sheet is empty. The unreadable copy was kept in this browser.':'The saved sheet could not be read or copied, so nothing will be saved over it. Download the unreadable copy.');$('#dmg').innerHTML=dmgButtons()}
+function parse(raw){return clean(JSON.parse(raw))}
+function load(){var raw=null;try{raw=localStorage.getItem(KEY)}catch(e){locked=true;storeMsg('This browser is not letting the page save.')}
  if(!raw)return example();
- try{return clean(JSON.parse(raw))}catch(e){try{localStorage.setItem(KEY+'.damaged',raw)}catch(x){}storeMsg('The saved sheet could not be read, so you are seeing the example. The unreadable copy was kept in this browser.');return example()}}
+ lastRaw=raw;try{return parse(raw)}catch(e){unreadable(raw);return blank()}}
+/* take in what another tab saved; true if this tab's copy changed */
+function sync(){if(locked)return false;var raw;try{raw=localStorage.getItem(KEY)}catch(e){return false}
+ if(!raw||raw===lastRaw)return false;lastRaw=raw;
+ try{state=parse(raw)}catch(e){if(state.demo&&!hasOwnWork())state=blank();unreadable(raw)}
+ return true}
+/* read again, apply this one change, write. A string from the change means: do not write. */
+function commit(change){sync();var no=change();if(!no)save();return no}
 function gaps(){return allDefs().filter(function(d){return rec(d[0]).status==='unknown'}).sort(function(a,b){return a[4]-b[4]})}
 function dated(){var t=dayNo(today());return allDefs().map(function(d){var r=rec(d[0]);return r.status==='found'&&r.renews?{d:d,r:r,n:dayNo(r.renews)-t}:null}).filter(function(x){return x&&x.n<=90}).sort(function(a,b){return a.n-b.n})}
 function tabs(){
@@ -298,7 +359,7 @@ function askView(){
  h+=l.length?l.map(function(x){var w=x.n<0?'<span class="past">passed '+(-x.n)+(x.n===-1?' day':' days')+' ago</span>':x.n===0?'<span class="past">today</span>':'<span>in '+x.n+(x.n===1?' day':' days')+'</span>';return'<li><span><b>'+esc(x.d[2])+'</b>, '+nice(x.r.renews)+'</span>'+w+'</li>'}).join(''):'<li>No renewal or expiry dates in the next 90 days.</li>';
  return h+'</ul></div>'}
 function editor(d){
- var r=rec(d[0]);
+ var r=rec(d[0]);openBase={id:d[0],rec:JSON.parse(JSON.stringify(r))};
  function radio(v,t){return'<label><input type="radio" name="status" value="'+v+'"'+(r.status===v?' checked':'')+'> '+t+'</label>'}
  function inp(k,label,ph,cls,type){return'<label class="f '+(cls||'')+'">'+label+'<input type="'+(type||'text')+'" name="'+k+'" value="'+esc(r[k])+'"'+(type?' min="2000-01-01" max="'+(k==='checked'?today():'2100-12-31')+'"':' maxlength="'+FIELDS[k]+'" placeholder="'+ph+'" autocomplete="off"')+'></label>'}
  return'<form class="edit" data-id="'+d[0]+'" novalidate><fieldset><legend>Do you know where it is?</legend>'+radio('found','Found')+radio('unknown','Don\'t know yet')+radio('none','Doesn\'t exist')+'</fieldset>'+
@@ -313,52 +374,84 @@ function groupView(){
  if(state.custom.length<3)h+='<form id="add" class="edit" style="margin-top:20px" novalidate><label class="f full">Add another paper to '+g[1]+'<input type="text" name="name" maxlength="40" autocomplete="off"></label><p class="err" role="alert"></p><div class="acts"><button type="submit" class="ghost">Add paper</button></div></form>';
  return h}
 function sheetView(){
- var h='<div class="noprint"><h2>Fridge sheet</h2><p class="hint">One page for the fridge or a folder. Blank lines are yours to fill in by hand. Anyone who sees the page can read where things are, so choose its spot with care.</p><label class="f" style="max-width:340px;margin-top:14px">Whose papers<input type="text" id="who" maxlength="40" value="'+esc(state.who)+'" placeholder="Mom and Dad" autocomplete="off"></label><p class="err" id="whoerr" role="alert"></p><p style="margin-top:12px"><button type="button" id="print">Print the sheet</button></p></div><div class="sheetbox"><div id="sheet">';
+ var h='<div class="noprint"><h2>Fridge sheet</h2><p class="hint">One page for the fridge or a folder. Blank lines are yours to fill in by hand. Anyone who sees the page can read where things are, so choose its spot with care.</p><label class="f" style="max-width:340px;margin-top:14px">Whose papers<input type="text" id="who" maxlength="40" value="'+esc(state.who)+'" placeholder="Mom and Dad" autocomplete="off"></label><p class="err" id="whoerr" role="alert"></p><p style="margin-top:12px"><button type="button" id="print">Print the sheet</button></p><p class="hint" id="pages" role="status" hidden>This sheet is too full for one page, so it prints on two. The column headings repeat on the second page.</p></div><div class="sheetbox"><div id="sheet">';
  h+='<h3>Where is it?'+(state.who?' '+esc(state.who):'')+(state.demo?' (example)':'')+'</h3><div>Printed '+nice(today())+'. Meant for places, not numbers or passwords. A memory aid, not legal advice.</div><table><colgroup><col style="width:23%"><col style="width:25%"><col style="width:19%"><col style="width:20%"><col style="width:13%"></colgroup><thead><tr><th>Paper</th><th>Where it is</th><th>Who has a copy</th><th>Who to call</th><th>Renews / checked</th></tr></thead><tbody>';
  GROUPS.forEach(function(g){h+='<tr class="g"><td colspan="5">'+g[1]+'</td></tr>';allDefs().filter(function(d){return d[1]===g[0]}).forEach(function(d){var r=rec(d[0]);
   h+='<tr><td>'+esc(d[2])+'</td><td>'+(r.status==='found'?esc(r.where):r.status==='none'?'Doesn\'t exist':'<span class="blank">Don\'t know yet</span>')+'</td><td>'+esc(r.copy)+'</td><td>'+esc(r.call)+'</td><td>'+(r.renews?nice(r.renews)+'<br>':'')+(r.checked?'<span class="blank">ok '+nice(r.checked)+'</span>':'')+'</td></tr>'})});
  var chars=Object.keys(state.items).reduce(function(n,k){var r=state.items[k];return n+r.where.length+r.copy.length+r.call.length},0);
- return h.replace('<div id="sheet">','<div id="sheet"'+(chars>900||state.custom.length>1?' class="dense"':'')+'>')+'</tbody></table></div></div>'}
-function backupView(){return'<h2>Backup</h2><p class="hint">Your sheet is saved only in this browser. Clearing browser data erases it, so keep a backup file.</p><div class="stack"><button type="button" id="export">Download backup</button><label class="f">Restore from a backup file<input type="file" id="import" accept=".json,application/json" style="min-height:44px;padding-top:8px"></label><p id="msg" role="status" aria-live="polite"></p><button type="button" class="ghost" id="erase">Erase this sheet</button></div>'}
+ return h.replace('<div id="sheet">','<div id="sheet"'+(chars>900||state.custom.length>1?' data-dense="1" class="dense"':'')+'>')+'</tbody></table></div></div>'}
+/* shrink until it fits one Letter or A4 page; below 7pt it is better on two */
+function fit(){var el=$('#sheet');if(!el)return;
+ var sizes=['','dense','tight'],c=el.cloneNode(true),i=el.dataset.dense?1:0,pick=null;c.className='measure';el.parentNode.appendChild(c);
+ for(;i<sizes.length;i++){c.className='measure '+sizes[i];if(c.offsetHeight<=254*96/25.4){pick=sizes[i];break}}
+ c.remove();el.className=pick===null?'dense':pick;$('#pages').hidden=pick!==null}
+function backupView(){return'<h2>Backup</h2><p class="hint">Your sheet is saved only in this browser. Clearing browser data erases it, so keep a backup file.</p><div class="stack"><button type="button" id="export">Download backup</button><label class="f">Restore from a backup file<input type="file" id="import" accept=".json,application/json" style="min-height:44px;padding-top:8px"></label><p id="msg" role="status" aria-live="polite"></p><button type="button" class="ghost" id="erase">Erase this sheet</button>'+dmgButtons()+'</div>'}
 function render(){
  $('#demo').hidden=!state.demo;tabs();
- $('#panel').innerHTML=view==='ask'?askView():view==='sheet'?sheetView():view==='backup'?backupView():groupView()}
+ $('#panel').innerHTML=view==='ask'?askView():view==='sheet'?sheetView():view==='backup'?backupView():groupView();if(view==='sheet')fit()}
+/* redraw after another tab saved, keeping whatever is half typed here */
+function redraw(){
+ var f=$('#panel form.edit[data-id]'),base=openBase,typed=[],add=$('#add [name=name]'),name=add?add.value:'';
+ if(f)[].forEach.call(f.elements,function(x){if(!x.name)return;if(x.type==='radio'){if(x.checked&&x.value!==base.rec.status)typed.push([x.name,x.value,true])}else if(x.touched||x.value!==base.rec[x.name])typed.push([x.name,x.value])});
+ render();
+ var g=$('#panel form.edit[data-id]');
+ if(f&&g&&g.dataset.id===f.dataset.id)typed.forEach(function(t){if(t[2]){g.querySelector('input[value="'+t[1]+'"]').checked=true;g.querySelector('[data-found]').hidden=t[1]!=='found'}else{g.elements[t[0]].value=t[1];g.elements[t[0]].touched=true}});
+ if(name&&$('#add [name=name]'))$('#add [name=name]').value=name}
+window.addEventListener('storage',function(e){if((e.key===KEY||e.key===null)&&sync())redraw()});
 function focusOpen(){var f=$('form.edit[data-id] input:checked');if(f){f.focus();f.closest('li').scrollIntoView({block:'start'})}}
+function download(text,name,type){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type}));a.download=name;document.body.appendChild(a);a.click();a.remove()}
 document.querySelector('.bd').addEventListener('click',function(e){
  var t=e.target.closest('button');if(!t)return;
  if(t.dataset.v){view=t.dataset.v;open=null;render();var n=$('#tabs [data-v="'+view+'"]');if(n)n.focus()}
  else if(t.dataset.go){var d=allDefs().filter(function(x){return x[0]===t.dataset.go})[0];view=d[1];open=d[0];render();focusOpen()}
+ else if(t.dataset.dmg){var c=copies()[+t.dataset.dmg];if(c!=null)download(c,'biscuitdrawer-unreadable-'+today()+'.txt','text/plain')}
  else if(t.dataset.open){open=open===t.dataset.open?null:t.dataset.open;render();var b=$('[data-open="'+t.dataset.open+'"]');if(b)b.focus()}
  else if(t.hasAttribute('data-close')){open=null;render()}
- else if(t.dataset.remove){if(confirm('Remove this paper from the sheet?')){var id=t.dataset.remove;state.custom=state.custom.filter(function(c){return c.id!==id});delete state.items[id];open=null;save();render()}}
- else if(t.id==='startown'){if(confirm('Clear the example and start an empty sheet?')){state=blank();view='ask';open=null;save();render()}}
- else if(t.id==='erase'){if(confirm('Erase everything on this sheet? Download a backup first if you want to keep it.')){state=blank();view='ask';save();render()}}
+ else if(t.dataset.remove){if(confirm('Remove this paper from the sheet?')){var id=t.dataset.remove;commit(function(){state.custom=state.custom.filter(function(c){return c.id!==id});delete state.items[id]});open=null;render()}}
+ else if(t.id==='startown'){if(state.demo&&confirm('Clear the example? Anything you changed or added stays.')){commit(function(){if(!state.demo)return'done';Object.keys(state.items).forEach(function(k){if(state.items[k].ex)delete state.items[k]});if(state.whoEx)state.who='';delete state.whoEx;state.demo=false});view='ask';open=null;render()}}
+ else if(t.id==='erase'){if(confirm('Erase everything on this sheet? Download a backup first if you want to keep it.')){commit(function(){state=blank()});view='ask';render()}}
  else if(t.id==='print'){window.print()}
- else if(t.id==='export'){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,1)],{type:'application/json'}));a.download='biscuitdrawer-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();$('#msg').textContent='Backup downloaded. It contains where your parents\' papers are, so store it somewhere private.'}});
+ else if(t.id==='export'){sync();download(JSON.stringify(state,null,1),'biscuitdrawer-backup-'+today()+'.json','application/json');$('#msg').textContent='Backup downloaded. It contains where your parents\' papers are, so store it somewhere private.'}});
 $('#panel').addEventListener('input',function(e){
- var f=e.target.closest('form');if(f){f.querySelector('.err').textContent='';if(e.target.name==='status')f.querySelector('[data-found]').hidden=e.target.value!=='found'}
- if(e.target.id==='who'){var v=e.target.value,er=secretError(v,false);$('#whoerr').textContent=er;if(!er){state.who=v;save();$('#sheet h3').textContent='Where is it? '+v+(state.demo?' (example)':'')}}});
+ var f=e.target.closest('form');if(f){e.target.touched=true;f.querySelector('.err').textContent='';if(e.target.name==='status')f.querySelector('[data-found]').hidden=e.target.value!=='found'}
+ if(e.target.id==='who'){var v=e.target.value,er=secretError(v,false);$('#whoerr').textContent=er;if(!er){commit(function(){state.who=v;delete state.whoEx});$('#demo').hidden=!state.demo;$('#sheet h3').textContent='Where is it? '+v+(state.demo?' (example)':'');fit()}}});
 $('#panel').addEventListener('change',function(e){
  if(e.target.id!=='import'||!e.target.files[0])return;var f=e.target.files[0],msg=$('#msg');
  function fail(m){msg.className='err';msg.textContent='Nothing was changed. '+m}
  if(f.size>100000){fail('That file is too big to be a Biscuit Drawer backup.');return}
  var rd=new FileReader();rd.onload=function(){var s;try{s=clean(JSON.parse(rd.result))}catch(x){fail(x instanceof SyntaxError?'That file is not a Biscuit Drawer backup.':x.message);return}
-  if(!state.demo&&Object.keys(state.items).length&&!confirm('Replace the sheet on this device with the one in the file?'))return;
-  state=s;save();render();$('#msg').textContent='Backup restored.'};rd.readAsText(f);e.target.value=''});
+  sync();if(hasOwnWork()&&!confirm('Replace the sheet on this device with the one in the file?'))return;
+  commit(function(){state=s});render();$('#msg').textContent='Backup restored.'};rd.readAsText(f);e.target.value=''});
 $('#panel').addEventListener('submit',function(e){
  e.preventDefault();var f=e.target,err=f.querySelector('.err');
  function fail(m,el){err.textContent=m;if(el){el.setAttribute('aria-invalid','true');el.focus()}}
  [].forEach.call(f.elements,function(x){x.removeAttribute('aria-invalid')});
- if(f.id==='add'){var el=f.elements.name,n=el.value.trim();if(!n)return fail('Type the name of the paper first.',el);var se=secretError(n,false);if(se)return fail(se,el);var k=1;while(state.custom.some(function(c){return c.id==='c'+k}))k++;state.custom.push({id:'c'+k,group:view,name:n});save();open='c'+k;render();focusOpen();return}
- var id=f.dataset.id,st=f.elements.status.value,x={status:st,where:'',copy:'',call:'',renews:'',checked:''};
+ if(f.id==='add'){var el=f.elements.name,n=el.value.trim();if(!n)return fail('Type the name of the paper first.',el);var se=secretError(n,false);if(se)return fail(se,el);
+  var nid,full=commit(function(){if(state.custom.length>=3)return'full';var k=Date.now();while(state.custom.some(function(c){return c.id==='c'+k}))k++;nid='c'+k;state.custom.push({id:nid,group:view,name:n})});
+  if(full){render();storeMsg('There are already three added papers, so this one was not added.');return}
+  open=nid;render();focusOpen();return}
+ var id=f.dataset.id,base=openBase.rec,st=f.elements.status.value,now={},mine={status:st!==base.status};
+ ['where','copy','call','renews','checked'].forEach(function(k){var i=f.elements[k];now[k]=k in FIELDS?i.value.trim():i.value;mine[k]=!!i.touched||now[k]!==base[k]});
  if(st==='found'){
-  for(var k in FIELDS){var i=f.elements[k],v=i.value.trim(),m=secretError(v,k==='call');if(m)return fail(m,i);x[k]=v}
-  if(!x.where)return fail('Write where it is, or choose "Don\'t know yet".',f.elements.where);
-  var r=f.elements.renews;if(r.validity.badInput)return fail('Finish the renewal date or clear it.',r);var re=dateError(r.value,'Renewal date');if(re)return fail(re,r);x.renews=r.value}
- var c=f.elements.checked;if(c.validity.badInput)return fail('Finish the checked date or clear it.',c);var ce=dateError(c.value,'Checked date',true);if(ce)return fail(ce,c);
- x.checked=c.value||(st==='unknown'?'':today());
- state.items[id]=x;save();open=null;render();var b=$('[data-open="'+id+'"]');if(b)b.focus()});
+  for(var k in FIELDS){var i=f.elements[k],m=secretError(now[k],k==='call');if(m)return fail(m,i)}
+  var r=f.elements.renews;if(r.validity.badInput)return fail('Finish the renewal date or clear it.',r);var re=dateError(r.value,'Renewal date');if(re)return fail(re,r)}
+ var c=f.elements.checked;if(c.validity.badInput)return fail('Finish the checked date or clear it.',c);var ce=dateError(c.value,'Checked date',mine.checked);if(ce)return fail(ce,c);
+ var no=commit(function(){
+  if(!allDefs().some(function(d){return d[0]===id}))return'gone';
+  var cur=rec(id),ex=!!cur.ex,found=st==='found'&&(mine.where||mine.copy||mine.call||mine.renews),any=found||mine.status||mine.checked,x={};
+  if(!any&&(ex||!state.items[id]))return'same';
+  x.status=mine.status||found||ex?st:cur.status;
+  /* saving a changed example entry drops whatever is still the example's */
+  ['where','copy','call','renews','checked'].forEach(function(k){x[k]=mine[k]?now[k]:ex?'':cur[k];if(k!=='checked'&&x.status!=='found')x[k]=''});
+  if(x.status==='found'&&!x.where)return ex&&!mine.where?'example':'where';
+  x.checked=x.checked||(x.status==='unknown'?'':today());
+  state.items[id]=x});
+ if(no==='gone'){open=null;render();storeMsg('That paper was removed in another tab, so it was not saved.');return}
+ if(no==='where')return fail('Write where it is, or choose "Don\'t know yet".',f.elements.where);
+ if(no==='example'){['where','copy','call','renews','checked'].forEach(function(k){if(!mine[k])f.elements[k].value=''});return fail('That place came from the example. Write where yours is, or choose "Don\'t know yet".',f.elements.where)}
+ open=null;render();var b=$('[data-open="'+id+'"]');if(b)b.focus()});
 state=load();render();
-window.addEventListener('beforeprint',function(){if(view!=='sheet'){view='sheet';open=null;render()}});
+window.addEventListener('beforeprint',function(){if(view!=='sheet'){view='sheet';open=null;render()}else fit()});
+if(document.fonts)document.fonts.ready.then(fit);
 })();
 </script>

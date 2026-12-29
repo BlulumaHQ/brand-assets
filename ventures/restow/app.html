@@ -2,7 +2,11 @@
 @import url('https://fonts.googleapis.com/css2?family=Alumni+Sans:wght@800&family=Hind:wght@400;500;600;700&display=swap');
 :root{--p:#5B2A86;--w:#F3F3F6;--ink:#1F1B2A;--g:#DEDCE6;--c:#fff;--mut:#55506A;--bad:#9B1C1C}
 *{box-sizing:border-box}
-body{background:var(--w);padding-bottom:74px}
+body{background:var(--w);margin:0}
+/* Page, message bar and tabs are stacked, not overlaid: the page scrolls inside its own box. */
+.shell{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--w)}
+.scroll{flex:1;min-height:0;overflow-y:auto;scroll-padding-bottom:12px}
+.scroll:has(.sticky){scroll-padding-bottom:130px}
 .rs{font:16px/1.45 Hind,system-ui,sans-serif;color:var(--ink);max-width:1080px;margin:0 auto;padding:0 14px 30px}
 .rs h1,.rs h2,.rs h3{font-family:'Alumni Sans','Arial Narrow',sans-serif;font-weight:800;line-height:1.05;margin:0}
 .rs h1{font-size:38px}.rs h2{font-size:32px}.rs h3{font-size:25px}
@@ -22,7 +26,7 @@ label{font-weight:600;display:block}
 .note{color:var(--mut)}
 .sample{background:var(--ink);color:#fff;padding:10px 14px;border-radius:4px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px}
 .sample button{margin-left:auto;background:transparent;color:#fff;border-color:#fff}
-nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--ink);display:flex;justify-content:center;z-index:5;padding:6px 4px calc(6px + env(safe-area-inset-bottom));font-family:Hind,system-ui,sans-serif}
+nav.tabs{flex:none;background:var(--ink);display:flex;justify-content:center;padding:6px 4px calc(6px + env(safe-area-inset-bottom));font-family:Hind,system-ui,sans-serif}
 nav.tabs button{flex:1;max-width:150px;background:transparent;border:0;color:#fff;border-radius:4px;padding:6px 2px;min-height:52px;font-size:16px}
 nav.tabs button[aria-current=page]{background:var(--p)}
 .strip{display:flex;justify-content:space-between;align-items:baseline;gap:10px;background:var(--g);border-left:10px solid var(--p);padding:6px 10px;margin:18px 0 0}
@@ -47,9 +51,9 @@ nav.tabs button[aria-current=page]{background:var(--p)}
 .step button{width:44px;padding:0;font-size:22px}
 .step input{width:78px;text-align:center}
 .useRow .err{grid-column:1/-1}
-.sticky{position:sticky;bottom:66px;background:var(--w);padding:8px 0;z-index:3}
+.sticky{position:sticky;bottom:0;background:var(--w);padding:8px 0;z-index:3}
 .sticky button{width:100%}
-.toast{position:fixed;left:10px;right:10px;bottom:76px;background:var(--ink);color:#fff;border-radius:4px;padding:10px 14px;display:flex;gap:12px;align-items:center;justify-content:space-between;z-index:8;font:16px/1.4 Hind,system-ui,sans-serif;max-width:560px;margin:0 auto}
+.toast{flex:none;width:calc(100% - 20px);margin:6px auto;background:var(--ink);color:#fff;border-radius:4px;padding:10px 14px;display:flex;gap:12px;align-items:center;justify-content:space-between;font:16px/1.4 Hind,system-ui,sans-serif;max-width:560px}
 .toast[hidden]{display:none}
 .toast button{background:transparent;color:#fff;border-color:#fff;flex:none}
 dialog{border:3px solid var(--ink);border-radius:6px;max-width:440px;width:calc(100% - 28px);padding:18px;font:16px/1.45 Hind,system-ui,sans-serif}
@@ -57,8 +61,10 @@ dialog::backdrop{background:rgba(31,27,42,.65)}
 .empty{background:var(--c);border:2px dashed #8C87A0;padding:22px 16px;margin-top:14px}
 textarea.out{min-height:200px;font:15px/1.4 ui-monospace,monospace}
 #print{display:none}
-@media print{body{padding:0;background:#fff}.rs>*:not(#print),nav.tabs,.toast,footer{display:none!important}#print{display:block;white-space:pre-wrap;font:12pt/1.5 ui-monospace,monospace;color:#000}}
+@media print{body{padding:0;background:#fff}.shell{position:static;display:block}.scroll{overflow:visible}.rs>*:not(#print),nav.tabs,.toast,footer{display:none!important}#print{display:block;white-space:pre-wrap;font:12pt/1.5 ui-monospace,monospace;color:#000}}
 </style>
+<div class="shell">
+<div class="scroll" id="scroll">
 <div class="rs">
 <header class="top"><a href="/restow"><img src="/a/restow/logo.svg" alt="Restow"></a><div class="local">Saved on this device only</div></header>
 <h1 id="title">Load before tomorrow</h1>
@@ -84,17 +90,19 @@ textarea.out{min-height:200px;font:15px/1.4 ui-monospace,monospace}
 </section>
 <pre id="print"></pre>
 </div>
+</div>
+<div class="toast" id="toast" hidden role="status"><span></span><button type="button" id="undo">Undo</button></div>
 <nav class="tabs" aria-label="Sections">
 <button type="button" data-tab="load">Load</button><button type="button" data-tab="used">Used</button><button type="button" data-tab="move">Move</button><button type="button" data-tab="count">Count</button><button type="button" data-tab="parts">Parts</button><button type="button" data-tab="more">More</button>
 </nav>
-<div class="toast" id="toast" hidden role="status"><span></span><button type="button" id="undo">Undo</button></div>
+</div>
 <dialog id="dlg"><p id="dlgText" style="margin-top:0"></p><div class="actions" style="margin-bottom:0"><button type="button" class="pri" id="dlgYes">Yes</button><button type="button" id="dlgNo">Cancel</button></div></dialog>
 <script>
 (function(){
 "use strict";
 var KEY='restow:data:v1',MAX=100000,MATS=['Copper','PEX','PVC','Brass','Other'],UNITS=['each','ft','box'];
 var $=function(s){return document.querySelector(s)},view=$('#view');
-var loadLock=0,S,tab='load',undoState=null,toastT,ui={van:null,uVan:null,countLoc:null,job:'',date:'',used:{},counts:{},edit:null,q:'',logAll:false};
+var S,tab='load',undoState=null,toastT,ui={van:null,uVan:null,countLoc:null,job:'',date:'',used:{},counts:{},edit:null,q:'',logAll:false};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function r2(n){return Math.round(n*100)/100}
 function uid(){return 'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
@@ -142,25 +150,85 @@ function validate(d){
 function load(){
   var raw=null;
   try{raw=localStorage.getItem(KEY)}catch(e){warn('This browser is blocking storage. Changes will be lost when you close the page.')}
-  if(raw){try{var d=JSON.parse(raw);if(!validate(d))return d}catch(e){}
+  lastRaw=raw;
+  if(raw){try{var d=JSON.parse(raw);if(!validate(d)){if(d.sample)d.log.forEach(function(l){if(l.id==='l1')l.date=daysAgo(0);if(l.id==='l2')l.date=daysAgo(1)});return d}}catch(e){}
     try{localStorage.setItem('restow:broken',raw)}catch(e){}
     warn('The saved list could not be read, so the sample shop is showing. Import your last backup under More.');}
   return sample();
 }
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){warn('Could not save on this device. Export a backup now (under More).')}}
+function save(){try{var j=JSON.stringify(S);localStorage.setItem(KEY,j);lastRaw=j}catch(e){warn('Could not save on this device. Export a backup now (under More).')}}
+function toTop(){$('#scroll').scrollTop=0}
 function warn(m){$('#warn').innerHTML='<p class="err">'+esc(m)+'</p>'}
-function commit(msg,fn){
-  var before=JSON.stringify(S);fn();if(S.log.length>500)S.log.length=500;save();undoState=before;
-  $('#toast span').textContent=msg;$('#toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){$('#toast').hidden=true},9000);render();
+/* ---------- one tap lock for everything that changes data ---------- */
+/* After a change, or when a confirm box opens, further changing taps are ignored for a moment,
+   so the second half of a double tap cannot act on whatever has moved under the finger.
+   Tabs and +/- steps are never locked. */
+var LOCK=700,NEAR=44,HOLD=900,lockUntil=0,lockFrom=null,guard=null,holdT=null,waiting='',tapped=null,renderedAt=0,lastRaw=null,staleWarned=false;
+var CHANGERS='[data-loaded],[data-loadall],[data-bought],#saveUse,#clearUse,#doMove,#saveCount,#renameVan,#addVan,#delVan,#delPart,#pForm button[type=submit],#undo,#clearSample,#wipe,#resample,#import,#dlgYes,#dlgNo';
+function arm(){lockUntil=Date.now()+LOCK;lockFrom=tapped&&tapped.loaded?tapped:null}
+/* After a confirm box closes, the same spot is dead for a moment: nothing under it opens or switches. */
+function guardSpot(){guard=tapped?{x:tapped.x,y:tapped.y,t:Date.now()+LOCK}:null}
+function guarded(e){return !!guard&&Date.now()<guard.t&&near(guard,e)}
+function near(a,e){return Math.abs(e.clientX-a.x)<=NEAR&&Math.abs(e.clientY-a.y)<=NEAR}
+function swallow(e){e.preventDefault();e.stopImmediatePropagation()}
+/* True when another window has saved since this one last read or wrote the list. */
+function stale(){try{return localStorage.getItem(KEY)!==lastRaw}catch(e){return false}}
+function resync(){S=load();undoState=null;hideToast();if($('#dlg').open)$('#dlg').close();renderKeep()}
+document.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest(CHANGERS),now=Date.now(),point=e.detail>0;
+  if(point&&guarded(e)){swallow(e);return}
+  if(b){
+    var loaded=b.hasAttribute('data-loaded');
+    /* One exception: another row's Loaded may follow a Loaded tap at once. Rows stay put after a
+       tap (see hold), and the tapped button is switched off, so this cannot be the same one twice. */
+    var blocked=now<lockUntil&&!(loaded&&point&&lockFrom);
+    /* A button that has only just appeared under the last tap (after a change of screen). */
+    if(point&&tapped&&now-tapped.t<LOCK&&renderedAt>=tapped.t&&tapped.el!==b&&near(tapped,e))blocked=true;
+    if(blocked){swallow(e);return}
+    if(stale()){swallow(e);resync();staleWarned=true;warn('This list was changed in another window. It has been reloaded, so check it and try again.');return}
+  }
+  tapped=point?{x:e.clientX,y:e.clientY,t:now,el:b||e.target,loaded:!!(b&&loaded)}:null;
+},true);
+document.addEventListener('mousedown',function(e){if(guarded(e))swallow(e)},true);
+document.addEventListener('pointerdown',function(){if(holdT)hold()},true);
+document.addEventListener('submit',function(e){if(e.target.id==='pForm'&&Date.now()<lockUntil)swallow(e)},true);
+document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.repeat&&e.target.tagName!=='TEXTAREA')swallow(e)},true);
+
+/* Redraw without throwing away what has been typed but not saved. */
+function place(){return [tab,ui.edit,ui.van,ui.uVan,ui.from,ui.to,ui.pid].join('|')}
+function renderKeep(){
+  if(ui.edit!==null&&(!van(ui.van)||(ui.edit&&!part(ui.edit))))ui.edit=null;
+  var at=place(),typed=[];
+  view.querySelectorAll('input[id],#pForm select').forEach(function(i){if(/^u(Job|Date|Find)$/.test(i.id))return;var was=i.tagName==='SELECT'?i.options[i.selectedIndex].defaultSelected:i.value===i.defaultValue;if(!was)typed.push([i.id,i.value])});
+  render();
+  if(place()===at)typed.forEach(function(t){var i=document.getElementById(t[0]);if(i)i.value=t[1]});
 }
-$('#undo').onclick=function(){if(!undoState)return;S=JSON.parse(undoState);undoState=null;save();$('#toast').hidden=true;render()};
-function ask(text,yes,fn){$('#dlgText').textContent=text;$('#dlgYes').textContent=yes;var d=$('#dlg');d.showModal();$('#dlgYes').onclick=function(){d.close();fn()};$('#dlgNo').onclick=function(){d.close()}}
+
+function showToast(msg,canUndo){
+  $('#toast span').textContent=msg;$('#undo').hidden=!canUndo;$('#toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(hideToast,9000);
+}
+function hideToast(){waiting='';$('#toast').hidden=true}
+/* A row just marked Loaded keeps its place until the tapping stops, so the next row does not slide up. */
+function hold(){clearTimeout(holdT);holdT=setTimeout(function(){render()},HOLD)}
+function commit(msg,fn,back,keep){
+  var before=JSON.stringify(S);fn();if(S.log.length>500)S.log.length=500;save();undoState={data:before,msg:msg,back:back};arm();$('#importErr').textContent='';if(staleWarned){staleWarned=false;$('#warn').innerHTML=''}
+  waiting='';
+  /* While rows are held, a bar that is not yet showing waits, so it does not take space under the finger. */
+  if(keep&&$('#toast').hidden)waiting=msg;else showToast(msg,true);
+  render(keep);if(keep)hold();
+}
+$('#undo').onclick=function(){
+  if(!undoState)return;var u=undoState;S=JSON.parse(u.data);undoState=null;save();arm();
+  var more=u.back?u.back():'';showToast('Undone: '+u.msg+more,false);renderKeep();
+};
+function ask(text,yes,fn){$('#dlgText').textContent=text;$('#dlgYes').textContent=yes;var d=$('#dlg');d.showModal();arm();$('#dlgYes').onclick=function(){d.close();arm();guardSpot();fn()};$('#dlgNo').onclick=function(){d.close();arm();guardSpot()}}
 
 /* ---------- model ---------- */
 function part(id){return S.parts.filter(function(p){return p.id===id})[0]}
 function van(id){return S.vans.filter(function(v){return v.id===id})[0]}
 function line(v,p){return S.stock.filter(function(s){return s.vanId===v&&s.partId===p})[0]}
 function label(p){return (p.name+(p.size?' '+p.size:'')+' '+(p.material==='Other'?'':p.material)).trim()}
+function unitWord(n,u){return u==='box'&&Number(n)!==1?'boxes':u}
 function fq(n,u){return r2(n)+(u==='ft'?' ft':u==='box'?(n===1?' box':' boxes'):'')}
 function vanLines(v){return S.stock.filter(function(s){return s.vanId===v}).sort(function(a,b){return a.shelf.localeCompare(b.shelf,undefined,{numeric:true})||label(part(a.partId)).localeCompare(label(part(b.partId)))})}
 /* Shop stock is shared: vans are served in the order listed, never more than the shelf holds. */
@@ -231,7 +299,7 @@ V.load=function(){
     var last=null;
     g.rows.forEach(function(r){
       if(r.s.shelf!==last){last=r.s.shelf;h+='<div class="shelfname">'+esc(vanShelf(last)||'No shelf set')+'</div>'}
-      h+='<div class="row"><div class="qty">'+(r.take>0?r.take:0)+'<small>'+esc(r.p.unit)+'</small></div><div><div class="pname">'+esc(label(r.p))+'</div><div class="meta">on van '+r.s.onHand+' of '+r.s.should+(r.take>0&&r.p.shopShelf?' · from '+esc(shopShelfName(r.p.shopShelf)):'')+'</div>'+(r.short>0?'<div class="buy">Shop is short, buy '+esc(fq(r.short,r.p.unit))+'</div>':'')+'</div>'+
+      h+='<div class="row"><div class="qty">'+(r.take>0?r.take:0)+'<small>'+esc(unitWord(r.take,r.p.unit))+'</small></div><div><div class="pname">'+esc(label(r.p))+'</div><div class="meta">on van '+r.s.onHand+' of '+r.s.should+(r.take>0&&r.p.shopShelf?' · from '+esc(shopShelfName(r.p.shopShelf)):'')+'</div>'+(r.short>0?'<div class="buy">Shop is short, buy '+esc(fq(r.short,r.p.unit))+'</div>':'')+'</div>'+
       (r.take>0?'<button type="button" data-loaded="'+esc(g.van.id)+'|'+esc(r.p.id)+'" aria-label="Loaded '+esc(label(r.p))+'">Loaded</button>':'<span></span>')+'</div>';
     });
     h+='</div>';
@@ -242,7 +310,7 @@ V.load=function(){
   var cost=0,unpriced=false;
   pl.buy.forEach(function(b){
     if(b.p.cost)cost+=b.p.cost*b.qty;else unpriced=true;
-    h+='<div class="row"><div class="qty">'+b.qty+'<small>'+esc(b.p.unit)+'</small></div><div><div class="pname">'+esc(label(b.p))+'</div><div class="meta">'+esc(b.p.supplier||'No supplier set')+' · SKU '+esc(b.p.sku||'none')+'</div></div><button type="button" data-bought="'+esc(b.p.id)+'" aria-label="Bought '+esc(label(b.p))+'">Bought</button></div>';
+    h+='<div class="row"><div class="qty">'+b.qty+'<small>'+esc(unitWord(b.qty,b.p.unit))+'</small></div><div><div class="pname">'+esc(label(b.p))+'</div><div class="meta">'+esc(b.p.supplier||'No supplier set')+' · SKU '+esc(b.p.sku||'none')+'</div></div><button type="button" data-bought="'+esc(b.p.id)+'" aria-label="Bought '+esc(label(b.p))+'">Bought</button></div>';
   });
   h+='</div>';
   if(cost)h+='<p>At your unit costs this buy is about <strong>$'+cost.toFixed(2)+'</strong> before tax'+(unpriced?', not counting parts with no cost entered':'')+'.</p>';
@@ -274,13 +342,13 @@ V.move=function(){
   var from=ui.from&&(ui.from==='shop'||van(ui.from))?ui.from:'shop',to=ui.to&&(ui.to==='shop'||van(ui.to))?ui.to:S.vans[0].id,pid=part(ui.pid)?ui.pid:S.parts[0].id;
   ui.from=from;ui.to=to;ui.pid=pid;
   var p=part(pid),have=from==='shop'?p.shopQty:(line(from,pid)||{onHand:0}).onHand;
-  return '<div class="form two"><label class="wide">Part<select id="mPart">'+S.parts.slice().sort(function(a,b){return label(a).localeCompare(label(b))}).map(function(x){return '<option value="'+esc(x.id)+'"'+(x.id===pid?' selected':'')+'>'+esc(label(x))+'</option>'}).join('')+'</select></label><label>From'+vanSelect('mFrom',from,true)+'</label><label>To'+vanSelect('mTo',to,true)+'</label><label class="wide">How many ('+esc(p.unit)+')<input id="mQty" inputmode="decimal"><span class="note">'+esc(fq(have,p.unit))+' available to move</span><span class="err" id="eMove" role="alert"></span></label><button type="button" class="pri wide" id="doMove">Move it</button></div>';
+  return '<div class="form two"><label class="wide">Part<select id="mPart">'+S.parts.slice().sort(function(a,b){return label(a).localeCompare(label(b))}).map(function(x){return '<option value="'+esc(x.id)+'"'+(x.id===pid?' selected':'')+'>'+esc(label(x))+'</option>'}).join('')+'</select></label><label>From'+vanSelect('mFrom',from,true)+'</label><label>To'+vanSelect('mTo',to,true)+'</label><label class="wide">How many ('+esc(unitWord(2,p.unit))+')<input id="mQty" inputmode="decimal"><span class="note">'+esc(fq(have,p.unit))+' available to move</span><span class="err" id="eMove" role="alert"></span></label><button type="button" class="pri wide" id="doMove">Move it</button></div>';
 };
 V.count=function(){
   if(!S.parts.length)return noParts();
-  var loc=ui.countLoc&&(ui.countLoc==='shop'||van(ui.countLoc))?ui.countLoc:S.vans[0].id;ui.countLoc=loc;
+  var loc=ui.countLoc&&(ui.countLoc==='shop'||van(ui.countLoc))?ui.countLoc:S.vans[0].id,lost='';if(ui.countLoc&&ui.countLoc!==loc){if(Object.keys(ui.counts).length)lost='<p role="status"><strong>The van you were counting is no longer on this list, so those numbers were cleared.</strong></p>';ui.counts={}}ui.countLoc=loc;
   var rows=loc==='shop'?S.parts.map(function(p){return {p:p,shelf:p.shopShelf,have:p.shopQty}}).sort(function(a,b){return a.shelf.localeCompare(b.shelf,undefined,{numeric:true})}):vanLines(loc).map(function(s){return {p:part(s.partId),shelf:s.shelf,have:s.onHand}});
-  var h='<div class="form"><label>Counting'+vanSelect('cLoc',loc,true)+'</label><p class="note" style="margin:0">Type what is really in the bin. Leave a box empty if you did not count it.</p></div><div class="shelf">',last=null;
+  var h=lost+'<div class="form"><label>Counting'+vanSelect('cLoc',loc,true)+'</label><p class="note" style="margin:0">Type what is really in the bin. Leave a box empty if you did not count it.</p></div><div class="shelf">',last=null;
   rows.forEach(function(r){
     if(r.shelf!==last){last=r.shelf;h+='<div class="shelfname">'+esc(last?(loc==='shop'?shopShelfName(last):vanShelf(last)):'No shelf set')+'</div>'}
     h+='<div class="useRow"><div><div class="pname">'+esc(label(r.p))+'</div><div class="meta">list says '+esc(fq(r.have,r.p.unit))+' <strong data-diff="'+esc(r.p.id)+'"></strong></div></div><div class="step"><input inputmode="decimal" data-count="'+esc(r.p.id)+'" data-have="'+r.have+'" value="'+esc(ui.counts[r.p.id]||'')+'" aria-label="Counted '+esc(label(r.p))+'"></div><span class="err" data-err="'+esc(r.p.id)+'"></span></div>';
@@ -308,7 +376,7 @@ V.parts=function(){
   if(!S.parts.length)return h+noParts().replace(/<button.*<\/button>/,'');
   h+='<div class="strip"><h2>On '+esc(van(ui.van).name)+'</h2><span>should carry</span></div><div class="shelf">';
   var last=null;
-  vanLines(ui.van).forEach(function(s){var p=part(s.partId);if(s.shelf!==last){last=s.shelf;h+='<div class="shelfname">'+esc(vanShelf(last)||'No shelf set')+'</div>'}h+='<div class="row"><div class="qty">'+s.should+'<small>'+esc(p.unit)+'</small></div><div><div class="pname">'+esc(label(p))+'</div><div class="meta">has '+s.onHand+' · shop '+p.shopQty+'</div></div><button type="button" data-edit="'+esc(p.id)+'" aria-label="Edit '+esc(label(p))+'">Edit</button></div>'});
+  vanLines(ui.van).forEach(function(s){var p=part(s.partId);if(s.shelf!==last){last=s.shelf;h+='<div class="shelfname">'+esc(vanShelf(last)||'No shelf set')+'</div>'}h+='<div class="row"><div class="qty">'+s.should+'<small>'+esc(unitWord(s.should,p.unit))+'</small></div><div><div class="pname">'+esc(label(p))+'</div><div class="meta">has '+s.onHand+' · shop '+p.shopQty+'</div></div><button type="button" data-edit="'+esc(p.id)+'" aria-label="Edit '+esc(label(p))+'">Edit</button></div>'});
   h+='</div>';
   var other=S.parts.filter(function(p){return !line(ui.van,p.id)});
   if(other.length){h+='<div class="strip"><h3>Not carried on this van</h3></div><div class="shelf">';other.forEach(function(p){h+='<div class="row" style="grid-template-columns:1fr auto"><div><div class="pname">'+esc(label(p))+'</div><div class="meta">shop '+p.shopQty+'</div></div><button type="button" data-edit="'+esc(p.id)+'">Add to van</button></div>'});h+='</div>'}
@@ -316,23 +384,50 @@ V.parts=function(){
 };
 
 var TITLES={load:'Load before tomorrow',used:'What did the job use?',move:'Move parts',count:'Count the bins',parts:'Parts and levels',more:'Backup and help'};
-function render(){
+function render(keep){
+  if(!keep){renderedAt=Date.now();clearTimeout(holdT);holdT=null;if(waiting){var w=waiting;waiting='';showToast(w,true)}}
   $('#title').textContent=TITLES[tab];
   $('#banner').innerHTML=S.sample?'<div class="sample"><span>Sample shop. Numbers and suppliers are made up.</span><button type="button" id="clearSample">Clear sample data</button></div>':'';
-  view.innerHTML=tab==='more'?'':V[tab]();$('#more').hidden=tab!=='more';
+  if(!keep)view.innerHTML=tab==='more'?'':V[tab]();$('#more').hidden=tab!=='more';
   document.querySelectorAll('nav.tabs button').forEach(function(b){if(b.dataset.tab===tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   $('#print').textContent=listText();
   if(tab==='count')countDiffs();
 }
+/* A date nobody has changed follows the calendar, also when the page is left open past midnight. */
+function rollDay(){
+  var i=$('#uDate'),t=today();if(tab!=='used'||ui.date||!i||!i.value||i.value===t)return;
+  i.value=t;i.defaultValue=t;$('#eDate').textContent='';
+}
+setInterval(rollDay,10000);['visibilitychange','focus','pageshow'].forEach(function(n){window.addEventListener(n,rollDay)});
 function clearDraft(){ui.used={};ui.job='';ui.date='';ui.q=''}
-function go(t){tab=t;ui.edit=null;ui.counts={};render();scrollTo(0,0)}
+function go(t){tab=t;ui.edit=null;ui.counts={};render();toTop()}
 
 /* ---------- actions ---------- */
+/* Clearing the sample removes only what is still exactly as it came. Anything added or changed stays. */
+function withoutSample(){
+  var d=sample(),F=['name','size','material','unit','supplier','sku','cost','shopQty','shopShelf'];
+  var parts=S.parts.filter(function(p){
+    var o=d.parts.filter(function(x){return x.id===p.id})[0];
+    if(!o||F.some(function(f){return p[f]!==o[f]}))return true;
+    var was=d.stock.filter(function(s){return s.partId===p.id&&van(s.vanId)}),now=S.stock.filter(function(s){return s.partId===p.id});
+    return was.length!==now.length||was.some(function(w){var n=line(w.vanId,p.id);return !n||n.shelf!==w.shelf||n.should!==w.should||n.onHand!==w.onHand});
+  });
+  parts=parts.map(function(p){
+    var o=d.parts.filter(function(x){return x.id===p.id})[0],c=JSON.parse(JSON.stringify(p));
+    if(o){if(c.supplier===o.supplier)c.supplier='';if(c.sku===o.sku)c.sku='';if(c.cost===o.cost)c.cost=0}
+    return c;
+  });
+  var stock=S.stock.filter(function(s){return parts.some(function(p){return p.id===s.partId})});
+  var vans=S.vans.filter(function(v){return !d.vans.some(function(x){return x.id===v.id&&x.name===v.name})||stock.some(function(s){return s.vanId===v.id})});
+  return {v:1,sample:false,vans:vans.length?vans:blank().vans,parts:parts,stock:stock,log:S.log.filter(function(l){return l.id!=='l1'&&l.id!=='l2'})};
+}
 function logIt(type,where,job,text,date){S.log.unshift({id:uid(),date:date||today(),type:type,where:where,job:job,text:text.length>4000?text.slice(0,3997)+'...':text})}
-function doLoad(vanId,ids){
+function doLoad(vanId,ids,btn){
   var g=plan().vans.filter(function(x){return x.van.id===vanId})[0],rows=g.rows.filter(function(r){return r.take>0&&(!ids||ids.indexOf(r.p.id)>=0)});
   if(!rows.length)return;
-  commit('Loaded onto '+g.van.name+'.',function(){rows.forEach(function(r){r.s.onHand=r2(r.s.onHand+r.take);r.p.shopQty=r2(r.p.shopQty-r.take)});logIt('Loaded',g.van.name,'',rows.map(function(r){return fq(r.take,r.p.unit)+' × '+label(r.p)}).join(', '))});
+  var what=rows.length===1?fq(rows[0].take,rows[0].p.unit)+' × '+label(rows[0].p):rows.length+' lines';
+  commit('Loaded '+what+' onto '+g.van.name+'.',function(){rows.forEach(function(r){r.s.onHand=r2(r.s.onHand+r.take);r.p.shopQty=r2(r.p.shopQty-r.take)});logIt('Loaded',g.van.name,'',rows.map(function(r){return fq(r.take,r.p.unit)+' × '+label(r.p)}).join(', '))},null,!!btn);
+  if(btn){btn.style.width=btn.offsetWidth+'px';btn.style.opacity='.55';btn.disabled=true;btn.textContent='Done';btn.setAttribute('aria-label','Loaded, done')}
 }
 function countDiffs(){
   var n=0,d=0,bad=0;
@@ -366,11 +461,11 @@ view.addEventListener('change',function(e){
 view.addEventListener('click',function(e){
   var b=e.target.closest('button');if(!b)return;var d=b.dataset;
   if(d.go){go(d.go);if(d.go==='parts'){ui.edit='';render()}return}
-  if(d.loaded){if(Date.now()<loadLock)return;loadLock=Date.now()+700;var a=d.loaded.split('|');doLoad(a[0],[a[1]])}
+  if(d.loaded){var a=d.loaded.split('|');doLoad(a[0],[a[1]],b)}
   if(d.loadall){var g=van(d.loadall);ask('Mark every line for '+g.name+' as loaded? Your shop shelf goes down by the same amounts.','Mark loaded',function(){doLoad(d.loadall)})}
   if(d.bought){var item=plan().buy.filter(function(x){return x.p.id===d.bought})[0];if(item)ask('Put '+fq(item.qty,item.p.unit)+' of '+label(item.p)+' on the shop shelf?','Yes, bought',function(){
     if(item.p.shopQty+item.qty>MAX){warn('The shop shelf cannot hold more than 100,000.');return}
-    commit('Added to the shop shelf.',function(){var p=part(d.bought);p.shopQty=r2(p.shopQty+item.qty);logIt('Bought','Shop shelf','',fq(item.qty,p.unit)+' × '+label(p))})})}
+    commit('Added '+fq(item.qty,item.p.unit)+' × '+label(item.p)+' to the shop shelf.',function(){var p=part(d.bought);p.shopQty=r2(p.shopQty+item.qty);logIt('Bought','Shop shelf','',fq(item.qty,p.unit)+' × '+label(p))})})}
   if(b.id==='copy'){var txt=listText(),out=$('#copyOut');var fallback=function(){out.innerHTML='<p>Select all of this and copy it.</p><textarea class="out" readonly></textarea>';out.querySelector('textarea').value=txt;out.querySelector('textarea').select()};
     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(function(){out.innerHTML='<p><strong>Copied.</strong> Paste it into a text message or a note.</p>'},fallback);else fallback()}
   if(b.id==='printBtn'){$('#print').textContent=listText();print()}
@@ -380,22 +475,23 @@ view.addEventListener('click',function(e){
     if(next>s.onHand){if(s.onHand>cur)next=s.onHand;else{er.textContent='The list shows only '+fq(s.onHand,p.unit)+' on this van. If there were more, fix it under Count first.';return}}
     if(next<0)next=0;inp.value=next||'';ui.used[d.id]=inp.value;$('#eUse').textContent=''}
   if(b.id==='saveUse')saveUse();
-  if(b.id==='clearUse'){clearDraft();render();scrollTo(0,0)}
+  if(b.id==='clearUse'){clearDraft();render();arm();toTop()}
   if(b.id==='doMove')doMove();
   if(b.id==='saveCount')saveCount();
-  if(d.edit!==undefined){ui.edit=d.edit;render();scrollTo(0,0)}
+  if(d.edit!==undefined){ui.edit=d.edit;render();toTop()}
   if(b.id==='newPart'){ui.edit='';render()}
   if(b.id==='cancelEdit'){ui.edit=null;render()}
-  if(b.id==='delPart'){var x=part(ui.edit);ask('Delete "'+label(x)+'" from every van and the shop?','Delete',function(){var id=x.id;ui.edit=null;commit('Part deleted.',function(){S.parts=S.parts.filter(function(p){return p.id!==id});S.stock=S.stock.filter(function(s){return s.partId!==id})})})}
+  if(b.id==='delPart'){var x=part(ui.edit);ask('Delete "'+label(x)+'" from every van and the shop?','Delete',function(){var id=x.id;ui.edit=null;commit('Deleted part: '+label(x)+'.',function(){S.parts=S.parts.filter(function(p){return p.id!==id});S.stock=S.stock.filter(function(s){return s.partId!==id})})})}
   if(b.id==='renameVan'||b.id==='addVan'){var name=$('#vName').value.trim(),adding=b.id==='addVan';
     if(adding&&name===van(ui.van).name){var i=S.vans.length+1;while(S.vans.some(function(v){return v.name==='Van '+i}))i++;name='Van '+i}
     if(!name){$('#eVan').textContent='Give the van a name.';return}
     if(S.vans.some(function(v){return v.name.toLowerCase()===name.toLowerCase()&&(adding||v.id!==ui.van)})){$('#eVan').textContent='Another van already has that name.';return}
     if(adding&&S.vans.length>=20){$('#eVan').textContent='20 vans is the most.';return}
-    commit(adding?name+' added.':'Van renamed.',function(){if(adding){var id=uid();S.vans.push({id:id,name:name});ui.van=id}else van(ui.van).name=name})}
+    commit(adding?name+' added.':'Renamed '+van(ui.van).name+' to '+name+'.',function(){if(adding){var id=uid();S.vans.push({id:id,name:name});ui.van=id}else van(ui.van).name=name})}
   if(b.id==='delVan'){var v=van(ui.van);ask('Remove '+v.name+'? Its stock numbers are deleted. The parts stay in your list.','Remove van',function(){commit(v.name+' removed.',function(){S.vans=S.vans.filter(function(z){return z.id!==v.id});S.stock=S.stock.filter(function(s){return s.vanId!==v.id});ui.van=S.vans[0].id})})}
 });
 function saveUse(){
+  rollDay();
   var date=$('#uDate').value,job=$('#uJob').value.trim(),bad=false,items=[];
   var de=dateErr(date);$('#eDate').textContent=de;if(de)bad=true;
   if(!job){$('#eJob').textContent='Say which job, so you can find it later.';bad=true}
@@ -408,8 +504,14 @@ function saveUse(){
   });
   if(bad){$('#eUse').textContent='Nothing was saved. Fix the red lines.';return}
   if(!items.length){$('#eUse').textContent='Tap + on at least one part.';return}
-  var v=van(ui.uVan);clearDraft();tab='load';
-  commit('Saved. Load list updated.',function(){items.forEach(function(it){it.s.onHand=r2(it.s.onHand-it.q)});logIt('Used',v.name,job,items.map(function(it){return fq(it.q,it.p.unit)+' × '+label(it.p)}).join(', '),date)});scrollTo(0,0);
+  var v=van(ui.uVan),draft={van:ui.uVan,job:ui.job,date:date,used:ui.used};clearDraft();tab='load';
+  var back=function(){
+    if(ui.job||ui.date||Object.keys(ui.used).some(function(k){return ui.used[k]}))return ' The new form you started was kept, so the old one was not put back.';
+    ui.uVan=draft.van;ui.job=draft.job;ui.date=draft.date===today()?'':draft.date;ui.used=draft.used;ui.q='';
+    if(tab==='load'){tab='used';toTop()}
+    return ' Your job form is back.';
+  };
+  commit('Saved job “'+job+'”.',function(){items.forEach(function(it){it.s.onHand=r2(it.s.onHand-it.q)});logIt('Used',v.name,job,items.map(function(it){return fq(it.q,it.p.unit)+' × '+label(it.p)}).join(', '),date)},back);toTop();
 }
 function doMove(){
   var p=part(ui.pid),from=ui.from,to=ui.to,er=$('#eMove'),x=num($('#mQty').value,p.unit,{min:true});
@@ -420,7 +522,7 @@ function doMove(){
   var dst=to==='shop'?null:line(to,p.id),there=to==='shop'?p.shopQty:(dst?dst.onHand:0);
   if(there+x.v>MAX){er.textContent='That would go over 100,000 at the other end.';return}
   var nf=from==='shop'?'Shop shelf':van(from).name,nt=to==='shop'?'Shop shelf':van(to).name;
-  commit('Moved '+fq(x.v,p.unit)+' to '+nt+'.',function(){
+  commit('Moved '+fq(x.v,p.unit)+' × '+label(p)+' to '+nt+'.',function(){
     if(from==='shop')p.shopQty=r2(p.shopQty-x.v);else src.onHand=r2(src.onHand-x.v);
     if(to==='shop')p.shopQty=r2(p.shopQty+x.v);else{if(!dst){dst={vanId:to,partId:p.id,shelf:'',should:0,onHand:0};S.stock.push(dst)}dst.onHand=r2(dst.onHand+x.v)}
     logIt('Moved',nf+' to '+nt,'',fq(x.v,p.unit)+' × '+label(p));
@@ -435,7 +537,7 @@ function saveCount(){
   var name=loc==='shop'?'Shop shelf':van(loc).name;
   ask(changes.length+(changes.length===1?' number':' numbers')+' on '+name+' will change to your count.','Update',function(){
     ui.counts={};
-    commit('Counts saved.',function(){changes.forEach(function(c){if(loc==='shop')part(c.id).shopQty=c.v;else line(loc,c.id).onHand=c.v});logIt('Count',name,'',changes.map(function(c){return label(part(c.id))+': '+c.have+' to '+c.v}).join(', '))});
+    commit('Counts saved for '+name+'.',function(){changes.forEach(function(c){if(loc==='shop')part(c.id).shopQty=c.v;else line(loc,c.id).onHand=c.v});logIt('Count',name,'',changes.map(function(c){return label(part(c.id))+': '+c.have+' to '+c.v}).join(', '))});
   });
 }
 view.addEventListener('submit',function(e){
@@ -452,7 +554,7 @@ view.addEventListener('submit',function(e){
   if(bad){$('#eForm').textContent='Not saved. Fix the red lines.';return}
   var id=old?old.id:uid(),g_={};['name','size','material','supplier','sku','shopShelf','shelf'].forEach(function(k){g_[k]=g(k)});ui.edit=null;
   var shopBefore=old?old.shopQty:0;
-  commit('Part saved.',function(){
+  commit('Saved part: '+label({name:g_.name,size:g_.size,material:g_.material})+'.',function(){
     var p=old;if(!p){p={id:id};S.parts.push(p)}
     p.name=g_.name;p.size=g_.size;p.material=g_.material;p.unit=unit;p.supplier=g_.supplier;p.sku=g_.sku;p.shopShelf=g_.shopShelf;p.cost=vals.cost;p.shopQty=vals.shopQty;
     var s=line(ui.van,id),ch=[];
@@ -462,23 +564,25 @@ view.addEventListener('submit',function(e){
     if(!s){s={vanId:ui.van,partId:id};S.stock.push(s)}s.shelf=g_.shelf;s.should=vals.should;s.onHand=vals.onHand;
   });
 },false);
-function dropStaleNotice(){if(Array.prototype.some.call(document.querySelectorAll('#view .err,#more .err'),function(x){return x.textContent}))$('#toast').hidden=true}
+function dropStaleNotice(){if(Array.prototype.some.call(document.querySelectorAll('#view .err,#more .err'),function(x){return x.textContent}))hideToast()}
 ['click','input','change','submit'].forEach(function(n){view.addEventListener(n,dropStaleNotice)});
 document.querySelectorAll('nav.tabs button').forEach(function(b){b.onclick=function(){go(b.dataset.tab)}});
-$('#banner').addEventListener('click',function(e){if(e.target.id==='clearSample')ask('Remove the sample shop and start with your own parts?','Clear sample',function(){ui.van=null;clearDraft();S=blank();save();undoState=null;$('#toast').hidden=true;go('parts')})});
+$('#banner').addEventListener('click',function(e){if(e.target.id==='clearSample')ask('Remove the sample shop and start with your own parts? Anything you added or changed stays, without the made-up supplier, SKU and price.','Clear sample',function(){ui.van=null;clearDraft();S=withoutSample();save();arm();undoState=null;hideToast();go('parts')})});
 $('#export').onclick=function(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download='restow-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},2000)};
 $('#import').onchange=function(){
   var f=this.files[0],input=this,er=$('#importErr');er.textContent='';if(!f)return;
-  if(f.size>3e6){er.textContent='That file is too large to be a Restow backup.';$('#toast').hidden=true;input.value='';return}
+  if(f.size>3e6){er.textContent='That file is too large to be a Restow backup.';hideToast();input.value='';return}
   var rd=new FileReader();rd.onload=function(){
     var d,m;try{d=JSON.parse(rd.result);m=validate(d)}catch(x){m='That file is not a Restow backup.'}
-    input.value='';if(m){er.textContent=m+' Nothing was changed.';$('#toast').hidden=true;return}
+    input.value='';if(m){er.textContent=m+' Nothing was changed.';hideToast();return}
     ask('Replace the list on this device with the one in the file ('+d.parts.length+' parts, '+d.vans.length+' vans)?','Replace',function(){clearDraft();ui.van=ui.uVan=null;tab='load';commit('Backup imported.',function(){S=d})});
   };rd.readAsText(f);
 };
 $('#wipe').onclick=function(){ask('Erase every van, part and log on this device? Export a backup first if you may want them back.','Erase',function(){clearDraft();ui.van=ui.uVan=null;tab='parts';commit('Everything erased.',function(){S=blank()})})};
 $('#resample').onclick=function(){ask('Replace your list with the sample shop?','Replace',function(){clearDraft();ui.van=ui.uVan=null;tab='load';commit('Sample shop loaded.',function(){S=sample()})})};
-window.addEventListener('storage',function(e){if(e.key===KEY){S=load();undoState=null;$('#toast').hidden=true;render()}});
+// The server adds its own footer after this fragment; keep it inside the scrolling area.
+document.addEventListener('DOMContentLoaded',function(){var f=document.querySelector('footer[data-lab]');if(f)$('#scroll').appendChild(f)});
+window.addEventListener('storage',function(e){if(e.key===KEY)resync()});
 S=load();render();
 })();
 </script>

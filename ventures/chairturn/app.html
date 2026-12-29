@@ -1,0 +1,981 @@
+<style>
+:root{--bg:#f6f6f4;--card:#fff;--ink:#1c1d1f;--mute:#55585d;--line:#c9cbce;--accent:#1f4e79;--accent-ink:#fff;--warn-bg:#fff4d6;--warn-ink:#5a4200;--bad:#a1161b;--soft:#eaeef3;--font:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--font);overflow-wrap:anywhere}
+.wrap{max-width:1360px;margin:0 auto;padding:16px}
+h1{font-size:1.4rem;margin:0}
+h2{font-size:1.15rem;margin:0 0 10px}
+h3{font-size:1rem;margin:0 0 6px}
+p{margin:6px 0}
+.mute{color:var(--mute);font-size:.9rem}
+button,input,select,textarea{font:inherit;color:inherit}
+button,select,input:not([type=checkbox]),.btn{min-height:44px;border-radius:8px}
+button,.btn{border:1px solid var(--accent);background:var(--card);color:var(--accent);padding:8px 14px;cursor:pointer;font-weight:600;min-width:44px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+button.primary{background:var(--accent);color:var(--accent-ink)}
+button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+input,select,textarea{border:1px solid #777b81;background:#fff;padding:8px 10px;width:100%;min-width:0}
+input[type=checkbox]{width:22px;height:22px;flex:none;margin:0}
+input[aria-invalid=true],select[aria-invalid=true]{border:2px solid var(--bad)}
+:focus-visible{outline:3px solid #d97706;outline-offset:2px}
+label{display:block;font-size:.88rem;font-weight:600;min-width:0}
+.err{display:block;color:var(--bad);font-size:.85rem;font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:0 0 12px;min-width:0}
+.banner{background:var(--warn-bg);color:var(--warn-ink);border:1px solid #d9b650;border-radius:10px;padding:10px 12px;margin:0 0 12px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 10px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 8px}
+.item{border-top:1px solid var(--line);padding:12px 0 4px}
+.layout{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:980px){.layout{grid-template-columns:420px minmax(0,1fr);align-items:start}.inputs{grid-column:1;grid-row:1}.views{grid-column:2;grid-row:1}}
+.big{font-size:clamp(1.8rem,6vw,3rem);line-height:1.1;font-weight:800;margin:4px 0}
+.tag{display:inline-block;font-size:.8rem;font-weight:700;border:1px solid var(--line);border-radius:99px;padding:2px 10px;background:var(--soft)}
+.blocked{border:2px solid var(--bad)}
+details summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600;color:var(--accent)}
+ul{margin:6px 0;padding-left:20px}
+.job{display:block;width:100%;text-align:left;justify-content:flex-start;color:var(--ink);border:1px solid var(--line);border-left:5px solid var(--accent);background:var(--card);font-weight:400;border-radius:6px;padding:4px 8px;line-height:1.25}
+.job.M{border-left-style:double;border-left-width:7px;background:var(--soft)}
+.job.over{border:2px solid var(--bad);border-left-width:7px}
+.lanes{display:none}
+.stack .job{margin:0 0 6px}
+.stack{display:grid;gap:12px}
+@media(min-width:700px){.lanes{display:grid;gap:8px;grid-template-columns:52px repeat(var(--n),minmax(0,1fr))}.stack{display:none}}
+.lanes .job{padding:2px 8px;font-size:.88rem}
+.lhead{font-weight:700;min-width:0}
+.people{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr))}
+.people .card{margin:0}
+dialog{border:1px solid var(--line);border-radius:12px;padding:18px;width:min(440px,calc(100vw - 24px));color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+textarea{min-height:110px}
+.hp{position:absolute;left:-9999px}
+#sheet{display:none}
+@page{margin:9mm}
+/* mirror sheet: the same rules on paper and while it is measured off screen */
+#sheet{width:190mm;font-size:10pt;line-height:1.2;color:#000;overflow-wrap:anywhere}
+#sheet.measure{display:block;position:absolute;left:-10000px;top:0;visibility:hidden}
+#sheet h2{font-size:1.25em;margin:0 0 .25em}
+#sheet .first{font-size:2em;font-weight:800;margin:0 0 .1em}
+#sheet p{margin:0 0 .2em}
+#sheet table{font:inherit;width:100%;border-collapse:collapse;table-layout:fixed;margin-top:.5em}
+#sheet th,#sheet td{border-bottom:1px solid #999;padding:.15em .3em;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+#sheet thead{display:table-header-group}
+#sheet tr{break-inside:avoid}
+@media print{
+ html,body{background:#fff}
+ body>*:not(#sheet){display:none!important}
+ #sheet{display:block!important;width:auto}
+}
+</style>
+
+<div class="wrap">
+ <header class="row" style="justify-content:space-between">
+  <h1>Chairturn</h1>
+  <span class="mute">Who sits in which chair, and when. Your weddings are saved only on this device.</span>
+ </header>
+ <div id="storeWarn" class="banner" role="alert" hidden></div>
+ <div id="sampleBanner" class="banner" hidden>
+  <div class="row" style="justify-content:space-between"><span><strong>Sample data.</strong> A made-up wedding so you can try it. Change anything and it becomes yours.</span><button type="button" id="clearSample">Clear sample data</button></div>
+ </div>
+ <div id="undoBar" class="banner" role="status" hidden><div class="row" style="justify-content:space-between"><span id="undoText"></span><button type="button" id="undoBtn">Undo</button></div></div>
+
+ <div class="card">
+  <div class="row">
+   <label style="flex:1 1 220px">Saved weddings<select id="pick"></select></label>
+   <button type="button" id="newW">New wedding</button>
+   <button type="button" id="dupW">Duplicate</button>
+   <button type="button" id="delW">Delete</button>
+  </div>
+ </div>
+
+ <div id="result" class="card" aria-live="polite"></div>
+
+ <div class="layout">
+  <main class="views" id="views"></main>
+  <div class="inputs" id="form"></div>
+ </div>
+
+ <div class="card">
+  <h2>Backup</h2>
+  <p class="mute">Data lives only in this browser on this device. Clearing browser data removes it. Export a backup file to keep a copy or move it.</p>
+  <div class="row"><button type="button" id="expBtn">Export backup</button><label class="btn" for="impFile" tabindex="0" id="impLabel">Import backup</label><input type="file" id="impFile" accept=".json,application/json" class="hp" tabindex="-1"></div>
+  <p id="impMsg" class="err" role="alert"></p>
+ </div>
+
+ <div class="card">
+  <h2>Tell us what is missing</h2>
+  <form data-signup data-ok="Thanks. We read every note.">
+   <div class="grid2" style="grid-template-columns:minmax(0,1fr)">
+    <label>Email<input type="email" name="email" required autocomplete="email" maxlength="120"></label>
+    <label>Note<textarea name="note" maxlength="2000"></textarea></label>
+   </div>
+   <label class="row" style="flex-wrap:nowrap;min-height:44px;font-weight:400"><input type="checkbox" name="consent" value="1" required><span>I agree to receive email updates about this project from Bluluma Design. I can unsubscribe at any time.</span></label>
+   <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+   <button type="submit" class="primary">Send</button>
+  </form>
+ </div>
+</div>
+
+<dialog id="dlg" aria-labelledby="dlgTitle"><h2 id="dlgTitle"></h2><div id="dlgBody"></div><div class="row" id="dlgBtns" style="margin-top:12px"></div></dialog>
+<div id="sheet"></div>
+
+<script>
+/*ENGINE-START*/
+var CT=(function(){
+'use strict';
+var FLOOR=240,LASTMIN=1435,MAXP=16,MAXA=4;
+function fmt(t){var h=Math.floor(t/60),m=t%60,ap=h<12?'AM':'PM',hh=h%12;if(!hh)hh=12;return hh+':'+(m<10?'0':'')+m+' '+ap;}
+function rng(seed){return function(){seed=(seed+0x6D2B79F5)|0;var t=Math.imul(seed^(seed>>>15),1|seed);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296;};}
+/* ---- problem ---- */
+function build(w){
+ var D=w.readyBy-w.buffer;
+ var A=w.artists.map(function(a){return{id:a.id,name:a.name,H:a.skill!=='M',M:a.skill!=='H',arr:a.arrive,br:w.brk&&(w.brk.who==='all'||w.brk.who===a.id)?[w.brk.start,w.brk.start+w.brk.length]:null};});
+ var idx={};A.forEach(function(a,i){idx[a.id]=i;});
+ /* when the bride finishes last, everyone who is not a bride inherits her must-be-done-by time */
+ var bdl=D;if(w.rule==='last')w.people.forEach(function(p){if(p.role==='bride'&&p.doneBy!=null)bdl=Math.min(bdl,p.doneBy);});
+ var P=w.people.map(function(p){return{id:p.id,name:p.name,bride:p.role==='bride',H:p.hair,M:p.makeup,dl:Math.min(p.role==='bride'?D:bdl,D,p.doneBy==null?D:p.doneBy),doneBy:p.doneBy};});
+ var J=[];
+ w.people.forEach(function(p,i){[['H',p.hair,p.hairWith,p.hairAt],['M',p.makeup,p.makeupWith,p.makeupAt]].forEach(function(s){
+  if(!s[1])return;
+  var lock=s[2]?(s[2] in idx?idx[s[2]]:-1):null,el=[];
+  A.forEach(function(a,ai){if(a[s[0]]&&(lock===null||lock===ai))el.push(ai);});
+  J.push({p:i,s:s[0],d:s[1],el:el,lock:lock,pin:s[3]==null?null:s[3]});
+ });});
+ return{D:D,ready:w.readyBy,gap:w.gap,rule:w.rule,A:A,P:P,J:J};
+}
+/* cross-field problems the person has to fix before anything is computed */
+function inputProblems(w){
+ var out=[],brides=w.people.filter(function(p){return p.role==='bride';}).length;
+ if(!w.artists.length)out.push('Add at least one artist.');
+ if(!w.people.length)out.push('Add at least one person.');
+ if(w.rule==='last'&&!brides)out.push('"Bride finishes last" needs someone with the role Bride. Set a role, or choose "No rule".');
+ if(w.rule==='second'&&(brides!==1||w.people.length<2))out.push('"Bride finishes second to last" needs exactly one bride and at least one other person.');
+ if(w.brk&&w.brk.start+w.brk.length>LASTMIN)out.push('The break must end by 11:55 PM.');
+ return out;
+}
+/* ---- schedule checks ---- */
+function verify(N,S,out){ /* out: [{j,a,start,end}] */
+ var i,k,x,y,J=N.J;
+ if(out.length!==J.length)return false;
+ for(i=0;i<out.length;i++){x=out[i];var j=J[x.j],a=N.A[x.a];
+  if(x.start%5||x.start<Math.max(S,a.arr)||x.end>N.P[j.p].dl||x.end!==x.start+j.d||j.el.indexOf(x.a)<0)return false;
+  if(j.pin!==null&&x.start!==j.pin)return false;
+  if(a.br&&x.start<a.br[1]&&x.end>a.br[0])return false;
+  for(k=0;k<i;k++){y=out[k];var same=J[y.j].p===j.p,g=same?0:N.gap;
+   if(same&&x.start<y.end&&x.end>y.start)return false;
+   if(x.a===y.a&&x.start<y.end+g&&x.end+g>y.start)return false;}
+ }
+ return ruleOk(N,out);
+}
+function finishes(N,out){var f=N.P.map(function(){return 0;});out.forEach(function(x){var p=N.J[x.j].p;f[p]=Math.max(f[p],x.end);});return f;}
+function ruleOk(N,out){
+ if(N.rule==='none')return true;
+ var f=finishes(N,out),br=[],ot=[];N.P.forEach(function(p,i){(p.bride?br:ot).push(f[i]);});
+ var mb=Math.min.apply(null,br),later=ot.filter(function(v){return v>mb;}).length;
+ return N.rule==='last'?later===0:later===1;
+}
+/* ---- quick impossibility bounds for a floor S ---- */
+function pieces(a,S,t){var lo=Math.max(S,a.arr),r=[];if(t<=lo)return r;
+ if(a.br&&a.br[0]<t&&a.br[1]>lo){if(a.br[0]>lo)r.push([lo,a.br[0]]);if(a.br[1]<t)r.push([a.br[1],t]);}else r.push([lo,t]);return r;}
+function blocks(N,S){
+ var out=[];
+ N.J.forEach(function(j){
+  var p=N.P[j.p],what=j.s==='H'?'hair':'makeup';
+  if(!j.el.length){out.push({type:'skill',text:j.lock!==null?p.name+' is locked to '+(N.A[j.lock]?N.A[j.lock].name:'a missing artist')+', who does not do '+what+'.':'Nobody on the team does '+what+' ('+p.name+' needs it).'});return;}
+  if(j.pin!==null){
+   var arr=Math.min.apply(null,j.el.map(function(a){return N.A[a].arr;}));
+   if(j.pin<Math.max(S,arr))out.push({type:'pin',min:Math.max(S,arr)-j.pin,text:p.name+"'s "+what+' is pinned at '+fmt(j.pin)+', '+(Math.max(S,arr)-j.pin)+' min before anyone who can do it '+(arr>S?'arrives':'may start')+'.'});
+   else if(j.pin+j.d>p.dl)out.push({type:'pin',min:j.pin+j.d-p.dl,text:p.name+"'s pinned "+what+' ends '+(j.pin+j.d-p.dl)+' min after '+fmt(p.dl)+', when they must be done.'});
+   else if(j.el.every(function(a){var b=N.A[a].br;return j.pin<N.A[a].arr||(b&&j.pin<b[1]&&j.pin+j.d>b[0]);}))out.push({type:'pin',text:p.name+"'s "+what+' is pinned at '+fmt(j.pin)+' but every artist who could do it is away or on break then.'});
+  }
+ });
+ N.J.forEach(function(x,i){N.J.forEach(function(y,k){
+  if(k<=i||x.pin===null||y.pin===null)return;
+  var samep=x.p===y.p,samea=x.el.length===1&&y.el.length===1&&x.el[0]===y.el[0],g=samep?0:N.gap;
+  if((samep||samea)&&x.pin<y.pin+y.d+g&&x.pin+x.d+g>y.pin){
+   var m=Math.min(y.pin+y.d+g-x.pin,x.pin+x.d+g-y.pin);
+   out.push({type:'pin',min:m,text:'Pinned times clash by '+m+' min: '+N.P[x.p].name+' at '+fmt(x.pin)+' and '+N.P[y.p].name+' at '+fmt(y.pin)+(samep?' (same person).':' (same artist).')});}
+ });});
+ N.P.forEach(function(p,i){
+  var mine=N.J.filter(function(j){return j.p===i&&j.el.length;});if(!mine.length)return;
+  var need=0,from=Infinity;mine.forEach(function(j){need+=j.d;j.el.forEach(function(a){from=Math.min(from,Math.max(S,N.A[a].arr));});});
+  if(need>p.dl-from)out.push({type:'person',p:p.id,need:need,have:Math.max(0,p.dl-from),min:need-Math.max(0,p.dl-from),text:p.name+' needs '+need+' min but has only '+Math.max(0,p.dl-from)+' min between '+fmt(from)+' and '+fmt(p.dl)+' (short '+(need-Math.max(0,p.dl-from))+' min).'});
+ });
+ var ts=[];N.P.forEach(function(p){if(ts.indexOf(p.dl)<0)ts.push(p.dl);});ts.sort(function(a,b){return a-b;});
+ [['H','Hair'],['M','Makeup'],[null,'Hair and makeup together']].forEach(function(k){
+  for(var n=0;n<ts.length;n++){var t=ts[n],need=0,seen={},has=false;
+   N.J.forEach(function(j){if((k[0]&&j.s!==k[0])||N.P[j.p].dl>t)return;has=true;need+=j.d;if(k[0])need+=N.gap;else if(!seen[j.p]){seen[j.p]=1;need+=N.gap;}});
+   if(!has)continue;
+   var cap=0;N.A.forEach(function(a){if(k[0]&&!a[k[0]])return;pieces(a,S,t).forEach(function(q){cap+=q[1]-q[0]+N.gap;});});
+   if(need>cap){out.push({type:'time',kind:k[0]||'all',t:t,need:need,have:cap,min:need-cap,text:k[1]+' due by '+fmt(t)+' needs '+need+' min of chair time (changeovers counted), but the team has '+cap+' (short '+(need-cap)+' min).'});break;}
+  }
+ });
+ return out;
+}
+/* ---- search. Works backwards: r = minutes before D that a job ends. ---- */
+function search(N,S,budget,rand){
+ var D=N.D,gap=N.gap,nA=N.A.length,nP=N.P.length,J=N.J,n=J.length,rule=N.rule,used=0,found=null,cut=false,i;
+ var lim=N.A.map(function(a){return D-Math.max(S,a.arr);});
+ var rel=J.map(function(j){return D-N.P[j.p].dl;});
+ var afix=N.A.map(function(a){return a.br?[[D-a.br[1],D-a.br[0],-1]]:[];});
+ var pfix=N.P.map(function(){return[];}),pins=[],free=[],bf0=N.P.map(function(){return Infinity;});
+ J.forEach(function(j,k){if(j.pin===null){free.push(k);return;}var r=D-(j.pin+j.d);pins.push([k,r]);pfix[j.p].push([r,r+j.d]);bf0[j.p]=Math.min(bf0[j.p],r);});
+ var aEnd=[],aP=[],pEnd=[],pMin=bf0.slice(),done=J.map(function(){return false;}),art=[],st=[],brides=[];
+ for(i=0;i<nA;i++){aEnd.push(0);aP.push(-1);}
+ N.P.forEach(function(p,k){pEnd.push(0);if(p.bride)brides.push(k);});
+ /* twins: identical people / artists are only tried once */
+ var sig=N.P.map(function(p,k){var js=J.filter(function(j){return j.p===k;});if(js.some(function(j){return j.pin!==null;}))return'x'+k;return[p.bride,p.dl,js.map(function(j){return j.s+j.d+':'+j.lock;}).join()].join('|');});
+ var asig=N.A.map(function(a,k){if(J.some(function(j){return j.lock===k;})||pins.length)return'x'+k;return[a.H,a.M,a.arr,a.br].join('|');});
+ var X=-1;
+ function overlapFix(a,p,d,s){
+  var moved=true,f,k,g;
+  while(moved){moved=false;
+   f=afix[a];for(k=0;k<f.length;k++){g=(f[k][2]<0||f[k][2]===p)?0:gap;if(s<f[k][1]+g&&s+d+g>f[k][0]){s=f[k][1]+g;moved=true;}}
+   f=pfix[p];for(k=0;k<f.length;k++){if(s<f[k][1]&&s+d>f[k][0]){s=f[k][1];moved=true;}}
+  }
+  return s;
+ }
+ function earliest(k,a,lb){var j=J[k],p=j.p,s=Math.max(lb,rel[k],pEnd[p],aP[a]<0?0:aEnd[a]+(aP[a]===p?0:gap));s=overlapFix(a,p,j.d,s);return s+j.d<=lim[a]?s:-1;}
+ function capOk(t){
+  var kinds=['H','M',null],q,k,a;
+  for(q=0;q<3;q++){var kd=kinds[q],need=0,seen=0;
+   for(k=0;k<free.length;k++){var j=J[free[k]];if(done[free[k]]||(kd&&j.s!==kd))continue;need+=j.d;if(kd)need+=gap;else if(!(seen&(1<<j.p))){seen|=1<<j.p;need+=gap;}}
+   if(!need)continue;
+   var cap=0;
+   for(a=0;a<nA;a++){if(kd&&!N.A[a][kd])continue;
+    var lo=Math.max(t,aP[a]<0?0:aEnd[a]),hi=lim[a],f=afix[a];if(hi<=lo)continue;
+    var len=hi-lo+gap;
+    for(k=0;k<f.length;k++){var o=Math.min(hi,f[k][1])-Math.max(lo,f[k][0]);if(o>0)len-=o;if(o>0)len+=gap;}
+    cap+=len;}
+   if(need>cap)return false;
+  }
+  return true;
+ }
+ function leaf(){
+  var out=J.map(function(j,k){return{j:k,a:art[k],start:D-st[k]-j.d,end:D-st[k]};});
+  if(verify(N,S,out)){found=out;return true;}
+  return false;
+ }
+ function dfs(left,t,trank,ta){
+  if(!left)return leaf();
+  if(!capOk(t))return false;
+  var cand=[],c,k,a,seenP={},q;
+  var bfMax=0,bfAll=true,bfAny=Infinity;
+  for(q=0;q<brides.length;q++){var v=pMin[brides[q]];if(v===Infinity)bfAll=false;else bfMax=Math.max(bfMax,v);bfAny=Math.min(bfAny,v);}
+  for(c=0;c<free.length;c++){k=free[c];if(done[k])continue;
+   var j=J[k],p=j.p,bride=N.P[p].bride;
+   if(pMin[p]===Infinity&&p!==X){var key=sig[p];if(!(key in seenP))seenP[key]=p;else if(seenP[key]!==p)continue;}
+   var lb=0,ok=true,rank=0;
+   if(rule==='last'){rank=bride?0:1;if(!bride){if(!bfAll)ok=false;else lb=bfMax;}}
+   else if(rule==='second'){rank=p===X?0:bride?1:2;
+    if(bride){if(pMin[X]===Infinity){if(bfAny===Infinity)ok=false;else lb=bfAny;}else lb=Math.min(bfAny,pMin[X]+5);}
+    else if(p!==X){if(!bfAll)ok=false;else lb=bfMax;}}
+   var placeable=false,seenA={};
+   for(q=0;q<j.el.length;q++){a=j.el[q];
+    used++;
+    /* prune only on what can never change: the bride-rule lower bound can still drop, the chair state cannot */
+    if(earliest(k,a,t)<0)continue;
+    placeable=true;
+    if(!ok)continue;
+    var raw=earliest(k,a,lb);
+    if(raw<0||raw<t||(raw===t&&(rank<trank||(rank===trank&&a<=ta))))continue;
+    if(aP[a]<0){if(asig[a] in seenA)continue;seenA[asig[a]]=1;}
+    cand.push([raw+(rand?rand()*40:0)+rank*.01+a*.001-j.d*.0001,k,a,raw,rank]);
+   }
+   if(!placeable)return false; /* state only grows, so this job can never be placed */
+  }
+  cand.sort(function(x,y){return x[0]-y[0];});
+  for(c=0;c<cand.length;c++){
+   if(used>budget){cut=true;return false;}
+   k=cand[c][1];a=cand[c][2];var s2=cand[c][3],jj=J[k],pp=jj.p;
+   var o1=aEnd[a],o2=aP[a],o3=pEnd[pp],o4=pMin[pp];
+   aEnd[a]=s2+jj.d;aP[a]=pp;pEnd[pp]=s2+jj.d;pMin[pp]=Math.min(o4,s2);done[k]=true;art[k]=a;st[k]=s2;
+   if(dfs(left-1,s2,cand[c][4],a))return true;
+   aEnd[a]=o1;aP[a]=o2;pEnd[pp]=o3;pMin[pp]=o4;done[k]=false;
+   if(cut)return false;
+  }
+  return false;
+ }
+ function placePins(i){
+  if(i===pins.length)return dfs(free.length,0,-1,-1);
+  var k=pins[i][0],r=pins[i][1],j=J[k],q;
+  if(r<rel[k])return false;
+  for(q=0;q<j.el.length;q++){var a=j.el[q];
+   used++;
+   if(r+j.d>lim[a])continue;
+   var clash=afix[a].some(function(f){var g=(f[2]<0||f[2]===j.p)?0:gap;return r<f[1]+g&&r+j.d+g>f[0];});
+   if(clash)continue;
+   afix[a].push([r,r+j.d,j.p]);art[k]=a;st[k]=r;done[k]=true;
+   if(placePins(i+1))return true;
+   afix[a].pop();done[k]=false;
+   if(cut)return false;
+  }
+  return false;
+ }
+ if(rule==='second'){
+  var tried={},xs=[];N.P.forEach(function(p,k){if(!p.bride&&!(sig[k] in tried)){tried[sig[k]]=1;xs.push(k);}});
+  if(rand)xs.sort(function(){return rand()-.5;});
+  for(i=0;i<xs.length;i++){X=xs[i];if(placePins(0)||cut)break;}
+ }else placePins(0);
+ return{status:found?'found':cut?'unknown':'none',out:found,used:used};
+}
+/* packing bound: ignoring order, can the work even be split between the artists? sound, never proves too much */
+function packs(N,S){
+ var bins=[],J=N.J.slice(),steps=0,gap=N.gap,dls=[];
+ N.P.forEach(function(p){if(dls.indexOf(p.dl)<0)dls.push(p.dl);});dls.sort(function(x,y){return x-y;});
+ N.A.forEach(function(a,i){pieces(a,S,N.D).forEach(function(q){bins.push({a:i,lo:q[0],hi:q[1],whole:q[1]===N.D});});});
+ J.sort(function(x,y){return y.d-x.d||x.el.length-y.el.length||x.p-y.p;});
+ var locked=N.J.some(function(x){return x.lock!==null;});
+ var unit=gap,suf=[],k,n;
+ function gcd(a,b){return b?gcd(b,a%b):a;}
+ J.forEach(function(j){unit=gcd(j.d,unit);});
+ /* suf[i][t] = [minutes, smallest job] still to place from job i on that must end by deadline t */
+ for(k=J.length;k>=0;k--){var row=dls.map(function(t,x){return k===J.length?[0,1e9]:suf[k+1][x].slice();});
+  if(k<J.length)for(n=0;n<dls.length;n++)if(N.P[J[k].p].dl<=dls[n]){row[n][0]+=J[k].d;row[n][1]=Math.min(row[n][1],J[k].d);}
+  suf[k]=row;}
+ /* room[b][t] = minutes (plus one changeover) left in chair b for work that must end by deadline t */
+ function run(cut){
+  var room=bins.map(function(q){return dls.map(function(t){var e=Math.min(q.hi,t);if(cut&&q.whole&&q!==cut)e=Math.min(e,N.D-5);return e>q.lo?e-q.lo+gap:0;});});
+  var has=bins.map(function(){return{};}),seen={};
+  function go(i){
+   if(i===J.length)return true;
+   if(++steps>12000)return true; /* gave up: assume it packs */
+   for(var u=0;u<dls.length;u++){var need=suf[i][u][0];if(!need)continue;var have=0;
+    for(var v=0;v<bins.length;v++){var m=1e9;for(var z=u;z<dls.length;z++)m=Math.min(m,room[v][z]);if(m>=suf[i][u][1])have+=m-m%unit;}
+    if(need>have)return false;}
+   var key=i+'|'+room.join(';')+'|'+J.slice(i).map(function(j){return has.map(function(h){return h[j.p]?1:0;}).join('');}).join();
+   if(seen[key])return false;
+   var j=J[i],tried={},from=dls.indexOf(N.P[j.p].dl),b,t;
+   for(b=0;b<bins.length;b++){
+    if(j.el.indexOf(bins[b].a)<0)continue;
+    var had=!!has[b][j.p],c=j.d+(had?0:gap),fits=true;
+    for(t=from;t<dls.length;t++)if(c>room[b][t]){fits=false;break;}
+    if(!fits)continue;
+    var a=N.A[bins[b].a],sk=room[b].join()+'|'+a.H+a.M+had+(locked?bins[b].a:'');
+    if(tried[sk])continue;tried[sk]=1;
+    for(t=from;t<dls.length;t++)room[b][t]-=c;has[b][j.p]=(has[b][j.p]||0)+1;
+    var ok=go(i+1);
+    for(t=from;t<dls.length;t++)room[b][t]+=c;has[b][j.p]--;
+    if(ok)return true;
+   }
+   seen[key]=1;return false;
+  }
+  return go(0);
+ }
+ if(N.rule!=='second')return run(null);
+ /* second to last: the bride is done at least 5 min early, so only one chair can use the last 5 min */
+ var w=bins.filter(function(q){return q.whole;});
+ return w.length?w.some(run):run(null);
+}
+/* finder: place jobs in a priority order (backwards from D), then shuffle the order to do better. Never proves anything. */
+function improve(N,iters,seed,target){
+ var D=N.D,gap=N.gap,J=N.J,nA=N.A.length,rand=rng(seed),rule=N.rule,i;
+ var lim=N.A.map(function(a){return D-Math.max(FLOOR,a.arr);});
+ var others=[];N.P.forEach(function(p,k){if(!p.bride)others.push(k);});
+ function pick(n){return Math.floor(rand()*n);}
+ function fresh(){
+  var o=J.map(function(j,k){return k;}),r=o.map(rand);
+  var style=pick(3);o.sort(function(a,b){return style===0?J[b].d-J[a].d||r[a]-r[b]:style===1?N.P[J[a].p].dl-N.P[J[b].p].dl||r[b]-r[a]:r[a]-r[b];});
+  o.sort(function(a,b){return N.P[J[b].p].dl-N.P[J[a].p].dl;});
+  if(style===2)o.sort(function(a,b){return r[a]-r[b];});
+  return{o:o,pref:J.map(function(){return-1;}),X:others.length?others[pick(others.length)]:-1};
+ }
+ var ai=[],pi=N.P.map(function(){return[];});
+ for(i=0;i<nA;i++)ai.push([]);
+ var brk=N.A.map(function(a){return a.br?[D-a.br[1],D-a.br[0],-1]:null;});
+ var free=[];J.forEach(function(j,k){if(j.pin===null)free.push(k);});
+ function decode(g){
+  var out=new Array(J.length),viol=0,mx=0,sum=0,bf=0,xr=-1,k,q;
+  for(q=0;q<nA;q++){ai[q].length=0;if(brk[q])ai[q].push(brk[q]);}
+  for(q=0;q<pi.length;q++)pi[q].length=0;
+  function fit(a,p,d,s){
+   var moved=true,f,k,e,gg;
+   while(moved){moved=false;
+    f=ai[a];for(k=0;k<f.length;k++){e=f[k];gg=(e[2]<0||e[2]===p)?0:gap;if(s<e[1]+gg&&s+d+gg>e[0]){s=e[1]+gg;moved=true;}}
+    f=pi[p];for(k=0;k<f.length;k++){e=f[k];if(s<e[1]&&s+d>e[0]){s=e[1];moved=true;}}
+   }
+   return s;
+  }
+  function put(k,a,s){var j=J[k];ai[a].push([s,s+j.d,j.p]);pi[j.p].push([s,s+j.d]);out[k]={j:k,a:a,start:D-s-j.d,end:D-s};if(s+j.d>lim[a])viol+=s+j.d-lim[a];mx=Math.max(mx,s+j.d);}
+  function one(k,lb){
+   var j=J[k],best=-1,bs=1e9,q,a,s;
+   var want=g.pref[k];
+   for(q=0;q<j.el.length;q++){a=j.el[q];if(want>=0&&j.el.indexOf(want)>=0&&a!==want)continue;
+    s=fit(a,j.p,j.d,Math.max(lb,D-N.P[j.p].dl));
+    var cost=s+Math.max(0,s+j.d-lim[a])*100+(N.A[a].H&&N.A[a].M?.5:0);
+    if(cost<bs){bs=cost;best=a;g._s=s;}}
+   put(k,best,g._s);return g._s;
+  }
+  for(k=0;k<J.length;k++)if(J[k].pin!==null){var j=J[k],r=D-j.pin-j.d,a=-1;
+   for(q=0;q<j.el.length;q++){var c=j.el[(q+(g.pref[k]<0?0:g.pref[k]))%j.el.length];if(fit(c,j.p,j.d,r)===r&&r+j.d<=lim[c]){a=c;break;}}
+   if(a<0){a=j.el[0];viol+=10000;}put(k,a,r);}
+  var list=free.length===J.length?g.o.slice():g.o.filter(function(k){return J[k].pin===null;});
+  if(rule==='second'&&g.X>=0){var fx=list.findIndex(function(k){return J[k].p===g.X;});if(fx>=0){var kx=list.splice(fx,1)[0];xr=one(kx,0);}
+   J.forEach(function(j,k){if(j.p===g.X&&j.pin!==null)xr=xr<0?out[k]?D-out[k].end:xr:Math.min(xr,D-out[k].end);});}
+  if(rule!=='none'){
+   for(q=0;q<list.length;q++){k=list[q];if(N.P[J[k].p].bride)one(k,rule==='second'?xr+5:0);}
+   N.P.forEach(function(p,pi2){if(!p.bride)return;var m=1e9;J.forEach(function(j,k){if(j.p===pi2&&out[k])m=Math.min(m,D-out[k].end);});bf=Math.max(bf,m);});
+  }
+  for(q=0;q<list.length;q++){k=list[q];if(out[k])continue;var pp=J[k].p;one(k,rule==='none'||N.P[pp].bride||(rule==='second'&&pp===g.X)?0:bf);}
+  for(q=0;q<nA;q++){var m=0;ai[q].forEach(function(e){if(e[2]>=0)m=Math.max(m,e[1]);});sum+=m*m;}
+  return{score:viol*1e9+mx*1e6+sum,viol:viol,mx:mx,out:out};
+ }
+ var best=null,cur=null,cg=null,stale=0,since=0;
+ for(i=0;i<iters;i++){
+  if(best&&++since>2500)break;
+  var g;
+  if(!cg||stale>500){g=fresh();cur=null;stale=0;}
+  else{g={o:cg.o.slice(),pref:cg.pref.slice(),X:cg.X};
+   var m=pick(10),x=pick(J.length),y=pick(J.length),t;
+   if(m<4){t=g.o[x];g.o[x]=g.o[y];g.o[y]=t;}
+   else if(m<7){t=g.o.splice(x,1)[0];g.o.splice(y,0,t);}
+   else if(m<9)g.pref[x]=rand()<.4?-1:J[x].el[pick(J[x].el.length)];
+   else if(others.length)g.X=others[pick(others.length)];
+  }
+  var r=decode(g);
+  if(!cur||r.score<=cur.score){stale=cur&&r.score===cur.score?stale+1:0;cg=g;cur=r;}else stale++;
+  if(!r.viol&&(!best||r.mx<best.mx)&&verify(N,FLOOR,r.out)){best=r;since=0;if(D-r.mx>=target)break;}
+ }
+ return best&&{out:best.out,first:D-best.mx};
+}
+function ruledOut(N,S){
+ if(blocks(N,S).length>0)return true;
+ if(N.rule==='second'){
+  var br=N.P.filter(function(p){return p.bride;})[0];
+  if(br&&br.dl<N.D)return N.P.every(function(x){
+   if(x.bride)return true;
+   var P=N.P.map(function(p){return{bride:p.bride,dl:p===x?p.dl:p.bride?Math.min(p.dl,N.D-5):Math.min(p.dl,br.dl),name:p.name};});
+   return!packs({D:N.D,gap:N.gap,rule:'none',A:N.A,J:N.J,P:P},S);
+  });
+ }
+ return!packs(N,S);
+}
+/* solve at floor S: bounds, finder, then one exhaustive pass */
+function solveAt(N,S,opt){
+ if(ruledOut(N,S))return{status:'none'};
+ var r=search(N,S,opt.quick,null);if(r.status!=='unknown')return r;
+ var f=improve(N,opt.iters,77+S,S);
+ if(f&&f.first>=S)return{status:'found',out:f.out};
+ return search(N,S,opt.deep,null);
+}
+var SEARCH={iters:7000},PROVE={quick:4000,iters:600,deep:120000},DIAG={quick:2000,iters:250,deep:3000};
+function firstOf(out){return Math.min.apply(null,out.map(function(x){return x.start;}));}
+function best(N){
+ var lo=FLOOR,hi=Math.floor((N.D-5)/5)*5,a,b,m;
+ if(hi<lo||ruledOut(N,lo))return{status:'none'};
+ a=lo;b=hi; /* latest floor the bounds do not rule out */
+ while(a<b){m=Math.ceil((a+b)/10)*5;if(ruledOut(N,m))b=m-5;else a=m;}
+ var ub=a,got=null,first=0,proven=false,r;
+ function take(o){got=o;first=firstOf(o);}
+ var f=improve(N,SEARCH.iters,5,ub);
+ if(f)take(f.out);
+ else{
+  r=solveAt(N,lo,PROVE);if(r.status!=='found')return{status:r.status};
+  take(r.out);
+ }
+ var top=ub,tries=0;
+ while(first<top&&tries<6){
+  r=solveAt(N,first+5,PROVE);
+  if(r.status==='found'){take(r.out);continue;}
+  if(r.status==='none')proven=true;
+  break;
+ }
+ if(first>=ub)proven=true;
+ return{status:'found',out:got,first:first,proven:proven};
+}
+function toJobs(N,out){return out.map(function(x){var j=N.J[x.j];return{p:N.P[j.p].id,s:j.s,a:N.A[x.a].id,start:x.start,end:x.end};}).sort(function(u,v){return u.start-v.start||idxOf(N,u.a)-idxOf(N,v.a);});}
+function idxOf(N,id){for(var i=0;i<N.A.length;i++)if(N.A[i].id===id)return i;return 0;}
+function feasibleQuick(w){var N=build(w);return solveAt(N,FLOOR,DIAG).status;}
+/* smallest x (step 5) in 5..max for which change(w,x) works; exact = x-5 proved not to work */
+function smallest(w,change,max){
+ if(max<5)return null;
+ var cache={};function st(x){if(!(x in cache))cache[x]=feasibleQuick(change(x));return cache[x];}
+ var top=max;if(st(top)!=='found')return null;
+ var a=5,b=top,m;while(a<b){m=Math.floor((a+b)/10)*5;if(st(m)==='found')b=m;else a=m+5;}
+ return{min:a,exact:a===5?true:st(a-5)==='none'};
+}
+function copy(w){return JSON.parse(JSON.stringify(w));}
+function fixes(w){
+ var out=[];
+ function by(type,x,text){out.push({type:type,min:x.min,exact:x.exact,text:text+(x.exact?' (that is the smallest change of this kind).':' (a smaller change might also work).')});}
+ var x=smallest(w,function(d){var c=copy(w);c.readyBy+=d;return c;},Math.min(600,LASTMIN-w.readyBy));
+ if(x)by('ready',x,'Move ready-by '+x.min+' min later, to '+fmt(w.readyBy+x.min));
+ var maxE=Math.max.apply(null,w.artists.map(function(a){return a.arrive;}))-FLOOR;
+ x=smallest(w,function(d){var c=copy(w);c.artists.forEach(function(a){a.arrive=Math.max(FLOOR,a.arrive-d);});return c;},maxE);
+ if(x)by('early',x,'Have every artist arrive '+x.min+' min earlier (not before 4:00 AM)');
+ var hasDone=w.people.some(function(p){return p.doneBy!=null;});
+ if(hasDone){x=smallest(w,function(d){var c=copy(w);c.people.forEach(function(p){if(p.doneBy!=null)p.doneBy=Math.min(LASTMIN,p.doneBy+d);});return c;},600);
+  if(x)by('done',x,'Move every "must be done by" time '+x.min+' min later');}
+ function drop(type,has,fn,text){if(!has)return;var c=copy(w);fn(c);if(feasibleQuick(c)==='found')out.push({type:type,text:text});}
+ drop('pins',w.people.some(function(p){return(p.hair&&p.hairAt!=null)||(p.makeup&&p.makeupAt!=null);}),function(c){c.people.forEach(function(p){p.hairAt=p.makeupAt=null;});},'Remove the pinned start times.');
+ drop('locks',w.people.some(function(p){return(p.hair&&p.hairWith)||(p.makeup&&p.makeupWith);}),function(c){c.people.forEach(function(p){p.hairWith=p.makeupWith='';});},'Remove the artist locks.');
+ drop('nodone',hasDone,function(c){c.people.forEach(function(p){p.doneBy=null;});},'Remove the "must be done by" times.');
+ drop('rule',w.rule!=='none',function(c){c.rule='none';},'Choose "No rule" for when the bride finishes.');
+ drop('break',!!w.brk,function(c){c.brk=null;},'Drop the break.');
+ return out;
+}
+function schedule(w){
+ var probs=inputProblems(w);if(probs.length)return{ok:false,kind:'input',problems:probs};
+ var N=build(w),r=best(N);
+ if(r.status==='found')return{ok:true,firstStart:r.first,proven:r.proven,jobs:toJobs(N,r.out)};
+ return{ok:false,kind:'none',proven:r.status==='none',blocks:blocks(N,FLOOR),fixes:fixes(w)};
+}
+/* ---- running late ---- */
+function late(w,jobs,marks){
+ var N=build(w),ai={};N.A.forEach(function(a,i){ai[a.id]=i;});
+ var extra={};marks.forEach(function(m){extra[m.job]=(extra[m.job]||0)+m.minutes;});
+ var order=jobs.slice().sort(function(u,v){return u.start-v.start||ai[u.a]-ai[v.a];});
+ var aLast={},pLast={},missed=[];
+ var out=order.map(function(x){
+  var d=x.end-x.start,s=x.start,a=N.A[ai[x.a]],prev=aLast[x.a];
+  if(prev)s=Math.max(s,prev.end+(prev.p===x.p?0:N.gap));
+  if(pLast[x.p]!=null)s=Math.max(s,pLast[x.p]);
+  s+=extra[x.p+':'+x.s]||0;
+  if(a.br&&s<a.br[1]&&s+d>a.br[0])s=a.br[1];
+  var n={p:x.p,s:x.s,a:x.a,start:s,end:s+d,planned:x.start};
+  aLast[x.a]=n;pLast[x.p]=n.end;return n;
+ });
+ var fin={};out.forEach(function(x){fin[x.p]=Math.max(fin[x.p]||0,x.end);});
+ var over=[],buf=[];
+ w.people.forEach(function(p){var f=fin[p.id];if(f>w.readyBy)over.push({p:p.id,min:f-w.readyBy,finish:f});else if(f>N.D)buf.push({p:p.id,finish:f});
+  if(p.doneBy!=null&&f>p.doneBy)missed.push({p:p.id,type:'done',min:f-p.doneBy});
+  out.forEach(function(x){if(x.p!==p.id)return;var pin=x.s==='H'?p.hairAt:p.makeupAt;if(pin!=null&&x.start!==pin)missed.push({p:p.id,type:'pin',min:x.start-pin});});});
+ var idx={};w.people.forEach(function(p,i){idx[p.id]=i;});
+ var jj=out.map(function(x){return{j:N.J.findIndex(function(j){return j.p===idx[x.p]&&j.s===x.s;}),end:x.end};});
+ return{jobs:out,over:over,buffer:buf,missed:missed,brideBroken:!ruleOk(N,jj)};
+}
+/* structural limits: the same check for typing, saved data and backup files */
+var ROLES=['bride','bridesmaid','mother','junior','other'];
+function isInt(v,lo,hi,step){return typeof v==='number'&&v%1===0&&v>=lo&&v<=hi&&v%(step||5)===0;}
+function isDate(v){var m=typeof v==='string'&&/^(\d{4})-(\d\d)-(\d\d)$/.exec(v);if(!m)return false;var y=+m[1],mo=+m[2],d=+m[3];
+ if(y<2000||y>2100||mo<1||mo>12||d<1)return false;return d<=[31,(y%4===0&&y%100!==0)||y%400===0?29:28,31,30,31,30,31,31,30,31,30,31][mo-1];}
+function isText(v,max){return typeof v==='string'&&v.trim().length>0&&v.length<=max;}
+function isId(v){return typeof v==='string'&&/^[a-z0-9]{1,24}$/.test(v)&&v!=='constructor';}
+function time(v){return isInt(v,FLOOR,LASTMIN);}
+function optTime(v){return v===null||time(v);}
+function validate(w){
+ if(!w||typeof w!=='object')return'a wedding is not an object';
+ if(!isId(w.id))return'bad wedding id';
+ if(!isText(w.name,60))return'wedding name must be 1-60 characters';
+ if(!isDate(w.date))return'wedding date must be a real date from 2000 to 2100';
+ if(!time(w.readyBy))return'ready-by time out of range';
+ if(!isInt(w.buffer,0,180))return'buffer must be 0-180 in steps of 5';
+ if(!isInt(w.gap,0,60))return'changeover must be 0-60 in steps of 5';
+ if(['last','second','none'].indexOf(w.rule)<0)return'unknown bride rule';
+ if(!Array.isArray(w.artists)||w.artists.length<1||w.artists.length>MAXA)return'needs 1-4 artists';
+ if(!Array.isArray(w.people)||w.people.length<1||w.people.length>MAXP)return'needs 1-16 people';
+ var ids={},pids={},i,a,p;
+ for(i=0;i<w.artists.length;i++){a=w.artists[i];
+  if(!a||!isId(a.id)||ids[a.id]===1)return'bad artist id';ids[a.id]=1;
+  if(!isText(a.name,30))return'artist name must be 1-30 characters';
+  if(['H','M','B'].indexOf(a.skill)<0)return'unknown artist skill';
+  if(!time(a.arrive))return'artist arrival out of range';}
+ function lock(v){return v===''||(typeof v==='string'&&ids.hasOwnProperty(v));}
+ for(i=0;i<w.people.length;i++){p=w.people[i];
+  if(!p||!isId(p.id)||pids.hasOwnProperty(p.id))return'bad person id';pids[p.id]=1;
+  if(!isText(p.name,40))return'person name must be 1-40 characters';
+  if(ROLES.indexOf(p.role)<0)return'unknown role';
+  if(!isInt(p.hair,0,240)||!isInt(p.makeup,0,240)||(!p.hair&&!p.makeup))return p.name+': hair and makeup must be 0-240 in steps of 5, not both 0';
+  if(!optTime(p.doneBy)||!optTime(p.hairAt)||!optTime(p.makeupAt))return p.name+': time out of range';
+  if(!lock(p.hairWith)||!lock(p.makeupWith))return p.name+': locked to an artist who is not on the team';}
+ var b=w.brk;
+ if(b!==null&&(!b||typeof b!=='object'||!time(b.start)||!isInt(b.length,5,240)||!(b.who==='all'||ids.hasOwnProperty(b.who))))return'bad break';
+ var l=w.late;
+ if(l!==null&&(!l||typeof l.plan!=='string'||l.plan.length>40||!Array.isArray(l.marks)||l.marks.length>100||!l.marks.every(function(m){return m&&typeof m.job==='string'&&m.job.length<=30&&isInt(m.minutes,5,240);})))return'bad running-late marks';
+ return null;
+}
+/* every summary number on screen */
+function summary(w,jobs){
+ var chair=0,done=0,first=Infinity;
+ jobs.forEach(function(x){chair+=x.end-x.start;done=Math.max(done,x.end);first=Math.min(first,x.start);});
+ var fin={};jobs.forEach(function(x){fin[x.p]=Math.max(fin[x.p]||0,x.end);});
+ var arts=w.artists.map(function(a){var m=jobs.filter(function(x){return x.a===a.id;});return{a:a.id,first:m.length?Math.min.apply(null,m.map(function(x){return x.start;})):null,last:m.length?Math.max.apply(null,m.map(function(x){return x.end;})):null,busy:m.reduce(function(t,x){return t+x.end-x.start;},0),n:m.length};});
+ return{first:first,done:done,spare:w.readyBy-done,chair:chair,people:w.people.length,finish:fin,artists:arts};
+}
+return{validate:validate,isDate:isDate,ROLES:ROLES,FLOOR:FLOOR,LASTMIN:LASTMIN,MAXP:MAXP,MAXA:MAXA,fmt:fmt,build:build,inputProblems:inputProblems,schedule:schedule,late:late,summary:summary,blocks:blocks};
+})();
+/*ENGINE-END*/
+
+(function(){
+'use strict';
+var KEY='chairturn.v1',$=function(id){return document.getElementById(id);};
+var state={weddings:[],currentId:'',sampleGone:false},sample=null,today=todayStr(),invalid={},openDet={},view='artist',undo=null,timer=0,cache={k:null,r:null},lastTap=0,brokenRaw=null;
+function esc(v){return String(v).replace(/[&<>"']/g,function(c){return'&#'+c.charCodeAt(0)+';';});}
+function copy(o){return JSON.parse(JSON.stringify(o));}
+function guard(){var n=Date.now();if(n-lastTap<700&&n>=lastTap)return false;lastTap=n;return true;}
+function uid(){return Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36);}
+/* ---- dates ---- */
+function pad(n){return(n<10?'0':'')+n;}
+function todayStr(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+function parts(s){return s.split('-').map(Number);}
+function addDays(s,n){var p=parts(s),d=new Date(p[0],p[1]-1,p[2]+n,12);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+function daysBetween(a,b){var x=parts(a),y=parts(b);return Math.round((Date.UTC(y[0],y[1]-1,y[2])-Date.UTC(x[0],x[1]-1,x[2]))/864e5);}
+function niceDate(s){var p=parts(s),d=new Date(Date.UTC(p[0],p[1]-1,p[2]));return['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getUTCDay()]+' '+p[2]+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][p[1]-1]+' '+p[0];}
+function away(s){var n=daysBetween(today,s);return n===0?'today':n===1?'tomorrow':n>1?'in '+n+' days':'this date has passed';}
+function hhmm(t){return t==null?'':pad(Math.floor(t/60))+':'+pad(t%60);}
+var fmt=CT.fmt;
+function range(a,b){return fmt(a).replace(/ [AP]M$/,(a<720)===(b<720)?'':'$&')+'\u2013'+fmt(b);}
+/* ---- data ---- */
+function person(id,name,role,h,m,done){return{id:id,name:name,role:role,hair:h,makeup:m,doneBy:done||null,hairWith:'',makeupWith:'',hairAt:null,makeupAt:null};}
+function makeSample(){return{id:'sample',name:'Priya and Sam',date:addDays(today,14),readyBy:660,buffer:15,gap:5,rule:'second',brk:null,late:null,
+ artists:[{id:'a1',name:'Ana',skill:'M',arrive:360},{id:'a2',name:'Bea',skill:'H',arrive:360}],
+ people:[person('p1','Priya','bride',75,60),person('p2','Dana','bridesmaid',45,40),person('p3','Lee','bridesmaid',45,40),person('p4','Noor','bridesmaid',30,45),person('p5','Anita (mum)','mother',40,40,570)]};}
+function all(){return(sample?[sample]:[]).concat(state.weddings);}
+function cur(){var l=all();for(var i=0;i<l.length;i++)if(l[i].id===state.currentId)return l[i];return l[0]||null;}
+function checkData(d){
+ if(!d||typeof d!=='object'||d.app!=='chairturn'||d.v!==1)return'This is not a Chairturn backup.';
+ if(!Array.isArray(d.weddings)||d.weddings.length>50)return'The file must hold 0 to 50 weddings.';
+ var seen=Object.create(null);
+ for(var i=0;i<d.weddings.length;i++){var e=CT.validate(d.weddings[i]);if(e)return'Wedding '+(i+1)+': '+e+'.';if(seen[d.weddings[i].id])return'Two weddings share one id.';seen[d.weddings[i].id]=1;}
+ return null;
+}
+function payload(){return{app:'chairturn',v:1,sampleGone:state.sampleGone,currentId:state.currentId,weddings:state.weddings};}
+function warn(t){$('storeWarn').textContent=t;$('storeWarn').hidden=!t;}
+function load(){
+ var raw=null;
+ state={weddings:[],currentId:'',sampleGone:false};
+ try{raw=localStorage.getItem(KEY);}catch(e){warn('This browser is blocking saved data. You can work, but nothing will be kept. Export a backup before you close.');}
+ if(raw){try{var d=JSON.parse(raw);if(checkData(d))throw 0;state={weddings:d.weddings,currentId:String(d.currentId||''),sampleGone:!!d.sampleGone};}
+  catch(e){brokenRaw=raw;warn('The saved data on this device could not be read, so it is not shown. It is kept aside; import a backup to restore your weddings.');}}
+ sample=state.sampleGone?null:makeSample();
+}
+function save(){
+ tick();
+ try{if(brokenRaw!==null){localStorage.setItem(KEY+'.unreadable',brokenRaw);brokenRaw=null;}localStorage.setItem(KEY,JSON.stringify(payload()));warn('');}
+ catch(e){warn('Saving failed (storage is full or blocked). Your latest changes will be lost when you close this page. Export a backup now.');}
+}
+/* the sample becomes the user's own the moment they change it */
+function touch(w){if(w&&w===sample){w.id=uid();state.weddings.push(w);state.currentId=w.id;sample=null;state.sampleGone=true;renderTop();}}
+function setUndo(text,run){undo={text:text,run:run};$('undoText').textContent=text;$('undoBar').hidden=false;}
+/* ---- form ---- */
+function inp(label,f,val,type,extra){return'<label>'+label+'<input data-f="'+f+'" id="f-'+f+'" type="'+(type||'text')+'" value="'+esc(val)+'"'+(type==='time'?' step="300"':'')+' '+(extra||'')+'><span class="err" id="e-'+f+'"></span></label>';}
+function num(label,f,val){return inp(label,f,val,'text','inputmode="numeric" maxlength="4" autocomplete="off"');}
+function sel(label,f,val,opts){return'<label>'+label+'<select data-f="'+f+'" id="f-'+f+'">'+opts.map(function(o){return'<option value="'+esc(o[0])+'"'+(o[0]===val?' selected':'')+'>'+esc(o[1])+'</option>';}).join('')+'</select><span class="err" id="e-'+f+'"></span></label>';}
+var ROLE={bride:'Bride',bridesmaid:'Bridesmaid',mother:'Mother',junior:'Flower girl / junior',other:'Other'},SKILL={B:'Hair and makeup',H:'Hair only',M:'Makeup only'};
+function lockOpts(w,s){return[['','Anyone']].concat(w.artists.filter(function(a){return a.skill===s||a.skill==='B';}).map(function(a){return[a.id,a.name];}));}
+function whoOpts(w){return[['all','Everyone']].concat(w.artists.map(function(a){return[a.id,a.name];}));}
+function renderTop(){
+ var l=all(),w=cur();
+ $('pick').innerHTML=l.map(function(x){return'<option value="'+esc(x.id)+'"'+(w&&x.id===w.id?' selected':'')+'>'+esc(x.name)+' \u00b7 '+esc(niceDate(x.date))+(x===sample?' (sample)':'')+'</option>';}).join('');
+ $('sampleBanner').hidden=!sample;
+ $('dupW').disabled=$('delW').disabled=!w;
+}
+function renderForm(){
+ var w=cur(),h='';invalid={};
+ if(!w){$('form').innerHTML='<div class="card"><p>No weddings saved. Press <strong>New wedding</strong> to start one.</p></div>';return;}
+ h+='<section class="card" id="edit"><h2>The morning</h2><div class="grid2">'+inp('Wedding name','w.name',w.name,'text','maxlength="60"')+inp('Wedding date','w.date',w.date,'date','min="2000-01-01" max="2100-12-31"')+
+  inp('Everyone ready by','w.readyBy',hhmm(w.readyBy),'time')+num('Buffer before it (min)','w.buffer',w.buffer)+num('Changeover between faces (min)','w.gap',w.gap)+
+  sel('Bride finishes','w.rule',w.rule,[['last','Last'],['second','Second to last'],['none','No rule']])+'</div>'+
+  '<label class="row" style="min-height:44px;flex-wrap:nowrap"><input type="checkbox" data-f="brk.on" id="f-brk.on"'+(w.brk?' checked':'')+'><span>Add a break</span></label>'+
+  (w.brk?'<div class="grid3">'+inp('Break starts','brk.start',hhmm(w.brk.start),'time')+num('Minutes','brk.length',w.brk.length)+sel('Who','brk.who',w.brk.who,whoOpts(w))+'</div>':'')+'</section>';
+ h+='<section class="card"><h2>Artists</h2>';
+ w.artists.forEach(function(a){var k='a.'+a.id+'.';
+  h+='<div class="item"><div class="grid2">'+inp('Artist name',k+'name',a.name,'text','maxlength="30"')+sel('Does',k+'skill',a.skill,[['B',SKILL.B],['H',SKILL.H],['M',SKILL.M]])+inp('Earliest arrival',k+'arrive',hhmm(a.arrive),'time')+
+   '<button type="button" data-rm="a" data-id="'+a.id+'" style="align-self:end"'+(w.artists.length<2?' disabled':'')+'>Remove artist</button></div></div>';});
+ h+='<button type="button" id="addA"'+(w.artists.length>=CT.MAXA?' disabled':'')+'>Add artist</button></section>';
+ h+='<section class="card"><h2>Faces</h2><p class="mute">Minutes per person. 0 means they do not need that service.</p>';
+ w.people.forEach(function(p){var k='p.'+p.id+'.',locked=p.hairWith||p.makeupWith||p.hairAt!=null||p.makeupAt!=null;
+  h+='<div class="item"><div class="grid2">'+inp('Name',k+'name',p.name,'text','maxlength="40"')+sel('Role',k+'role',p.role,CT.ROLES.map(function(r){return[r,ROLE[r]];}))+num('Hair (min)',k+'hair',p.hair)+num('Makeup (min)',k+'makeup',p.makeup)+
+   inp('Must be done by (optional)',k+'doneBy',hhmm(p.doneBy),'time')+'<button type="button" data-rm="p" data-id="'+p.id+'" style="align-self:end"'+(w.people.length<2?' disabled':'')+'>Remove person</button></div>'+
+   '<details data-det="'+p.id+'"'+(openDet[p.id]?' open':'')+'><summary>Lock an artist or pin a time'+(locked?' (set)':'')+'</summary><div class="grid2">'+
+   sel('Hair with',k+'hairWith',p.hairWith,lockOpts(w,'H'))+inp('Pin hair start',k+'hairAt',hhmm(p.hairAt),'time')+sel('Makeup with',k+'makeupWith',p.makeupWith,lockOpts(w,'M'))+inp('Pin makeup start',k+'makeupAt',hhmm(p.makeupAt),'time')+'</div></details></div>';});
+ h+='<button type="button" id="addP"'+(w.people.length>=CT.MAXP?' disabled':'')+'>Add person</button>'+(w.people.length>=CT.MAXP?' <span class="mute">16 faces is the limit.</span>':'')+'</section>';
+ $('form').innerHTML=h;
+}
+/* returns [ok, value or message] */
+function parseField(el,key){
+ var v=el.value;
+ function int(lo,hi,blank){v=v.trim();if(v==='')return[false,blank];if(!/^\d+$/.test(v))return[false,'Use whole minutes, digits only.'];var n=+v;if(n<lo||n>hi)return[false,'Use '+lo+' to '+hi+'.'];if(n%5)return[false,'Use steps of 5.'];return[true,n];}
+ if(key==='name'){var max=+el.getAttribute('maxlength')||60;return v.trim()&&v.length<=max?[true,v]:[false,'Enter a name (up to '+max+' characters).'];}
+ if(key==='date')return CT.isDate(v)?[true,v]:[false,'Enter a real date from 2000 to 2100.'];
+ if(key==='readyBy'||key==='arrive'||key==='start'||key==='doneBy'||key==='hairAt'||key==='makeupAt'){
+  var optional=key==='doneBy'||key==='hairAt'||key==='makeupAt';
+  if(el.validity&&el.validity.badInput)return[false,'Finish typing the time.'];
+  if(v==='')return optional?[true,null]:[false,'Enter a time.'];
+  var m=/^(\d\d):(\d\d)/.exec(v);if(!m)return[false,'Enter a time.'];var t=+m[1]*60+ +m[2];
+  if(t<CT.FLOOR)return[false,'Nothing before 4:00 AM. The morning stays on the wedding date.'];
+  if(t>CT.LASTMIN)return[false,'Use 11:55 PM or earlier.'];
+  if(t%5)return[false,'Use steps of 5 minutes.'];return[true,t];}
+ if(key==='buffer')return int(0,180,'Enter minutes, or 0 for no buffer.');
+ if(key==='gap')return int(0,60,'Enter minutes, or 0 for none.');
+ if(key==='length')return int(5,240,'Enter the break length.');
+ if(key==='hair'||key==='makeup')return int(0,240,'Enter minutes, or 0 for none.');
+ return[true,v];
+}
+function showErr(f,msg){var e=$('e-'+f),i=$('f-'+f);if(e)e.textContent=msg||'';if(i){if(msg){i.setAttribute('aria-invalid','true');i.setAttribute('aria-describedby','e-'+f);}else i.removeAttribute('aria-invalid');}}
+function find(list,id){for(var i=0;i<list.length;i++)if(list[i].id===id)return list[i];return null;}
+function onEdit(ev){
+ var el=ev.target,f=el.getAttribute('data-f');if(!f)return;
+ var w=cur();if(!w)return;
+ if(f==='brk.on'){if(ev.type!=='change')return;touch(w);w.brk=el.checked?{start:Math.max(CT.FLOOR,Math.min(w.readyBy-120,CT.LASTMIN-30)),length:15,who:'all'}:null;save();renderForm();recompute(0);return;}
+ var bits=f.split('.'),key=bits[bits.length-1],obj=bits[0]==='w'?w:bits[0]==='brk'?w.brk:find(bits[0]==='a'?w.artists:w.people,bits[1]);
+ if(!obj)return;
+ var r=parseField(el,key);
+ if(r[0]){
+  var other=key==='hair'?'makeup':key==='makeup'?'hair':null;
+  if(other&&!r[1]&&!obj[other])r=[false,'Hair and makeup cannot both be 0.'];
+ }
+ if(!r[0]){invalid[f]=1;showErr(f,r[1]);recompute(0);return;}
+ var had=invalid[f];delete invalid[f];showErr(f,'');
+ if(obj[key]===r[1]){if(had)recompute(0);return;}
+ var wasSample=w===sample;touch(w);obj[key]=r[1];
+ /* a pair of zeros may have been refused on the other box; try it again */
+ if(key==='hair'||key==='makeup'){var o=key==='hair'?'makeup':'hair',of=bits[0]+'.'+bits[1]+'.'+o;if(invalid[of]){var oe=$('f-'+of),or=parseField(oe,o);if(or[0]&&(or[1]||obj[key])){obj[o]=or[1];delete invalid[of];showErr(of,'');}}}
+ if(a_(bits)&&(key==='name'||key==='skill'))refreshLocks(w);
+ if(wasSample||bits[0]==='w'&&(key==='name'||key==='date'))renderTop();
+ save();recompute(300);
+}
+function a_(bits){return bits[0]==='a';}
+function refreshLocks(w){
+ function fill(f,opts,val){var e=$('f-'+f);if(!e)return;e.innerHTML=opts.map(function(o){return'<option value="'+esc(o[0])+'">'+esc(o[1])+'</option>';}).join('');e.value=val;}
+ w.people.forEach(function(p){
+  [['hairWith','H'],['makeupWith','M']].forEach(function(s){var o=lockOpts(w,s[1]),a=p[s[0]]&&find(w.artists,p[s[0]]);if(a&&!o.some(function(x){return x[0]===a.id;}))o.push([a.id,a.name+' (does not do this)']);fill('p.'+p.id+'.'+s[0],o,p[s[0]]);});});
+ if(w.brk)fill('brk.who',whoOpts(w),w.brk.who);
+}
+/* ---- results ---- */
+function recompute(delay){
+ clearTimeout(timer);timer=0;
+ /* never leave an old answer next to new input, and keep the space so the form does not jump under a finger */
+ ['result','views'].forEach(function(id){var e=$(id);e.style.minHeight=e.offsetHeight+'px';});
+ $('result').innerHTML='<p>Working\u2026</p>';$('views').innerHTML='';$('sheet').innerHTML='<p>No schedule yet.</p>';
+ function done(){timer=0;render();$('result').style.minHeight=$('views').style.minHeight='';}
+ if(delay)timer=setTimeout(done,delay);else done();
+}
+function solve(w){
+ var k=JSON.stringify([w.readyBy,w.buffer,w.gap,w.rule,w.brk,w.artists,w.people]);
+ if(cache.k!==k)cache={k:k,r:CT.schedule(w)};
+ return cache.r;
+}
+function planKey(jobs){var s=JSON.stringify(jobs),h=5381;for(var i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return h.toString(36)+'-'+jobs.length;}
+function current(w){
+ var r=solve(w);if(!r.ok)return{r:r};
+ var key=planKey(r.jobs),marks=w.late&&w.late.marks.length&&w.late.plan===key?w.late.marks:null,l=marks?CT.late(w,r.jobs,marks):null;
+ return{r:r,key:key,late:l,jobs:l?l.jobs:r.jobs,stale:!!(w.late&&w.late.marks.length&&w.late.plan!==key)};
+}
+function names(w){var n={p:Object.create(null),a:Object.create(null)};w.people.forEach(function(p){n.p[p.id]=p;});w.artists.forEach(function(a){n.a[a.id]=a;});return n;}
+function svc(s){return s==='H'?'Hair':'Makeup';}
+function render(){
+ var w=cur(),R=$('result'),V=$('views');
+ V.innerHTML='';$('sheet').innerHTML='<p>No schedule.</p>';R.classList.remove('blocked');
+ if(!w){R.innerHTML='<p>No wedding selected.</p>';return;}
+ if(Object.keys(invalid).length){R.classList.add('blocked');R.innerHTML='<p><strong>Fix the highlighted field to see the schedule.</strong></p><p><a class="btn" href="#f-'+esc(Object.keys(invalid)[0])+'">Go to it</a></p>';return;}
+ var c=current(w),r=c.r,head='<p class="mute">'+esc(w.name)+' \u00b7 '+niceDate(w.date)+' \u00b7 '+away(w.date)+'</p>';
+ if(!r.ok){
+  R.classList.add('blocked');
+  if(r.kind==='input'){R.innerHTML=head+'<h2>One thing to fix first</h2><ul>'+r.problems.map(function(t){return'<li>'+esc(t)+'</li>';}).join('')+'</ul>';return;}
+  R.innerHTML=head+'<h2 id="noSched">'+(r.proven?'No schedule fits these rules':'We could not find a schedule')+'</h2>'+
+   (r.proven?'':'<p>We also could not prove that none exists.</p>')+
+   (r.blocks.length?'<h3>What blocks it</h3><ul id="blocks">'+r.blocks.map(function(b){return'<li>'+esc(b.text)+'</li>';}).join('')+'</ul>':r.proven?'<p>No single limit is broken on its own; the rules cannot all be met together.</p>':'')+
+   (r.fixes.length?'<h3>What would fix it</h3><ul id="fixes">'+r.fixes.map(function(x){return'<li>'+esc(x.text)+'</li>';}).join('')+'</ul>':'<p>No single change we tried was enough. Try more arrival time, a later ready-by and fewer rules together.</p>');
+  $('sheet').innerHTML='<h2>'+esc(w.name)+'</h2><p>No schedule fits these details.</p>';return;
+ }
+ var n=names(w),sm=CT.summary(w,c.jobs),l=c.late;
+ var h=head+'<span class="tag" id="proof">'+(l?'Running late':r.proven?'Latest possible start':'A schedule that works')+'</span>'+
+  '<p class="big" id="first">First face in the chair at '+fmt(sm.first)+'</p>'+
+  '<p id="summary">Last chair done '+fmt(sm.done)+'. Ready-by '+fmt(w.readyBy)+' (buffer '+w.buffer+' min). '+(sm.spare>=0?sm.spare+' min to spare. ':(-sm.spare)+' min past ready-by. ')+sm.people+(sm.people===1?' face, ':' faces, ')+sm.chair+' min of chair time.</p>';
+ if(!l&&!r.proven)h+='<p class="mute">We could not rule out a later start, so we do not call this the latest.</p>';
+ if(c.stale)h+='<div class="banner">The details changed after you marked someone late, so those marks are not applied. <button type="button" id="clearLate">Remove old marks</button></div>';
+ if(l){
+  h+='<div class="banner" id="latebox"><strong>Running late.</strong> The plan is kept; times below are updated.';
+  h+=l.over.length?'<ul>'+l.over.map(function(o){return'<li>'+esc(n.p[o.p].name)+' finishes '+fmt(o.finish)+', '+o.min+' min after ready-by.</li>';}).join('')+'</ul>':'<p>Nobody finishes after ready-by.</p>';
+  if(l.buffer.length)h+='<p>Using the buffer: '+l.buffer.map(function(o){return esc(n.p[o.p].name)+' ('+fmt(o.finish)+')';}).join(', ')+'.</p>';
+  if(l.missed.length)h+='<ul>'+l.missed.map(function(m){return'<li>'+esc(n.p[m.p].name)+(m.type==='done'?' misses their "done by" time by ':' starts '+'after their pinned time by ')+m.min+' min.</li>';}).join('')+'</ul>';
+  if(l.brideBroken)h+='<p>The bride no longer finishes where you wanted.</p>';
+  h+='<div class="row"><button type="button" id="undoLate">Remove last late mark</button><button type="button" id="clearLate">Back to the plan</button></div></div>';
+ }
+ h+='<div class="row"><button type="button" class="primary" id="printBtn">Print mirror sheet</button><button type="button" id="copyBtn">Copy text for group chat</button><a class="btn" href="#views">See the chairs</a><a class="btn" href="#edit">Edit details</a></div>';
+ R.innerHTML=h;
+ V.innerHTML='<div class="card"><div class="row" style="margin-bottom:10px"><button type="button" id="vA" aria-pressed="'+(view==='artist')+'">By artist</button><button type="button" id="vP" aria-pressed="'+(view==='person')+'">By person</button></div>'+(view==='artist'?byArtist(w,c,sm,n):byPerson(w,c,n))+'</div>';
+ $('sheet').innerHTML=sheet(w,c,sm,n);fitSheet();
+}
+/* shrink the print type until the whole morning fits one Letter or A4 page */
+function fitSheet(){
+ var e=$('sheet');e.classList.add('measure');
+ for(var f=10;f>=6;f-=.5){e.style.fontSize=f+'pt';if(e.offsetHeight<=930)break;}
+ e.classList.remove('measure');
+}
+function overSet(c){var o={};if(c.late)c.late.over.forEach(function(x){o[x.p]=1;});return o;}
+function jobBtn(c,n,x,over,style,withArtist){
+ var p=n.p[x.p];
+ return'<button type="button" class="job '+x.s+(over[x.p]&&x.end>0?' over':'')+'" data-job="'+x.p+':'+x.s+'"'+(style?' style="'+style+'"':'')+'><span><strong>'+range(x.start,x.end)+'</strong><br>'+esc(p.name)+(p.role==='bride'?' (bride)':'')+' \u00b7 '+svc(x.s)+(withArtist?' \u00b7 '+esc(n.a[x.a].name):'')+
+  (x.planned!=null&&x.planned!==x.start?'<br><span class="mute">planned '+fmt(x.planned)+'</span>':'')+'</span></button>';
+}
+function artistHead(w,a,s){return'<div class="lhead">'+esc(a.name)+'<br><span class="mute">'+SKILL[a.skill]+' \u00b7 here from '+fmt(a.arrive)+(s.n?'<br>first chair '+fmt(s.first)+', last done '+fmt(s.last)+', '+s.busy+' min':'<br>no chairs')+'</span></div>';}
+function byArtist(w,c,sm,n){
+ var over=overSet(c),jobs=c.jobs,brks=[],ts=[];
+ function add(t){if(ts.indexOf(t)<0)ts.push(t);}
+ jobs.forEach(function(x){add(x.start);add(x.end);});
+ if(w.brk){var b0=w.brk.start,b1=b0+w.brk.length,lo=Math.min.apply(null,ts),hi=Math.max.apply(null,ts);if(b1>lo&&b0<hi){add(Math.max(b0,lo));add(Math.min(b1,hi));brks=[Math.max(b0,lo),Math.min(b1,hi)];}}
+ ts.sort(function(a,b){return a-b;});
+ var rows='auto '+ts.slice(1).map(function(t,i){return'minmax('+Math.max(16,Math.round((t-ts[i])*1.6))+'px,auto)';}).join(' ');
+ var h='<p class="mute">Tap a chair to mark it running late.</p><div class="lanes" style="--n:'+w.artists.length+';grid-template-rows:'+rows+'">';
+ ts.slice(0,-1).forEach(function(t,i){h+='<div class="mute" style="grid-column:1;grid-row:'+(i+2)+';font-size:.75rem;border-top:1px solid var(--line)">'+fmt(t).replace(' ','<br>')+'</div>';});
+ w.artists.forEach(function(a,i){
+  h+='<div style="grid-column:'+(i+2)+';grid-row:1">'+artistHead(w,a,sm.artists[i])+'</div>';
+  if(brks.length&&(w.brk.who==='all'||w.brk.who===a.id))h+='<div class="banner" style="grid-column:'+(i+2)+';grid-row:'+(ts.indexOf(brks[0])+2)+'/'+(ts.indexOf(brks[1])+2)+';margin:1px 0;padding:2px 6px">Break</div>';
+  jobs.forEach(function(x){if(x.a===a.id)h+=jobBtn(c,n,x,over,'grid-column:'+(i+2)+';grid-row:'+(ts.indexOf(x.start)+2)+'/'+(ts.indexOf(x.end)+2)+';margin:1px 0;min-height:44px');});
+ });
+ h+='</div><div class="stack">';
+ w.artists.forEach(function(a,i){
+  h+='<div>'+artistHead(w,a,sm.artists[i]);
+  var list=jobs.filter(function(x){return x.a===a.id;}).map(function(x){return[x.start,jobBtn(c,n,x,over,'')];});
+  if(w.brk&&(w.brk.who==='all'||w.brk.who===a.id))list.push([w.brk.start,'<p class="banner">Break '+range(w.brk.start,w.brk.start+w.brk.length)+'</p>']);
+  list.sort(function(x,y){return x[0]-y[0];});
+  h+=list.map(function(x){return x[1];}).join('')+'</div>';});
+ return h+'</div>';
+}
+function byPerson(w,c,n){
+ var over=overSet(c);
+ var list=w.people.map(function(p){var j=c.jobs.filter(function(x){return x.p===p.id;});return{p:p,j:j};}).sort(function(a,b){return a.j[0].start-b.j[0].start;});
+ return'<p class="mute">Find your name. Tap a time to mark it running late.</p><div class="people">'+list.map(function(o){var end=Math.max.apply(null,o.j.map(function(x){return x.end;}));
+  return'<div class="card'+(over[o.p.id]?' blocked':'')+'"><h3>'+esc(o.p.name)+'</h3><p class="mute">'+ROLE[o.p.role]+(o.p.doneBy!=null?' \u00b7 must be done by '+fmt(o.p.doneBy):'')+'</p>'+o.j.map(function(x){return'<div style="margin:0 0 6px">'+jobBtn(c,n,x,over,'',true)+'</div>';}).join('')+'<p><strong>Done at '+fmt(end)+'</strong></p></div>';}).join('')+'</div>';
+}
+function rows(w,c){
+ var ai={};w.artists.forEach(function(a,i){ai[a.id]=i;});
+ var last={};c.jobs.forEach(function(x){last[x.p]=Math.max(last[x.p]||0,x.end);});
+ var list=c.jobs.map(function(x){return{t:x.start,i:ai[x.a],x:x,done:x.end===last[x.p]};});
+ if(w.brk)list.push({t:w.brk.start,i:-1,brk:true});
+ return list.sort(function(a,b){return a.t-b.t||a.i-b.i;});
+}
+function whoBreak(w,n){return w.brk.who==='all'?'everyone':n.a[w.brk.who].name;}
+/* the table has a narrow column; the full artist names are in the line above it */
+function shortName(t){return t.length>16?t.slice(0,15)+'\u2026':t;}
+function sheet(w,c,sm,n){
+ var h='<h2>'+esc(w.name)+' \u00b7 '+niceDate(w.date)+'</h2><p class="first">First face in the chair at '+fmt(sm.first)+'</p><p>Everyone ready by '+fmt(w.readyBy)+' (buffer '+w.buffer+' min). '+w.artists.map(function(a){return esc(a.name)+' from '+fmt(a.arrive);}).join(', ')+'.</p>';
+ if(c.late)h+='<p><strong>Updated for running late.'+(c.late.over.length>3?' '+c.late.over.length+' people finish after ready-by, the latest by '+Math.max.apply(null,c.late.over.map(function(o){return o.min;}))+' min.':c.late.over.length?' After ready-by: '+c.late.over.map(function(o){return esc(n.p[o.p].name)+' +'+o.min+' min';}).join(', ')+'.':' Nobody after ready-by.')+'</strong></p>';
+ h+='<table><colgroup><col style="width:21%"><col style="width:40%"><col style="width:29%"><col style="width:10%"></colgroup><thead><tr><th>Time</th><th>Who</th><th>What, with</th><th>Done</th></tr></thead><tbody>';
+ rows(w,c).forEach(function(r){
+  if(r.brk){h+='<tr><td>'+range(w.brk.start,w.brk.start+w.brk.length)+'</td><td colspan="3">Break: '+esc(whoBreak(w,n))+'</td></tr>';return;}
+  var x=r.x,p=n.p[x.p];
+  h+='<tr><td><strong>'+range(x.start,x.end)+'</strong></td><td>'+esc(p.name)+(p.role==='bride'?' <strong>(bride)</strong>':'')+'</td><td>'+svc(x.s)+', '+esc(shortName(n.a[x.a].name))+'</td><td>'+(r.done?fmt(x.end).replace(/ [AP]M$/,''):'')+'</td></tr>';});
+ return h+'</tbody></table>';
+}
+function textCopy(w,c){
+ var n=names(w),sm=CT.summary(w,c.jobs),out=[w.name+' - '+niceDate(w.date),'First face in the chair at '+fmt(sm.first)+'. Everyone ready by '+fmt(w.readyBy)+'.'];
+ if(c.late)out.push('UPDATED for running late.');
+ out.push('');
+ rows(w,c).forEach(function(r){
+  if(r.brk){out.push(range(w.brk.start,w.brk.start+w.brk.length)+'  Break: '+whoBreak(w,n));return;}
+  var x=r.x,p=n.p[x.p];out.push(range(x.start,x.end)+'  '+p.name+(p.role==='bride'?' (bride)':'')+': '+svc(x.s).toLowerCase()+' with '+n.a[x.a].name+(r.done?' (done)':''));});
+ return out.join('\n');
+}
+/* ---- dialog ---- */
+var D=$('dlg');
+function dialog(title,body,buttons){
+ $('dlgTitle').textContent=title;$('dlgBody').innerHTML=body;var B=$('dlgBtns');B.innerHTML='';
+ buttons.forEach(function(b){var e=document.createElement('button');e.type='button';e.textContent=b[0];if(b[2])e.className='primary';if(b[3])e.id=b[3];e.onclick=b[1];B.appendChild(e);});
+ if(!D.open){if(D.showModal)D.showModal();else D.setAttribute('open','');}
+}
+function close(){if(D.close)D.close();else D.removeAttribute('open');}
+function lateDialog(job){
+ var w=cur(),c=current(w);if(!c.jobs)return;var n=names(w),bits=job.split(':');
+ var x=c.jobs.filter(function(j){return j.p===bits[0]&&j.s===bits[1];})[0];if(!x)return;
+ dialog(n.p[x.p].name+': '+svc(x.s).toLowerCase()+' with '+n.a[x.a].name,'<p>Planned or updated start '+fmt(x.start)+'. This chair and everything that depends on it moves; the plan is kept.</p><label>Minutes late<input id="lateMin" inputmode="numeric" value="15" maxlength="3"></label><span class="err" id="lateErr" role="alert"></span>',
+  [['Running 15 min late from here',function(){
+    if(!guard())return;
+    var v=$('lateMin').value.trim(),m=+v;
+    if(!/^\d+$/.test(v)||m<5||m>240||m%5){$('lateErr').textContent='Use 5 to 240 minutes in steps of 5.';return;}
+    touch(w);if(!w.late||w.late.plan!==c.key)w.late={plan:c.key,marks:[]};
+    if(w.late.marks.length>=100){$('lateErr').textContent='Too many marks. Go back to the plan first.';return;}
+    w.late.marks.push({job:job,minutes:m});save();close();render();},true,'lateGo'],['Cancel',close]]);
+ $('lateMin').oninput=function(){var v=$('lateMin').value.trim();$('lateErr').textContent='';$('lateGo').textContent='Running '+(/^\d+$/.test(v)?v:'\u2026')+' min late from here';};
+}
+function copyText(){
+ var w=cur(),c=current(w);if(!c.jobs)return;var t=textCopy(w,c);
+ dialog('Text for the group chat','<label>Schedule<textarea id="copyArea" readonly style="min-height:240px">'+esc(t)+'</textarea></label><p id="copyMsg" role="status"></p>',
+  [['Copy',function(){var a=$('copyArea'),ok=function(){$('copyMsg').textContent='Copied.';},no=function(){a.focus();a.select();var done=false;try{done=document.execCommand('copy');}catch(e){}$('copyMsg').textContent=done?'Copied.':'Select the text and copy it.';};
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(a.value).then(ok,no);else no();},true],['Close',close]]);
+}
+/* ---- actions ---- */
+function refresh(){renderTop();renderForm();recompute(0);}
+function blankWedding(){return{id:uid(),name:'New wedding',date:addDays(today,30),readyBy:660,buffer:15,gap:5,rule:'last',brk:null,late:null,artists:[{id:'a1',name:'Artist 1',skill:'B',arrive:420}],people:[person('p1','Bride','bride',60,45)]};}
+function newId(list,prefix){var i=1;while(find(list,prefix+i))i++;return prefix+i;}
+function addWedding(w){if(state.weddings.length>=50){dialog('List is full','<p>You have 50 weddings. Delete one first.</p>',[['Close',close]]);return;}state.weddings.push(w);state.currentId=w.id;openDet={};save();refresh();}
+function removeSample(){
+ var prev=state.currentId;sample=null;state.sampleGone=true;save();refresh();
+ setUndo('Sample data cleared.',function(){state.sampleGone=false;sample=makeSample();state.currentId=prev;});
+}
+function click(ev){
+ var b=ev.target.closest('button');if(!b)return;
+ if(b.closest('dialog')||b.closest('form'))return;
+ var w=cur(),id=b.id,job=b.getAttribute('data-job'),rm=b.getAttribute('data-rm');
+ if(id==='vA'||id==='vP'){view=id==='vA'?'artist':'person';render();$(id).focus();return;}
+ if(id==='printBtn'){window.print();return;}
+ if(id==='copyBtn'){copyText();return;}
+ if(id==='expBtn'){exportData();return;}
+ if(job){if(guard())lateDialog(job);return;}
+ if(!(rm||/^(clearSample|undoBtn|newW|dupW|delW|addA|addP|clearLate|undoLate)$/.test(id)))return;
+ if(!guard())return;
+ tick();
+ if(id==='clearSample'){removeSample();return;}
+ if(id==='undoBtn'){if(!undo)return;var u=undo;undo=null;$('undoBar').hidden=true;var msg=u.run();save();refresh();if(msg)dialog('Could not undo','<p>'+esc(msg)+'</p>',[['Close',close]]);return;}
+ if(id==='newW'){addWedding(blankWedding());return;}
+ if(!w)return;
+ if(id==='dupW'){var c=copy(w);c.id=uid();c.name=('Copy of '+w.name).slice(0,60);c.late=null;addWedding(c);return;}
+ if(id==='delW'){
+  dialog('Delete this wedding?','<p>'+esc(w.name)+' \u00b7 '+niceDate(w.date)+'</p>',[['Delete wedding',function(){if(!guard())return;close();
+    if(w===sample){removeSample();return;}
+    var i=state.weddings.indexOf(w);if(i<0)return;state.weddings.splice(i,1);state.currentId='';save();refresh();
+    setUndo('Deleted "'+w.name+'".',function(){if(state.weddings.length>=50)return'The list is full (50).';if(!find(state.weddings,w.id))state.weddings.splice(Math.min(i,state.weddings.length),0,w);state.currentId=w.id;});},true],['Keep it',close]]);
+  return;}
+ if(id==='addA'){if(w.artists.length>=CT.MAXA)return;touch(w);var aid=newId(w.artists,'a')+uid().slice(-4);w.artists.push({id:aid,name:'Artist '+(w.artists.length+1),skill:'B',arrive:w.artists[0].arrive});save();refresh();return;}
+ if(id==='addP'){if(w.people.length>=CT.MAXP)return;touch(w);var pid=newId(w.people,'p')+uid().slice(-4);var tpl=w.people[w.people.length-1];w.people.push(person(pid,'Person '+(w.people.length+1),'bridesmaid',tpl.hair,tpl.makeup));save();refresh();var el=$('f-p.'+pid+'.name');if(el){el.focus();el.select();}return;}
+ if(id==='undoLate'){if(w.late){w.late.marks.pop();if(!w.late.marks.length)w.late=null;save();render();}return;}
+ if(id==='clearLate'){var old=w.late;w.late=null;save();render();setUndo('Late marks removed.',function(){var x=find(state.weddings,w.id);if(!x)return'That wedding was deleted.';if(x.late)return'You have marked new delays since; they are kept.';x.late=old;state.currentId=x.id;});return;}
+ if(rm){
+  touch(w);var key=rm==='a'?'artists':'people',list=w[key],i=list.findIndex(function(x){return x.id===b.getAttribute('data-id');});if(i<0||list.length<2)return;
+  var item=list.splice(i,1)[0],cleared=[],who=null,wid=w.id;
+  if(rm==='a'){w.people.forEach(function(p){['hairWith','makeupWith'].forEach(function(k){if(p[k]===item.id){p[k]='';cleared.push([p.id,k]);}});});if(w.brk&&w.brk.who===item.id){who=w.brk;w.brk=null;}}
+  save();refresh();
+  setUndo('Removed '+item.name+'.',function(){var x=find(state.weddings,wid);if(!x)return'That wedding was deleted.';var l=x[key];if(find(l,item.id))return;if(l.length>=(rm==='a'?CT.MAXA:CT.MAXP))return'The list is full again, so it was not restored.';
+   l.splice(Math.min(i,l.length),0,item);cleared.forEach(function(c){var p=find(x.people,c[0]);if(p&&!p[c[1]])p[c[1]]=item.id;});if(who&&!x.brk)x.brk=who;state.currentId=wid;});
+ }
+}
+/* ---- backup ---- */
+function exportData(){
+ tick();$('impMsg').textContent='';
+ var blob=new Blob([JSON.stringify({app:'chairturn',v:1,weddings:state.weddings},null,1)],{type:'application/json'}),a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);a.download='chairturn-backup-'+today+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
+ if(!state.weddings.length)$('impMsg').textContent='Exported an empty backup: the sample wedding is not included.';
+}
+function importFile(){
+ var f=$('impFile').files[0];if(!f)return;$('impMsg').textContent='';
+ var done=function(t){$('impFile').value='';
+  var d,err;if(t===null)err='The file could not be read.';else{try{d=JSON.parse(t);err=checkData(d);}catch(e){err='This file is not valid JSON.';}}
+  if(err){$('impMsg').textContent=err+' Nothing was changed.';return;}
+  lastTap=Date.now();
+  dialog('Replace your weddings?','<p>The file holds '+d.weddings.length+' wedding(s). It replaces the '+state.weddings.length+' saved on this device. You can undo this.</p>',[['Replace',function(){
+    if(!guard())return;close();
+    var before=copy(state.weddings),inc=copy(d.weddings),prevId=state.currentId;
+    state.weddings=copy(inc);state.currentId=inc.length?inc[0].id:'';sample=null;var wasGone=state.sampleGone;state.sampleGone=true;openDet={};save();refresh();
+    setUndo('Backup imported.',function(){
+     var asImported={};inc.forEach(function(x){asImported[x.id]=JSON.stringify(x);});
+     var newer=state.weddings.filter(function(x){return asImported[x.id]!==JSON.stringify(x);}),out=copy(before);
+     newer.forEach(function(x){if(find(out,x.id))x.id=uid();out.push(x);});
+     if(out.length>50)return'Restoring would pass 50 weddings; delete some first.';
+     state.weddings=out;state.currentId=prevId;state.sampleGone=wasGone||newer.length>0;sample=state.sampleGone?null:makeSample();});
+   },true],['Cancel',close]]);
+ };
+ if(f.size>2e6){done(null);return;}
+ var rd=new FileReader();rd.onload=function(){done(String(rd.result));};rd.onerror=function(){done(null);};rd.readAsText(f);
+}
+/* ---- clock ---- */
+function tick(){
+ var t=todayStr();if(t===today)return;today=t;
+ if(sample){sample.date=addDays(today,14);var e=$('f-w.date');if(e&&cur()===sample&&document.activeElement!==e)e.value=sample.date;}
+ renderTop();if(!timer)render();
+}
+document.addEventListener('click',click);
+$('form').addEventListener('input',onEdit);
+$('form').addEventListener('change',onEdit);
+$('form').addEventListener('toggle',function(e){var d=e.target.getAttribute('data-det');if(d)openDet[d]=e.target.open;},true);
+$('pick').addEventListener('change',function(){state.currentId=this.value;openDet={};if(this.value!=='sample')save();refresh();});
+$('impFile').addEventListener('change',importFile);
+$('impLabel').addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();$('impFile').click();}});
+window.addEventListener('beforeprint',function(){if(timer)recompute(0);});
+window.addEventListener('focus',tick);
+document.addEventListener('visibilitychange',tick);
+setInterval(tick,60000);
+window.addEventListener('storage',function(e){if(e.key===KEY){var id=state.currentId;load();state.currentId=id;undo=null;$('undoBar').hidden=true;refresh();}});
+load();refresh();
+})();
+</script>

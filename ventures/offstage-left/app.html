@@ -1,0 +1,820 @@
+<style>
+:root{--bg:#f6f7f6;--card:#fff;--ink:#161a19;--mute:#4d5653;--line:#cdd3d1;--accent:#135e46;--accent-ink:#fff;--warn:#8a2f12;--warn-bg:#fdefe8;--note-bg:#eaf3ef;--focus:#1257c4;--font:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--font)}
+.wrap{max-width:1100px;margin:0 auto;padding:16px 16px 120px;overflow-wrap:anywhere}
+h1{font-size:28px;margin:0}
+h2{font-size:21px;margin:0 0 8px}
+h3{font-size:17px;margin:0 0 6px}
+p{margin:6px 0}
+.mute{color:var(--mute)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;min-width:44px;padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer}
+button.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+button.bad{color:var(--warn)}
+button:disabled{opacity:.5;cursor:default}
+input,select,textarea{min-height:44px;width:100%;padding:8px 10px;border:1px solid #8b9692;border-radius:8px;background:#fff;min-width:0}
+input[type=checkbox]{width:24px;min-height:24px;height:24px;margin:0;accent-color:var(--accent);flex:none}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+label{display:block;font-weight:600;font-size:14px}
+label.check{display:flex;gap:10px;align-items:center;min-height:44px;min-width:44px;font-weight:400;font-size:16px;cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row>.grow{flex:1 1 200px;min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:10px 0}
+.warn{background:var(--warn-bg);border-color:#d9a38d}
+.note{background:var(--note-bg)}
+.badge{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:1px 9px;font-size:13px;white-space:nowrap}
+.badge.no{border-color:#d9a38d;background:var(--warn-bg);color:var(--warn)}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0;border-bottom:2px solid var(--line);padding-bottom:10px}
+nav button[aria-current=page]{background:var(--ink);color:#fff;border-color:var(--ink)}
+section.off{display:none}
+ul.plain{list-style:none;margin:0;padding:0}
+ul.plain.card{margin:10px 0;padding:4px 12px}
+ul.plain>li{border-top:1px solid var(--line);padding:8px 0}
+ul.plain>li:first-child{border-top:0}
+table{width:100%;border-collapse:collapse;background:var(--card);margin:8px 0 18px;border:1px solid var(--line)}
+th,td{text-align:left;vertical-align:top;padding:6px 8px;border-top:1px solid var(--line)}
+th{font-size:13px}
+caption,th.cap{text-align:left;font-size:17px;font-weight:700;padding:8px}
+td.tk{width:56px}
+td.tk label{justify-content:center}
+tr.done td.what{text-decoration:line-through;color:var(--mute)}
+.err{color:var(--warn);font-weight:600;font-size:14px;margin:4px 0}
+dialog{border:1px solid var(--line);border-radius:12px;padding:18px;width:min(560px,94vw);max-height:92vh;background:var(--card);color:var(--ink);overflow-wrap:anywhere}
+dialog::backdrop{background:rgba(10,14,13,.55)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field{margin:10px 0}
+#undo{position:fixed;left:8px;right:8px;bottom:8px;max-width:640px;margin:0 auto;background:var(--ink);color:#fff;border-radius:10px;padding:8px 12px;display:flex;gap:10px;align-items:center;justify-content:space-between;z-index:5}
+#undo button{color:var(--ink)}
+.printhead{display:none}
+.hp{position:absolute;left:-9999px}
+@media (max-width:640px){
+ .grid2{grid-template-columns:1fr}
+ table.sheet thead tr.cols{display:none}
+ table.sheet,table.sheet tbody,table.sheet thead,table.sheet tr,table.sheet th.cap{display:block;width:100%}
+ table.sheet tbody tr{display:block;border-top:1px solid var(--line);padding:4px 0}
+ table.sheet.ticks tbody tr{display:grid;grid-template-columns:52px minmax(0,1fr)}
+ table.sheet td{display:block;border:0;padding:3px 8px}
+ table.sheet.ticks td{grid-column:2}
+ table.sheet td[data-l]::before{content:attr(data-l) ': ';font-weight:600}
+ table.sheet.ticks td.tk{grid-column:1;grid-row:1/span 6;width:auto}
+}
+@media print{
+ body{background:#fff;font-size:11pt}
+ .wrap{max-width:none;padding:0}
+ .noprint,nav,#undo,dialog,header,#banners,footer,#feedback{display:none!important}
+ section{display:none!important}
+ body[data-print=preset] #v-preset,body[data-print=run] #v-run,body[data-print=reset] #v-reset,body[data-print=buy] #v-buy,body[data-print=all] section.sheetview,body[data-print=check] #v-check{display:block!important}
+ body[data-print=all] section.sheetview+section.sheetview{break-before:page}
+ .printhead{display:block}
+ table{border-color:#000}
+ th,td{border-color:#777}
+ thead{display:table-header-group}
+ tr{break-inside:avoid}
+ .card{border:0;padding:0}
+ h2,h3{break-after:avoid}
+ input[type=text]{border:0;padding:0;min-height:0}
+ input[type=checkbox]{width:14px;height:14px;min-height:14px}
+ label.check{min-height:0;min-width:0}
+ .whoblank{border-bottom:1px solid #000!important;border-radius:0;width:100%}
+ .whoblank::placeholder{color:transparent}
+ table.sheet{width:99.5%}
+ #v-run table.sheet th:nth-child(4){width:22%}
+}
+</style>
+<div class="wrap">
+<header>
+ <h1>Offstage Left</h1>
+ <p class="mute">Is every prop on the right side before its scene, and who carries it across?</p>
+ <div class="row">
+  <div class="grow"><label for="showsel">Show</label><select id="showsel"></select></div>
+  <button type="button" data-act="newshow">New show</button>
+  <button type="button" data-act="editshow">Edit show</button>
+  <button type="button" data-act="delshow" class="bad">Delete show</button>
+ </div>
+ <p id="summary"></p>
+</header>
+<div id="banners">
+ <div id="savewarn" class="card warn" role="alert" hidden></div>
+ <div id="sample" class="card note" hidden><div class="row"><p class="grow"><strong>Sample data.</strong> A made-up show so you can look around. Change anything in it and it becomes yours.</p><button type="button" data-act="clearsample">Clear sample data</button></div></div>
+ <div id="report" class="card note" role="status" hidden></div>
+</div>
+<nav id="nav" aria-label="Sections"></nav>
+<main>
+ <section id="v-check"></section>
+ <section id="v-scenes"></section>
+ <section id="v-props"></section>
+ <section id="v-preset" class="sheetview"></section>
+ <section id="v-run" class="sheetview"></section>
+ <section id="v-reset" class="sheetview"></section>
+ <section id="v-buy" class="sheetview"></section>
+</main>
+<footer>
+ <div class="card">
+  <h2>Your data</h2>
+  <p>Everything is saved only in this browser on this device. Nothing is shared with the rest of your crew. Download a backup after each work session.</p>
+  <div class="row"><button type="button" data-act="export">Download backup</button><button type="button" data-act="import">Restore from backup</button><input type="file" id="file" accept=".json,application/json" hidden></div>
+  <p id="iomsg" role="status"></p>
+ </div>
+ <p class="mute">Stage left and stage right are the actor's left and right when facing the audience. Offstage Left is a tracking list, not a safety tool: stage weapons follow your theatre's own safety person.</p>
+</footer>
+<form id="feedback" class="card" data-signup data-ok="Thanks. We read every note.">
+ <h2>Tell us what is missing</h2>
+ <div class="field"><label for="fb-email">Email</label><input id="fb-email" type="email" name="email" required maxlength="120" autocomplete="email"></div>
+ <div class="field"><label for="fb-note">Note</label><textarea id="fb-note" name="note" rows="3" maxlength="1000"></textarea></div>
+ <label class="check"><input type="checkbox" name="consent" value="1" required><span>I agree to receive email updates about this project from Bluluma Design. I can unsubscribe at any time.</span></label>
+ <input type="text" name="website" hidden tabindex="-1" autocomplete="off">
+ <button type="submit">Send</button>
+</form>
+</div>
+<div id="undo" hidden role="status"><span id="undotext"></span><button type="button" data-act="undo">Undo</button></div>
+<datalist id="people"></datalist>
+
+<dialog id="d-show" aria-labelledby="h-show"><form novalidate>
+ <h2 id="h-show">Show</h2>
+ <div class="field"><label for="s-title">Title</label><input id="s-title" maxlength="80"><p class="err" data-e="title"></p></div>
+ <div class="grid2">
+  <div class="field"><label for="s-open">Opening date</label><input id="s-open" type="date" min="2000-01-01" max="2100-12-31"><p class="err" data-e="opening"></p></div>
+  <div class="field"><label for="s-perfs">Number of performances</label><input id="s-perfs" inputmode="numeric"><p class="err" data-e="perfs"></p></div>
+ </div>
+ <div class="grid2" id="s-acts">
+  <div class="field"><label for="s-a1">Scenes in Act 1</label><input id="s-a1" inputmode="numeric"><p class="err" data-e="a1"></p></div>
+  <div class="field"><label for="s-a2">Scenes in Act 2 (0 if none)</label><input id="s-a2" inputmode="numeric"><p class="err" data-e="a2"></p></div>
+ </div>
+ <p class="err" data-e="all"></p>
+ <div class="row"><button type="submit" class="pri">Save show</button><button type="button" data-close>Cancel</button></div>
+</form></dialog>
+
+<dialog id="d-prop" aria-labelledby="h-prop"><form novalidate>
+ <h2 id="h-prop">Prop</h2>
+ <div class="field"><label for="p-name">Name</label><input id="p-name" maxlength="60"><p class="err" data-e="name"></p></div>
+ <div class="grid2">
+  <div class="field"><label for="p-qty">How many of it</label><input id="p-qty" inputmode="numeric"><p class="err" data-e="qty"></p></div>
+  <div class="field"><label for="p-status">Status</label><select id="p-status"></select></div>
+ </div>
+ <div class="field"><label for="p-note">Note</label><input id="p-note" maxlength="200"></div>
+ <div class="grid2">
+  <div class="field"><label for="p-from">Borrowed from</label><input id="p-from" maxlength="60"></div>
+  <div class="field"><label for="p-due">Return by</label><input id="p-due" type="date" min="2000-01-01" max="2100-12-31"><p class="err" data-e="due"></p></div>
+  <div class="field"><label for="p-per">Used up per performance (0 = it lasts)</label><input id="p-per" inputmode="numeric"><p class="err" data-e="per"></p></div>
+  <div class="field"><label for="p-stock">Spares of it on hand now</label><input id="p-stock" inputmode="numeric"><p class="err" data-e="stock"></p></div>
+ </div>
+ <p class="mute">Not a safety tool: stage weapons follow your theatre's own safety person.</p>
+ <p class="err" data-e="all"></p>
+ <div class="row"><button type="submit" class="pri">Save prop</button><button type="button" data-close>Cancel</button></div>
+</form></dialog>
+
+<dialog id="d-use" aria-labelledby="h-use"><form novalidate>
+ <h2 id="h-use">Scene entry</h2>
+ <div class="grid2">
+  <div class="field"><label for="u-scene">Scene</label><select id="u-scene"></select></div>
+  <div class="field" id="u-unitwrap"><label for="u-unit">Which one</label><select id="u-unit"></select></div>
+  <div class="field"><label for="u-s">Must start</label><select id="u-s"></select></div>
+  <div class="field" id="u-sawrap"><label for="u-sa">Actor who brings it on</label><input id="u-sa" maxlength="40" list="people"><p class="err" data-e="sa"></p></div>
+  <div class="field"><label for="u-e">Ends up</label><select id="u-e"></select></div>
+  <div class="field" id="u-eawrap"><label for="u-ea">Actor who has it</label><input id="u-ea" maxlength="40" list="people"><p class="err" data-e="ea"></p></div>
+ </div>
+ <p class="err" data-e="all"></p>
+ <div class="row"><button type="submit" class="pri">Save</button><button type="submit" value="next">Save, add next scene</button><button type="button" data-close>Cancel</button></div>
+</form></dialog>
+
+<dialog id="d-confirm" aria-labelledby="h-confirm">
+ <h2 id="h-confirm">Are you sure?</h2><p id="c-text"></p>
+ <div class="row"><button type="button" class="pri" id="c-yes">Yes</button><button type="button" data-close>Cancel</button></div>
+</dialog>
+
+<script>
+(function(){
+"use strict";
+/*CORE-START*/
+var LOCS=['L','R','ON','A','OFF','STOCK'];
+function norm(a){return String(a||'').trim().replace(/\s+/g,' ').toLowerCase()}
+function tok(p){return p.t==='A'?'A:'+norm(p.a):p.t}
+function rankOf(t){return LOCS.indexOf(t.charAt(0)==='A'?'A':t)}
+function unitTracks(show,prop){
+ var pos={};show.scenes.forEach(function(s,i){pos[s.id]=i});
+ var by={};
+ prop.uses.forEach(function(u,k){if(pos[u.scene]===undefined)return;(by[u.unit]=by[u.unit]||[]).push({u:u,i:pos[u.scene],k:k})});
+ return Object.keys(by).map(Number).sort(function(a,b){return a-b}).map(function(n){
+  var list=by[n].sort(function(a,b){return a.i-b.i||a.k-b.k});var groups=[];
+  list.forEach(function(x){var g=groups[groups.length-1];if(g&&g.i===x.i)g.uses.push(x.u);else groups.push({i:x.i,uses:[x.u]})});
+  return {unit:n,groups:groups};
+ });
+}
+function compute(show){
+ var S=show.scenes.length,moves=[],flags=[],stays=[],preset=[],reset=[],buy=[];
+ function mv(m,pi){
+  var lo=Math.max(m.a,0),inter=false;
+  for(var k=lo;k<m.b;k++)if(show.scenes[k].inter&&k<S-1)inter=true;
+  m.breaks=m.a<0?m.b:m.b-m.a;m.inter=inter;
+  m.who=Object.prototype.hasOwnProperty.call(show.assign,m.key)?show.assign[m.key]:'';
+  m.quick=((m.from==='L'&&m.to==='R')||(m.from==='R'&&m.to==='L'))&&m.b===m.a+1&&!inter;
+  m.pi=pi;moves.push(m);
+  if(m.quick)flags.push({type:'QUICK',pid:m.pid,unit:m.unit,ref:m.key});
+  if(m.from==='ON'&&!m.who)flags.push({type:'NOSTRIKE',pid:m.pid,unit:m.unit,ref:m.key});
+ }
+ show.props.forEach(function(p,pi){
+  unitTracks(show,p).forEach(function(tr){
+   var n=tr.unit,G=tr.groups,first=G[0].uses[0],names={};
+   G.forEach(function(g){
+    if(g.uses.length>1)flags.push({type:'TWICE',pid:p.id,unit:n,ref:show.scenes[g.i].id});
+    g.uses.forEach(function(u){
+     if(u.e.t==='U')flags.push({type:'NOEND',pid:p.id,unit:n,ref:u.id});
+     if(u.e.t==='X'&&p.per===0)flags.push({type:'USEDUP',pid:p.id,unit:n,ref:u.id});
+    });
+   });
+   var open=tok(first.s),openName=first.s.a;
+   if(first.s.t==='ON'&&G[0].i>0){open='OFF';mv({key:'I|'+first.id,pid:p.id,unit:n,kind:'set',from:'OFF',to:'ON',a:-1,b:G[0].i,fromName:'',toName:''},pi)}
+   preset.push({pid:p.id,unit:n,loc:open,name:open.charAt(0)==='A'?openName:''});
+   for(var j=1;j<G.length;j++){
+    var g0=G[j-1],g1=G[j],d=g0.uses[g0.uses.length-1].e,w=g1.uses[0].s,to=tok(w);
+    if(d.t==='U')continue;
+    if(d.t==='X'){
+     if(p.per>0)mv({key:'F|'+g1.uses[0].id+'|'+to,pid:p.id,unit:n,kind:'fresh',from:'STOCK',to:to,a:g0.i,b:g1.i,fromName:'',toName:w.a},pi);
+     continue;
+    }
+    var from=tok(d);
+    if(from===to){if(from==='ON'&&g1.i>g0.i+1)stays.push({pid:p.id,unit:n,a:g0.i,b:g1.i,n:g1.i-g0.i-1});continue}
+    mv({key:'M|'+g1.uses[0].id+'|'+from+'>'+to,pid:p.id,unit:n,kind:'move',from:from,to:to,a:g0.i,b:g1.i,fromName:d.a,toName:w.a},pi);
+   }
+   var last=G[G.length-1],lu=last.uses[last.uses.length-1],close=tok(lu.e),closeName=lu.e.a;
+   if(lu.e.t==='ON'&&last.i<S-1){
+    var home=(first.s.t==='L'||first.s.t==='R')?first.s.t:'OFF';
+    mv({key:'S|'+lu.id+'|'+home,pid:p.id,unit:n,kind:'strike',from:'ON',to:home,a:last.i,b:last.i+1,fromName:'',toName:''},pi);
+    close=home;closeName='';
+   }
+   var r=null;
+   if(close==='U')r=['U',open];
+   else if(close==='X')r=p.per>0?['STOCK',open]:['X',open];
+   else if(open==='OFF'){if(close==='ON'||close.charAt(0)==='A')r=[close,'OFF']}
+   else if(close!==open)r=[close,open];
+   if(r)reset.push({pid:p.id,unit:n,from:r[0],to:r[1],fromName:r[0].charAt(0)==='A'?closeName:'',toName:r[1].charAt(0)==='A'?openName:''});
+  });
+ });
+ moves.sort(function(x,y){return x.a-y.a||rankOf(x.from)-rankOf(y.from)||x.b-y.b||x.pi-y.pi||x.unit-y.unit});
+ var remaining=show.perfs-Object.keys(show.done).length;
+ var uses=remaining+(show.useReh?show.rehLeft:0);
+ show.props.forEach(function(p){
+  if(p.per>0){var need=p.per*uses;buy.push({pid:p.id,per:p.per,stock:p.stock,uses:uses,need:need,buy:Math.max(0,need-p.stock),covers:Math.floor(p.stock/p.per)})}
+ });
+ var counts={moves:moves.length,unassigned:moves.filter(function(m){return !m.who}).length,quick:moves.filter(function(m){return m.quick}).length,flags:flags.length};
+ return {moves:moves,flags:flags,stays:stays,preset:preset,reset:reset,buy:buy,remaining:remaining,counts:counts};
+}
+function dayNum(s){var a=s.split('-');var d=new Date(Date.UTC(2000,0,1));d.setUTCFullYear(+a[0],+a[1]-1,+a[2]);return Math.round(d.getTime()/864e5)}
+function returnsList(show,today){
+ var t=dayNum(today),list=[];
+ show.props.forEach(function(p,i){
+  if(!p.returned&&(p.from!==''||p.due!==''||p.status==='borrowed'))list.push({pid:p.id,due:p.due,days:p.due?dayNum(p.due)-t:null,i:i});
+ });
+ list.sort(function(a,b){var x=a.due||'9999',y=b.due||'9999';return x<y?-1:x>y?1:a.i-b.i});
+ list.forEach(function(r){delete r.i});
+ return {list:list,toOpening:dayNum(show.opening)-t};
+}
+function diffShows(before,after){
+ var A=compute(before),B=compute(after);
+ function map(list){var m=new Map();list.forEach(function(x){m.set(x.key,x)});return m}
+ function when(sh,i){return i<0?'':sh.scenes[i].label}
+ function fid(f){return f.type+'|'+f.pid+'|'+f.unit+'|'+f.ref}
+ var a=map(A.moves),b=map(B.moves),out={added:[],removed:[],retimed:[],dropped:[],flagsNew:[],flagsGone:[]};
+ b.forEach(function(m,k){var o=a.get(k);if(!o)out.added.push(k);else if(when(before,o.a)!==when(after,m.a)||when(before,o.b)!==when(after,m.b)||o.inter!==m.inter)out.retimed.push(k)});
+ a.forEach(function(m,k){if(!b.has(k)){out.removed.push(k);if(m.who)out.dropped.push(k)}});
+ var fa=new Set(A.flags.map(fid)),fb=new Set(B.flags.map(fid));
+ fb.forEach(function(f){if(!fa.has(f))out.flagsNew.push(f)});
+ fa.forEach(function(f){if(!fb.has(f))out.flagsGone.push(f)});
+ Object.keys(out).forEach(function(k){out[k].sort()});
+ return out;
+}
+/*CORE-END*/
+
+var KEY='offstage-left.v1',GAP=700;
+var STATUS={find:'To find',borrowed:'Borrowed',bought:'Bought',made:'Made',ready:'Ready'};
+var PLACE={L:'Stage left table',R:'Stage right table',ON:'On stage',OFF:'Off stage',STOCK:'A new one from spares',U:'Not decided',X:'Used up'};
+var TABS=[['check','To check'],['scenes','Scenes'],['props','Props'],['preset','Preset'],['run','Running sheet'],['reset','Reset'],['buy','Buy & return']];
+var $=function(id){return document.getElementById(id)};
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,9)}
+function clone(o){return JSON.parse(JSON.stringify(o))}
+function pad(n){return (n<10?'0':'')+n}
+function todayStr(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function addDays(s,n){var d=new Date((dayNum(s)+n)*864e5);return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate())}
+function validDate(s){
+ var m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s);if(!m)return false;var y=+m[1],mo=+m[2],d=+m[3];
+ var len=[31,(y%4===0&&y%100!==0)||y%400===0?29:28,31,30,31,30,31,31,30,31,30,31];
+ return y>=2000&&y<=2100&&mo>=1&&mo<=12&&d>=1&&d<=len[mo-1];
+}
+function niceDate(s){if(!s)return 'no date';var a=s.split('-');return ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][a[1]-1]+' '+(+a[2])+', '+a[0]}
+function plural(n,w,ws){return n+' '+(n===1?w:(ws||w+'s'))}
+
+/* ---- validation: used for saving, loading and import, so an export always imports ---- */
+function fail(m){throw new Error(m)}
+function str(v,max,what,req){if(typeof v!=='string'||v.length>max||(req&&!v.trim()))fail(what+' is missing or too long');return v}
+function int(v,min,max,what){if(typeof v!=='number'||!Number.isInteger(v)||v<min||v>max)fail(what+' must be a whole number from '+min+' to '+max);return v}
+function bool(v){if(typeof v!=='boolean')fail('A yes/no value is damaged');return v}
+function arr(v,max,what){if(!Array.isArray(v)||v.length>max)fail('Too many '+what+' (limit '+max+')');return v}
+function obj(v){if(!v||typeof v!=='object'||Array.isArray(v))fail('Part of the data is damaged');return v}
+function ident(v,seen){if(typeof v!=='string'||!/^[A-Za-z0-9_-]{1,40}$/.test(v)||seen.has(v))fail('An internal id is damaged or repeated');seen.add(v);return v}
+function cleanPlace(p,allowed){obj(p);if(allowed.indexOf(p.t)<0)fail('A start or end place is unknown');return {t:p.t,a:p.t==='A'?str(p.a,40,'Actor name',true):''}}
+function cleanShow(sh,showIds){
+ obj(sh);var seen=new Set();
+ var o={id:ident(sh.id,showIds),title:str(sh.title,80,'Show title',true),opening:str(sh.opening,10,'Opening date'),perfs:int(sh.perfs,1,500,'Performances'),rehLeft:int(sh.rehLeft,0,500,'Rehearsals left'),useReh:bool(sh.useReh),sample:bool(sh.sample),perf:int(sh.perf,1,500,'Current performance')};
+ if(!validDate(o.opening))fail('Opening date is not a real date between 2000 and 2100');
+ if(o.perf>o.perfs)fail('Current performance is past the last one');
+ var sc=new Set();
+ o.scenes=arr(sh.scenes,60,'scenes').map(function(s){obj(s);var id=ident(s.id,seen);sc.add(id);return {id:id,label:str(s.label,40,'Scene name',true),inter:bool(s.inter)}});
+ var total=0,pids=new Set();
+ o.props=arr(sh.props,150,'props').map(function(p){
+  obj(p);var q={id:ident(p.id,seen),name:str(p.name,60,'Prop name',true),qty:int(p.qty,1,99,'Quantity'),note:str(p.note,200,'Note'),status:p.status,from:str(p.from,60,'Borrowed from'),due:str(p.due,10,'Return date'),returned:bool(p.returned),per:int(p.per,0,99,'Used per performance'),stock:int(p.stock,0,9999,'Stock')};
+  pids.add(q.id);
+  if(!Object.prototype.hasOwnProperty.call(STATUS,q.status))fail('Unknown prop status');
+  if(q.due&&!validDate(q.due))fail('A return date is not a real date between 2000 and 2100');
+  q.uses=arr(p.uses,200,'scene entries for one prop').map(function(u){
+   obj(u);total++;var id=ident(u.id,seen);
+   if(!sc.has(u.scene))fail('A scene entry points to a scene that does not exist');
+   if(typeof u.unit!=='number'||!Number.isInteger(u.unit)||u.unit<1||u.unit>q.qty)fail('Scene entries use item #'+u.unit+' but the quantity is '+q.qty);
+   return {id:id,scene:u.scene,unit:u.unit,s:cleanPlace(u.s,['L','R','ON','A']),e:cleanPlace(u.e,['L','R','ON','A','X','U'])};
+  });
+  return q;
+ });
+ if(total>2000)fail('Too many scene entries in one show (limit 2000)');
+ o.assign={};var ak=Object.keys(obj(sh.assign));if(ak.length>4000)fail('Too many assignments');
+ ak.forEach(function(k){if(!/^[ISFM]\|/.test(k)||k.length>200)fail('An assignment is damaged');o.assign[k]=str(sh.assign[k],40,'Person',true)});
+ o.done={};Object.keys(obj(sh.done)).forEach(function(n){
+  if(!/^[1-9]\d{0,2}$/.test(n)||+n>o.perfs)fail('A finished performance is past the last one');
+  var d=obj(sh.done[n]),r={};Object.keys(d).forEach(function(pid){if(!/^[A-Za-z0-9_-]{1,40}$/.test(pid))fail('A performance record is damaged');r[pid]=int(d[pid],0,99,'Amount used')});o.done[n]=r;
+ });
+ o.ticks={};Object.keys(obj(sh.ticks)).forEach(function(n){
+  if(!/^[1-9]\d{0,2}$/.test(n)||+n>o.perfs)fail('A tick list is damaged');
+  var t=obj(sh.ticks[n]),r={},ks=Object.keys(t);if(ks.length>3000)fail('A tick list is too long');
+  ks.forEach(function(k){if(!/^[pmr]\|/.test(k)||k.length>220||t[k]!==true)fail('A tick is damaged');r[k]=true});o.ticks[n]=r;
+ });
+ return o;
+}
+function cleanState(s){
+ obj(s);var ids=new Set();
+ var shows=arr(s.shows,10,'shows').map(function(x){return cleanShow(x,ids)});
+ var cur=typeof s.cur==='string'&&ids.has(s.cur)?s.cur:(shows[0]?shows[0].id:'');
+ return {app:'offstage-left',v:1,cur:cur,shows:shows};
+}
+
+/* ---- sample ---- */
+function sampleShow(today,id){
+ var sc=['Act 1 Scene 1','Act 1 Scene 2','Act 1 Scene 3','Act 2 Scene 1','Act 2 Scene 2','Act 2 Scene 3'].map(function(l,i){return {id:'sx-s'+(i+1),label:l,inter:i===2}});
+ var n=0;
+ function P(t){return {t:t.charAt(0)==='A'?'A':t,a:t.charAt(0)==='A'?t.slice(2):''}}
+ function prop(i,name,extra,uses){var p={id:'sx-p'+i,name:name,qty:1,note:'',status:'ready',from:'',due:'',returned:false,per:0,stock:0};for(var k in extra)p[k]=extra[k];
+  p.uses=uses.map(function(u){n++;return {id:'sx-u'+n,scene:'sx-s'+u[0],unit:u[3]||1,s:P(u[1]),e:P(u[2])}});return p}
+ var props=[
+  prop(1,'Sealed letter',{per:2,stock:5,note:'Torn open in Act 2'},[[1,'A:Maria','R'],[2,'L','L'],[4,'R','X']]),
+  prop(2,'Birthday cake',{status:'made',note:'Foam, candles glued on'},[[2,'L','ON'],[3,'ON','ON']]),
+  prop(3,'Teacup',{qty:2,status:'bought'},[[1,'ON','ON',1],[4,'L','A:Joe',1],[1,'ON','L',2],[5,'L','L',2]]),
+  prop(4,'Suitcase',{status:'borrowed',from:'Mrs. Alvarez',due:addDays(today,30)},[[3,'R','R'],[6,'L','ON']]),
+  prop(5,'Walking cane',{status:'find'},[[2,'A:Joe','A:Joe'],[5,'A:Joe','U']]),
+  prop(6,'Rotary telephone',{status:'borrowed',from:'County museum',due:addDays(today,45)},[[4,'ON','ON'],[5,'ON','ON']]),
+  prop(7,'Paper napkins',{per:4,stock:12,status:'bought'},[[2,'R','X']])
+ ];
+ var assign={};assign['M|sx-u2|R>L']='Sam';
+ return {id:id||'sx-show',title:'The Birthday Dinner',opening:addDays(today,18),perfs:4,rehLeft:3,useReh:false,sample:true,perf:1,scenes:sc,props:props,assign:assign,done:{},ticks:{}};
+}
+
+/* ---- state ---- */
+var TODAY=todayStr(),state,tab='check',loadProblem='',brokenRaw=null,undoSnap=null,report=null,filter='';
+function load(){
+ var raw=null;
+ try{raw=localStorage.getItem(KEY)}catch(e){loadProblem='This browser is blocking storage, so changes will be lost when you close the page. Download a backup before you leave.'}
+ if(raw===null){state={app:'offstage-left',v:1,cur:'sx-show',shows:[sampleShow(TODAY)]};return}
+ try{state=cleanState(JSON.parse(raw));freshSamples()}
+ catch(e){brokenRaw=raw;loadProblem='The saved data could not be read ('+e.message+'). It has not been deleted. Restore from a backup, or carry on: a copy of the unreadable data is kept in this browser before anything new is saved.';state={app:'offstage-left',v:1,cur:'',shows:[]}}
+}
+function freshSamples(){state.shows=state.shows.map(function(s){return s.sample?sampleShow(TODAY,s.id):s})}
+function save(){
+ try{
+  if(brokenRaw!==null){localStorage.setItem(KEY+'.unreadable',brokenRaw);brokenRaw=null}
+  localStorage.setItem(KEY,JSON.stringify(state));loadProblem='';
+ }catch(e){loadProblem='NOT SAVED. This browser would not store your change (storage full or blocked). Download a backup now.'}
+}
+function refreshDay(){var t=todayStr();if(t!==TODAY){TODAY=t;freshSamples();render()}}
+function show(){return state.shows.filter(function(s){return s.id===state.cur})[0]||null}
+function showById(st,id){return st.shows.filter(function(s){return s.id===id})[0]}
+
+/* One tap guard for every data change. Ticking different boxes quickly is allowed; anything else waits. */
+var lastAt=-1e9,lastKey='',lastTick=false;
+function guard(key,isTick){
+ var now=performance.now();
+ if(now-lastAt<GAP&&!(isTick&&lastTick&&key!==lastKey))return false;
+ lastAt=now;lastKey=key;lastTick=!!isTick;return true;
+}
+/* commit: every change goes through here. Returns '' or an error message. */
+function commit(showId,fn,opt){
+ opt=opt||{};refreshDay();
+ var prev=state,next=clone(state),before=showId&&showById(state,showId),sh=showId&&showById(next,showId);
+ if(showId&&!sh)return 'That show no longer exists.';
+ try{
+  var msg=fn(sh,next);if(msg)return msg;
+  if(sh&&!opt.keepSample)sh.sample=false;
+  next=cleanState(next);
+ }catch(e){return e.message}
+ state=next;
+ report=null;
+ if(opt.report&&before)report=reportOf(before,showById(state,showId),opt.report);
+ undoSnap=opt.undo?{state:prev,label:opt.undo}:null;
+ save();
+ scheduleRender();
+ return '';
+}
+
+/* ---- wording ---- */
+function propName(p,unit){
+ var units=new Set(p.uses.map(function(u){return u.unit}));
+ return p.name+(units.size>1||unit>1?' #'+unit:'');
+}
+function placeText(t,name){
+ if(t.charAt(0)==='A')return (name||t.slice(2))+' (actor)';
+ return PLACE[t];
+}
+function lab(sh,i){return sh.scenes[i].label}
+function findProp(sh,id){return sh.props.filter(function(p){return p.id===id})[0]}
+function moveWhat(m){return placeText(m.from,m.fromName)+' → '+placeText(m.to,m.toName)}
+function moveWindow(sh,m){
+ var lo=Math.max(m.a,0),names=[];
+ if(m.kind==='strike')names='At the change after '+lab(sh,m.a);
+ else if(m.breaks===1)names='Only at the change after '+lab(sh,lo);
+ else names=plural(m.breaks,'scene change')+': from after '+lab(sh,lo)+' until '+lab(sh,m.b)+' starts';
+ return names+(m.inter?' (includes intermission)':'');
+}
+function moveNeed(sh,m){return m.kind==='strike'?'Clear before '+lab(sh,m.b):'Needed for '+lab(sh,m.b)}
+function flagText(sh,c,f){
+ var p=findProp(sh,f.pid),name=propName(p,f.unit);
+ function sceneOfUse(id){var u=p.uses.filter(function(x){return x.id===id})[0];return sh.scenes.filter(function(s){return s.id===u.scene})[0].label}
+ if(f.type==='TWICE'){var s=sh.scenes.filter(function(x){return x.id===f.ref})[0];return [name+' is entered twice in '+s.label,'One item cannot be in two places in one scene. Merge the entries, or raise "How many" and give one entry another item.']}
+ if(f.type==='NOEND')return [name+': no end place in '+sceneOfUse(f.ref),'Nobody knows where it will be afterwards, so no move can be worked out.'];
+ if(f.type==='USEDUP')return [name+' is used up in '+sceneOfUse(f.ref)+' but is not listed as used per performance','Set "Used up per performance" on the prop, or change where it ends.'];
+ var m=c.moves.filter(function(x){return x.key===f.ref})[0];
+ if(f.type==='QUICK')return ['Quick cross: '+name+', '+moveWhat(m),'It has one scene change, after '+lab(sh,m.a)+', and no intermission. '+(m.who?'Assigned to '+m.who+'.':'Nobody is assigned yet.')];
+ return ['Nobody is down to strike '+name,'It is on stage after '+lab(sh,m.a)+'. '+moveNeed(sh,m)+'. Put a name on this move in the running sheet, or change where it ends.'];
+}
+function reportOf(before,after,title){
+ var d=diffShows(before,after),A=compute(before),B=compute(after),lines=[];
+ function mtext(sh,c,k){var m=c.moves.filter(function(x){return x.key===k})[0];var p=findProp(sh,m.pid);return propName(p,m.unit)+', '+moveWhat(m)+' ('+moveNeed(sh,m)+')'}
+ function ftext(sh,c,id){var a=id.split('|');var f=c.flags.filter(function(x){return x.type+'|'+x.pid+'|'+x.unit+'|'+x.ref===id})[0];return flagText(sh,c,f)[0]}
+ d.added.forEach(function(k){lines.push('New move: '+mtext(after,B,k))});
+ d.removed.forEach(function(k){var w=d.dropped.indexOf(k)>=0;lines.push('Move gone: '+mtext(before,A,k)+(w?'. '+A.moves.filter(function(x){return x.key===k})[0].who+' no longer has it':''))});
+ d.retimed.forEach(function(k){lines.push('Timing changed: '+mtext(after,B,k))});
+ d.flagsNew.forEach(function(k){lines.push('New problem: '+ftext(after,B,k))});
+ d.flagsGone.forEach(function(k){lines.push('Problem cleared: '+ftext(before,A,k))});
+ return {title:title,lines:lines,n:{added:d.added.length,removed:d.removed.length,retimed:d.retimed.length,dropped:d.dropped.length,flagsNew:d.flagsNew.length,flagsGone:d.flagsGone.length}};
+}
+
+/* ---- render ---- */
+var pointerDown=false,pending=false,rendering=false;
+document.addEventListener('pointerdown',function(){pointerDown=true},true);
+function up(){pointerDown=false;setTimeout(function(){if(pending&&!pointerDown){pending=false;render()}},0)}
+document.addEventListener('pointerup',up,true);document.addEventListener('pointercancel',up,true);
+function scheduleRender(){if(pointerDown)pending=true;else render()}
+function tickBox(id,on,label){return '<label class="check"><input type="checkbox" data-tick="'+esc(id)+'" data-fk="t:'+esc(id)+'"'+(on?' checked':'')+' aria-label="Done: '+esc(label)+'"></label>'}
+function table(caption,cols,rows){return '<table class="sheet'+(cols[0]==='Done'||cols[0]==='Set'?' ticks':'')+'"><thead><tr><th class="cap" colspan="'+cols.length+'">'+esc(caption)+'</th></tr><tr class="cols">'+cols.map(function(c){return '<th>'+c+'</th>'}).join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table>'}
+function printHead(sh,name){return '<div class="printhead"><h2>'+esc(sh.title)+': '+name+'</h2><p>Performance '+sh.perf+' of '+sh.perfs+'. Opening '+niceDate(sh.opening)+'. Printed '+niceDate(TODAY)+'.</p></div>'}
+function sheetHead(name,key,extra){return '<div class="row noprint"><h2 class="grow">'+name+'</h2>'+(extra||'')+'<button type="button" data-act="print" data-v="'+key+'">Print this sheet</button><button type="button" data-act="print" data-v="all">Print all sheets</button></div>'}
+function tickInfo(sh,ids){var t=sh.ticks[sh.perf]||{},n=ids.filter(function(i){return t[i]===true}).length;return {t:t,n:n,text:'Performance '+sh.perf+': '+n+' of '+ids.length+' ticked'}}
+function render(){
+ rendering=true;
+ var act=document.activeElement,fk=act&&act.getAttribute&&act.getAttribute('data-fk'),val=fk&&act.type==='text'?act.value:null,sel=val!==null?[act.selectionStart,act.selectionEnd]:null;
+ var sy=window.scrollY;
+ var sh=show();
+ $('savewarn').hidden=!loadProblem;$('savewarn').textContent=loadProblem;
+ $('sample').hidden=!state.shows.some(function(s){return s.sample});
+ $('showsel').innerHTML=state.shows.map(function(s){return '<option value="'+s.id+'"'+(s.id===state.cur?' selected':'')+'>'+esc(s.title)+(s.sample?' (sample)':'')+'</option>'}).join('')||'<option>No show yet</option>';
+ $('report').hidden=!report;
+ if(report)$('report').innerHTML='<h2>'+esc(report.title)+'</h2>'+(report.lines.length?'<p>Check what changed:</p><ul>'+report.lines.slice(0,15).map(function(l){return '<li>'+esc(l)+'</li>'}).join('')+'</ul>'+(report.lines.length>15?'<p>And '+(report.lines.length-15)+' more. Look through the running sheet.</p>':''):'<p>No moves or problems changed.</p>')+'<button type="button" data-act="closereport">OK</button>';
+ $('undo').hidden=!undoSnap;$('undotext').textContent=undoSnap?undoSnap.label:'';
+ document.querySelector('[data-act=editshow]').disabled=!sh;document.querySelector('[data-act=delshow]').disabled=!sh;
+ var views=['check','scenes','props','preset','run','reset','buy'];
+ if(!sh){
+  $('summary').textContent='';$('nav').innerHTML='';
+  views.forEach(function(v){var s=$('v-'+v);s.innerHTML='';s.classList.toggle('off',v!=='check')});
+  $('v-check').innerHTML='<div class="card"><h2>No show yet</h2><p>Start with the title, opening date and how many scenes each act has. Then add props and where each one starts and ends.</p><button type="button" class="pri" data-act="newshow">New show</button></div>';
+  rendering=false;return;
+ }
+ var c=compute(sh),ret=returnsList(sh,TODAY),n=ret.toOpening;
+ $('summary').innerHTML=(n>1?'Opens in <strong>'+n+' days</strong>':n===1?'<strong>Opens tomorrow</strong>':n===0?'<strong>Opens today</strong>':'Opened '+plural(-n,'day')+' ago')+' ('+niceDate(sh.opening)+'). '+plural(sh.perfs,'performance')+', '+plural(sh.scenes.length,'scene')+', '+plural(sh.props.length,'prop')+', '+plural(c.counts.moves,'move')+' ('+c.counts.unassigned+' with nobody assigned), '+plural(c.counts.flags,'problem')+'.';
+ $('nav').innerHTML=TABS.map(function(t){return '<button type="button" data-tab="'+t[0]+'" data-fk="tab:'+t[0]+'"'+(tab===t[0]?' aria-current="page"':'')+'>'+t[1]+(t[0]==='check'?' ('+c.counts.flags+')':'')+'</button>'}).join('');
+ views.forEach(function(v){$('v-'+v).classList.toggle('off',v!==tab)});
+ var people=new Map();
+ sh.props.forEach(function(p){p.uses.forEach(function(u){[u.s,u.e].forEach(function(x){if(x.t==='A')people.set(norm(x.a),x.a)})})});
+ Object.keys(sh.assign).forEach(function(k){people.set(norm(sh.assign[k]),sh.assign[k])});
+ $('people').innerHTML=Array.from(people.values()).map(function(x){return '<option value="'+esc(x)+'">'}).join('');
+
+ /* check */
+ var h=printHead(sh,'things to check')+'<h2>To check</h2>';
+ if(!sh.scenes.length||!sh.props.length)h+='<div class="card note"><p>'+(!sh.scenes.length?'Add your scenes first (Scenes tab).':'Add your props, then say which scenes use each one (Props tab).')+'</p></div>';
+ else if(!c.flags.length)h+='<div class="card note"><p>No problems found in what you have entered. It cannot know about anything you have not entered.</p></div>';
+ var order={TWICE:0,QUICK:1,NOSTRIKE:2,NOEND:3,USEDUP:4};
+ h+=c.flags.slice().sort(function(a,b){return order[a.type]-order[b.type]}).map(function(f){var t=flagText(sh,c,f);return '<div class="card warn flag" data-type="'+f.type+'"><h3>'+esc(t[0])+'</h3><p>'+esc(t[1])+'</p><button type="button" data-act="goprop" data-id="'+f.pid+'">Open prop</button>'+(f.type==='QUICK'||f.type==='NOSTRIKE'?' <button type="button" data-tab="run">Open running sheet</button>':'')+'</div>'}).join('');
+ if(c.stays.length)h+='<div class="card"><h3>Left on stage between its scenes ('+c.stays.length+')</h3><p class="mute">Fine for set dressing. If it should be cleared, change where it ends.</p><ul>'+c.stays.map(function(s){return '<li>'+esc(propName(findProp(sh,s.pid),s.unit))+': stays on from '+esc(lab(sh,s.a))+' to '+esc(lab(sh,s.b))+' ('+plural(s.n,'scene')+' in between)</li>'}).join('')+'</ul></div>';
+ $('v-check').innerHTML=h;
+
+ /* scenes */
+ h='<h2>Scenes</h2><p class="mute">In running order. "Intermission after" goes with its scene if you move it.</p><ul class="plain card">';
+ h+=sh.scenes.map(function(s,i){var cnt=0;sh.props.forEach(function(p){p.uses.forEach(function(u){if(u.scene===s.id)cnt++})});
+  return '<li data-scene="'+s.id+'"><div class="row"><input class="grow" type="text" maxlength="40" aria-label="Name of scene '+(i+1)+'" data-label="'+s.id+'" data-fk="sl:'+s.id+'" data-saved="'+esc(s.label)+'" value="'+esc(s.label)+'">'+
+  '<button type="button" data-act="up" data-id="'+s.id+'" data-fk="up:'+s.id+'" aria-label="Move '+esc(s.label)+' earlier"'+(i===0?' disabled':'')+'>Up</button>'+
+  '<button type="button" data-act="down" data-id="'+s.id+'" data-fk="dn:'+s.id+'" aria-label="Move '+esc(s.label)+' later"'+(i===sh.scenes.length-1?' disabled':'')+'>Down</button>'+
+  '<button type="button" data-act="insert" data-id="'+s.id+'" data-fk="in:'+s.id+'" aria-label="Insert a scene after '+esc(s.label)+'">Insert after</button>'+
+  '<button type="button" class="bad" data-act="delscene" data-id="'+s.id+'" aria-label="Delete '+esc(s.label)+'">Delete</button></div>'+
+  '<div class="row"><label class="check"><input type="checkbox" data-inter="'+s.id+'" data-fk="it:'+s.id+'"'+(s.inter?' checked':'')+(i===sh.scenes.length-1?' disabled':'')+'><span>Intermission after</span></label><span class="mute">'+plural(cnt,'prop entry','prop entries')+'</span></div></li>'}).join('');
+ h+='</ul><button type="button" class="pri" data-act="addscene">Add scene at the end</button><p class="err" id="sceneerr" role="alert"></p>';
+ $('v-scenes').innerHTML=h;
+
+ /* props */
+ var pos={};sh.scenes.forEach(function(s,i){pos[s.id]=i});
+ h='<div class="row"><h2 class="grow">Props ('+sh.props.length+')</h2><button type="button" class="pri" data-act="addprop">Add prop</button></div><label for="filter">Find a prop</label><input id="filter" type="text" data-fk="filter" value="'+esc(filter)+'">';
+ h+=sh.props.map(function(p){
+  var uses=p.uses.map(function(u,k){return {u:u,k:k}}).sort(function(a,b){return pos[a.u.scene]-pos[b.u.scene]||a.u.unit-b.u.unit||a.k-b.k});
+  return '<div class="card prop" id="prop-'+p.id+'" data-name="'+esc(p.name.toLowerCase())+'"><div class="row"><h3 class="grow">'+esc(p.name)+(p.qty>1?' × '+p.qty:'')+' <span class="badge'+(p.status==='find'?' no':'')+'">'+STATUS[p.status]+'</span></h3><button type="button" data-act="editprop" data-id="'+p.id+'" data-fk="ep:'+p.id+'">Edit</button><button type="button" class="bad" data-act="delprop" data-id="'+p.id+'">Delete</button></div>'+
+  (p.note?'<p>'+esc(p.note)+'</p>':'')+(p.from?'<p class="mute">From '+esc(p.from)+(p.due?', return by '+niceDate(p.due):'')+(p.returned?' (returned)':'')+'</p>':'')+(p.per?'<p class="mute">Uses '+p.per+' per performance, '+p.stock+' on hand</p>':'')+
+  (uses.length?'<ul class="plain">'+uses.map(function(x){var u=x.u;return '<li class="row"><span class="grow"><strong>'+esc(sh.scenes[pos[u.scene]].label)+'</strong>'+(p.qty>1?' · #'+u.unit:'')+': '+esc(placeText(tok(u.s),u.s.a))+' → '+esc(u.e.t==='ON'?'Left on stage':placeText(tok(u.e),u.e.a))+'</span><button type="button" data-act="edituse" data-id="'+p.id+'" data-use="'+u.id+'" data-fk="eu:'+u.id+'">Edit</button><button type="button" class="bad" data-act="deluse" data-id="'+p.id+'" data-use="'+u.id+'" aria-label="Remove '+esc(p.name)+' from '+esc(sh.scenes[pos[u.scene]].label)+'">Remove</button></li>'}).join('')+'</ul>':'<p class="mute">Not used in any scene yet.</p>')+
+  '<button type="button" data-act="adduse" data-id="'+p.id+'" data-fk="au:'+p.id+'"'+(sh.scenes.length?'':' disabled')+'>Add to a scene</button></div>';
+ }).join('');
+ $('v-props').innerHTML=h;applyFilter();
+
+ /* preset */
+ var groups=[['L','Stage left table'],['R','Stage right table'],['ON','Preset on stage']];
+ var actors=new Map();c.preset.forEach(function(x){if(x.loc.charAt(0)==='A'&&!actors.has(x.loc))actors.set(x.loc,x.name)});
+ actors.forEach(function(name,loc){groups.push([loc,'Carried by '+name])});
+ groups.push(['OFF','Waits off stage (set on stage later, see running sheet)']);
+ var ids=c.preset.map(function(x){return 'p|'+x.pid+'|'+x.unit+'|'+x.loc}),ti=tickInfo(sh,ids);
+ var finished=Object.prototype.hasOwnProperty.call(sh.done,sh.perf);
+ var opts='';for(var i=1;i<=sh.perfs;i++)opts+='<option value="'+i+'"'+(i===sh.perf?' selected':'')+'>Performance '+i+(sh.done[i]?' (finished)':'')+'</option>';
+ function perfbar(key){return '<div class="card noprint"><div class="row"><div class="grow"><label for="perfsel-'+key+'">Ticks belong to</label><select class="perfsel" id="perfsel-'+key+'" data-fk="perfsel">'+opts+'</select></div>'+(finished?'<button type="button" data-act="reopen">Reopen performance '+sh.perf+'</button>':'<button type="button" class="pri" data-act="finish">Finish performance '+sh.perf+'</button>')+'</div><p class="mute">'+(finished?'Finished: its ticks are kept and locked.':'Finishing locks these ticks, takes one performance of consumables off your stock and opens the next one with empty boxes.')+'</p></div>'}
+ function ticked(info,id,label){return '<td class="tk">'+tickBox(id,info.t[id]===true,label).replace('<input ','<input '+(finished?'disabled ':''))+'</td>'}
+ var ti2;
+ h=printHead(sh,'preset for top of show')+sheetHead('Preset for top of show','preset')+perfbar('preset')+'<p><strong class="count">'+ti.text+'</strong></p>';
+ groups.forEach(function(g){
+  var rows=c.preset.filter(function(x){return x.loc===g[0]}).map(function(x){var p=findProp(sh,x.pid),name=propName(p,x.unit),id='p|'+x.pid+'|'+x.unit+'|'+x.loc;
+   return '<tr'+(ti.t[id]?' class="done"':'')+'>'+ticked(ti,id,name)+'<td class="what">'+esc(name)+'</td><td>'+(p.status!=='ready'?'<span class="badge'+(p.status==='find'?' no':'')+'">'+STATUS[p.status]+'</span> ':'')+esc(p.note)+'</td></tr>'});
+  if(rows.length)h+=table(g[1]+' ('+rows.length+')',['Set','Prop','Note'],rows);
+ });
+ if(!c.preset.length)h+='<p class="mute">Nothing to preset until props are added to scenes.</p>';
+ $('v-preset').innerHTML=h;
+
+ /* run */
+ var rids=c.moves.map(function(m){return 'm|'+m.key});ti2=tickInfo(sh,rids);
+ h=printHead(sh,'running sheet')+sheetHead('Running sheet','run')+perfbar('run')+'<p><strong class="count">'+ti2.text+'</strong> · '+c.counts.unassigned+' with nobody assigned · '+plural(c.counts.quick,'quick cross','quick crosses')+'</p>';
+ var by=new Map();c.moves.forEach(function(m){if(!by.has(m.a))by.set(m.a,[]);by.get(m.a).push(m)});
+ by.forEach(function(list,a){
+  var cap=a<0?'Waiting off stage: set on before its scene':'After '+lab(sh,a)+(sh.scenes[a].inter&&a<sh.scenes.length-1?' (intermission)':'');
+  h+=table(cap,['Done','Pick up and take','When','Who'],list.map(function(m){var p=findProp(sh,m.pid),name=propName(p,m.unit),id='m|'+m.key;
+   return '<tr class="move'+(ti2.t[id]?' done':'')+'">'+ticked(ti2,id,name)+'<td class="what"><strong>'+esc(name)+'</strong>'+(m.quick?' <span class="badge no">Quick cross</span>':'')+'<br>'+(m.kind==='strike'?'Strike: ':m.kind==='set'?'Set: ':m.kind==='fresh'?'Fresh one: ':'')+esc(moveWhat(m))+'</td><td>'+esc(moveNeed(sh,m))+'<br><span class="mute">'+esc(moveWindow(sh,m))+'</span></td><td><input type="text" class="whoblank" maxlength="40" list="people" placeholder="who?" aria-label="Who moves '+esc(name)+'" data-who="'+esc(m.key)+'" data-fk="w:'+esc(m.key)+'" data-saved="'+esc(m.who)+'" value="'+esc(m.who)+'"></td></tr>'}));
+ });
+ if(!c.moves.length)h+='<p class="mute">No moves needed with what is entered.</p>';
+ $('v-run').innerHTML=h;
+
+ /* reset */
+ var sids=c.reset.map(function(r){return 'r|'+r.pid+'|'+r.unit+'|'+r.from+'>'+r.to});ti2=tickInfo(sh,sids);
+ h=printHead(sh,'reset after the show')+sheetHead('Reset after the show','reset')+perfbar('reset')+'<p><strong class="count">'+ti2.text+'</strong></p>';
+ if(c.reset.length)h+=table('Put back to opening places ('+c.reset.length+')',['Done','Prop','From','Back to'],c.reset.map(function(r,i){var p=findProp(sh,r.pid),name=propName(p,r.unit);
+  var from=r.from==='STOCK'?'A new one from spares':r.from==='X'?'Used up: replace it':r.from==='U'?'Unknown: go and find it':placeText(r.from,r.fromName);
+  return '<tr'+(ti2.t[sids[i]]?' class="done"':'')+'>'+ticked(ti2,sids[i],name)+'<td class="what">'+esc(name)+'</td><td data-l="From">'+esc(from)+'</td><td data-l="Back to">'+esc(r.to==='OFF'?'Off stage':placeText(r.to,r.toName))+'</td></tr>'}));
+ else h+='<p class="mute">Nothing has to move back.</p>';
+ $('v-reset').innerHTML=h;
+
+ /* buy */
+ h=printHead(sh,'buy and return')+sheetHead('Buy and return','buy');
+ h+='<div class="card noprint"><label class="check"><input type="checkbox" id="usereh" data-fk="usereh"'+(sh.useReh?' checked':'')+'><span>Count rehearsals too</span></label><label for="rehleft">Rehearsals left that use things up</label><input id="rehleft" type="text" inputmode="numeric" data-fk="rehleft" data-saved="'+sh.rehLeft+'" value="'+sh.rehLeft+'"><p class="err" id="reherr" role="alert"></p><p class="mute">Count this down yourself after each rehearsal, and recount your stock.</p></div>';
+ h+='<p id="buyrule">To buy = per performance × '+plural(c.remaining,'performance')+' left'+(sh.useReh?' + '+plural(sh.rehLeft,'rehearsal'):'')+' − on hand (never below 0).</p>';
+ if(c.buy.length)h+=table('Consumables',['Prop','Per performance × uses','On hand','To buy'],c.buy.map(function(b){var p=findProp(sh,b.pid);
+  return '<tr class="buyrow"><td><strong>'+esc(p.name)+'</strong></td><td>'+b.per+' × '+b.uses+' = '+b.need+' needed</td><td>'+b.stock+' on hand (covers '+plural(b.covers,'performance')+')</td><td><strong>Buy '+b.buy+'</strong></td></tr>'}));
+ else h+='<p class="mute">No prop is marked as used up per performance.</p>';
+ if(ret.list.length)h+=table('Borrowed, to give back',['Prop','From','Return by',''],ret.list.map(function(r){var p=findProp(sh,r.pid);
+  var when=r.days===null?'No date set':niceDate(r.due)+' · '+(r.days<0?'<strong class="err">'+plural(-r.days,'day')+' overdue</strong>':r.days===0?'<strong>today</strong>':'in '+plural(r.days,'day'))+(r.due<sh.opening?' <span class="badge no">before opening</span>':'');
+  return '<tr class="retrow"><td><strong>'+esc(p.name)+'</strong></td><td>'+esc(p.from||'(not written down)')+'</td><td>'+when+'</td><td class="noprint"><button type="button" data-act="returned" data-id="'+p.id+'">Mark returned</button></td></tr>'}));
+ else h+='<p class="mute">Nothing borrowed is waiting to go back.</p>';
+ $('v-buy').innerHTML=h;
+
+ if(fk){var el=Array.prototype.filter.call(document.querySelectorAll('[data-fk]'),function(x){return x.getAttribute('data-fk')===fk&&x.offsetParent!==null})[0];
+  if(el){el.focus({preventScroll:true});if(val!==null&&el.type==='text'){el.value=val;try{el.setSelectionRange(sel[0],sel[1])}catch(e){}}}}
+ window.scrollTo(window.scrollX,sy);
+ rendering=false;
+}
+function applyFilter(){var f=filter.trim().toLowerCase();document.querySelectorAll('#v-props .prop').forEach(function(d){d.hidden=!!f&&d.getAttribute('data-name').indexOf(f)<0})}
+
+/* ---- dialogs ---- */
+function err(d,key,msg){var e=d.querySelector('[data-e="'+key+'"]');if(e)e.textContent=msg||'';}
+function clearErr(d){d.querySelectorAll('.err').forEach(function(e){e.textContent=''})}
+document.querySelectorAll('dialog').forEach(function(d){
+ d.addEventListener('input',function(){clearErr(d)});
+ d.querySelectorAll('[data-close]').forEach(function(b){b.addEventListener('click',function(){d.close()})});
+});
+var confirmFn=null;
+function ask(text,yes,fn){$('c-text').textContent=text;$('c-yes').textContent=yes;confirmFn=fn;lastAt=performance.now();lastTick=false;$('d-confirm').showModal()}
+$('c-yes').addEventListener('click',function(){if(!guard('yes'))return;$('d-confirm').close();var f=confirmFn;confirmFn=null;if(f){var m=f();if(m)say(m)}});
+function say(m){$('iomsg').textContent=m;var r=$('savewarn');r.hidden=false;r.textContent=m;r.scrollIntoView({block:'center'})}
+function num(d,id,key,min,max){var v=$(id).value.trim();if(!/^\d+$/.test(v)||+v<min||+v>max){err(d,key,'Enter a whole number from '+min+' to '+max+'.');return null}return +v}
+function dateVal(d,id,key,required){
+ var el=$(id),v=el.value;
+ if(el.validity.badInput){err(d,key,'That is not a real date.');return null}
+ if(!v){if(required){err(d,key,'Enter a date.');return null}return ''}
+ if(!validDate(v)){err(d,key,'Use a real date between 2000 and 2100.');return null}
+ return v;
+}
+var ctx={};
+function openShow(id){
+ var d=$('d-show'),sh=id&&showById(state,id);ctx={show:id};clearErr(d);
+ $('h-show').textContent=sh?'Edit show':'New show';
+ $('s-title').value=sh?sh.title:'';$('s-open').value=sh?sh.opening:'';$('s-perfs').value=sh?sh.perfs:'';
+ $('s-acts').hidden=!!sh;$('s-a1').value='';$('s-a2').value='';
+ d.showModal();
+}
+$('d-show').querySelector('form').addEventListener('submit',function(e){
+ e.preventDefault();var d=$('d-show');clearErr(d);
+ var title=$('s-title').value.trim();if(!title)err(d,'title','Give the show a title.');
+ var opening=dateVal(d,'s-open','opening',true),perfs=num(d,'s-perfs','perfs',1,500),a1=0,a2=0;
+ if(!ctx.show){a1=num(d,'s-a1','a1',1,30);a2=num(d,'s-a2','a2',0,30)}
+ if(!title||opening===null||perfs===null||a1===null||a2===null)return;
+ if(!guard('saveshow'))return;
+ var m;
+ if(ctx.show)m=commit(ctx.show,function(sh){
+  if(Object.keys(sh.done).some(function(n){return +n>perfs}))return 'Performance '+Math.max.apply(null,Object.keys(sh.done).map(Number))+' is already finished, so there cannot be fewer than that.';
+  sh.title=title;sh.opening=opening;sh.perfs=perfs;sh.perf=Math.min(sh.perf,perfs);
+  Object.keys(sh.ticks).forEach(function(n){if(+n>perfs)delete sh.ticks[n]});
+ });
+ else{var id=uid();m=commit(null,function(x,st){
+  if(st.shows.length>=10)return 'You can keep 10 shows. Delete one first (download a backup before you do).';
+  var scenes=[];[a1,a2].forEach(function(n,act){for(var i=1;i<=n;i++)scenes.push({id:uid(),label:'Act '+(act+1)+' Scene '+i,inter:act===0&&i===n&&a2>0})});
+  st.shows.push({id:id,title:title,opening:opening,perfs:perfs,rehLeft:0,useReh:false,sample:false,perf:1,scenes:scenes,props:[],assign:{},done:{},ticks:{}});st.cur=id;
+ });if(!m){tab='props';render()}}
+ if(m)err(d,'all',m);else d.close();
+});
+function openProp(pid){
+ var d=$('d-prop'),sh=show(),p=pid&&findProp(sh,pid);ctx={show:sh.id,prop:pid};clearErr(d);
+ $('h-prop').textContent=p?'Edit prop':'Add prop';
+ $('p-status').innerHTML=Object.keys(STATUS).map(function(k){return '<option value="'+k+'">'+STATUS[k]+'</option>'}).join('');
+ $('p-name').value=p?p.name:'';$('p-qty').value=p?p.qty:1;$('p-status').value=p?p.status:'find';$('p-note').value=p?p.note:'';
+ $('p-from').value=p?p.from:'';$('p-due').value=p?p.due:'';$('p-per').value=p?p.per:0;$('p-stock').value=p?p.stock:0;
+ d.showModal();
+}
+$('d-prop').querySelector('form').addEventListener('submit',function(e){
+ e.preventDefault();var d=$('d-prop');clearErr(d);
+ var name=$('p-name').value.trim();if(!name)err(d,'name','Give the prop a name.');
+ var qty=num(d,'p-qty','qty',1,99),per=num(d,'p-per','per',0,99),stock=num(d,'p-stock','stock',0,9999),due=dateVal(d,'p-due','due',false);
+ if(!name||qty===null||per===null||stock===null||due===null)return;
+ if(!guard('saveprop'))return;
+ var v={name:name,qty:qty,status:$('p-status').value,note:$('p-note').value.trim(),from:$('p-from').value.trim(),due:due,per:per,stock:stock};
+ var m=commit(ctx.show,function(sh){
+  var p;
+  if(ctx.prop){p=findProp(sh,ctx.prop);if(!p)return 'That prop has been deleted.';if(p.from!==v.from||p.due!==v.due)p.returned=false}
+  else{p={id:uid(),returned:false,uses:[]};sh.props.push(p)}
+  for(var k in v)p[k]=v[k];
+ });
+ if(m)err(d,'all',m);else d.close();
+});
+var STARTS=['L','R','ON','A'],ENDS=['L','R','ON','A','X','U'];
+function optionText(t){return t==='A'?'Carried by an actor':t==='ON'?'On stage':PLACE[t]}
+function useDefaults(sh,p,sceneId,unit){
+ var pos={};sh.scenes.forEach(function(s,i){pos[s.id]=i});
+ var prev=p.uses.filter(function(u){return u.unit===unit&&pos[u.scene]<pos[sceneId]}).sort(function(a,b){return pos[a.scene]-pos[b.scene]}).pop();
+ var st=prev&&STARTS.indexOf(prev.e.t)>=0?prev.e:{t:'L',a:''};
+ return {s:st,e:st};
+}
+function syncActors(){$('u-sawrap').hidden=$('u-s').value!=='A';$('u-eawrap').hidden=$('u-e').value!=='A'}
+function openUse(pid,useId,sceneId,unit){
+ var d=$('d-use'),sh=show(),p=findProp(sh,pid),u=useId&&p.uses.filter(function(x){return x.id===useId})[0];ctx={show:sh.id,prop:pid,use:useId};clearErr(d);
+ var used=new Set(p.uses.map(function(x){return x.scene}));
+ sceneId=u?u.scene:sceneId||(sh.scenes.filter(function(s){return !used.has(s.id)})[0]||sh.scenes[0]).id;unit=u?u.unit:unit||1;
+ $('h-use').textContent=p.name+(u?': edit scene entry':': add to a scene');
+ $('u-scene').innerHTML=sh.scenes.map(function(s){return '<option value="'+s.id+'">'+esc(s.label)+'</option>'}).join('');
+ $('u-unit').innerHTML=Array.from({length:p.qty},function(_,i){return '<option value="'+(i+1)+'">#'+(i+1)+'</option>'}).join('');
+ $('u-unitwrap').hidden=p.qty<2;
+ $('u-s').innerHTML=STARTS.map(function(t){return '<option value="'+t+'">'+optionText(t)+'</option>'}).join('');
+ $('u-e').innerHTML=ENDS.map(function(t){return '<option value="'+t+'">'+(t==='ON'?'Left on stage':t==='A'?'With an actor':optionText(t))+'</option>'}).join('');
+ $('u-scene').value=sceneId;$('u-unit').value=unit;
+ var v=u||useDefaults(sh,p,sceneId,unit);
+ $('u-s').value=v.s.t;$('u-sa').value=v.s.a;$('u-e').value=v.e.t;$('u-ea').value=v.e.a;syncActors();
+ if(!d.open)d.showModal();
+}
+$('u-s').addEventListener('change',syncActors);$('u-e').addEventListener('change',syncActors);
+$('d-use').querySelector('form').addEventListener('submit',function(e){
+ e.preventDefault();var d=$('d-use');clearErr(d);
+ var next=e.submitter&&e.submitter.value==='next';
+ var s={t:$('u-s').value,a:$('u-s').value==='A'?$('u-sa').value.trim():''},en={t:$('u-e').value,a:$('u-e').value==='A'?$('u-ea').value.trim():''};
+ var bad=false;
+ if(s.t==='A'&&!s.a){err(d,'sa','Which actor?');bad=true}
+ if(en.t==='A'&&!en.a){err(d,'ea','Which actor?');bad=true}
+ if(bad)return;
+ if(!guard('saveuse'))return;
+ var scene=$('u-scene').value,unit=+$('u-unit').value,c=ctx;
+ var m=commit(c.show,function(sh){
+  var p=findProp(sh,c.prop);if(!p)return 'That prop has been deleted.';
+  if(c.use){var u=p.uses.filter(function(x){return x.id===c.use})[0];if(!u)return 'That entry has been removed.';u.scene=scene;u.unit=unit;u.s=s;u.e=en}
+  else p.uses.push({id:uid(),scene:scene,unit:unit,s:s,e:en});
+ });
+ if(m){err(d,'all',m);return}
+ if(next){
+  var sh=showById(state,c.show),i=sh.scenes.map(function(x){return x.id}).indexOf(scene);
+  if(i<sh.scenes.length-1){openUse(c.prop,null,sh.scenes[i+1].id,unit);err($('d-use'),'all','Saved. Now '+sh.scenes[i+1].label+'.');return}
+ }
+ d.close();
+});
+
+/* ---- actions ---- */
+function pruneAssign(sh,useIds){Object.keys(sh.assign).forEach(function(k){if(useIds.has(k.split('|')[1]))delete sh.assign[k]})}
+function actions(act,b){
+ var sh=show(),id=b.getAttribute('data-id'),m='';
+ var sid=sh&&sh.id;
+ if(act==='newshow')return openShow(null);
+ if(act==='editshow')return openShow(sid);
+ if(act==='addprop')return openProp(null);
+ if(act==='editprop')return openProp(id);
+ if(act==='adduse')return openUse(id,null);
+ if(act==='edituse')return openUse(id,b.getAttribute('data-use'));
+ if(act==='goprop'){tab='props';filter='';render();var el=$('prop-'+id);if(el)el.scrollIntoView();return}
+ if(act==='print'){document.body.setAttribute('data-print',b.getAttribute('data-v'));window.print();return}
+ if(act==='export')return doExport();
+ if(act==='import'){$('file').value='';$('file').click();return}
+ if(act==='closereport'){report=null;render();return}
+ if(act==='delshow')return ask('Delete "'+sh.title+'" with all its scenes, props and ticks?','Delete show',function(){return commit(null,function(x,st){st.shows=st.shows.filter(function(s){return s.id!==sid})},{undo:'Show deleted.'})});
+ if(!guard(act+':'+(id||'')+(b.getAttribute('data-use')||'')))return;
+ if(act==='undo'){if(undoSnap){state=undoSnap.state;undoSnap=null;report=null;freshSamples();save();render()}return}
+ if(act==='clearsample'){m=commit(null,function(x,st){st.shows=st.shows.filter(function(s){return !s.sample})},{undo:'Sample data cleared.'})}
+ else if(act==='up'||act==='down')m=commit(sid,function(s){var i=s.scenes.map(function(x){return x.id}).indexOf(id),j=act==='up'?i-1:i+1;if(i<0||j<0||j>=s.scenes.length)return;var t=s.scenes[i];s.scenes[i]=s.scenes[j];s.scenes[j]=t},{report:'Scene order changed',undo:'Scene moved.'});
+ else if(act==='addscene'||act==='insert')m=commit(sid,function(s){var i=act==='insert'?s.scenes.map(function(x){return x.id}).indexOf(id)+1:s.scenes.length;var k=s.scenes.length+1,used=new Set(s.scenes.map(function(x){return x.label}));while(used.has('New scene '+k))k++;s.scenes.splice(i,0,{id:uid(),label:'New scene '+k,inter:false})},{report:'Scene added',undo:'Scene added.'});
+ else if(act==='delscene'){var sc=sh.scenes.filter(function(x){return x.id===id})[0],n=0;sh.props.forEach(function(p){p.uses.forEach(function(u){if(u.scene===id)n++})});
+  return ask('Delete "'+sc.label+'"? '+(n?plural(n,'prop entry','prop entries')+' in this scene will be removed.':'No props are entered in it.'),'Delete scene',function(){return commit(sid,function(s){var gone=new Set();s.props.forEach(function(p){p.uses.forEach(function(u){if(u.scene===id)gone.add(u.id)});p.uses=p.uses.filter(function(u){return u.scene!==id})});s.scenes=s.scenes.filter(function(x){return x.id!==id});pruneAssign(s,gone)},{report:'Scene deleted',undo:'Scene deleted.'})});}
+ else if(act==='delprop'){var p=findProp(sh,id);return ask('Delete "'+p.name+'" and its '+plural(p.uses.length,'scene entry','scene entries')+'?','Delete prop',function(){return commit(sid,function(s){var x=findProp(s,id);if(!x)return;pruneAssign(s,new Set(x.uses.map(function(u){return u.id})));s.props=s.props.filter(function(y){return y.id!==id})},{undo:'Prop deleted.'})});}
+ else if(act==='deluse'){var use=b.getAttribute('data-use');m=commit(sid,function(s){var x=findProp(s,id);if(!x)return;x.uses=x.uses.filter(function(u){return u.id!==use});pruneAssign(s,new Set([use]))},{undo:'Scene entry removed.'})}
+ else if(act==='finish')m=commit(sid,function(s){
+   if(s.done[s.perf])return;var took={};s.props.forEach(function(p){if(p.per>0){var t=Math.min(p.stock,p.per);p.stock-=t;took[p.id]=t}});s.done[s.perf]=took;
+   for(var i=1;i<=s.perfs;i++){var n=(s.perf-1+i)%s.perfs+1;if(!s.done[n]){s.perf=n;break}}
+  },{undo:'Performance '+sh.perf+' finished.'});
+ else if(act==='reopen')m=commit(sid,function(s){var took=s.done[s.perf];if(!took)return;s.props.forEach(function(p){if(took[p.id])p.stock=Math.min(9999,p.stock+took[p.id])});delete s.done[s.perf]},{undo:'Performance '+sh.perf+' reopened.'});
+ else if(act==='returned')m=commit(sid,function(s){var x=findProp(s,id);if(x)x.returned=true},{undo:'Marked as returned.'});
+ if(m){if(act==='addscene'||act==='insert')$('sceneerr').textContent=m;else say(m)}
+}
+document.addEventListener('click',function(e){
+ var b=e.target.closest('button');if(!b||b.closest('dialog')||b.closest('#feedback'))return;
+ if(b.hasAttribute('data-tab')){tab=b.getAttribute('data-tab');render();return}
+ var a=b.getAttribute('data-act');if(a)actions(a,b);
+});
+function saveField(el){
+ if(rendering||!el.isConnected||el.value===el.getAttribute('data-saved'))return;
+ var sh=show(),v=el.value.trim(),m='';if(!sh)return;
+ if(el.hasAttribute('data-who')){var k=el.getAttribute('data-who');if(v===el.getAttribute('data-saved'))return;el.setAttribute('data-saved',el.value);m=commit(sh.id,function(s){if(v)s.assign[k]=v;else delete s.assign[k]})}
+ else if(el.hasAttribute('data-label')){var id=el.getAttribute('data-label');if(!v){$('sceneerr').textContent='A scene needs a name. The old one is kept.';el.value=el.getAttribute('data-saved');return}el.setAttribute('data-saved',el.value);m=commit(sh.id,function(s){s.scenes.forEach(function(x){if(x.id===id)x.label=v})})}
+ else if(el.id==='rehleft'){if(!/^\d+$/.test(v)||+v>500){$('reherr').textContent='Enter a whole number from 0 to 500. The sheet still uses '+sh.rehLeft+'.';return}el.setAttribute('data-saved',el.value);m=commit(sh.id,function(s){s.rehLeft=+v})}
+ if(m)say(m);
+}
+function isField(t){return t.hasAttribute&&(t.hasAttribute('data-who')||t.hasAttribute('data-label')||t.id==='rehleft')}
+document.addEventListener('focusout',function(e){if(isField(e.target))saveField(e.target)});
+document.addEventListener('keydown',function(e){if(e.key==='Enter'&&isField(e.target)){e.preventDefault();saveField(e.target)}});
+document.addEventListener('input',function(e){
+ if(e.target.id==='filter'){filter=e.target.value;applyFilter()}
+ if(e.target.id==='rehleft')$('reherr').textContent='';
+ if(e.target.hasAttribute&&e.target.hasAttribute('data-label'))$('sceneerr').textContent='';
+});
+document.addEventListener('change',function(e){
+ var t=e.target,sh=show();if(!sh||t.closest('dialog')||t.closest('#feedback'))return;
+ var m='';
+ if(t.id==='showsel'){report=null;undoSnap=null;var v=t.value;m=commit(null,function(x,st){st.cur=v})}
+ else if(isField(t))saveField(t);
+ else if(t.classList.contains('perfsel')){var n=+t.value;m=commit(sh.id,function(s){s.perf=n},{keepSample:true})}
+ else if(t.hasAttribute('data-tick')){
+  var id=t.getAttribute('data-tick'),on=t.checked;
+  if(!guard('tick:'+id,true)){t.checked=!on;return}
+  m=commit(sh.id,function(s){if(s.done[s.perf])return 'That performance is finished.';var o=s.ticks[s.perf]||(s.ticks[s.perf]={});if(on)o[id]=true;else delete o[id]});
+ }
+ else if(t.hasAttribute('data-inter')){var sc=t.getAttribute('data-inter'),val=t.checked;
+  if(!guard('inter:'+sc)){t.checked=!val;return}
+  m=commit(sh.id,function(s){s.scenes.forEach(function(x){if(x.id===sc)x.inter=val})},{report:val?'Intermission added':'Intermission removed'});}
+ else if(t.id==='usereh'){var c=t.checked;if(!guard('usereh')){t.checked=!c;return}m=commit(sh.id,function(s){s.useReh=c})}
+ if(m)say(m);
+});
+
+/* ---- backup ---- */
+function doExport(){
+ refreshDay();
+ var blob=new Blob([JSON.stringify(state)],{type:'application/json'}),a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);a.download='offstage-left-backup-'+TODAY+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+ $('iomsg').textContent='Backup downloaded.';
+}
+$('file').addEventListener('change',function(){
+ var f=this.files[0];if(!f)return;$('iomsg').textContent='';
+ if(f.size>30e6){$('iomsg').textContent='Not restored: that file is too big to be a backup from this app. Nothing changed.';return}
+ var r=new FileReader();
+ r.onload=function(){
+  var next;
+  try{var raw=JSON.parse(r.result);if(!raw||raw.app!=='offstage-left'||raw.v!==1)fail('it is not an Offstage Left backup');next=cleanState(raw)}
+  catch(e){$('iomsg').textContent='Not restored: '+(e instanceof SyntaxError?'the file is not readable JSON':e.message)+'. Nothing changed.';return}
+  ask('Replace the '+plural(state.shows.length,'show')+' on this device with the '+plural(next.shows.length,'show')+' in this file?','Replace',function(){
+   var prev=state;state=next;freshSamples();report=null;undoSnap={state:prev,label:'Backup restored.'};save();render();$('iomsg').textContent='Restored.';return ''});
+ };
+ r.onerror=function(){$('iomsg').textContent='Could not read that file. Nothing changed.'};
+ r.readAsText(f);
+});
+window.addEventListener('afterprint',function(){document.body.removeAttribute('data-print')});
+window.addEventListener('beforeprint',function(){if(!document.body.getAttribute('data-print'))document.body.setAttribute('data-print',['preset','run','reset','buy','check'].indexOf(tab)>=0?tab:'all')});
+window.addEventListener('focus',refreshDay);document.addEventListener('visibilitychange',refreshDay);setInterval(refreshDay,30000);
+window.addEventListener('storage',function(e){if(e.key===KEY){undoSnap=null;report=null;load();render()}});
+
+load();render();
+})();
+</script>

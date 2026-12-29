@@ -1,0 +1,40 @@
+// Loads the logic block straight out of app.html and replays scenarios from stdin.
+const fs=require('fs'),path=require('path');
+const html=fs.readFileSync(path.join(__dirname,'..','app.html'),'utf8');
+const src=html.split('/*LOGIC-START*/')[1].split('/*LOGIC-END*/')[0];
+const L=new Function(src+'\nreturn {act,view,validate,emptyState,sampleState,clearSample,hasSample,plotHistory,personHistory,activePlots};')();
+function translate(s,e){ // names and labels -> ids ('?' when there is no such thing)
+  const plot=l=>(L.activePlots(s).find(p=>p.label.toLowerCase()===String(l).toLowerCase())||{id:'?'}).id;
+  const person=n=>(s.people.find(p=>p.name===n)||{id:'?'}).id;
+  const o=Object.assign({},e);
+  if(['editPlot','retirePlot'].includes(e.type))o.id=plot(e.plot);
+  if(e.type==='addGardener')o.plotId=plot(e.plot);
+  if(e.type==='offer'){o.plotId=plot(e.plot);o.personId=person(e.person)}
+  if(e.type==='outcome'){const id=plot(e.plot);o.offerId=(s.offers.find(x=>!x.outcome&&x.plotId===id)||{id:'?'}).id}
+  if(['editPerson','hold','release','removePerson','giveUp','editGardener','logHours','renew'].includes(e.type))o.id=person(e.person);
+  return o}
+function entry(h){if(h.kind==='offered')return [h.kind,h.pos,h.made,h.replyBy,h.passed.map(x=>[x.name,x.pos,x.code,x.info])];
+  if(['accepted','declined','noreply','withdrawn'].includes(h.kind))return [h.kind,h.moved===undefined?null:h.moved];return [h.kind]}
+function canon(s,today){
+  const v=L.view(s,today),byId=(l,i)=>l.find(x=>x.id===i);
+  return {season:s.settings.season,
+    plots:v.plots.map(x=>[x.plot.label,x.plot.size,x.state,x.plot.openSince,x.gardener?x.gardener.name:null,x.offer?[byId(s.people,x.offer.personId).name,x.offer.made,x.offer.replyBy,x.lapsed]:null]),
+    queue:v.queue.map(x=>[x.person.name,x.pos,x.initials,x.person.hold?x.person.hold.reason:null,x.offer?byId(s.plots,x.offer.plotId).label:null]),
+    sugg:v.suggestions.map(g=>[g.plot.label,g.person?g.person.name:null,g.pos,g.passed.map(x=>[x.name,x.pos,x.code,x.info])]),
+    live:v.live.map(x=>[x.plot.label,x.person.name,x.lapsed]),
+    gardeners:v.gardeners.map(g=>[g.person.name,g.plot.label,g.person.fee,g.person.paidOn,g.person.reqQ,g.logged,g.short,g.owes,g.renewed]),
+    totals:['open','offer','gardened','waiting','held','lapsed','notRenewed','owing','owed','short'].map(k=>v.totals[k]),
+    plotHistory:s.plots.map(p=>L.plotHistory(s,p.id).map(entry)),
+    personHistory:s.people.map(p=>[p.name,L.personHistory(s,p.id).map(entry)])}}
+const out=[];
+for(const sc of JSON.parse(fs.readFileSync(0,'utf8'))){
+  let s=L.emptyState(sc.start),stack=[];const steps=[];
+  for(const [e,today] of sc.steps){
+    let ok=true;
+    if(e.type==='undo'){if(stack.length)s=stack.pop();else ok=false}
+    else try{const n=L.act(s,translate(s,e),today);stack.push(s);if(stack.length>30)stack.shift();s=n}catch(x){if(!x.bad)throw x;ok=false}
+    let roundtrip=true;try{roundtrip=JSON.stringify(L.validate(JSON.parse(JSON.stringify(s))))===JSON.stringify(L.validate(L.validate(s)))&&JSON.stringify(canon(L.validate(s),today))===JSON.stringify(canon(s,today))}catch(x){roundtrip=x.message}
+    steps.push({ok,roundtrip,view:canon(s,today)});
+  }
+  out.push(steps)}
+process.stdout.write(JSON.stringify(out));

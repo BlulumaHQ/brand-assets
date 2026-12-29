@@ -1,0 +1,1011 @@
+<style>
+:root{--font:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--bg:#f6f6f4;--card:#fff;--ink:#1b1d1f;--mute:#53585e;--line:#d5d7d9;--edge:#7b8187;--accent:#23404f;--accent-ink:#fff;--warn-bg:#fff4d6;--warn-ink:#5c4400;--bad:#a11b1b;--ok:#17603a;--focus:#1a5fd0;--radius:8px}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--font)}
+#dr{max-width:1100px;margin:0 auto;padding:16px;overflow-wrap:anywhere}
+h1{font-size:28px;margin:0}
+h2{font-size:21px;margin:22px 0 10px}
+h3{font-size:18px;margin:0}
+h4{font-size:15px;margin:12px 0 4px}
+p{margin:6px 0}
+.mute{color:var(--mute);font-size:14px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;min-width:44px;padding:8px 14px;border:1px solid var(--edge);border-radius:var(--radius);background:var(--card);cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+button.danger{color:var(--bad);border-color:var(--bad)}
+button:disabled{opacity:.55;cursor:default}
+input,select,textarea{min-height:44px;width:100%;padding:8px 10px;border:1px solid var(--edge);border-radius:var(--radius);background:var(--card)}
+input[type=checkbox],input[type=radio]{width:22px;height:22px;min-height:0;margin:0 8px 0 0;flex:none}
+textarea{min-height:120px}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+label{display:block;font-size:14px;font-weight:600;margin:10px 0 0}
+label.check{display:flex;align-items:center;min-height:44px;font-weight:400;font-size:16px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.fields{display:grid;gap:0 12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.fields>div{min-width:0}
+.err{color:var(--bad);font-size:14px;display:block;min-height:0}
+.banner{background:var(--warn-bg);color:var(--warn-ink);border-radius:var(--radius);padding:10px 12px;margin:10px 0}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0;border-bottom:1px solid var(--line);padding-bottom:10px}
+.tabs button[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin:12px 0;min-width:0}
+.cards{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);align-items:start}
+.cards>.card{margin:0}
+@media(min-width:900px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline}
+.due{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
+.chip{display:inline-block;border:1px solid var(--edge);border-radius:99px;padding:1px 10px;font-size:13px}
+.sum{width:100%;border-collapse:collapse;margin:8px 0;font-variant-numeric:tabular-nums}
+.sum td{padding:3px 0;vertical-align:top}
+.sum td+td{text-align:right;white-space:nowrap;padding-left:10px}
+.sum tr.total td{border-top:2px solid var(--ink);font-weight:700}
+.lesson{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;margin:4px 0;padding:8px 10px;border-color:var(--line)}
+.lesson span{min-width:0}
+.lesson b{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.lesson.rest{background:var(--bg)}
+.list>div{border-top:1px solid var(--line);padding:10px 0;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}
+.list>div>span{min-width:0;flex:1 1 220px}
+.big{font-size:20px;font-weight:700}
+dialog{border:1px solid var(--edge);border-radius:var(--radius);padding:16px;width:min(620px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;background:var(--card);color:var(--ink);overflow-wrap:anywhere}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 var(--mono);background:var(--bg);padding:10px;border-radius:var(--radius);max-height:50vh;overflow:auto}
+fieldset{border:1px solid var(--line);border-radius:var(--radius);margin:10px 0;padding:8px 12px 12px;min-width:0}
+legend{font-weight:600}
+.status.on{position:sticky;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:8px 0;z-index:2}
+#print{display:none}
+@media print{
+body{background:#fff}
+#dr{display:none!important}
+dialog{display:none!important}
+#print{display:block;color:#000;font:12px/1.45 var(--mono)}
+#print table{width:100%;border-collapse:collapse;table-layout:fixed}
+#print thead{display:table-header-group}
+#print th{text-align:left;border-bottom:1px solid #000;padding:0 0 4px}
+#print td{white-space:pre-wrap;overflow-wrap:anywhere;padding:0}
+#print tr{break-inside:avoid}
+#print section{break-after:page}
+#print section:last-child{break-after:auto}
+}
+</style>
+<main id="dr">
+<header>
+<h1>Dotted Rest</h1>
+<p class="mute">Month bills for private music teachers: lessons, days off, credits and payments.</p>
+<p class="mute">Your data lives only in this browser on this device. Nothing is sent anywhere. Export a backup regularly. This adds up lessons and payments; it calculates no tax and is not tax or accounting advice.</p>
+</header>
+<div id="saveWarn" class="banner" role="alert" hidden></div>
+<div id="corrupt" class="banner" role="alert" hidden>The saved data on this device could not be read, so nothing has been overwritten. <div class="row"><button id="rawDl" type="button">Download the unreadable data</button><button id="rawReset" type="button" class="danger">Start fresh</button></div></div>
+<div id="sampleBar" class="banner" hidden>You are looking at sample data (families marked "sample"). Clearing it never removes anything you added or changed. <div class="row"><button id="clearSample" type="button">Clear sample data</button></div></div>
+<nav class="tabs" role="tablist">
+<button type="button" role="tab" data-tab="month" aria-selected="true">Month</button>
+<button type="button" role="tab" data-tab="students" aria-selected="false">Students</button>
+<button type="button" role="tab" data-tab="off" aria-selected="false">Days off</button>
+<button type="button" role="tab" data-tab="pay" aria-selected="false">Payments</button>
+<button type="button" role="tab" data-tab="set" aria-selected="false">Settings and backup</button>
+</nav>
+
+<section id="tab-month">
+<div class="row"><button type="button" id="prevM" aria-label="Previous month">&#8592;</button><h2 id="monthName" style="margin:0"></h2><button type="button" id="nextM" aria-label="Next month">&#8594;</button><button type="button" id="thisM">Default month</button></div>
+<div id="callouts"></div>
+<p id="totals" class="big"></p>
+<div class="row"><button type="button" id="csvBtn">Export month (CSV)</button><button type="button" id="printAll">Print all statements</button></div>
+<div id="families" class="cards" style="margin-top:12px"></div>
+</section>
+
+<section id="tab-students" hidden>
+<div class="row"><button type="button" class="primary" id="addStudent">Add student</button></div>
+<div id="studentList"></div>
+<div class="card">
+<h3>Import students from a spreadsheet</h3>
+<p class="mute">Copy the rows including a header row and paste them here (tab or comma separated). Columns: Family, Student, Weekday, Rate, First lesson (needed); Time, Length, Last lesson, Every (optional). Dates as 2027-01-31 or 31 Jan 2027. One row per weekly time. New families are billed from the month the Month tab opens on; change it under Edit family.</p>
+<label for="imp">Pasted rows</label>
+<textarea id="imp" spellcheck="false" placeholder="Family,Student,Weekday,Time,Length,Rate,First lesson"></textarea>
+<div class="row"><button type="button" id="impPreview">Preview</button><button type="button" id="impGo" class="primary" hidden>Import these students</button></div>
+<div id="impOut" aria-live="polite"></div>
+</div>
+</section>
+
+<section id="tab-off" hidden>
+<form id="offForm" class="card" novalidate>
+<h3>Add studio days off</h3>
+<p class="mute">Lessons on these dates are not billed.</p>
+<div class="fields">
+<div><label for="offName">Name</label><input id="offName" maxlength="60" placeholder="Winter break"><span class="err" data-for="offName"></span></div>
+<div><label for="offFrom">From</label><input id="offFrom" type="date" min="2000-01-01" max="2100-12-31"><span class="err" data-for="offFrom"></span></div>
+<div><label for="offTo">To (leave empty for one day)</label><input id="offTo" type="date" min="2000-01-01" max="2100-12-31"><span class="err" data-for="offTo"></span></div>
+</div>
+<p><button class="primary">Add days off</button></p><span class="err" data-for="offForm"></span>
+</form>
+<div id="offList" class="list card"></div>
+</section>
+
+<section id="tab-pay" hidden>
+<form id="payForm" class="card" novalidate>
+<h3>Record a payment</h3>
+<div class="fields">
+<div><label for="payFam">Family</label><select id="payFam"></select><span class="err" data-for="payFam"></span></div>
+<div><label for="payDate">Date paid</label><input id="payDate" type="date" min="2000-01-01" max="2100-12-31"><span class="err" data-for="payDate"></span></div>
+<div><label for="payAmt">Amount (negative = refund or correction)</label><input id="payAmt" inputmode="decimal" autocomplete="off"><span class="err" data-for="payAmt"></span></div>
+<div><label for="payNote">Note (optional)</label><input id="payNote" maxlength="120"></div>
+</div>
+<p><button class="primary">Record payment</button></p><span class="err" data-for="payForm"></span>
+</form>
+<div id="payList" class="list card"></div>
+</section>
+
+<section id="tab-set" hidden>
+<div class="card">
+<h3>Settings</h3>
+<div class="fields">
+<div><label for="setStudio">Studio name (on statements)</label><input id="setStudio" maxlength="60"></div>
+<div><label for="setCur">Currency symbol</label><input id="setCur" maxlength="4"><span class="err" data-for="setCur"></span></div>
+<div><label for="setMode">When do you bill?</label><select id="setMode"><option value="advance">In advance (before the month)</option><option value="arrears">At month end</option></select></div>
+</div>
+<p class="mute">Either way a month's bill holds that month's lessons. A change made after a bill is sent goes on the next bill.</p>
+<p><button type="button" id="saveSet" class="primary">Save settings</button></p>
+</div>
+<div class="card">
+<h3>Backup</h3>
+<div class="row"><button type="button" id="expBtn">Export backup (JSON)</button></div>
+<label for="impFile">Import a backup</label><input id="impFile" type="file" accept=".json,application/json">
+<span class="err" data-for="impFile"></span>
+</div>
+<form class="card" data-signup data-ok="Thanks. We read every note.">
+<h3>Feedback</h3>
+<label for="fbEmail">Email</label><input id="fbEmail" type="email" name="email" required>
+<label for="fbNote">Note</label><textarea id="fbNote" name="note"></textarea>
+<label class="check"><input type="checkbox" name="consent" value="1" required>I agree to receive email updates about this project from Bluluma Design. I can unsubscribe at any time.</label>
+<input type="text" name="website" hidden tabindex="-1" autocomplete="off">
+<p><button>Send feedback</button></p>
+</form>
+</section>
+
+<div class="status row" role="status" aria-live="polite"><button type="button" id="undo" hidden>Undo</button><span id="msg"></span></div>
+</main>
+
+<dialog id="dlg" aria-labelledby="dlgTitle"></dialog>
+<div id="print"></div>
+
+<script>
+(function(){
+'use strict';
+/*ENGINE-START*/
+var E=(function(){
+var KEY='dotted-rest:v1',MAXJSON=8000000;
+var LIM={fam:200,stu:200,off:300,marks:5000,extras:2000,pays:5000,bills:3000,slots:7,rates:30};
+var DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+var MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+function pad(n){return (n<10?'0':'')+n}
+function num(y,m,d){return Math.round(Date.UTC(y,m-1,d)/864e5)}
+function dn(s){return num(+s.slice(0,4),+s.slice(5,7),+s.slice(8,10))}
+function ds(n){var d=new Date(n*864e5);return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate())}
+function isDate(s){return typeof s==='string'&&/^\d{4}-\d\d-\d\d$/.test(s)&&s>='2000-01-01'&&s<='2100-12-31'&&ds(dn(s))===s}
+function isMonth(s){return typeof s==='string'&&/^\d{4}-(0[1-9]|1[0-2])$/.test(s)&&s>='2000-01'&&s<='2100-12'}
+function wday(s){return ((dn(s)+4)%7+7)%7}
+function addMonth(m,k){var t=(+m.slice(0,4))*12+(+m.slice(5,7)-1)+k;return Math.floor(t/12)+'-'+pad(t%12+1)}
+function monthEnd(m){return ds(dn(addMonth(m,1)+'-01')-1)}
+function monthName(m){return MON[+m.slice(5,7)-1]+' '+m.slice(0,4)}
+function fmtDate(s){return DAYS[wday(s)].slice(0,3)+' '+(+s.slice(8,10))+' '+MON[+s.slice(5,7)-1].slice(0,3)+' '+s.slice(0,4)}
+function money(c,cur){var a=Math.abs(c),w=String(Math.floor(a/100)).replace(/\B(?=(\d{3})+(?!\d))/g,',');return (c<0?'-':'')+cur+w+'.'+pad(a%100)}
+function parseMoney(t,max){
+  t=String(t).trim();
+  if(!t)return {err:'Enter an amount.'};
+  if(!/^-?(\d+|\d{1,3}(,\d{3})+)(\.\d{1,2})?$/.test(t))return {err:'Use a number with at most 2 decimals, like 35 or 35.50.'};
+  var neg=t[0]==='-',p=t.replace(/[-,]/g,'').split('.');
+  if(p[0].length>9)return {err:'That amount is too large.'};
+  var c=(+p[0])*100+(p[1]?+(p[1]+'0').slice(0,2):0);
+  if(c>max)return {err:'The most allowed here is '+money(max,'')+'.'};
+  return {cents:neg?-c:c};
+}
+function rateOn(stu,d){var best=null,base=0;stu.rates.forEach(function(r){if(r.from==='')base=r.cents;else if(r.from<=d&&(!best||r.from>best.from))best=r});return best?best.cents:base}
+function slotDates(stu,slot,a,b){
+  var out=[],lo=stu.first,hi=b;
+  if(a>lo)lo=a; if(slot.from&&slot.from>lo)lo=slot.from;
+  if(stu.last&&stu.last<hi)hi=stu.last; if(slot.until&&slot.until<hi)hi=slot.until;
+  if(lo>hi)return out;
+  var x=dn(lo),end=dn(hi),anchor=dn(stu.first);
+  x+=((slot.wd-wday(lo))+7)%7;
+  for(;x<=end;x+=7){if(stu.every===2&&Math.floor((x-anchor)/7)%2!==0)continue;out.push(ds(x))}
+  return out;
+}
+function offFor(st,d){for(var i=0;i<st.off.length;i++){var o=st.off[i];if(o.from<=d&&d<=o.to)return o}return null}
+function cmp(a,b){return a<b?-1:a>b?1:0}
+/* every lesson and extra of a family whose billing month is from..to */
+function lessons(st,famId,from,to){
+  var out=[];if(from>to)return out;
+  var a=from+'-01',b=monthEnd(to),marks={};
+  st.marks.forEach(function(m){marks[m.sid+'|'+m.date+'|'+m.slot]=m});
+  st.students.forEach(function(s,si){
+    if(s.fam!==famId)return;
+    s.slots.forEach(function(sl){
+      slotDates(s,sl,a,b).forEach(function(d){
+        var k=s.id+'|'+d+'|'+sl.id,m=marks[k]||{status:'',to:''},actual=m.to||d,price=rateOn(s,d),o=offFor(st,actual),kind,charge=price,credit=0;
+        if(o){kind='off';charge=0}else if(m.status==='teacher'){kind='teacher';charge=0}else if(m.status==='credit'){kind='credit';credit=price}else if(m.status==='nocredit')kind='nocredit';else kind='lesson';
+        out.push({k:k,sid:s.id,si:si,name:s.name,date:d,to:m.to||'',time:sl.time,kind:kind,charge:charge,credit:credit,off:o?o.name:''});
+      });
+    });
+    st.extras.forEach(function(x){
+      if(x.sid!==s.id||x.date<a||x.date>b)return;
+      out.push({k:'x|'+x.id,sid:s.id,si:si,name:s.name,date:x.date,to:'',time:x.time,kind:'extra',charge:x.cents,credit:0,off:''});
+    });
+  });
+  out.sort(function(p,q){return cmp(p.date,q.date)||cmp(p.k,q.k)});
+  return out;
+}
+function famBills(st,famId){return st.bills.filter(function(b){return b.fam===famId}).sort(function(p,q){return cmp(p.month,q.month)})}
+function billItems(snap){
+  var out=[];
+  snap.entries.forEach(function(e){if(e.charge-e.credit!==0)out.push({k:e.k,d:e.charge-e.credit,sid:e.sid,name:e.name,date:e.date})});
+  snap.adj.forEach(function(a){out.push({k:a.k,d:a.delta,sid:a.sid,name:a.name,date:a.date})});
+  return out;
+}
+function billedMap(bills){
+  var m={};
+  bills.forEach(function(b){billItems(b.snap).forEach(function(i){if(!m[i.k])m[i.k]={d:0};m[i.k].d+=i.d;m[i.k].sid=i.sid;m[i.k].name=i.name;m[i.k].date=i.date})});
+  return m;
+}
+function unbilledPays(st,famId,bills){
+  var used={};bills.forEach(function(b){b.snap.pays.forEach(function(p){used[p.id]=1})});
+  return st.pays.filter(function(p){return p.fam===famId&&!used[p.id]}).sort(function(p,q){return cmp(p.date,q.date)||cmp(p.id,q.id)});
+}
+function compute(st,fam,month,bills){
+  var billed=billedMap(bills),prev=bills.length?bills[bills.length-1].snap.due:fam.opening;
+  var last=month;Object.keys(billed).forEach(function(k){var m=billed[k].date.slice(0,7);if(m>last)last=m});
+  var all=lessons(st,fam.id,fam.start,last),entries=[],older={},adj=[];
+  all.forEach(function(e){if(e.date.slice(0,7)===month)entries.push(e);else older[e.k]=e});
+  var inEntries={};entries.forEach(function(e){inEntries[e.k]=1});
+  var keys={};
+  Object.keys(older).forEach(function(k){if(older[k].date.slice(0,7)<month)keys[k]=1});
+  Object.keys(billed).forEach(function(k){if(!inEntries[k])keys[k]=1});
+  Object.keys(keys).forEach(function(k){
+    var cur=older[k],was=billed[k]?billed[k].d:0,delta=(cur?cur.charge-cur.credit:0)-was;
+    if(!delta)return;
+    var src=cur||billed[k];
+    adj.push({k:k,sid:src.sid,name:src.name,date:src.date,delta:delta,why:!cur?'removed':cur.kind==='off'?'off':cur.kind==='teacher'?'teacher':cur.kind==='credit'?'credit':was===0?'charged':'changed'});
+  });
+  adj.sort(function(p,q){return cmp(p.date,q.date)||cmp(p.k,q.k)});
+  var pays=unbilledPays(st,fam.id,bills).map(function(p){return {id:p.id,date:p.date,cents:p.cents,note:p.note}});
+  entries=entries.map(function(e){return {k:e.k,sid:e.sid,si:e.si,name:e.name,date:e.date,to:e.to,time:e.time,kind:e.kind,charge:e.charge,credit:e.credit,off:e.off}});
+  var s={name:fam.name,entries:entries,adj:adj,pays:pays,prev:prev,count:0,lessons:0,credits:0,adjust:0,paid:0,due:0};
+  entries.forEach(function(e){if(e.kind!=='off'&&e.kind!=='teacher')s.count++;s.lessons+=e.charge;s.credits+=e.credit});
+  adj.forEach(function(a){s.adjust+=a.delta});
+  pays.forEach(function(p){s.paid+=p.cents});
+  s.due=prev+s.lessons-s.credits+s.adjust-s.paid;
+  return s;
+}
+function view(st,famId,month){
+  var fam=find(st.families,famId),bills=famBills(st,famId),latest=bills.length?bills[bills.length-1].month:'';
+  var hit=bills.filter(function(b){return b.month===month})[0];
+  if(hit)return {status:'sent',snap:hit.snap,bill:hit,latest:latest};
+  if(month<fam.start)return {status:'before',latest:latest};
+  if(latest&&month<latest)return {status:'skipped',latest:latest};
+  return {status:'draft',snap:compute(st,fam,month,bills),latest:latest};
+}
+/* what a sent family still has waiting for its next bill */
+function pending(st,famId){
+  var bills=famBills(st,famId);if(!bills.length)return {adj:[],total:0};
+  var fam=find(st.families,famId),s=compute(st,fam,addMonth(bills[bills.length-1].month,1),bills),t=0;
+  s.adj.forEach(function(a){t+=a.delta});
+  return {adj:s.adj,total:t};
+}
+function balanceNow(st,famId){
+  var bills=famBills(st,famId),b=bills.length?bills[bills.length-1].snap.due:find(st.families,famId).opening;
+  unbilledPays(st,famId,bills).forEach(function(p){b-=p.cents});
+  return b;
+}
+function canSend(st,famId,month,today){
+  var v=view(st,famId,month);
+  if(v.status!=='draft')return 'This month cannot be sent.';
+  if(month>addMonth(today.slice(0,7),1))return 'You can send bills up to next month only.';
+  var s=v.snap;
+  if(!s.entries.length&&!s.adj.length&&!s.pays.length&&!s.prev)return 'There is nothing on this bill yet.';
+  return '';
+}
+function find(a,id){for(var i=0;i<a.length;i++)if(a[i].id===id)return a[i];return null}
+function adopt(st,famId){var f=find(st.families,famId);if(!f)return;delete f.sample;st.students.forEach(function(s){if(s.fam===famId)delete s.sample})}
+function send(st,famId,month,today,billId){
+  var why=canSend(st,famId,month,today);if(why)throw new Error(why);
+  var snap=view(st,famId,month).snap;adopt(st,famId);
+  st.bills.push({id:billId,fam:famId,month:month,sentOn:today,mode:st.settings.mode,studio:st.settings.studio,cur:st.settings.cur,snap:JSON.parse(JSON.stringify(snap))});
+  return st;
+}
+function unsend(st,billId){
+  var b=find(st.bills,billId);if(!b)throw new Error('That bill is no longer there.');
+  var l=famBills(st,b.fam);if(l[l.length-1].id!==billId)throw new Error('Only the latest bill of a family can be un-sent.');
+  st.bills=st.bills.filter(function(x){return x.id!==billId});adopt(st,b.fam);return st;
+}
+function setMark(st,sid,slot,date,status,to){
+  var s=find(st.students,sid);if(!s)throw new Error('That student is no longer there.');
+  st.marks=st.marks.filter(function(m){return !(m.sid===sid&&m.slot===slot&&m.date===date)});
+  if(to===date)to='';
+  if(status||to)st.marks.push({sid:sid,slot:slot,date:date,status:status,to:to});
+  adopt(st,s.fam);return st;
+}
+function payOnBill(st,id){return st.bills.some(function(b){return b.snap.pays.some(function(p){return p.id===id})})}
+function removePay(st,id){
+  var p=find(st.pays,id);if(!p)throw new Error('That payment is no longer there.');
+  if(payOnBill(st,id))throw new Error('This payment is on a sent bill. Record a negative payment to correct it.');
+  st.pays=st.pays.filter(function(x){return x.id!==id});adopt(st,p.fam);return st;
+}
+function billLists(st,sid){return st.bills.some(function(b){return billItems(b.snap).some(function(i){return i.sid===sid})||b.snap.entries.some(function(e){return e.sid===sid})})}
+function removeStudent(st,sid){
+  var s=find(st.students,sid);if(!s)throw new Error('That student is no longer there.');
+  if(billLists(st,sid))throw new Error(s.name+' is on a sent bill. Set a last lesson date instead.');
+  adopt(st,s.fam);
+  st.students=st.students.filter(function(x){return x.id!==sid});
+  st.marks=st.marks.filter(function(x){return x.sid!==sid});
+  st.extras=st.extras.filter(function(x){return x.sid!==sid});
+  return st;
+}
+function removeFamily(st,id){
+  if(st.students.some(function(s){return s.fam===id})||st.bills.some(function(b){return b.fam===id})||st.pays.some(function(p){return p.fam===id}))throw new Error('Only a family with no students, payments or bills can be deleted.');
+  st.families=st.families.filter(function(f){return f.id!==id});return st;
+}
+function clearSample(st){
+  var gone={},sids={};
+  st.families=st.families.filter(function(f){if(f.sample){gone[f.id]=1;return false}return true});
+  st.students=st.students.filter(function(s){if(gone[s.fam]){sids[s.id]=1;return false}delete s.sample;return true});
+  st.marks=st.marks.filter(function(x){return !sids[x.sid]});
+  st.extras=st.extras.filter(function(x){return !sids[x.sid]});
+  st.pays=st.pays.filter(function(x){return !gone[x.fam]});
+  st.bills=st.bills.filter(function(x){return !gone[x.fam]});
+  st.off=st.off.filter(function(x){return !x.sample});
+  return st;
+}
+function empty(){return {v:1,settings:{cur:'$',mode:'advance',studio:''},families:[],students:[],off:[],marks:[],extras:[],pays:[],bills:[]}}
+function validate(st){
+  var bad='';
+  function need(c,m){if(!c&&!bad)bad=m;return c}
+  function int(n,a,b){return Number.isInteger(n)&&n>=a&&n<=b}
+  function str(s,max,req){return typeof s==='string'&&s.length<=max&&(!req||s.trim().length>0)}
+  function id(s){return typeof s==='string'&&/^[A-Za-z0-9_-]{1,24}$/.test(s)}
+  function time(s){return s===''||/^([01]\d|2[0-3]):[0-5]\d$/.test(s)}
+  function opt(d){return d===''||isDate(d)}
+  function list(a,max,what){if(!need(Array.isArray(a)&&a.length<=max&&a.every(function(x){return x&&typeof x==='object'}),'Bad or too long list of '+what+' (limit '+max+').'))return [];return a}
+  function uniq(a,what){var seen={};a.forEach(function(x){need(id(x.id)&&!seen['#'+x.id],'Bad or repeated id in '+what+'.');seen['#'+x.id]=1})}
+  try{
+  if(!need(st&&typeof st==='object'&&st.v===1&&st.settings,'This is not Dotted Rest data.'))return bad;
+  var g=st.settings;need(str(g.cur,4,true)&&(g.mode==='advance'||g.mode==='arrears')&&str(g.studio,60),'Bad settings.');
+  var F=list(st.families,LIM.fam,'families'),S=list(st.students,LIM.stu,'students'),O=list(st.off,LIM.off,'days off'),M=list(st.marks,LIM.marks,'lesson changes'),X=list(st.extras,LIM.extras,'extra lessons'),P=list(st.pays,LIM.pays,'payments'),B=list(st.bills,LIM.bills,'bills');
+  if(bad)return bad;
+  uniq(F,'families');uniq(S,'students');uniq(O,'days off');uniq(X,'extra lessons');uniq(P,'payments');uniq(B,'bills');
+  var names={};
+  F.forEach(function(f){need(str(f.name,60,true),'A family needs a name of up to 60 characters.');need(isMonth(f.start),'Bad billing start month.');need(int(f.opening,-100000000,100000000),'Bad opening balance.');
+    var n='#'+String(f.name).trim().toLowerCase();need(!names[n],'Two families have the same name.');names[n]=1});
+  S.forEach(function(s){
+    need(find(F,s.fam),'A student has no family.');need(str(s.name,60,true),'A student needs a name of up to 60 characters.');
+    need(isDate(s.first),'Bad first lesson date.');need(opt(s.last)&&(s.last===''||s.last>=s.first),'The last lesson date is before the first.');
+    need(s.every===1||s.every===2,'Bad repeat setting.');
+    var sl=list(s.slots,LIM.slots,'weekly times');need(sl.length>0,'A student needs a weekly time.');uniq(sl,'weekly times');
+    sl.forEach(function(t){need(int(t.wd,0,6)&&time(t.time)&&int(t.len,5,480),'Bad weekly time (length 5 to 480 minutes).');need(opt(t.from)&&opt(t.until)&&(!t.from||!t.until||t.until>=t.from),'Bad dates on a weekly time.')});
+    var r=list(s.rates,LIM.rates,'rates'),froms={},base=0;
+    r.forEach(function(x){need(int(x.cents,0,10000000),'A rate must be from 0 to 100,000.');need(opt(x.from),'Bad rate date.');need(!froms['#'+x.from],'Two rates start on the same date.');froms['#'+x.from]=1;if(x.from==='')base++});
+    need(base===1,'A student needs one starting rate.');
+  });
+  O.forEach(function(o){need(str(o.name,60,true),'Days off need a name.');need(isDate(o.from)&&isDate(o.to)&&o.to>=o.from&&dn(o.to)-dn(o.from)<=366,'Days off: bad dates, or longer than a year.')});
+  var mk={};
+  M.forEach(function(m){need(find(S,m.sid)&&id(m.slot)&&isDate(m.date)&&opt(m.to)&&['','credit','nocredit','teacher'].indexOf(m.status)>=0,'Bad lesson change.');var k='#'+m.sid+m.date+'|'+m.slot;need(!mk[k],'A lesson is changed twice.');mk[k]=1});
+  X.forEach(function(x){need(find(S,x.sid)&&isDate(x.date)&&time(x.time)&&int(x.len,5,480)&&int(x.cents,0,10000000)&&str(x.note,120),'Bad extra lesson.')});
+  P.forEach(function(p){need(find(F,p.fam)&&isDate(p.date)&&int(p.cents,-100000000,100000000)&&p.cents!==0&&str(p.note,120),'Bad payment.')});
+  if(bad)return bad;
+  var used={},chain={};
+  B.slice().sort(function(a,b){return cmp(a.month,b.month)}).forEach(function(b){
+    var f=find(F,b.fam),s=b.snap;
+    if(!need(f&&isMonth(b.month)&&isDate(b.sentOn)&&str(b.cur,4,true)&&str(b.studio,60)&&(b.mode==='advance'||b.mode==='arrears')&&s&&Array.isArray(s.entries)&&Array.isArray(s.adj)&&Array.isArray(s.pays)&&str(s.name,60,true),'Bad sent bill.'))return;
+    var c=chain['#'+b.fam];
+    need(b.month>=f.start&&(!c||b.month>c.month),'Sent bills are out of order.');
+    var count=0,les=0,cre=0,adj=0,paid=0,big=1e13;
+    s.entries.forEach(function(e){need(e&&str(e.k,80,true)&&id(e.sid)&&str(e.name,60,true)&&isDate(e.date)&&e.date.slice(0,7)===b.month&&opt(e.to)&&time(e.time)&&str(e.off,60)&&['lesson','extra','off','teacher','credit','nocredit'].indexOf(e.kind)>=0&&int(e.charge,0,10000000)&&int(e.credit,0,e.charge),'Bad line on a sent bill.');if(e){if(e.kind!=='off'&&e.kind!=='teacher')count++;les+=e.charge;cre+=e.credit}});
+    s.adj.forEach(function(a){need(a&&str(a.k,80,true)&&id(a.sid)&&str(a.name,60,true)&&isDate(a.date)&&int(a.delta,-big,big)&&['removed','off','teacher','credit','charged','changed'].indexOf(a.why)>=0,'Bad change on a sent bill.');if(a)adj+=a.delta});
+    s.pays.forEach(function(p){var q=p&&find(P,p.id);need(q&&q.fam===b.fam&&q.cents===p.cents&&q.date===p.date&&str(p.note,120)&&!used['#'+p.id],'A sent bill does not match its payments.');if(p){used['#'+p.id]=1;paid+=p.cents}});
+    var prev=c?c.due:f.opening;
+    need(s.prev===prev&&s.count===count&&s.lessons===les&&s.credits===cre&&s.adjust===adj&&s.paid===paid&&s.due===prev+les-cre+adj-paid,'A sent bill does not add up.');
+    chain['#'+b.fam]={month:b.month,due:s.due};
+  });
+  if(!bad&&JSON.stringify(st).length>MAXJSON)bad='Too much data to keep in this browser.';
+  }catch(e){bad='This data could not be read.'}
+  return bad;
+}
+var WHY={removed:'lesson no longer on the schedule',off:'now a day off',teacher:'cancelled by teacher',credit:'absent, credit',charged:'not on an earlier bill',changed:'price changed'};
+var KIND={lesson:'lesson',extra:'extra lesson',off:'no lesson, day off',teacher:'cancelled by teacher, not charged',credit:'absent, credit',nocredit:'absent, no credit'};
+function kindText(e){var t=e.kind==='off'?'no lesson ('+e.off+')':KIND[e.kind];if(e.to&&e.kind!=='off')t+=', moved to '+fmtDate(e.to);else if(e.to)t+=', was moved to '+fmtDate(e.to);return t}
+function statement(o){
+  var s=o.snap,c=o.cur,L=[];
+  function m(x){return money(x,c)}
+  if(o.studio)L.push(o.studio);
+  L.push('Statement for '+s.name+': '+monthName(o.month)+(o.draft?' (DRAFT, not sent)':''));
+  var order=[],by={};
+  s.entries.forEach(function(e){if(!by[e.sid]){by[e.sid]=[];order.push(e)}by[e.sid].push(e)});
+  order.sort(function(a,b){return (a.si||0)-(b.si||0)});
+  order.forEach(function(f){
+    L.push('');L.push(f.name);
+    by[f.sid].forEach(function(e){L.push('  '+fmtDate(e.date)+(e.time?' '+e.time:'')+'  '+kindText(e)+(e.kind==='off'||e.kind==='teacher'?'':'  '+m(e.charge))+(e.credit?'  credit -'+m(e.credit):''))});
+  });
+  L.push('');
+  L.push('Lessons counted: '+s.count+(rateGroups(s)?' ('+rateGroups(s,c)+')':''));
+  L.push('Lessons total: '+m(s.lessons));
+  L.push('Credits: '+m(-s.credits));
+  if(s.adj.length){L.push('Changes to earlier lessons: '+m(s.adjust));s.adj.forEach(function(a){L.push('  '+fmtDate(a.date)+' '+a.name+', '+WHY[a.why]+': '+m(a.delta))})}
+  L.push('Previous balance: '+m(s.prev));
+  L.push('Payments received: '+m(-s.paid));
+  s.pays.forEach(function(p){L.push('  '+fmtDate(p.date)+': '+m(p.cents)+(p.note?' ('+p.note+')':''))});
+  L.push(s.due<0?'Nothing due. Credit carried forward: '+m(-s.due):'Amount due: '+m(s.due));
+  L.push('');
+  L.push(o.mode==='advance'?'Billed in advance. Any change to a lesson after this bill appears on the next one.':'Billed for the month\'s lessons. Any change after this bill appears on the next one.');
+  return L.join('\n');
+}
+function rateGroups(s,c){
+  var g={},keys=[];
+  s.entries.forEach(function(e){if(e.kind==='off'||e.kind==='teacher')return;var k='#'+e.charge;if(!g[k]){g[k]=0;keys.push(e.charge)}g[k]++});
+  keys.sort(function(a,b){return a-b});
+  return keys.map(function(k){return g['#'+k]+' \u00d7 '+money(k,c||'$')}).join(' + ');
+}
+function callouts(st,month){
+  var out=[],a=month+'-01',b=monthEnd(month),five=[];
+  for(var wd=0;wd<7;wd++){var first=((wd-wday(a))+7)%7+1;if(first+28<=+b.slice(8))five.push(wd)}
+  st.students.forEach(function(s){s.slots.forEach(function(sl){
+    var n=slotDates(s,sl,a,b).length;
+    if(s.every===1&&n===5)out.push({sid:s.id,fam:s.fam,text:s.name+': 5 '+DAYS[sl.wd]+'s in this month'});
+    if(s.every===2&&n===3)out.push({sid:s.id,fam:s.fam,text:s.name+': 3 every-other-week '+DAYS[sl.wd]+'s in this month'});
+  })});
+  return {five:five.map(function(w){return DAYS[w]+'s'}),notes:out};
+}
+function csvCell(v){var t=String(v);if(/^[=+\-@\t\r]/.test(t))t="'"+t;return /[",\n\r]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t}
+function csv(st,month){
+  var rows=[['Family','Month','Status','Type','Student','Date','Detail','Amount']];
+  function amt(c){return (c<0?'-':'')+Math.floor(Math.abs(c)/100)+'.'+pad(Math.abs(c)%100)}
+  st.families.forEach(function(f){
+    var v=view(st,f.id,month);if(!v.snap)return;var s=v.snap;
+    function row(type,name,date,detail,c){rows.push([csvCell(s.name),month,v.status,type,csvCell(name),date,csvCell(detail),amt(c)])}
+    s.entries.forEach(function(e){row('Lesson',e.name,e.date,kindText(e),e.charge);if(e.credit)row('Credit',e.name,e.date,'absent, credit',-e.credit)});
+    s.adj.forEach(function(a){row('Change',a.name,a.date,WHY[a.why],a.delta)});
+    row('Previous balance','','','',s.prev);
+    s.pays.forEach(function(p){row('Payment','',p.date,p.note,-p.cents)});
+    row('Amount due','','','',s.due);
+  });
+  return rows.map(function(r){return r.join(',')}).join('\r\n')+'\r\n';
+}
+function table(text){
+  var d=text.split('\n')[0].indexOf('\t')>=0?'\t':',',rows=[],row=[],cell='',q=false;
+  for(var i=0;i<text.length;i++){var ch=text[i];
+    if(q){if(ch==='"'){if(text[i+1]==='"'){cell+='"';i++}else q=false}else cell+=ch}
+    else if(ch==='"'&&cell==='')q=true;
+    else if(ch===d){row.push(cell);cell=''}
+    else if(ch==='\n'){row.push(cell);rows.push(row);row=[];cell=''}
+    else if(ch!=='\r')cell+=ch;
+  }
+  row.push(cell);rows.push(row);
+  return {rows:rows,open:q};
+}
+function anyDate(t){
+  t=t.trim();var m,mi=function(n){n=n.toLowerCase();for(var i=0;i<12;i++){var x=MON[i].toLowerCase();if(n===x||n===x.slice(0,3)||(i===8&&n==='sept'))return i+1}return 0};
+  var y,mo,d;
+  if((m=/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})$/.exec(t))){y=+m[1];mo=+m[2];d=+m[3]}
+  else if((m=/^(\d{1,2})[ -]([A-Za-z]+)\.?,?[ -](\d{4})$/.exec(t))){d=+m[1];mo=mi(m[2]);y=+m[3]}
+  else if((m=/^([A-Za-z]+)\.? (\d{1,2}),? (\d{4})$/.exec(t))){mo=mi(m[1]);d=+m[2];y=+m[3]}
+  else return '';
+  var s=y+'-'+pad(mo)+'-'+pad(d);return mo&&isDate(s)?s:'';
+}
+/* returns {errors, students, families, state} */
+function importStudents(st,text,startMonth,newId){
+  var res={errors:[],students:[],families:[],state:null};
+  if(!text.trim()){res.errors.push('Paste some rows first.');return res}
+  if(text.length>100000){res.errors.push('That is too much text. Import up to 200 rows at a time.');return res}
+  var t=table(text.replace(/^\uFEFF/,''));
+  if(t.open){res.errors.push('A quote mark is not closed.');return res}
+  var alias={family:'family',student:'student',name:'student',weekday:'wd',day:'wd',time:'time',length:'len',minutes:'len',rate:'rate','first lesson':'first',first:'first','start date':'first','last lesson':'last',last:'last',every:'every'};
+  var head=t.rows[0].map(function(h){return alias[h.trim().toLowerCase()]||''});
+  var missing=[['family','Family'],['student','Student'],['wd','Weekday'],['rate','Rate'],['first','First lesson']].filter(function(p){return head.indexOf(p[0])<0});
+  if(missing.length){res.errors.push('The first row must be a header. Missing column: '+missing.map(function(p){return p[1]}).join(', ')+'.');return res}
+  var ns=JSON.parse(JSON.stringify(st)),made={};
+  t.rows.slice(1).forEach(function(cells,i){
+    if(!cells.some(function(c){return c.trim()}))return;
+    var r={},n=i+2,e=[];head.forEach(function(h,j){if(h)r[h]=(cells[j]||'').trim()});
+    var fam=r.family||'',name=r.student||'';
+    if(!fam||fam.length>60)e.push('family name (1 to 60 characters)');
+    if(!name||name.length>60)e.push('student name (1 to 60 characters)');
+    var wd=-1,w=(r.wd||'').toLowerCase();DAYS.forEach(function(d,k){if(w===d.toLowerCase()||w===d.slice(0,3).toLowerCase())wd=k});
+    if(wd<0)e.push('weekday (like Monday or Mon)');
+    var time=r.time||'',tm=/^(\d{1,2}):(\d\d)\s*([ap]\.?m\.?)?$/i.exec(time);
+    if(time){var h=tm?+tm[1]:99;if(tm&&tm[3]){if(h<1||h>12)h=99;else h=h%12+(/p/i.test(tm[3])?12:0)}if(!tm||h>23||+tm[2]>59)e.push('time (like 16:30 or 4:30 pm)');else time=pad(h)+':'+tm[2]}
+    var len=r.len?(/^\d+$/.test(r.len)?+r.len:0):30;if(len<5||len>480)e.push('length (5 to 480 minutes)');
+    var rt=(r.rate||'');if(rt.indexOf(st.settings.cur)===0)rt=rt.slice(st.settings.cur.length);
+    var rate=parseMoney(rt,10000000);if(rate.err||rate.cents<0)e.push('rate (a number from 0, at most 2 decimals)');
+    var first=anyDate(r.first||'');if(!first)e.push('first lesson date (like 2027-01-31)');
+    var last=r.last?anyDate(r.last):'';if(r.last&&(!last||(first&&last<first)))e.push('last lesson date (not before the first)');
+    var ev=(r.every||'').toLowerCase(),every=ev===''||ev==='1'||ev==='week'||ev==='weekly'?1:ev==='2'||ev==='2 weeks'||ev==='every other week'||ev==='biweekly'?2:0;
+    if(!every)e.push('every (1 or 2)');
+    if(e.length){res.errors.push('Row '+n+': check '+e.join('; ')+'.');return}
+    var f=ns.families.filter(function(x){return x.name.trim().toLowerCase()===fam.toLowerCase()})[0];
+    if(!f){f={id:newId(),name:fam,start:startMonth,opening:0};ns.families.push(f);res.families.push(f)}
+    var key=f.id+'|'+name.toLowerCase(),s=made[key];
+    if(!s){
+      if(ns.students.some(function(x){return x.fam===f.id&&x.name.trim().toLowerCase()===name.toLowerCase()})){res.errors.push('Row '+n+': '+name+' is already in family '+f.name+'.');return}
+      s={id:newId(),fam:f.id,name:name,first:first,last:last,every:every,slots:[],rates:[{from:'',cents:rate.cents}]};
+      made[key]=s;ns.students.push(s);res.students.push(s);
+    }else if(s.first!==first||s.last!==last||s.every!==every||s.rates[0].cents!==rate.cents){res.errors.push('Row '+n+': '+name+' has a different rate, dates or repeat than an earlier row.');return}
+    s.slots.push({id:newId(),wd:wd,time:time,len:len,from:'',until:''});
+    adopt(ns,f.id);
+  });
+  if(!res.errors.length){
+    if(!res.students.length)res.errors.push('No student rows found under the header.');
+    else{var v=validate(ns);if(v)res.errors.push(v);else res.state=ns}
+  }
+  return res;
+}
+return {KEY:KEY,MAXJSON:MAXJSON,DAYS:DAYS,WHY:WHY,pad:pad,dn:dn,ds:ds,isDate:isDate,isMonth:isMonth,wday:wday,addMonth:addMonth,monthEnd:monthEnd,monthName:monthName,fmtDate:fmtDate,money:money,parseMoney:parseMoney,rateOn:rateOn,lessons:lessons,view:view,pending:pending,balanceNow:balanceNow,famBills:famBills,find:find,adopt:adopt,canSend:canSend,send:send,unsend:unsend,setMark:setMark,payOnBill:payOnBill,removePay:removePay,billLists:billLists,removeStudent:removeStudent,removeFamily:removeFamily,clearSample:clearSample,empty:empty,validate:validate,statement:statement,kindText:kindText,rateGroups:rateGroups,callouts:callouts,csv:csv,csvCell:csvCell,importStudents:importStudents,anyDate:anyDate};
+})();
+/*ENGINE-END*/
+
+var $=function(id){return document.getElementById(id)};
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function clone(x){return JSON.parse(JSON.stringify(x))}
+var idN=0;function newId(){idN++;return Date.now().toString(36)+idN.toString(36)+Math.floor(Math.random()*1296).toString(36)}
+function todayStr(){var d=new Date();return d.getFullYear()+'-'+E.pad(d.getMonth()+1)+'-'+E.pad(d.getDate())}
+var today=todayStr(),month=null,tab='month',state,history_=[],lastTap=-1e9,corrupt=null,pendingImport=null;
+
+function sample(){
+  var st=E.empty(),cm=+today.slice(8)>=20?E.addMonth(today.slice(0,7),1):today.slice(0,7),pm=E.addMonth(cm,-1),first=E.addMonth(cm,-3)+'-01';
+  function stu(id,fam,name,wd,time,len,cents,every){return {id:id,fam:fam,name:name,first:first,last:'',every:every||1,slots:[{id:'t'+id,wd:wd,time:time,len:len,from:'',until:''}],rates:[{from:'',cents:cents}],sample:true}}
+  st.families=[{id:'sf1',name:'Rivera',start:pm,opening:0,sample:true},{id:'sf2',name:'Okafor',start:cm,opening:2500,sample:true}];
+  st.students=[stu('ss1','sf1','Mia',1,'16:00',30,3500),stu('ss2','sf1','Leo',3,'17:00',45,4800),stu('ss3','sf2','Ada',4,'15:30',60,6000,2)];
+  var d=E.dn(cm+'-15');while(E.wday(E.ds(d))!==3)d++;
+  st.off=[{id:'so1',name:'Studio closed (sample)',from:E.ds(d),to:E.ds(d),sample:true}];
+  var v=E.view(st,'sf1',pm),due=v.snap.due;
+  st.pays=[{id:'sp1',fam:'sf1',date:pm+'-03',cents:due,note:'e-transfer',}];
+  E.send(st,'sf1',pm,pm+'-03','sb1');
+  var les=E.lessons(st,'sf1',pm,pm).filter(function(e){return e.sid==='ss1'&&e.kind==='lesson'});
+  var p=les[les.length-1].k.split('|');
+  E.setMark(st,p[0],p[2],p[1],'credit','');
+  st.families[0].sample=true;st.students[0].sample=true;st.students[1].sample=true;
+  return st;
+}
+function hasSample(){return state.families.some(function(f){return f.sample})||state.off.some(function(o){return o.sample})}
+var stored=false;
+function load(){
+  var raw=null;corrupt=null;
+  try{raw=localStorage.getItem(E.KEY)}catch(e){saveWarn('This browser is not letting the page read its storage. Changes may be lost when you close it.')}
+  if(raw===null){stored=false;state=sample();return}
+  var d=null;try{d=JSON.parse(raw)}catch(e){}
+  if(!d||E.validate(d)){corrupt=raw;state=E.empty();return}
+  stored=true;state=d;
+}
+function saveWarn(m){$('saveWarn').textContent=m;$('saveWarn').hidden=!m}
+function save(){
+  if(corrupt!==null)return;
+  try{localStorage.setItem(E.KEY,JSON.stringify(state));stored=true;saveWarn('')}
+  catch(e){saveWarn('Saving failed (storage full or blocked). Your latest changes are only on screen. Export a backup now.')}
+}
+function guard(){var n=performance.now();if(n-lastTap<700)return false;lastTap=n;return true}
+function armed(){lastTap=performance.now()}
+function bar(){document.querySelector('.status').classList.toggle('on',!!($('msg').textContent||!$('undo').hidden))}
+function say(t){$('msg').textContent=t;bar()}
+function pendingTotals(st){var m={};st.families.forEach(function(f){m[f.id]=E.pending(st,f.id).total});return m}
+/* every data change goes through here */
+function commit(label,fn){
+  refreshDate();
+  var ns;
+  try{ns=fn(clone(state))}catch(e){say(e.message);return e.message}
+  var bad=E.validate(ns);
+  if(bad){say(bad);return bad}
+  var before=pendingTotals(state);
+  history_.push({label:label,state:state});if(history_.length>30)history_.shift();
+  state=ns;save();
+  var after=pendingTotals(state),notes=[];
+  state.families.forEach(function(f){var d=(after[f.id]||0)-(before[f.id]||0);if(d&&['sent bill','un-sent bill','imported backup','cleared sample data'].indexOf(label)<0)notes.push(f.name+' '+(d>0?'+':'')+E.money(d,state.settings.cur))});
+  render();
+  say('Saved: '+label+'.'+(notes.length?' Sent bills stay as they were; the difference goes on the next bill: '+notes.join(', ')+'.':''));
+  return '';
+}
+function refreshDate(){
+  var t=todayStr();
+  if(t===today)return false;
+  var was=today;today=t;
+  if($('payDate').value===was)$('payDate').value=t;
+  if(!stored&&!history_.length&&corrupt===null)state=sample();
+  return true;
+}
+function tick(){if(refreshDate())render()}
+function defMonth(){
+  var cm=today.slice(0,7),d=+today.slice(8);
+  if(state.settings.mode==='advance')return d>=20&&cm<'2100-12'?E.addMonth(cm,1):cm;
+  return d<=7&&cm>'2000-01'?E.addMonth(cm,-1):cm;
+}
+function curMonth(){return month||defMonth()}
+
+function entryBtn(e,cur,live){
+  var amt=e.kind==='off'||e.kind==='teacher'?'rest':e.credit?E.money(e.charge,cur)+' \u2212 '+E.money(e.credit,cur):E.money(e.charge,cur);
+  var inner='<span>'+esc(E.fmtDate(e.date))+(e.time?' '+e.time:'')+'<br><span class="mute">'+esc(E.kindText(e))+'</span></span><b>'+amt+'</b>';
+  var rest=(e.kind==='off'||e.kind==='teacher')?' rest':'';
+  return live?'<button type="button" class="lesson'+rest+'" data-act="lesson" data-k="'+esc(e.k)+'">'+inner+'</button>':'<div class="lesson'+rest+'">'+inner+'</div>';
+}
+function entriesHtml(list,cur,live){
+  var by={},order=[];
+  list.forEach(function(e){if(!by[e.sid]){by[e.sid]=[];order.push(e)}by[e.sid].push(e)});
+  order.sort(function(a,b){return (a.si||0)-(b.si||0)});
+  return order.map(function(f){return '<h4>'+esc(f.name)+'</h4>'+by[f.sid].map(function(e){return entryBtn(e,cur,live)}).join('')}).join('')||'<p class="mute">No lessons this month.</p>';
+}
+function tr(a,b,cls,key){return '<tr'+(cls?' class="'+cls+'"':'')+(key?' data-row="'+key+'"':'')+'><td>'+a+'</td><td>'+b+'</td></tr>'}
+function sumHtml(s,cur){
+  var g=E.rateGroups(s,cur);
+  var h='<table class="sum">'+tr('Lessons counted: '+s.count+(g?' <span class="mute">('+esc(g)+')</span>':''),E.money(s.lessons,cur),'','lessons')+tr('Credits',E.money(-s.credits,cur),'','credits');
+  if(s.adj.length){h+=tr('Changes to earlier lessons',E.money(s.adjust,cur),'','adjust');s.adj.forEach(function(a){h+=tr('<span class="mute">'+esc(E.fmtDate(a.date))+' '+esc(a.name)+': '+E.WHY[a.why]+'</span>','<span class="mute">'+E.money(a.delta,cur)+'</span>')})}
+  h+=tr('Previous balance',E.money(s.prev,cur),'','prev')+tr('Payments',E.money(-s.paid,cur),'','paid');
+  h+=tr(s.due<0?'Credit carried forward':'Amount due',E.money(Math.abs(s.due),cur),'total','due');
+  return h+'</table>';
+}
+function familyCard(f,m,notes){
+  var v=E.view(state,f.id,m),cur=v.bill?v.bill.cur:state.settings.cur;
+  var h='<article class="card" data-fam="'+f.id+'"><div class="head"><h3>'+esc(f.name)+(f.sample?' <span class="chip">sample</span>':'')+'</h3>';
+  if(v.status==='before')return h+'</div><p class="mute">Billing for this family starts in '+E.monthName(f.start)+'.</p></article>';
+  if(v.status==='skipped')return h+'</div><p class="mute">No bill was sent for this month. Its lessons went on a later bill.</p>'+liveDetails(f,m,cur,'skip')+'</article>';
+  var s=v.snap;
+  h+='<span class="due" data-due>'+E.money(s.due,cur)+'</span></div>';
+  h+='<p><span class="chip">'+(v.status==='sent'?'Sent '+esc(E.fmtDate(v.bill.sentOn))+': this bill is frozen':'Draft, not sent')+'</span></p>';
+  notes.filter(function(n){return n.fam===f.id}).forEach(function(n){h+='<p class="banner">'+esc(n.text)+'</p>'});
+  h+=sumHtml(s,cur);
+  if(v.status==='sent'){
+    var bills=E.famBills(state,f.id),latest=bills[bills.length-1].id===v.bill.id;
+    if(latest){
+      var p=E.pending(state,f.id),since=0,used={};bills.forEach(function(b){b.snap.pays.forEach(function(x){used[x.id]=1})});
+      state.pays.forEach(function(x){if(x.fam===f.id&&!used[x.id])since+=x.cents});
+      h+='<p data-row="since">Paid since sending: '+E.money(since,state.settings.cur)+'. Balance now: <b>'+E.money(E.balanceNow(state,f.id),state.settings.cur)+'</b></p>';
+      if(p.adj.length)h+='<p class="banner" data-row="pending">Changed since sending: '+p.adj.length+' lesson'+(p.adj.length>1?'s':'')+', '+E.money(p.total,state.settings.cur)+'. It will be on the next bill.</p>';
+    }
+    h+='<details data-d="'+f.id+'-sent"><summary>Lessons as sent</summary>'+entriesHtml(s.entries,cur,false)+'</details>'+liveDetails(f,m,state.settings.cur,'live');
+  }else h+=entriesHtml(s.entries,cur,true);
+  h+='<div class="row" style="margin-top:10px">';
+  if(v.status==='draft')h+='<button type="button" class="primary" data-act="send">Mark as sent</button>';
+  h+='<button type="button" data-act="statement">Statement</button><button type="button" data-act="print">Print</button><button type="button" data-act="pay">Record payment</button><button type="button" data-act="extra">Add extra lesson</button>';
+  if(v.status==='sent'){var l=E.famBills(state,f.id);if(l[l.length-1].id===v.bill.id)h+='<button type="button" class="danger" data-act="unsend">Un-send</button>'}
+  return h+'</div></article>';
+}
+function liveDetails(f,m,cur,tag){
+  var list=E.lessons(state,f.id,m>f.start?m:f.start,m);
+  return '<details data-d="'+f.id+'-'+tag+'"><summary>Lessons as they are now (tap to change)</summary>'+entriesHtml(list,cur,true)+'</details>';
+}
+function renderMonth(){
+  var m=curMonth(),cur=state.settings.cur,open={};
+  [].forEach.call(document.querySelectorAll('#families details[open]'),function(d){open[d.dataset.d]=1});
+  $('monthName').textContent=E.monthName(m);
+  $('prevM').disabled=m<='2000-01';$('nextM').disabled=m>='2100-12';
+  var c=E.callouts(state,m),h='';
+  if(c.five.length)h+='<p class="banner">'+E.monthName(m)+' has '+c.five.map(function(x){return '5 '+x}).join(', ')+'.</p>';
+  $('callouts').innerHTML=h;
+  var due=0,credit=0,count=0;
+  $('families').innerHTML=state.families.map(function(f){
+    var v=E.view(state,f.id,m);
+    if(v.snap){if(v.snap.due>0)due+=v.snap.due;else credit-=v.snap.due;count+=v.snap.count}
+    return familyCard(f,m,c.notes);
+  }).join('')||'<p>No students yet. Add one on the Students tab.</p>';
+  [].forEach.call(document.querySelectorAll('#families details'),function(d){if(open[d.dataset.d])d.open=true});
+  $('totals').textContent='Due on '+E.monthName(m)+' bills: '+E.money(due,cur)+' \u00b7 lessons counted: '+count+(credit?' \u00b7 credit held: '+E.money(credit,cur):'');
+}
+function slotText(s,sl){return (s.every===2?'every other ':'')+E.DAYS[sl.wd]+(sl.time?' '+sl.time:'')+', '+sl.len+' min'+(sl.from?', from '+E.fmtDate(sl.from):'')+(sl.until?', until '+E.fmtDate(sl.until):'')}
+function renderStudents(){
+  var cur=state.settings.cur;
+  $('studentList').innerHTML=state.families.map(function(f){
+    var list=state.students.filter(function(s){return s.fam===f.id});
+    return '<div class="card list" data-fam="'+f.id+'"><div><span><h3>'+esc(f.name)+(f.sample?' <span class="chip">sample</span>':'')+'</h3><span class="mute">Balance on sent bills and payments: <span data-bal>'+E.money(E.balanceNow(state,f.id),cur)+'</span> \u00b7 billed from '+E.monthName(f.start)+'</span></span><button type="button" data-act="editFam">Edit family</button></div>'+
+    list.map(function(s){
+      var rates=s.rates.slice().sort(function(a,b){return a.from<b.from?-1:1}).map(function(r){return E.money(r.cents,cur)+(r.from?' from '+E.fmtDate(r.from):'')}).join(', then ');
+      return '<div data-sid="'+s.id+'"><span><b>'+esc(s.name)+'</b><br><span class="mute">'+s.slots.map(function(sl){return esc(slotText(s,sl))}).join('; ')+'<br>'+esc(rates)+' per lesson \u00b7 first '+E.fmtDate(s.first)+(s.last?' \u00b7 last '+E.fmtDate(s.last):'')+'</span></span><span class="row"><button type="button" data-act="editStu">Edit</button><button type="button" class="danger" data-act="delStu">Delete</button></span></div>'}).join('')+
+    (list.length?'':'<div><span class="mute">No students.</span><button type="button" class="danger" data-act="delFam">Delete family</button></div>')+'</div>';
+  }).join('')||'<p>No students yet.</p>';
+}
+function renderOff(){
+  $('offList').innerHTML=state.off.slice().sort(function(a,b){return a.from<b.from?-1:1}).map(function(o){return '<div data-off="'+o.id+'"><span><b>'+esc(o.name)+'</b>'+(o.sample?' <span class="chip">sample</span>':'')+'<br><span class="mute">'+E.fmtDate(o.from)+(o.to!==o.from?' to '+E.fmtDate(o.to):'')+'</span></span><button type="button" class="danger" data-act="delOff">Remove</button></div>'}).join('')||'<p>No days off yet.</p>';
+}
+function renderPay(){
+  var sel=$('payFam'),v=sel.value,cur=state.settings.cur;
+  sel.innerHTML='<option value="">Choose a family</option>'+state.families.map(function(f){return '<option value="'+f.id+'">'+esc(f.name)+'</option>'}).join('');
+  if(E.find(state.families,v))sel.value=v;
+  $('payList').innerHTML=state.pays.slice().sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:0}).map(function(p){var on=E.payOnBill(state,p.id);return '<div data-pay="'+p.id+'"><span><b>'+esc(E.find(state.families,p.fam).name)+'</b> '+E.money(p.cents,cur)+'<br><span class="mute">'+E.fmtDate(p.date)+(p.note?' \u00b7 '+esc(p.note):'')+(on?' \u00b7 on a sent bill':'')+'</span></span><button type="button" class="danger" data-act="delPay"'+(on?' disabled':'')+'>Remove</button></div>'}).join('')||'<p>No payments yet.</p>';
+}
+var setDirty=false;
+function render(){
+  $('corrupt').hidden=corrupt===null;
+  $('sampleBar').hidden=!hasSample();
+  renderMonth();renderStudents();renderOff();renderPay();
+  if(!setDirty){$('setStudio').value=state.settings.studio;$('setCur').value=state.settings.cur;$('setMode').value=state.settings.mode}
+  var u=history_[history_.length-1];
+  $('undo').hidden=!u;if(u)$('undo').textContent='Undo '+u.label;bar();
+}
+
+/* dialogs */
+var dlg=$('dlg');
+function openDlg(title,body){
+  dlg.innerHTML='<div class="head"><h2 id="dlgTitle" style="margin:0">'+title+'</h2><button type="button" data-close>Close</button></div>'+body;
+  if(!dlg.open)dlg.showModal();armed();
+}
+function closeDlg(){if(dlg.open)dlg.close()}
+dlg.addEventListener('click',function(e){if(e.target.closest('[data-close]'))closeDlg()});
+dlg.addEventListener('submit',function(e){e.preventDefault()});
+function fieldErr(root,id,msg){var el=root.querySelector('.err[data-for="'+id+'"]');if(el)el.textContent=msg;var i=$(id);if(i){if(msg)i.setAttribute('aria-invalid','true');else i.removeAttribute('aria-invalid')}}
+function clearErrs(root){[].forEach.call(root.querySelectorAll('.err'),function(e){e.textContent=''});[].forEach.call(root.querySelectorAll('[aria-invalid]'),function(e){e.removeAttribute('aria-invalid')})}
+document.addEventListener('input',function(e){
+  var t=e.target;if(t.id){var el=document.querySelector('.err[data-for="'+t.id+'"]');if(el){el.textContent='';t.removeAttribute('aria-invalid')}}
+  if(t.id==='imp'){pendingImport=null;$('impGo').hidden=true;$('impOut').textContent=''}
+  if(t.id==='setStudio'||t.id==='setCur'||t.id==='setMode')setDirty=true;
+});
+function confirmDlg(title,text,yes,fn){
+  openDlg(esc(title),'<p>'+esc(text)+'</p><div class="row"><button type="button" class="danger" id="yes">'+esc(yes)+'</button><button type="button" data-close>Cancel</button></div>');
+  $('yes').onclick=function(){if(!guard())return;closeDlg();fn()};
+}
+function dateValue(el){if(el.validity&&el.validity.badInput)return null;return el.value}
+function readDate(root,id,required){
+  var v=dateValue($(id));
+  if(v===null||(v&&!E.isDate(v))){fieldErr(root,id,'Enter a real date between 2000 and 2100.');return null}
+  if(!v&&required){fieldErr(root,id,'Enter a date.');return null}
+  return v;
+}
+function lessonDlg(famId,k){
+  var v;
+  if(k.indexOf('x|')===0){
+    var x=E.find(state.extras,k.slice(2));if(!x)return;var s=E.find(state.students,x.sid);
+    openDlg('Extra lesson','<p><b>'+esc(s.name)+'</b>, '+E.fmtDate(x.date)+', '+E.money(x.cents,state.settings.cur)+(x.note?'<br>'+esc(x.note):'')+'</p><p class="mute">If it is on a sent bill, removing it gives the money back on the next bill.</p><button type="button" class="danger" id="delX">Remove this extra lesson</button>');
+    $('delX').onclick=function(){if(!guard())return;closeDlg();commit('removed extra lesson',function(st){st.extras=st.extras.filter(function(y){return y.id!==x.id});E.adopt(st,famId);return st})};
+    return;
+  }
+  var p=k.split('|'),stu=E.find(state.students,p[0]);if(!stu)return;
+  var m=state.marks.filter(function(y){return y.sid===p[0]&&y.date===p[1]&&y.slot===p[2]})[0]||{status:'',to:''};
+  var off=state.off.filter(function(o){var a=m.to||p[1];return o.from<=a&&a<=o.to})[0];
+  var opts=[['','Lesson as planned (charged)'],['credit','Student absent, give credit'],['nocredit','Student absent, no credit (charged)'],['teacher','I cancelled (not charged)']];
+  openDlg(esc(stu.name)+', '+E.fmtDate(p[1]),(off?'<p class="banner">This date is a day off ('+esc(off.name)+'), so it is not billed. You can move it to another date.</p>':'')+
+    '<form id="lf"><fieldset><legend>What happened</legend>'+opts.map(function(o){return '<label class="check"><input type="radio" name="st" value="'+o[0]+'"'+(m.status===o[0]?' checked':'')+'>'+o[1]+'</label>'}).join('')+'</fieldset>'+
+    '<label for="lTo">Moved to another date (optional)</label><input id="lTo" type="date" min="2000-01-01" max="2100-12-31" value="'+esc(m.to)+'"><span class="err" data-for="lTo"></span><p class="mute">A moved lesson stays on the bill for '+E.monthName(p[1].slice(0,7))+', at the same price.</p><p><button class="primary">Save lesson</button></p><span class="err" data-for="lf"></span></form>');
+  $('lf').onsubmit=function(ev){
+    ev.preventDefault();var to=readDate(dlg,'lTo',false);if(to===null)return;if(!guard())return;
+    var status=(dlg.querySelector('input[name=st]:checked')||{value:''}).value;
+    var err=commit('changed a lesson',function(st){return E.setMark(st,p[0],p[2],p[1],status,to)});
+    if(err)fieldErr(dlg,'lf',err);else closeDlg();
+  };
+}
+function extraDlg(famId){
+  var list=state.students.filter(function(s){return s.fam===famId});
+  if(!list.length){say('This family has no students.');return}
+  var m=curMonth(),d=m===today.slice(0,7)?today:m+'-01';
+  openDlg('Add extra lesson','<form id="xf" novalidate><div class="fields"><div><label for="xS">Student</label><select id="xS">'+list.map(function(s){return '<option value="'+s.id+'">'+esc(s.name)+'</option>'}).join('')+'</select></div><div><label for="xD">Date</label><input id="xD" type="date" value="'+d+'"><span class="err" data-for="xD"></span></div><div><label for="xT">Time (optional)</label><input id="xT" type="time"></div><div><label for="xL">Minutes</label><input id="xL" inputmode="numeric" value="'+list[0].slots[0].len+'"><span class="err" data-for="xL"></span></div><div><label for="xP">Price</label><input id="xP" inputmode="decimal"><span class="err" data-for="xP"></span></div></div><label for="xN">Note (optional)</label><input id="xN" maxlength="120"><p><button class="primary">Add extra lesson</button></p><span class="err" data-for="xf"></span></form>');
+  $('xf').onsubmit=function(ev){
+    ev.preventDefault();clearErrs(dlg);
+    var date=readDate(dlg,'xD',true),price=E.parseMoney($('xP').value,10000000),len=$('xL').value.trim(),sid=$('xS').value,ok=date!==null;
+    if(price.err||price.cents<0){fieldErr(dlg,'xP',price.err||'A price cannot be negative.');ok=false}
+    if(!/^\d+$/.test(len)||+len<5||+len>480){fieldErr(dlg,'xL','Enter 5 to 480 minutes.');ok=false}
+    var f=E.find(state.families,famId);
+    if(date&&date.slice(0,7)<f.start){fieldErr(dlg,'xD','Billing for this family starts in '+E.monthName(f.start)+'.');ok=false}
+    if(!ok||!guard())return;
+    var err=commit('added extra lesson',function(st){st.extras.push({id:newId(),sid:sid,date:date,time:$('xT').value,len:+len,cents:price.cents,note:$('xN').value.trim()});E.adopt(st,famId);return st});
+    if(err)fieldErr(dlg,'xf',err);else closeDlg();
+  };
+}
+function slotRow(t,n){
+  return '<fieldset class="slot" data-id="'+t.id+'"><legend>Weekly time</legend><div class="fields"><div><label for="wd'+n+'">Weekday</label><select id="wd'+n+'" class="s-wd">'+[1,2,3,4,5,6,0].map(function(w){return '<option value="'+w+'"'+(t.wd===w?' selected':'')+'>'+E.DAYS[w]+'</option>'}).join('')+'</select></div><div><label for="tm'+n+'">Time (optional)</label><input id="tm'+n+'" class="s-time" type="time" value="'+esc(t.time)+'"></div><div><label for="ln'+n+'">Minutes</label><input id="ln'+n+'" class="s-len" inputmode="numeric" value="'+t.len+'"><span class="err" data-for="ln'+n+'"></span></div><div><label for="fr'+n+'">Starts (optional)</label><input id="fr'+n+'" class="s-from" type="date" value="'+esc(t.from)+'"><span class="err" data-for="fr'+n+'"></span></div><div><label for="un'+n+'">Ends (optional)</label><input id="un'+n+'" class="s-until" type="date" value="'+esc(t.until)+'"><span class="err" data-for="un'+n+'"></span></div></div><button type="button" data-rm>Remove this time</button></fieldset>';
+}
+function rateRow(r,n){
+  return '<div class="fields rate"><div><label for="rf'+n+'">New rate from</label><input id="rf'+n+'" class="r-from" type="date" value="'+esc(r.from)+'"><span class="err" data-for="rf'+n+'"></span></div><div><label for="rc'+n+'">Rate per lesson</label><input id="rc'+n+'" class="r-cents" inputmode="decimal" value="'+esc(r.text)+'"><span class="err" data-for="rc'+n+'"></span></div><div><label>&nbsp;</label><button type="button" data-rm>Remove</button></div></div>';
+}
+function plain(c){return Math.floor(c/100)+'.'+E.pad(c%100)}
+function studentDlg(sid){
+  var s=sid?E.find(state.students,sid):null,n=0;
+  var base=s?s.rates.filter(function(r){return !r.from})[0]:null;
+  var others=s?s.rates.filter(function(r){return r.from}):[];
+  var locked=s&&E.billLists(state,s.id);
+  var famOpts='<option value="">New family</option>'+state.families.map(function(f){return '<option value="'+f.id+'"'+(s&&s.fam===f.id?' selected':'')+'>'+esc(f.name)+'</option>'}).join('');
+  openDlg(s?'Edit student':'Add student','<form id="sf" novalidate><div class="fields"><div><label for="sName">Student name</label><input id="sName" maxlength="60" value="'+esc(s?s.name:'')+'"><span class="err" data-for="sName"></span></div><div><label for="sFam">Family (gets one bill)</label><select id="sFam"'+(locked?' disabled':'')+'>'+famOpts+'</select></div><div id="nfWrap"><label for="sNew">New family name</label><input id="sNew" maxlength="60"><span class="err" data-for="sNew"></span><span class="mute">Billed from '+E.monthName(defMonth())+' (change under Edit family).</span></div></div>'+
+    '<div class="fields"><div><label for="sFirst">First lesson date</label><input id="sFirst" type="date" value="'+esc(s?s.first:today)+'"><span class="err" data-for="sFirst"></span></div><div><label for="sLast">Last lesson date (optional)</label><input id="sLast" type="date" value="'+esc(s?s.last:'')+'"><span class="err" data-for="sLast"></span></div><div><label for="sEvery">How often</label><select id="sEvery"><option value="1">Every week</option><option value="2"'+(s&&s.every===2?' selected':'')+'>Every other week</option></select></div><div><label for="sRate">Rate per lesson'+(others.length?' (first rate)':'')+'</label><input id="sRate" inputmode="decimal" value="'+(base?plain(base.cents):'')+'"><span class="err" data-for="sRate"></span></div></div>'+
+    '<div id="rates">'+others.map(function(r){return rateRow({from:r.from,text:plain(r.cents)},n++)}).join('')+'</div><p><button type="button" id="addRate">Change the rate from a date</button></p>'+
+    '<div id="slots">'+(s?s.slots:[{id:newId(),wd:E.wday(today),time:'',len:30,from:'',until:''}]).map(function(t){return slotRow(t,n++)}).join('')+'</div><p><button type="button" id="addSlot">Add another weekly time</button></p>'+
+    '<p class="mute">'+(s?'Moving to a new day or time from a date? Set "Ends" on the old weekly time and add a new one with "Starts", so earlier months stay as they were. ':'')+'Every other week counts from the first lesson date.</p><p><button class="primary">Save student</button></p><span class="err" data-for="sf"></span></form>');
+  function nf(){$('nfWrap').hidden=!!$('sFam').value}
+  $('sFam').onchange=nf;nf();
+  $('addSlot').onclick=function(){$('slots').insertAdjacentHTML('beforeend',slotRow({id:newId(),wd:1,time:'',len:30,from:'',until:''},n++))};
+  $('addRate').onclick=function(){$('rates').insertAdjacentHTML('beforeend',rateRow({from:'',text:''},n++))};
+  $('sf').onclick=function(e){var b=e.target.closest('[data-rm]');if(b)b.closest('.slot,.rate').remove()};
+  $('sf').onsubmit=function(ev){
+    ev.preventDefault();clearErrs(dlg);var ok=true;
+    function bad(id,m){fieldErr(dlg,id,m);ok=false}
+    var name=$('sName').value.trim(),famId=$('sFam').value,nfName=$('sNew').value.trim();
+    if(!name)bad('sName','Enter a name.');
+    if(!famId){if(!nfName)bad('sNew','Enter a family name.');else if(state.families.some(function(f){return f.name.trim().toLowerCase()===nfName.toLowerCase()}))bad('sNew','That family exists. Choose it in the list.')}
+    var first=readDate(dlg,'sFirst',true),last=readDate(dlg,'sLast',false);if(first===null||last===null)ok=false;
+    if(first&&last&&last<first)bad('sLast','This is before the first lesson.');
+    function rate(el){var r=E.parseMoney(el.value,10000000);if(r.err||r.cents<0){bad(el.id,r.err||'A rate cannot be negative.');return 0}return r.cents}
+    var rates=[{from:'',cents:rate($('sRate'))}],seen={};
+    [].forEach.call(dlg.querySelectorAll('.rate'),function(row){var f=row.querySelector('.r-from'),d=readDate(dlg,f.id,true),c=rate(row.querySelector('.r-cents'));if(d===null){ok=false;return}if(seen[d])bad(f.id,'Another rate starts on this date.');seen[d]=1;rates.push({from:d,cents:c})});
+    var slots=[].map.call(dlg.querySelectorAll('.slot'),function(row){
+      var l=row.querySelector('.s-len'),len=l.value.trim();if(!/^\d+$/.test(len)||+len<5||+len>480)bad(l.id,'Enter 5 to 480 minutes.');
+      var f=row.querySelector('.s-from'),u=row.querySelector('.s-until'),from=readDate(dlg,f.id,false),until=readDate(dlg,u.id,false);
+      if(from===null||until===null)ok=false;else if(from&&until&&until<from)bad(u.id,'This is before the start.');
+      return {id:row.dataset.id,wd:+row.querySelector('.s-wd').value,time:row.querySelector('.s-time').value,len:+len,from:from||'',until:until||''};
+    });
+    if(!slots.length)bad('sf','Add at least one weekly time.');
+    if(!ok){if(!dlg.querySelector('.err[data-for="sf"]').textContent)fieldErr(dlg,'sf','Please fix the fields marked above.');return}
+    if(!guard())return;
+    var every=+$('sEvery').value;
+    var err=commit(s?'edited student':'added student',function(st){
+      var fid=famId;
+      if(!fid){fid=newId();st.families.push({id:fid,name:nfName,start:defMonth(),opening:0})}
+      var rec={id:s?s.id:newId(),fam:fid,name:name,first:first,last:last,every:every,slots:slots,rates:rates};
+      if(s){var i=st.students.findIndex(function(x){return x.id===s.id});if(i<0)throw new Error('That student is no longer there.');E.adopt(st,st.students[i].fam);st.students[i]=rec}else st.students.push(rec);
+      E.adopt(st,fid);return st;
+    });
+    if(err)fieldErr(dlg,'sf',err);else closeDlg();
+  };
+}
+function familyDlg(id){
+  var f=E.find(state.families,id),locked=E.famBills(state,id).length>0;
+  openDlg('Edit family','<form id="ff" novalidate><label for="fName">Family name</label><input id="fName" maxlength="60" value="'+esc(f.name)+'"><span class="err" data-for="fName"></span><label for="fStart">Bill lessons from (month, like 2027-01)</label><input id="fStart" type="month" placeholder="YYYY-MM" value="'+f.start+'"'+(locked?' disabled':'')+'><span class="err" data-for="fStart"></span><label for="fOpen">Opening balance owed before that month (negative = credit)</label><input id="fOpen" inputmode="decimal" value="'+(f.opening<0?'-':'')+plain(Math.abs(f.opening))+'"'+(locked?' disabled':'')+'><span class="err" data-for="fOpen"></span>'+(locked?'<p class="mute">Start month and opening balance are locked once a bill has been sent.</p>':'')+'<p><button class="primary">Save family</button></p><span class="err" data-for="ff"></span></form>');
+  $('ff').onsubmit=function(ev){
+    ev.preventDefault();clearErrs(dlg);var ok=true,name=$('fName').value.trim(),start=$('fStart').value.trim(),o=E.parseMoney($('fOpen').value,100000000);
+    if(!name){fieldErr(dlg,'fName','Enter a name.');ok=false}
+    if(!E.isMonth(start)){fieldErr(dlg,'fStart','Enter a month like 2027-01.');ok=false}
+    if(o.err){fieldErr(dlg,'fOpen',o.err);ok=false}
+    if(!ok||!guard())return;
+    var err=commit('edited family',function(st){E.adopt(st,id);var x=E.find(st.families,id);x.name=name;if(!locked){x.start=start;x.opening=o.cents}return st});
+    if(err)fieldErr(dlg,'ff',err);else closeDlg();
+  };
+}
+function billObj(famId){
+  var m=curMonth(),v=E.view(state,famId,m);if(!v.snap)return null;
+  var b=v.bill;
+  return {month:m,snap:v.snap,draft:!b,cur:b?b.cur:state.settings.cur,studio:b?b.studio:state.settings.studio,mode:b?b.mode:state.settings.mode};
+}
+function statementDlg(famId){
+  var o=billObj(famId);if(!o)return;var text=E.statement(o);
+  openDlg('Statement preview','<p class="mute">Copy it into your own email or message. This app sends nothing.</p><pre id="stmt" tabindex="0"></pre><div class="row"><button type="button" class="primary" id="copy">Copy text</button><span id="copied" role="status"></span></div>');
+  $('stmt').textContent=text;
+  $('copy').onclick=function(){
+    function fail(){var r=document.createRange();r.selectNodeContents($('stmt'));var s=getSelection();s.removeAllRanges();s.addRange(r);$('copied').textContent='Could not copy by itself. The text is selected: use your device\'s Copy.'}
+    try{navigator.clipboard.writeText(text).then(function(){$('copied').textContent='Copied.'},fail)}catch(e){fail()}
+  };
+}
+function printBills(ids){
+  var objs=ids.map(billObj).filter(Boolean);
+  if(!objs.length){say('There is no statement to print for this month.');return}
+  $('print').innerHTML=objs.map(function(o){
+    var lines=E.statement(o).split('\n');
+    return '<section><table><thead><tr><th>'+esc(o.snap.name)+': '+E.monthName(o.month)+(o.draft?' (DRAFT)':'')+'</th></tr></thead><tbody>'+lines.map(function(l){return '<tr><td>'+(esc(l)||' ')+'</td></tr>'}).join('')+'</tbody></table></section>';
+  }).join('');
+  window.print();
+}
+function download(name,text,type){
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+}
+
+/* events */
+document.querySelector('.tabs').addEventListener('click',function(e){
+  var b=e.target.closest('[data-tab]');if(!b)return;tab=b.dataset.tab;
+  [].forEach.call(document.querySelectorAll('[data-tab]'),function(x){x.setAttribute('aria-selected',x===b)});
+  ['month','students','off','pay','set'].forEach(function(t){$('tab-'+t).hidden=t!==tab});
+});
+$('prevM').onclick=function(){refreshDate();month=E.addMonth(curMonth(),-1);render()};
+$('nextM').onclick=function(){refreshDate();month=E.addMonth(curMonth(),1);render()};
+$('thisM').onclick=function(){refreshDate();month=null;render()};
+$('families').addEventListener('click',function(e){
+  var b=e.target.closest('[data-act]');if(!b)return;
+  var fid=b.closest('[data-fam]').dataset.fam,act=b.dataset.act,m=curMonth();
+  if(refreshDate()){render();say('The date changed. Please check and tap again.');return}
+  if(act==='lesson')lessonDlg(fid,b.dataset.k);
+  else if(act==='extra')extraDlg(fid);
+  else if(act==='statement')statementDlg(fid);
+  else if(act==='print')printBills([fid]);
+  else if(act==='pay'){document.querySelector('[data-tab=pay]').click();$('payFam').value=fid;$('payAmt').focus()}
+  else if(act==='send'){
+    if(!guard())return;
+    var why=E.canSend(state,fid,m,today);if(why){say(why);return}
+    var f=E.find(state.families,fid);
+    var warn='The bill for '+f.name+', '+E.monthName(m)+', will be frozen. Later changes go on the next bill. This app does not send it: copy or print the statement yourself.';
+    if(state.settings.mode==='arrears'&&E.monthEnd(m)>today)warn='This month is not over yet. '+warn;
+    var earlier=E.view(state,fid,m).snap.adj.filter(function(a){return a.why==='charged'}).length;
+    if(earlier)warn+=' It includes '+earlier+' earlier lesson(s) not on any bill.';
+    confirmDlg('Mark as sent?',warn,'Mark as sent',function(){month=m;commit('sent bill',function(st){return E.send(st,fid,m,today,newId())})});
+  }else if(act==='unsend'){
+    if(!guard())return;
+    var bill=E.view(state,fid,m).bill;
+    confirmDlg('Un-send this bill?','Use this only if the family has not received it. The bill goes back to a draft and is worked out again from your records.','Un-send',function(){commit('un-sent bill',function(st){return E.unsend(st,bill.id)})});
+  }
+});
+$('studentList').addEventListener('click',function(e){
+  var b=e.target.closest('[data-act]');if(!b)return;
+  var fid=b.closest('[data-fam]').dataset.fam,row=b.closest('[data-sid]'),act=b.dataset.act;
+  if(act==='editFam')familyDlg(fid);
+  else if(act==='editStu')studentDlg(row.dataset.sid);
+  else if(act==='delStu'){
+    if(!guard())return;var s=E.find(state.students,row.dataset.sid);
+    if(E.billLists(state,s.id)){say(s.name+' is on a sent bill. Set a last lesson date instead.');return}
+    confirmDlg('Delete '+s.name+'?','Their weekly times, rates, absences and extra lessons are removed. You can undo this.','Delete student',function(){commit('deleted student',function(st){return E.removeStudent(st,s.id)})});
+  }else if(act==='delFam'){
+    if(!guard())return;
+    commit('deleted family',function(st){return E.removeFamily(st,fid)});
+  }
+});
+$('addStudent').onclick=function(){refreshDate();studentDlg(null)};
+$('offForm').onsubmit=function(ev){
+  ev.preventDefault();var f=ev.target;refreshDate();clearErrs(f);
+  var name=$('offName').value.trim(),from=readDate(f,'offFrom',true),to=readDate(f,'offTo',false),ok=from!==null&&to!==null;
+  if(!name){fieldErr(f,'offName','Give it a name.');ok=false}
+  if(from&&to&&to<from){fieldErr(f,'offTo','This is before the first day.');ok=false}
+  if(from&&to&&E.dn(to)-E.dn(from)>366){fieldErr(f,'offTo','At most one year at a time.');ok=false}
+  if(!ok||!guard())return;
+  var err=commit('added days off',function(st){st.off.push({id:newId(),name:name,from:from,to:to||from});return st});
+  if(err)fieldErr(f,'offForm',err);else f.reset();
+};
+$('offList').addEventListener('click',function(e){
+  var b=e.target.closest('[data-act=delOff]');if(!b||!guard())return;var id=b.closest('[data-off]').dataset.off;
+  commit('removed days off',function(st){st.off=st.off.filter(function(o){return o.id!==id});return st});
+});
+$('payForm').onsubmit=function(ev){
+  ev.preventDefault();var f=ev.target;refreshDate();clearErrs(f);
+  var fid=$('payFam').value,date=readDate(f,'payDate',true),a=E.parseMoney($('payAmt').value,100000000),ok=date!==null;
+  if(!fid){fieldErr(f,'payFam','Choose a family.');ok=false}
+  if(date&&date>today){fieldErr(f,'payDate','A payment cannot be dated in the future.');ok=false}
+  if(a.err){fieldErr(f,'payAmt',a.err);ok=false}else if(!a.cents){fieldErr(f,'payAmt','Enter an amount other than 0.');ok=false}
+  if(!ok||!guard())return;
+  var note=$('payNote').value.trim();
+  var err=commit('recorded payment',function(st){st.pays.push({id:newId(),fam:fid,date:date,cents:a.cents,note:note});E.adopt(st,fid);return st});
+  if(err)fieldErr(f,'payForm',err);else{$('payAmt').value='';$('payNote').value=''}
+};
+$('payList').addEventListener('click',function(e){
+  var b=e.target.closest('[data-act=delPay]');if(!b||!guard())return;var id=b.closest('[data-pay]').dataset.pay;
+  commit('removed payment',function(st){return E.removePay(st,id)});
+});
+$('saveSet').onclick=function(){
+  var cur=$('setCur').value.trim();
+  if(!cur){fieldErr($('tab-set'),'setCur','Enter a symbol, like $.');return}
+  if(!guard())return;
+  var g={cur:cur,mode:$('setMode').value,studio:$('setStudio').value.trim()};
+  setDirty=false;commit('saved settings',function(st){st.settings=g;return st});
+};
+$('impPreview').onclick=function(){
+  refreshDate();
+  var r=E.importStudents(state,$('imp').value,defMonth(),newId),out=$('impOut');
+  pendingImport=r.state?$('imp').value:null;$('impGo').hidden=!r.state;
+  if(r.errors.length){out.innerHTML='<p class="err">Nothing will be imported until these are fixed:</p><ul>'+r.errors.slice(0,30).map(function(x){return '<li class="err">'+esc(x)+'</li>'}).join('')+'</ul>'+(r.errors.length>30?'<p class="err">and '+(r.errors.length-30)+' more.</p>':'');return}
+  out.innerHTML='<p>'+r.students.length+' student(s), '+r.families.length+' new family(ies):</p><ul>'+r.students.map(function(s){var f=E.find(r.state.families,s.fam);return '<li>'+esc(f.name)+': '+esc(s.name)+', '+s.slots.map(function(t){return esc(slotText(s,t))}).join('; ')+', '+E.money(s.rates[0].cents,state.settings.cur)+', first '+E.fmtDate(s.first)+'</li>'}).join('')+'</ul>';
+  armed();
+};
+$('impGo').onclick=function(){
+  if(pendingImport===null||!guard())return;var text=pendingImport,res;
+  var err=commit('imported students',function(st){res=E.importStudents(st,text,defMonth(),newId);if(!res.state)throw new Error(res.errors[0]);return res.state});
+  if(!err){$('imp').value='';$('impOut').innerHTML='<p>Imported '+res.students.length+' student(s).</p>';$('impGo').hidden=true;pendingImport=null}
+};
+$('clearSample').onclick=function(){
+  if(!guard())return;
+  confirmDlg('Clear sample data?','Only untouched sample families and the sample day off are removed.','Clear sample data',function(){commit('cleared sample data',function(st){return E.clearSample(st)})});
+};
+$('undo').onclick=function(){
+  if(!history_.length||!guard())return;
+  var h=history_.pop();state=h.state;save();render();say('Undone: '+h.label+'.');
+};
+$('csvBtn').onclick=function(){refreshDate();download('dotted-rest-'+curMonth()+'.csv','\uFEFF'+E.csv(state,curMonth()),'text/csv;charset=utf-8')};
+$('printAll').onclick=function(){refreshDate();printBills(state.families.map(function(f){return f.id}))};
+$('expBtn').onclick=function(){refreshDate();download('dotted-rest-backup-'+today+'.json',JSON.stringify({app:'dotted-rest',data:state}),'application/json')};
+$('impFile').onchange=function(){
+  var input=this,f=input.files[0];if(!f)return;var sec=$('tab-set');fieldErr(sec,'impFile','');
+  var fail=function(m){fieldErr(sec,'impFile',m+' Nothing was changed.');input.value=''};
+  if(f.size>E.MAXJSON*4)return fail('That file is too large.');
+  var r=new FileReader();
+  r.onerror=function(){fail('That file could not be read.')};
+  r.onload=function(){
+    var d;try{d=JSON.parse(String(r.result).replace(/^\uFEFF/,''))}catch(e){return fail('That is not a JSON file.')}
+    if(!d||d.app!=='dotted-rest')return fail('That is not a Dotted Rest backup.');
+    var bad=E.validate(d.data);if(bad)return fail(bad);
+    input.value='';
+    confirmDlg('Replace your data?','The backup has '+d.data.students.length+' student(s), '+d.data.bills.length+' sent bill(s) and '+d.data.pays.length+' payment(s). It replaces everything here. You can undo this until you close the page.','Replace',function(){setDirty=false;commit('imported backup',function(){return clone(d.data)})});
+  };
+  r.readAsText(f);
+};
+$('rawDl').onclick=function(){download('dotted-rest-unreadable.txt',corrupt||'','text/plain')};
+$('rawReset').onclick=function(){
+  if(!guard())return;
+  confirmDlg('Start fresh?','The unreadable data is removed from this device. Download it first if you may need it.','Start fresh',function(){corrupt=null;state=E.empty();save();render()});
+};
+window.addEventListener('focus',tick);
+document.addEventListener('visibilitychange',tick);
+setInterval(tick,30000);
+window.addEventListener('storage',function(e){if(e.key===E.KEY||e.key===null){history_=[];load();closeDlg();render();say('Updated from another tab.')}});
+load();
+$('payDate').value=today;
+render();
+})();
+</script>

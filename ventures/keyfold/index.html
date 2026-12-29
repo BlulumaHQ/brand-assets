@@ -1,0 +1,135 @@
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Aleo:wght@700&family=Assistant:wght@400;600;700&display=swap');
+.kl{--y:#F6C21C;--ink:#26221B;--paper:#FBFAF5;--tan:#DAD5C7;background:var(--paper);color:var(--ink);font:18px/1.55 Assistant,system-ui,sans-serif}
+.kl *{box-sizing:border-box}
+.kl h1,.kl h2,.kl h3{font-family:Aleo,Georgia,serif;font-weight:700;margin:0}
+.kl h2{font-size:clamp(28px,3.6vw,42px);line-height:1.12;max-width:17em}
+.kl h3{font-size:21px;line-height:1.25}
+.kl p{margin:12px 0 0;max-width:36em}
+.kl a{color:var(--ink)}
+.kl .wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+.kl .test{background:var(--ink);color:var(--paper);text-align:center;font-size:16px;padding:8px 16px}
+.kl .field{background:var(--y);overflow:hidden;position:relative}
+.kl .bar{display:flex;justify-content:space-between;align-items:center;padding-top:18px}
+.kl .bar svg{height:46px;width:auto;display:block}
+.kl .bar a.open{font-weight:700;min-height:44px;display:inline-flex;align-items:center}
+.kl .hero{padding-top:36px;position:relative}
+.kl h1{font-size:clamp(40px,7vw,86px);line-height:1.02;letter-spacing:-.01em;max-width:8.6em}
+.kl .hero p{font-size:20px;max-width:28em;margin-top:18px}
+.kl .go{display:inline-flex;align-items:center;min-height:56px;padding:0 26px;background:var(--ink);color:var(--paper);font-weight:700;font-size:19px;text-decoration:none;border-radius:3px;margin-top:24px}
+.kl .go:focus-visible,.kl a:focus-visible,.kl summary:focus-visible,.kl button:focus-visible{outline:3px solid #1c4f91;outline-offset:3px}
+.kl .fan{position:relative;height:330px;margin-top:30px}
+.kl .fan img{position:absolute;width:210px;height:auto;background:#fff;box-shadow:0 10px 26px rgba(38,34,27,.28);transform-origin:50% 100%}
+.kl .fan img:nth-child(1){left:2%;top:40px;transform:rotate(-9deg)}
+.kl .fan img:nth-child(2){left:22%;top:24px;transform:rotate(-3deg)}
+.kl .fan img:nth-child(3){left:44%;top:26px;transform:rotate(4deg)}
+.kl .fan img:nth-child(4){left:66%;top:48px;transform:rotate(11deg)}
+@media(min-width:960px){
+ .kl .hero{min-height:620px;padding-top:70px}
+ .kl .hero .copy{position:relative;z-index:2;max-width:590px}
+ .kl .fan{position:absolute;top:30px;bottom:0;left:600px;right:calc(600px - 50vw - 40px);height:auto;margin:0}
+ .kl .fan img{width:340px}
+ .kl .fan img:nth-child(1){left:20px;top:150px}
+ .kl .fan img:nth-child(2){left:150px;top:95px}
+ .kl .fan img:nth-child(3){left:300px;top:80px}
+ .kl .fan img:nth-child(4){left:450px;top:130px}
+}
+.kl .row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;border-top:2px solid var(--ink);padding:34px 0 62px}
+.kl .row .no{font:700 26px Aleo,Georgia,serif;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.kl .row .no small{font:600 16px Assistant,system-ui,sans-serif}
+@media(min-width:860px){.kl .row{grid-template-columns:190px minmax(0,1fr);gap:30px}.kl .row .no{flex-direction:column;justify-content:flex-start;gap:2px}}
+.kl .contents{padding-top:56px}
+.kl figure{margin:30px 0 0}
+.kl figure img{display:block;width:100%;height:auto;border:1px solid var(--tan);box-shadow:10px 10px 0 var(--tan)}
+.kl figcaption{font-size:16px;margin-top:18px}
+.kl .list{list-style:none;margin:22px 0 0;padding:0;max-width:640px}
+.kl .list li{display:flex;justify-content:space-between;gap:14px;border-bottom:1px solid var(--tan);padding:10px 0;overflow-wrap:anywhere}
+.kl .list li span:last-child{font-weight:700;white-space:nowrap}
+.kl .cmp{margin-top:24px;border-collapse:collapse;width:100%}
+.kl .cmp th,.kl .cmp td{text-align:left;vertical-align:top;border-bottom:1px solid var(--tan);padding:14px 16px 14px 0}
+.kl .cmp th{font-family:Aleo,Georgia,serif;width:30%}
+@media(max-width:620px){.kl .cmp th,.kl .cmp td{display:block;width:auto;border:0;padding:0}.kl .cmp th{padding-top:18px}.kl .cmp td{padding:4px 0 14px;border-bottom:1px solid var(--tan)}}
+.kl details{border-bottom:1px solid var(--tan);max-width:760px}
+.kl summary{cursor:pointer;font-weight:700;min-height:56px;display:flex;align-items:center}
+.kl details p{margin:0 0 18px}
+.kl form{max-width:520px;margin-top:18px}
+.kl label{display:block;font-weight:700;margin:14px 0 4px}
+.kl input[type=email],.kl textarea{width:100%;font:18px Assistant,system-ui,sans-serif;min-height:48px;padding:10px 12px;border:1.5px solid #8b8474;border-radius:3px;background:#fff;color:var(--ink)}
+.kl label.check{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:16px}
+.kl label.check input{width:20px;height:20px;margin-top:3px;flex:none;accent-color:var(--ink)}
+.kl button{font:700 18px Assistant,system-ui,sans-serif;min-height:52px;padding:0 24px;margin-top:16px;background:var(--y);color:var(--ink);border:2px solid var(--ink);border-radius:3px;cursor:pointer}
+.kl .foot{border-top:1px solid var(--ink);display:flex;flex-wrap:wrap;gap:4px 24px;justify-content:space-between;align-items:center;padding:8px 0;font-size:16px}
+.kl .foot a{display:inline-flex;align-items:center;min-height:44px}
+</style>
+<div class="kl">
+<div class="test">Early test. Free to use while we test.</div>
+<header class="field">
+<div class="wrap bar"><svg role="img" aria-label="Keyfold" xmlns="http://www.w3.org/2000/svg" viewBox="-20 -20 583.4 188.8"><path fill="#26221B" transform="scale(1.8325) translate(-12 -9.4)" d="M12 12H48V26.14A14 14 0 0 0 44.5 52.87L40.5 73H48V88H12ZM88 20L52 9.4V26.14A14 14 0 0 1 55.5 52.87L59.5 73H52V90.6L88 80Z"/><g transform="translate(173.87 111.60)"><path fill="#26221B" d="M10 0V-72.4H23.9V-42.1H27Q28.9 -42.1 30.15 -42.6Q31.4 -43.1 32.3 -44.3L51.9 -69.5Q53.2 -71.1 54.6 -71.75Q56 -72.4 58.1 -72.4H70L46 -42.3Q44.9 -40.9 43.8 -39.95Q42.7 -39 41.5 -38.4Q43.2 -37.8 44.5 -36.7Q45.8 -35.6 47.1 -33.9L71.9 0H59.6Q57.4 0 56.2 -0.65Q55 -1.3 54 -2.7L34 -29.4Q32.9 -30.8 31.7 -31.3Q30.5 -31.8 28.1 -31.8H23.9V0ZM59.7 -61.8 52.6 -68V-72.4H67.3L62.5 -62.4ZM62.8 0 57.5 -11.4 64.3 -10ZM2.6 0V-5.8Q2.6 -7.2 3.35 -7.9Q4.1 -8.6 5.5 -8.9L11.2 -10.1L12.5 0ZM21.5 0 22.8 -10.1 28.5 -8.9Q29.9 -8.6 30.65 -7.9Q31.4 -7.2 31.4 -5.8V0ZM12.5 -72.4 11.2 -62.3 5.5 -63.5Q4.1 -63.8 3.35 -64.5Q2.6 -65.2 2.6 -66.6V-72.4ZM31.4 -72.4V-66.6Q31.4 -65.2 30.65 -64.5Q29.9 -63.8 28.5 -63.5L22.8 -62.3L21.5 -72.4ZM62.8 0 64 -10.1 69.8 -8.9Q71.1 -8.6 71.9 -7.9Q72.7 -7.2 72.7 -5.8V0ZM70.9 -72.4V-66.6Q70.9 -65.2 70.1 -64.5Q69.3 -63.8 68 -63.5L62.2 -62.3L61 -72.4ZM53.8 -72.4 52.5 -62.3 46.8 -63.5Q45.4 -63.8 44.6 -64.5Q43.8 -65.2 43.8 -66.6V-72.4Z"/><path fill="#26221B" d="M101.6 0.8Q93.9 0.8 88.2 -2.65Q82.5 -6.1 79.35 -12.35Q76.2 -18.6 76.2 -26.8Q76.2 -34 79.3 -39.75Q82.4 -45.5 88 -48.85Q93.6 -52.2 101 -52.2Q107.7 -52.2 112.75 -49.35Q117.8 -46.5 120.55 -41.3Q123.3 -36.1 123.3 -28.9Q123.3 -26.2 122.8 -25.15Q122.3 -24.1 120.4 -24.1H88.9Q88.9 -23.8 88.9 -23.5Q88.9 -23.2 89 -22.9Q89.8 -15.9 93.35 -12.4Q96.9 -8.9 102.7 -8.9Q105.4 -8.9 108.15 -10Q110.9 -11.1 113.2 -12.25Q115.5 -13.4 116.9 -13.4Q118.3 -13.4 119.2 -12.3L122.9 -7.7Q120.2 -4.6 116.65 -2.7Q113.1 -0.8 109.25 0Q105.4 0.8 101.6 0.8ZM89.1 -31.6H112Q112 -36.6 109.3 -39.9Q106.6 -43.2 101.3 -43.2Q96 -43.2 92.95 -40.2Q89.9 -37.2 89.1 -31.6Z"/><path fill="#26221B" d="M140.3 16.8 150 -3.9 129.2 -51.4H140.3Q141.9 -51.4 142.7 -50.7Q143.5 -50 143.9 -49L154.6 -22.5Q155 -21.3 155.45 -19.9Q155.9 -18.5 156.3 -17.1Q156.5 -17.7 156.85 -18.75Q157.2 -19.8 157.6 -20.9Q158 -22 158.2 -22.6L168.2 -49Q168.6 -50 169.6 -50.7Q170.6 -51.4 171.7 -51.4H181.9L153.9 14.1Q153.4 15.4 152.5 16.1Q151.6 16.8 149.8 16.8ZM138.8 -48.1V-51.4H146.3V-48.1ZM166.5 -48.1V-51.4H173.9V-48.1ZM137.2 -51.4 135.9 -41.3 130.2 -42.5Q128.8 -42.8 128 -43.5Q127.2 -44.2 127.2 -45.6V-51.4ZM151.7 -51.4V-45.6Q151.7 -44.2 150.95 -43.5Q150.2 -42.8 148.8 -42.5L143.1 -41.3L141.8 -51.4ZM169.2 -51.4 168 -41.3 162.2 -42.5Q160.9 -42.8 160.1 -43.5Q159.3 -44.2 159.3 -45.6V-51.4ZM183.8 -51.4V-45.6Q183.8 -44.2 183.05 -43.5Q182.3 -42.8 180.9 -42.5L175.2 -41.3L173.9 -51.4Z"/><path fill="#26221B" d="M195.6 0V-42L191.3 -42.7Q189.9 -43 188.95 -43.7Q188 -44.4 188 -45.8V-50.9H195.6V-54.7Q195.6 -63.5 200.85 -68.55Q206.1 -73.6 215 -73.6Q216.8 -73.6 218.4 -73.35Q220 -73.1 221.6 -72.6L221.3 -66.4Q221.2 -65.2 220.4 -64.7Q219.6 -64.2 218.8 -64.2Q218.4 -64.2 218 -64.2Q217.6 -64.2 217.1 -64.2Q212.5 -64.2 210.2 -61.95Q207.9 -59.7 207.9 -54.2V-50.9H221.1V-42.1H208.3V0ZM188.1 0V-5.8Q188.1 -7.2 188.9 -7.9Q189.7 -8.6 191 -8.9L196.8 -10.1L198 0ZM205.9 0 207.2 -10.1 212.9 -8.9Q214.3 -8.6 215.05 -7.9Q215.8 -7.2 215.8 -5.8V0Z"/><path fill="#26221B" d="M251.8 -52.2Q259.6 -52.2 265.3 -48.95Q271 -45.7 274.1 -39.75Q277.2 -33.8 277.2 -25.8Q277.2 -17.8 274.1 -11.85Q271 -5.9 265.3 -2.55Q259.6 0.8 251.8 0.8Q244.1 0.8 238.35 -2.55Q232.6 -5.9 229.4 -11.85Q226.2 -17.8 226.2 -25.8Q226.2 -33.8 229.4 -39.75Q232.6 -45.7 238.35 -48.95Q244.1 -52.2 251.8 -52.2ZM247.15 -20.19 L243.35 -8.6 H260.15 L256.35 -20.19 A11.2 11.2 0 1 0 247.15 -20.19 Z"/><path fill="#26221B" d="M282.5 -68.83 L302.6 -74.4 V0 H290 V-67.71 H282.5 Z M282.5 0V-5.8Q282.5 -7.2 283.25 -7.9Q284 -8.6 285.4 -8.9L291.1 -10.1L292.4 0ZM300.2 0 301.5 -10.1 307.2 -8.9Q308.6 -8.6 309.35 -7.9Q310.1 -7.2 310.1 -5.8V0Z"/><path fill="#26221B" d="M333.5 0.8Q327.6 0.8 323.35 -2.55Q319.1 -5.9 316.8 -11.8Q314.5 -17.7 314.5 -25.5Q314.5 -33.1 317.2 -39.1Q319.9 -45.1 324.9 -48.7Q329.9 -52.3 336.6 -52.3Q340.9 -52.3 343.9 -50.95Q346.9 -49.6 349.3 -47.3V-74.4H362V0H354.2Q351.7 0 351 -2.3L350 -7.2Q346.9 -3.6 342.8 -1.4Q338.7 0.8 333.5 0.8ZM337.8 -9.1Q341.6 -9.1 344.3 -10.7Q347 -12.3 349.3 -15.2V-38.3Q347.2 -40.8 344.8 -41.8Q342.4 -42.8 339.6 -42.8Q335.7 -42.8 333.05 -40.8Q330.4 -38.8 329 -34.95Q327.6 -31.1 327.6 -25.5Q327.6 -17.5 330.1 -13.3Q332.6 -9.1 337.8 -9.1ZM351.8 -74.4 350.5 -64.3 344.7 -65.5Q343.4 -65.8 342.6 -66.5Q341.8 -67.2 341.8 -68.6V-74.4ZM359.5 0 360.8 -10.1 366.6 -8.9Q367.9 -8.6 368.7 -7.9Q369.5 -7.2 369.5 -5.8V0Z"/></g></svg><a class="open" href="/keyfold/app">Open Keyfold</a></div>
+<div class="wrap hero">
+<div class="copy">
+<h1>One clean PDF for the landlord</h1>
+<p>Applying for an apartment? Put your ID, pay stubs, references and letter into one file with a cover page. Black out account numbers first. Your files stay on your device.</p>
+<a class="go" href="/keyfold/app">Build my packet</a>
+</div>
+<div class="fan">
+<img src="/a/keyfold/shot-page1.webp" width="765" height="990" alt="Cover page of a sample packet: applicant name, address, move-in date and a contents list with page numbers">
+<img src="/a/keyfold/shot-page3.webp" width="765" height="990" alt="Sample identity card page marked SAMPLE">
+<img src="/a/keyfold/shot-page4.webp" width="765" height="990" alt="Sample pay stub page marked SAMPLE">
+<img src="/a/keyfold/shot-page6.webp" width="765" height="990" alt="Sample bank statement with the account number blacked out">
+</div>
+</div>
+</header>
+<main class="wrap contents">
+<section class="row"><div class="no">01<small>Tonight</small></div><div>
+<h2>You found a place and the papers are all over your phone</h2>
+<p>If you send them as they are, the landlord gets a pile like this and has to work out what each one is.</p>
+<ul class="list"><li><span>IMG_4821.jpg</span><span>your ID, sideways</span></li><li><span>statement (3).pdf</span><span>account number showing</span></li><li><span>paystub.pdf</span><span>one of the two</span></li><li><span>Screenshot 2026-12-02.png</span><span>a reference</span></li></ul>
+<p>Keyfold puts them in a set order, under your name and the address you want, with page numbers that match the contents list.</p>
+</div></section>
+<section class="row"><div class="no">02<small>The packet</small></div><div>
+<h2>You see what is in and what is still missing</h2>
+<p>Seven parts: cover letter, ID, proof of income, bank statement, references, pet, other. Drop a PDF, JPG or PNG into each one, turn the sideways pages, remove the ones you do not need. If the landlord gave you a size limit such as 5 MB, Keyfold shrinks the file and tells you the result, or tells you it cannot get there.</p>
+<figure><img src="/a/keyfold/shot-app.webp" width="1200" height="900" loading="lazy" alt="The Keyfold app with a sample packet: a cover page preview, the line Everything on your list is in, the file size, and a Download PDF button"><figcaption>The app as it opens, with made-up sample papers.</figcaption></figure>
+</div></section>
+<section class="row"><div class="no">03<small>Black out</small></div><div>
+<h2>A blacked-out number is removed from the file</h2>
+<p>A black shape drawn on top of a PDF can leave the text underneath, ready to be copied. The US federal court in Minnesota <a href="https://www.mnd.uscourts.gov/sites/mnd/files/Best_Practices-Redaction_of_Information.pdf" rel="noopener">warns people who file documents there</a> that text under black boxes may still be recovered.</p>
+<p>When you black something out in Keyfold, the whole page becomes a flat picture with the box painted into it. The other pages of that same file become pictures too. Photos you add are saved again, which drops their location and camera details.</p>
+<figure style="max-width:430px"><img src="/a/keyfold/shot-page6.webp" width="765" height="990" loading="lazy" alt="Sample bank statement page where the account number is a solid black box"><figcaption>Sample page. It only covers what you draw over, so check every page for the same number.</figcaption></figure>
+</div></section>
+<section class="row"><div class="no">04<small>Compared</small></div><div>
+<h2>How Keyfold differs from what you might use now</h2>
+<table class="cmp"><tbody>
+<tr><th scope="row">Online PDF sites</th><td>Good at many PDF jobs. Many of them send your file to their server to work on it, so read their policy before you add your ID. Keyfold does the work in your browser and is built around one job, the rental packet.</td></tr>
+<tr><th scope="row">The PDF tools on your computer or phone</th><td>Free and already there. You arrange the order, write the cover page and number the pages yourself.</td></tr>
+<tr><th scope="row">A rental platform's own application</th><td>If the listing asks you to apply through Zillow, RentSpree or another platform, do that. Keyfold is for landlords who say "send me your documents".</td></tr>
+</tbody></table>
+</div></section>
+<section class="row"><div class="no">05<small>Before you send</small></div><div>
+<h2>Check who is asking for your ID</h2>
+<p>The US Federal Trade Commission <a href="https://consumer.ftc.gov/articles/rental-listing-scams" rel="noopener">warns about fake rental listings</a> where scammers ask for a photo of your driver's licence and pay stubs to steal your identity. See the home and confirm who you are dealing with before you send anything. The same page says a landlord does not need your Social Security number until you have agreed to rent.</p>
+</div></section>
+<section class="row"><div class="no">06<small>Questions</small></div><div>
+<h2>Questions renters ask</h2>
+<div style="margin-top:18px">
+<details><summary>Are my files uploaded?</summary><p>No. Keyfold reads them in your browser tab and builds the PDF there. The two forms on this site send us only what you type into them.</p></details>
+<details><summary>Are my files saved?</summary><p>No. Your name, the address, the date and your checklist are saved in your browser. The files are gone when you close or reload the page, so download your PDF before you leave.</p></details>
+<details><summary>Which files can I add?</summary><p>PDF, JPG and PNG, up to 40 MB each. A PDF with a password asks you for it. iPhone HEIC photos do not work: take a screenshot of the photo, or set the camera format to Most Compatible.</p></details>
+<details><summary>Can the landlord still select the text?</summary><p>Usually yes, on PDF pages you did not change. Pages from a file where you blacked out or removed something, pages with filled-in form fields, password-protected files, and packets squeezed hard to fit a size limit become pictures.</p></details>
+<details><summary>What does it cost?</summary><p>Nothing while we test.</p></details>
+<details><summary>Should I trust the result without looking?</summary><p>No. This is an early test. Open the PDF and read every page before you send it, especially the black boxes and the small print.</p></details>
+</div></div></section>
+<section class="row" id="signup"><div class="no">07<small>Stay in touch</small></div><div>
+<h2>Tell us what your landlord asked for</h2>
+<p>We are testing Keyfold with people who are apartment hunting. Leave your email and, if you like, what was hard about your last application.</p>
+<form data-signup data-ok="Thank you. You are on the list.">
+<label for="kemail">Your email</label><input id="kemail" type="email" name="email" required autocomplete="email">
+<label for="knote">Note (optional)</label><textarea id="knote" name="note" rows="3"></textarea>
+<label class="check"><input type="checkbox" name="consent" value="1" required> I agree to receive email updates about this project from Bluluma Design. I can unsubscribe at any time.</label>
+<input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+<button type="submit">Send</button><p data-msg role="status"></p>
+</form>
+</div></section>
+</main>
+<footer class="wrap"><div class="foot"><strong>Keyfold</strong><span><a href="/keyfold/app">Open the app</a></span></div></footer>
+</div>

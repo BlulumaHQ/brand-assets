@@ -1,0 +1,52 @@
+{
+ "what_zh": "租房子的人把證件、薪資單、推薦信在自己手機或電腦上合成一個 PDF，帳號可以真的塗掉，檔案不用上傳。",
+ "tagline": "One clean PDF for the landlord",
+ "category": "Software, Real Estate, Product/Service",
+ "bio": "Your rental application in one PDF, made on your own device. Early test, free while we test.",
+ "about": "Keyfold helps renters put their ID, proof of income, bank statement, references and cover letter into one PDF with a cover page and page numbers. Account numbers can be blacked out. Files stay on your device. Early test by Bluluma Design, Vancouver.\n\nKeyfold 幫租房子的人把證件、收入證明、對帳單、推薦信和自我介紹整理成一個有封面、有頁碼的 PDF，帳號可以塗黑，檔案留在自己的裝置。這是 Bluluma Design（溫哥華）的早期測試。",
+ "usernames": [
+  "keyfoldapp",
+  "keyfoldpacket",
+  "getkeyfold"
+ ],
+ "avatar": "avatar.png",
+ "cover": "cover.jpg",
+ "cover_check": "cover-check.jpg",
+ "name_check": "查名日期：2026-12-29。名字：Keyfold（第一順位候選）。\n查了什麼：WebSearch「Keyfold app／company」「Keyfold PDF／documents／tenant／rental」「Keyfold property／rental／apartment」「Keyfold Google Play」「Keyfold software company facebook」。pcc_ventures.co_name 和 pcc_projects.name 沒有重複或很像的。\n看到最接近的：(1) App Store「KeyFold: passkeys KeePass」（深圳公司，Utilities，密碼／通行金鑰保管庫），同名但不同類；(2) GitHub OpScaleHub/keyfold（Kubernetes 密鑰管理）和 diegoperezg7/keyfold（開發者 API 金鑰保管），不同類；(3) startuphub.ai 有一個叫 keyfold 的 startup 頁面，打不開，做什麼未查；(4) 拼法近的 Keyhold（房產管理／鑰匙管理），不同產品。\n判斷：沒有看到做租屋申請或 PDF 文件的同名產品，定案。提醒 Sony：同名的 App Store 密碼 app 是真實風險，正式投入花錢前要做商標檢索。\n下一個候選 Rentfold 沒採用的原因：App Store 有 Rentfol.io（房東的出租物業工具），太像；本次停在 Keyfold。\n路人檢查：只做了自查（沒有另開不知情的 AI），交給驗收代理。\n未查：USPTO／CIPO 商標、網域、FB 和 IG 帳號名直接查詢、Google Play 逐一比對、kit 裡三個帳號名是否可用。\n\n對手（三行）：抄：線上 PDF 工具的拖放、頁面排序、縮小檔案。避開：把證件傳到別人的伺服器、遮黑只蓋一層、免費額度用完才說。不同：只做租屋申請這一包，有缺件清單、封面、目錄頁碼、真的塗黑，檔案不離開裝置。\n看過的：iLovePDF（定價頁 2026-12-28 存檔版：Premium 年繳每月 $5、月繳 $9，免費有次數和大小限制）https://www.ilovepdf.com/pricing ；Smallpdf（定價頁沒顯示金額；第三方文章抱怨免費次數和註冊提示，作者是競品開發者）https://smallpdf.com/pricing https://dev.to/pranav_mailarpawar_7039f2/i-tested-every-free-pdf-tool-online-only-one-is-actually-free-56h3 ；Zillow 租屋申請（租客付 $40，可傳 5 份收入文件）https://www.zillow.com/rental-manager/rental-applications-faq ；RentSpree（在申請流程裡上傳或連銀行）https://support.rentspree.com/how-to-upload-documents 。沒找到已收掉的同類產品（未查）。\n\n事實來源：\nFTC 租屋詐騙（會要駕照照片、薪資單；同意租之前房東不需要 SSN）https://consumer.ftc.gov/articles/rental-listing-scams\nFTC 2025-12 數據 https://ftc.gov/news-events/data-visualizations/data-spotlight/2025/12/rental-scams-hit-home-65-million-reported-losses\n美國明尼蘇達聯邦地方法院的塗黑建議（在文書軟體蓋黑框，轉成 PDF 後文字可能還能取回）https://www.mnd.uscourts.gov/sites/mnd/files/Best_Practices-Redaction_of_Information.pdf （2026-12-29 讀過頁面摘要）\n程式庫：pdf-lib 1.17.1（MIT）、pdfjs-dist 3.11.174 legacy（Apache-2.0）。此版本有已知漏洞 CVE-2024-4367，用 isEvalSupported:false 加上網站 CSP 禁 eval 擋掉。\n\n這是初步查名，不是商標律師檢索\n擬真照片待補",
+ "posts": [
+  {
+   "img": "post-1.png",
+   "text": "That black box on your bank statement may only be sitting on top of the number.\nIf you drew it in a PDF editor, open the finished file, select all, copy, and paste it into a note. If the account number shows up, do not send that file.\nHave you ever checked one this way?\nLink in the first comment\n\n你在對帳單上畫的黑框，可能只是蓋在號碼上面而已。\n如果是用 PDF 編輯器畫的，存檔後打開，全選、複製、貼到記事本看看。帳號還跑得出來，那個檔案就先不要寄。\n你有這樣檢查過嗎？\n連結放在第一則留言\n\n#RentalApplication #ApartmentHunting #RentingTips #租屋",
+   "first_comment": "https://ventures.designpreview.dev/keyfold?utm_source=facebook&utm_medium=organic&utm_campaign=post-1"
+  },
+  {
+   "img": "post-2.png",
+   "text": "\"scan0004 (2) final.pdf\" is hard to find in a full inbox.\nName your application file with what it is and who you are: Rental-application-Your-Name.pdf. One file is easier to keep track of than six attachments.\nWhat is the worst file name on your phone right now?\nLink in the first comment\n\n「scan0004 (2) final.pdf」丟進滿滿的信箱，誰找得到。\n檔名直接寫是什麼、是誰：Rental-application-你的名字.pdf。寄一個檔案，也比一次夾六個附件好整理。\n你手機裡現在最亂的檔名長怎樣？\n連結放在第一則留言\n\n#RentingTips #ApartmentHunting #FirstApartment #租屋",
+   "first_comment": "https://ventures.designpreview.dev/keyfold?utm_source=facebook&utm_medium=organic&utm_campaign=post-2"
+  },
+  {
+   "img": "post-3.png",
+   "text": "Some rental listings exist only to collect your ID and pay stubs.\nThe US Federal Trade Commission warns about this. See the home first, check the owner or company through contacts you found yourself, and keep your Social Security number back until you have agreed to rent.\nHas a listing ever felt off to you?\nLink in the first comment\n\n有些租屋廣告，目的根本是收你的證件和薪資單。\n美國聯邦貿易委員會（FTC）有提醒：先看到房子，用自己查到的聯絡方式確認房東或公司，社會安全號碼等你決定要租了再給。\n你看過哪種一看就怪怪的房源？\n連結放在第一則留言\n\n#RentalScams #ApartmentHunting #RentingTips #租屋詐騙",
+   "first_comment": "https://ventures.designpreview.dev/keyfold?utm_source=facebook&utm_medium=organic&utm_campaign=post-3"
+  },
+  {
+   "img": "post-4.png",
+   "text": "Deleting a page from a PDF may not delete the pictures on it.\nWe ran into this question while building Keyfold: pages in one file can share pictures behind the scenes. So when you black out or remove a page, Keyfold turns every page from that file into a fresh picture. You lose text selection on those pages, and we think that is the right trade for an ID or a bank statement.\nWould you make the same trade?\nLink in the first comment\n\nPDF 刪掉一頁，那一頁的圖不一定真的跟著不見。\n我們做 Keyfold 的時候卡在這裡想了一下：同一個檔案裡的頁面，背後可能共用同一批圖片。所以只要你塗黑或刪掉一頁，那個檔案的每一頁都會重新變成圖片。缺點是那幾頁的字不能反白，但放的是證件和對帳單，我們覺得值得。\n換作是你，會選哪邊？\n連結放在第一則留言\n\n#PDF #Privacy #BuildInPublic #租屋",
+   "first_comment": "https://ventures.designpreview.dev/keyfold?utm_source=facebook&utm_medium=organic&utm_campaign=post-4"
+  },
+  {
+   "img": "post-5.png",
+   "text": "Which paper did you forget this time?\nKeyfold shows the packet and what is still missing: cover letter, ID, proof of income, bank statement, references. It writes a cover page with page numbers. The files stay on your device. The people in this picture are made up.\nWhich one do you usually forget?\nLink in the first comment\n\n這次又漏了哪一張？\nKeyfold 一打開就看得到整份申請資料，還缺什麼也會列出來：自我介紹信、證件、收入證明、銀行對帳單、推薦人。封面和頁碼它幫你排好，檔案留在你自己的裝置裡。畫面上的人是我們編的範例。\n你最常忘記哪一樣？\n連結放在第一則留言\n\n#RentalApplication #ApartmentHunting #FirstApartment #租屋",
+   "first_comment": "https://ventures.designpreview.dev/keyfold?utm_source=facebook&utm_medium=organic&utm_campaign=post-5"
+  },
+  {
+   "img": "post-6.png",
+   "text": "Looking for an apartment this month?\nKeyfold turns your ID, pay stubs, references and letter into one PDF in your browser. It is an early test and free to use while we test. Open the file and read every page before you send it.\nWhat did your last landlord ask for?\nLink in the first comment\n\n最近在找房子嗎？\nKeyfold 可以在你的瀏覽器裡，把證件、薪資單、推薦信和自我介紹合成一個 PDF。現在還在早期測試，測試期間免費。寄出去之前，記得自己打開每一頁看過。\n你上次租房，房東跟你要了什麼？\n連結放在第一則留言\n\n#ApartmentHunting #RentalApplication #RentingTips #租屋",
+   "first_comment": "https://ventures.designpreview.dev/keyfold?utm_source=facebook&utm_medium=organic&utm_campaign=post-6"
+  }
+ ],
+ "site": {
+  "title": "Keyfold: your rental application in one PDF",
+  "description": "Combine ID, pay stubs, references and a letter into one PDF with a cover page. Black out numbers. Files stay on your device."
+ }
+}

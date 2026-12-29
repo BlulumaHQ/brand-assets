@@ -1,0 +1,584 @@
+<style>
+:root{--ink:#222428;--soft:#53575e;--paper:#fff;--line:#c9ccd1;--wash:#f4f5f6;--accent:#1f4e79;--bad:#9b1c1c;--warn:#7a4b00;--ok:#1d6b39}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-wrap:anywhere}
+.wrap{max-width:1120px;margin:0 auto;padding:16px}
+h1{font-size:24px;margin:0 0 4px}
+h2{font-size:18px;margin:24px 0 8px}
+p{margin:6px 0}
+.soft{color:var(--soft);font-size:14px}
+button,.btn{font:inherit;min-height:44px;padding:8px 14px;border:1px solid var(--accent);border-radius:6px;background:var(--paper);color:var(--accent);cursor:pointer}
+button.main{background:var(--accent);color:var(--paper)}
+button:disabled{border-color:var(--line);color:var(--soft);background:var(--wash);cursor:default}
+input,select,textarea{font:16px/1.4 system-ui,sans-serif;width:100%;min-height:44px;padding:8px;border:1px solid #80858d;border-radius:6px;background:var(--paper);color:var(--ink)}
+input[type=checkbox]{width:22px;height:22px;min-height:0;flex:none;margin:0}
+label{display:block;font-weight:600;font-size:14px;margin:8px 0 2px}
+label.check{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:400}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.box{border:1px solid var(--line);border-radius:8px;padding:12px;margin:10px 0}
+.note{background:var(--wash);border-radius:8px;padding:10px 12px;margin:10px 0}
+.err{color:var(--bad);font-size:14px;margin:4px 0}
+#status{border:2px solid var(--line);border-radius:8px;padding:12px;margin:10px 0}
+#status.bad{border-color:var(--bad)}#status.ok{border-color:var(--ok)}
+#status strong{font-size:19px;display:block}
+.v{font-weight:700}
+.v.bad{color:var(--bad)}.v.warn{color:var(--warn)}.v.ok{color:var(--ok)}
+.url{font:13px/1.4 ui-monospace,monospace;color:var(--soft)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:0 24px}
+@media(min-width:900px){.cols{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}
+#preview canvas{display:block;width:100%;height:auto;border:1px solid var(--line);margin:0 0 10px}
+.hide{display:none!important}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+</style>
+<div class="wrap">
+<h1>Cut on Fold</h1>
+<p>For sellers of Canva templates. Catch edit links before a buyer does, then download a clickable delivery PDF.</p>
+<p class="soft">It only reads the shape of each web address. It never connects to Canva, so it cannot prove your sharing settings are right. Not affiliated with Canva or Etsy.</p>
+<div id="corrupt" class="box hide" role="alert"><p class="err">The saved data in this browser cannot be read. It has not been changed, and nothing new will be saved until you choose.</p><div class="row"><button type="button" data-a="dlbad">Download the unreadable data</button><button type="button" data-a="askfresh">Start fresh</button></div></div>
+<div id="storeerr" class="note err hide" role="alert">This browser is not saving (storage is full or turned off). What you see is still here until you close the tab. Use Export to keep a copy.</div>
+<div id="samplebar" class="note hide"><div class="row"><span>You are looking at <b>sample data</b> with made-up links.</span><button type="button" data-a="clearsample">Clear sample data</button></div></div>
+<div id="status" role="status" aria-live="polite"></div>
+<div class="row"><button type="button" class="main" data-a="pdf" id="pdfbtn">Make the delivery PDF</button><button type="button" data-a="undo" id="undobtn">Undo</button></div>
+<div id="pdfout" class="note hide" role="status"></div>
+<span id="askhome"></span>
+<div id="ask" class="box hide" role="alertdialog" aria-live="assertive"><p id="asktext"></p><div class="row"><button type="button" data-a="yes" id="askyes">Yes</button><button type="button" data-a="no">No, keep things as they are</button></div></div>
+
+<div class="cols">
+<div>
+<h2>1. Your links</h2>
+<label for="paste">Paste links, one per line. Words on the same line become the name.</label>
+<textarea id="paste" rows="4" placeholder="Wedding invite https://www.canva.com/design/..."></textarea>
+<div id="pasteerr" class="err" role="alert"></div>
+<div class="row"><button type="button" class="main" data-a="add">Add links</button></div>
+<div id="links"></div>
+</div>
+<div>
+<h2>2. What the buyer sees</h2>
+<label for="shop">Shop name</label><input id="shop" data-f="shop" autocomplete="organization"><div class="err" id="shop-err"></div>
+<label for="product">Product name</label><input id="product" data-f="product"><div class="err" id="product-err"></div>
+<label for="steps">Steps for the buyer</label><textarea id="steps" data-f="steps" rows="6"></textarea>
+<label for="contact">How to contact you (optional)</label><input id="contact" data-f="contact">
+<label for="size">Paper size</label><select id="size" data-f="size"><option value="letter">US Letter</option><option value="a4">A4</option></select>
+<div id="fielderr" class="err" role="alert"></div>
+<h2>Preview</h2>
+<p class="soft" id="pageinfo"></p>
+<div id="preview"></div>
+</div>
+</div>
+
+<h2>Your data</h2>
+<p class="soft">Saved only in this browser on this device. No account. Export to keep a backup or move it.</p>
+<div class="row"><button type="button" data-a="export">Export (JSON)</button><button type="button" data-a="asknew">Start a new product</button></div>
+<label for="imp">Import a JSON backup</label><input type="file" id="imp" accept=".json,application/json">
+<div id="imperr" class="err" role="alert"></div>
+
+<h2>Tell us what is missing</h2>
+<form data-signup data-ok="Thanks. We got it.">
+<label for="fb-email">Email</label><input id="fb-email" type="email" name="email" required autocomplete="email">
+<label for="fb-note">Note (optional)</label><textarea id="fb-note" name="note" rows="3"></textarea>
+<label class="check"><input type="checkbox" name="consent" value="1" required><span>I agree to receive email updates about this project from Bluluma Design. I can unsubscribe at any time.</span></label>
+<div class="hp" aria-hidden="true"><label for="fb-web">Website</label><input id="fb-web" name="website" tabindex="-1" autocomplete="off"></div>
+<button type="submit">Send</button>
+</form>
+</div>
+<script>
+/* ENGINE-START */
+var SHORTENERS=['bit.ly','tinyurl.com','t.co','rb.gy','cutt.ly','shorturl.at','is.gd','goo.gl','ow.ly','buff.ly','rebrand.ly','t.ly','surl.li'];
+var CAP={name:120,note:200,shop:120,product:120,contact:200,steps:1500,url:2000,links:200};
+function cleanUrl(raw){
+  var s=String(raw).replace(/[\u200B\u200C\u200D\u2060\uFEFF]/g,'').trim(),p;
+  var lead='<([{"\'\u201C\u2018',tail=',;:!?"\'>\u201D\u2019\uFF0C\u3002\uFF1B\uFF1A\uFF01\uFF1F';
+  var pair={')':'(',']':'[','}':'{'};
+  do{p=s;
+    if(s&&lead.indexOf(s[0])>=0)s=s.slice(1);
+    if(s){var c=s[s.length-1];
+      if(tail.indexOf(c)>=0||(pair[c]&&s.indexOf(pair[c])<0)||(c==='.'&&s[s.length-2]!=='.'))s=s.slice(0,-1);}
+    s=s.trim();
+  }while(p!==s);
+  if(!s)return '';
+  if(/^https?:\/\//i.test(s))s='https://'+s.replace(/^https?:\/\//i,'');
+  else if(!/^[A-Za-z]+:(?![0-9])/.test(s))s='https://'+s.replace(/^\/+/,'');
+  if(s.indexOf('https://')===0){
+    var rest=s.slice(8),i=rest.search(/[\/\\?#]/);if(i<0)i=rest.length;
+    s='https://'+rest.slice(0,i).replace(/[A-Z]/g,function(x){return x.toLowerCase();})+rest.slice(i);
+  }
+  return s;
+}
+function pctDecode(s){for(var i=0;i<3;i++)s=s.replace(/%([0-7][0-9A-Fa-f])/g,function(m,h){return String.fromCharCode(parseInt(h,16));});return s;}
+function classify(url){
+  if(!url)return 'broken';
+  if(url.indexOf('\u2026')>=0||url.indexOf('...')>=0)return 'broken';
+  if(/[\s\u0000-\u001F\u007F-\u009F\\]/.test(url))return 'broken';
+  if(url.indexOf('https://')!==0)return 'broken';
+  var rest=url.slice(8),i=rest.search(/[\/?#]/);if(i<0)i=rest.length;
+  var auth=rest.slice(0,i),after=rest.slice(i);
+  if(auth.indexOf('@')>=0)return 'notcanva';
+  var pm=auth.match(/:[^:]*$/),port=!!pm,host=port?auth.slice(0,pm.index):auth;
+  var h=host.replace(/\.$/,'');
+  if(!h||h.indexOf('.')<0)return 'broken';
+  if(h.split('.').some(function(l){return !l||l[0]==='-'||l[l.length-1]==='-';}))return 'broken';
+  if(!/^[a-z0-9.-]+$/.test(host))return 'notcanva';
+  if(h==='canva.link'||h==='www.canva.link')return /^\/[^\/?#]/.test(after)?'short':'broken';
+  if(SHORTENERS.indexOf(h.replace(/^www\./,''))>=0)return 'short';
+  if(h==='canva.site'||/\.canva\.site$/.test(h))return 'unclear';
+  if(!(h==='canva.com'||/\.canva\.com$/.test(h)))return 'notcanva';
+  if(/\/edit($|[\/?#&;.,])/i.test(pctDecode(after)))return 'edit';
+  if(port||host!==h||(host!=='canva.com'&&host!=='www.canva.com'))return 'unclear';
+  var path=after.split(/[?#]/)[0];
+  if(path.indexOf('%')>=0||path.indexOf('//')>=0||/\/\.\.?(\/|$)/.test(path))return 'unclear';
+  if(path===''||path==='/')return 'broken';
+  if(!/^\/design(\/|$)/.test(path))return 'unclear';
+  var parts=path.replace(/\/$/,'').split('/').slice(2);
+  if(parts.length<3)return 'broken';
+  if(parts[0].length<11||parts[1].length<22)return 'broken';
+  if(parts.length>3||!/^D[A-Za-z0-9_-]{10}$/.test(parts[0])||!/^[A-Za-z0-9_-]{22}$/.test(parts[1]))return 'unclear';
+  if(parts[2]!=='view')return 'unclear';
+  var q=after.split('#')[0],k=q.indexOf('?');q=k<0?'':q.slice(k+1);
+  var mode=[],src=[];
+  q.split('&').forEach(function(kv){var e=kv.indexOf('='),n=e<0?kv:kv.slice(0,e),v=e<0?'':kv.slice(e+1);if(n==='mode')mode.push(v);if(n==='utm_source')src.push(v);});
+  if(mode.length===1&&mode[0]==='preview'&&src.length===1&&src[0]==='publishsharelink')return 'template';
+  if(!mode.length&&(!src.length||(src.length===1&&(src[0]==='sharebutton'||src[0]==='uniquelinks'))))return 'view';
+  return 'unclear';
+}
+function dupKey(url){
+  if(!url)return '';
+  var m=url.match(/^https:\/\/([^\/?#]*)(.*)$/);
+  if(m&&/(^|\.)canva\.com$/.test(m[1])){var d=m[2].match(/\/design\/([^\/?#]+)/);if(d)return 'd:'+d[1];}
+  return 'u:'+url;
+}
+function cut(s,n){var a=Array.from(String(s));return a.length>n?a.slice(0,n).join(''):String(s);}
+function parsePaste(text){
+  var out=[];
+  String(text).split(/\r\n|\r|\n/).forEach(function(line){
+    if(!line.trim())return;
+    var tok=line.trim().split(/\s+/),urls=[],words=[];
+    tok.forEach(function(t){
+      var u=t.replace(/^[<(\[{"'\u201C\u2018]+/,'');
+      if(/^https?:/i.test(u)||/^htt?ps?\/\//i.test(u)||/^[^\/\s]+\.[^\/\s.]{2,}\//.test(u)||/^(www\.)?canva\.[a-z]+/i.test(u))urls.push(t);
+      else {
+        var j=t.search(/https?:\/\//i);
+        if(j>0){words.push(t.slice(0,j));urls.push(t.slice(j));}else words.push(t);
+      }
+    });
+    var name=words.join(' ').replace(/^(\d+[.)]|[-*\u2022])\s+/,'').replace(/[\s\-\u2013\u2014:|=<(\[\uFF1A]+$/,'').replace(/^[\s\-\u2013\u2014:|=>)\]\uFF1A.,]+/,'');
+    if(!urls.length)out.push({name:'',url:cleanUrl(line)});
+    else urls.forEach(function(u){out.push({name:cut(name,CAP.name),url:cleanUrl(u)});});
+  });
+  return out;
+}
+function evaluate(st){
+  var links=st.links.map(function(l){return {id:l.id,url:l.url,verdict:classify(l.url),sample:!!l.sample,dupOf:0,need:false,ticked:false,blocked:false};});
+  var groups=new Map();
+  links.forEach(function(l,i){var k=dupKey(l.url);if(k){if(!groups.has(k))groups.set(k,[]);groups.get(k).push(i);}});
+  groups.forEach(function(g){if(g.length>1)g.forEach(function(i){links[i].dupOf=(g[0]===i?g[1]:g[0])+1;});});
+  var c={total:links.length,template:0,edit:0,view:0,short:0,unclear:0,notcanva:0,broken:0,dup:0,blocked:0,unticked:0,samples:0};
+  links.forEach(function(l,i){
+    var v=l.verdict,s=st.links[i];c[v]++;if(l.dupOf)c.dup++;if(l.sample)c.samples++;
+    l.blocked=v==='edit'||v==='notcanva'||v==='broken';
+    l.need=!l.blocked&&(v!=='template'||!!l.dupOf);
+    l.sig=l.url+'|'+v+'|'+(l.dupOf?1:0);
+    l.ticked=l.need&&!!s.tick&&s.tick.sig===l.sig;
+    if(l.blocked)c.blocked++;if(l.need&&!l.ticked)c.unticked++;
+  });
+  var why=[];
+  if(!c.total)why.push('none');
+  if(c.blocked)why.push('blocked');
+  if(c.unticked)why.push('unticked');
+  if(!st.shop.trim())why.push('shop');
+  if(!st.product.trim())why.push('product');
+  if(c.samples&&c.samples<c.total)why.push('mixed');
+  if(c.total&&!c.samples&&(st.shop===SAMPLE_SHOP||st.product===SAMPLE_PRODUCT))why.push('samplename');
+  return {links:links,counts:c,why:why,canMake:!why.length};
+}
+var SAMPLE_SHOP='Sample Paper Studio',SAMPLE_PRODUCT='Sample: Wedding Invitation Set';
+function pdfUri(u){return Array.from(u).map(function(ch){return ch.codePointAt(0)<128?ch:encodeURIComponent(ch.toWellFormed?ch.toWellFormed():ch);}).join('');}
+/* ENGINE-END */
+
+(function(){
+var KEY='cut-on-fold-v1';
+var STEPS='1. Click a button below. It opens the template in Canva.\n2. Sign in to Canva or make a free account.\n3. Choose to use the template. Canva makes your own copy.\n4. Edit your copy, then download it.\nIf a button does not work, open this PDF on a computer and try again.';
+var $=function(id){return document.getElementById(id);};
+var state,corrupt=null,saveFailed=false,undo=[],asking=null,last={},day=today(),seq=0,drawTimer=null,editSnap=null;
+function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function nid(){return 'l'+Date.now().toString(36)+(++seq).toString(36)+Math.random().toString(36).slice(2,6);}
+function copy(o){return JSON.parse(JSON.stringify(o));}
+function sample(){
+  var base='https://www.canva.com/design/';
+  function l(name,url,note,pro){return {id:nid(),name:name,url:url,note:note,pro:pro,tick:null,sample:true};}
+  return {app:'cut-on-fold',v:1,rev:0,shop:SAMPLE_SHOP,product:SAMPLE_PRODUCT,steps:STEPS,contact:'',size:'letter',links:[
+    l('Invitation',base+'DAsample001/sampleTokenNotReal0001/view?utm_content=DAsample001&utm_campaign=designshare&utm_medium=link&utm_source=publishsharelink&mode=preview','5 x 7 in','no'),
+    l('RSVP card',base+'DAsample002/sampleTokenNotReal0002/edit?utm_content=DAsample002&utm_source=sharebutton','4 x 6 in',''),
+    l('Menu','https://canva.link/sample-not-real','4 x 9 in','yes')]};
+}
+function str(v,n){return typeof v==='string'&&Array.from(v).length<=n;}
+function realDate(s){var m=typeof s==='string'&&s.match(/^(\d{4})-(\d\d)-(\d\d)$/);if(!m)return false;var y=+m[1],d=new Date(y,m[2]-1,+m[3]);return y>=2000&&y<=2100&&d.getMonth()===m[2]-1&&d.getDate()===+m[3];}
+function check(o){
+  if(!o||typeof o!=='object'||o.app!=='cut-on-fold')return 'This is not a Cut on Fold backup file.';
+  if(o.v!==1)return 'This backup is from a version this page cannot read.';
+  var k=['shop','product','steps','contact'];
+  for(var i=0;i<k.length;i++)if(!str(o[k[i]],CAP[k[i]]))return 'The field "'+k[i]+'" is missing or too long.';
+  if(o.size!=='letter'&&o.size!=='a4')return 'Paper size must be letter or a4.';
+  if(!Array.isArray(o.links)||o.links.length>CAP.links)return 'The list of links is missing or has more than '+CAP.links+' entries.';
+  var ids={};
+  for(var j=0;j<o.links.length;j++){var l=o.links[j],at='Link '+(j+1)+': ';
+    if(!l||typeof l!=='object')return at+'not a link entry.';
+    if(typeof l.id!=='string'||!/^[a-z0-9]{1,40}$/i.test(l.id)||ids['_'+l.id])return at+'bad or repeated id.';
+    ids['_'+l.id]=1;
+    if(!str(l.name,CAP.name)||!str(l.note,CAP.note)||!str(l.url,CAP.url))return at+'name, note or address is missing or too long.';
+    if(l.pro!==''&&l.pro!=='yes'&&l.pro!=='no')return at+'Canva Pro must be yes, no or empty.';
+    if(l.url!==cleanUrl(l.url))return at+'the address is not in the saved form.';
+    if(l.tick!==null&&!(l.tick&&typeof l.tick.sig==='string'&&realDate(l.tick.date)))return at+'the check date is not a real date from 2000 to 2100.';
+    if(typeof l.sample!=='boolean')return at+'sample flag missing.';
+  }
+  return '';
+}
+function readRaw(){try{return localStorage.getItem(KEY);}catch(e){return undefined;}}
+function parse(raw){try{var o=JSON.parse(raw);return check(o)?null:o;}catch(e){return null;}}
+function load(){
+  var raw=readRaw();
+  if(raw===undefined){saveFailed=true;state=sample();return;}
+  if(raw===null){state=sample();return;}
+  var o=parse(raw);
+  if(o){state=o;}else{corrupt=raw;state=sample();}
+}
+function save(){
+  if(corrupt!==null)return;
+  try{localStorage.setItem(KEY,JSON.stringify(state));saveFailed=false;}catch(e){saveFailed=true;}
+  $('storeerr').classList.toggle('hide',!saveFailed);
+}
+/* take in another tab's newer save before changing anything */
+function sync(){
+  if(corrupt!==null||saveFailed)return false;
+  var raw=readRaw();if(!raw)return false;
+  var o=parse(raw);
+  if(o&&JSON.stringify(o)!==JSON.stringify(state)){state=o;undo=[];editSnap=null;return true;}
+  return false;
+}
+function push(s){undo.push(s);if(undo.length>60)undo.shift();}
+function mutate(fn,defer){
+  sync();var before=copy(state);
+  if(fn(state)===false)return false;
+  editSnap=null;push(before);state.rev++;save();if(defer)later();else render();return true;
+}
+/* redrawing while the pointer is down would swallow the click */
+var pointer=false;
+document.addEventListener('pointerdown',function(){pointer=true;},true);
+['pointerup','pointercancel'].forEach(function(n){document.addEventListener(n,function(){setTimeout(function(){pointer=false;},0);},true);});
+function later(){setTimeout(function(){if(pointer)later();else render();},30);}
+function find(id){return state.links.filter(function(l){return l.id===id;})[0];}
+function el(tag,attrs,text){var e=document.createElement(tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(text!==undefined)e.textContent=text;return e;}
+
+var WORDS={template:['Template link','ok','The address has the shape of a template link. Still open it once in a private window.'],
+edit:['EDIT LINK: do not send','bad','Buyers could change your original. In Canva choose Share, then Template link, and paste that one.'],
+view:['View-only link','warn','Buyers may only be able to look, not get their own copy. Use a Template link, or check it yourself.'],
+short:['Short link: cannot tell','warn','The address hides where it goes. Open it in a private window and see what it does.'],
+unclear:['Cannot tell','warn','This shape is not one we have evidence for. Open it in a private window and see what it does.'],
+notcanva:['Not a Canva link','bad','Check the address. Look-alike domains are not Canva. Paste the link copied from Canva.'],
+broken:['Incomplete or cut off','bad','Part of the address is missing. Copy the whole link from Canva again.']};
+
+function card(l,r,i){
+  var d=el('div',{'class':'box','data-id':l.id});
+  var w=WORDS[r.verdict];
+  var head=el('div',{'class':'row'});
+  head.appendChild(el('span',{'class':'v '+w[1]},(i+1)+'. '+w[0]));
+  if(l.sample)head.appendChild(el('span',{'class':'soft tag'},'sample'));
+  d.appendChild(head);
+  d.appendChild(el('p',{'class':'soft'},w[2]));
+  if(r.dupOf)d.appendChild(el('p',{'class':'v warn'},'Same design or address as link '+r.dupOf+'.'));
+  function field(k,label,val){
+    var id=k+'-'+l.id;d.appendChild(el('label',{'for':id},label));
+    var inp=el('input',{id:id,'data-l':l.id,'data-k':k});inp.value=val;d.appendChild(inp);return inp;
+  }
+  field('name','Name',l.name);
+  field('url','Web address (read as)',l.url);
+  d.appendChild(el('div',{'class':'err',id:'urlerr-'+l.id}));
+  field('note','Note for the buyer, such as size',l.note);
+  d.appendChild(el('label',{'for':'pro-'+l.id},'Needs Canva Pro?'));
+  var s=el('select',{id:'pro-'+l.id,'data-l':l.id,'data-k':'pro'});
+  [['','Not set'],['yes','Yes'],['no','No']].forEach(function(o){s.appendChild(el('option',{value:o[0]},o[1]));});
+  s.value=l.pro;d.appendChild(s);
+  var row=el('div',{'class':'row',style:'margin-top:10px'});
+  if(r.need){
+    if(r.ticked)d.appendChild(el('p',{'class':'v ok'},'You marked this checked on '+l.tick.date+'.'));
+    else d.appendChild(el('p',{},'Open it in a private window. Confirm it offers the buyer their own copy'+(r.dupOf?' and that the repeat is on purpose':'')+'.'));
+    row.appendChild(el('button',{type:'button','data-a':'tick','data-id':l.id},r.ticked?'Remove my check':'I checked it'));
+  }
+  if(/^https:\/\//.test(l.url)&&!r.blocked){row.appendChild(el('a',{'class':'btn',href:l.url,target:'_blank',rel:'noopener noreferrer',style:'display:inline-flex;align-items:center;text-decoration:none'},'Open link'));}
+  row.appendChild(el('button',{type:'button','data-a':'del','data-id':l.id},'Delete'));
+  d.appendChild(row);
+  return d;
+}
+function render(){
+  var ev=evaluate(state),c=ev.counts,active=document.activeElement,keep=null,sel=null;
+  if(active&&active.id&&$('links').contains(active)){keep=active.id;try{sel=[active.selectionStart,active.selectionEnd];}catch(e){}}
+  var box=$('links'),typed=keep&&active.value;
+  var btn=active&&box.contains(active)&&active.getAttribute('data-a');var bid=btn&&active.getAttribute('data-id');
+  if(box.contains($('ask')))closeAsk();
+  box.textContent='';
+  if(!state.links.length)box.appendChild(el('p',{'class':'note'},'No links yet. Paste your first one above.'));
+  state.links.forEach(function(l,i){box.appendChild(card(l,ev.links[i],i));});
+  if(keep&&$(keep)){var n=$(keep);if(n.tagName==='INPUT')n.value=typed;n.focus({preventScroll:true});if(sel&&sel[0]!=null)try{n.setSelectionRange(sel[0],sel[1]);}catch(e){}}
+  if(btn){var again=box.querySelector('button[data-a="'+btn+'"][data-id="'+bid+'"]');if(again)again.focus({preventScroll:true});}
+  ['shop','product','steps','contact','size'].forEach(function(k){if(document.activeElement!==$(k))$(k).value=state[k];});
+  $('samplebar').classList.toggle('hide',!c.samples&&state.shop!==SAMPLE_SHOP&&state.product!==SAMPLE_PRODUCT);
+  status(ev);
+  $('undobtn').disabled=!undo.length;
+  $('storeerr').classList.toggle('hide',!saveFailed);
+  $('corrupt').classList.toggle('hide',corrupt===null);
+  $('pdfout').classList.add('hide');
+  clearTimeout(drawTimer);drawTimer=setTimeout(preview,200);
+}
+function status(ev){
+  var c=ev.counts,s=$('status'),msg=[],n=function(k,one,many){return k+' '+(k===1?one:many);};
+  s.textContent='';s.className=ev.canMake?'ok':'bad';
+  var title=ev.canMake?'Ready: the PDF can be made':c.blocked?n(c.blocked,'link','links')+' must be fixed before you can make the PDF':c.unticked?n(c.unticked,'link needs','links need')+' your check before you can make the PDF':'Not ready for a PDF yet';
+  s.appendChild(el('strong',{},title));
+  var real=c.total-c.samples;
+  var sum=c.samples&&real?n(real,'link of yours','links of yours')+' and '+n(c.samples,'sample link','sample links'):c.samples?n(c.samples,'sample link','sample links'):n(c.total,'link','links');
+  s.appendChild(el('p',{},sum+': '+c.template+' template shape, '+c.edit+' edit, '+c.view+' view-only, '+c.short+' short, '+c.unclear+' cannot tell, '+c.notcanva+' not Canva, '+c.broken+' incomplete, '+c.dup+' repeated.'));
+  ev.links.forEach(function(l,i){if(l.verdict==='edit'&&msg.length<5)msg.push('Link '+(i+1)+' is an edit link.');});
+  if(ev.why.indexOf('none')>=0)msg.push('Add at least one link.');
+  if(ev.why.indexOf('shop')>=0)msg.push('Fill in the shop name.');
+  if(ev.why.indexOf('product')>=0)msg.push('Fill in the product name.');
+  if(ev.why.indexOf('mixed')>=0)msg.push('Clear the sample data so sample links do not reach a buyer.');
+  if(ev.why.indexOf('samplename')>=0)msg.push('Replace the sample shop and product names.');
+  if(msg.length)s.appendChild(el('p',{},msg.join(' ')));
+  $('pdfbtn').disabled=!ev.canMake;
+  $('shop-err').textContent=state.shop.trim()?'':'Type your shop name.';
+  $('product-err').textContent=state.product.trim()?'':'Type the product name.';
+}
+
+/* ---------- layout and drawing: preview and PDF share this ---------- */
+var FONT='system-ui,-apple-system,"Segoe UI","Noto Sans","Noto Sans CJK TC","PingFang TC","Microsoft JhengHei","Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+var measure=document.createElement('canvas').getContext('2d');
+function font(sz,b){return (b?'700 ':'400 ')+sz+'px '+FONT;}
+function graphemes(s){return window.Intl&&Intl.Segmenter?Array.from(new Intl.Segmenter().segment(s),function(x){return x.segment;}):Array.from(s);}
+function wrap(text,sz,b,max){
+  measure.font=font(sz,b);var out=[];
+  String(text).split('\n').forEach(function(par){
+    var line='';
+    (par.match(/\s+|[^\s]+/g)||[]).forEach(function(tok){
+      if(measure.measureText(line+tok).width<=max){line+=tok;return;}
+      if(/^\s+$/.test(tok)){return;}
+      if(line.trim()&&measure.measureText(tok).width<=max){out.push(line.trimEnd());line=tok;return;}
+      graphemes(tok).forEach(function(g){
+        if(line&&measure.measureText(line+g).width>max){out.push(line.trimEnd());line=g;}else line+=g;
+      });
+    });
+    out.push(line.trimEnd());
+  });
+  return out;
+}
+function layout(st){
+  var W=st.size==='a4'?595.28:612,H=st.size==='a4'?841.89:792,M=48,w=W-2*M,pages=[],p,y;
+  function page(){p={ops:[],links:[]};pages.push(p);y=M;}
+  function room(h){if(y+h>H-M-14)page();}
+  function text(s,sz,b,color,x,width){wrap(s,sz,b,width||w).forEach(function(line){room(sz*1.4);p.ops.push(['t',line,x||M,y+sz,sz,b,color||'#222428']);y+=sz*1.4;});}
+  page();
+  text(st.shop,13,false,'#53575e');text(st.product,22,true);y+=10;
+  if(st.steps.trim()){text('How to open your templates',13,true);text(st.steps,11);y+=12;}
+  st.links.forEach(function(l,i){
+    var name=l.name.trim()?l.name:'Template '+(i+1),inner=w-24;
+    var meta=[l.note.trim(),l.pro==='yes'?'Needs Canva Pro':l.pro==='no'?'No Canva Pro needed':''].filter(Boolean).join('  |  ');
+    var a=wrap(name,13,true,inner),m=meta?wrap(meta,10.5,false,inner):[];
+    var h=12+a.length*13*1.4+m.length*10.5*1.4+8+30+12;
+    room(h);
+    p.ops.push(['box',M,y,w,h-8]);
+    var top=y;y+=10;
+    a.forEach(function(line){p.ops.push(['t',line,M+12,y+13,13,true,'#222428']);y+=13*1.4;});
+    m.forEach(function(line){p.ops.push(['t',line,M+12,y+10.5,10.5,false,'#53575e']);y+=10.5*1.4;});
+    y+=6;
+    p.ops.push(['btn',M+12,y,190,30]);
+    p.ops.push(['t','Open template '+(i+1),M+24,y+20,12,true,'#ffffff']);
+    p.links.push({x:M+12,y:y,w:190,h:30,uri:pdfUri(l.url),id:l.id});
+    y=top+h;
+  });
+  if(st.contact.trim()){y+=6;text('Need help?',12,true);text(st.contact,11);}
+  pages.forEach(function(pg,i){pg.ops.push(['t','Page '+(i+1)+' of '+pages.length,M,H-30,9,false,'#53575e']);});
+  return {W:W,H:H,pages:pages};
+}
+function draw(lay,i,scale){
+  var c=document.createElement('canvas');c.width=Math.round(lay.W*scale);c.height=Math.round(lay.H*scale);
+  var g=c.getContext('2d');g.fillStyle='#ffffff';g.fillRect(0,0,c.width,c.height);g.setTransform(c.width/lay.W,0,0,c.height/lay.H,0,0);
+  lay.pages[i].ops.forEach(function(o){
+    if(o[0]==='box'){g.strokeStyle='#c9ccd1';g.lineWidth=1;g.strokeRect(o[1],o[2],o[3],o[4]);}
+    else if(o[0]==='btn'){g.fillStyle='#1f4e79';g.fillRect(o[1],o[2],o[3],o[4]);}
+    else{g.fillStyle=o[6];g.font=font(o[4],o[5]);g.textBaseline='alphabetic';g.fillText(o[1],o[2],o[3]);}
+  });
+  return c;
+}
+function preview(){
+  var lay=layout(state),box=$('preview');box.textContent='';
+  lay.pages.forEach(function(_,i){var c=draw(lay,i,lay.pages.length>6?1:1.5);c.setAttribute('role','img');c.setAttribute('aria-label','Preview of page '+(i+1));box.appendChild(c);});
+  $('pageinfo').textContent=lay.pages.length+(lay.pages.length===1?' page':' pages')+'. The PDF pages are pictures: buttons are clickable, text cannot be selected.';
+}
+function buildPdf(lay){
+  var enc=new TextEncoder(),parts=[],len=0,off=[];
+  function add(x){var b=typeof x==='string'?enc.encode(x):x;parts.push(b);len+=b.length;}
+  function obj(n,body,stream){off[n]=len;add(n+' 0 obj\n'+body);if(stream){add('\nstream\n');add(stream);add('\nendstream');}add('\nendobj\n');}
+  add('%PDF-1.5\n');add(new Uint8Array([37,226,227,207,211,10]));
+  var n=3,kids=[],f=function(v){return (Math.round(v*1000)/1000).toString();};
+  lay.pages.forEach(function(pg,i){
+    var c=draw(lay,i,2.5),bin=atob(c.toDataURL('image/jpeg',0.9).split(',')[1]),img=new Uint8Array(bin.length);
+    for(var k=0;k<bin.length;k++)img[k]=bin.charCodeAt(k);
+    var pid=n++,cid=n++,iid=n++,aids=pg.links.map(function(){return n++;});
+    kids.push(pid+' 0 R');
+    obj(pid,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+f(lay.W)+' '+f(lay.H)+'] /Resources << /XObject << /Im '+iid+' 0 R >> >> /Contents '+cid+' 0 R /Annots ['+aids.map(function(a){return a+' 0 R';}).join(' ')+'] >>');
+    var cs=enc.encode('q '+f(lay.W)+' 0 0 '+f(lay.H)+' 0 0 cm /Im Do Q');
+    obj(cid,'<< /Length '+cs.length+' >>',cs);
+    obj(iid,'<< /Type /XObject /Subtype /Image /Width '+c.width+' /Height '+c.height+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+img.length+' >>',img);
+    pg.links.forEach(function(a,j){
+      var u=a.uri.replace(/[\\()]/g,'\\$&');
+      obj(aids[j],'<< /Type /Annot /Subtype /Link /Border [0 0 0] /Rect ['+[a.x,lay.H-a.y-a.h,a.x+a.w,lay.H-a.y].map(f).join(' ')+'] /A << /S /URI /URI ('+u+') >> >>');
+    });
+    c.width=c.height=0;
+  });
+  obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2,'<< /Type /Pages /Count '+kids.length+' /Kids ['+kids.join(' ')+'] >>');
+  var x=len;add('xref\n0 '+n+'\n0000000000 65535 f \n');
+  for(var i=1;i<n;i++)add(String(off[i]).padStart(10,'0')+' 00000 n \n');
+  add('trailer\n<< /Size '+n+' /Root 1 0 R >>\nstartxref\n'+x+'\n%%EOF\n');
+  return {blob:new Blob(parts,{type:'application/pdf'}),pages:kids.length};
+}
+function download(blob,name){var a=el('a',{href:URL.createObjectURL(blob),download:name});document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},30000);}
+function makePdf(){
+  if(sync())render();
+  var ev=evaluate(state);if(!ev.canMake){render();return;}
+  var out=$('pdfout');out.textContent='';out.classList.remove('hide');
+  try{
+    var r=buildPdf(layout(state)),size=r.blob.size;
+    var name=(ev.counts.samples?'sample-':'')+'delivery-'+state.size+'.pdf';
+    download(r.blob,name);
+    out.appendChild(el('p',{},name+': '+r.pages+(r.pages===1?' page, ':' pages, ')+(size/1e6).toFixed(2)+' MB ('+size+' bytes).'));
+    out.appendChild(el('p',{},size>20e6?'Too big for Etsy: the limit is 20MB per file. Use fewer links per file.':'Within Etsy\'s limit of 20MB per file (up to 5 files per listing).'));
+    out.appendChild(el('p',{},'Open the PDF and click every button before you upload it.'));
+  }catch(e){out.appendChild(el('p',{'class':'err'},'The PDF could not be made in this browser. Try fewer links or another browser.'));}
+}
+
+/* ---------- asking before anything destructive ---------- */
+/* the question opens under the button that raised it, so nothing moves under the pointer */
+function ask(text,yes,fn,after){
+  asking={fn:fn,at:Date.now()};$('asktext').textContent=text;$('askyes').textContent=yes;
+  after.after($('ask'));$('ask').classList.remove('hide');
+  $('ask').querySelector('[data-a=no]').focus({preventScroll:true});$('ask').scrollIntoView({block:'nearest'});
+}
+function closeAsk(){asking=null;$('ask').classList.add('hide');$('askhome').after($('ask'));}
+var ACT={
+  add:function(){
+    var t=$('paste').value,found=parsePaste(t),err=$('pasteerr');err.textContent='';
+    if(!found.length){err.textContent='Paste at least one link, one per line.';return;}
+    var long=found.filter(function(f){return Array.from(f.url).length>CAP.url;}).length;
+    if(long){err.textContent=long+' address is longer than '+CAP.url+' characters. Remove that line and try again. Nothing was added.';return;}
+    sync();
+    if(state.links.length+found.length>CAP.links){err.textContent='A product can hold '+CAP.links+' links. Remove some lines. Nothing was added.';return;}
+    mutate(function(s){found.forEach(function(f){s.links.push({id:nid(),name:f.name,url:f.url,note:'',pro:'',tick:null,sample:false});});});
+    $('paste').value='';
+  },
+  tick:function(id){mutate(function(s){
+    var i=s.links.findIndex(function(l){return l.id===id;});if(i<0)return false;
+    var r=evaluate(s).links[i];if(!r.need)return false;
+    s.links[i].tick=r.ticked?null:{sig:r.sig,date:today()};s.links[i].sample=false;
+  });},
+  del:function(id){
+    var l=find(id);if(!l)return;
+    ask('Delete the link "'+(l.name||l.url||'(empty)')+'"?','Yes, delete it',function(){mutate(function(s){var i=s.links.findIndex(function(x){return x.id===id;});if(i<0)return false;s.links.splice(i,1);});},$('links').querySelector('[data-a=del][data-id="'+id+'"]').parentNode);
+  },
+  yes:function(){if(!asking||Date.now()-asking.at<1200)return;var f=asking.fn;closeAsk();f();},
+  no:closeAsk,
+  undo:function(){
+    closeAsk();sync();if(!undo.length){render();return;}
+    var rev=state.rev;state=undo.pop();state.rev=rev+1;editSnap=null;save();if(document.activeElement)document.activeElement.blur();render();
+  },
+  clearsample:function(){mutate(function(s){
+    s.links=s.links.filter(function(l){return !l.sample;});
+    if(s.shop===SAMPLE_SHOP)s.shop='';if(s.product===SAMPLE_PRODUCT)s.product='';
+  });},
+  pdf:makePdf,
+  export:function(){sync();download(new Blob([JSON.stringify(state,null,1)],{type:'application/json'}),'cut-on-fold-'+today()+'.json');},
+  asknew:function(){ask('Start a new product? All links and the product name will be cleared. Shop name, steps and contact stay. You can undo.','Yes, start new',function(){mutate(function(s){s.links=[];s.product='';if(s.shop===SAMPLE_SHOP)s.shop='';});},document.querySelector('[data-a=asknew]').parentNode);},
+  dlbad:function(){download(new Blob([corrupt],{type:'text/plain'}),'cut-on-fold-unreadable.txt');},
+  askfresh:function(){ask('Replace the unreadable saved data? Download it first if you want to keep it.','Yes, start fresh',function(){corrupt=null;state=sample();save();render();},document.querySelector('[data-a=askfresh]').parentNode);}
+};
+/* one entry for every button: a slow double click counts once */
+function act(a,id){
+  var key=a+':'+(id||''),now=Date.now();
+  if(a!=='yes'&&last[key]!==undefined&&now-last[key]<1200)return;
+  last[key]=now;ACT[a](id);
+}
+var spot=null;
+document.addEventListener('click',function(e){
+  var b=e.target.closest('button[data-a]');if(!b)return;e.preventDefault();
+  var k=b.getAttribute('data-a')+':'+(b.getAttribute('data-id')||''),now=Date.now();
+  if(e.clientX||e.clientY){
+    var x=e.pageX-window.scrollX,y=e.pageY-window.scrollY;
+    if(spot&&spot.k!==k&&now-spot.t<1200&&Math.abs(x-spot.x)<24&&Math.abs(y-spot.y)<24)return;
+    spot={k:k,t:now,x:x,y:y};
+  }
+  act(b.getAttribute('data-a'),b.getAttribute('data-id'));
+});
+
+/* typing: saved as you go, one undo step per visit to a field */
+function typed(e){
+  var t=e.target,k=t.getAttribute('data-f'),lk=t.getAttribute('data-k');
+  if(!k&&!lk)return;
+  if(lk==='url')return;
+  var key=k||t.id;
+  sync();
+  var obj=k?state:find(t.getAttribute('data-l'));
+  if(!obj){render();return;}
+  var prop=k||lk,val=t.value,max=CAP[prop];
+  var msg=k?$('fielderr'):$('urlerr-'+t.getAttribute('data-l'));msg.textContent='';
+  if(max&&Array.from(val).length>max){val=cut(val,max);t.value=val;msg.textContent='The limit for '+prop+' is '+max+' characters. The rest was not kept.';}
+  if(obj[prop]===val)return;
+  if(editSnap!==key){push(copy(state));editSnap=key;}
+  obj[prop]=val;if(lk){obj.sample=false;var tag=t.closest('.box').querySelector('.tag');if(tag)tag.remove();}
+  state.rev++;save();
+  status(evaluate(state));$('undobtn').disabled=false;$('pdfout').classList.add('hide');
+  $('samplebar').classList.toggle('hide',!state.links.some(function(l){return l.sample;})&&state.shop!==SAMPLE_SHOP&&state.product!==SAMPLE_PRODUCT);
+  clearTimeout(drawTimer);drawTimer=setTimeout(preview,300);
+}
+document.addEventListener('input',typed);
+document.addEventListener('change',function(e){
+  var t=e.target;
+  if(t.getAttribute('data-k')==='url'){
+    var id=t.getAttribute('data-l'),v=cleanUrl(t.value);
+    if(Array.from(v).length>CAP.url){$('urlerr-'+id).textContent='Addresses can be up to '+CAP.url+' characters. Paste the link from Canva again. The old one is kept.';return;}
+    var l=find(id);
+    t.value=v;
+    if(l&&l.url!==v)mutate(function(s){var x=s.links.filter(function(q){return q.id===id;})[0];if(!x)return false;x.url=v;x.sample=false;},true);
+  }else if(t.getAttribute('data-k')==='pro'||t.getAttribute('data-f')==='size')typed(e);
+});
+document.addEventListener('input',function(e){
+  /* an address being retyped must not keep showing the old verdict */
+  if(e.target.getAttribute('data-k')!=='url')return;
+  e.target.setAttribute('data-dirty','1');
+  $('urlerr-'+e.target.getAttribute('data-l')).textContent='Press Enter or leave the field to check the new address.';
+  $('pdfbtn').disabled=true;$('pdfout').classList.add('hide');
+  var h=e.target.closest('.box').querySelector('.v');h.textContent='Not checked yet';h.className='v warn';
+});
+document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.getAttribute&&e.target.getAttribute('data-k')==='url'){e.preventDefault();e.target.blur();}});
+document.addEventListener('focusout',function(e){
+  editSnap=null;
+  if(e.target.getAttribute('data-k')==='url'){var l=find(e.target.getAttribute('data-l'));if(l&&e.target.getAttribute('data-dirty')&&cleanUrl(e.target.value)===l.url)later();}
+});
+$('imp').addEventListener('change',function(e){
+  var file=e.target.files[0],err=$('imperr');err.textContent='';closeAsk();
+  if(!file)return;
+  if(file.size>3e6){err.textContent='That file is too large to be a backup.';e.target.value='';return;}
+  file.text().then(function(txt){
+    e.target.value='';
+    var o;try{o=JSON.parse(txt);}catch(x){err.textContent='That file is not readable JSON. Choose a file made with Export. Nothing changed.';return;}
+    var bad=check(o);if(bad){err.textContent=bad+' Nothing changed.';return;}
+    ask('Replace the '+state.links.length+' links here ("'+state.product+'") with '+o.links.length+' links from the file ("'+o.product+'")? You can undo.','Yes, replace',function(){
+      corrupt=null;mutate(function(s){var rev=s.rev;Object.assign(s,copy(o));s.rev=rev;});
+    },$('imp'));
+  });
+});
+window.addEventListener('storage',function(e){
+  if(e.key!==KEY)return;
+  if(sync()){closeAsk();render();}
+});
+setInterval(function(){if(today()!==day){day=today();if(sync()||true)render();}},15000);
+load();render();
+})();
+</script>

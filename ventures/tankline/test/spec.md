@@ -1,0 +1,59 @@
+# Tankline: calculation rules (written before the code)
+
+## 1. Volumes and units
+- A stored volume is {n, u}: n = whole tenths as typed (0.1 steps), u = "gal" (US gallon) or "L". null = not filled.
+  Switching the screen unit never rewrites a stored volume, so there is no back-and-forth drift.
+- All arithmetic uses whole "base units" of 1e-10 L: 0.1 L = 1,000,000,000; 0.1 gal = 3,785,411,784
+  (1 US gal = 3.785411784 L). Every sum is an exact integer.
+- Limit: 0 <= volume <= 10,000 gal. Tank size > 0. 0 <= reserve < tank size. 0 <= water at start <= tank size.
+  A vehicle amount, override, actual use or partial refill may be 0 (a waterless wash is real) except a partial refill, which must be > 0.
+- Typed text: digits with at most one decimal after a dot. Comma, minus, words, 2+ decimals are refused.
+- Display (1 decimal of the screen unit): water levels, water left = rounded DOWN. Amounts to add and amounts short = rounded UP.
+  Entered amounts shown in the other unit = nearest (half up). So converted lines can differ by 0.1.
+
+## 2. Empty is not zero
+- Tank size, reserve, or the day's water at start not filled: no answer; the screen says which.
+- A stop's water = its actual use (only if marked done), else its own override, else its vehicle type's amount.
+  If none is filled (or the type was removed): "no water amount, can't work it out". Never 0.
+- A partial refill with no amount is unknown in the same way.
+- Any box holding text that was refused: no answer until fixed.
+
+## 3. The route
+The day's rows in list order: stops and refills. Times are notes only; they do not reorder.
+Stops are numbered 1.. (refill rows are not numbered). C = tank, R = reserve, start S.
+- Refill "fill up": level = C. Refill "add a": level = min(C, level + a); if level + a > C the row says how much does not fit.
+- Unknown: an unfilled stop or refill makes the level unknown from there until the next "fill up" refill.
+- Done stop: after = level - use, floored at 0. Never asks for a refill (it already happened). If use > level it says
+  the numbers don't add up; if it went under the reserve it says so.
+- Not-done stop, use <= C - R: enough when level - use >= R (exactly equal is enough). Otherwise a refill is needed
+  "before stop n" (the latest possible moment), and the walk goes on as if it was done with the amount below.
+- Not-done stop, use > C - R: does not fit in one tank even when full. Short by use - (C - R). Fill to C before it
+  (listed as a needed refill if level < C). Later numbers assume the extra water came from somewhere else and you
+  leave that stop with exactly the reserve.
+
+## 4. How much to add (the definition)
+The app plans the fewest refills, each as late as possible. Each amount is the LEAST that reaches the next needed
+refill (or the end of the day), and it assumes the needed refills above it added only their least amount, not a full tank.
+At a short stop i: take the furthest row m such that rows i..m can be done from one refill not above C (refill rows the
+user already placed count). target = smallest level that does rows i..m keeping the reserve at every NOT-DONE stop (a done row only uses
+water; it has no reserve rule); add = target - level.
+If the range was cut off by an unknown row, the amount is marked "only counts up to the unknown row".
+
+A row with a needed refill shows its levels as "With that refill: ...". With 2+ amounts the screen says they build on each other.
+
+## 5. Headline (first match)
+1 setup missing or a refused box. 2 no stops that day. 3 every stop done: "All stops done" + water left (or unknown).
+4 first needed refill / too-big stop, in route order: "Refill before stop n" (or "Stop n does not fit in one tank"),
+  with the least amount and the later ones listed; "water lasts through stop n-1" (none if n = 1).
+  If there is also an unknown not-done stop, it is added as a warning; never says "enough".
+5 any unknown not-done stop, or level unknown at the end: "Can't tell yet".
+6 else "Enough water for all N stops" + left at the end and the reserve.
+
+## 6. Days
+Local calendar dates (yesterday, today, tomorrow built with year/month/day, never by adding milliseconds).
+Each date has its own water at start and rows. The screen rolls over at midnight. Older days stay in the backup file.
+
+## 7. Sample data
+Sample rows and sample water-at-start follow today/tomorrow until touched. Editing or moving a thing makes it yours.
+Clear sample data removes untouched sample rows, tank numbers, start water and unused sample vehicle types. A sample
+vehicle type that one of your stops uses is kept, with its amount emptied (you must type your own).

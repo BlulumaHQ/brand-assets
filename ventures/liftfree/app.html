@@ -1,0 +1,574 @@
+<style>
+:root{--bg:#fff;--ink:#23262b;--muted:#545a63;--line:#c9ced5;--soft:#f3f4f6;--accent:#1f4e79;--on-accent:#fff;--bad:#9b1c1c;--bad-bg:#fdecec;--warn:#6b4600;--warn-bg:#fff4d6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.lf{max-width:960px;margin:0 auto;padding:16px;overflow-wrap:anywhere}
+.lf h1{font-size:1.45rem;line-height:1.2;margin:0 0 4px}
+.lf h2{font-size:1.15rem;margin:28px 0 8px}
+.lf h3{font-size:1rem;margin:0 0 4px}
+.lf p{margin:6px 0}
+.brand{font-weight:700;color:var(--accent);margin:0 0 4px}
+.muted{color:var(--muted)}
+.box{border:1px solid var(--line);border-radius:8px;padding:12px;margin:10px 0}
+.note{background:var(--soft);border-radius:8px;padding:10px 12px;margin:10px 0}
+.warn{background:var(--warn-bg);color:var(--warn);border-radius:8px;padding:10px 12px;margin:8px 0}
+.err{color:var(--bad);margin:4px 0;font-weight:600}
+.err:empty{display:none}
+.bad{background:var(--bad-bg);color:var(--bad);border-radius:8px;padding:8px 10px;margin:6px 0}
+.lf label{display:block;font-weight:600;margin:10px 0 4px}
+.lf label.check{display:flex;gap:10px;align-items:center;min-height:44px;margin:4px 0;font-weight:400}
+.check input{width:22px;height:22px;flex:none}
+.lf input:not([type=checkbox]):not([type=file]),.lf select,.lf textarea{width:100%;min-width:0;min-height:44px;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid #777e88;border-radius:6px;padding:8px}
+.lf input[type=file]{max-width:100%;min-height:44px;font-size:16px}
+.lf button{min-height:44px;min-width:44px;font:inherit;font-size:16px;padding:8px 14px;border-radius:6px;border:1px solid var(--accent);background:var(--bg);color:var(--accent);cursor:pointer;white-space:nowrap}
+.lf button:disabled{opacity:.45;cursor:default}
+.opt button{flex:none}
+.opt>div{min-width:0}
+.lf button.main{background:var(--accent);color:var(--on-accent)}
+.lf :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.two>div{min-width:0}
+.opt{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:8px 0;display:flex;gap:10px;justify-content:space-between;align-items:center}
+.opt:first-child{border:2px solid var(--accent)}
+.opt strong{display:block}
+.grid{display:grid;grid-template-columns:1fr;gap:8px}
+.day{border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-width:0}
+.cell{border-top:1px solid var(--line);padding:6px 0 0;margin-top:6px}
+.tag{font-size:.85rem;border:1px solid var(--line);border-radius:4px;padding:0 6px;color:var(--muted)}
+.lf summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
+.hp{position:absolute;left:-9999px}
+[hidden]{display:none!important}
+@media(min-width:760px){.grid{grid-template-columns:1fr 1fr}}
+</style>
+<main class="lf">
+<p class="brand">Liftfree</p>
+<h1>Which bay can take this job first?</h1>
+<p class="muted">For repair shops with 1 to 4 lifts, when you answer the phone and book the work yourself. A shop board, not online booking: nothing is sent to customers.</p>
+<div id="alerts" aria-live="polite"></div>
+<div id="sampleBar"></div>
+<section aria-label="Find a time">
+<form id="find" novalidate>
+<label for="qh">Hours of work</label>
+<input id="qh" inputmode="decimal" autocomplete="off" value="2">
+<p class="muted" id="qread"></p>
+<p class="err" id="qerr" role="alert"></p>
+</form>
+<div id="answers" aria-live="polite"></div>
+<div class="two">
+<div><label for="qcar">Car (needed to book)</label><input id="qcar" autocomplete="off"></div>
+<div><label for="qcust">Customer (optional)</label><input id="qcust" autocomplete="off"></div>
+</div>
+<p class="err" id="bookerr" role="alert"></p>
+<div id="booked" aria-live="polite"></div>
+<div class="row"><button type="button" data-a="undo" id="undoBtn">Undo</button><span class="muted" id="undoMsg" aria-live="polite"></span></div>
+</section>
+
+<section><h2>Jobs</h2>
+<div class="row"><button type="button" data-a="new">Add a job by hand</button></div>
+<div id="editor"></div>
+<div id="jobs"></div>
+</section>
+
+<section><h2>Next two weeks</h2><p class="muted">Free time counts opening hours only.</p><div id="board" class="grid"></div></section>
+
+<section><h2>Shop setup</h2>
+<details id="setupBox"><summary>Bays and opening hours</summary>
+<form id="setup" novalidate></form>
+</details>
+<details><summary>Days off</summary>
+<form id="hol" novalidate><label for="hdate">Day the shop is closed</label><input id="hdate" type="date" min="2000-01-01" max="2100-12-31"><p class="err" id="herr" role="alert"></p><div class="row"><button type="submit" data-a="holadd">Add day off</button></div></form>
+<div id="hols"></div>
+</details>
+<details><summary>Backup and restore</summary>
+<p>Your data stays in this browser on this device only. There is no account and no sync. Download a backup now and then.</p>
+<div class="row"><button type="button" data-a="export">Download backup</button></div>
+<label for="file">Restore from a backup file</label><input id="file" type="file" accept=".json,application/json">
+<div id="imp" aria-live="polite"></div>
+<div class="row"><button type="button" data-a="wipe">Delete all jobs</button></div>
+<div id="wipeAsk"></div>
+</details>
+</section>
+
+<section><h2>How it counts</h2>
+<ul>
+<li>Work adds up only while the shop is open. A car on a lift holds that bay overnight, at lunch and on days off.</li>
+<li>Waiting on parts, on the lift: work counts from opening on the parts day. No date, or a date that has passed, means nobody knows when it ends, so that bay gets no automatic times.</li>
+<li>A car waiting on parts but off the lift holds no bay time. Give it a new start when the part lands.</li>
+<li>A job past its expected finish and not marked done also blocks its bay until you update it.</li>
+<li>Later jobs are never moved for you. Overlaps are marked as clashes.</li>
+<li>Times are your shop's clock time, in 15 minute steps.</li>
+</ul>
+</section>
+
+<section><h2>Tell us what is missing</h2>
+<form data-signup data-ok="Thanks. We got it.">
+<label for="fe">Email</label><input id="fe" name="email" type="email" required autocomplete="email">
+<label for="fn">Note (optional)</label><textarea id="fn" name="note" rows="3"></textarea>
+<label class="check"><input type="checkbox" name="consent" value="1" required><span>I agree to receive email updates about this project from Bluluma Design. I can unsubscribe at any time.</span></label>
+<input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+<div class="row"><button type="submit">Send</button></div>
+</form>
+</section>
+</main>
+<script>
+(function(){
+/*ENGINE-START*/
+var E=(function(){
+var SLOT=15,DAY=1440,INF=1e15;
+function dn(s){var m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');if(!m)return null;var y=+m[1],mo=+m[2],d=+m[3];if(y<2000||y>2100)return null;var t=new Date(Date.UTC(y,mo-1,d));if(t.getUTCMonth()!==mo-1||t.getUTCDate()!==d)return null;return Date.UTC(y,mo-1,d)/864e5;}
+function ds(n){var t=new Date(n*864e5);return t.getUTCFullYear()+'-'+p2(t.getUTCMonth()+1)+'-'+p2(t.getUTCDate());}
+function p2(n){return (n<10?'0':'')+n;}
+function tm(s){var m=/^(\d\d):(\d\d)$/.exec(s||'');if(!m||+m[1]>23||+m[2]>59)return null;return +m[1]*60+ +m[2];}
+function dow(n){return new Date(n*864e5).getUTCDay();}
+function cal(setup){
+ var hol={};setup.holidays.forEach(function(h){hol[dn(h)]=1;});
+ var cache={};
+ return function(d){
+  if(cache[d])return cache[d];
+  var w=setup.week[dow(d)],r=[];
+  if(w.open&&!hol[d]){
+   var a=tm(w.from),b=tm(w.to);
+   if(setup.lunch.on){var l=tm(setup.lunch.from),m=tm(setup.lunch.to);
+    if(Math.min(b,l)>a)r.push([a,Math.min(b,l)]);
+    if(b>Math.max(a,m))r.push([Math.max(a,m),b]);
+   }else r.push([a,b]);
+  }
+  return cache[d]=r;
+ };
+}
+function nextWork(C,t){
+ var d=Math.floor(t/DAY),m=t-d*DAY;
+ for(var i=0;i<3000;i++,d++,m=0){var iv=C(d);for(var k=0;k<iv.length;k++){if(m<iv[k][1])return d*DAY+Math.max(m,iv[k][0]);}}
+ return INF;
+}
+function add(C,t,W){
+ var s=nextWork(C,t);
+ for(var i=0;i<20000&&s<INF;i++){
+  var d=Math.floor(s/DAY),m=s-d*DAY,iv=C(d),end=m;
+  for(var k=0;k<iv.length;k++)if(m>=iv[k][0]&&m<iv[k][1])end=iv[k][1];
+  if(W<=end-m)return s+W;
+  W-=end-m;s=nextWork(C,d*DAY+end);
+ }
+ return INF;
+}
+function span(C,j,today,nowM,nowQ){
+ if(j.status==='done'||(j.status==='parts'&&!j.onLift))return null;
+ var st=dn(j.date)*DAY+tm(j.time),s=nextWork(C,st),a,b,why='';
+ if(j.status==='booked'){a=s;b=add(C,st,j.minutes);}
+ else{a=Math.min(s,nowQ);
+  if(j.status==='progress')b=add(C,st,j.minutes);
+  else{var pd=j.partsDate?dn(j.partsDate):null;
+   if(pd===null){b=INF;why='nodate';}
+   else if(pd<today){b=INF;why='expired';}
+   else b=add(C,Math.max(nowQ,pd*DAY),j.minutes);}
+ }
+ if((j.status==='booked'||j.status==='progress')&&b<=today*DAY+nowM){b=INF;why='overdue';}
+ return {a:a,b:b,s:s,why:why};
+}
+function hits(list,a,e){var max=null;for(var i=0;i<list.length;i++){var x=list[i];if(a<x.b&&x.a<e&&(max===null||x.b>max))max=x.b;}return max;}
+function earliest(C,list,from,W,limit){
+ var s=nextWork(C,from);
+ for(var i=0;i<5000;i++){
+  if(s>=limit)return null;
+  var e=add(C,s,W),m=hits(list,s,e);
+  if(m===null)return [s,e];
+  s=nextWork(C,m);
+ }
+ return null;
+}
+/* data:{bays,week,lunch,holidays,jobs}; today=day number; nowM=minute of day; secs=true if past the whole minute */
+function evaluate(data,today,nowM,secs,W){
+ var C=cal(data),nowQ=today*DAY+Math.ceil((nowM+(secs?1:0))/SLOT)*SLOT;
+ var spans={},by={},unknown={},clashes={};
+ data.bays.forEach(function(b){by[b.id]=[];});
+ data.jobs.forEach(function(j){
+  if(!by[j.bay])return;
+  var p=span(C,j,today,nowM,nowQ);if(!p)return;
+  p.id=j.id;spans[j.id]=p;by[j.bay].push(p);
+  if(p.b===INF&&(unknown[j.bay]===undefined||p.a<unknown[j.bay]))unknown[j.bay]=p.a;
+ });
+ Object.keys(by).forEach(function(k){var l=by[k];for(var i=0;i<l.length;i++)for(var j=i+1;j<l.length;j++){var x=l[i],y=l[j];if(x.a<y.b&&y.a<x.b){(clashes[x.id]=clashes[x.id]||[]).push(y.id);(clashes[y.id]=clashes[y.id]||[]).push(x.id);}}});
+ var options=[];
+ if(W){
+  data.bays.forEach(function(b,i){
+   if(unknown[b.id]!==undefined)return;
+   var from=nowQ;
+   for(var n=0;n<3;n++){
+    var r=earliest(C,by[b.id],from,W,(today+400)*DAY);
+    if(!r||r[1]>=INF)break;
+    options.push({bay:b.id,i:i,s:r[0],e:r[1]});
+    from=(Math.floor(r[0]/DAY)+1)*DAY;
+   }
+  });
+  options.sort(function(x,y){return x.s-y.s||x.i-y.i;});
+  options=options.slice(0,3);
+ }
+ var board=[];
+ for(var d=today;d<today+14;d++){
+  var iv=C(d),row={day:d,cells:[]};
+  data.bays.forEach(function(b){
+   var c={bay:b.id,jobs:[],free:null,state:'open'};
+   by[b.id].forEach(function(p){if(p.a<(d+1)*DAY&&p.b>d*DAY)c.jobs.push(p.id);});
+   if(!iv.length)c.state='closed';
+   else if(unknown[b.id]!==undefined&&d>=Math.floor(unknown[b.id]/DAY))c.state='blocked';
+   else{
+    var free=0;
+    iv.forEach(function(v){
+     var lo=Math.max(d*DAY+v[0],nowQ),hi=d*DAY+v[1];
+     for(var t=lo;t<hi;t+=SLOT)if(hits(by[b.id],t,t+SLOT)===null)free+=SLOT;
+    });
+    c.free=free;
+   }
+   row.cells.push(c);
+  });
+  board.push(row);
+ }
+ return {options:options,spans:spans,unknown:unknown,clashes:clashes,board:board,nowQ:nowQ};
+}
+function samples(setup,today){
+ var C=cal(setup),w=[],d=today;
+ for(var i=0;i<800&&w.length<3;i++,d++)if(C(d).length)w.push(d);
+ if(w.length<3||!setup.bays.length)return [];
+ var open=function(n){var m=C(n)[0][0];return p2(Math.floor(m/60))+':'+p2(m%60);};
+ var total=C(w[0]).reduce(function(a,v){return a+v[1]-v[0];},0);
+ var two=setup.bays.length>1;
+ function job(id,bay,car,cust,mins,n,status,extra){var j={id:id,bay:bay,car:car,customer:cust,minutes:mins,date:ds(n),time:open(n),status:status,onLift:false,partsDate:'',sample:true};for(var k in extra)j[k]=extra[k];return j;}
+ return [
+  job('s1',setup.bays[0].id,'Sample: blue Civic','Dana',total+120,w[0],w[0]===today?'progress':'booked'),
+  job('s2',setup.bays[two?1:0].id,'Sample: white F-150','Lee',120,w[0],'parts',{date:ds(today-1),onLift:two,partsDate:ds(today+3)}),
+  job('s3',setup.bays[0].id,'Sample: grey RAV4','',180,w[2],'booked')
+ ];
+}
+return {DAY:DAY,INF:INF,dn:dn,ds:ds,tm:tm,p2:p2,dow:dow,cal:cal,nextWork:nextWork,add:add,evaluate:evaluate,samples:samples};
+})();
+/*ENGINE-END*/
+
+var KEY='liftfree.v1',$=function(i){return document.getElementById(i);};
+var DN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+var ST={booked:'Booked',progress:'In progress',parts:'Waiting on parts',done:'Done'};
+function blank(){var week=[];for(var i=0;i<7;i++)week.push({open:i>0&&i<6,from:'08:00',to:'17:00'});return {sample:true,hidden:[],bays:[{id:'b1',name:'Bay 1'},{id:'b2',name:'Bay 2'}],week:week,lunch:{on:true,from:'12:00',to:'13:00'},holidays:[],jobs:[]};}
+var D=blank(),baseRaw=null,dirty=false,broken=null,saveErr='',undo=[],editing=null,editBase='',pendingImport=null,setupBase='',setupDirty=false,lastSig='';
+function copy(o){return JSON.parse(JSON.stringify(o));}
+function uid(p){return p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';';});}
+function len(s){return Array.from(s).length;}
+
+/* ---------- validation of stored / imported data ---------- */
+function str(v,max,req){return typeof v==='string'&&len(v)<=max&&(!req||v.trim().length>0);}
+function grid(t){var m=E.tm(t);return m!==null&&m%15===0;}
+function checkSetup(d){
+ if(!Array.isArray(d.bays)||d.bays.length<1||d.bays.length>4)return 'there must be 1 to 4 bays';
+ var ids={};
+ for(var i=0;i<d.bays.length;i++){var b=d.bays[i];if(!b||!str(b.id,40,true)||!str(b.name,30,true)||ids['#'+b.id])return 'a bay is missing its name or id';ids['#'+b.id]=1;}
+ if(!Array.isArray(d.week)||d.week.length!==7)return 'the week needs 7 days';
+ var any=false;
+ for(i=0;i<7;i++){var w=d.week[i];if(!w||typeof w.open!=='boolean'||!grid(w.from)||!grid(w.to))return DN[i]+': times must be in 15 minute steps';if(w.open){if(E.tm(w.from)>=E.tm(w.to))return DN[i]+': closing must be after opening';}}
+ var l=d.lunch;if(!l||typeof l.on!=='boolean'||!grid(l.from)||!grid(l.to))return 'lunch times must be in 15 minute steps';
+ if(l.on&&E.tm(l.from)>=E.tm(l.to))return 'lunch must end after it starts';
+ for(i=0;i<7;i++){var x=d.week[i];if(x.open&&!(l.on&&E.tm(l.from)<=E.tm(x.from)&&E.tm(l.to)>=E.tm(x.to)))any=true;}
+ if(!any)return 'the shop needs at least one day with working time';
+ if(!Array.isArray(d.holidays)||d.holidays.length>500||d.holidays.some(function(h){return E.dn(h)===null;}))return 'a day off is not a real date from 2000 to 2100';
+ return '';
+}
+function checkData(d){
+ if(!d||typeof d!=='object')return 'no data inside';
+ var e=checkSetup(d);if(e)return e;
+ if(typeof d.sample!=='boolean'||!Array.isArray(d.hidden)||d.hidden.some(function(h){return !str(h,10,true);}))return 'sample settings are damaged';
+ if(!Array.isArray(d.jobs)||d.jobs.length>3000)return 'jobs list is damaged or over 3000';
+ var ids={};
+ for(var i=0;i<d.jobs.length;i++){var j=d.jobs[i],n='job '+(i+1)+': ';
+  if(!j||!str(j.id,40,true)||ids['#'+j.id])return n+'bad or repeated id';ids['#'+j.id]=1;
+  if(!str(j.bay,40,true))return n+'no bay';
+  if(j.status!=='done'&&!d.bays.some(function(b){return b.id===j.bay;}))return n+'its bay does not exist';
+  if(!str(j.car,40,true))return n+'car is missing or over 40 characters';
+  if(!str(j.customer,40,false))return n+'customer name is over 40 characters';
+  if(!Number.isInteger(j.minutes)||j.minutes<15||j.minutes>12000||j.minutes%15)return n+'hours must be 0.25 to 200';
+  if(E.dn(j.date)===null||!grid(j.time))return n+'bad start date or time';
+  if(!ST.hasOwnProperty(j.status))return n+'unknown status';
+  if(typeof j.onLift!=='boolean'||typeof j.partsDate!=='string'||(j.partsDate&&E.dn(j.partsDate)===null))return n+'bad parts details';
+ }
+ return '';
+}
+function clean(d){return {sample:d.sample,hidden:d.hidden.slice(),bays:d.bays.map(function(b){return {id:b.id,name:b.name};}),week:d.week.map(function(w){return {open:w.open,from:w.from,to:w.to};}),lunch:{on:d.lunch.on,from:d.lunch.from,to:d.lunch.to},holidays:d.holidays.slice(),jobs:d.jobs.map(function(j){return {id:j.id,bay:j.bay,car:j.car,customer:j.customer,minutes:j.minutes,date:j.date,time:j.time,status:j.status,onLift:j.onLift,partsDate:j.partsDate};})};}
+
+/* ---------- storage ---------- */
+function readRaw(){try{return {ok:true,raw:localStorage.getItem(KEY)};}catch(e){return {ok:false};}}
+function parse(raw){try{var o=JSON.parse(raw);if(o&&o.app==='liftfree'&&!checkData(o.data))return clean(o.data);}catch(e){}return null;}
+function load(){
+ var r=readRaw();
+ if(!r.ok){saveErr='This browser is blocking storage. Changes stay on screen only until you close the page.';return;}
+ baseRaw=r.raw;
+ if(r.raw===null){D=blank();return;}
+ var d=parse(r.raw);
+ if(d)D=d;else broken=r.raw;
+}
+function sync(){ /* adopt another tab's save */
+ if(broken!==null)return false;
+ var r=readRaw();if(!r.ok||r.raw===baseRaw||dirty)return false;
+ baseRaw=r.raw;var d=r.raw===null?blank():parse(r.raw);
+ if(d){D=d;undo=[];return true;}
+ broken=r.raw;return true;
+}
+function save(){
+ if(broken!==null)return;
+ var out=JSON.stringify({app:'liftfree',v:1,rev:uid('r'),data:D});
+ try{
+  var cur=localStorage.getItem(KEY);
+  if(dirty&&cur!==baseRaw){saveErr='Another tab saved changes while this one could not. Nothing there was overwritten. Download a backup from this tab.';return;}
+  localStorage.setItem(KEY,out);baseRaw=out;dirty=false;saveErr='';
+ }catch(e){dirty=true;saveErr='Could not save in this browser (storage is full or blocked). What you see is kept while this page stays open. Download a backup now.';}
+}
+/* every data change goes through here; fn returns an error string or nothing */
+function commit(label,fn){
+ var changed=sync();
+ var before=copy(D),err=fn(D);
+ if(err){D=before;if(changed)renderAll(true);return err;}
+ undo.push(before);if(undo.length>50)undo.shift();
+ save();$('undoMsg').textContent=label;$('booked').innerHTML='';
+ renderAll(true);return '';
+}
+
+/* ---------- time and view helpers ---------- */
+function now(){var t=new Date();var p=E.p2;return {day:E.dn(t.getFullYear()+'-'+p(t.getMonth()+1)+'-'+p(t.getDate())),m:t.getHours()*60+t.getMinutes(),secs:t.getSeconds()>0||t.getMilliseconds()>0};}
+function allJobs(d,day){return (d.sample?E.samples(d,day).filter(function(j){return d.hidden.indexOf(j.id)<0;}):[]).concat(d.jobs);}
+function run(W){var n=now();if(n.day===null)return null;var jobs=allJobs(D,n.day);var r=E.evaluate({bays:D.bays,week:D.week,lunch:D.lunch,holidays:D.holidays,jobs:jobs},n.day,n.m,n.secs,W);r.jobs=jobs;r.today=n.day;return r;}
+function clock(m){var h=Math.floor(m/60),x=m%60;return ((h+11)%12+1)+':'+E.p2(x)+(h<12||h===24?' am':' pm');}
+function dayName(d,today){var t=new Date(d*864e5),s=DN[t.getUTCDay()].slice(0,3)+' '+MO[t.getUTCMonth()]+' '+t.getUTCDate();if(t.getUTCFullYear()!==new Date(today*864e5).getUTCFullYear())s+=', '+t.getUTCFullYear();if(d===today)s='Today, '+s;else if(d===today+1)s='Tomorrow, '+s;return s;}
+function when(t,today){var d=Math.floor(t/1440);return dayName(d,today)+' at '+clock(t-d*1440);}
+function hrs(min){var h=Math.floor(min/60),m=min%60;return (h?h+' h':'')+(h&&m?' ':'')+(m?m+' min':'')||'0 h';}
+function bayName(id){var b=D.bays.filter(function(x){return x.id===id;})[0];return b?b.name:'Removed bay';}
+function parseHours(s){
+ s=s.trim();
+ if(!s)return {err:'Not filled in. Type the hours of work, for example 1.5.',empty:true};
+ if(!/^(\d+(\.\d*)?|\.\d+)$/.test(s))return {err:'Use a number of hours, for example 1.5 (not text or a minus sign).'};
+ var h=Number(s);
+ if(h<=0)return {err:'0 hours is not a job. Type more than 0.'};
+ if(h>200)return {err:'That is over 200 hours. Type 200 or less.'};
+ if(h*4!==Math.floor(h*4))return {err:'Use quarter hours: end in .25, .5, .75 or a whole number.'};
+ return {min:h*60};
+}
+
+/* ---------- render ---------- */
+function renderAlerts(r){
+ var h='';
+ if(broken!==null)h+='<div class="bad"><p>The saved data on this device cannot be read. It has not been overwritten. You are seeing a fresh board that is not being saved.</p><div class="row"><button type="button" data-a="rawdl">Download the damaged data</button><button type="button" data-a="freshask">Start over</button></div><div id="freshAsk"></div></div>';
+ if(saveErr)h+='<div class="bad" role="alert">'+esc(saveErr)+'</div>';
+ r.jobs.forEach(function(j){var p=r.spans[j.id];if(!p||p.b!==E.INF)return;
+  var t=p.why==='expired'?'the parts date '+dayName(E.dn(j.partsDate),r.today)+' has passed. Update the date or the status.':p.why==='nodate'?'no parts date yet. Add one when you know it.':'it was due to finish by now. Mark it done or add hours.';
+  h+='<div class="warn"><p><strong>'+esc(bayName(j.bay))+' gets no automatic times.</strong> '+esc(j.car)+': '+esc(t)+'</p><div class="row"><button type="button" data-a="edit" data-id="'+esc(j.id)+'">Update</button></div></div>';});
+ var n=Object.keys(r.clashes).length;
+ if(n)h+='<div class="bad"><strong>'+n+' jobs clash.</strong> See Jobs below. Nothing was moved.</div>';
+ if($('alerts').innerHTML!==h)$('alerts').innerHTML=h;
+}
+function renderSample(r){
+ var s=r.jobs.filter(function(j){return j.sample;}).length,own=r.jobs.length-s;
+ $('sampleBar').innerHTML=s?'<div class="note"><p><strong>Sample data:</strong> '+s+' sample job'+(s>1?'s':'')+' and '+own+' of yours. Sample jobs count in the answers and move with today\'s date.</p><div class="row"><button type="button" data-a="clear">Clear sample data</button></div></div>':'';
+}
+function renderAnswers(){
+ var q=parseHours($('qh').value),el=$('answers');
+ $('qerr').textContent=q.err&&!q.empty?q.err:'';
+ $('qread').textContent=q.min?'Reads as '+hrs(q.min)+' of work.':'';
+ if(!q.min){el.innerHTML=q.empty?'<p class="muted">Hours not filled in. Type them to see times.</p>':'';return;}
+ var r=run(q.min);
+ if(!r){el.innerHTML='<p class="err">This device\'s date is outside 2000 to 2100. Fix the clock.</p>';return;}
+ if(!r.options.length){var all=D.bays.every(function(b){return r.unknown[b.id]!==undefined;});el.innerHTML='<div class="warn">'+(all?'No time to offer: every bay has a car with no known finish. Update the jobs above.':'No start found in the next 400 days. Check jobs and days off.')+'</div>';return;}
+ el.innerHTML=r.options.map(function(o,i){return '<div class="opt"><div><strong>'+esc(bayName(o.bay))+': drop off '+esc(when(o.s,r.today))+'</strong><span>Expected ready '+esc(when(o.e,r.today))+'</span></div><button type="button" class="'+(i?'':'main')+'" data-a="book" data-bay="'+esc(o.bay)+'" data-s="'+o.s+'" data-w="'+q.min+'" aria-label="Book '+esc(bayName(o.bay)+', '+when(o.s,r.today))+'">Book</button></div>';}).join('');
+}
+function jobCard(j,r){
+ var p=r.spans[j.id],h='<div class="box" data-job="'+esc(j.id)+'"><h3>'+esc(j.car)+(j.customer?' <span class="muted">for '+esc(j.customer)+'</span>':'')+(j.sample?' <span class="tag">sample</span>':'')+'</h3>';
+ h+='<p>'+esc(bayName(j.bay))+' · '+ST[j.status]+' · '+hrs(j.minutes)+(j.status==='parts'?' left after the part':'')+'<br>Start '+esc(when(E.dn(j.date)*1440+E.tm(j.time),r.today))+'</p>';
+ if(j.status==='parts')h+='<p>'+(j.partsDate?'Part due '+esc(dayName(E.dn(j.partsDate),r.today)):'Part date not known')+' · '+(j.onLift?'still on the lift':'off the lift, no bay time held')+'</p>';
+ if(p){h+=p.b===E.INF?'<p class="err">Finish not known'+(p.why==='expired'?': parts date has passed':p.why==='overdue'?': past its expected finish':'')+'</p>':'<p>Expected ready '+esc(when(p.b,r.today))+'</p>';}
+ if(j.status==='parts'&&!j.onLift&&j.partsDate&&E.dn(j.partsDate)<r.today)h+='<p class="err">Parts date has passed. Update it.</p>';
+ (r.clashes[j.id]||[]).forEach(function(id){var o=r.jobs.filter(function(x){return x.id===id;})[0];h+='<div class="bad">Clash with '+esc(o.car)+' in '+esc(bayName(j.bay))+'. Change one of them.</div>';});
+ h+='<div class="row">'+(j.status!=='done'?'<button type="button" data-a="done" data-id="'+esc(j.id)+'">Done</button>':'')+'<button type="button" data-a="edit" data-id="'+esc(j.id)+'">Edit</button><button type="button" data-a="delask" data-id="'+esc(j.id)+'">Delete</button></div><div class="ask"></div></div>';
+ return h;
+}
+function renderJobs(r){
+ var key=function(j){return E.dn(j.date)*1440+E.tm(j.time);};
+ var sorted=r.jobs.slice().sort(function(a,b){return key(a)-key(b);});
+ var act=sorted.filter(function(j){return j.status!=='done';}),done=sorted.filter(function(j){return j.status==='done';}).reverse();
+ var open=$('doneBox')&&$('doneBox').open;
+ $('jobs').innerHTML=(act.length?act.map(function(j){return jobCard(j,r);}).join(''):'<p class="muted">No open jobs.</p>')+(done.length?'<details id="doneBox"'+(open?' open':'')+'><summary>Done ('+done.length+')</summary>'+done.slice(0,50).map(function(j){return jobCard(j,r);}).join('')+(done.length>50?'<p>Showing the latest 50.</p>':'')+'</details>':'');
+}
+function renderBoard(r){
+ var by={};r.jobs.forEach(function(j){by[j.id]=j;});
+ $('board').innerHTML=r.board.map(function(row){
+  var head='<div class="day" data-day="'+E.ds(row.day)+'"><h3>'+esc(dayName(row.day,r.today))+'</h3>';
+  return head+row.cells.map(function(c){
+   var t=c.state==='closed'?'Closed':c.state==='blocked'?'Blocked, finish not known':c.free?hrs(c.free)+' free':'No free time';
+   return '<div class="cell" data-bay="'+esc(c.bay)+'"><strong>'+esc(bayName(c.bay))+'</strong>: <span class="free">'+t+'</span>'+c.jobs.map(function(id){var p=r.spans[id],j=by[id],lo=row.day*1440,from=p.a>lo?'from '+clock(p.a-lo):'on the lift',to=p.b===E.INF?'until not known':p.b<lo+1440?'to '+clock(p.b-lo):'stays over';return '<br>'+esc(j.car)+' ('+from+', '+to+')'+(r.clashes[id]?' <strong class="err">clash</strong>':'');}).join('')+'</div>';
+  }).join('')+'</div>';
+ }).join('');
+}
+function renderSetup(){
+ var h='<p class="muted">Leave a bay name empty to remove that bay.</p>';
+ for(var i=0;i<4;i++){var b=D.bays[i];h+='<label for="bay'+i+'">Bay '+(i+1)+' name</label><input id="bay'+i+'" data-id="'+esc(b?b.id:'')+'" value="'+esc(b?b.name:'')+'" autocomplete="off">';}
+ [1,2,3,4,5,6,0].forEach(function(i){var w=D.week[i];h+='<label class="check"><input type="checkbox" id="o'+i+'"'+(w.open?' checked':'')+'>Open '+DN[i]+'</label><div class="two"><div><label for="f'+i+'">'+DN[i]+' opens</label><input type="time" step="900" id="f'+i+'" value="'+w.from+'"></div><div><label for="t'+i+'">'+DN[i]+' closes</label><input type="time" step="900" id="t'+i+'" value="'+w.to+'"></div></div>';});
+ h+='<label class="check"><input type="checkbox" id="lon"'+(D.lunch.on?' checked':'')+'>Close for lunch</label><div class="two"><div><label for="lf">Lunch from</label><input type="time" step="900" id="lf" value="'+D.lunch.from+'"></div><div><label for="lt">Lunch to</label><input type="time" step="900" id="lt" value="'+D.lunch.to+'"></div></div><p class="err" id="serr" role="alert"></p><div class="row"><button type="submit" data-a="setupsave">Save setup</button><button type="button" data-a="setupreset">Reload form</button></div>';
+ $('setup').innerHTML=h;setupBase=setupKey();setupDirty=false;
+}
+function setupKey(){return JSON.stringify([D.bays,D.week,D.lunch]);}
+function renderHols(){$('hols').innerHTML=D.holidays.length?D.holidays.slice().sort().map(function(h){return '<div class="row"><span>'+esc(dayName(E.dn(h),now().day))+', '+h.slice(0,4)+'</span><button type="button" data-a="holdel" data-d="'+h+'">Remove</button></div>';}).join(''):'<p class="muted">No days off added.</p>';}
+function renderLive(){
+ var r=run();if(!r)return;
+ lastSig=r.nowQ+'/'+r.today+'/'+JSON.stringify(r.spans);
+ renderAlerts(r);renderSample(r);renderAnswers();renderJobs(r);renderBoard(r);
+ $('undoBtn').disabled=!undo.length;
+}
+function renderAll(){renderLive();renderHols();if(!setupDirty)renderSetup();}
+
+/* ---------- job editor ---------- */
+function findJob(d,id){return allJobs(d,now().day).filter(function(j){return j.id===id;})[0];}
+function openEditor(id){
+ sync();var n=now(),j;
+ if(id){j=findJob(D,id);if(!j){renderAll();return;}}
+ else{var q=E.nextWork(E.cal(D),n.day*1440+Math.ceil((n.m+(n.secs?1:0))/15)*15),d=Math.floor(q/1440),m=q-d*1440;j={id:'',bay:D.bays[0].id,car:'',customer:'',minutes:null,date:E.ds(d),time:E.p2(Math.floor(m/60))+':'+E.p2(m%60),status:'booked',onLift:true,partsDate:''};}
+ editing=id||'';editBase=JSON.stringify(j);
+ var opt=function(v,t,s){return '<option value="'+esc(v)+'"'+(v===s?' selected':'')+'>'+esc(t)+'</option>';};
+ $('editor').innerHTML='<form id="edit" class="box" novalidate data-was="'+j.status+'"><h3>'+(id?'Edit job':'New job')+'</h3><label for="ecar">Car</label><input id="ecar" value="'+esc(j.car)+'" autocomplete="off"><label for="ecust">Customer (optional)</label><input id="ecust" value="'+esc(j.customer)+'" autocomplete="off"><label for="ebay">Bay</label><select id="ebay">'+(D.bays.some(function(b){return b.id===j.bay;})?'':opt('','Choose a bay',''))+D.bays.map(function(b){return opt(b.id,b.name,j.bay);}).join('')+'</select><label for="est">Status</label><select id="est">'+Object.keys(ST).map(function(k){return opt(k,ST[k],j.status);}).join('')+'</select>'+
+ '<div id="eparts"><label class="check"><input type="checkbox" id="elift"'+(j.status==='parts'?(j.onLift?' checked':''):' checked')+'>Car is still on the lift</label><label for="epd">Part arrives (leave empty if not known)</label><input type="date" id="epd" min="2000-01-01" max="2100-12-31" value="'+j.partsDate+'"></div>'+
+ '<div class="two"><div><label for="edate">Start date</label><input type="date" id="edate" min="2000-01-01" max="2100-12-31" value="'+j.date+'"></div><div><label for="etime">Start time</label><input type="time" step="900" id="etime" value="'+j.time+'"></div></div><label for="ehrs" id="ehl">Hours of work</label><input id="ehrs" inputmode="decimal" value="'+(j.minutes?j.minutes/60:'')+'" autocomplete="off"><p class="muted" id="eread"></p><p class="err" id="eerr" role="alert"></p><div class="row"><button type="submit" class="main" data-a="jobsave">Save job</button><button type="button" data-a="cancel">Cancel</button></div></form>';
+ editorState();$('ecar').focus({preventScroll:true});$('editor').scrollIntoView({block:'start'});
+}
+function editorState(){
+ var st=$('est').value;
+ $('eparts').hidden=st!=='parts';
+ $('ehl').textContent=st==='parts'?'Hours left after the part arrives':'Hours of work from the start time';
+ var q=parseHours($('ehrs').value);$('eread').textContent=q.min?'Reads as '+hrs(q.min)+'.':'';
+}
+function closeEditor(){editing=null;$('editor').innerHTML='';}
+function saveJob(){
+ var car=$('ecar').value.trim(),cust=$('ecust').value.trim(),q=parseHours($('ehrs').value),st=$('est').value,date=$('edate').value,time=$('etime').value,pd=$('epd').value,lift=$('elift').checked;
+ var fail=function(id,t){$('eerr').textContent=t;$(id).focus();};
+ if(!car)return fail('ecar','Type the car, for example red Corolla.');
+ if(len(car)>40)return fail('ecar','Car is over 40 characters. Shorten it.');
+ if(len(cust)>40)return fail('ecust','Customer is over 40 characters. Shorten it.');
+ if(!$('ebay').value)return fail('ebay','Choose a bay.');
+ if(E.dn(date)===null)return fail('edate','Pick a real date from 2000 to 2100.');
+ if(!grid(time))return fail('etime','Use a time on the quarter hour, like 9:15.');
+ if(st==='parts'&&pd&&E.dn(pd)===null)return fail('epd','Pick a date from 2000 to 2100, or leave it empty.');
+ if($('epd').validity.badInput&&st==='parts')return fail('epd','Finish the date or clear it.');
+ if(q.err)return fail('ehrs',q.err);
+ var n=now();
+ if(st==='parts'&&lift&&E.dn(date)*1440+E.tm(time)>n.day*1440+n.m)return fail('edate','A car on the lift cannot have a start in the future.');
+ var id=editing,base=editBase;
+ var err=commit(id?'Job saved.':'Job added.',function(d){
+  if(!d.bays.some(function(b){return b.id===$('ebay').value;}))return 'That bay is gone. Cancel and open the job again.';
+  var j={id:id||uid('j'),bay:$('ebay').value,car:car,customer:cust,minutes:q.min,date:date,time:time,status:st,onLift:st==='parts'&&lift,partsDate:st==='parts'?pd:''};
+  if(id){var old=findJob(d,id);if(!old||JSON.stringify(old)!==base)return 'This job changed somewhere else or the day rolled over. Cancel and open it again.';
+   if(old.sample){d.hidden.push(id);j.id=uid('j');d.jobs.push(j);}else d.jobs[d.jobs.map(function(x){return x.id;}).indexOf(id)]=j;}
+  else d.jobs.push(j);
+ });
+ if(err)$('eerr').textContent=err;else closeEditor();
+}
+
+/* ---------- actions ---------- */
+function download(name,text){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},1000);}
+var A={
+ undo:function(){if(!undo.length)return;if(sync()){renderAll();$('undoMsg').textContent='Another tab changed the board, so there is nothing to undo here.';return;}D=undo.pop();save();closeEditor();$('booked').innerHTML='';$('undoMsg').textContent='Undone.';renderAll();},
+ book:function(b){
+  var car=$('qcar').value.trim(),cust=$('qcust').value.trim(),W=+b.dataset.w,s=+b.dataset.s,bay=b.dataset.bay;
+  if(!car){$('bookerr').textContent='Type the car first, then press Book.';$('qcar').focus();return;}
+  if(len(car)>40||len(cust)>40){$('bookerr').textContent='Keep car and customer to 40 characters.';return;}
+  if(parseHours($('qh').value).min!==W){renderAnswers();return;}
+  var nm=bayName(bay),text,day=now().day;
+  var err=commit('Booked.',function(d){
+   var r=run(W);if(!r.options.some(function(o){return o.bay===bay&&o.s===s;}))return 'Times have moved. Check the new times and press Book again.';
+   var dd=Math.floor(s/1440),m=s-dd*1440;text=nm+', '+when(s,day);
+   d.jobs.push({id:uid('j'),bay:bay,car:car,customer:cust,minutes:W,date:E.ds(dd),time:E.p2(Math.floor(m/60))+':'+E.p2(m%60),status:'booked',onLift:false,partsDate:''});
+  });
+  if(err){$('bookerr').textContent=err;renderAnswers();return;}
+  $('qh').value='';$('qcar').value='';$('qcust').value='';$('bookerr').textContent='';renderAnswers();
+  $('booked').innerHTML='<div class="note" role="status"><strong>Booked '+esc(car)+':</strong> '+esc(text)+'. Nothing was sent to the customer.</div>';
+ },
+ 'new':function(){openEditor('');},
+ edit:function(b){openEditor(b.dataset.id);},
+ cancel:function(){closeEditor();},
+ jobsave:function(){saveJob();},
+ done:function(b){var id=b.dataset.id;commit('Marked done.',function(d){var j=findJob(d,id);if(!j||j.status==='done')return 'gone';var k=copy(j);delete k.sample;k.status='done';k.onLift=false;k.partsDate='';if(j.sample){d.hidden.push(id);k.id=uid('j');d.jobs.push(k);}else d.jobs[d.jobs.map(function(x){return x.id;}).indexOf(id)]=k;});},
+ delask:function(b){var box=b.closest('.box').querySelector('.ask');box.innerHTML='<div class="warn"><p>Delete this job?</p><div class="row"><button type="button" data-a="del" data-id="'+esc(b.dataset.id)+'">Yes, delete</button><button type="button" data-a="keep">Keep it</button></div></div>';},
+ keep:function(b){b.closest('.warn').remove();},
+ del:function(b){var id=b.dataset.id;commit('Job deleted.',function(d){var j=findJob(d,id);if(!j)return 'gone';if(j.sample)d.hidden.push(id);else d.jobs=d.jobs.filter(function(x){return x.id!==id;});});if(editing===id)closeEditor();},
+ clear:function(){commit('Sample data cleared.',function(d){if(!d.sample)return 'gone';d.sample=false;d.hidden=[];});if(editing&&!findJob(D,editing))closeEditor();},
+ holadd:function(){
+  var v=$('hdate').value,el=$('herr');el.textContent='';
+  if(E.dn(v)===null){el.textContent='Pick a real date from 2000 to 2100.';return;}
+  var err=commit('Day off added.',function(d){if(d.holidays.indexOf(v)>=0)return 'That day is already on the list.';if(d.holidays.length>=500)return 'The list is full. Remove old days first.';d.holidays.push(v);});
+  if(err)el.textContent=err;else $('hdate').value='';
+ },
+ holdel:function(b){var v=b.dataset.d;commit('Day off removed.',function(d){var i=d.holidays.indexOf(v);if(i<0)return 'gone';d.holidays.splice(i,1);});},
+ setupsave:function(){
+  var bays=[],gone=null;
+  for(var i=0;i<4;i++){var el=$('bay'+i),v=el.value.trim();if(len(v)>30){$('serr').textContent='Bay '+(i+1)+' name is over 30 characters.';el.focus();return;}if(v)bays.push({id:el.dataset.id||uid('b'),name:v});}
+  var week=[];for(i=0;i<7;i++)week.push({open:$('o'+i).checked,from:$('f'+i).value,to:$('t'+i).value});
+  var next={bays:bays,week:week,lunch:{on:$('lon').checked,from:$('lf').value,to:$('lt').value},holidays:D.holidays};
+  var e=checkSetup(next);if(e){$('serr').textContent='Not saved: '+e+'.';return;}
+  var err=commit('Setup saved.',function(d){
+   if(setupKey()!==setupBase)return 'Setup changed in another tab. Press Reload form.';
+   var keep={};bays.forEach(function(b){keep[b.id]=1;});
+   var lost=d.jobs.filter(function(j){return j.status!=='done'&&!keep[j.bay];});
+   if(lost.length)return 'Not saved: '+lost[0].car+' is still on the bay you removed. Move or finish it first.';
+   d.bays=bays;d.week=week;d.lunch=next.lunch;setupDirty=false;
+  });
+  if(err)$('serr').textContent=err;
+ },
+ setupreset:function(){sync();renderSetup();renderLive();},
+ 'export':function(){sync();download('liftfree-backup-'+E.ds(now().day)+'.json',JSON.stringify({app:'liftfree',v:1,data:D},null,1));},
+ rawdl:function(){download('liftfree-damaged-data.txt',broken);},
+ freshask:function(){$('freshAsk').innerHTML='<p>Replace the damaged data with an empty start? Download it first if you want it.</p><div class="row"><button type="button" data-a="fresh">Yes, start over</button></div>';},
+ fresh:function(){broken=null;D=blank();undo=[];var r=readRaw();baseRaw=r.ok?r.raw:null;save();renderAll();},
+ impyes:function(){if(!pendingImport)return;var next=pendingImport;pendingImport=null;$('imp').innerHTML='';closeEditor();setupDirty=false;commit('Backup restored.',function(){D=copy(next);});$('imp').innerHTML='<p role="status">Restored. Press Undo to go back.</p>';},
+ impno:function(){pendingImport=null;$('imp').innerHTML='';},
+ wipe:function(){$('wipeAsk').innerHTML='<div class="warn"><p>Delete every job, including done ones? Bays and hours stay. You can undo.</p><div class="row"><button type="button" data-a="wipeyes">Yes, delete all</button><button type="button" data-a="wipeno">Keep them</button></div></div>';},
+ wipeno:function(){$('wipeAsk').innerHTML='';},
+ wipeyes:function(){$('wipeAsk').innerHTML='';closeEditor();commit('All jobs deleted.',function(d){d.jobs=[];d.sample=false;d.hidden=[];});}
+};
+/* one entry for every button; a second tap on the same spot (or same action by keyboard) within 1.2 s is ignored */
+var last={t:-1e9,x:0,y:0,k:''};
+document.addEventListener('click',function(ev){
+ var b=ev.target.closest('button[data-a]');if(!b)return;
+ ev.preventDefault();
+ var t=performance.now(),k=b.dataset.a+'|'+(b.dataset.id||b.dataset.d||''),mouse=ev.clientX||ev.clientY;
+ if(t-last.t<1200&&(mouse?Math.abs(ev.clientX-last.x)<30&&Math.abs(ev.clientY-last.y)<30:k===last.k))return;
+ last={t:t,x:ev.clientX,y:ev.clientY,k:k};
+ A[b.dataset.a](b);
+});
+['find','setup','hol'].forEach(function(id){$(id).addEventListener('submit',function(e){e.preventDefault();});});
+$('editor').addEventListener('submit',function(e){e.preventDefault();});
+$('qh').addEventListener('input',function(){$('booked').innerHTML='';$('bookerr').textContent='';renderAnswers();});
+$('qcar').addEventListener('input',function(){$('bookerr').textContent='';});
+$('hdate').addEventListener('input',function(){$('herr').textContent='';});
+$('setup').addEventListener('input',function(){setupDirty=true;$('serr').textContent='';});
+$('editor').addEventListener('input',function(){$('eerr').textContent='';editorState();});
+$('editor').addEventListener('change',function(e){
+ if(e.target.id==='est'&&$('edit').dataset.was==='parts'&&(e.target.value==='progress'||e.target.value==='booked')){
+  var n=now(),q=E.nextWork(E.cal(D),n.day*1440+Math.ceil((n.m+(n.secs?1:0))/15)*15),d=Math.floor(q/1440),m=q-d*1440;
+  $('edate').value=E.ds(d);$('etime').value=E.p2(Math.floor(m/60))+':'+E.p2(m%60);
+ }
+ editorState();
+});
+$('file').addEventListener('change',function(){
+ var f=this.files[0],el=$('imp'),input=this;pendingImport=null;el.innerHTML='';if(!f)return;
+ var bad=function(t){el.innerHTML='<p class="err">Nothing was changed. '+esc(t)+'</p>';input.value='';};
+ if(f.size>2e6)return bad('That file is too big to be a Liftfree backup.');
+ var rd=new FileReader();
+ rd.onload=function(){
+  var o;try{o=JSON.parse(rd.result);}catch(e){return bad('The file is not readable JSON. Pick a Liftfree backup.');}
+  if(!o||o.app!=='liftfree')return bad('This is not a Liftfree backup.');
+  var e=checkData(o.data);if(e)return bad('The backup has a problem: '+e+'.');
+  pendingImport=clean(o.data);input.value='';
+  el.innerHTML='<div class="warn"><p>This replaces your '+D.jobs.length+' saved job(s), '+D.bays.length+' bay(s), hours and '+D.holidays.length+' day(s) off with '+pendingImport.jobs.length+' job(s), '+pendingImport.bays.length+' bay(s) and '+pendingImport.holidays.length+' day(s) off.</p><div class="row"><button type="button" data-a="impyes">Replace</button><button type="button" data-a="impno">Cancel</button></div></div>';
+ };
+ rd.onerror=function(){bad('The file could not be read.');};
+ rd.readAsText(f);
+});
+function external(){if(sync()){$('undoMsg').textContent='Updated from another tab.';renderAll();}}
+window.addEventListener('storage',function(e){if(e.key===KEY||e.key===null)external();});
+var lastDay=null;
+function tick(){var d=now().day;if(lastDay!==null&&d!==lastDay){$('booked').innerHTML='';$('undoMsg').textContent='';}lastDay=d;var r=run();if(r&&r.nowQ+'/'+r.today+'/'+JSON.stringify(r.spans)!==lastSig){renderLive();renderHols();}}
+setInterval(tick,5000);document.addEventListener('visibilitychange',tick);
+load();renderAll();lastDay=now().day;
+})();
+</script>

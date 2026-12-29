@@ -1,0 +1,655 @@
+<style>
+:root{--bg:#fff;--fg:#222629;--muted:#545b62;--line:#c9ced3;--soft:#f3f4f5;--accent:#1f4e79;--on-accent:#fff;--bad:#9b1c1c;--hit:#ffe08a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:12px 14px 110px;overflow-wrap:anywhere}
+h1{font-size:1.35rem;margin:0}
+h2{font-size:1.1rem;margin:22px 0 8px}
+p{margin:6px 0}
+.muted{color:var(--muted);font-size:.93rem}
+.box{border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0}
+#answer{border:2px solid var(--accent)}
+#headline{font-size:1.2rem;font-weight:700;margin:0}
+button,.file{font:inherit;min-height:44px;min-width:44px;padding:8px 14px;border:1px solid var(--accent);border-radius:8px;background:var(--bg);color:var(--accent);cursor:pointer}
+button.main{background:var(--accent);color:var(--on-accent)}
+button:disabled{border-color:var(--line);color:var(--muted);cursor:default}
+input,textarea{font:inherit;font-size:16px;width:100%;min-height:44px;padding:8px;border:1px solid var(--muted);border-radius:8px;background:var(--bg);color:var(--fg)}
+input[type=checkbox]{width:24px;height:24px;min-height:0;flex:none;margin:0}
+textarea{min-height:110px;resize:vertical}
+label{display:block;font-weight:600;margin:8px 0 3px}
+label.check{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:400}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+.row>div{flex:1 1 130px}
+.err{color:var(--bad);font-weight:600;font-size:.93rem}
+.err:empty,.note:empty{display:none}
+.tag{display:inline-block;border:1px solid var(--muted);border-radius:20px;padding:0 8px;font-size:.82rem;color:var(--muted)}
+.read{white-space:pre-wrap;margin:8px 0;unicode-bidi:plaintext}
+.read .gone{color:#696f75;text-decoration:line-through}
+.read mark{background:var(--hit);color:var(--fg);font-weight:700;text-decoration:underline}
+summary{min-height:44px;padding:10px 0;cursor:pointer;color:var(--accent)}
+#bar{position:fixed;left:0;right:0;bottom:0;background:var(--soft);border-top:1px solid var(--line);padding:8px 14px}
+#bar div{max-width:692px;margin:0 auto;display:flex;gap:10px;align-items:center;justify-content:space-between}
+#msg{font-size:.93rem}
+.warn{background:var(--soft);border-color:var(--bad)}
+ul{padding-left:20px;margin:6px 0}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+[hidden]{display:none!important}
+</style>
+<main class="wrap">
+<h1>Buzzerslide</h1>
+<p>For founders with a hard pitch limit: see the word where time is called, and what to cut.</p>
+<p class="muted">Your script stays on this device, in this browser. It is not uploaded.</p>
+<div id="storewarn" class="box warn" role="alert" hidden></div>
+<div id="damaged" class="box warn" role="alert" hidden>
+<p>The saved data could not be read. It has not been changed. Download it before you start fresh.</p>
+<button type="button" data-act="dlbad">Download damaged data</button>
+<button type="button" data-act="fresh">Start fresh</button>
+</div>
+<div id="samplebar" class="box" hidden><p id="sampletext"></p><button type="button" data-act="clearsample">Clear sample data</button></div>
+<section id="answer" class="box" aria-live="polite">
+<p id="headline"></p>
+<p id="sub"></p>
+<p id="cuthead"></p>
+<ul id="cutlist"></ul>
+<p id="cutrule" class="muted"></p>
+</section>
+
+<h2>Your limit and pace</h2>
+<div class="box">
+<div class="row">
+<div><label for="f-min">Limit: minutes</label><input id="f-min" data-set="min" inputmode="numeric" autocomplete="off"></div>
+<div><label for="f-sec">Limit: seconds</label><input id="f-sec" data-set="sec" inputmode="numeric" autocomplete="off"></div>
+</div>
+<p id="limitread" class="note muted"></p>
+<p id="e-min" class="err"></p><p id="e-sec" class="err"></p>
+<div id="ask" class="box warn" hidden><p id="asktext"></p>
+<button type="button" data-act="asmin" id="asmin"></button> <button type="button" data-act="assec" id="assec"></button></div>
+<label for="f-wpm">Your pace (words a minute)</label><input id="f-wpm" data-set="wpm" inputmode="numeric" autocomplete="off">
+<p id="wpmnote" class="note muted"></p><p id="e-wpm" class="err"></p>
+<details><summary>Measure my pace by reading aloud</summary>
+<p>Tap Start, read this aloud at your pitch speed, then tap Stop.</p>
+<p class="box" id="sampleread">Every founder knows the feeling. You practised at your desk and it sounded fine. Then you stand up in the room, the clock starts, and you explain the problem a little longer than you planned. You add one story. By the time you reach the part that matters most, someone lifts a hand and says time. This short paragraph is here to show how fast you really talk.</p>
+<button type="button" class="main" data-act="timer" id="timerbtn">Start</button>
+<p id="timerout" class="note" aria-live="polite"></p>
+<button type="button" data-act="usewpm" id="usewpm" hidden></button>
+</details>
+<div class="row">
+<div><label for="f-pause">Pause per slide change (s)</label><input id="f-pause" data-set="pause" inputmode="decimal" autocomplete="off"><p id="e-pause" class="err"></p></div>
+<div><label for="f-buffer">Spare time to keep (s)</label><input id="f-buffer" data-set="buffer" inputmode="decimal" autocomplete="off"><p id="e-buffer" class="err"></p></div>
+</div>
+</div>
+
+<h2>Slide by slide</h2>
+<p class="muted">Highlighted: the word you do not finish. Struck through: not said in time.</p>
+<div id="slides"></div>
+<button type="button" class="main" data-act="add">Add a slide</button>
+<p id="e-add" class="err"></p>
+
+<h2>Paste your whole script</h2>
+<div class="box">
+<label for="paste">Script</label>
+<textarea id="paste" rows="7" placeholder="Slide 1: Hi, we are..."></textarea>
+<p class="muted">Split slides with blank lines, or with "Slide 2:" or --- lines.</p>
+<label class="check"><input type="checkbox" id="titlemode"> Text on the "Slide 2:" line is a title I don't say</label>
+<p id="preview" class="note muted"></p><p id="e-paste" class="err"></p>
+<button type="button" class="main" data-act="use">Use this script</button>
+</div>
+<div id="confirm" class="box warn" role="alertdialog" aria-labelledby="confirmtext" hidden><p id="confirmtext"></p>
+<button type="button" class="main" data-act="yes">Yes, replace</button> <button type="button" data-act="no">Cancel</button></div>
+
+<h2>Backup</h2>
+<div class="box">
+<p class="muted">Clearing this browser's data erases your script. Export a copy to keep it.</p>
+<button type="button" data-act="export">Export a copy</button>
+<label for="import">Import a copy</label><input type="file" id="import" accept=".json,application/json">
+<p id="e-import" class="err"></p>
+</div>
+<details><summary>How words are counted</summary>
+<p>We count words as you would say them. "don't" is 1. "state-of-the-art" is 4. "$1.2M" is 5 (one point two million dollars). "2026" is 3. "acme.com" is 3. Emoji are 0. Each Chinese character is 1, so measure your pace in the language you pitch in. Notes in brackets count too. These are estimates: rehearse out loud.</p>
+</details>
+
+<h2>Tell us what is missing</h2>
+<form data-signup data-ok="Thanks. We got it." class="box">
+<label for="s-email">Email</label><input id="s-email" type="email" name="email" required autocomplete="email">
+<label for="s-note">Note (optional)</label><textarea id="s-note" name="note"></textarea>
+<label class="check"><input type="checkbox" name="consent" value="1" required> <span>I agree to receive email updates about this project from Bluluma Design. I can unsubscribe at any time.</span></label>
+<div class="hp" aria-hidden="true"><label for="s-web">Website</label><input id="s-web" name="website" tabindex="-1" autocomplete="off"></div>
+<button type="submit" class="main">Send</button>
+</form>
+</main>
+<div id="bar"><div><span id="msg" role="status"></span><button type="button" data-act="undo" id="undo" disabled>Undo</button></div></div>
+<script>
+(function(){
+"use strict";
+/*ENGINE-START*/
+var CUR=/^[$€£¥]$/;
+function card(n){
+  if(n<20)return 1;
+  if(n<100)return n%10?2:1;
+  if(n<1000){var r=n%100;return card(Math.floor(n/100))+1+(r?card(r):0);}
+  var s=n>=1e9?1e9:n>=1e6?1e6:1e3,q=Math.floor(n/s),m=n%s;
+  return card(q)+1+(m?card(m):0);
+}
+var NUM=/^([~+\-]?)([$€£¥]?)([~+\-]?)(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)?(bn|k|m|b|t|x)?(st|nd|rd|th|s)?(%)?(\+)?$/i;
+function intWords(s){
+  if(s.length>12||(s.length>1&&s.charAt(0)==="0"))return s.length;
+  return card(Number(s));
+}
+function numWords(s){
+  var m=NUM.exec(s);if(!m)return null;
+  var signs=(m[1]?1:0)+(m[3]?1:0),cur=m[2],raw=m[4],int=raw.replace(/,/g,""),dec=m[5]?m[5].slice(1):"",suf=m[6],ord=m[7],pct=m[8],plus=m[9];
+  var tail=(pct?1:0)+(plus?1:0);
+  if(cur&&dec.length===2&&!suf){var c=Number(dec);return signs+intWords(int)+1+(c?card(c)+1:0)+tail;}
+  var n=Number(int),base;
+  if(!cur&&!dec&&!suf&&!pct&&!signs&&!plus&&raw.length===4&&n>=1900&&n<=2099&&raw.indexOf(",")<0){
+    if(n>=2000&&n<=2009)base=card(n);
+    else{var l=n%100;base=card(Math.floor(n/100))+(l===0?1:l<10?2:card(l));}
+  }else base=intWords(int);
+  return signs+base+(dec?1+dec.length:0)+(suf?1:0)+(cur?1:0)+tail;
+}
+var TLD="(?:com|io|co|ai|org|net|app|dev|so|me|xyz|edu|gov|ca|uk)";
+var URLS=[/^https?:\/\/./i,/^www\../i,/^[\w.+\-]+@[\w\-]+(\.[\w\-]+)+$/,new RegExp("^([a-z0-9\\-]+\\.)+"+TLD+"(\\/\\S*)?$","i")];
+function countWords(piece){
+  var s=piece.normalize("NFKC").replace(/^[^\p{L}\p{N}$€£¥~+\-&=%#@]+/u,"").replace(/[^\p{L}\p{N}%+&=$€£¥]+$/u,"");
+  if(!s)return 0;
+  if(/^[&+=%@]$/.test(s)||CUR.test(s))return 1;
+  if(URLS.some(function(r){return r.test(s);})){
+    var u=s.replace(/^https?:\/\//i,"").replace(/[?#].*$/,"").replace(/\/+$/,"");
+    return u.split(/([.@\/])/).filter(Boolean).length;
+  }
+  if(/^(\p{L}\.)+\p{L}\.?$/u.test(s))return s.replace(/\./g,"").length;
+  var n=numWords(s);if(n!==null)return n;
+  var total=0;
+  s.split(/[\-‐‑\/:_|\\;!?…()\[\]"“”]|(?<!\d)[.,]|[.,](?!\d)/u).forEach(function(p){
+    if(!p)return;
+    var k=numWords(p);if(k!==null){total+=k;return;}
+    if(p==="&"){total+=1;return;}
+    (p.match(/\p{Nd}+|[^\p{Nd}]*\p{L}[^\p{Nd}]*/gu)||[]).forEach(function(r){total+=/^\p{Nd}+$/u.test(r)?intWords(r):1;});
+  });
+  return total;
+}
+var CJK=/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
+function pieces(text){
+  var out=[],re=/\S+/g,m;
+  while((m=re.exec(text))){
+    var tok=m[0],at=m.index,start=0,i=0;
+    var push=function(a,b){if(b>a){var t=tok.slice(a,b);out.push({s:at+a,e:at+b,t:t,n:countWords(t)});}};
+    while(i<tok.length){
+      var cp=String.fromCodePoint(tok.codePointAt(i)),len=cp.length;
+      if(CJK.test(cp)){push(start,i);push(i,i+len);i+=len;start=i;continue;}
+      var d=/^(—|–|―|-{2,})/.exec(tok.slice(i,i+40));
+      if(d){i+=d[0].length;while(d[0].charAt(0)==="-"&&tok.charAt(i)==="-")i++;push(start,i);start=i;continue;}
+      i+=len;
+    }
+    push(start,tok.length);
+  }
+  return out;
+}
+function wordCount(text){return pieces(text).reduce(function(a,p){return a+p.n;},0);}
+function splitScript(text,titleMode){
+  var lines=String(text).replace(/\r\n?/g,"\n").split("\n");
+  var H=/^\s*slide\s*\d+\s*[:：](.*)$/i,D=/^\s*-{3,}\s*$/;
+  var marked=lines.some(function(l){return H.test(l)||D.test(l);});
+  var out=[],cur={lines:[],head:false,title:""};
+  function flush(){
+    var t=cur.lines.join("\n").replace(/^\s+|\s+$/g,"");
+    if(t||cur.head)out.push({title:cur.title,text:t});
+    cur={lines:[],head:false,title:""};
+  }
+  lines.forEach(function(l){
+    var h=marked&&H.exec(l);
+    if(h){flush();cur.head=true;var rest=h[1].trim();if(titleMode)cur.title=rest;else if(rest)cur.lines.push(rest);}
+    else if(marked?D.test(l):!l.trim())flush();
+    else cur.lines.push(l);
+  });
+  flush();
+  return out;
+}
+function norm(v){return String(v).normalize("NFKC").trim();}
+function tenths(v){ /* "1.5" -> 15, null when not a number with at most one decimal */
+  var m=/^(\d{1,7})(?:\.(\d))?$/.exec(v)||/^()\.(\d)$/.exec(v);
+  return m?Number(m[1]||0)*10+Number(m[2]||0):null;
+}
+function readSettings(set){
+  var r={errors:{},limit:null,ask:false,wpm:null,pause:null,buffer:null};
+  var mn=norm(set.min),sc=norm(set.sec),m=null,s=null,bad=false;
+  if(mn!==""){
+    if(!/^\d+$/.test(mn)||Number(mn)>120){r.errors.min="Minutes: a whole number from 0 to 120. For 1.5 minutes, type 1 and 30.";bad=true;}
+    else m=Number(mn);
+  }
+  if(sc!==""){
+    var max=mn===""?7200:59;
+    if(!/^\d+$/.test(sc)||Number(sc)>max){r.errors.sec="Seconds: a whole number from 0 to "+max+".";bad=true;}
+    else s=Number(sc);
+  }
+  if(!bad&&(mn!==""||sc!=="")){
+    var total=(m||0)*60+(s||0);
+    if(total<1||total>7200)r.errors[mn!==""?"min":"sec"]="The limit must be from 1 second to 120 minutes.";
+    else{r.limit=total;if(m!==null&&m>=30&&sc===""&&set.longOK!==String(m))r.ask=true;}
+  }
+  var w=norm(set.wpm);
+  if(w!==""){
+    if(!/^\d+$/.test(w)||Number(w)<40||Number(w)>400)r.errors.wpm="Pace: a whole number from 40 to 400 words a minute.";
+    else r.wpm=Number(w);
+  }
+  [["pause",600,60],["buffer",6000,600]].forEach(function(f){
+    var t=tenths(norm(set[f[0]]));
+    if(norm(set[f[0]])==="")r.errors[f[0]]="Not filled in. Type 0 for none.";
+    else if(t===null||t>f[1])r.errors[f[0]]="Type seconds from 0 to "+f[2]+", at most one decimal.";
+    else r[f[0]]=t;
+  });
+  if(r.buffer!==null&&r.limit!==null&&!r.ask&&r.buffer>=r.limit*10)r.errors.buffer="Spare time must be shorter than the limit.";
+  return r;
+}
+function demoTenths(v){var x=norm(v);if(x==="")return 0;var t=tenths(x);return t===null||t>36000?null:t;}
+function ownContent(state){return state.slides.some(function(s){return !s.sample&&(norm(s.demo)!==""||wordCount(s.text)>0);});}
+function compute(state){
+  var st=readSettings(state.set),hasSample=state.slides.some(function(s){return s.sample;}),own=ownContent(state);
+  var res={st:st,slides:[],words:0,total:null,fits:null,cut:null,need:null,take:null,short:0,margin:null};
+  var demoBad=false;
+  state.slides.forEach(function(sl,idx){
+    var counted=sl.sample?!own:(own||!hasSample),p=pieces(sl.text),n=p.reduce(function(a,x){return a+x.n;},0),d=demoTenths(sl.demo);
+    if(counted){res.words+=n;if(d===null)demoBad=true;}
+    res.slides.push({id:sl.id,no:idx+1,counted:counted,pieces:p,words:n,demo:d,must:sl.must,start:null,end:null,fadeFrom:null,hit:null,take:0});
+  });
+  var list=res.slides.filter(function(s){return s.counted;});
+  var bad=demoBad||Object.keys(st.errors).length>0;
+  if(bad||st.wpm===null)return res;
+  var w=st.wpm,L=st.limit!==null&&!st.ask?st.limit*10*w:null,t=0,cut=null,prev=null,fading=false;
+  function up(x){return Math.floor((x+w-1)/w);}
+  list.forEach(function(s,i){
+    if(i>0){
+      var p=st.pause*w;
+      if(L!==null&&!cut&&t+p>L){cut={type:"change",from:prev.no,to:s.no};fading=true;}
+      t+=p;
+    }
+    s.start=up(t);
+    var no=0;
+    s.pieces.forEach(function(pc,j){
+      if(fading&&pc.n>0&&s.fadeFrom===null)s.fadeFrom=j;
+      for(var u=0;u<pc.n;u++){
+        no++;
+        if(L!==null&&!cut&&t+600>L){cut={type:"word",slide:s.no,word:no,text:pc.t,of:s.words};s.hit=j;s.fadeFrom=j;fading=true;}
+        t+=600;
+      }
+    });
+    var d=s.demo*w;
+    if(L!==null&&!cut&&t+d>L){cut={type:"demo",slide:s.no};fading=true;}
+    t+=d;s.end=up(t);prev=s;
+  });
+  /* slides after the cut with no words are still past time */
+  res.total=up(t);
+  if(L===null)return res;
+  res.fits=t<=L;res.cut=cut;res.margin=st.limit*10-res.total;
+  var over=t-(L-st.buffer*w);
+  res.need=over>0?Math.ceil(over/600):0;
+  var left=list.map(function(s){return s.must?0:s.words;}),need=res.need;
+  while(need>0){
+    var best=-1;
+    for(var k=0;k<left.length;k++)if(left[k]>0&&(best<0||left[k]>=left[best]))best=k;
+    if(best<0)break;
+    left[best]--;list[best].take++;need--;
+  }
+  res.short=need;res.take=res.need-need;
+  return res;
+}
+function measure(words,ms){
+  if(ms<5000)return {error:"That was under 5 seconds. Read the whole paragraph, then tap Stop."};
+  var w=Math.floor((words*120000+ms)/(2*ms));
+  if(w<40||w>400)return {error:"That works out to "+w+" words a minute, outside 40 to 400. Try again."};
+  return {wpm:w};
+}
+/*ENGINE-END*/
+
+var KEY="buzzerslide.v1",MAXS=60,MAXT=20000,MAXTI=80;
+var SAMPLE=[
+["Problem","Hi, I'm Sam. Every week, small bakeries throw out bread they baked for people who never came. I watched my aunt do it for 10 years, and she still does it on slow days."],
+["Solution","Our app lets a regular reserve tomorrow's loaf before bed. The baker sees one simple number at 4 a.m. and bakes to it, instead of guessing from last week."],
+["How it works","Customers tap once. They pay at the counter, like always. If they don't show up, the loaf goes on a discount shelf after lunch, and the baker learns which days run short."],
+["Traction","We have 3 bakeries testing it in our neighbourhood. This is sample text, so put your own real numbers here, and only the ones you can show a judge."],
+["The ask","We're looking for introductions to 20 more bakery owners and a mentor who has sold to small shops. Thank you, and please come find me after this session."]];
+function sampleState(){
+  return {v:1,seq:5,set:{min:"1",sec:"0",wpm:"150",pause:"1",buffer:"3",longOK:""},touched:{limit:false,wpm:false,pause:false,buffer:false},
+    slides:SAMPLE.map(function(s,i){return {id:i+1,title:s[0],text:s[1],must:i===4,demo:"",sample:true};})};
+}
+function cpl(s){return Array.from(s).length;}
+function str(v,max){return typeof v==="string"&&cpl(v)<=max;}
+function valid(o){
+  if(!o||typeof o!=="object"||o.v!==1||!Number.isSafeInteger(o.seq)||o.seq<0)return false;
+  var s=o.set,t=o.touched;
+  if(!s||!t||!["min","sec","wpm","pause","buffer","longOK"].every(function(k){return str(s[k],20);}))return false;
+  if(!["limit","wpm","pause","buffer"].every(function(k){return typeof t[k]==="boolean";}))return false;
+  if(!Array.isArray(o.slides)||o.slides.length>MAXS)return false;
+  var seen={};
+  return o.slides.every(function(x){
+    if(!x||!Number.isSafeInteger(x.id)||x.id<1||x.id>o.seq||seen[x.id])return false;seen[x.id]=1;
+    return str(x.title,MAXTI)&&str(x.text,MAXT)&&str(x.demo,20)&&typeof x.must==="boolean"&&typeof x.sample==="boolean";
+  });
+}
+function clone(o){return JSON.parse(JSON.stringify(o));}
+function pick(o){return {v:1,seq:o.seq,set:{min:o.set.min,sec:o.set.sec,wpm:o.set.wpm,pause:o.set.pause,buffer:o.set.buffer,longOK:o.set.longOK},
+  touched:{limit:o.touched.limit,wpm:o.touched.wpm,pause:o.touched.pause,buffer:o.touched.buffer},
+  slides:o.slides.map(function(x){return {id:x.id,title:x.title,text:x.text,must:x.must,demo:x.demo,sample:x.sample};})};}
+
+var $=function(i){return document.getElementById(i);};
+var state=sampleState(),lastRaw=null,damaged=null,history=[],editKey=null,pending=null,storeOK=true;
+function readRaw(){try{return {ok:true,raw:window.localStorage.getItem(KEY)};}catch(e){return {ok:false,raw:null};}}
+function parseState(raw){try{var o=JSON.parse(raw);return valid(o)?pick(o):null;}catch(e){return null;}}
+function storeWarn(m){var el=$("storewarn");el.hidden=!m;el.textContent=m||"";}
+function load(){
+  var r=readRaw();
+  if(!r.ok){storeOK=false;storeWarn("This browser is blocking storage. Your work is only on this screen. Export a copy before you close it.");return;}
+  lastRaw=r.raw;
+  if(r.raw===null)return;
+  var o=parseState(r.raw);
+  if(o)state=o;else damaged=r.raw;
+}
+function save(){
+  if(damaged!==null)return;
+  var raw=JSON.stringify(state);
+  try{window.localStorage.setItem(KEY,raw);lastRaw=raw;storeOK=true;storeWarn("");}
+  catch(e){storeOK=false;storeWarn("Not saved: this browser's storage is full or blocked. Your work is still on this screen. Export a copy now.");}
+}
+/* pick up what another tab saved before changing anything */
+function sync(){
+  var r=readRaw();
+  if(!r.ok||r.raw===lastRaw)return false;
+  lastRaw=r.raw;
+  if(r.raw===null)return false;
+  var o=parseState(r.raw);
+  if(!o){damaged=r.raw;renderAll();return false;}
+  state=o;damaged=null;history=[];editKey=null;pending=null;$("confirm").hidden=true;
+  renderAll();say("Updated from another tab. Undo starts again from here.");
+  return true;
+}
+function say(m){$("msg").textContent=m;}
+function snapshot(){history.push(clone(state));if(history.length>50)history.shift();}
+function commit(fn){
+  sync();snapshot();editKey=null;
+  if(fn()===false){history.pop();return;}
+  save();renderAll();
+}
+function slideById(id){return state.slides.filter(function(s){return s.id===id;})[0];}
+function newSlide(title,text){state.seq++;return {id:state.seq,title:title,text:text,must:false,demo:"",sample:false};}
+function replaceWith(list){
+  commit(function(){state.slides=list.map(function(x){return newSlide(x.title,x.text);});});
+  $("paste").value="";preview();say("Script loaded: "+list.length+" slides.");
+}
+
+function fmt(t){ /* tenths -> m:ss.s */
+  var m=Math.floor(t/600),s=t%600;
+  return m+":"+(s<100?"0":"")+Math.floor(s/10)+"."+(s%10);
+}
+function secs(t){return Math.floor(t/10)+"."+(t%10)+" s";}
+function plural(n,w){return n+" "+w+(n===1?"":"s");}
+function limitWords(t){var m=Math.floor(t/60),s=t%60;return (m?m+" min ":"")+s+" s";}
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
+
+var cards={};
+function makeCard(sl){
+  var c=el("article","box");c.dataset.id=sl.id;
+  c.innerHTML='<p><strong class="name"></strong> <span class="tag sample" hidden></span></p><p class="times muted"></p><div class="read"></div>'+
+  '<label class="check"><input type="checkbox" class="must"> Must say: don\'t cut from this slide</label>'+
+  '<details><summary>Edit or move</summary><label class="lt">Title (not spoken)</label><input class="title" autocomplete="off"><p class="err et"></p>'+
+  '<label class="lx">What you say</label><textarea class="text"></textarea><p class="err ex"></p>'+
+  '<label class="ld">Demo or video on this slide (seconds, optional)</label><input class="demo" inputmode="decimal" autocomplete="off"><p class="err ed"></p>'+
+  '<p class="row"><button type="button" data-act="up">Move up</button><button type="button" data-act="down">Move down</button><button type="button" data-act="del">Delete slide</button></p></details>';
+  [["title","lt"],["text","lx"],["demo","ld"]].forEach(function(f){
+    var i=c.querySelector("."+f[0]);i.id="s"+sl.id+"-"+f[0];c.querySelector("."+f[1]).htmlFor=i.id;i.value=sl[f[0]];
+  });
+  c.querySelector(".must").checked=sl.must;
+  return c;
+}
+function renderSlides(){
+  var box=$("slides"),old=cards;cards={};
+  var a=document.activeElement,keep=a&&box.contains(a)&&a.id?{id:a.id,s:a.selectionStart,e:a.selectionEnd}:null;
+  var openIds={};Object.keys(old).forEach(function(k){openIds[k]=old[k].querySelector("details").open;});
+  box.textContent="";
+  state.slides.forEach(function(sl){
+    var c=makeCard(sl);c.querySelector("details").open=!!openIds[sl.id];
+    cards[sl.id]=c;box.appendChild(c);
+  });
+  if(!state.slides.length)box.appendChild(el("p","muted","No slides yet. Add one, or paste your script below."));
+  if(keep&&$(keep.id)){$(keep.id).focus({preventScroll:true});try{$(keep.id).setSelectionRange(keep.s,keep.e);}catch(x){}}
+}
+function renderResults(){
+  var r=compute(state),st=r.st;
+  ["min","sec","wpm","pause","buffer"].forEach(function(k){
+    $("e-"+k).textContent=st.errors[k]||"";
+    $("f-"+k).setAttribute("aria-invalid",st.errors[k]?"true":"false");
+  });
+  $("limitread").textContent=st.limit!==null?"= "+limitWords(st.limit)+" ("+plural(st.limit,"second")+")":(st.errors.min||st.errors.sec?"":"Time limit not set.");
+  if(st.limit!==null&&!state.touched.limit)$("limitread").textContent+=" This is the sample limit.";
+  $("ask").hidden=!st.ask;
+  if(st.ask){
+    var m=Number(norm(state.set.min));
+    $("asktext").textContent="Did you mean "+m+" minutes or "+m+" seconds?";
+    $("asmin").textContent=m+" minutes";$("assec").textContent=m+" seconds";
+  }
+  $("wpmnote").textContent=st.wpm===null&&!st.errors.wpm?"Not set. Type it, or measure it below.":(!state.touched.wpm&&st.wpm!==null?"This is the sample pace. Measure your own.":"");
+  var nameOf={},anyDemoBad=false,counted=0;
+  r.slides.forEach(function(s){
+    var sl=slideById(s.id),c=cards[s.id];if(!c)return;
+    nameOf[s.no]="Slide "+s.no+(sl.title.trim()?" ("+sl.title.trim()+")":"");
+    c.querySelector(".name").textContent=nameOf[s.no];
+    var tag=c.querySelector(".tag");tag.hidden=!sl.sample;tag.textContent=s.counted?"sample":"sample, not counted";
+    c.querySelector(".ed").textContent=s.demo===null?"Type seconds from 0 to 3600, at most one decimal.":"";
+    if(s.counted){counted++;if(s.demo===null)anyDemoBad=true;}
+    var parts=[plural(s.words,"word")];
+    if(s.counted&&s.start!==null)parts.push("starts "+fmt(s.start),"ends "+fmt(s.end));
+    if(s.demo)parts.push("demo "+secs(s.demo));
+    c.querySelector(".times").textContent=parts.join(" · ");
+    var read=c.querySelector(".read");read.textContent="";
+    var text=sl.text,pos=0;
+    if(s.fadeFrom!==null){
+      var a=s.pieces[s.fadeFrom];
+      read.appendChild(document.createTextNode(text.slice(0,a.s)));pos=a.s;
+      if(s.hit!==null){read.appendChild(el("mark","",text.slice(a.s,a.e)));pos=a.e;}
+      if(pos<text.length)read.appendChild(el("span","gone",text.slice(pos)));
+    }else if(r.cut&&!r.fits&&s.counted&&s.start!==null&&pastCut(r,s.no))read.appendChild(el("span","gone",text));
+    else read.textContent=text;
+  });
+  var head="",sub="",cuthead="",rule="",items=[];
+  if(!counted){head="Add your script to see where time runs out.";}
+  else if(Object.keys(st.errors).length||anyDemoBad){head="No answer yet.";sub="Fix the field marked in red"+(anyDemoBad?" (demo seconds on a slide)":"")+".";}
+  else if(st.ask){head="Is the limit in minutes or seconds?";sub="Answer under “Your limit and pace”.";}
+  else if(st.wpm===null){head="Pace not set.";sub=plural(r.words,"spoken word")+". Add your words a minute to see the times.";}
+  else if(st.limit===null){head="Time limit not set.";sub="Your pitch runs "+fmt(r.total)+" ("+plural(r.words,"word")+").";}
+  else{
+    if(r.fits){head="You finish with "+secs(r.margin)+" to spare.";}
+    else{
+      var k=r.cut;
+      if(k.type==="word")head="Time's called on "+nameOf[k.slide]+", word "+k.word+" of "+k.of+": “"+k.text+"”";
+      else if(k.type==="demo")head="Time's called during the demo on "+nameOf[k.slide]+".";
+      else head="Time's called during the change from slide "+k.from+" to slide "+k.to+".";
+    }
+    sub="Total "+fmt(r.total)+" of "+fmt(st.limit*10)+(r.fits?".":". "+secs(-r.margin)+" over.");
+    if(r.need===0){if(st.buffer)cuthead="Your "+secs(st.buffer)+" spare is safe. Nothing to cut.";}
+    else{
+      cuthead="Cut "+plural(r.need,"word")+(st.buffer?" to finish with "+secs(st.buffer)+" spare.":" to fit.");
+      r.slides.forEach(function(s){if(s.take)items.push(nameOf[s.no]+": cut "+s.take+" of "+plural(s.words,"word"));});
+      if(r.short)items.push("Still "+plural(r.short,"word")+" short: unmark a “Must say” slide, or shorten demos, pauses or spare time.");
+      rule="Rule: one word at a time from the longest unmarked slide; on a tie, the later slide. Your script is not changed.";
+    }
+  }
+  var ours=state.slides.some(function(s){return !s.sample;});
+  if(ours&&st.limit!==null&&st.wpm!==null&&(!state.touched.limit||!state.touched.wpm))sub+=" Check the settings: the "+(!state.touched.limit&&!state.touched.wpm?"limit and pace are":!state.touched.limit?"limit is":"pace is")+" still the sample's.";
+  $("headline").textContent=head;$("sub").textContent=sub;$("cuthead").textContent=cuthead;$("cutrule").textContent=rule;
+  var ul=$("cutlist");ul.textContent="";items.forEach(function(t){ul.appendChild(el("li","",t));});
+  var ns=state.slides.filter(function(s){return s.sample;}).length,own=state.slides.length-ns;
+  $("samplebar").hidden=!ns;
+  $("sampletext").textContent=ownContent(state)?plural(ns,"sample slide")+" still here, not counted in your totals.":"This is a sample pitch with a 1-minute limit. Clear it, or paste your own below.";
+  $("damaged").hidden=damaged===null;
+  $("undo").disabled=!history.length;
+}
+function pastCut(r,no){
+  var k=r.cut;
+  return no>(k.type==="change"?k.from:k.slide);
+}
+function renderSettings(){["min","sec","wpm","pause","buffer"].forEach(function(k){var i=$("f-"+k);if(i.value!==state.set[k])i.value=state.set[k];});}
+function renderAll(){renderSettings();renderSlides();renderResults();}
+
+function download(name,text){
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([text],{type:"application/json"}));a.download=name;
+  document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
+}
+function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function ask(text,fn){pending=fn;$("confirmtext").textContent=text;$("confirm").hidden=false;$("confirm").scrollIntoView({block:"center"});}
+function parsedPaste(){return splitScript($("paste").value,$("titlemode").checked);}
+function pasteError(list){
+  if(!list.length)return "Paste your script first.";
+  if(list.length>MAXS)return "That makes "+list.length+" slides. The most is "+MAXS+".";
+  for(var i=0;i<list.length;i++){
+    if(cpl(list[i].text)>MAXT)return "Slide "+(i+1)+" is over "+MAXT+" characters. Split it.";
+    if(cpl(list[i].title)>MAXTI)return "The title on slide "+(i+1)+" is over "+MAXTI+" characters. Shorten it, or untick the title box.";
+  }
+  return "";
+}
+function preview(){
+  var list=parsedPaste(),v=$("paste").value.trim();
+  $("e-paste").textContent="";
+  $("preview").textContent=v?"Reads as "+plural(list.length,"slide")+": "+list.map(function(x){return wordCount(x.text);}).join(", ")+" words.":"";
+}
+
+var timer=null,measured=null;
+var ACT={
+  add:function(){
+    sync();
+    if(state.slides.length>=MAXS){$("e-add").textContent="The most is "+MAXS+" slides. Delete one first.";return;}
+    var id;
+    commit(function(){var s=newSlide("","");id=s.id;state.slides.push(s);});
+    $("e-add").textContent="";
+    if(cards[id]){cards[id].querySelector("details").open=true;}
+    say("Slide added at the end.");
+  },
+  del:function(id){commit(function(){var s=slideById(id);if(!s)return false;state.slides.splice(state.slides.indexOf(s),1);say("Slide deleted.");});},
+  up:function(id){move(id,-1);},down:function(id){move(id,1);},
+  clearsample:function(){commit(function(){
+    state.slides=state.slides.filter(function(s){return !s.sample;});
+    var blank={limit:["min","sec"],wpm:["wpm"],pause:["pause"],buffer:["buffer"]},def={min:"",sec:"",wpm:"",pause:"1",buffer:"0"};
+    Object.keys(blank).forEach(function(k){if(!state.touched[k])blank[k].forEach(function(f){state.set[f]=def[f];});});
+    say("Sample cleared.");
+  });},
+  use:function(){
+    var list=parsedPaste(),err=pasteError(list);
+    if(err){$("e-paste").textContent=err;return;}
+    sync();
+    var own=state.slides.filter(function(s){return !s.sample;}).length;
+    if(own)ask("Replace your "+plural(own,"slide")+" with "+plural(list.length,"slide")+" from the pasted script? You can undo.",function(){replaceWith(list);});
+    else replaceWith(list);
+  },
+  yes:function(){var f=pending;pending=null;$("confirm").hidden=true;if(f)f();},
+  no:function(){pending=null;$("confirm").hidden=true;},
+  undo:function(){
+    sync();if(!history.length)return;
+    state=history.pop();editKey=null;save();renderAll();say("Undone.");
+  },
+  asmin:function(){commit(function(){state.set.longOK=String(Number(norm(state.set.min)));state.touched.limit=true;});},
+  assec:function(){commit(function(){
+    var n=Number(norm(state.set.min));state.set.min=String(Math.floor(n/60));state.set.sec=String(n%60);state.touched.limit=true;
+  });},
+  timer:function(){
+    if(timer===null){timer=performance.now();measured=null;$("usewpm").hidden=true;$("timerbtn").textContent="Stop";$("timerout").textContent="Timing... read aloud.";return;}
+    var ms=Math.round(performance.now()-timer);timer=null;$("timerbtn").textContent="Start";
+    var n=wordCount($("sampleread").textContent),res=measure(n,ms);
+    if(res.error){$("timerout").textContent=res.error;return;}
+    measured=res.wpm;
+    $("timerout").textContent="You read "+n+" words in "+secs(Math.round(ms/100))+": "+measured+" words a minute.";
+    $("usewpm").hidden=false;$("usewpm").textContent="Use "+measured;
+  },
+  usewpm:function(){if(measured===null)return;commit(function(){state.set.wpm=String(measured);state.touched.wpm=true;});say("Pace set to "+measured+".");},
+  "export":function(){sync();download("buzzerslide-"+today()+".json",JSON.stringify(state,null,1));say("Copy downloaded.");},
+  dlbad:function(){download("buzzerslide-damaged.json",damaged||"");},
+  fresh:function(){damaged=null;state=sampleState();history=[];save();renderAll();say("Started fresh.");}
+};
+function move(id,d){commit(function(){
+  var s=slideById(id);if(!s)return false;
+  var i=state.slides.indexOf(s),j=i+d;
+  if(j<0||j>=state.slides.length)return false;
+  state.slides[i]=state.slides[j];state.slides[j]=s;say("Slide moved.");
+});}
+
+/* one gate for every tap, so a slow double tap does one thing only */
+var last={t:-1e9,x:0,y:0,key:"",sy:0};
+function gate(node,e,key){
+  var x=e.clientX,y=e.clientY;
+  if(!x&&!y){var b=node.getBoundingClientRect();x=b.left+b.width/2;y=b.top+b.height/2;}
+  var now=performance.now();
+  if(now-last.t<1200&&(key===last.key||(Math.abs(x-last.x)<=32&&Math.abs(y-last.y)<=32&&Math.abs(window.scrollY-last.sy)<=100)))return false;
+  last={t:now,x:x,y:y,key:key,sy:window.scrollY};return true;
+}
+document.addEventListener("click",function(e){
+  var chk=e.target.closest("label.check");
+  if(chk){
+    var box=chk.querySelector(".must");
+    if(box){
+      if(e.target!==box)return; /* the label forwards a second click to the box */
+      var id0=Number(box.closest("article").dataset.id);
+      if(!gate(chk,e,"must"+id0)){e.preventDefault();}
+      return;
+    }
+  }
+  var b=e.target.closest("[data-act]");if(!b)return;
+  var card=b.closest("article"),id=card?Number(card.dataset.id):null;
+  if(!gate(b,e,b.dataset.act+(id||"")))return;
+  ACT[b.dataset.act](id);
+  last.sy=window.scrollY; /* scrolling the app did itself is not the user moving on */
+});
+document.addEventListener("change",function(e){
+  var t=e.target;
+  if(t.classList.contains("must")){
+    var id=Number(t.closest("article").dataset.id),v=t.checked;
+    sync();
+    var s=slideById(id);if(!s){renderAll();return;}
+    snapshot();editKey=null;s.must=v;save();cards[id].querySelector(".must").checked=v;renderResults();
+  }else if(t.id==="titlemode")preview();
+  else if(t.id==="import")importFile(t);
+});
+function importFile(input){
+  var f=input.files&&input.files[0];if(!f)return;
+  $("e-import").textContent="";
+  var bad=function(){$("e-import").textContent="That file is not a Buzzerslide copy, or it is damaged. Nothing was changed.";};
+  if(f.size>5e6){input.value="";bad();return;}
+  var rd=new FileReader();
+  rd.onload=function(){
+    input.value="";
+    var o=parseState(String(rd.result));
+    if(!o){bad();return;}
+    ask("Replace your "+plural(state.slides.length,"slide")+" and settings with "+plural(o.slides.length,"slide")+" and settings from this file? You can undo.",function(){
+      commit(function(){state=o;});say("Copy imported.");
+    });
+  };
+  rd.onerror=bad;rd.readAsText(f);
+}
+document.addEventListener("input",function(e){
+  var t=e.target;
+  if(t.id==="paste"){preview();return;}
+  var key=t.dataset.set,card=t.closest("article"),field=null,id=null;
+  if(card&&/^(title|text|demo)$/.test(t.className)){field=t.className;id=Number(card.dataset.id);}
+  if(!key&&!field)return;
+  var value=t.value;
+  if(field){
+    var max=field==="title"?MAXTI:field==="text"?MAXT:20,err=card.querySelector(field==="title"?".et":field==="text"?".ex":".ed");
+    if(cpl(value)>max){err.textContent="Too long: the most is "+max+" characters. The extra is not saved.";value=Array.from(value).slice(0,max).join("");}
+    else err.textContent="";
+  }else if(cpl(value)>20)value=Array.from(value).slice(0,20).join("");
+  sync();
+  var sl=null;
+  if(field){
+    sl=slideById(id);if(!sl){renderAll();return;}
+  }
+  var ek=key?"set-"+key:id+field;
+  if(ek!==editKey){snapshot();editKey=ek;}
+  if(key){state.set[key]=value;state.touched[key==="min"||key==="sec"?"limit":key]=true;if(key==="min")state.set.longOK="";}
+  else{sl[field]=value;sl.sample=false;}
+  if(t.value!==value)t.value=value;
+  /* another tab may have rebuilt the fields: keep what is on screen true */
+  if(!t.isConnected){renderAll();}
+  save();renderResults();
+});
+document.addEventListener("focusout",function(){editKey=null;});
+window.addEventListener("storage",function(e){if(e.key===KEY||e.key===null)sync();});
+load();renderAll();
+})();
+</script>

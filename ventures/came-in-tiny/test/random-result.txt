@@ -1,4 +1,0 @@
-{'cases': 2200, 'downloads': 2197, 'art': 807, 'canvas': 1298, 'renders': 518, 'artrender': 280, 'entity': 265, 'dangerous': 1312, 'utf16': 1106, 'prefix': 730, 'refused': 3, 'numbers': 38082}
-page errors []
-outside requests []
-FAILS 0 in 0 cases

@@ -1,0 +1,4 @@
+{'cases': 550, 'downloads': 550, 'art': 204, 'canvas': 326, 'renders': 172, 'artrender': 70, 'entity': 64, 'dangerous': 316, 'utf16': 265, 'prefix': 181, 'refused': 0, 'numbers': 9630, 'mixed': 40}
+page errors []
+outside requests []
+FAILS 0 in 0 cases

@@ -18,7 +18,7 @@
 .eof .box{border:1px solid #c9c9c3;border-radius:8px;padding:12px;margin:10px 0}
 .eof .warn{border-color:#8a4b00;background:#fff7ea}
 .eof .err{color:#9b1c1c;margin:4px 0}
-.eof .muted{color:#55554f}
+.eof .muted{color:#55554f}.eof #eof-msg{min-height:3em}
 .eof ul{padding-left:20px}.eof ul.items{list-style:none;padding:0}
 .eof .day{border-bottom:1px solid #ddd;padding:6px 0}
 .eof .times{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
@@ -48,7 +48,7 @@
 <label for="eof-iname">Item name</label><input type="text" id="eof-iname" maxlength="60" autocomplete="off">
 <label class="tick"><input type="checkbox" id="eof-pwyl">Pay what you like</label>
 <div id="eof-pricebox"><label for="eof-price">Price in dollars</label><input type="text" id="eof-price" inputmode="decimal" maxlength="12" autocomplete="off"></div>
-<label for="eof-unit">Sold by</label><select id="eof-unit"><option value="dozen">per dozen</option><option value="each">each</option><option value="lb">lb</option><option value="bunch">bunch</option><option value="bag">bag</option><option value="jar">jar</option><option value="custom">my own words</option></select>
+<label for="eof-unit">Sold by</label><select id="eof-unit"><option value="dozen">per dozen</option><option value="each">each</option><option value="lb">per lb</option><option value="bunch">per bunch</option><option value="bag">per bag</option><option value="jar">per jar</option><option value="custom">my own words</option></select>
 <div id="eof-custombox" hidden><label for="eof-custom">Your unit, as it should read</label><input type="text" id="eof-custom" maxlength="30" autocomplete="off"></div>
 <label for="eof-status">Status</label><select id="eof-status"><option value="in">In today</option><option value="out">Sold out</option><option value="soon">Coming soon</option></select>
 <div id="eof-datebox" hidden><label for="eof-date">Expected date (optional)</label><input type="date" id="eof-date" min="2000-01-01" max="2100-12-31"></div>
@@ -58,6 +58,7 @@
 <h2>Open hours</h2>
 <p class="muted">Closing time must be later than opening time on the same day.</p>
 <div id="eof-hours"></div>
+<p id="eof-closed" class="muted"></p>
 <h2>Payment you accept</h2>
 <p class="muted">The note is shown as plain text. No payment links are made.</p>
 <div id="eof-pay"></div>
@@ -65,18 +66,20 @@
 <div>
 <h2>Your page</h2>
 <label for="eof-layout">Layout</label><select id="eof-layout"><option value="list">List: one column</option><option value="cards">Cards: big price tiles</option><option value="side">Side panel: visit details beside the items</option></select>
+<div class="row"><button type="button" class="main" id="eof-dl">Download index.html</button><button type="button" id="eof-print">Print stand sign</button></div>
 <div id="eof-errs" class="box warn" role="alert" hidden></div>
 <div id="eof-stale" class="box warn" role="status" hidden>The page you downloaded is out of date. Download it again and replace the old file.</div>
 <p id="eof-dldate" class="muted"></p>
 <div id="eof-confirm" class="box warn" hidden><div id="eof-ctext"></div><div class="row"><button type="button" class="main" id="eof-yes">Yes</button><button type="button" id="eof-no">Cancel</button></div></div>
-<div class="row"><button type="button" class="main" id="eof-dl">Download index.html</button><button type="button" id="eof-print">Print stand sign</button></div>
 <iframe class="pv" id="eof-preview" sandbox="" title="Preview of your page"></iframe>
 <h2>Put it online</h2>
 <p>1. Sign in to any web hosting space you have or choose. 2. Upload the file named index.html to the folder that is served to visitors. 3. Open your web address on a phone to check it, and upload a new copy each time your stand changes.</p>
 <p>Rules for selling eggs and other food differ from place to place. Look up the rules where you live before you sell.</p>
 <h2>Backup</h2>
 <div class="row"><button type="button" id="eof-export">Export data (JSON)</button></div>
+<p id="eof-noexport" class="muted" hidden>Export is off because the saved data can't be read. Use &quot;Download the saved text&quot; at the top to keep it.</p>
 <label for="eof-import">Import data (JSON file)</label><input type="file" id="eof-import" accept=".json,application/json">
+<p id="eof-impmsg" role="status"></p>
 </div>
 </div>
 <h2>Tell us what is missing</h2>
@@ -120,7 +123,7 @@ function problems(s){var e=[];if(!clean(s.name))e.push('Enter a stand name.');if
 
 var BASE='*{box-sizing:border-box}body{margin:0;background:#fff;color:#1c1c1a;font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-wrap:anywhere}h1,h2,h3,p,ul,dl,dd{margin:0}ul{list-style:none;padding:0}main,header,footer,section,div,li{min-width:0}a{color:inherit}';
 var CSS={
-list:'body{max-width:34rem;margin:0 auto;padding:20px}h1{font-size:2rem;line-height:1.2;border-bottom:4px solid #1f5c3a;padding-bottom:8px}header p{margin-top:8px}.up{color:#55554f;font-size:.9rem}h2{font-size:1.15rem;margin:28px 0 6px;color:#1f5c3a}li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 16px;padding:10px 0;border-bottom:1px solid #ccc}h3{font-size:1rem}.pr{font-weight:700}.ex{width:100%;color:#55554f}dl{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:4px 16px}dt{font-weight:600}footer{margin-top:28px}',
+list:'body{max-width:34rem;margin:0 auto;padding:20px}h1{font-size:2rem;line-height:1.2;border-bottom:4px solid #1f5c3a;padding-bottom:8px}header p{margin-top:8px}.up{color:#55554f;font-size:.9rem}h2{font-size:1.15rem;margin:28px 0 6px;color:#1f5c3a}li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 16px;padding:10px 0;border-bottom:1px solid #ccc}h3{font-size:1rem}.pr{font-weight:700}.ex{width:100%;color:#55554f}dl div{display:flex;flex-wrap:wrap;gap:0 16px;padding:2px 0}dt{font-weight:600;min-width:9rem}dd{min-width:0}footer{margin-top:28px}',
 cards:'body{background:#f4efe2}main{max-width:60rem;margin:0 auto;padding:16px}header{background:#1f5c3a;color:#fff;border-radius:16px;padding:24px;text-align:center}h1{font-size:2.3rem;line-height:1.15}.up{font-size:.9rem;margin-top:8px}h2{font-size:1.2rem;margin:28px 0 10px;text-align:center}ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,14rem),1fr));gap:12px}li{background:#fff;border:2px solid #1c1c1a;border-radius:14px;padding:16px;text-align:center}h3{font-size:1.1rem}.pr{font-size:1.6rem;font-weight:800;color:#7a2e0e;line-height:1.3;margin-top:6px}.ex{color:#55554f}.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:12px;margin-top:28px}.info section{background:#fff;border-radius:14px;padding:16px}.info h2{margin:0 0 8px}dl{text-align:center}dt{font-weight:700;margin-top:6px}',
 side:'main{display:grid;grid-template-columns:minmax(0,1fr)}header{padding:24px 20px;background:#1c1c1a;color:#fff}h1{font-size:2.4rem;line-height:1.1;font-family:Georgia,serif}.up{color:#f2d37a;font-size:.9rem;margin-top:10px}.shop{padding:8px 20px 24px}.info{background:#e8efe9;padding:8px 20px 24px}h2{font-size:1rem;margin:24px 0 8px;border-top:3px solid #1c1c1a;padding-top:8px}li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 14px;padding:8px 0}h3{font-family:Georgia,serif;font-size:1.3rem}.ex{width:100%;color:#55554f}dt{font-weight:700;margin-top:8px}@media(min-width:760px){main{grid-template-columns:20rem minmax(0,1fr);grid-template-rows:auto 1fr;min-height:100vh}header{grid-column:1;grid-row:1}.info{grid-column:1;grid-row:2}.shop{grid-column:2;grid-row:1/3;padding:16px 40px}}'};
 
@@ -136,11 +139,11 @@ function buildPage(s,today){
   o.push('</ul>','</section>')});
  if(!s.items.length)o.push('<p>No items listed.</p>');
  o.push('</div>','<div class="info">','<section>','<h2>Hours</h2>','<dl>');
- mergeHours(s.hours).forEach(function(r){o.push('<dt>'+r[0]+'</dt>','<dd>'+r[1]+'</dd>')});
+ mergeHours(s.hours).forEach(function(r){o.push('<div>','<dt>'+r[0]+'</dt>','<dd>'+r[1]+'</dd>','</div>')});
  o.push('</dl>','</section>');
  if(clean(s.find))o.push('<section>','<h2>How to find us</h2>','<p>'+esc(s.find)+'</p>','</section>');
  var pays=PAY.filter(function(p){return s.pay[p[0]].on});
- if(pays.length){o.push('<section>','<h2>Payment</h2>','<dl>');pays.forEach(function(p){o.push('<dt>'+p[1]+'</dt>');if(clean(s.pay[p[0]].note))o.push('<dd>'+esc(s.pay[p[0]].note)+'</dd>')});o.push('</dl>','</section>')}
+ if(pays.length){o.push('<section>','<h2>Payment</h2>','<dl>');pays.forEach(function(p){o.push('<div>','<dt>'+p[1]+'</dt>');if(clean(s.pay[p[0]].note))o.push('<dd>'+esc(s.pay[p[0]].note)+'</dd>');o.push('</div>')});o.push('</dl>','</section>')}
  if(clean(s.phone)&&phoneHref(s.phone))o.push('<section>','<h2>Phone</h2>','<p><a href="'+phoneHref(s.phone)+'">'+esc(s.phone)+'</a></p>','</section>');
  o.push('</div>','</main>','</body>','</html>');
  return o.join('\n')+'\n';
@@ -157,11 +160,11 @@ function buildSign(s,today){
 
 /* ---------- data ---------- */
 function blank(){var s={v:1,name:'',intro:'',find:'',phone:'',pay:{},hours:[],items:[],layout:'list',ex:{name:false,intro:false,find:false,phone:false,pay:{},days:[]}};PAY.forEach(function(p){s.pay[p[0]]={on:false,note:''};s.ex.pay[p[0]]=false});for(var i=0;i<7;i++){s.hours.push({m:'closed',o:'',c:''});s.ex.days.push(false)}return s}
-function sample(){var s=blank(),t=todayStr();s.name='Example Hill Farm Stand';s.intro='Example: eggs, greens and flowers from our yard.';s.find='Example: blue cooler at the end of the gravel drive.';s.phone='(555) 010-0199';
+function sample(){var s=blank(),t=todayStr(),soon=addDays(t,180);if(!validDate(soon))soon=soon<'2000-01-01'?'2000-01-01':'2100-12-31';s.name='Example Hill Farm Stand';s.intro='Example: eggs, greens and flowers from our yard.';s.find='Example: blue cooler at the end of the gravel drive.';s.phone='(555) 010-0199';
  FIELDS.forEach(function(f){s.ex[f[0]]=true});
  s.pay.cash={on:true,note:'Example: put cash in the tin'};s.pay.venmo={on:true,note:'@example-handle'};s.ex.pay.cash=s.ex.pay.venmo=true;
  for(var i=0;i<7;i++){s.hours[i]=i<5?{m:'open',o:'08:00',c:'18:00'}:i===5?{m:'dawn',o:'',c:''}:{m:'closed',o:'',c:''};s.ex.days[i]=true}
- [['Eggs',false,500,'dozen','in',''],['Salad greens',false,400,'bag','in',''],['Cut flowers',true,null,'bunch','in',''],['Tomatoes',false,350,'lb','soon',addDays(t,180)],['Honey',false,900,'jar','out','']].forEach(function(r,n){s.items.push({id:'ex'+n,name:r[0],pwyl:r[1],cents:r[2],unit:r[3],custom:'',status:r[4],date:r[5],ex:true})});
+ [['Eggs',false,500,'dozen','in',''],['Salad greens',false,400,'bag','in',''],['Cut flowers',true,null,'bunch','in',''],['Tomatoes',false,350,'lb','soon',soon],['Honey',false,900,'jar','out','']].forEach(function(r,n){s.items.push({id:'ex'+n,name:r[0],pwyl:r[1],cents:r[2],unit:r[3],custom:'',status:r[4],date:r[5],ex:true})});
  return s}
 function validate(d){
  function obj(x){return x&&typeof x==='object'&&!Array.isArray(x)}
@@ -195,11 +198,11 @@ function load(){
  if(raw===null){state=sample();return}
  try{state=validate(JSON.parse(raw))}catch(e){broken=true;state=blank()}
 }
-function loadDl(){try{var d=JSON.parse(localStorage.getItem(DLKEY));dl=d&&typeof d.html==='string'&&validDate(d.date)?d:null}catch(e){dl=null}}
+function loadDl(){try{var d=JSON.parse(localStorage.getItem(DLKEY));dl=d&&typeof d.html==='string'&&/^\d{4}-\d\d-\d\d$/.test(d.date)?d:null}catch(e){dl=null}}
 function other(){ /* another tab wrote since we last read */
  var now;try{now=localStorage.getItem(KEY)}catch(e){return false}
  if(now===raw)return false;
- load();history=[];resetForm();closeConfirm();itemsSig='';render();say('Another tab changed this stand, so this page reloaded it. Your last action was not applied; please check and do it again.');return true;
+ var had=!!editing;load();history=[];closeConfirm();itemsSig='';render();say('Another tab changed this stand, so this page reloaded it. Your last action was not applied; please check and do it again.'+(had&&!editing?' The item you were editing changed there, so the edit form was closed.':''));return true;
 }
 function persist(){
  var t=JSON.stringify(state);
@@ -276,11 +279,12 @@ function submitItem(){
 }
 
 function render(){
- $('bad').hidden=!broken;
+ $('bad').hidden=!broken;$('export').disabled=broken;$('noexport').hidden=!broken;
  FIELDS.forEach(function(f){var e=$(f[0]);if(e.value!==state[f[0]])e.value=state[f[0]]});
  $('layout').value=state.layout;
  PAY.forEach(function(p){var x=state.pay[p[0]];$('p-'+p[0]).checked=x.on;$('n-'+p[0]).value=x.note});
  state.hours.forEach(function(h,i){$('m'+i).value=h.m;$('o'+i).value=h.o;$('c'+i).value=h.c;$('t'+i).hidden=h.m!=='open'});
+ var shut=DAYS.filter(function(d,i){return state.hours[i].m==='closed'});$('closed').textContent=!state.ex.days.some(Boolean)&&shut.length?'Set to closed: '+shut.join(', ')+'. Check that this is right before you download.':'';
  $('ex').hidden=broken||!anyExample();
  $('undo').disabled=!history.length;
  if(editing){var k=find(editing.id);if(k<0||JSON.stringify(state.items[k])!==editing.was)resetForm()}
@@ -315,6 +319,14 @@ function guardedOutput(what,fn){
  if(ex.length)ask('Your '+what+' still has example data that is not real:',ex,what==='page'?'Download anyway':'Print anyway',fn);else fn();
 }
 
+/* A button or checkbox press must not move under the pointer: keep focus on mousedown, then commit the focused field inside the click. */
+var root=document.querySelector('.eof');
+root.addEventListener('mousedown',function(e){if(e.target.closest('button,.tick'))e.preventDefault()});
+root.addEventListener('click',function(e){var a=document.activeElement,t=e.target.closest('button,.tick');if(t&&a&&a!==t&&root.contains(a)&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)&&!t.contains(a)&&!a.form)a.blur()},true);
+
+/* The first edit makes all seven days the user's. Other example days go back to closed, so no made-up time stays. */
+function ownHours(s,i){s.ex.days.forEach(function(x,j){if(!x)return;if(j===i)s.hours[j].o=s.hours[j].c='';else s.hours[j]={m:'closed',o:'',c:''};s.ex.days[j]=false})}
+
 /* build static controls */
 PAY.forEach(function(p){
  var w=el('div'),l=el('label',undefined,'tick'),c=el('input');c.type='checkbox';c.id='eof-p-'+p[0];l.appendChild(c);l.appendChild(document.createTextNode(p[1]));
@@ -328,8 +340,8 @@ DAYS.forEach(function(d,i){
  [['closed','Closed'],['open','Open (set times)'],['dawn','Dawn to dusk']].forEach(function(o){var x=el('option',o[1]);x.value=o[0];m.appendChild(x)});
  var t=el('div',undefined,'times');t.id='eof-t'+i;
  [['o','Opens'],['c','Closes']].forEach(function(k){var b=el('div'),lb=el('label',k[1]),inp=el('input');inp.type='time';lb.htmlFor=inp.id='eof-'+k[0]+i;inp.setAttribute('aria-label',d+' '+k[1].toLowerCase());b.appendChild(lb);b.appendChild(inp);t.appendChild(b);
-  inp.addEventListener('change',function(){var v=inp.value;commit('Changed '+d+' hours',function(s){if(s.ex.days[i]){s.hours[i].o=s.hours[i].c='';s.ex.days[i]=false}s.hours[i][k[0]]=v})})});
- m.addEventListener('change',function(){var v=m.value;commit('Changed '+d+' hours',function(s){if(s.ex.days[i]){s.hours[i].o=s.hours[i].c='';s.ex.days[i]=false}s.hours[i].m=v})});
+  inp.addEventListener('change',function(){var v=inp.value;commit('Changed '+d+' hours',function(s){ownHours(s,i);s.hours[i][k[0]]=v})})});
+ m.addEventListener('change',function(){var v=m.value;commit('Changed '+d+' hours',function(s){ownHours(s,i);s.hours[i].m=v})});
  w.appendChild(l);w.appendChild(m);w.appendChild(t);$('hours').appendChild(w);
 });
 FIELDS.forEach(function(f){var e=$(f[0]);e.addEventListener('change',function(){var v=e.value;commit('Changed: '+f[1].toLowerCase(),function(s){s[f[0]]=v;s.ex[f[0]]=false})})});
@@ -355,11 +367,15 @@ click('reset',function(){ask('Erase the unreadable saved data and start with an 
  try{localStorage.removeItem(KEY)}catch(e){}raw=null;broken=false;state=blank();history=[];persist();itemsSig='';render();say('Started over.')})});
 $('import').addEventListener('change',function(){
  var f=$('import').files[0];if(!f)return;$('import').value='';
- if(f.size>200000){say('Import failed: the file is too large. Nothing changed.');return}
+ function tell(t){$('impmsg').textContent=t;say(t)}
+ $('impmsg').textContent='';
+ if(f.size>200000){tell('Import failed: the file is too large. Nothing changed.');return}
  var r=new FileReader();r.onload=function(){var next;
-  try{next=validate(JSON.parse(String(r.result).replace(/^\ufeff/,'')))}catch(e){say('Import failed: '+(typeof e==='string'?e:'the file is not valid JSON')+'. Nothing changed.');return}
-  ask('Replace your stand with the file ('+next.items.length+' items)? You can undo this.',[],'Replace',function(){resetForm();commit('Imported a file',function(){state=next})});
- };r.onerror=function(){say('Import failed: the file could not be read. Nothing changed.')};r.readAsText(f);
+  try{next=validate(JSON.parse(String(r.result).replace(/^\ufeff/,'')))}catch(e){tell('Import failed: '+(typeof e==='string'?e:'the file is not valid JSON')+'. Nothing changed.');return}
+  if(broken){tell('Choose Start over first. Nothing changed.');return}
+  if(JSON.stringify(next)===JSON.stringify(state)){tell('That file matches what is already here. Nothing changed.');return}
+  ask('Replace your stand with the file ('+next.items.length+' items)? You can undo this.',[],'Replace',function(){resetForm();if(commit('Imported a file',function(){state=next}))$('impmsg').textContent='Imported the file.'});
+ };r.onerror=function(){tell('Import failed: the file could not be read. Nothing changed.')};r.readAsText(f);
 });
 window.addEventListener('storage',function(e){if(e.key===KEY||e.key===null){other()}if(e.key===DLKEY||e.key===null){loadDl();output()}});
 function tick(){var t=todayStr();if(t!==today){today=t;render()}}

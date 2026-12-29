@@ -28,7 +28,13 @@
 
 ## Data rules
 - Delete person or job removes its skill marks; the message says how many. Undo is multi-step (last 50).
-- Example data: fixed people, jobs and marks flagged "ex". Editing an item, or setting a mark, makes it the user's. "Clear example data" removes every item and mark still flagged.
+- Example data: fixed people, jobs and marks flagged "ex". Setting a mark makes only that mark the user's. Editing a person or job itself (and saving a change) makes that person or job the user's.
+- "Clear example data" removes example people and jobs (with every mark on them) and every mark still flagged, including ones between kept people and jobs; the message counts these. Undo restores.
+- Answers say they include example data while any example person, job or mark is left.
+- Renaming an example person removes the default "out" tick on them.
+- Drafts in the add and edit forms survive undo, clear, import and another tab. If the edited item is gone, the draft moves to the add form with an explanation. If it changed, the first Save warns and the second applies. A half-typed new entry is set aside while editing and returns afterwards.
+- Saving a person with no work days asks first. "Nothing changed." shows no Undo.
+- The skill select in use keeps its place on screen.
 - Skill selects are idempotent and not double-click locked; every data-changing button (and Enter) shares a 0.6 s lock.
 - Out ticks are kept per date in memory only (not saved).
 - Storage key only-dana-knows:v1. Unreadable data is never overwritten without "Start over". Another tab's change reloads this tab and empties its undo list.

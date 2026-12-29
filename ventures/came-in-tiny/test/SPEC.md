@@ -40,3 +40,12 @@ localStorage "came-in-tiny-v1"：presets（最多 30，名稱 1–40）、recent
 
 ## 同分/邊界
 寬高相同時任一邊填同值結果相同。剛好 0.1 與 120 可收。剛好 5 MB 可收。
+
+## 驗收修正
+- CSS 用小型 tokenizer（註解、字串與跳脫、url()、@ 規則）；@import 整句拿掉。
+- 內嵌 data:image/svg+xml 拿掉並照實列為 "embedded SVG picture removed"，清單也報。
+- 裁到圖形：在 sandbox（無 script）iframe 用路徑取點／getBBox 找出超出裁切框的圖形並報數量；有圖形但掃不到也要說。
+- 有 non-scaling-stroke：不開放裁切。CSS 裡圖形尺寸用 %：不開放裁切。
+- <style> 有設 width/height：在根節點加 inline !important 蓋掉並告知；下載、預覽、量測一致。
+- 混用單位（一邊實際單位一邊 px/無）：吋版與 96 版用 96 的形狀，72 版用 72 的形狀，畫面列出兩個尺寸。
+- 裝置年份不在 2000–2100：不寫入檔案紀錄並告知。

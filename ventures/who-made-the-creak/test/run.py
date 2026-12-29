@@ -27,8 +27,8 @@ def rurl():
 LICS = ['cc0','by4','by3','bync4','bync3','sp','own','other','unk']
 def rsound(i, ex):
     lic = R.choice(LICS)
-    return dict(id=i, title=word(), author=word(), url=rurl(), lic=lic, licName=word(0.3) if lic=='other' else '', credit=lic=='other' and R.random()<.6,
-                changes=word(0.6), file=R.choice(['','','a.wav','A.WAV','b.ogg','<b>.wav']), date='', ex=ex)
+    return dict(id=i, title=word(), author=word(), url=rurl(), lic=lic, licName=R.choice([word(0.3),'Studio NC license','Non-Commercial pack','Sync licence']) if lic=='other' else '', credit=R.choice(['yes','no','']) if lic=='other' else '',
+                changes=word(0.6), pasted='', file=R.choice(['','','a.wav','A.WAV','b.ogg','<b>.wav']), date='', ex=ex)
 def rproject():
     exmode = R.choice(['none','none','none','all','mix'])
     sounds = []
@@ -73,12 +73,12 @@ with sync_playwright() as pw:
     for i in range(3000):
         p = rproject()
         # stored strings are always cleaned
-        o = pg.evaluate('p=>{const c=window.__creak,o=c.outputs(p);return {o:{short:o.short,txt:o.txt,md:o.md,incomplete:o.incomplete,noAuthor:o.noAuthor,own:o.own,noCredit:o.noCredit,cc0Off:o.cc0Off,checkListed:o.checkListed,n:o.listed.length},d:c.duplicates(p).map(d=>d.label+": "+d.names.join(", ")),e:p.sounds.map(s=>c.evaluate(s,p.sold))}}', p)
+        o = pg.evaluate('p=>{const c=window.__creak,o=c.outputs(p);return {o:{short:o.short,txt:o.txt,md:o.md,incomplete:o.incomplete,noAuthor:o.noAuthor,own:o.own,noCredit:o.noCredit,cc0Off:o.cc0Off,check:o.check,n:o.listed.length},d:c.duplicates(p).map(d=>d.label+": "+d.names.join(", ")),e:p.sounds.map(s=>c.evaluate(s,p.sold))}}', p)
         e = ref.evaluate(p); a = o['o']
-        for ak, ek in (('short','short'),('txt','txt'),('incomplete','incomplete'),('noAuthor','noauthor'),('own','own'),('noCredit','nocredit'),('cc0Off','cc0off'),('checkListed','checklisted'),('n','nlisted')):
+        for ak, ek in (('short','short'),('txt','txt'),('incomplete','incomplete'),('noAuthor','noauthor'),('own','own'),('noCredit','nocredit'),('cc0Off','cc0off'),('check','check'),('n','nlisted')):
             check(a[ak] == e[ek], ('out', ak, a[ak], e[ek], p))
         check(o['d'] == e['dups'], ('dups', o['d'], e['dups'], p))
-        lab = {'license':'license','licName':'license name','title':'sound title','author':'author','url':'source URL'}
+        lab = {'credit':'needs credit (Yes or No)','license':'license','licName':'license name','title':'sound title','author':'author','url':'source URL'}
         for s, ae in zip(p['sounds'], o['e']):
             check((ae['status'], [lab[k] for k in ae['missing']]) == ref.status(s, p['sold']), ('status', s, p['sold'], ae))
         compare_md(a['md'], e, i)
@@ -93,7 +93,7 @@ with sync_playwright() as pw:
 
     # 3. CSV: constructed rows with known answers, then random garbage against the state machine
     def q(v):
-        if any(c in v for c in ',\n\r') or v.startswith('"') or v.startswith(' "') or R.random()<.3:
+        if any(c in v for c in ',\n\r\t') or v.startswith('"') or v.startswith(' "') or R.random()<.3:
             return R.choice(['',' ']) + '"' + v.replace('"','""') + '"' + R.choice(['',' '])
         return v
     cellw = ['a','b c','x,y','say "hi"','12" pipe','line\nbreak','é中','', 'tab\there',"'"]
@@ -108,6 +108,18 @@ with sync_playwright() as pw:
             line += 1 + sum(c.count('\n') for c in r)
         got = pg.evaluate('t=>window.__creak.parseCSV(t)', text)
         check([[g['line'], g['cells']] for g in got] == want and not any(g['err'] for g in got), ('csv built', repr(text), want, got))
+    for i in range(1000):  # tab files with four or more columns, known answers
+        rows = [[R.choice(cellw) for _ in range(R.randint(4,6))] for _ in range(R.randint(1,5))]
+        rows[0] = ['a', 'b c', 'x,y', 'd'] + rows[0][4:]
+        tq = lambda v: '"' + v.replace('"','""') + '"' if any(c in v for c in '\t\n') or v.startswith('"') else v
+        text = R.choice(['\n','\r\n']).join('\t'.join(tq(c) for c in r) for r in rows)
+        want, line = [], 1
+        for r in rows:
+            cl = [ref.clean(c) for c in r]
+            if any(cl): want.append([line, cl])
+            line += 1 + sum(c.count('\n') for c in r)
+        got = pg.evaluate('t=>window.__creak.parseCSV(t)', text)
+        check([[g['line'], g['cells']] for g in got] == want and not any(g['err'] for g in got), ('tsv built', repr(text), want, got))
     for i in range(3000):
         text = ''.join(R.choice(['a','b',' ',',',',','"','"','\n','\r\n','\t','\ufeff','x']) for _ in range(R.randint(0,30)))
         got = pg.evaluate('t=>window.__creak.parseCSV(t)', text)
@@ -117,28 +129,37 @@ with sync_playwright() as pw:
         norm = lambda rows: [(l, None if er else c, er) for l, c, er in rows]
         check(norm(g) == norm(want), ('csv fuzz', repr(text), g, want))
 
+    for i in range(2000):
+        text = ''.join(R.choice(['a','b',' ','\t','\t',',','"','\n','x']) for _ in range(R.randint(0,30)))
+        got = pg.evaluate('t=>window.__creak.parseCSV(t)', text)
+        g = [(x['line'], None if x['err'] else x['cells'], 'open' if 'never closed' in x['err'] else 'after' if x['err'] else None) for x in got]
+        check(g == [(l, None if er else c, er) for l, c, er in ref.parse_csv(text)], ('tab fuzz', repr(text), g, ref.parse_csv(text)))
+
     # 4. license text table
-    table = {'cc0':['CC0','cc0 1.0','Creative Commons 0','CC Zero','https://creativecommons.org/publicdomain/zero/1.0/','http://www.creativecommons.org/publicdomain/zero/1.0/legalcode.en'],
-      'by4':['Attribution 4.0','CC-BY 4.0','CC BY 4.0','cc by 4.0 ','https://creativecommons.org/licenses/by/4.0/','https://creativecommons.org/licenses/by/4.0/deed.zh_TW','Creative Commons Attribution 4.0 International'],
-      'by3':['CC BY 3.0','Attribution 3.0 Unported','https://creativecommons.org/licenses/by/3.0/'],
-      'bync4':['CC BY-NC 4.0','Attribution NonCommercial 4.0','Attribution-NonCommercial 4.0 International','https://creativecommons.org/licenses/by-nc/4.0/'],
+    table = {'cc0':['CC0-1.0','CC0','cc0 1.0','Creative Commons 0','CC Zero','https://creativecommons.org/publicdomain/zero/1.0/','http://www.creativecommons.org/publicdomain/zero/1.0/legalcode.en'],
+      'by4':['CC BY 4.0 International','Creative Commons Attribution 4.0 International License','CC-BY-4.0','Attribution 4.0','CC-BY 4.0','CC BY 4.0','cc by 4.0 ','https://creativecommons.org/licenses/by/4.0/','https://creativecommons.org/licenses/by/4.0/deed.zh_TW','Creative Commons Attribution 4.0 International'],
+      'by3':['CC BY 3.0 Unported','CC BY 3.0','Attribution 3.0 Unported','https://creativecommons.org/licenses/by/3.0/'],
+      'bync4':['CC BY-NC 4.0 International','Creative Commons Attribution-NonCommercial 4.0 International License','CC BY-NC 4.0','Attribution NonCommercial 4.0','Attribution-NonCommercial 4.0 International','https://creativecommons.org/licenses/by-nc/4.0/'],
       'bync3':['CC BY-NC 3.0','https://creativecommons.org/licenses/by-nc/3.0/legalcode'],
       'sp':['Sampling+ 1.0','Sampling Plus 1.0','https://creativecommons.org/licenses/sampling+/1.0/'],
       'own':['My own recording'],
-      'unk':['','I don\u2019t know yet','Attribution','CC BY','cc-by','CC BY-NC','Attribution NonCommercial','Creative Commons Attribution','CC BY-SA 4.0','CC BY-ND 4.0','CC BY 2.0','CC BY 4','Sampling+','Creative Commons','https://creativecommons.org/licenses/by/3.0/us/','https://creativecommons.org/licenses/by/2.5/','https://evil.example/creativecommons.org/licenses/by/4.0/','CC0 or CC BY 4.0','public domain','constructor','__proto__']}
+      'unk':['CC BY-SA 4.0 International','CC BY-ND 3.0 Unported','CC BY-NC-SA 4.0','CC BY-NC-ND 4.0','Creative Commons Attribution-ShareAlike 4.0 International License','Creative Commons Attribution-NoDerivatives 4.0 International License','CC BY 4.0 Unported','','I don\u2019t know yet','Attribution','CC BY','cc-by','CC BY-NC','Attribution NonCommercial','Creative Commons Attribution','CC BY-SA 4.0','CC BY-ND 4.0','CC BY 2.0','CC BY 4','Sampling+','Creative Commons','https://creativecommons.org/licenses/by/3.0/us/','https://creativecommons.org/licenses/by/2.5/','https://evil.example/creativecommons.org/licenses/by/4.0/','CC0 or CC BY 4.0','public domain','constructor','__proto__']}
     for k, vs in table.items():
         for v in vs:
             m = pg.evaluate('t=>window.__creak.mapLicense(t)', v); check(m['lic'] == k, ('lic', v, m))
     m = pg.evaluate("window.__creak.mapLicense('other: Studio Pack EULA')"); check(m['lic']=='other' and m['licName']=='Studio Pack EULA', m)
     r = pg.evaluate("t=>window.__creak.readPaste(t,298)", 'title,author,url,license,changes,file\nA,b,https://example.com/1,CC0,,\nB,b,ftp://x,CC0\nC,b,,CC0,x,y,z\n,,,CC0\nD\nE')
     check([x['line'] for x in r['rows']] == [2,6], ('paste rows', r)); check([x['line'] for x in r['errors']] == [3,4,5,7], ('paste errs', r))
-    r = pg.evaluate("t=>window.__creak.readPaste(t,0)", 'title,url,author\nA,b,c'); check(r['headerError'] and not r['rows'], r)
+    r = pg.evaluate("t=>window.__creak.readPaste(t,0)", 'title,url,author\nA,https://example.com/9,c'); check(not r['headerError'] and r['rows'][0]['s']['author']=='c', r)
+    r = pg.evaluate("t=>window.__creak.readPaste(t,0)", 'title,author,mood\nA,b,c'); check(r['headerError'] and not r['rows'], r)
+    r = pg.evaluate("t=>window.__creak.readPaste(t,0)", 'Title\tAuthor\tSource URL\tLicense\nBang, loud\tAnn\thttps://example.com/1\tCC0-1.0'); check(r['rows'][0]['s']['title']=='Bang, loud' and r['rows'][0]['s']['lic']=='cc0', r)
+    r = pg.evaluate("t=>window.__creak.readPaste(t,0)", 'a,b\n"c,d\ne,f\n\ng,h'); check(len(r['rows'])==1 and r['errors'][0]['line']==2 and r['errors'][0]['count']==3 and 'Lines 2 to 5 (3 lines)' in r['errors'][0]['msg'], r)
 
     # 5. the real screen: every number and every output box
     def dom():
         return pg.evaluate('''()=>({counts:document.getElementById('counts').textContent,warn:[...document.querySelectorAll('#outWarn>div')].map(e=>e.textContent),
           short:oShort.value,txt:oTxt.value,md:oMd.value,dups:[...document.querySelectorAll('#dups div')].map(e=>e.textContent),
-          tags:[...document.querySelectorAll('#list .tag:not(.ex)')].map(e=>e.textContent),img:document.querySelectorAll('#list img,#outWarn img,#dups img,#pre img').length,x:window.__x||0,
+          tags:[...document.querySelectorAll('#list li')].map(li=>[...li.querySelectorAll('.tag:not(.ex)')].map(e=>e.textContent)),img:document.querySelectorAll('#list img,#outWarn img,#dups img,#pre img').length,x:window.__x||0,
           sw:document.documentElement.scrollWidth,miss:[...document.querySelectorAll('#list li')].map(li=>[...li.querySelectorAll('div')].map(d=>d.textContent).find(t=>t.startsWith('Missing: '))||'')})''')
     def plural(n,w): return '%d %s%s' % (n,w,'' if n==1 else 's')
     for i in range(400):
@@ -146,18 +167,19 @@ with sync_playwright() as pw:
         st = dict(app='who-made-the-creak', v=1, current=1, projects=[p])
         pg.evaluate('([k,v])=>localStorage.setItem(k,v)', [KEY, json.dumps(st)]); pg.reload()
         d = dom(); e = ref.evaluate(p); c = e['counts']
-        check(d['counts'] == '%s: %d ready, %d missing info, %d to check before you sell.' % (plural(len(ref.counted(p)),'sound'), c['ready'], c['missing'], c['check']), ('counts', d['counts'], c, p))
+        check(d['counts'] == '%s: %d ready, %d missing info, %d to check before you sell.%s' % (plural(len(ref.counted(p)),'sound'), c['ready'], c['missing'], c['check'], ' A sound can be counted in both of the last two.' if any(ref.flagged(s,p['sold']) and ref.status(s,p['sold'])[0]=='missing' for s in ref.counted(p)) else ''), ('counts', d['counts'], c, p))
         w = []
         if e['incomplete']: w.append(plural(len(e['incomplete']),'sound')+' not listed because info is missing: '+'; '.join(e['incomplete']))
         if e['noauthor']: w.append(plural(len(e['noauthor']),'CC0 sound')+' not thanked because the author is empty: '+'; '.join(e['noauthor']))
-        if e['checklisted']: w.append(plural(e['checklisted'],'listed sound')+' marked Check before you sell. Being in the credits does not settle that.')
-        left = [t for t in ('%d your own'%e['own'] if e['own'] else '', '%d bought/other without needs credit'%e['nocredit'] if e['nocredit'] else '', '%d CC0 (thanks switched off)'%e['cc0off'] if e['cc0off'] else '') if t]
-        w.append(plural(e['nlisted'],'sound')+' listed.'+(' Left out on purpose: '+', '.join(left)+'.' if left else ''))
+        if e['check']: w.append(plural(len(e['check']),'sound')+' marked Check before you sell: '+'; '.join(e['check'])+'. Being in the credits does not settle that.')
+        left = [t + ': ' + '; '.join(v) for t, v in (('your own', e['own']), ('you answered no credit needed', e['nocredit']), ('CC0 with thanks switched off', e['cc0off'])) if v]
+        w.append(plural(e['nlisted'],'sound')+' listed.'+(' Left out on purpose ('+' | '.join(left)+').' if left else ''))
         check(d['warn'] == w, ('warn', d['warn'], w, p))
         check(d['short'] == e['short'] and d['txt'] == e['txt'], ('boxes', d['short'], e['short']))
         compare_md(d['md'], e, i)
         check(d['dups'] == e['dups'], ('domdups', d['dups'], e['dups']))
-        check(d['tags'] == [{'ready':'Ready','missing':'Missing info','check':'Check before you sell'}[ref.status(s,p['sold'])[0]] for s in p['sounds']], ('tags', p))
+        N={'ready':'Ready','missing':'Missing info','check':'Check before you sell'}
+        check(d['tags'] == [[N[ref.status(s,p['sold'])[0]]]+([N['check']] if ref.status(s,p['sold'])[0]=='missing' and ref.flagged(s,p['sold']) else []) for s in p['sounds']], ('tags', d['tags'], p))
         check(d['miss'] == [('Missing: '+', '.join(m)) if m else '' for m in (ref.status(s,p['sold'])[1] for s in p['sounds'])], ('miss', d['miss']))
         check(d['img']==0 and d['x']==0, ('xss', p)); check(d['sw'] <= 390, ('sideways', d['sw'], p))
     check(not errors, errors)

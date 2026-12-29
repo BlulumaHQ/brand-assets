@@ -23,17 +23,22 @@ def url_key(u):
     return host + path.rstrip('/') + q + query
 
 def needs(s):
-    return s['lic'] in ('by4','by3','bync4','bync3','sp') or (s['lic'] == 'other' and s['credit'])
+    return s['lic'] in ('by4','by3','bync4','bync3','sp') or (s['lic'] == 'other' and s['credit'] == 'yes')
 
 def status(s, sold):
     miss = []
     if s['lic'] == 'unk': miss.append('license')
     if s['lic'] == 'other' and not s['licName']: miss.append('license name')
+    if s['lic'] == 'other' and not s['credit']: miss.append('needs credit (Yes or No)')
     if needs(s):
         for k, n in (('title','sound title'), ('author','author'), ('url','source URL')):
             if not s[k]: miss.append(n)
-    chk = s['lic'] == 'sp' or (s['lic'] in ('bync4','bync3') and sold != 'no')
-    return ('missing' if miss else 'check' if chk else 'ready'), miss
+    return ('missing' if miss else 'check' if flagged(s, sold) else 'ready'), miss
+
+def flagged(s, sold):
+    words = re.split('[^a-z]+', s['licName'].lower())
+    typed = s['lic'] == 'other' and ('nc' in words or re.search(r'non[\s-]?commercial', s['licName'].lower()) is not None)
+    return s['lic'] == 'sp' or ((s['lic'] in ('bync4','bync3') or typed) and sold != 'no')
 
 def counted(p):
     own = [s for s in p['sounds'] if not s['ex']]
@@ -47,18 +52,18 @@ def k16(t): return t.encode('utf-16-be', 'surrogatepass')
 def fold(t): return k16(''.join(c for c in unicodedata.normalize('NFD', t) if not unicodedata.category(c).startswith('M')).lower())
 
 def evaluate(p):
-    r = dict(counts={'ready':0,'missing':0,'check':0}, incomplete=[], noauthor=[], own=0, nocredit=0, cc0off=0, checklisted=0)
+    r = dict(counts={'ready':0,'missing':0,'check':0}, incomplete=[], noauthor=[], own=[], nocredit=[], cc0off=[], check=[])
     listed = []
     for n, s in enumerate(counted(p)):
         st, _ = status(s, p['sold'])
-        r['counts'][st] += 1
+        if st != 'check': r['counts'][st] += 1
+        if flagged(s, p['sold']): r['counts']['check'] += 1; r['check'].append(name_of(p, s))
         if st == 'missing': r['incomplete'].append(name_of(p, s)); continue
-        if s['lic'] == 'own': r['own'] += 1; continue
-        if s['lic'] == 'other' and not s['credit']: r['nocredit'] += 1; continue
+        if s['lic'] == 'own': r['own'].append(name_of(p, s)); continue
+        if s['lic'] == 'other' and s['credit'] != 'yes': r['nocredit'].append(name_of(p, s)); continue
         if s['lic'] == 'cc0':
-            if not p['thankCC0']: r['cc0off'] += 1; continue
+            if not p['thankCC0']: r['cc0off'].append(name_of(p, s)); continue
             if not s['author']: r['noauthor'].append(name_of(p, s)); continue
-        r['checklisted'] += st == 'check'
         title = s['title'] or s['file'] or '(untitled)'
         listed.append(((fold(s['author']), fold(title), k16(s['author']), k16(title), n), s, title))
     listed.sort(key=lambda x: x[0])
@@ -93,6 +98,24 @@ def parse_csv(text):
     """state machine: rows of (line, cells, error_kind)"""
     t = text[1:] if text.startswith('\ufeff') else text
     t = t.replace('\r\n', '\n').replace('\r', '\n')
+    head, inq, fresh, k = '', False, True, 0
+    while k < len(t):
+        ch = t[k]
+        if inq:
+            if ch == '"':
+                if t[k+1:k+2] == '"': k += 1
+                else: inq = False
+        elif ch == '"' and fresh: inq, fresh = True, False
+        elif ch == '\n':
+            if head.replace('\ufeff', '').strip(): break
+            head, fresh = '', True
+        else:
+            head += ch
+            fresh = ch in ',\t' or (fresh and ch == ' ')
+        k += 1
+    if not head.replace('\ufeff', '').strip(): head = ''  # a blank line
+    tabs, commas = head.count('\t'), head.count(',')
+    D = '\t' if tabs and (tabs >= commas or tabs >= 3) else ','
     rows, cells, buf = [], [], ''
     state, line, start, err = 'start', 1, 1, None
     def cell():
@@ -115,12 +138,12 @@ def parse_csv(text):
         if state == 'quote':
             if ch == '"': buf += '"'; state = 'quoted'; continue
             state = 'closed'
-        if ch == ',': cell()
+        if ch == D: cell()
         elif ch == '\n': row(); line += 1
         elif state == 'start' and ch == '"': buf = ''; state = 'quoted'
         elif state == 'start' and ch in ' \t': buf += ch
         elif state == 'closed':
-            if ch not in ' \t': err = 'after'; state = 'skip'
+            if ch not in (' ' if D == '\t' else ' \t'): err = 'after'; state = 'skip'
         else: buf += ch; state = 'plain'
     if state == 'quoted': err = 'open'; row()
     elif t and not t.endswith('\n'): row()

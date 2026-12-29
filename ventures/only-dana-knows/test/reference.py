@@ -58,7 +58,6 @@ def expect(s,date,ticked):
         if len(c)==1:solo.setdefault(c[0]['id'],[]).append(j['name'])
     only=[[f"{p['name']}: {pl(len(solo[p['id']]),'job')}",['example'] if p['ex'] else [],[', '.join(solo[p['id']])]] for p in P if p['id'] in solo]
     ex=any(x['ex'] for x in P+J) or any(v['ex'] for v in s['skills'].values())
-    own=any(not x['ex'] for x in P+J)
     jobcards=[[j['name'],f"Needed: {dtext(j['days'])}",f"Who can do it ({sum(lvl(s,p,j)=='can' for p in P)} alone, {sum(lvl(s,p,j)=='learning' for p in P)} learning)",
                [lvl(s,p,j) for p in P]] for j in J]
     sheet=None
@@ -73,5 +72,5 @@ def expect(s,date,ticked):
         ticks=[[p['name'],p['id'] in ticked] for p in P if p['days'][w]],
         none=none, one=one, noneHead=f"Nobody can do these ({len(none)})" if none else None, oneHead=f"Only one person here can do these ({len(one)})" if one else None,
         teach=top, teachMsg=teach_msg, only=only, onlyMsg=None if only else ('No job rests on exactly one person.' if J else 'Add jobs first.'),
-        mix=ex and own, demo=ex, pcount=f"{len(P)} of 15 people.", jcount=f"{len(J)} of 60 jobs.",
+        mix=ex, demo=ex, pcount=f"{len(P)} of 15 people.", jcount=f"{len(J)} of 60 jobs.",
         people=[[p['name'],f"Works: {dtext(p['days'])}"] for p in P], jobs=jobcards)

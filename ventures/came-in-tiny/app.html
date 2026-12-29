@@ -18,6 +18,7 @@
 .cit label.f{display:flex;flex-direction:column;font-size:14px;gap:2px}
 .cit label.c{display:flex;gap:8px;align-items:center;min-height:44px}
 .cit .err{color:#a1160a;font-weight:600}
+.cit span.note{display:block;font-weight:400}
 .cit .note{background:#fff6e0;border-left:4px solid #b26b00;padding:8px 12px;margin:8px 0}
 .cit .big{font-size:22px;font-weight:700;margin:4px 0}
 .cit .prev{border:1px solid #c5cbd1;border-radius:8px;padding:8px;text-align:center;background:repeating-conic-gradient(#eceef0 0 25%,#fff 0 50%) 0 0/20px 20px}
@@ -209,18 +210,56 @@ function readSVG(text){
 var RASTER=/^data:image\/(png|jpe?g|gif|webp|bmp)[;,]/i;
 function okRef(v){v=v.trim();return v===''||v[0]==='#'||RASTER.test(v)}
 function cssUnescape(s){return s.replace(/\\(?:([0-9a-fA-F]{1,6})[ \t\n\f]?|([^\n0-9a-fA-F]))/g,function(a,h,c){if(h){var n=parseInt(h,16);return n&&n<=0x10ffff?String.fromCodePoint(n):'\uFFFD'}return c})}
-var URLRE=/url\(\s*(?:"([^"]*)"|'([^']*)'|([^)"']*))\s*(?:\)|$)/gi;
-function cleanCSS(css,count){
-  function run(s){
-    var n=0;
-    s=s.replace(/@import\b[^;{}]*(;|$)/gi,function(){n++;return ''});
-    s=s.replace(/(-webkit-)?image-set\s*\((?:[^()]|\([^()]*\))*\)?/gi,function(){n++;return 'none'});
-    s=s.replace(URLRE,function(a,x,y,z){var v=x!==undefined?x:y!==undefined?y:z;if(okRef(v)||/^\s*data:(font\/|application\/(x-)?font)/i.test(v))return a;n++;return 'none'});
-    return {s:s,n:n};
+/* a small CSS tokenizer, so that ; ) and @ inside strings, url() and comments are not mistaken for syntax */
+function cssTokens(s){
+  var out=[],i=0,n=s.length,m;
+  var ESC=/^\\(?:[0-9a-fA-F]{1,6}(?:\r\n|[ \t\r\n\f])?|[^\r\n\f0-9a-fA-F])/;
+  function esc(j){var x=ESC.exec(s.substr(j,9));return x?x[0].length:0}
+  function name(j){for(;;){if(j<n&&/[-_a-zA-Z0-9\u0080-\uffff]/.test(s[j]))j++;else if(s[j]==='\\'&&esc(j))j+=esc(j);else return j}}
+  function str(j){var q=s[j++];while(j<n){var c=s[j];if(c===q)return j+1;if(c==='\n'||c==='\r'||c==='\f')return j;if(c==='\\')j+=s[j+1]==='\r'&&s[j+2]==='\n'?3:2;else j++}return n}
+  while(i<n){
+    var c=s[i],j=i+1,t='d',v;v=undefined;
+    if(c==='/'&&s[i+1]==='*'){var k=s.indexOf('*/',i+2);j=k<0?n:k+2;t='c'}
+    else if(c==='"'||c==="'"){j=str(i);t='s';v=cssUnescape(s.slice(i+1,s[j-1]===c&&j-1>i?j-1:j).replace(/\\(\r\n|[\n\r\f])/g,''))}
+    else if(c==='@'&&name(i+1)>i+1){j=name(i+1);t='a';v=cssUnescape(s.slice(i+1,j)).toLowerCase()}
+    else if(name(i)>i){
+      j=name(i);t='i';v=cssUnescape(s.slice(i,j)).toLowerCase();
+      if(s[j]==='('){
+        t='f';j++;
+        if(v==='url'){
+          var w=j;while(/\s/.test(s[w]||''))w++;
+          if(s[w]!=='"'&&s[w]!=="'"){var e=w;while(e<n&&s[e]!==')')e+=s[e]==='\\'?2:1;t='u';v=cssUnescape(s.slice(w,e).trim());j=Math.min(n,e+1)}
+        }
+      }
+    }
+    out.push({t:t,v:v,r:s.slice(i,j)});i=j;
   }
-  var r=run(css);
-  if(css.indexOf('\\')>=0){var u=run(cssUnescape(css));if(u.n>r.n)r=u}
-  count(r.n);return r.s;
+  return out;
+}
+/* index just past the bracket that closes the one opened before position i */
+function closeAt(k,i){var d=1;for(;i<k.length;i++){var x=k[i];if(x.t==='f'||x.t==='d'&&/[([{]/.test(x.r))d++;else if(x.t==='d'&&/[)\]}]/.test(x.r)&&!--d)return i+1}return i}
+/* index just past an at-rule: its ; or its {block} */
+function atEnd(k,i){for(i++;i<k.length;i++){var x=k[i];if(x.t==='d'&&x.r===';')return i+1;if(x.t==='d'&&x.r==='{')return closeAt(k,i+1);if(x.t==='f'||x.t==='d'&&/[([]/.test(x.r))i=closeAt(k,i+1)-1}return i}
+function dropAtRules(css){var k=cssTokens(css),o='';for(var i=0;i<k.length;){if(k[i].t==='a'){i=atEnd(k,i);continue}o+=k[i].t==='c'?' ':k[i].r;i++}return o}
+var FONT=/^\s*data:(font\/|application\/(x-)?font)/i;
+function refKind(v){return /^\s*data:image\/svg\+xml/i.test(v)?'svg':/^\s*data:/i.test(v)?'data':'link'}
+var LABEL={svg:'embedded SVG picture removed',data:'embedded data of an unsupported type',link:'links outside the file'};
+function cleanCSS(css,add){
+  var k=cssTokens(css),o='',changed=false;
+  function drop(end,kind,text){add(LABEL[kind]);o+=text;changed=true;return end}
+  for(var i=0;i<k.length;){
+    var x=k[i];
+    if(x.t==='a'&&x.v==='import'){i=drop(atEnd(k,i),'link','');continue}
+    if(x.t==='u'&&!okRef(x.v)&&!FONT.test(x.v)){i=drop(i+1,refKind(x.v),'none');continue}
+    if(x.t==='f'&&/^(-webkit-)?image-set$/.test(x.v)){i=drop(closeAt(k,i+1),'link','none');continue}
+    if(x.t==='f'&&x.v==='url'){
+      var j=i+1;while(k[j]&&!k[j].r.trim())j++;
+      var v=k[j]&&k[j].t==='s'?k[j].v:'?';
+      if(!okRef(v)&&!FONT.test(v)){i=drop(closeAt(k,i+1),refKind(v),'none');continue}
+    }
+    o+=x.r;i++;
+  }
+  return changed?o:css;
 }
 function sanitize(doc){
   var removed={};
@@ -238,15 +277,15 @@ function sanitize(doc){
       if(a.namespaceURI==='http://www.w3.org/2000/xmlns/')return;
       if(!a.namespaceURI&&/^on/.test(n))drop='event handlers (on...)';
       else if(a.name==='xml:base')drop='base web addresses';
-      else if((n==='href'||n==='src')&&!okRef(v))drop='links outside the file';
+      else if((n==='href'||n==='src')&&!okRef(v))drop=LABEL[refKind(v)];
       else if(/^\s*(javascript|vbscript):/i.test(v.replace(/[\u0000-\u0020]/g,'')))drop='script links';
       if(drop){e.removeAttributeNode(a);add(drop);return}
       if(n==='style'||/url\s*\(/i.test(v)||v.indexOf('\\')>=0&&/^(fill|stroke|filter|mask|clip-path|marker|marker-start|marker-mid|marker-end|cursor|to|from|by|values)$/.test(n)){
-        var c=cleanCSS(v,function(k){add('links outside the file',k)});if(c!==v)a.value=c;
+        var c=cleanCSS(v,add);if(c!==v)a.value=c;
       }
     });
     if(ln==='style'){
-      var css=e.textContent, c2=cleanCSS(css,function(k){add('links outside the file',k)});
+      var css=e.textContent, c2=cleanCSS(css,add);
       if(c2!==css)e.textContent=c2;
       if(e.firstElementChild)e.textContent=c2;
     }
@@ -315,8 +354,9 @@ function decls(s){
 function sheet(root){
   var rules=[],unsure=false,order=0;
   Array.prototype.forEach.call(root.getElementsByTagNameNS(SVGNS,'style'),function(st){
-    var css=st.textContent.replace(/\/\*[\s\S]*?\*\//g,'').replace(/<!--|-->/g,'');
-    if(css.indexOf('@')>=0){unsure=true;css=css.replace(/@[^{};]*(;|\{(?:[^{}]|\{[^{}]*\})*\})/g,'')}
+    var css=st.textContent.replace(/<!--|-->/g,'');
+    if(cssTokens(css).some(function(t){return t.t==='a'}))unsure=true;
+    css=dropAtRules(css);
     var m,re=/([^{}]+)\{([^{}]*)\}/g;
     while((m=re.exec(css))){
       var d=decls(m[2]);
@@ -406,8 +446,15 @@ function inspect(doc){
   walk(root,{},false,0);
   return {counts:c,colors:colors.size,unsure:sh.unsure};
 }
+var CSSPCT=/(^|;)\s*(x|y|width|height|cx|cy|r|rx|ry|stroke-width|font-size)\s*:[^;]*(%|\d(vw|vh|vmin|vmax))/i;
 function hasPercent(el){
   var list=el.getElementsByTagName('*');
+  var css=Array.prototype.some.call(el.getElementsByTagNameNS(SVGNS,'style'),function(st){
+    var m,re=/([^{}]+)\{([^{}]*)\}/g,t=dropAtRules(st.textContent);
+    while((m=re.exec(t)))if(!/^\s*(svg|:root)\s*$/.test(m[1])&&CSSPCT.test(m[2]))return true;
+    return false;
+  });
+  if(css||Array.prototype.some.call(list,function(e){return CSSPCT.test(e.getAttribute('style')||'')}))return true;
   for(var i=0;i<list.length;i++){
     var e=list[i];if(e.namespaceURI!==SVGNS||/Gradient$|^stop$|^filter$|^fe|^mask$|^pattern$/.test(e.localName))continue;
     var a=['x','y','width','height','cx','cy','r','rx','ry','x1','y1','x2','y2','stroke-width','font-size','dx','dy'];
@@ -427,11 +474,20 @@ function stripRootStyle(el){
   var k=s.split(';').filter(function(d){return d.trim()&&!/^\s*(width|height|min-width|min-height|max-width|max-height)\s*:/i.test(d)});
   if(k.join(';')!==s.replace(/;\s*$/,'')){if(k.length)el.setAttribute('style',k.join(';'));else el.removeAttribute('style')}
 }
-/* mapping of user units to canvas inches (96 per inch) */
-function mapping(a){
+/* a <style> block can override width and height; an inline !important rule wins over it */
+function sheetSizes(el){
+  return Array.prototype.some.call(el.getElementsByTagNameNS(SVGNS,'style'),function(st){return /(^|[;{\s\/])(min-|max-)?(width|height)\s*:/i.test(cssUnescape(st.textContent))});
+}
+function pinSize(el,w,h){
+  if(!sheetSizes(el))return;
+  var old=(el.getAttribute('style')||'').replace(/;\s*$/,'');
+  el.setAttribute('style',(old?old+';':'')+'width:'+w+'!important;height:'+h+'!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important');
+}
+/* mapping of user units to canvas inches */
+function mapping(a,d){
   var s=a.size;
   if(!s.w)return {sx:1/96,sy:1/96,canvas:null};
-  var W=s.at96.w,H=s.at96.h,vb=s.vb||{x:0,y:0,w:W*96,h:H*96};
+  var at=d===72?s.at72:s.at96,W=at.w,H=at.h,vb=s.vb||{x:0,y:0,w:W*96,h:H*96};
   var sx=W/vb.w,sy=H/vb.h;
   if(s.vb&&s.par.align!=='none'){var k=s.par.fit==='slice'?Math.max(sx,sy):Math.min(sx,sy);sx=sy=k}
   var al=s.par.align, f=function(ax){var m=new RegExp(ax+'(Min|Mid|Max)').exec(al);return !m?0:m[1]==='Min'?0:m[1]==='Mid'?0.5:1};
@@ -442,7 +498,7 @@ function loadImg(src){return new Promise(function(ok,no){var i=new Image();i.onl
 function scan(el,box,long,thr){
   var pw=box.w>=box.h?long:Math.max(1,Math.round(long*box.w/box.h)),ph=box.h>box.w?long:Math.max(1,Math.round(long*box.h/box.w));
   var c=el.cloneNode(true);stripRootStyle(c);
-  c.setAttribute('viewBox',[box.x,box.y,box.w,box.h].join(' '));c.setAttribute('width',pw);c.setAttribute('height',ph);c.setAttribute('preserveAspectRatio','none');
+  c.setAttribute('viewBox',[box.x,box.y,box.w,box.h].join(' '));c.setAttribute('width',pw);c.setAttribute('height',ph);c.setAttribute('preserveAspectRatio','none');pinSize(c,pw+'px',ph+'px');
   if(c.getAttribute('style'))c.setAttribute('style',c.getAttribute('style').replace(/(^|;)\s*background[\w-]*\s*:[^;]*/gi,'$1'));
   var url=URL.createObjectURL(new Blob([serialize(c)],{type:'image/svg+xml'}));
   return loadImg(url).then(function(img){
@@ -455,8 +511,53 @@ function scan(el,box,long,thr){
     return {x:box.x+x0*ux,y:box.y+y0*uy,w:(x1-x0+1)*ux,h:(y1-y0+1)*uy,ux:ux,uy:uy,edge:x0===0||y0===0||x1===pw-1||y1===ph-1};
   },function(e){URL.revokeObjectURL(url);throw e});
 }
+/* shape outlines from a sandboxed, script-free frame, in root user units: finds what a pixel scan can miss */
+function geometry(el){
+  var f=document.createElement('iframe');f.setAttribute('sandbox','allow-same-origin');f.setAttribute('aria-hidden','true');f.tabIndex=-1;
+  f.style.cssText='position:absolute;left:-10000px;top:0;width:600px;height:600px;border:0;visibility:hidden';
+  document.body.appendChild(f);
+  try{
+    var d=f.contentDocument,root=d.importNode(el,true),vb=viewBox(el.getAttribute('viewBox'));
+    stripRootStyle(root);d.body.appendChild(root);
+    root.setAttribute('width','600');root.setAttribute('height','600');pinSize(root,'600px','600px');
+    var inv=root.getScreenCTM().inverse(),out=[],list=root.querySelectorAll('path,rect,circle,ellipse,line,polyline,polygon,text,image,use');
+    for(var i=0;i<list.length&&i<3000;i++){
+      var e=list[i],p=e,shown=true;
+      if(e.closest('defs,clipPath,mask,pattern,marker,symbol'))continue;
+      var cs=f.contentWindow.getComputedStyle(e);
+      if(cs.visibility!=='visible')continue;
+      for(;p&&p!==d.body;p=p.parentNode){var q=f.contentWindow.getComputedStyle(p);if(q.display==='none'||parseFloat(q.opacity)===0){shown=false;break}}
+      if(!shown)continue;
+      var ln=e.localName;
+      if(!/^(text|image|use)$/.test(ln)&&(ln==='line'||cs.fill==='none'||parseFloat(cs.fillOpacity)===0)&&(cs.stroke==='none'||parseFloat(cs.strokeOpacity)===0||parseFloat(cs.strokeWidth)===0))continue;
+      try{
+        var m=e.getScreenCTM();if(!m)continue;m=inv.multiply(m);
+        var pts=[],len=e.getTotalLength?e.getTotalLength():0;
+        if(len>0)for(var j=0;j<=200;j++)pts.push(e.getPointAtLength(len*j/200));
+        else{var b=e.getBBox();if(!b.width&&!b.height)continue;pts=[{x:b.x,y:b.y},{x:b.x+b.width,y:b.y},{x:b.x,y:b.y+b.height},{x:b.x+b.width,y:b.y+b.height}]}
+        var x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
+        pts.forEach(function(pt){var x=m.a*pt.x+m.c*pt.y+m.e,y=m.b*pt.x+m.d*pt.y+m.f;x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)});
+        out.push([x0,y0,x1,y1]);
+      }catch(err){}
+    }
+    return out;
+  }catch(err){return null}
+  finally{f.remove()}
+}
+function clipWarning(a){
+  if(!a.art)return '';
+  if(a.shapes===null)return 'We could not check for very thin or faint shapes. Compare the trimmed file with your original.';
+  var b=a.art,tol=Math.max(b.w,b.h)*0.003;
+  var n=a.shapes.filter(function(r){return r[0]<b.x-tol||r[1]<b.y-tol||r[2]>b.x+b.w+tol||r[3]>b.y+b.h+tol}).length;
+  return n?n+' shape'+(n===1?' reaches':'s reach')+' past the trimmed edge and would be cut off or left out. They may be very thin, very faint, clipped or masked. Check them, or size the canvas instead.':'';
+}
+function usesFixedStroke(el){
+  return /non-scaling-stroke/i.test(cssUnescape(serialize(el)));
+}
 function measure(a){
   var el=a.doc.documentElement;
+  if(usesFixedStroke(el)){a.artError='Some lines keep the same thickness at any size (non-scaling-stroke), so a trimmed edge cannot be worked out reliably.';return Promise.resolve(a)}
+  a.shapes=geometry(el);
   if(a.percent){a.artError='Some shapes are sized in percent of the page, so trimming would change them.';return Promise.resolve(a)}
   var m=mapping(a), base=m.canvas||{x:0,y:0,w:300,h:150};
   if(!m.canvas&&el.getAttribute('viewBox')!==null){a.artError='The viewBox line is broken.';}
@@ -475,7 +576,7 @@ function measure(a){
       var u=union(near,wide);if(u)u.edge=false;return u;
     });
   }).then(function(r){
-    if(!r){a.artError='No visible shapes were found.';return a}
+    if(!r){a.artError=a.shapes&&a.shapes.length?a.shapes.length+' shape(s) are in the file but too thin or faint to measure, so it cannot be trimmed.':'No visible shapes were found.';return a}
     if(r.edge){a.artError='The drawing reaches too far outside the page to measure.';return a}
     var pad={x:r.x-3*r.ux,y:r.y-3*r.uy,w:r.w+6*r.ux,h:r.h+6*r.uy};
     return scan(el,pad,2000,12).then(function(q){
@@ -495,22 +596,22 @@ function parseSize(text,unit){
   if(v<L[0]-1e-12||v>L[1]+1e-12)throw new UserError('Use a size from '+L[0]+' to '+L[1]+' '+(unit==='in'?'inches':'cm')+'.');
   return unit==='cm'?v/2.54:v;
 }
-function aspect(a,mode){
+function aspect(a,mode,d){
   if(mode==='art'){
     if(!a.art)throw new UserError(a.artError||'The artwork has not been measured.');
-    var m=mapping(a);return (a.art.w*m.sx)/(a.art.h*m.sy);
+    var m=mapping(a,d);return (a.art.w*m.sx)/(a.art.h*m.sy);
   }
   if(!a.size.w)throw new UserError('This file has no page size. Choose "the artwork itself".');
-  return a.size.at96.w/a.size.at96.h;
+  var at=d===72?a.size.at72:a.size.at96;return at.w/at.h;
 }
 /* out: 'in', '72' or '96' */
 function build(a,o){
-  var ar=aspect(a,o.mode), W=o.side==='w'?o.inches:o.inches*ar, H=o.side==='w'?o.inches/ar:o.inches;
+  var ar=aspect(a,o.mode,o.out==='72'?72:96), W=o.side==='w'?o.inches:o.inches*ar, H=o.side==='w'?o.inches/ar:o.inches;
   if(!(W>=0.001&&H>=0.001&&W<=100000&&H<=100000))throw new UserError('This shape is too long and thin for that size.');
   var doc=a.doc.cloneNode(true),el=doc.documentElement;
   stripRootStyle(el);
   var k=o.out==='in'?1:Number(o.out),unit=o.out==='in'?'in':'';
-  el.setAttribute('width',fmt(W*k)+unit);el.setAttribute('height',fmt(H*k)+unit);
+  el.setAttribute('width',fmt(W*k)+unit);el.setAttribute('height',fmt(H*k)+unit);pinSize(el,fmt(W*k)+(unit||'px'),fmt(H*k)+(unit||'px'));
   if(o.mode==='art'){var b=a.art;el.setAttribute('viewBox',[b.x,b.y,b.w,b.h].map(fmt).join(' '))}
   else if(!a.size.vb)el.setAttribute('viewBox','0 0 '+fmt(a.size.at96.w*96)+' '+fmt(a.size.at96.h*96));
   var text='<?xml version="1.0" encoding="UTF-8"?>\n'+serialize(el)+'\n';
@@ -653,7 +754,9 @@ function open(get,name,isSample){
     if(t!==token)return;
     cur=a;show(a);
     var shown=a.size.w?a.size.at96:a.art?{w:a.art.w/96,h:a.art.h/96}:null;
-    if(!isSample&&shown&&shown.w<=1e9&&shown.h<=1e9)change(function(d){d.recent.unshift({name:Array.from(name).slice(0,100).join(''),w:shown.w,h:shown.h,sure:a.size.physical,date:today()});d.recent.length=Math.min(d.recent.length,10)});
+    var year=new Date().getFullYear();
+    if(!isSample&&(year<2000||year>2100))say('This device clock shows the year '+year+', so the file was not added to the list.');
+    else if(!isSample&&shown&&shown.w<=1e9&&shown.h<=1e9)change(function(d){d.recent.unshift({name:Array.from(name).slice(0,100).join(''),w:shown.w,h:shown.h,sure:a.size.physical,date:today()});d.recent.length=Math.min(d.recent.length,10)});
   }).catch(function(e){if(t===token){reset();fail(e)}});
 }
 function show(a){
@@ -669,15 +772,16 @@ function show(a){
   if(s.from==='viewbox')p('No usable width or height, so the viewBox numbers are read as pixels.');
   if(s.from==='width'||s.from==='height')p('Only the '+s.from+' is written. The other side follows the viewBox shape.');
   if(s.mismatch)p('The page size and the viewBox have different shapes. '+(s.par.align==='none'?'This file says to stretch the drawing to fit the page. The download keeps that.':s.par.fit==='slice'?'This file says to fill the page and cut off what sticks out. The download keeps that.':'A browser keeps the drawing in proportion and leaves blank space. The download keeps that. A program that ignores this setting could stretch it.'),'note');
+  if(sheetSizes(a.doc.documentElement))p('A style block in this file sets a width or height. The download adds one style line on the first tag so the new size wins.','note');
   s.notes.concat(a.notes).forEach(function(t){p(t,'note')});
   var rm=$('removed');rm.textContent='';var keys=Object.keys(a.removed);
-  if(keys.length){var n=node('div',undefined,'note');n.appendChild(node('p','Taken out of the download because it can run code or reach outside the file:'));var u=node('ul');keys.forEach(function(k){u.appendChild(node('li',a.removed[k]+' \u00d7 '+k))});n.appendChild(u);rm.appendChild(n)}
+  if(keys.length){var n=node('div',undefined,'note');n.appendChild(node('p','Taken out of the download:'));var u=node('ul');keys.forEach(function(k){u.appendChild(node('li',a.removed[k]+' \u00d7 '+k))});n.appendChild(u);rm.appendChild(n)}
   var pv=a.doc.documentElement.cloneNode(true);stripRootStyle(pv);
   var m=mapping(a),box=s.w?null:a.art;
   if(box){pv.setAttribute('viewBox',[box.x,box.y,box.w,box.h].join(' '))}
   else if(s.w&&!s.vb)pv.setAttribute('viewBox','0 0 '+s.at96.w*96+' '+s.at96.h*96);
   var ar=s.w?s.at96.w/s.at96.h:a.art?a.art.w/a.art.h:2;
-  pv.setAttribute('width',ar>=1?600:600*ar);pv.setAttribute('height',ar>=1?600/ar:600);
+  pv.setAttribute('width',ar>=1?600:600*ar);pv.setAttribute('height',ar>=1?600/ar:600);pinSize(pv,(ar>=1?600:600*ar)+'px',(ar>=1?600/ar:600)+'px');
   prevURL=URL.createObjectURL(new Blob([serialize(pv)],{type:'image/svg+xml'}));$('img').src=prevURL;
   var radios=document.getElementsByName('cit-mode');
   radios[0].disabled=!s.w;radios[1].disabled=!a.art;radios[0].checked=!!s.w;radios[1].checked=!s.w&&!!a.art;
@@ -685,12 +789,13 @@ function show(a){
   if(a.art&&s.w){
     var aw=a.art.w*m.sx,ah=a.art.h*m.sy,c=m.canvas,tol=0.002*Math.max(c.w,c.h);
     var out=a.art.x<c.x-tol||a.art.y<c.y-tol||a.art.x+a.art.w>c.x+c.w+tol||a.art.y+a.art.h>c.y+c.h+tol;
-    info.textContent='Canvas: '+short(s.at96.w)+' \u00d7 '+short(s.at96.h)+' in. Artwork itself: about '+short(aw)+' \u00d7 '+short(ah)+' in'+(s.physical?'':' (both at 96 per inch)')+'. Measured from the picture, to within about 0.1% of its longer side. White shapes count as artwork.'+(out?' Part of the drawing is outside the canvas.':'');
-  }else info.textContent=a.art?'Artwork measured: it will be trimmed to its own edges.':'Artwork not measured. '+a.artError;
+    info.textContent='Canvas: '+short(s.at96.w)+' \u00d7 '+short(s.at96.h)+' in. Artwork itself: about '+short(aw)+' \u00d7 '+short(ah)+' in'+(s.physical?'':' (both at 96 per inch)')+'. Measured from the picture, to within about 0.1% of its longer side. White shapes count as artwork.'+(out?' Part of the drawing is outside the canvas.':'')+(clipWarning(a)?' '+clipWarning(a):'');
+  }else info.textContent=a.art?'Artwork measured: it will be trimmed to its own edges. '+clipWarning(a):'Artwork not measured. '+a.artError;
   var k=a.report.counts,list=node('ul');
   var add=function(n,t){if(n)list.appendChild(node('li',n+' \u00d7 '+t))};
   add(k.text,'live text. Its font may not travel with the file. Convert it to outlines or paths in your design program.');
   add(k.image,'embedded picture (pixels, not shapes). A blade cannot follow it as a line. Trace it first, or use it for print then cut.');
+  add(a.removed[LABEL.svg],'SVG picture embedded inside the file. It was removed from the download. Open that picture in your design program and place its shapes in the file.');
   add(k.line,'line-only shape (stroke, no fill). It may not cut as a solid shape. Turn the stroke into a path, or add a fill.');
   add(k.gradient,'gradient paint. Use one flat colour for each layer of material.');
   add(k.pattern,'pattern paint. Use a flat colour, or print it.');
@@ -713,11 +818,14 @@ function options(out){
   if(!mode)throw new UserError(cur.artError||'There is nothing to size.');
   return {mode:mode.value,side:$('side').value,inches:parseSize($('size').value,$('unit').value),out:out};
 }
+function mixed(s){return !!s.w&&!!s.w.u!==!!s.h.u}
 function update(){
   $('done').textContent='';$('sizeerr').textContent='';$('out').textContent='';
   if(!cur)return;
   var ok=false;
-  try{var o=options('in'),r=build(cur,o);ok=true;$('out').textContent='New size: '+short(r.w)+' in wide \u00d7 '+short(r.h)+' in tall ('+short(r.w*2.54)+' \u00d7 '+short(r.h*2.54)+' cm)'+(o.mode==='art'?', artwork trimmed':'')}
+  try{var o=options('in'),r=build(cur,o);ok=true;$('out').textContent='New size: '+short(r.w)+' in wide \u00d7 '+short(r.h)+' in tall ('+short(r.w*2.54)+' \u00d7 '+short(r.h*2.54)+' cm)'+(o.mode==='art'?', artwork trimmed':'');
+    if(mixed(cur.size)){var q=build(cur,{mode:o.mode,side:o.side,inches:o.inches,out:'72'});$('out').appendChild(node('span','This file mixes a real unit with a plain number, so its shape depends on the per-inch reading. The size above is for the inches file and the 96 button. The 72 button makes '+short(q.w)+' in wide \u00d7 '+short(q.h)+' in tall.','note small'))}
+    var w=o.mode==='art'&&clipWarning(cur);if(w)$('out').appendChild(node('span',w,'note small'));}
   catch(e){$('sizeerr').textContent=e.userMessage||'Could not make the file.'}
   ['dl','dl72','dl96'].forEach(function(id){$(id).disabled=!ok});
 }

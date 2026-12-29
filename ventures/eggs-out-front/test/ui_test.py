@@ -52,6 +52,7 @@ with sync_playwright() as p:
     # example fields
     change(pg,'#eof-name','My Stand'); click(pg,'#eof-p-venmo'); ok(st(pg)['pay']['venmo']=={'on':False,'note':''},'unchecking example pay drops fake handle')
     change(pg,'#eof-o0','07:00'); h=st(pg)['hours'][0]; ok(h['o']=='07:00' and h['c']=='','editing example day drops other fake time')
+    ok(all(x=={'m':'closed','o':'','c':''} for x in st(pg)['hours'][1:]) and not any(st(pg)['ex']['days']),'first hours edit owns all days, no fake times left'); ok('Set to closed: Tue, Wed, Thu, Fri, Sat, Sun' in pg.inner_text('#eof-closed'),'closed days said')
     ok(pg.locator('#eof-dl').is_disabled() and 'Mon' in pg.inner_text('#eof-errs'),'half day blocks download'); ok(pg.locator('#eof-stale').is_visible(),'stale while invalid')
     change(pg,'#eof-c0','06:00'); ok('later than opening' in pg.inner_text('#eof-errs'),'overnight rejected')
     change(pg,'#eof-c0','19:00'); ok(pg.locator('#eof-dl').is_enabled(),'valid again')
@@ -167,6 +168,66 @@ with sync_playwright() as p:
     d.value.save_as(TMP/'raw.txt'); ok((TMP/'raw.txt').read_text()=='{broken','raw download'); click(m,'#eof-reset'); click(m,'#eof-yes'); ok(st(m)['name']=='' and not m.locator('#eof-bad').is_visible(),'start over')
     # storage blocked
     m2=c2.new_page(); m2.add_init_script("Storage.prototype.setItem=function(){throw new Error('full')};Storage.prototype.getItem=function(){return null}"); m2.goto(APP); change(m2,'#eof-name','Z'); ok('Could not save' in m2.inner_text('#eof-msg'),'save failure told')
+    # ---- regressions from review ----
+    KEYS=[k for k,_ in ref.PAY]
+    geo=b.new_context().new_page(); geo.goto(APP)
+    POS='''()=>{const g=[...document.querySelectorAll('.info section')].find(x=>x.querySelector('h2').textContent==='Payment').querySelectorAll('dl>div');
+      const box=e=>{const r=document.createRange();r.selectNodeContents(e);return r.getBoundingClientRect()};
+      return [...g].map(d=>{const t=box(d.querySelector('dt')),n=d.querySelector('dd'),o=d.getBoundingClientRect(),r=n&&box(n);return {name:d.querySelector('dt').textContent,note:n?n.textContent:null,top:o.top,bottom:o.bottom,left:o.left,right:o.right,
+       same:!r||(Math.abs(r.top-t.top)<6&&r.left>=t.right-1),below:!r||(r.top>=t.bottom-3&&r.top-t.bottom<10),inside:!r||(r.top>=o.top-1&&r.bottom<=o.bottom+1)}})}'''
+    bads=[]; combos=0
+    for lay in ['list','cards','side']:
+        for w in (360,390,1280):
+            out.set_viewport_size({'width':w,'height':800})
+            for mask in range(128):
+                longnote = mask%2
+                s=geo.evaluate("([m,l,lay,keys])=>{const s=__eof.blank();s.name='S';s.layout=lay;keys.forEach((k,i)=>s.pay[k]={on:true,note:(m>>i&1)?'note-'+k+(l?' and a much longer handle that has to wrap onto more lines':''):''});return __eof.buildPage(s,'2026-12-29')}",[mask,mask>>6,lay,KEYS])
+                out.set_content(s); g=out.evaluate(POS); combos+=1
+                for i,(d,(k,label)) in enumerate(zip(g,ref.PAY)):
+                    want=bool(mask>>i&1)
+                    good=d['name']==label and (d['note'] is not None)==want and (not want or d['note'].startswith('note-'+k)) and (d['same'] or d['below']) and d['inside']
+                    if any(d['top']<e['bottom']-1 and e['top']<d['bottom']-1 and d['left']<e['right']-1 and e['left']<d['right']-1 for e in g[:i]): good=False
+                    if not good: bads.append((lay,w,mask,label,d))
+    ok(len(g)==7 and not bads,'payment notes sit with their own name (%d combos) %s'%(combos,bads[:2]))
+    sg=geo.evaluate("keys=>{const s=__eof.blank();s.name='S';keys.forEach((k,i)=>s.pay[k]={on:true,note:i%2?'note-'+k:''});return __eof.buildSign(s,'2026-12-29')}",KEYS)
+    out.set_content(sg); li=out.locator('.sheet li').all_inner_texts()
+    ok(li==[lbl+(': note-'+k if i%2 else '') for i,(k,lbl) in enumerate(ref.PAY)],'sign keeps note on its own line')
+    # click a button while a field still has focus (no blur first)
+    for w,hh in ((390,844),(1280,900)):
+        cx=b.new_context(viewport={'width':w,'height':hh},accept_downloads=True); q=cx.new_page(); q.goto(APP)
+        click(q,'#eof-clear'); change(q,'#eof-name','Stand A'); download(q)
+        wait(q); q.fill('#eof-find','typed, not left %d'%w)
+        with q.expect_download(timeout=4000) as d: q.click('#eof-dl')
+        f=TMP/'f.html'; d.value.save_as(f); ok('typed, not left %d'%w in f.read_text(),'first click downloads with the new value %d'%w)
+        q.evaluate("window.__p=0;const f=document.querySelector('#eof-sign');f.addEventListener('load',()=>{f.contentWindow.print=()=>window.__p++})")
+        wait(q); q.fill('#eof-name','Stand B'); q.click('#eof-print'); q.wait_for_timeout(600); ok(q.evaluate('window.__p')==1 and st(q)['name']=='Stand B','first click prints %d'%w)
+        # last example field leaves (banner disappears) while clicking
+        q.evaluate("localStorage.clear()"); q.reload(); click(q,'#eof-clear'); wait(q); q.fill('#eof-intro','x'); q.click('#eof-undo'); q.wait_for_timeout(200); ok(st(q)['intro']=='' ,'undo with focused field reverts it')
+        cx.close()
+    # clock outside 2000-2100
+    for yr,exp in ((2100,'2100-12-31'),(1990,'2000-01-01')):
+        cx=b.new_context(); q=cx.new_page(); q.clock.install(time=dt.datetime(yr,12,1,12,0)); q.goto(APP); change(q,'#eof-name','Clock'); q.reload()
+        ok(not q.locator('#eof-bad').is_visible() and st(q)['items'][3]['date']==exp,'clock %d saved data reads back'%yr); cx.close()
+    # draft survives another tab's save
+    cx=b.new_context(); a1=cx.new_page(); a1.goto(APP); a2=cx.new_page(); a2.goto(APP)
+    a2.fill('#eof-iname','half typed'); a2.fill('#eof-price','4.25'); add(a1,'Other','1'); a2.wait_for_timeout(300)
+    ok('Other' in a2.inner_text('#eof-items') and a2.input_value('#eof-iname')=='half typed' and a2.input_value('#eof-price')=='4.25','add draft kept')
+    click(a2,lab('Edit Honey')); a2.fill('#eof-price','8'); add(a1,'Other2','1'); a2.wait_for_timeout(300); ok(a2.input_value('#eof-price')=='8' and a2.inner_text('#eof-save')=='Save item','edit draft kept')
+    click(a1,lab('Delete Honey')); a2.wait_for_timeout(300); ok(a2.inner_text('#eof-save')=='Add item' and 'edit form was closed' in a2.inner_text('#eof-msg'),'edited item gone: form closed with a reason'); cx.close()
+    # six days edited, Sunday untouched: no example-hours warning
+    cx=b.new_context(); q=cx.new_page(); q.goto(APP)
+    for i in range(6):
+        q.select_option('#eof-m%d'%i,'open'); change(q,'#eof-o%d'%i,'09:00'); change(q,'#eof-c%d'%i,'17:00')
+    ok('Set to closed: Sun.' in q.inner_text('#eof-closed'),'Sun said'); click(q,'#eof-dl'); t=q.inner_text('#eof-confirm'); ok('Hours:' not in t,'no hours warning'); ok([h['o'] for h in st(q)['hours'][:6]]==['09:00']*6,'six days kept')
+    # identical import, broken-data export
+    click(q,'#eof-no'); wait(q)
+    with q.expect_download() as d: q.click('#eof-export')
+    f=TMP/'same.json'; d.value.save_as(f)
+    for k in range(2):
+        q.evaluate("document.querySelector('#eof-impmsg').textContent=''"); q.set_input_files('#eof-import',str(f)); q.wait_for_timeout(200); ok('matches what is already here' in q.inner_text('#eof-impmsg'),'same file feedback %d'%k)
+    q.evaluate("localStorage.setItem('eggs-out-front:data','{x')"); q.reload(); ok(q.locator('#eof-export').is_disabled() and 'Export is off' in q.inner_text('#eof-noexport'),'export off with reason'); cx.close()
+    # unit menu reads like the output
+    opts=pg.eval_on_selector_all('#eof-unit option','a=>a.map(o=>o.textContent)'); ok(opts==['per dozen','each','per lb','per bunch','per bag','per jar','my own words'],'unit labels')
     ok(not errs,'no page errors %s'%errs[:3]); ok(not dialogs,'no dialogs')
     b.close()
 print('checks',n,'failed',len(bad)); sys.exit(1 if bad else 0)

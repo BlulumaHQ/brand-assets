@@ -74,7 +74,7 @@ with sync_playwright() as pw:
     pg.click('#sCancel'); pg.fill('#fTitle','ok'); pg.fill('#fDate',str(today)); wait(pg); pg.click('#sSave'); check(lis(pg)==1,'today ok')
     # other license box
     pg.select_option('#fLic','other'); check(pg.is_visible('#fLicName'),'other box'); pg.fill('#fTitle','paid'); wait(pg); pg.click('#sSave')
-    check('Missing: license name' in txt(pg,'list'),'lic name missing')
+    check('Missing: license name, needs credit (Yes or No)' in txt(pg,'list'),'lic name and credit missing')
     # projects
     wait(pg); pg.fill('#pName','  '); pg.click('#pSave'); check('name' in txt(pg,'pErr'),'empty name')
     pg.fill('#pName','Game A'); wait(pg); pg.select_option('#pSold','no'); check(st(pg)['projects'][0]['sold']=='no' and pg.input_value('#pName')=='Game A','sold applies at once, name draft kept')
@@ -84,7 +84,7 @@ with sync_playwright() as pw:
         if pg.is_enabled('#pNew'): dbl(pg,'#pNew')
     check(len(st(pg)['projects'])==5 and pg.is_disabled('#pNew'), ('five projects', len(st(pg)['projects'])))
     pg.fill('#fTitle','draft'); pg.fill('#csv','a,b'); first=str(st(pg)['projects'][0]['id']); pg.select_option('#projSel',first)
-    check(pg.input_value('#fTitle')=='' and pg.input_value('#csv')=='' and lis(pg)==2, 'switch resets drafts')
+    check(pg.input_value('#fTitle')=='' and pg.input_value('#csv')=='' and lis(pg)==2, 'other project has no drafts')
     wait(pg); pg.answer=False; pg.click('#pDel'); check(len(st(pg)['projects'])==5,'cancel delete')
     wait(pg); pg.answer=True; pg.click('#list [data-edit]'); dbl(pg,'#pDel'); check(len(st(pg)['projects'])==4 and pg.input_value('#fTitle')=='' and pg.inner_text('#formTitle')=='Add a sound' and 'its 2 sounds' in txt(pg,'msg'), ('delete project', len(st(pg)['projects']), txt(pg,'msg')))
     wait(pg); pg.click('#undo'); check(len(st(pg)['projects'])==5,'undo delete project')
@@ -114,7 +114,7 @@ with sync_playwright() as pw:
     check('Ctrl+C' in txt(pg,'copyMsg') and pg.evaluate('oTxt.selectionEnd-oTxt.selectionStart==oTxt.value.length'),'fallback')
     # two tabs
     pg2=ctx.new_page(); pg2.errs=[]; pg2.on('pageerror', lambda e: pg2.errs.append(str(e))); pg2.goto(URL); pg.fill('#fTitle','tab1 draft'); pg2.fill('#fTitle','from tab two'); pg2.click('#sSave'); pg.wait_for_timeout(300)
-    check('from tab two' in txt(pg,'list') and pg.is_disabled('#undo') and 'another tab' in txt(pg,'msg') and pg.input_value('#fTitle')=='', 'storage event')
+    check('from tab two' in txt(pg,'list') and pg.is_disabled('#undo') and 'another tab' in txt(pg,'msg') and pg.input_value('#fTitle')=='tab1 draft', 'storage event keeps draft')
     # stale tab without event
     s=st(pg); s['projects'][0]['name']='Changed Elsewhere'; pg.evaluate('([k,v])=>localStorage.setItem(k,v)',[KEY,json.dumps(s)])
     wait(pg); pg.click('#list [data-del]'); check(st(pg)==s and 'another tab' in txt(pg,'msg'),'stale write refused')
@@ -145,10 +145,42 @@ with sync_playwright() as pw:
     pg.fill('#fDate','2027-01-01'); pg.click('#sSave'); check(lis(pg)==6,'new day date accepted'); ctx.close()
     # 300 limit, with examples making room
     ctx,pg=new()
-    pg.fill('#csv','\n'.join('s%d,a,,CC0'%i for i in range(302))); pg.click('#preview'); t=txt(pg,'pre'); check('300 sounds ready to add, 2 rows skipped' in t, t[:200])
+    pg.fill('#csv','\n'.join('s%d,a,,CC0'%i for i in range(302))); pg.click('#preview'); t=txt(pg,'pre'); check('300 sounds ready to add, 2 lines will stay in the box' in t, t[:200])
     pg.click('#import'); check(lis(pg)==300 and txt(pg,'counts').startswith('300 sounds'), ('300',lis(pg)))
     pg.fill('#fTitle','one more'); wait(pg); pg.click('#sSave'); check('up to 300' in txt(pg,'sErr'),'limit msg')
     with pg.expect_download() as x: pg.click('#exp')
     wait(pg); pg.set_input_files('#impFile', x.value.path()); pg.wait_for_timeout(500); check(txt(pg,'impErr')=='' and lis(pg)==300,'big roundtrip'); ctx.close()
+    # regressions from review
+    ctx,pg=new(); box=lambda: pg.input_value('#csv')
+    bad='Bad,b,ftp://x,CC0'; good='Good,a,https://example.com/g,CC BY 9.9'
+    pg.fill('#csv','title,author,url,license\n'+good+'\n'+bad+'\nPack,,,other: Studio NC pack\n"open,x\ny,z\nw'); pg.click('#preview'); wait(pg); pg.click('#import')
+    left='title,author,url,license\n'+bad+'\n"open,x\ny,z\nw'
+    check(box()==left, ('left over', box())); t=txt(pg,'pre'); check('4 lines not added' in t and 'Lines 3 to 5 (3 lines)' in t, t)
+    l=txt(pg,'list'); check('You pasted: \u201cCC BY 9.9\u201d' in l and 'needs credit (Yes or No)' in l and 'name you typed mentions non-commercial, and you have not decided' in l, l)
+    check(st(pg)['projects'][0]['sounds'][-2]['pasted']=='CC BY 9.9','pasted saved')
+    wait(pg); pg.click('#undo'); check(box()=='title,author,url,license\n'+good+'\n'+bad+'\nPack,,,other: Studio NC pack\n"open,x\ny,z\nw', ('undo restores box', box()))
+    pg.click('#preview'); wait(pg); pg.click('#import'); pg.fill('#csv','edited'); wait(pg); pg.click('#undo'); check(box().startswith('edited\n') and good in box() and 'Studio NC pack' in box(), ('undo appends', box()))
+    # NC typed name, sold yes, unlisted all named
+    pg.select_option('#pSold','yes'); pg.fill('#fTitle','Pack'); pg.select_option('#fLic','other'); pg.fill('#fLicName','Studio NC pack'); wait(pg); pg.click('#sSave')
+    check('name you typed mentions non-commercial' in txt(pg,'list') and '1 missing info, 1 to check' in txt(pg,'counts'), txt(pg,'counts'))
+    wait(pg); pg.click('#list li:last-child [data-edit]'); pg.select_option('#fCredit','no'); wait(pg); pg.click('#sSave'); check('you answered no credit needed: Pack' in txt(pg,'outWarn'), txt(pg,'outWarn'))
+    # drafts survive project switch and another tab; name draft kept
+    first=str(st(pg)['current']); wait(pg); pg.click('#pNew'); second=str(st(pg)['current']); pg.select_option('#projSel',first)
+    pg.fill('#fTitle','my draft'); pg.fill('#csv','my box'); pg.fill('#pName','unsaved name'); pg.select_option('#projSel',second)
+    check(pg.input_value('#fTitle')=='' and box()=='','second is clean'); pg.select_option('#projSel',first)
+    check(pg.input_value('#fTitle')=='my draft' and box()=='my box' and pg.input_value('#pName')=='unsaved name','draft back')
+    pg2=ctx.new_page(); pg2.goto(URL); pg2.select_option('#projSel',second); pg2.fill('#fTitle','two'); pg2.click('#sSave'); pg.wait_for_timeout(300)
+    check(pg.input_value('#projSel')==first and pg.input_value('#fTitle')=='my draft' and box()=='my box' and pg.input_value('#pName')=='unsaved name','other tab keeps drafts')
+    wait(pg); pg.select_option('#pSold','no'); pg.click('#pSave'); check(st(pg)['projects'][0]['name']=='unsaved name','save right after sold')
+    wait(pg); pg.select_option('#pSold','yes'); pg.click('#pSave'); check('Already saved' in txt(pg,'msg'),'not silent')
+    # old backups
+    old=st(pg); 
+    for q in old['projects']:
+        for x in q['sounds']: x.pop('pasted',None); x['credit']=x['lic']=='other'
+    old['projects'][0]['sounds'][-1]['credit']=False
+    r=pg.evaluate('o=>window.__creak.checkState(o)',old); check(r['projects'][0]['sounds'][-1]['credit']=='' and r['projects'][0]['sounds'][-1]['pasted']=='','old false')
+    check(pg.evaluate('document.documentElement.scrollWidth')<=390 and not pg.errs,'390'); ctx.close()
+    for y in (1999,2150):
+        ctx,pg=new(clock=datetime.datetime(y,5,5,12)); pg.fill('#fTitle','x'); pg.click('#sSave'); pg.reload(); check(pg.is_hidden('#bad') and lis(pg)==6,('clock',y)); ctx.close()
     br.close()
 print('ui checks', n, 'failures', len(fails)); sys.exit(1 if fails else 0)

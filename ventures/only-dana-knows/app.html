@@ -36,7 +36,8 @@
 .odk .skills{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:4px 16px}
 .odk .skills label{display:block;margin:4px 0;font-weight:600}
 .odk summary{min-height:44px;padding:10px 0;cursor:pointer;color:var(--a);font-weight:600}
-.odk .hp{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0);pointer-events:none}
+.odk form{position:relative}
+.odk input.hp[type=text]{position:absolute;left:0;top:0;width:1px;height:44px;padding:0;border:0;margin:0;opacity:0;overflow:hidden;clip:rect(0 0 0 0);pointer-events:none}
 .odk-print{display:none}
 @media print{
  body.odk-printing>*:not(.odk-print){display:none!important}
@@ -54,7 +55,7 @@
  <p class="top">Early test. Free to use while we test.</p>
  <h1>Only Dana Knows</h1>
  <p>Someone is out. See which jobs nobody can do that day, and what to teach next.</p>
- <p class="mute">Your data stays in this browser only. Nothing is sent anywhere. Export a copy now and then.</p>
+ <p class="mute">The people and jobs you enter stay in this browser only and are not sent anywhere. The feedback form at the bottom is separate: it sends what you type in it to us. Export a copy now and then.</p>
  <div class="warn" id="odk-nostore" hidden role="alert"></div>
  <div class="warn" id="odk-bad" hidden role="alert">
   <p>The data saved in this browser can't be read. It has not been changed.</p>
@@ -121,7 +122,7 @@
 
   <section aria-labelledby="odk-h-data">
    <h2 id="odk-h-data">Save a copy</h2>
-   <p>Everything is kept in this browser only. Clearing browser data erases it.</p>
+   <p>Your people and jobs are kept in this browser only. Clearing browser data erases them.</p>
    <div data-slot="data"></div>
    <div class="row"><button type="button" id="odk-export">Export JSON</button></div>
    <label class="f">Import a JSON file (replaces what is here)<input type="file" id="odk-import" accept=".json,application/json"></label>
@@ -277,7 +278,7 @@ function parseDate(v){
 }
 
 /* ---------- state and storage ---------- */
-var state,lastRaw=null,badRaw=null,canStore=true,undo=[],outBy=new Map(),date=today(),picked=false,open=new Set(),editP=null,editJ=null,status=null;
+var state,lastRaw=null,badRaw=null,canStore=true,undo=[],outBy=new Map(),date=today(),picked=false,open=new Set(),editP=null,editJ=null,status=null,stashP=null,stashJ=null,autoTick=null;
 function snapshot(){return JSON.stringify(state)}
 function fields(x){return JSON.stringify([x.name,x.days,x.level,x.howto,x.where])}
 function noStore(m){var n=$('nostore');n.textContent=m;n.hidden=false}
@@ -285,7 +286,7 @@ function readRaw(){try{return localStorage.getItem(KEY)}catch(e){canStore=false;
 function load(){
  var raw=readRaw();lastRaw=raw;badRaw=null;
  if(raw===null){state=demo();
-  if(!outBy.has(date)){var p=state.people[0],d=parseDate(date);if(d&&p.days[d.w])outBy.set(date,new Set([p.id]))}
+  if(!outBy.has(date)){var p=state.people[0],d=parseDate(date);if(d&&p.days[d.w]){outBy.set(date,new Set([p.id]));autoTick=p.id}}
   return}
  try{state=clean(JSON.parse(raw))}catch(e){badRaw=raw;state={app:APP,v:1,people:[],jobs:[],skills:{}}}
 }
@@ -302,8 +303,8 @@ function stale(){
  reloadOther();return true;
 }
 function reloadOther(){
- load();undo=[];resetP();resetJ();
- status={msg:'This was changed in another tab. Now showing the newest data. Please check and try again.',slot:null};
+ load();undo=[];
+ status={msg:'This was changed in another tab. Now showing the newest data. What you were typing is still in the form. Please check and try again.',slot:null};
  render();
 }
 function commit(fn,msg,slot){
@@ -318,14 +319,13 @@ function act(fn){var t=performance.now();if(t<lockUntil)return;lockUntil=t+600;f
 function ask(m){var r=window.confirm(m);lockUntil=performance.now()+600;return r}
 function newId(c){return c+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36)}
 function hasEx(){return state.people.some(function(x){return x.ex})||state.jobs.some(function(x){return x.ex})||Object.keys(state.skills).some(function(k){return state.skills[k].ex})}
-function hasOwn(){return state.people.some(function(x){return!x.ex})||state.jobs.some(function(x){return!x.ex})}
 
 /* ---------- render ---------- */
 function names(list){return list.map(function(p){return p.name}).join(', ')}
 function outSet(){return outBy.get(date)||new Set()}
 function exTag(x){return x.ex?el('span','example',{'class':'tag'}):null}
 function lvTag(j){return el('span',LEVEL[j.level],{'class':'tag'+(j.level==='stop'?' stop':'')})}
-function mixNote(){return hasEx()&&hasOwn()?el('p','This answer still includes example data. Use "Clear example data" above to see only yours.',{'class':'note mix'}):null}
+function mixNote(){return hasEx()?el('p','This answer includes example data. "Clear example data" above removes it.',{'class':'note mix'}):null}
 function detail(r){
  var out=[];
  if(r.out.length)out.push('Can do it, but out: '+names(r.out)+'.');
@@ -346,7 +346,7 @@ function renderWho(){
   var fs=add(el('fieldset'),el('legend','Tick who is out'));
   sched.forEach(function(p){
    var c=el('input',null,{type:'checkbox','data-k':'out:'+p.id,value:p.id});c.checked=sel.has(p.id);
-   c.addEventListener('change',function(){var s=new Set(outSet());c.checked?s.add(p.id):s.delete(p.id);outBy.set(date,s);render()});
+   c.addEventListener('change',function(){if(p.id===autoTick)autoTick=null;var s=new Set(outSet());c.checked?s.add(p.id):s.delete(p.id);outBy.set(date,s);render()});
    add(fs,add(el('label',null,{'class':'ck'}),c,add(el('span',p.name),exTag(p))));
   });
   ticks.appendChild(fs);
@@ -437,10 +437,12 @@ function renderStatus(){
  var n=$('status');
  if(!status){n.hidden=true;return}
  $('msg').textContent=status.msg;
- $('undo').hidden=!undo.length;
+ $('undo').hidden=status.noUndo||!undo.length;
  n.hidden=false;
  var slot=status.slot;
- if(slot&&slot.list){var list=$(slot.list);list.insertBefore(n,list.children[slot.at]||null)}
+ var card=slot&&slot.card&&$('jobs').querySelector('[data-id="'+slot.card+'"]');
+ if(card)card.appendChild(n);
+ else if(slot&&slot.list){var list=$(slot.list);list.insertBefore(n,list.children[slot.at]||null)}
  else{var t=root.querySelector('[data-slot="'+((slot&&slot.name)||'top')+'"]');
   if(t)t.appendChild(n);else $('app').insertBefore(n,$('app').firstChild)}
 }
@@ -449,8 +451,8 @@ function render(){
  $('app').appendChild($('status'));
  $('bad').hidden=badRaw===null;$('app').hidden=badRaw!==null;
  if(badRaw!==null)return;
- if(editP&&!state.people.some(function(p){return p.id===editP.id}))resetP();
- if(editJ&&!state.jobs.some(function(p){return p.id===editJ.id}))resetJ();
+ if(editP&&!state.people.some(function(p){return p.id===editP.id}))orphanP();
+ if(editJ&&!state.jobs.some(function(p){return p.id===editJ.id}))orphanJ();
  $('demo').hidden=!hasEx();
  renderWho();renderTeach();renderOnly();renderPeople();renderJobs();renderStatus();
  if(k){var f=root.querySelector('[data-k="'+k+'"]');if(f)f.focus({preventScroll:true})}
@@ -461,13 +463,13 @@ function setSkill(pid,jid,v){
  var p=state.people.find(function(x){return x.id===pid}),j=state.jobs.find(function(x){return x.id===jid});
  if(!p||!j)return;
  if(skill(state,p,j)===v)return;
- var msg=p.name+', '+j.name+': '+SKILL[v]+'.',i=state.jobs.indexOf(j);
+ var msg=p.name+', '+j.name+': '+SKILL[v]+'.',k='[data-k="k:'+pid+':'+jid+'"]';
+ var at=function(){var e=root.querySelector(k);return e?e.getBoundingClientRect().top:null},was=at();
  var ok=commit(function(){
-  var a=state.people.find(function(x){return x.id===pid}),b=state.jobs.find(function(x){return x.id===jid});
-  a.ex=false;b.ex=false;
   if(v==='none')delete state.skills[pid+'|'+jid];else state.skills[pid+'|'+jid]={s:v,ex:false};
- },msg,{list:'jobs',at:i});
+ },msg,{card:jid});
  if(!ok)render();
+ var now=at();if(was!==null&&now!==null&&now!==was)window.scrollBy({top:now-was,behavior:'instant'});
 }
 function del(kind,id,at){
  var x=state[kind].find(function(y){return y.id===id});if(!x)return;
@@ -486,18 +488,29 @@ function dayBoxes(id){
 }
 function getDays(id){return Array.from($(id).querySelectorAll('input')).map(function(c){return c.checked})}
 function setDays(id,days){$(id).querySelectorAll('input').forEach(function(c,i){c.checked=!!days[i]})}
-function resetP(){editP=null;$('pform').reset();$('perr').textContent='';$('ptitle').textContent='Add a person';$('psave').textContent='Add person';$('pcancel').hidden=true}
-function resetJ(){editJ=null;$('jform').reset();$('jerr').textContent='';$('jtitle').textContent='Add a job';$('jsave').textContent='Add job';$('jcancel').hidden=true}
+function readP(){return{name:$('pname').value,days:getDays('pdays')}}
+function readJ(){return{name:$('jname').value,days:getDays('jdays'),level:$('jlevel').value,how:$('jhow').value,where:$('jwhere').value}}
+function writeP(d){$('pname').value=d.name;setDays('pdays',d.days)}
+function writeJ(d){$('jname').value=d.name;setDays('jdays',d.days);$('jlevel').value=d.level;$('jhow').value=d.how;$('jwhere').value=d.where}
+function addModeP(){editP=null;$('ptitle').textContent='Add a person';$('psave').textContent='Add person';$('pcancel').hidden=true}
+function addModeJ(){editJ=null;$('jtitle').textContent='Add a job';$('jsave').textContent='Add job';$('jcancel').hidden=true}
+/* a half-typed new entry is set aside while something else is edited, then put back */
+function resetP(){addModeP();$('pform').reset();$('perr').textContent='';if(stashP){writeP(stashP);stashP=null}}
+function resetJ(){addModeJ();$('jform').reset();$('jerr').textContent='';if(stashJ){writeJ(stashJ);stashJ=null}}
+function orphanP(){addModeP();$('pcancel').hidden=false;$('perr').textContent='The person you were editing is no longer here. What you typed is kept as a new person: press Add person to save it, or Cancel to drop it.'}
+function orphanJ(){addModeJ();$('jcancel').hidden=false;$('jerr').textContent='The job you were editing is no longer here. What you typed is kept as a new job: press Add job to save it, or Cancel to drop it.'}
 function startP(id){
  var p=state.people.find(function(x){return x.id===id});if(!p)return;
- resetP();editP={id:id,was:fields(p)};
- $('pname').value=p.name;setDays('pdays',p.days);
+ var d=readP();if(!editP&&(d.name||d.days.indexOf(true)>=0))stashP=d;
+ $('perr').textContent='';editP={id:id,was:fields(p)};
+ writeP(p);
  $('ptitle').textContent='Edit '+p.name;$('psave').textContent='Save person';$('pcancel').hidden=false;$('pname').focus();
 }
 function startJ(id){
  var j=state.jobs.find(function(x){return x.id===id});if(!j)return;
- resetJ();editJ={id:id,was:fields(j)};
- $('jname').value=j.name;setDays('jdays',j.days);$('jlevel').value=j.level;$('jhow').value=j.howto;$('jwhere').value=j.where;
+ var d=readJ();if(!editJ&&(d.name||d.how||d.where||d.days.indexOf(true)>=0))stashJ=d;
+ $('jerr').textContent='';editJ={id:id,was:fields(j)};
+ writeJ({name:j.name,days:j.days,level:j.level,how:j.howto,where:j.where});
  $('jtitle').textContent='Edit '+j.name;$('jsave').textContent='Save job';$('jcancel').hidden=false;$('jname').focus();
 }
 function nameError(list,name,max,id,what){
@@ -510,32 +523,35 @@ $('pform').addEventListener('submit',function(e){e.preventDefault();act(function
  if(stale())return;
  var err=$('perr'),name=oneLine($('pname').value),days=getDays('pdays'),id=editP&&editP.id;
  var cur=id&&state.people.find(function(x){return x.id===id});
+ if(id&&!cur){orphanP();return}
  var m=nameError(state.people,name,30,id,'person');
  if(!m&&!id&&state.people.length>=15)m='You already have 15 people, which is the limit.';
- if(!m&&id&&(!cur||fields(cur)!==editP.was))m='This person changed since you pressed Edit. Press Cancel, then Edit again.';
+ if(!m&&id&&fields(cur)!==editP.was){editP.was=fields(cur);m='This person changed since you pressed Edit. Press Save again to use what is in the form, or Cancel to keep the newer one.'}
  err.textContent=m;if(m)return;
  var at=id?state.people.indexOf(cur):state.people.length;
- if(id&&cur.name===name&&String(cur.days)===String(days)){resetP();status={msg:'Nothing changed.',slot:{name:'people'}};undoHide();return}
+ if(id&&cur.name===name&&String(cur.days)===String(days)){resetP();status={msg:'Nothing changed.',slot:{name:'people'},noUndo:true};renderStatus();return}
+ if(days.indexOf(true)<0&&!ask(name+' has no work days ticked, so they will never count as here. Save anyway?'))return;
+ if(id&&cur.ex&&cur.name!==name&&autoTick===id){autoTick=null;outBy.forEach(function(set){set.delete(id)})}
  resetP();
  commit(function(){
   if(id){var p=state.people.find(function(x){return x.id===id});p.name=name;p.days=days;p.ex=false}
   else state.people.push({id:newId('p'),name:name,days:days,ex:false});
  },(id?'Saved ':'Added ')+name+'.',{list:'people',at:at+1});
 })});
-function undoHide(){renderStatus();$('undo').hidden=true}
 $('jform').addEventListener('submit',function(e){e.preventDefault();act(function(){
  if(stale())return;
  var err=$('jerr'),name=oneLine($('jname').value),days=getDays('jdays'),level=$('jlevel').value,how=lines($('jhow').value),where=oneLine($('jwhere').value),id=editJ&&editJ.id;
  var cur=id&&state.jobs.find(function(x){return x.id===id});
+ if(id&&!cur){orphanJ();return}
  var m=nameError(state.jobs,name,60,id,'job');
  if(!m&&days.indexOf(true)<0)m='Tick at least one day.';
  if(!m&&len(how)>2000)m='The how-to can be 2000 characters at most. This one is '+len(how)+'.';
  if(!m&&len(where)>120)m='"Where things are" can be 120 characters at most. This one is '+len(where)+'.';
  if(!m&&!id&&state.jobs.length>=60)m='You already have 60 jobs, which is the limit.';
- if(!m&&id&&(!cur||fields(cur)!==editJ.was))m='This job changed since you pressed Edit. Press Cancel, then Edit again.';
+ if(!m&&id&&fields(cur)!==editJ.was){editJ.was=fields(cur);m='This job changed since you pressed Edit. Press Save again to use what is in the form, or Cancel to keep the newer one.'}
  err.textContent=m;if(m)return;
  var at=id?state.jobs.indexOf(cur):state.jobs.length;
- if(id&&cur.name===name&&String(cur.days)===String(days)&&cur.level===level&&cur.howto===how&&cur.where===where){resetJ();status={msg:'Nothing changed.',slot:{name:'jobs'}};undoHide();return}
+ if(id&&cur.name===name&&String(cur.days)===String(days)&&cur.level===level&&cur.howto===how&&cur.where===where){resetJ();status={msg:'Nothing changed.',slot:{name:'jobs'},noUndo:true};renderStatus();return}
  resetJ();
  commit(function(){
   var f={name:name,days:days,level:level,howto:how,where:where,ex:false};
@@ -547,19 +563,24 @@ $('pcancel').addEventListener('click',resetP);
 $('jcancel').addEventListener('click',resetJ);
 $('undo').addEventListener('click',function(){act(function(){
  if(stale()||!undo.length)return;
- var u=undo.pop();state=clean(JSON.parse(u.before));resetP();resetJ();
+ var u=undo.pop();state=clean(JSON.parse(u.before));
  save();status={msg:'Undone: '+u.label+(undo.length?' ('+plural(undo.length,'more change')+' can be undone.)':''),slot:status&&status.slot};render();
 })});
 $('clear').addEventListener('click',function(){act(function(){
  var np=state.people.filter(function(x){return x.ex}).length,nj=state.jobs.filter(function(x){return x.ex}).length;
  var gone={};state.people.concat(state.jobs).forEach(function(x){if(x.ex)gone[x.id]=1});
- var keys=Object.keys(state.skills).filter(function(k){var a=k.split('|');return state.skills[k].ex||gone[a[0]]||gone[a[1]]});
- resetP();resetJ();
+ var keys=[],seeded=0,kept=0,mine=0;
+ Object.keys(state.skills).forEach(function(k){
+  var a=k.split('|'),x=state.skills[k],lost=gone[a[0]]||gone[a[1]];
+  if(x.ex||lost){keys.push(k);if(!x.ex)mine++;else if(!lost)kept++;else seeded++}
+ });
  commit(function(){
   state.people=state.people.filter(function(x){return!x.ex});
   state.jobs=state.jobs.filter(function(x){return!x.ex});
   keys.forEach(function(k){delete state.skills[k]});
- },'Cleared example data: '+np+(np===1?' person':' people')+', '+plural(nj,'job')+' and '+plural(keys.length,'skill mark')+'.',null);
+ },'Cleared example data: '+np+(np===1?' person':' people')+', '+plural(nj,'job')+' and '+plural(keys.length,'skill mark')+'.'+
+  (kept?' '+plural(kept,'example mark')+' between people and jobs you kept '+(kept===1?'was':'were')+' removed too.':'')+
+  (mine?' '+plural(mine,'mark')+' you set on an example person or job went with it.':'')+' Undo brings them back.',null);
 })});
 function download(name,text){
  var a=el('a',null,{download:name});a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));
@@ -589,7 +610,6 @@ $('import').addEventListener('change',function(){
   act(function(){
    if(stale())return;
    if(!ask('Replace what is here ('+state.people.length+' people, '+state.jobs.length+' jobs) with the file ('+next.people.length+' people, '+next.jobs.length+' jobs)? You can undo this.'))return;
-   resetP();resetJ();
    commit(function(){state=next;outBy.clear()},'Imported the file: '+next.people.length+' people, '+next.jobs.length+' jobs.',{name:'data'});
   });
  };

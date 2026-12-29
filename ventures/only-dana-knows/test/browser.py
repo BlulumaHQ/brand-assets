@@ -39,24 +39,24 @@ with sync_playwright() as p:
     check(pg.is_visible('#odk-demo'),'example banner'); check('example' in txt(pg,'#odk-people'),'example tags')
     check(data(pg) is None,'example not saved until touched'); check(pg.input_value('#odk-date')=='2026-12-29','today local')
     a=txt(pg,'#odk-answer'); check('Nobody can do: 3. One person can do: 2. Two or more: 0.' in a,'example answer')
-    check('mixes' not in a and 'still includes' not in a,'no mix note on pure example')
+    check('includes example data' in a,'answer labelled on pure example')
     pg.reload(); check(pg.is_visible('#odk-demo'),'example survives reload')
     # add own -> mix note
-    addP(pg,'Marta'); check('still includes example data' in txt(pg,'#odk-answer'),'mix note')
-    # touching example: set mark between example person and job makes both user's
+    addP(pg,'Marta'); check('includes example data' in txt(pg,'#odk-answer'),'mix note')
+    # a mark is the user's; the example person and job stay examples
     pg.locator('[data-id=jdry] summary').click(); wait(pg)
     pg.locator('[data-k="k:pluis:jdry"]').select_option('learning')
-    d=data(pg); check(not next(x for x in d['people'] if x['id']=='pluis')['ex'] and not next(x for x in d['jobs'] if x['id']=='jdry')['ex'],'touched not example')
+    d=data(pg); check(next(x for x in d['people'] if x['id']=='pluis')['ex'] and next(x for x in d['jobs'] if x['id']=='jdry')['ex'],'mark does not adopt person or job')
     check(d['skills']['pluis|jdry']=={'s':'learning','ex':False},'mark stored')
     check(pg.locator('[data-id=jdry] details').evaluate('e=>e.open'),'details stay open')
     # edit example person
     wait(pg); btn(pg,'Edit Priya').click(); wait(pg); pg.locator('#odk-pdays input').nth(1).check(); pg.click('#odk-psave')
     check('Priya' in txt(pg,'#odk-ticks') and 'Not scheduled' not in txt(pg,'#odk-ticks'),'days edit updates answer')
     clear(pg); d=data(pg)
-    check(sorted(x['name'] for x in d['people'])==['Luis','Marta','Priya'],'clear keeps touched+added people')
-    check([x['name'] for x in d['jobs']]==['Bathe and dry dogs'],'clear keeps touched job')
-    check(d['skills']=={'pluis|jdry':{'s':'learning','ex':False}},'no fictional marks remain')
-    check(not pg.is_visible('#odk-demo'),'banner gone'); check('example' not in txt(pg,'#odk-app').replace('Cleared example data',''),'no example text left')
+    check(sorted(x['name'] for x in d['people'])==['Marta','Priya'],'clear keeps edited+added people')
+    check(d['jobs']==[],'clear removes example jobs')
+    check(d['skills']=={},'no fictional marks remain'); check('1 mark you set on an example person or job went with it' in txt(pg,'#odk-msg'),'clear says what went: '+txt(pg,'#odk-msg'))
+    check(not pg.is_visible('#odk-demo'),'banner gone'); check(pg.locator('#odk-app .tag:text-is("example")').count()==0 and pg.locator('#odk-app .mix').count()==0,'no example labels left')
     wait(pg); pg.click('#odk-undo'); check(pg.is_visible('#odk-demo') and len(data(pg)['people'])==4,'undo clear')
     c.close()
     # --- selection, delete, undo ---
@@ -80,7 +80,7 @@ with sync_playwright() as p:
     addJ(pg,'J4'); wait(pg); pg.click('#odk-undo'); check(names(pg,'jobs')==['J1','J2','J3'] and txt(pg,'#odk-msg').startswith('Undone: Added J4.'),'new action then undo')
     # delete item being edited: form resets
     wait(pg); btn(pg,'Edit Ben').click(); pg.fill('#odk-pname','Benny'); wait(pg); btn(pg,'Delete Ben').click()
-    check(pg.input_value('#odk-pname')=='' and txt(pg,'#odk-psave')=='Add person','draft cleared on delete')
+    check(pg.input_value('#odk-pname')=='Benny' and txt(pg,'#odk-psave')=='Add person' and 'no longer here' in txt(pg,'#odk-perr'),'draft moved to add form on delete'); wait(pg); pg.click('#odk-pcancel'); check(pg.input_value('#odk-pname')=='','cancel drops moved draft')
     wait(pg); pg.click('#odk-undo')
     # --- double click on every data button ---
     def double(loc):
@@ -159,8 +159,60 @@ with sync_playwright() as p:
     check(not pg2.is_visible('#odk-undo'),'no undo across tabs')
     addP(pg2,'Two'); pg.wait_for_timeout(200); check(names(pg,'people')==['One','Two'],'no overwrite'); check(not pg.is_visible('#odk-undo'),'tab1 undo dropped')
     wait(pg); btn(pg,'Edit One').click(); pg.fill('#odk-pname','Uno'); wait(pg2); btn(pg2,'Edit One').click(); wait(pg2); pg2.fill('#odk-pname','Ein'); pg2.click('#odk-psave'); pg.wait_for_timeout(200)
-    check(names(pg,'people')==['Ein','Two'] and txt(pg,'#odk-psave')=='Add person','stale edit reset')
+    check(names(pg,'people')==['Ein','Two'] and pg.input_value('#odk-pname')=='Uno' and txt(pg,'#odk-psave')=='Save person','stale edit keeps draft')
+    wait(pg); pg.click('#odk-psave'); check('changed since' in txt(pg,'#odk-perr') and names(pg,'people')[0]=='Ein','first save warns')
+    wait(pg); pg.click('#odk-psave'); check(names(pg,'people')[0]=='Uno','second save applies')
     c.close()
+    # --- regressions from acceptance review ---
+    for w in (390,360,1440):
+        for doctype in (False,True):
+            c=b.new_context(viewport={'width':w,'height':844}); pg=c.new_page(); f=TMP/f'w{doctype}.html'
+            f.write_text(('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><body style="margin:0">' if doctype else '<meta charset="utf-8">')+pathlib.Path(__file__).parent.parent.joinpath('app.html').read_text())
+            pg.goto(f.as_uri()); sw=pg.evaluate('document.documentElement.scrollWidth'); check(sw==w,f'scrollWidth {w} doctype={doctype}: {sw}'); c.close()
+    # one example mark changed, then clear
+    c,pg=ctx(); pg.locator('[data-id=jopen] summary').click(); wait(pg); pg.locator('[data-k="k:ppriya:jopen"]').select_option('can'); clear(pg)
+    d=data(pg); check(d['people']==[] and d['jobs']==[] and d['skills']=={},'one mark does not keep Priya or Open the shop')
+    wait(pg); pg.click('#odk-undo'); check(len(data(pg)['people'])==3 and data(pg)['skills']['ppriya|jopen']=={'s':'can','ex':False},'undo brings back'); c.close()
+    # rename Dana to Amy
+    c,pg=ctx(clock=datetime.datetime(2026,12,29,20,0,tzinfo=datetime.timezone.utc))
+    check(pg.locator('#odk-ticks input:checked').count()==1,'default tick'); wait(pg); btn(pg,'Edit Dana').click(); pg.fill('#odk-pname','Amy'); wait(pg); pg.click('#odk-psave')
+    check(pg.locator('#odk-ticks input:checked').count()==0,'rename drops default tick')
+    addJ(pg,'Mine'); pg.locator('#odk-jobs summary').last.click(); j=data(pg)['jobs'][-1]['id']; wait(pg); pg.locator(f'[data-k="k:pdana:{j}"]').select_option('can')
+    wait(pg); btn(pg,'Edit Open the shop').click(); pg.fill('#odk-jwhere','Hook'); wait(pg); pg.click('#odk-jsave')
+    check('includes example data' in txt(pg,'#odk-answer'),'still labelled'); clear(pg); d=data(pg)
+    check([x['name'] for x in d['people']]==['Amy'] and [x['name'] for x in d['jobs']]==['Open the shop','Mine'],'kept Amy and edited job')
+    check(d['skills']=={f'pdana|{j}':{'s':'can','ex':False}},'kept own mark only')
+    check('1 example mark between people and jobs you kept was removed too' in txt(pg,'#odk-msg'),'says removed: '+txt(pg,'#odk-msg'))
+    check('includes example' not in txt(pg,'#odk-app').replace('Cleared example data',''),'label gone'); c.close()
+    # drafts survive undo, clear, import, other tab
+    def fill(pg):
+        pg.fill('#odk-pname','Draft P'); pg.locator('#odk-pdays input').nth(2).check(); pg.fill('#odk-jname','Draft J'); pg.fill('#odk-jhow','step one'); pg.locator('#odk-jdays input').nth(3).check(); pg.fill('#odk-jwhere','there')
+    def kept(pg): return pg.input_value('#odk-pname')=='Draft P' and pg.locator('#odk-pdays input').nth(2).is_checked() and pg.input_value('#odk-jname')=='Draft J' and pg.input_value('#odk-jhow')=='step one' and pg.locator('#odk-jdays input').nth(3).is_checked() and pg.input_value('#odk-jwhere')=='there'
+    c,pg=ctx(); fill(pg); clear(pg); check(kept(pg),'add draft after clear'); wait(pg); pg.click('#odk-undo'); check(kept(pg),'add draft after undo')
+    with pg.expect_download() as dl: pg.click('#odk-export')
+    g=TMP/'g.json'; dl.value.save_as(g); wait(pg); pg.set_input_files('#odk-import',str(g)); pg.wait_for_timeout(200); check(kept(pg),'add draft after import')
+    pg2=c.new_page(); pg2.goto(APP); addP(pg2,'Other'); pg.wait_for_timeout(200); check(kept(pg) and 'Other' in txt(pg,'#odk-people'),'add draft after other tab')
+    # editing: add draft set aside and returned
+    wait(pg); btn(pg,'Edit Open the shop').click(); pg.fill('#odk-jhow','edited how'); wait(pg); pg.click('#odk-jcancel'); check(pg.input_value('#odk-jname')=='Draft J' and pg.input_value('#odk-jhow')=='step one','add draft back after cancel')
+    wait(pg); btn(pg,'Edit Open the shop').click(); pg.fill('#odk-jhow','edited how'); clear(pg)
+    check(pg.input_value('#odk-jhow')=='edited how' and pg.input_value('#odk-jname')=='Open the shop' and txt(pg,'#odk-jsave')=='Add job' and 'no longer here' in txt(pg,'#odk-jerr'),'edit draft moved after clear')
+    wait(pg); pg.click('#odk-jsave'); check(names(pg,'jobs')==['Open the shop'] and pg.input_value('#odk-jname')=='Draft J','moved draft saves, add draft returns')
+    wait(pg); btn(pg,'Edit Open the shop').click(); pg.fill('#odk-jhow','typing'); wait(pg2); btn(pg2,'Delete Open the shop').click(); pg.wait_for_timeout(200)
+    check(pg.input_value('#odk-jhow')=='typing' and 'no longer here' in txt(pg,'#odk-jerr'),'edit draft after other tab delete')
+    wait(pg); pg.click('#odk-jcancel'); addJ(pg,'Temp'); wait(pg); btn(pg,'Edit Temp').click(); pg.fill('#odk-jhow','mid'); wait(pg); pg.click('#odk-undo')
+    check(pg.input_value('#odk-jhow')=='mid' and 'no longer here' in txt(pg,'#odk-jerr'),'edit draft after undo'); c.close()
+    # the select in use does not move
+    for w in (390,1440):
+        c,pg=ctx(w); pg.locator('#odk-jobs summary').nth(1).click()
+        for pid,v in [('pluis','can'),('pluis','none'),('ppriya','can'),('pdana','none')]:
+            wait(pg); sel=pg.locator(f'[data-k="k:{pid}:jcard"]'); sel.evaluate("e=>e.scrollIntoView({block:'center'})"); y=sel.bounding_box()['y']; sel.select_option(v); y2=sel.bounding_box()['y']
+            check(abs(y2-y)<=1,f'select stays {w} {pid} {v}: {y}->{y2}')
+        c.close()
+    # no work days asks; "Nothing changed." has no Undo
+    c,pg=ctx(); dialogs.clear(); addP(pg,'Zed',()); check(any('no work days' in m for m in dialogs) and 'Zed' in names(pg,'people'),'asks, accept saves')
+    wait(pg); btn(pg,'Edit Zed').click(); wait(pg); pg.click('#odk-psave'); check(txt(pg,'#odk-msg')=='Nothing changed.' and not pg.is_visible('#odk-undo'),'no undo')
+    pg.locator('#odk-ticks input').last.click(); check(not pg.is_visible('#odk-undo'),'no undo after rerender'); c.close()
+    c=b.new_context(); pg=c.new_page(); pg.on('dialog',lambda d:d.dismiss()); pg.goto(APP); addP(pg,'Zed',()); check(data(pg) is None and pg.input_value('#odk-pname')=='Zed','decline keeps draft, saves nothing'); c.close()
     # --- corrupt storage ---
     c,pg=ctx(); pg.evaluate(f"localStorage.setItem('{K}','{{broken')"); pg.reload()
     check(pg.is_visible('#odk-bad') and not pg.is_visible('#odk-app'),'bad data shown')

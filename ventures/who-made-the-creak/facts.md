@@ -36,7 +36,10 @@
 - CC BY 4.0/3.0、BY-NC 4.0/3.0、Sampling+ 1.0：缺 title、author、source URL 任一項是 Missing info。I don't know yet 一律未完成。
 - BY-NC：Yes 和 Not sure 標 Check before you sell（措辭不同）；No 只留提示。Sampling+ 一律標 Check。
 - CC0 不要求署名；預設一起感謝（可關），沒填作者的 CC0 不列並在畫面點名。
-- My own 不列；Bought/other 要填授權名稱，勾 needs credit 才列。
+- My own 不列；Bought/other 要填授權名稱並回答 needs credit（Yes / No / Not answered，預設未回答＝Missing info），答 Yes 才列。授權名稱寫到 NC / non-commercial 而遊戲要賣，同樣提醒。
+- 沒列入名單的一律點名。認不出的授權原文保留並顯示。
+- 「會賣嗎」包含廣告、內購、贊助、替公司做。
+- 批次貼上支援逗號或 Tab、表頭任意欄序；沒加進去的列留在輸入框。
 - 缺資料的不列入名單，畫面上方寫幾筆、哪幾筆。
 - 重複：同來源網址或同檔名，只提示不刪。
 
@@ -52,6 +55,7 @@
 - NonCommercial 定義："NonCommercial means not primarily intended for or directed towards commercial advantage or monetary compensation."（[BY-NC 4.0 legal code](https://creativecommons.org/licenses/by-nc/4.0/legalcode.en)）
 - BY-NC 3.0："primarily intended for or directed toward commercial advantage or private monetary compensation"（[BY-NC 3.0 legal code](https://creativecommons.org/licenses/by-nc/3.0/legalcode.en)，是被禁止的用途）
 - CC0："for any purpose whatsoever, including without limitation commercial, advertising or promotional purposes"（[CC0 legal code](https://creativecommons.org/publicdomain/zero/1.0/legalcode.en)）
+- Sampling+ 衍生作品限 "good-faith partial or recombined usage"、"highly transformative"（同一 legal code）；原音原樣散布限非商業（"primarily intended for or directed toward commercial advantage or private monetary compensation" 的用途不行）。
 - Sampling+："All advertising and promotional uses are excluded from the above rights."（[Sampling+ 1.0 legal code](https://creativecommons.org/licenses/sampling+/1.0/legalcode)；例外是宣傳自己做出的衍生作品和作者身分。此授權 2011-09-12 已停用）
 
 Freesound（[FAQ](https://freesound.org/help/faq)）：
@@ -62,7 +66,7 @@ Freesound（[FAQ](https://freesound.org/help/faq)）：
 - 使用者的顧慮（論壇原句）："I don't want to open myself up for any chance of a lawsuit, even if it's small,"
 
 產品本身的功能（可直接寫）：
-- 一行一個音效批次貼上，先預覽，錯的行寫行號和原因。
+- 一行一個音效批次貼上，先預覽，錯的行寫行號和原因，沒加進去的留在輸入框。
 - 認不出的授權文字或沒寫版本，設成 I don't know yet，不猜版本。
 - 列出每筆缺哪幾欄；一鍵複製或下載三種名單。
 - 匯出/匯入 JSON 備份；可多步復原。

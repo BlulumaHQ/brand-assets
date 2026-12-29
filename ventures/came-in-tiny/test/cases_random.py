@@ -23,7 +23,7 @@ def gen(i,r):
     c={'i':i,'kind':r.choice(['geo','geo','check'])}
     p=r.choice(['','','svg:'])
     wu=r.choice(['','px','in','cm','mm','pt','pc','%','none','em'])
-    hu=wu if r.random()<0.8 else r.choice(['','px','in','cm','mm','pt','pc','none','%'])
+    hu=wu if r.random()<0.6 else r.choice(['','px','in','cm','mm','pt','pc','none','%'])
     has_vb=r.random()<0.7
     # viewBox in user units, possibly negative origin
     vx=r.choice([0,0,r.uniform(-500,500)]); vy=r.choice([0,0,r.uniform(-500,500)])
@@ -114,7 +114,7 @@ def gen(i,r):
             else: body.append(t('g','fill="%s"'%col,t('rect',xy))); colors.add(col)
         if css: defs.insert(0,t('style','',''.join(css)))
     # dangerous content, which must disappear
-    bad=r.sample(['script','onload','onclick','fo','alink','img','styleurl','import','pi','use','anim','cssesc'],r.choice([0,0,1,3,6]))
+    bad=r.sample(['script','onload','onclick','fo','alink','img','styleurl','import','pi','use','anim','cssesc','importsemi','importsemi'],r.choice([0,0,1,3,6]))
     danger=[]; rootx=''; pi=''
     if 'script' in bad: danger.append(t('script','','alert("evil.example")'))
     if 'onload' in bad: rootx+=' onload="alert(&quot;evil.example&quot;)"'
@@ -127,6 +127,7 @@ def gen(i,r):
     if 'pi' in bad: pi='<?xml-stylesheet href="http://evil.example/s.css" type="text/css"?>'
     if 'use' in bad: danger.append(t('use','href="http://evil.example/e.svg#a"'))
     if 'anim' in bad: danger.append(t('a','href="#z"','<%sset attributeName="href" to="javascript:evil.example()"/>'%p))
+    if 'importsemi' in bad: danger.append(t('style','',r.choice(["@import url('http://evil.example/css?family=Lato:wght@400;700');",'@import url(http://evil.example/a;b);','@IMPORT "http://evil.example/x;y" screen;',"/* @import url('a;b'); */@import url(\"http://evil.example/;\") layer(x);"])+'rect{stroke-miterlimit:3}'))
     if 'cssesc' in bad: danger.append(t('style','','.zz{fill:u\\72l(http://evil.example/f)}'))
     c['bad']=bad
     attrs=['xmlns%s="%s"'%(':svg' if p else '',S)]
@@ -185,8 +186,11 @@ def canon(el,orig,root=True):
             elif 'evil.example' in v: at[k]=re.sub(r"url\([^)]*evil\.example[^)]*\)",'none',v)
     text=(el.text or '').strip()
     if local=='style' and orig:
-        text=re.sub(r'@import[^;]*;','',text); 
-        if 'evil.example' in text: text='.zz{fill:none}'
+        if 'rect{stroke-miterlimit:3}' in text: text=('/* @import url(\'a;b\'); */' if text.startswith('/*') else '')+'rect{stroke-miterlimit:3}'
+        else:
+            text=re.sub(r'@import[^;]*;','',text)
+            if 'evil.example' in text: text='.zz{fill:none}'
+    if local=='style': text=re.sub(r'/\*.*?\*/','',text,flags=re.S).strip()
     return (el.tag,sorted(at.items()),text,kids)
 
 def render(data,w,h):
@@ -201,7 +205,7 @@ def check(cond,c,msg):
     stats['numbers']+=1
     if not cond: fails.append((c['i'],msg))
 
-wrap=HERE/'_page.html'
+wrap=HERE/('_page%d.html'%SEED)
 wrap.write_text('<!doctype html><meta charset="utf-8"><body>'+(HERE.parent/'app.html').read_text())
 with sync_playwright() as pw:
     b=pw.chromium.launch(args=['--no-sandbox'])
@@ -255,7 +259,14 @@ with sync_playwright() as pw:
                     if m:
                         for g,w in zip(map(float,m.groups()),(bw*sx,bh*sy)):
                             check(abs(g-w)<=0.011+0.003*max(bw*sx,bh*sy),c,'art size shown %s want %.4f'%(m.groups(),w))
+            if c['kind']!='geo': artar=None
             ar=artar if mode=='art' else e['at96'][0]/e['at96'][1] if mode=='canvas' else None
+            mixed=bool(e['W']) and bool(e['W'][1])!=bool(e['H'][1])
+            if mixed:
+                stats['mixed']=stats.get('mixed',0)+1
+                if c['out']=='72':
+                    s72=mapping(dict(c,exp=dict(e,at96=e['at72'])))
+                    ar=bw*s72[0]/(bh*s72[1]) if mode=='art' else e['at72'][0]/e['at72'][1]
             if mode=='art' and c['kind']!='geo': ar=None
             out=c['out']; bid={'in':'#cit-dl','72':'#cit-dl72','96':'#cit-dl96'}[out]
             if pg.is_disabled(bid):
@@ -278,6 +289,12 @@ with sync_playwright() as pw:
             shown=pg.text_content('#cit-out')
             m=re.search(r'New size: ([\d.e+-]+) in wide \u00d7 ([\d.e+-]+) in tall \(([\d.e+-]+) \u00d7 ([\d.e+-]+) cm\)',shown)
             check(bool(m),c,'no new size text '+shown)
+            if mixed and out=='72':
+                # "New size" is the inches/96 shape; the 72 button's own size is stated in the note
+                n72=re.search(r'72 button makes ([\d.e+-]+) in wide \u00d7 ([\d.e+-]+) in tall',shown)
+                check(bool(n72),c,'no 72 size stated '+shown)
+                for g,w in zip(map(float,n72.groups()),(W,H)): check(abs(g-w)<=0.0101,c,'72 note %s vs file %s'%(g,w))
+                m=None
             if m:
                 for g,w in zip(map(float,m.groups()),(W,H,W*2.54,H*2.54)): check(abs(g-w)<=0.0101,c,'shown %s vs file %s'%(g,w))
             fn=d.suggested_filename
@@ -303,7 +320,7 @@ with sync_playwright() as pw:
                 probe=data.replace(re.search(rb'<(?:svg:)?svg[^>]*>',data)[0],re.sub(rb' width="[^"]*"',b' width="%d"'%pw_,re.sub(rb' height="[^"]*"',b' height="%d"'%ph_,re.search(rb'<(?:svg:)?svg[^>]*>',data)[0])))
                 im=render(probe,pw_,ph_); box=im.getchannel('A').point(lambda a:255 if a>40 else 0).getbbox(); stats['artrender']+=1
                 check(box and box[0]<=3 and box[1]<=3 and box[2]>=im.width-3 and box[3]>=im.height-3,c,'ink does not fill trimmed page %s of %s'%(box,im.size))
-            if mode=='canvas' and not c['bad'] and 0.1<e['at96'][0]/e['at96'][1]<10:
+            if mode=='canvas' and set(c['bad'])<={'importsemi','script','onload','pi'} and 0.1<e['at96'][0]/e['at96'][1]<10:
                 a96=e['at96'][0]/e['at96'][1]; pw_,ph_=(300,round(300/a96)) if a96>=1 else (round(300*a96),300)
                 def sized(raw,enc):
                     s=raw.decode(enc)

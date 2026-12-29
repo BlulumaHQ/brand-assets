@@ -136,8 +136,8 @@ body *{visibility:hidden}
 </div>
 <script>
 (function(){
-var KEY='bothbowls.v2',$=function(i){return document.getElementById(i)},root=$('bb');
-var S,view='log',dayOff=0,editing=null,saveBroken=false,seq=0,shownDay=null,flash='';
+var KEY='bothbowls.v3',OLD=['bothbowls.v2','bothbowls.v1'],$=function(i){return document.getElementById(i)},root=$('bb');
+var S,view='log',dayOff=0,editing=null,saveBroken=false,seq=0,shownDay=null,flash='',drafts={};
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function uid(){return Date.now().toString(36)+(seq++).toString(36)+Math.random().toString(36).slice(2,6)}
 function pad(n){return (n<10?'0':'')+n}
@@ -157,11 +157,11 @@ function norm(s){return s.trim().toLowerCase().replace(/\s+/g,' ')}
 var FOOD={with:'With food',without:'Without food',either:'With or without food'};
 
 /* ---------- data ---------- */
-function blank(){return {v:2,demo:false,people:['Person 1','Person 2'],me:0,dogs:[{id:'d1',name:'Dog 1',meds:[]},{id:'d2',name:'Dog 2',meds:[]}],log:[],notes:[]}}
+function blank(){return {v:3,demo:false,people:['Person 1','Person 2'],me:0,dogs:[{id:'d1',name:'Dog 1',meds:[]},{id:'d2',name:'Dog 2',meds:[]}],log:[],notes:[]}}
 function demo(){
  var now=new Date(),s=blank();s.demo=true;s.people=['Sam','Alex'];
  var from=addDays(now,-20);from.setHours(0,0,0,0);
- function med(id,name,amount,times,food,per,left){return {id:id,name:name,amount:amount,food:food,per:per,count:{n:left,at:now.getTime()},removed:false,sched:[{set:from.getTime(),times:times}]}}
+ function med(id,name,amount,times,food,per,left){return {id:id,name:name,amount:amount,food:food,per:per,count:{n:left,at:now.getTime(),id:'demo'+id},removed:false,sched:[{set:from.getTime(),times:times}]}}
  s.dogs[0].name='Biscuit';s.dogs[0].meds=[med('m1','Morning tablet','1 tablet (demo label)',['07:30'],'with',1,9),med('m2','Joint chew','1 chew (demo label)',['07:30','19:30'],'either',1,22)];
  s.dogs[1].name='Moose';s.dogs[1].meds=[med('m3','Evening tablet','half a tablet (demo label)',['19:00'],'with',0.5,6),med('m4','Joint chew','1 chew (demo label)',['07:30'],'either',1,14)];
  for(var k=20;k>=0;k--){var day=iso(addDays(now,-k));s.dogs.forEach(function(g){g.meds.forEach(function(m){m.sched[0].times.forEach(function(t,i){
@@ -169,7 +169,7 @@ function demo(){
   if(k===0&&(when>now.getTime()||m.id==='m4'))return;
   if(m.id==='m2'&&k===3&&i===1)return;
   var skip=(m.id==='m2'&&k===6&&i===1)||(m.id==='m3'&&k===11);
-  s.log.push({id:uid(),dog:g.id,med:m.id,name:m.name,date:day,slot:t,status:skip?'skipped':'given',by:(k+i)%2?'Alex':'Sam',at:when,used:skip?0:m.per});
+  s.log.push({id:uid(),dog:g.id,med:m.id,name:m.name,date:day,slot:t,status:skip?'skipped':'given',by:(k+i)%2?'Alex':'Sam',at:when,used:skip?0:m.per,cid:''});
  })})})}
  s.notes.push({id:uid(),dog:'d1',date:iso(addDays(now,-6)),text:'Ate little at dinner',by:'Alex'},{id:uid(),dog:'d2',date:iso(addDays(now,-2)),text:'Slow on the back steps',by:'Sam'});
  return s;
@@ -177,19 +177,44 @@ function demo(){
 function str(x,n){return typeof x==='string'&&x.length<=n}
 function fin(x){return typeof x==='number'&&isFinite(x)}
 function validate(o){
- if(!o||o.v!==2||!Array.isArray(o.dogs)||o.dogs.length!==2||!Array.isArray(o.log)||!Array.isArray(o.notes)||!Array.isArray(o.people)||o.people.length!==2)return false;
+ if(!o||o.v!==3||!Array.isArray(o.dogs)||o.dogs.length!==2||!Array.isArray(o.log)||!Array.isArray(o.notes)||!Array.isArray(o.people)||o.people.length!==2)return false;
  if(!o.people.every(function(p){return str(p,30)&&p})||(o.me!==0&&o.me!==1))return false;
  var ids=/^[A-Za-z0-9]{1,40}$/;
  return o.dogs.every(function(g){return g&&ids.test(g.id)&&str(g.name,30)&&Array.isArray(g.meds)&&g.meds.length<=200&&g.meds.every(function(m){
-   return m&&ids.test(m.id)&&str(m.name,60)&&m.name&&str(m.amount,120)&&['with','without','either'].indexOf(m.food)>=0&&fin(m.per)&&m.per>0&&m.per<=20&&typeof m.removed==='boolean'&&(m.count===null||(m.count&&fin(m.count.n)&&m.count.n>=0&&m.count.n<=10000&&fin(m.count.at)))&&Array.isArray(m.sched)&&m.sched.length>=1&&m.sched.every(function(v){return v&&fin(v.set)&&Array.isArray(v.times)&&v.times.length<=4&&v.times.every(okTime)})&&(m.removed||m.sched[m.sched.length-1].times.length>=1)})})
- &&o.log.every(function(e){return e&&ids.test(e.id)&&ids.test(e.dog)&&ids.test(e.med)&&str(e.name,60)&&!!parseDay(e.date)&&okTime(e.slot)&&(e.status==='given'||e.status==='skipped')&&str(e.by,30)&&fin(e.at)&&fin(e.used)&&e.used>=0&&e.used<=20})
+   return m&&ids.test(m.id)&&str(m.name,60)&&m.name&&str(m.amount,120)&&['with','without','either'].indexOf(m.food)>=0&&fin(m.per)&&m.per>0&&m.per<=20&&typeof m.removed==='boolean'&&(m.count===null||(m.count&&fin(m.count.n)&&m.count.n>=0&&m.count.n<=10000&&fin(m.count.at)&&str(m.count.id,60)))&&Array.isArray(m.sched)&&m.sched.length>=1&&m.sched.every(function(v){return v&&fin(v.set)&&Array.isArray(v.times)&&v.times.length<=4&&v.times.every(okTime)})&&(m.removed||m.sched[m.sched.length-1].times.length>=1)})})
+ &&o.log.every(function(e){return e&&ids.test(e.id)&&ids.test(e.dog)&&ids.test(e.med)&&str(e.name,60)&&!!parseDay(e.date)&&okTime(e.slot)&&(e.status==='given'||e.status==='skipped')&&str(e.by,30)&&fin(e.at)&&fin(e.used)&&e.used>=0&&e.used<=20&&str(e.cid,60)})
  &&o.notes.every(function(n){return n&&ids.test(n.id)&&ids.test(n.dog)&&!!parseDay(n.date)&&str(n.text,300)&&str(n.by,30)});
 }
+/* data and backups from earlier versions */
+function migrate(o){
+ if(!o||(o.v!==1&&o.v!==2))return o;
+ var now=Date.now();o=JSON.parse(JSON.stringify(o));
+ o.dogs.forEach(function(g){g.meds.forEach(function(m){
+  if(o.v===1){
+   var d=parseDay(m.since);if(d)d.setHours(0,0,0,0);
+   m.sched=[{set:Math.min(d?d.getTime():now,now),times:m.times}];m.removed=false;
+   m.count=m.left===null?null:{n:m.left,at:now,id:uid()};
+   delete m.times;delete m.left;delete m.since;delete m.stamp;
+  }else if(m.count)m.count.id=uid();
+ })});
+ o.log.forEach(function(e){
+  var g=o.dogs.filter(function(g){return g.id===e.dog})[0],m=g&&g.meds.filter(function(m){return m.id===e.med})[0];
+  e.cid=o.v===2&&m&&m.count&&e.status==='given'&&at(e.date,e.slot)>m.count.at&&e.at>=m.count.at?m.count.id:'';
+  delete e.stamp;
+  /* version 1 deleted removed medicines; bring them back as removed so their entries stay on the vet sheet */
+  if(g&&!m){
+   var mine=o.log.filter(function(x){return x.dog===e.dog&&x.med===e.med}),days=mine.map(function(x){return x.date}).sort(),times=[];
+   mine.forEach(function(x){if(times.indexOf(x.slot)<0&&times.length<4)times.push(x.slot)});
+   g.meds.push({id:e.med,name:e.name,amount:'',food:'either',per:1,count:null,removed:true,sched:[{set:at(days[0],'00:00'),times:times},{set:now,times:[]}]});
+  }
+ });
+ o.v=3;return o;
+}
 function load(){
- var raw=null;
- try{raw=localStorage.getItem(KEY)}catch(e){saveBroken=true}
+ var raw=null,old=false;
+ try{raw=localStorage.getItem(KEY);for(var i=0;raw===null&&i<OLD.length;i++){raw=localStorage.getItem(OLD[i]);old=raw!==null}}catch(e){saveBroken=true}
  if(raw===null){if(!S){S=demo();save()}return}
- try{var o=JSON.parse(raw);if(!validate(o))throw 0;S=o}
+ try{var o=migrate(JSON.parse(raw));if(!validate(o))throw 0;S=o;if(old)save()}
  catch(e){try{localStorage.setItem('bothbowls.unreadable',raw)}catch(x){}S=blank();save();$('warn').textContent='The saved data on this device could not be read. A copy was kept and an empty log was started. Import a backup if you have one.'}
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));saveBroken=false}catch(e){saveBroken=true}if(saveBroken)$('warn').textContent='This browser is not saving. Anything you log will be lost when you close the page. Turn off private browsing, then try again.'}
@@ -198,24 +223,53 @@ function medById(g,i){return g.meds.filter(function(m){return m.id===i})[0]}
 function active(g){return g.meds.filter(function(m){return !m.removed})}
 function curTimes(m){return m.sched[m.sched.length-1].times.slice().sort()}
 /* a removed medicine with the same name still counts as this medicine */
-function idsFor(g,m){return g.meds.filter(function(x){return x.id===m.id||(x.removed&&norm(x.name)===norm(m.name))}).map(function(x){return x.id})}
-function dayEntries(g,m,date){var ids=idsFor(g,m);return S.log.filter(function(e){return e.dog===g.id&&e.date===date&&ids.indexOf(e.med)>=0}).sort(function(a,b){return a.at-b.at})}
+function relOf(g,m){return g.meds.filter(function(x){return x.id===m.id||(x.removed&&norm(x.name)===norm(m.name))})}
 /* times that were on the list on a day, under the schedule valid at that moment */
 function expected(m,date){
  var out=[];m.sched.forEach(function(v,i){var next=m.sched[i+1];v.times.forEach(function(t){var T=at(date,t);if(T>=v.set&&(!next||T<next.set)&&out.indexOf(t)<0)out.push(t)})});
  return out.sort();
 }
-function daySlots(m,date){
- if(date===iso(new Date()))return curTimes(m);
- var x=expected(m,date);
- return x.length||at(date,'23:59')>=m.sched[0].set?x:m.sched[0].times.slice().sort();
+function dayEnd(date){var d=parseDay(date);d.setHours(23,59,59,999);return d.getTime()}
+/* the list as it stood at the end of that day */
+function finalTimes(m,date){
+ if(date>=iso(new Date()))return curTimes(m);
+ var end=dayEnd(date),v=m.sched.filter(function(v){return v.set<=end}).pop();
+ return (v||m.sched[0]).times.slice().sort();
 }
-/* given entries of that day that sit on no current time, e.g. logged before the times were changed */
-function orphans(g,m,date){var sl=daySlots(m,date);return dayEntries(g,m,date).filter(function(e){return sl.indexOf(e.slot)<0})}
+function mins(t){return +t.slice(0,2)*60+ +t.slice(3)}
+/* THE one answer to "is this time covered that day?". Log, warning, run-out and vet sheet all use it.
+   slots  times to show for the day
+   ex     entries logged for exactly that time
+   via    a Given logged under a replaced time that now stands for this time
+   loose  Given entries under an old time that stand for nothing */
+function cover(g,m,date){
+ var rel=relOf(g,m),ids=rel.map(function(x){return x.id}),today=iso(new Date()),end=dayEnd(date),fin=finalTimes(m,date),slots;
+ var es=S.log.filter(function(e){return e.dog===g.id&&e.date===date&&ids.indexOf(e.med)>=0}).sort(function(a,b){return a.at-b.at});
+ if(date>=today)slots=fin;
+ else{slots=[];rel.forEach(function(x){expected(x,date).forEach(function(t){if(slots.indexOf(t)<0)slots.push(t)})});if(!slots.length&&end<m.sched[0].set)slots=fin;slots.sort()}
+ var ex={},via={},old={},pairs=[];
+ es.forEach(function(e){(ex[e.slot]=ex[e.slot]||[]).push(e);if(e.status==='given'&&fin.indexOf(e.slot)<0)old[e.slot]=e});
+ /* a new time can only take over from an old one if the two were never on the list together */
+ function together(a,b){return rel.some(function(x){return x.sched.some(function(v){return v.set<=end&&v.times.indexOf(a)>=0&&v.times.indexOf(b)>=0})})}
+ Object.keys(old).forEach(function(o){fin.forEach(function(t){if(!ex[t]&&!together(o,t))pairs.push([Math.abs(mins(o)-mins(t)),t,o])})});
+ pairs.sort(function(a,b){return a[0]-b[0]||(a[1]<b[1]?-1:a[1]>b[1]?1:a[2]<b[2]?-1:1)});
+ var used={};pairs.forEach(function(p){if(!via[p[1]]&&!used[p[2]]){via[p[1]]=old[p[2]];used[p[2]]=1}});
+ return {all:es,slots:slots,ex:ex,via:via,loose:Object.keys(old).filter(function(o){return !used[o]}).sort().map(function(o){return old[o]}),
+  extra:es.filter(function(e){return slots.indexOf(e.slot)<0})};
+}
+/* what a tap on Given must ask first */
+function decide(c,slot){
+ var es=c.ex[slot]||[],given=es.filter(function(e){return e.status==='given'});
+ if(given.length)return {kind:'again',e:given[given.length-1]};
+ if(c.via[slot])return {kind:'old',e:c.via[slot]};
+ if(c.loose.length)return {kind:'old',e:c.loose[c.loose.length-1]};
+ if(es.length)return {kind:'skipped',e:es[es.length-1]};
+ return null;
+}
 function leftNow(g,m){
  if(!m.count)return null;
- var ids=idsFor(g,m),n=m.count.n;
- S.log.forEach(function(e){if(e.dog===g.id&&ids.indexOf(e.med)>=0&&e.status==='given'&&at(e.date,e.slot)>m.count.at&&e.at>=m.count.at)n-=e.used});
+ var n=m.count.n;
+ S.log.forEach(function(e){if(e.dog===g.id&&e.status==='given'&&e.cid===m.count.id)n-=e.used});
  return Math.max(0,Math.round(n*100)/100);
 }
 /* only times still to come use up the pills that are in the bottle now */
@@ -224,9 +278,9 @@ function shortAt(g,m){
  if(!times.length)return null;
  if(doses>3650*times.length)return 'far';
  for(var i=0;i<20000;i++){
-  var date=iso(addDays(day,i)),es=dayEntries(g,m,date);
+  var date=iso(addDays(day,i)),c=i<2?cover(g,m,date):null;
   for(var j=0;j<times.length;j++){
-   var t=times[j];if(at(date,t)<now||es.some(function(e){return e.slot===t}))continue;
+   var t=times[j];if(at(date,t)<now||(c&&(c.ex[t]||c.via[t])))continue;
    if(doses<1)return {date:date,slot:t};
    doses--;
   }
@@ -247,10 +301,9 @@ function viewDate(){return iso(addDays(new Date(),dayOff))}
 function when(e){return iso(new Date(e.at))===e.date?clock(e.at):clock(e.at)+' on '+niceDay(new Date(e.at))}
 function dayWord(){return dayOff?'yesterday':'today'}
 function saved(id){return flash===id?'<p class="miss"><b>Saved.</b> Tap Undo if that was a slip.</p>':''}
-function slotHtml(g,m,t,date){
- var es=dayEntries(g,m,date).filter(function(e){return e.slot===t}),e=es[es.length-1],now=Date.now(),cls='slot',st,acts,miss='';
+function slotHtml(g,m,t,date,c){
+ var es=c.ex[t]||[],e=es[es.length-1],now=Date.now(),cls='slot',st,acts,miss='';
  var k='data-d="'+g.id+'" data-m="'+m.id+'" data-t="'+t+'"',nm=esc(m.name)+' for '+esc(g.name)+', '+slotText(t);
- var orph=orphans(g,m,date).filter(function(x){return x.status==='given'});
  if(e){
   cls+=' '+e.status;
   st=(e.status==='given'?'Given ':'Skipped, noted ')+when(e)+' by '+esc(e.by);
@@ -258,9 +311,9 @@ function slotHtml(g,m,t,date){
   if(e.status==='skipped')miss='Ask your vet what to do about a missed dose.';
   acts='<button class="s" data-a="given" '+k+' aria-label="Given: '+nm+'">Given</button><button class="s" data-a="undo" data-id="'+e.id+'" aria-label="Undo: '+nm+'">Undo</button>';
  }else{
-  var due=at(date,t),o=orph[orph.length-1];
+  var due=at(date,t),o=c.via[t];
   if(o){cls+=' open';st='Check first';miss='Already given '+dayWord()+' at '+clock(o.at)+' by '+esc(o.by)+' (old time '+slotText(o.slot)+').'}
-  else if(expected(m,date).indexOf(t)<0&&due<now){st='Before this time was on the list'}
+  else if(!relOf(g,m).some(function(x){return expected(x,date).indexOf(t)>=0})&&due<now){st='Before this time was on the list'}
   else if(now-due>36e5){cls+=' open';st='Nothing logged';miss='Ask the other person first. If it was missed: Ask your vet what to do about a missed dose.'}
   else if(now>=due){cls+=' open';st='Due now'}
   else st='Later today';
@@ -271,7 +324,7 @@ function slotHtml(g,m,t,date){
 function orphanHtml(g,m,e){
  return '<div class="slot '+e.status+'"><span class="t">'+slotText(e.slot)+'</span><span class="st">'+(e.status==='given'?'Given ':'Skipped, noted ')+when(e)+' by '+esc(e.by)+'</span><div class="acts"><button class="s" data-a="undo" data-id="'+e.id+'" aria-label="Undo: '+esc(m.name)+' for '+esc(g.name)+', old time '+slotText(e.slot)+'">Undo</button></div><p class="miss">Old time, no longer on the list.</p>'+saved(e.id)+'</div>';
 }
-function openCount(g,date){var n=0;active(g).forEach(function(m){var es=dayEntries(g,m,date),extra=orphans(g,m,date).length;var k=daySlots(m,date).filter(function(t){return !es.some(function(e){return e.slot===t})}).length;n+=Math.max(0,k-extra)});return n}
+function openCount(g,date){var n=0;active(g).forEach(function(m){var c=cover(g,m,date);n+=c.slots.filter(function(t){return !c.ex[t]&&!c.via[t]}).length});return n}
 function renderLog(){
  var date=viewDate(),h='<div class="day noprint"><button data-a="day" data-o="0" aria-pressed="'+(dayOff===0)+'">Today</button><button data-a="day" data-o="-1" aria-pressed="'+(dayOff===-1)+'">Yesterday</button></div>';
  h+='<div class="jump">'+S.dogs.map(function(g,i){var n=openCount(g,date);return '<button data-a="jump" data-i="'+i+'">'+esc(g.name)+': '+(!active(g).length?'no medicines':n?n+' not logged':'all logged')+'</button>'}).join('')+'</div><div class="pair">';
@@ -280,11 +333,12 @@ function renderLog(){
   h+='<section class="dog" id="dog'+i+'"><div class="dh">'+bowl(meds.length&&!n)+'<div><h2>'+esc(g.name)+'</h2><p>'+(!meds.length?'No medicines yet':n?n+(n===1?' time':' times')+' not logged '+dayWord():'Everything '+dayWord()+' has an entry')+'</p></div></div>';
   if(!meds.length)h+='<div class="med"><p>Add each medicine exactly as the vet label says.</p><button class="fill" data-a="addfor" data-d="'+g.id+'">Add a medicine</button></div>';
   meds.forEach(function(m){
-   h+='<article class="med"><h3>'+esc(m.name)+'</h3><p class="lab">'+(m.amount?esc(m.amount)+'. ':'')+FOOD[m.food]+'.</p><p class="left">'+esc(runout(g,m))+'</p>'+orphans(g,m,date).map(function(e){return orphanHtml(g,m,e)}).join('')+daySlots(m,date).map(function(t){return slotHtml(g,m,t,date)}).join('')+'</article>';
+   var c=cover(g,m,date);
+   h+='<article class="med"><h3>'+esc(m.name)+'</h3><p class="lab">'+(m.amount?esc(m.amount)+'. ':'')+FOOD[m.food]+'.</p><p class="left">'+esc(runout(g,m))+'</p>'+c.extra.map(function(e){return orphanHtml(g,m,e)}).join('')+c.slots.map(function(t){return slotHtml(g,m,t,date,c)}).join('')+'</article>';
   });
   var ns=S.notes.filter(function(x){return x.dog===g.id&&x.date===date});
   h+='<form class="note" data-note="'+g.id+'" novalidate><label for="n'+g.id+'">Note about '+esc(g.name)+' for the vet</label>'+ns.map(function(x){return '<p>'+esc(x.text)+' <button type="button" class="plain" data-a="delnote" data-id="'+x.id+'">Remove</button></p>'}).join('')+
-  '<div class="chips">'+['Ate little','Did not eat','Threw up','Very sleepy'].map(function(c){return '<button type="button" data-a="chip" data-d="'+g.id+'">'+c+'</button>'}).join('')+'</div><input id="n'+g.id+'" maxlength="300" placeholder="Or type what you saw"><div class="row"><button type="submit">Save note</button></div><p class="err" role="alert"></p></form></section>';
+  '<div class="chips">'+['Ate little','Did not eat','Threw up','Very sleepy'].map(function(c){return '<button type="button" data-a="chip" data-d="'+g.id+'">'+c+'</button>'}).join('')+'</div>'+(drafts[g.id]&&drafts[g.id].day!==date?'<p class="miss"><b>You typed this on '+niceDay(parseDay(drafts[g.id].day))+' and have not saved it. It will be saved under that day.</b></p>':'')+'<input id="n'+g.id+'" data-draft="'+g.id+'" maxlength="300" value="'+esc(drafts[g.id]?drafts[g.id].text:'')+'" placeholder="Or type what you saw"><div class="row"><button type="submit">Save note</button></div><p class="err" role="alert"></p></form></section>';
  });
  return h+'</div>';
 }
@@ -318,31 +372,25 @@ function renderMeds(){
 
 /* ---------- vet sheet: one grid per dog, days down, times across ---------- */
 function sheetDog(g,days){
- var today=iso(new Date()),now=Date.now(),cols=[],gaps=[];
- g.meds.forEach(function(m){
-  var seen={};
-  days.forEach(function(d){expected(m,d).forEach(function(t){seen[t]=1})});
-  S.log.forEach(function(e){if(e.dog===g.id&&e.med===m.id&&days.indexOf(e.date)>=0)seen[e.slot]=1});
-  Object.keys(seen).sort().forEach(function(t){
-   var c=cols.filter(function(c){return norm(c.name)===norm(m.name)&&c.t===t})[0];
-   if(c)c.meds.push(m);else cols.push({name:m.name,t:t,meds:[m]});
-  });
+ var today=iso(new Date()),now=Date.now(),cols=[],gaps=[],names={};
+ /* one medicine per name: the one on the list, else the last removed */
+ g.meds.forEach(function(m){var k=norm(m.name);if(!names[k]||!m.removed)names[k]=m});
+ Object.keys(names).forEach(function(k){
+  var m=names[k],seen={},rel=relOf(g,m),ids=rel.map(function(x){return x.id});
+  days.forEach(function(d){rel.forEach(function(x){expected(x,d).forEach(function(t){seen[t]=1})})});
+  S.log.forEach(function(e){if(e.dog===g.id&&ids.indexOf(e.med)>=0&&days.indexOf(e.date)>=0)seen[e.slot]=1});
+  Object.keys(seen).sort().forEach(function(t){cols.push({m:m,rel:rel,name:m.name,t:t})});
  });
  var tally=cols.map(function(){return {given:0,skipped:0,none:0}});
  var rows=days.map(function(d){
-  /* an entry logged under an old time covers one unlogged time of the same medicine that day */
-  var spare={};
-  cols.forEach(function(c){var k=norm(c.name);if(k in spare)return;var exp=[];g.meds.forEach(function(m){if(norm(m.name)===k)exp=exp.concat(expected(m,d))});
-   spare[k]=S.log.filter(function(e){return e.dog===g.id&&e.date===d&&norm(e.name)===k&&exp.indexOf(e.slot)<0}).map(function(e){return e.slot})});
-  var cells=cols.map(function(c,i){
-   var ids=c.meds.map(function(m){return m.id});
-   var es=S.log.filter(function(e){return e.dog===g.id&&e.date===d&&e.slot===c.t&&ids.indexOf(e.med)>=0}).sort(function(a,b){return a.at-b.at});
+  var done={};
+  var cells=cols.map(function(col,i){
+   var c=done[col.m.id]||(done[col.m.id]=cover(g,col.m,d)),es=c.all.filter(function(e){return e.slot===col.t});
    if(es.length){es.forEach(function(e){tally[i][e.status]++});return es.map(function(e){return (e.status==='given'?'':'<b>SKIPPED</b> ')+shortClock(e.at)+(iso(new Date(e.at))!==d?' '+MO[new Date(e.at).getMonth()]+' '+new Date(e.at).getDate():'')+' '+esc(e.by)}).join(' + ')+(es.length>1?' <b>('+es.length+' entries)</b>':'')}
-   if(!c.meds.some(function(m){return expected(m,d).indexOf(c.t)>=0}))return '-';
-   var k=norm(c.name);
-   if(spare[k].length)return 'see '+slotText(spare[k].shift());
-   if(d===today)return at(d,c.t)>now?'later':'not yet';
-   tally[i].none++;gaps.push({d:d,text:c.name+' '+slotText(c.t)});return '<b>NO ENTRY</b>';
+   if(!col.rel.some(function(m){return expected(m,d).indexOf(col.t)>=0}))return '-';
+   if(c.via[col.t])return 'see '+slotText(c.via[col.t].slot);
+   if(d===today&&at(d,col.t)>now)return 'later';
+   tally[i].none++;gaps.push({d:d,text:col.name+' '+slotText(col.t)});return '<b>NO ENTRY</b>';
   });
   var dd=parseDay(d);
   return '<tr><th>'+WD[dd.getDay()]+' '+MO[dd.getMonth()]+' '+dd.getDate()+'</th>'+cells.map(function(x){return '<td>'+x+'</td>'}).join('')+'</tr>';
@@ -352,7 +400,7 @@ function sheetDog(g,days){
  if(!cols.length)h+='<p>No medicines or entries in these 30 days.</p>';
  else{
   h+='<div class="scroll"><table class="grid"><thead><tr><th>Day</th>'+cols.map(function(c){return '<th>'+esc(c.name)+'<br>'+slotText(c.t)+'</th>'}).join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody><tfoot><tr><th>Given / skipped / no entry</th>'+tally.map(function(x){return '<td>'+x.given+' / '+x.skipped+' / '+x.none+'</td>'}).join('')+'</tr></tfoot></table></div>';
-  h+='<p class="meta">Each box shows when it was logged and by whom (a = AM, p = PM). - means that time was not on the list then. Today is never counted as no entry.</p>';
+  h+='<p class="meta">Each box shows when it was logged and by whom (a = AM, p = PM). - means that time was not on the list then. Today is counted up to the time of printing. &quot;see&quot; means the dose was logged before the time was changed.</p>';
   var by={};gaps.forEach(function(x){(by[x.d]=by[x.d]||[]).push(x.text)});
   h+='<h3>Times with no entry</h3><p class="meta">'+(gaps.length?Object.keys(by).sort().reverse().map(function(d){return '<b>'+niceDay(parseDay(d))+':</b> '+esc(by[d].join(', '))}).join('; ')+'.':'None.')+'</p>';
  }
@@ -394,37 +442,45 @@ function ask(title,body,yes,fn){
  d.onclick=function(ev){var x=ev.target.dataset.x;if(!x)return;d.close();if(x==='yes')fn()};
  d.showModal();
 }
-function write(gid,mid,slot,status,date){
+function write(gid,mid,slot,status,date,after){
  if(stale())return;
  load();var g=dogById(gid),m=medById(g,mid);if(!m||m.removed){render();return}
- var ids=idsFor(g,m);
+ var ids=relOf(g,m).map(function(x){return x.id});
  /* a new answer for a skipped time replaces the skip */
  S.log=S.log.filter(function(e){return !(e.dog===gid&&e.date===date&&e.slot===slot&&e.status==='skipped'&&ids.indexOf(e.med)>=0)});
- var e={id:uid(),dog:gid,med:mid,name:m.name,date:date,slot:slot,status:status,by:S.people[S.me],at:Date.now(),used:status==='given'?m.per:0};
+ var sub=status==='given'&&m.count&&!after;
+ var e={id:uid(),dog:gid,med:mid,name:m.name,date:date,slot:slot,status:status,by:S.people[S.me],at:Date.now(),used:status==='given'?m.per:0,cid:sub?m.count.id:''};
  S.log.push(e);save();flash=e.id;
- say(g.name+', '+m.name+': '+(status==='given'?'given':'skipped')+', saved by '+e.by+'.'+(status==='given'&&m.count&&at(date,slot)<=m.count.at?' Pill count not changed: this time is before you counted.':''));
+ say(g.name+', '+m.name+': '+(status==='given'?'given':'skipped')+', saved by '+e.by+'.');
  render();
+}
+/* if the dose was due before the pills were counted, only the person knows whether it was still in the bottle */
+function give(gid,mid,slot,date){
+ if(stale())return;
+ load();var g=dogById(gid),m=medById(g,mid);
+ if(!m||!m.count||at(date,slot)>m.count.at){write(gid,mid,slot,'given',date,false);return}
+ var d=$('dlg');d.innerHTML='<h2 id="dt">Did you count the pills before or after giving this one?</h2><p>'+esc(g.name+', '+m.name+', '+slotText(slot)+'. You typed the count on '+niceDay(new Date(m.count.at))+' at '+clock(m.count.at)+'.')+'</p><div class="row"><button data-x="before">I counted before giving it</button><button data-x="after">I counted after giving it</button><button class="plain" data-x="no">Cancel, change nothing</button></div>';
+ d.onclick=function(ev){var x=ev.target.dataset.x;if(!x)return;d.close();if(x!=='no')write(gid,mid,slot,'given',date,x==='after')};
+ d.showModal();
 }
 function tap(gid,mid,slot,status){
  if(stale())return;
  load();var date=viewDate(),g=dogById(gid),m=medById(g,mid);
  if(!m||m.removed){render();return}
- var es=dayEntries(g,m,date).filter(function(e){return e.slot===slot}),go=function(){write(gid,mid,slot,status,date)};
+ var c=cover(g,m,date);
+ if(status!=='given'){if(c.ex[slot]){render();return}write(gid,mid,slot,status,date);return}
+ var q=decide(c,slot),go=function(){give(gid,mid,slot,date)};
+ if(!q){go();return}
  var tail=' If you are worried about two doses, call your vet.',label=g.name+', '+m.name+', '+slotText(slot)+'. ';
- var given=es.filter(function(e){return e.status==='given'}),g1=given[given.length-1];
- if(status==='given'){
-  if(g1){ask('Already given at '+clock(g1.at)+' by '+g1.by,label+'Only add another entry if it really was given again.'+tail,'It was given again, add it',go);return}
-  var o=orphans(g,m,date).filter(function(e){return e.status==='given'}).pop();
-  if(o){ask('Already given '+dayWord()+' at '+clock(o.at)+' by '+o.by+' (old time '+slotText(o.slot)+')',label+'The time was changed after that entry. Only add another if it really was given again.'+tail,'It was given again, add it',go);return}
-  if(es.length){var s=es[es.length-1];ask('Marked skipped at '+clock(s.at)+' by '+s.by,label+'Change this entry to given?','Yes, it was given',go);return}
- }else if(es.length){render();return}
- go();
+ if(q.kind==='again')ask('Already given at '+clock(q.e.at)+' by '+q.e.by,label+'Only add another entry if it really was given again.'+tail,'It was given again, add it',go);
+ else if(q.kind==='old')ask('Already given '+dayWord()+' at '+clock(q.e.at)+' by '+q.e.by+' (old time '+slotText(q.e.slot)+')',label+'The time was changed after that entry. Only add another if it really was given again.'+tail,'It was given again, add it',go);
+ else ask('Marked skipped at '+clock(q.e.at)+' by '+q.e.by,label+'Change this entry to given?','Yes, it was given',go);
 }
 function undo(id){
  if(stale())return;
  load();S.log=S.log.filter(function(e){return e.id!==id});save();flash='';say('Entry removed.');render();
 }
-function addNote(gid,text){if(stale())return;load();S.notes.push({id:uid(),dog:gid,date:viewDate(),text:text,by:S.people[S.me]});save();say('Note saved.');render()}
+function addNote(gid,text,typed){if(stale())return;load();S.notes.push({id:uid(),dog:gid,date:typed&&drafts[gid]?drafts[gid].day:viewDate(),text:text,by:S.people[S.me]});if(typed)delete drafts[gid];save();say('Note saved.');render()}
 
 root.addEventListener('click',function(ev){
  var b=ev.target.closest('button');if(!b||b.closest('dialog'))return;
@@ -446,11 +502,12 @@ root.addEventListener('click',function(ev){
  else if(a==='print')window.print();
  else if(a==='export'){load();var bl=new Blob([JSON.stringify(S,null,1)],{type:'application/json'}),u=URL.createObjectURL(bl),l=document.createElement('a');l.href=u;l.download='bothbowls-backup-'+iso(new Date())+'.json';document.body.appendChild(l);l.click();l.remove();setTimeout(function(){URL.revokeObjectURL(u)},1000)}
 });
-root.addEventListener('input',function(ev){var f=ev.target.closest('form');if(f&&!f.hasAttribute('data-signup')){var e=f.querySelector('.err');if(e)e.textContent=''}});
+root.addEventListener('input',function(ev){var k=ev.target.dataset&&ev.target.dataset.draft;if(k){if(ev.target.value)drafts[k]={text:ev.target.value,day:drafts[k]?drafts[k].day:iso(addDays(parseDay(shownDay),dayOff))};else delete drafts[k]}
+ var f=ev.target.closest('form');if(f&&!f.hasAttribute('data-signup')){var e=f.querySelector('.err');if(e)e.textContent=''}});
 root.addEventListener('submit',function(ev){
  var f=ev.target;if(f.hasAttribute('data-signup'))return;
  ev.preventDefault();var err=f.querySelector('.err');
- if(f.hasAttribute('data-note')){var t=f.querySelector('input').value.trim();if(!t){err.textContent='Type what you saw, or tap one of the buttons.';return}addNote(f.dataset.note,t);return}
+ if(f.hasAttribute('data-note')){var t=f.querySelector('input').value.trim();if(!t){err.textContent='Type what you saw, or tap one of the buttons.';return}addNote(f.dataset.note,t,true);return}
  if(f.hasAttribute('data-names')){
   var v=[0,1,2,3].map(function(i){return $('nm'+i).value.trim()});
   if(v.some(function(x){return !x})){err.textContent='All four names need something in them.';return}
@@ -475,7 +532,7 @@ root.addEventListener('submit',function(ev){
   else{m={id:uid(),removed:false,count:null,sched:[{set:Date.now(),times:times}]};g.meds.push(m)}
  }else if(curTimes(m).join()!==times.join())m.sched.push({set:Date.now(),times:times});
  if(left===null)m.count=null;
- else if(fresh||leftS!==was||!m.count)m.count={n:left,at:Date.now()};
+ else if(fresh||leftS!==was||!m.count)m.count={n:left,at:Date.now(),id:uid()};
  m.name=name;m.amount=amount;m.per=per;m.food=q('food').value;
  editing=null;save();say('Medicine saved.');render();
 });
@@ -484,7 +541,7 @@ root.addEventListener('change',function(ev){
  var err=$('imperr'),ok=$('impok');err.textContent='';ok.textContent='';
  if(file.size>5e6){err.textContent='That file is too big to be a Bothbowls backup. Nothing was changed.';ev.target.value='';return}
  var r=new FileReader();r.onload=function(){
-  var o;try{o=JSON.parse(r.result)}catch(e){o=null}
+  var o;try{o=migrate(JSON.parse(r.result))}catch(e){o=null}
   if(!validate(o)){err.textContent='That is not a Bothbowls backup file. Nothing was changed.';ev.target.value='';return}
   ask('Replace the log on this device?','The backup has '+o.log.length+' entries for '+o.dogs[0].name+' and '+o.dogs[1].name+'. What is here now will be replaced.','Replace it',function(){if(stale())return;S=o;save();render();$('impok').textContent='Backup imported.'});ev.target.value='';
  };r.readAsText(file);
@@ -494,9 +551,12 @@ window.addEventListener('storage',function(e){if(e.key===KEY){load();if(!editing
 function tick(){
  var a=document.activeElement,typing=a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName),changed=shownDay!==iso(new Date());
  if($('dlg').open&&!changed)return;
- if(editing||typing){if(changed){dayOff=0;$('today').textContent=niceDay(new Date(),true);say('It is a new day: '+niceDay(new Date())+'.')}return}
- if(changed){if($('dlg').open)$('dlg').close();load();render()}
- else if(view==='log'){load();render()}
+ if(changed){
+  if($('dlg').open)$('dlg').close();
+  /* never leave yesterday's rows under today's date. A half-typed medicine form is the only thing left alone. */
+  if(editing){dayOff=0;$('today').textContent=niceDay(new Date(),true);say('It is a new day: '+niceDay(new Date())+'.')}
+  else{load();render()}
+ }else if(view==='log'&&!editing&&!typing){load();render()}
 }
 setInterval(tick,15000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)tick()});

@@ -1,137 +1,271 @@
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Alumni+Sans:wght@800&family=Hind:wght@400;500;600;700&display=swap');
-:root{--p:#5B2A86;--w:#F3F3F6;--ink:#1F1B2A;--g:#DEDCE6;--mut:#55506A}
+@import url('https://fonts.googleapis.com/css2?family=Antonio:wght@700&family=Hind:wght@400;500;600&family=Sometype+Mono:wght@500;600&display=swap');
+@font-face{font-family:'Antonio Narrow Stand-in';src:local('Arial Narrow Bold'),local('ArialNarrow-Bold'),local('Liberation Sans Narrow Bold'),local('LiberationSansNarrow-Bold'),local('Roboto Condensed Bold'),local('RobotoCondensed-Bold'),local('Helvetica Neue Condensed Bold'),local('HelveticaNeue-CondensedBold');size-adjust:77%;ascent-override:119%;descent-override:48%;line-gap-override:0%}
+@font-face{font-family:'Antonio Wide Stand-in';src:local('Arial Bold'),local('Arial-BoldMT'),local('Liberation Sans Bold'),local('LiberationSans-Bold'),local('Roboto Bold'),local('Roboto-Bold'),local('Helvetica Bold'),local('Helvetica-Bold');size-adjust:63%;ascent-override:138%;descent-override:67%;line-gap-override:0%}
+:root{--k:#1C1026;--p:#5B2A86;--w:#F3F3F6;--m:#E63BD0;--g:10px}
 *{box-sizing:border-box}
-body{background:var(--w)}
-.ri{font:17px/1.55 Hind,system-ui,sans-serif;color:var(--ink)}
-.ri h1,.ri h2,.ri h3{font-family:'Alumni Sans','Arial Narrow',sans-serif;font-weight:800;line-height:1.02;margin:0}
-.ri p{margin:0 0 12px}
-.test{background:var(--ink);color:#fff;text-align:center;padding:8px 12px;font-size:16px;margin:0}
-.wrap{max-width:1200px;margin:0 auto;padding:0 18px}
-.head{display:flex;justify-content:space-between;align-items:center;padding:14px 0}
-.head img{height:40px;width:auto;display:block}
-.btn{display:inline-flex;align-items:center;min-height:48px;padding:8px 22px;background:var(--p);color:#fff;border:2px solid var(--p);border-radius:4px;font:700 18px Hind,system-ui,sans-serif;text-decoration:none;cursor:pointer}
-.head .btn{min-height:44px;padding:4px 14px;font-size:16px}
-.hero{display:grid;gap:26px;padding:14px 0 40px}
-.ri h1{font-size:clamp(52px,13vw,104px);text-wrap:balance}
-.lede{font-size:20px;max-width:30em;margin-top:14px!important}
-.under{color:var(--mut);font-size:16px;margin-top:10px!important}
-figure{margin:0}
-.van{background:#fff;border:4px solid var(--ink);border-radius:56px 12px 8px 8px;padding:20px 12px 10px;position:relative}
-.deck{border-bottom:6px solid var(--ink);padding:8px 0 0}
-.deck p{font-weight:700;font-size:16px;margin:0 0 4px 4px}
-.deck ul{list-style:none;margin:0;padding:0;display:flex;gap:6px;align-items:stretch}
-.bin{flex:1;min-width:0;background:linear-gradient(to top,var(--g) var(--f),#fff var(--f));border:2px solid #8C87A0;border-bottom:0;padding:6px 6px 4px;clip-path:polygon(0 12px,18% 12px,28% 0,100% 0,100% 100%,0 100%);display:flex;flex-direction:column;justify-content:flex-end;min-height:104px;text-align:center;overflow-wrap:anywhere}
-.bin b{font:800 34px/1 'Alumni Sans','Arial Narrow',sans-serif}
-.bin span{font-size:16px;line-height:1.2;font-weight:600}
-.bin small{font-size:16px;line-height:1.3}
-.bin.low{background:linear-gradient(to top,#3F1C60 var(--f),var(--p) var(--f));border-color:var(--p);color:#fff}
-figcaption{font-size:16px;color:var(--mut);margin-top:10px}
-@media(min-width:900px){.hero{grid-template-columns:5fr 6fr;align-items:start;gap:44px}.hero>div{padding-top:36px}.bin{min-height:86px}.deck{padding-top:4px}}
-.label{display:flex;gap:14px;align-items:center;background:var(--g);border-left:14px solid var(--p);padding:10px 16px}
-.label h2{font-size:clamp(34px,6vw,54px)}
-.row{display:grid;gap:22px;padding:24px 0 52px}
-@media(min-width:860px){.row{grid-template-columns:1fr 1fr;gap:48px;align-items:start}}
-.ri h3{font-size:34px;margin-bottom:6px}
-.shot{display:block;width:100%;max-width:340px;height:auto;border:3px solid var(--ink);border-radius:4px;margin:0 auto}
-.steps{list-style:none;margin:0;padding:0}
-.steps li{border-top:3px solid var(--ink);padding:14px 0 6px}
-.cmp{width:100%;border-collapse:collapse;background:#fff}
-.cmp th,.cmp td{text-align:left;vertical-align:top;padding:12px;border:2px solid var(--g)}
-.cmp tr:last-child{background:#EFE8F6}
-@media(max-width:640px){.cmp thead{display:none}.cmp tr,.cmp th,.cmp td{display:block;width:100%}.cmp tr{margin-bottom:12px}.cmp th{border-bottom:0}.cmp td:before{display:block;font-weight:700;content:"Good at"}.cmp td+td:before{content:"Where it hurts"}}
-details{background:#fff;border:2px solid var(--g);margin-bottom:8px}
-summary{min-height:52px;padding:13px 16px;font-weight:700;cursor:pointer}
-details p{padding:0 16px}
-.sign{display:grid;gap:12px;max-width:560px}
-.sign input:not([type=checkbox]),.sign textarea{width:100%;font:inherit;min-height:48px;border:2px solid #8C87A0;border-radius:4px;padding:8px 12px;background:#fff}
-.sign input[type=checkbox]{width:24px;height:24px;flex:none;accent-color:var(--p)}
+body{margin:0;background:var(--k)}
+.ri{font:400 18px/1.55 Hind,'Segoe UI',system-ui,sans-serif;color:var(--k);background:var(--k);overflow-x:clip}
+.ri h1,.ri h2,.ri h3,.ri .n{font-family:Antonio,'Antonio Narrow Stand-in','Antonio Wide Stand-in','Arial Narrow','Roboto Condensed',Impact,sans-serif;font-weight:700;margin:0;line-height:1.16;text-transform:uppercase}
+.ri h1,.ri h2{text-wrap:balance}
+.ri p{margin:0 0 14px}.ri p:last-child{margin-bottom:0}
+.ri figure{margin:0}.ri img{display:block}
+.mono{font:500 16px/1.45 'Sometype Mono',ui-monospace,Menlo,monospace}
+.ri a:focus-visible,.ri button:focus-visible,.ri summary:focus-visible,.ri input:focus-visible,.ri textarea:focus-visible{outline:4px solid var(--p);outline-offset:3px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:8px 24px;background:var(--p);color:var(--w);border:0;border-radius:0;font:600 18px/1.2 Hind,system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.btn:hover{background:#46206a}.btn.k{background:var(--k)}.btn.k:hover{background:#38224a}.btn.w{background:var(--w);color:var(--k)}.btn.w:hover{background:#fff}
+.beam{height:32px;background:var(--k) url(/a/restow/bars-white.svg) 0 50%/1600px 18px repeat-x}
+.test{margin:0!important;background:var(--k);color:var(--w);text-align:center;padding:8px 6px;letter-spacing:-.02em}
+
+/* the label wall */
+.wall{display:grid;gap:var(--g);background:var(--k);grid-template-columns:repeat(2,minmax(0,1fr))}
+.wall>*{background:var(--w);min-width:0;position:relative}
+.head{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;padding:10px 16px}
+.head img{height:38px;width:auto}
+.head .btn{min-height:44px;padding:4px 16px;font-size:17px}
+.h1{grid-column:1/-1;background:var(--p)!important;color:var(--w);padding:18px 16px 20px}
+.h1 h1{font-size:clamp(43px,12.2vw,60px)}
+.big{grid-column:1/-1;padding:14px 16px 16px;display:grid;grid-template-columns:1fr auto;align-content:space-between}
+.big .n{pointer-events:none}.big .foot2{position:relative;z-index:1}
+.big .part{font-weight:600}
+.big .n{grid-column:1/-1;color:var(--m);font-size:min(61vw,300px);line-height:1.07;letter-spacing:-.03em;margin-left:-.02em;white-space:nowrap;text-transform:none}
+.big .n.full{color:var(--p);letter-spacing:-.01em}
+.big .say{grid-column:1/-1;margin:0 0 12px;min-height:48px}
+.big .do{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:var(--g)}
+.big .do .btn{padding:8px 10px}
+.why{grid-column:1/-1;padding:20px 16px 22px}
+.why .lede{font-size:20px;line-height:1.5}
+.lab{padding:12px 14px 14px}
+.lab .n{font-size:64px;color:var(--m);line-height:1.2;text-transform:none}
+.lab .n.full{color:var(--p)}
+.lab b{display:block;font-weight:600;line-height:1.3;margin-bottom:2px}
+.pic{background:var(--p) url(/a/restow/web-tray.webp) 50% 50%/cover!important;min-height:170px}
+
+/* the empty bin */
+.bin{display:grid;background:var(--w)}
+.bin img{width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;object-position:50% 100%}
+.bin div{padding:34px 18px 42px}
+.ri h2{font-size:clamp(42px,10.6vw,56px)}
+.bin h2{margin-bottom:18px}
+
+/* the printer */
+.print{background:var(--p);padding:52px 14px 56px;position:relative}
+.print>h2{color:var(--w);text-align:center;margin:0 auto 34px;max-width:12em}
+.paper{background:linear-gradient(rgba(28,16,38,.42),rgba(28,16,38,0) 52px),#fff;max-width:640px;margin:0 auto;padding:84px 20px 56px;
+ -webkit-mask:linear-gradient(#000 0 0) 0 0/100% calc(100% - 10px) no-repeat,conic-gradient(from -45deg at 50% 100%,#000 90deg,#0000 0) 0 100%/20px 10px repeat-x;mask:linear-gradient(#000 0 0) 0 0/100% calc(100% - 10px) no-repeat,conic-gradient(from -45deg at 50% 100%,#000 90deg,#0000 0) 0 100%/20px 10px repeat-x}
+.paper .step{padding:20px 0 22px;border-top:3px solid var(--k)}
+.paper .step:first-child{border-top:0;padding-top:4px}
+.paper h3{font-size:34px;margin:2px 0 8px;display:flex;gap:14px;align-items:baseline}
+.paper .out{margin:22px 0 26px;border-top:3px solid var(--k);padding-top:18px}
+.paper .out img{width:100%;height:auto;margin-top:12px}
+.slot{position:relative;margin:0 -14px;height:64px;background:var(--k);z-index:1}
+.slot:before{content:"";position:absolute;left:0;right:0;top:14px;height:22px;background:url(/a/restow/bars-white.svg) 0 0/1600px 22px repeat-x}
+.slot:after{content:"";position:absolute;left:50%;bottom:0;width:min(800px,100%);height:9px;transform:translateX(-50%);background:#000}
+
+/* seven short, four on the shelf */
+.four{background:var(--k);color:var(--w);position:relative}
+.four .t{padding:44px 18px 8px}
+.four .t p{max-width:34em;margin-top:14px}
+.four .buy{color:var(--m);font-size:min(44vw,190px);line-height:1.12;display:block}
+.four img{width:100%;height:auto;aspect-ratio:1.1;object-fit:cover;object-position:84% 60%}
+
+/* five shelves */
+.cmp{background:var(--w)}
+.cmp h2{padding:46px 18px 26px}
+.sh{padding:22px 18px 24px;display:grid;gap:12px}
+.sh h3{font-size:32px}
+.sh p{margin:0}
+.sh span{display:block;color:#5a4d68}
+.sh.us{background:var(--p);color:var(--w)}.sh.us span{color:#e3d8ee}
+.sh.us h3{font-size:44px}
+
+/* questions */
+.faq{background:var(--w);padding:46px 18px 50px}
+.faq h2{margin-bottom:20px}
+.faq details{border-top:5px solid var(--k)}
+.faq details:last-child{border-bottom:5px solid var(--k)}
+.faq summary{font-weight:600;font-size:20px;line-height:1.35;padding:14px 40px 14px 0;min-height:56px;cursor:pointer;list-style:none;position:relative}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:before,.faq summary:after{content:"";position:absolute;right:6px;top:27px;width:20px;height:4px;background:var(--p)}
+.faq summary:after{transform:rotate(90deg)}
+.faq details[open] summary:after{display:none}
+.faq details p{padding:0 30px 20px 0;max-width:38em}
+
+/* sign up label */
+.sign{display:grid;gap:var(--g);background:var(--k);padding:var(--g) 0}
+.sign>*{background:var(--w)}
+.sign .q{background:var(--p);color:var(--w);padding:34px 18px 36px}
+.sign .q p{margin-top:14px;max-width:26em}
+.sign form{margin:0;padding:26px 18px 32px;display:grid;gap:18px}
 .sign label{font-weight:600}
-.sign button{justify-self:start}
-.foot{background:var(--p);color:#fff;border-radius:22px;margin:0 14px 18px;padding:34px 24px;display:grid;gap:18px}
-.foot img{height:54px;width:auto;justify-self:start}
-.foot h2{font-size:clamp(38px,7vw,68px)}
-.foot a{color:#fff;font-weight:600;display:inline-flex;min-height:44px;align-items:center}
-.foot .btn{background:#fff;color:var(--p);border-color:#fff;justify-self:start}
-.foot nav{display:flex;gap:22px;flex-wrap:wrap}
-@media(min-width:860px){.foot{max-width:1164px;margin-left:auto;margin-right:auto;grid-template-columns:2fr 1fr;padding:48px}}
+.sign input[type=email],.sign textarea{display:block;width:100%;margin-top:6px;border:0;border-bottom:4px solid var(--k);border-radius:0;background:#fff;padding:12px;font:400 18px/1.4 Hind,system-ui,sans-serif;color:var(--k);min-height:52px}
+.sign .ok{display:flex;gap:12px;font-weight:400;font-size:17px;line-height:1.45}
+.sign .ok input{width:24px;height:24px;flex:none;margin:1px 0 0;accent-color:var(--p)}
+.sign .btn{justify-self:start}
+.sign [data-msg]:empty{display:none}
+
+/* the line becomes a shelf */
+.foot{background:var(--w)}
+.stand{display:flex;align-items:flex-end;padding-top:54px}
+.stand i{flex:1;height:120px;min-width:0;background:url(/a/restow/bars-shelf.svg) 0 0/auto 100% repeat-x}
+.stand i:last-child{background-position:-700px 0}
+.stand img{width:min(62vw,560px);height:auto;margin:0 16px;flex:none;align-self:center}
+.under{background:var(--k);color:var(--w);padding:28px 18px 34px;display:grid;gap:20px}
+.under h2{font-size:42px}
+.under nav{display:flex;gap:24px}.under nav a{color:var(--w);min-height:44px;display:inline-flex;align-items:center}
+
+@media(min-width:900px){
+ :root{--g:12px}
+ .ri h2{font-size:72px}
+ .wall{grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:auto 1fr auto}
+ .hero{min-height:clamp(590px,calc(100svh - 222px),860px)}
+ .head{padding:14px 32px}.head img{height:50px}
+ .h1{grid-column:1/6;padding:26px 32px;display:flex;align-items:center}
+ .h1 h1{font-size:clamp(44px,min(6.1vw,9.6vh),108px);line-height:1.12}
+ .big{grid-column:6/13;grid-row:2/4;padding:24px 32px 28px;align-content:stretch;grid-template-rows:auto minmax(0,1fr) auto}
+ .big .n{font-size:clamp(300px,min(34vw,53vh),640px);line-height:1;align-self:center;height:1em;display:flex;align-items:center;position:relative;top:-.075em}
+ .big .foot2{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end}
+ .big .say{grid-column:auto;margin:0;min-height:52px;max-width:24em}
+ .big .do{grid-column:auto;grid-template-columns:auto auto}.big .do .btn{padding:8px 26px}
+ .why{grid-column:1/6;padding:24px 32px 26px}
+ .more{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:none}
+ .lab{padding:14px 20px 18px}.lab .n{font-size:84px}
+ .pic{min-height:0}
+ .bin{grid-template-columns:7fr 5fr;direction:rtl}.bin>*{direction:ltr}
+ .bin img{aspect-ratio:auto;height:100%;min-height:760px;object-position:50% 100%}
+ .bin div{padding:64px 56px 64px 32px;align-self:end;font-size:20px}.bin h2{font-size:clamp(72px,7vw,108px);margin-bottom:26px}
+ .print{padding-top:88px;padding-bottom:96px}.print>h2{font-size:clamp(72px,7vw,108px);margin-bottom:54px}
+ .paper{max-width:760px;padding:110px 64px 72px}.paper h3{font-size:46px}
+ .four{padding-bottom:max(330px,38vw);overflow:hidden}
+ .four img{position:absolute;left:0;bottom:0;aspect-ratio:3/2;object-position:50% 100%;-webkit-mask:linear-gradient(#0000 6%,#000 50%);mask:linear-gradient(#0000 6%,#000 50%)}
+ .four .t{position:relative;padding:76px 32px 0;display:grid;grid-template-columns:7fr 5fr;gap:32px}
+ .four h2{font-size:clamp(72px,7.4vw,112px)}
+ .four .t p{margin-top:22px;font-size:20px;max-width:27em}
+ .four .buy{font-size:min(27vw,400px);line-height:.98}
+ .cmp h2{padding:88px 32px 44px;font-size:clamp(72px,7vw,108px)}
+ .sh{grid-template-columns:5fr 3fr 4fr;gap:32px;padding:30px 32px 32px;align-items:end}.sh h3{font-size:46px}
+ .sh.us{padding:44px 32px}.sh.us h3{font-size:92px}
+ .faq{padding:88px 32px 96px;display:grid;grid-template-columns:5fr 7fr;gap:32px}.faq h2{font-size:clamp(72px,7vw,108px)}
+ .sign{grid-template-columns:5fr 7fr}.sign .q{padding:56px 32px}.sign .q p{font-size:20px}.sign form{padding:56px 64px}
+ .stand{padding-top:110px}.stand i{height:236px}.stand img{margin:0 40px}
+ .under{grid-template-columns:1fr auto auto;align-items:center;padding:36px 32px 44px;gap:44px}.under h2{font-size:56px}
+}
+@media(prefers-reduced-motion:no-preference){.big .n.hit{animation:hit .16s steps(2)}@keyframes hit{0%{transform:translateY(10px)}}}
 </style>
 <div class="ri">
-<p class="test">Early test. Free to use while we test.</p>
-<div class="wrap">
-<header class="head"><a href="/restow"><img src="/a/restow/logo.svg" alt="Restow"></a><a class="btn" href="/restow/app">Open the tool</a></header>
-<section class="hero">
-  <div>
-    <h1>Know what to load before the van leaves</h1>
-    <p class="lede">For plumbing shops with 1 to 5 vans. Tap what each job used, and Restow writes tomorrow’s load list, shelf by shelf, plus what to buy.</p>
-    <p><a class="btn" href="/restow/app">Open the free tool</a></p>
-    <p class="under">No account. It opens with a sample shop you can clear.</p>
+<p class="test mono">Early test. Free to use while we test.</p>
+<section class="wall hero">
+  <header class="head"><a href="/restow"><img src="/a/restow/logo.svg" width="175" height="38" alt="Restow"></a><a class="btn" href="/restow/app">Open the tool</a></header>
+  <div class="h1"><h1>Know what to load before the van leaves</h1></div>
+  <div class="big">
+    <div class="part">90° elbow, ½ in copper</div><div class="mono" id="on">6 of 20 on van</div>
+    <div class="n" id="num" aria-hidden="true">+14</div>
+    <div class="foot2" style="grid-column:1/-1">
+      <p class="say" id="say" role="status">Load 14 to fill this bin. Try it: take one out.</p>
+      <div class="do"><button class="btn k" type="button" id="use">Used one</button><button class="btn" type="button" id="load">Loaded</button></div>
+    </div>
   </div>
-  <figure aria-label="Shelves of a sample van. Short bins are purple and show how many to add.">
-    <div class="van"><div class="deck"><p>Shelf 1</p><ul><li class="bin low" style="--f:30%"><b>+14</b><span>90° elbow ½ in copper</span><small>6 of 20</small></li><li class="bin low" style="--f:30%"><b>+7</b><span>Coupling ¾ in copper</span><small>3 of 10</small></li></ul></div><div class="deck"><p>Shelf 2</p><ul><li class="bin low" style="--f:40%"><b>+12</b><span>Crimp coupling ½ in PEX</span><small>8 of 20</small></li><li class="bin low" style="--f:50%"><b>+1</b><span>Crimp rings ½ in</span><small>1 of 2 box</small></li></ul></div><div class="deck"><p>Shelf 3</p><ul><li class="bin" style="--f:100%"><b>full</b><span>P-trap 1½ in PVC</span><small>4 of 4</small></li><li class="bin low" style="--f:83%"><b>+1</b><span>Wax ring</span><small>5 of 6</small></li><li class="bin low" style="--f:0%"><b>+3</b><span>Wye 2 in PVC</span><small>0 of 3</small></li></ul></div><div class="deck"><p>Shelf 4</p><ul><li class="bin low" style="--f:33%"><b>+4</b><span>Ball valve ½ in brass</span><small>2 of 6</small></li><li class="bin" style="--f:100%"><b>full</b><span>Angle stop brass</span><small>8 of 8</small></li></ul></div><div class="deck"><p>Floor tube</p><ul><li class="bin low" style="--f:62%"><b>+37.5</b><span>Red PEX pipe ¾ in</span><small>62.5 of 100 ft</small></li></ul></div></div>
-    <figcaption>Van 1 in the made-up sample shop. Purple bins are short, and the big number is how many to add.</figcaption>
-  </figure>
+  <div class="why"><p class="lede">For plumbing shops with 1 to 5 vans. Tap what each job used, and Restow writes tomorrow’s load list, shelf by shelf, plus what to buy.</p><p><a class="btn" href="/restow/app">Open the free tool</a></p><p>No account. It opens with a sample shop you can clear.</p></div>
+</section>
+<div class="beam" style="margin:0"></div>
+<section class="wall more" aria-label="More bins on Van 1 in the made-up sample shop">
+  <div class="lab"><div class="n">+7</div><b>Coupling, ¾ in copper</b><span class="mono">Shelf 1, 3 of 10</span></div>
+  <div class="lab"><div class="n">+12</div><b>Crimp coupling, ½ in PEX</b><span class="mono">Shelf 2, 8 of 20</span></div>
+  <div class="lab"><div class="n full">full</div><b>P-trap, 1½ in PVC</b><span class="mono">Shelf 3, 4 of 4</span></div>
+  <div class="pic" role="img" aria-label="A tray of copper elbows with one missing"></div>
+  <div class="lab"><div class="n">+4</div><b>Ball valve, ½ in brass</b><span class="mono">Shelf 4, 2 of 6</span></div>
+  <div class="lab"><div class="n">+37.5</div><b>Red PEX pipe, ¾ in</b><span class="mono">Floor tube, 62.5 of 100 ft</span></div>
+</section>
+<div class="beam"></div>
+
+<section class="bin">
+  <img src="/a/restow/web-last.webp" width="1080" height="1350" alt="A parts bin seen from above with one coupling left. Seven magenta coupling shapes are painted where the missing ones should be.">
+  <div><h2>The part you find out about too late</h2>
+  <p>You are under the customer’s sink, you reach for a coupling, and the bin is empty. Now somebody drives to the supply house while the customer waits.</p>
+  <p>You may know what a van should carry. The hard part is keeping up with what came out of it today. That sits in a tech’s head, on a receipt, or on a list that nobody updated.</p>
+  <p>Restow keeps one number for every bin: how many should be there. After a job, someone taps what was used. The difference is your load list.</p></div>
 </section>
 
-<div class="label"><h2>The part you find out about too late</h2></div>
-<section class="row">
-  <div><p>You are under the customer’s sink, you reach for a ½ in coupling, and the bin is empty. Now somebody drives to the supply house while the customer waits.</p>
-  <p>You may know what a van should carry. The hard part is keeping up with what came out of it today. That sits in a tech’s head, on a receipt, or on a list that nobody updated.</p></div>
-  <div><p>Restow keeps one number for every bin: how many should be there. After a job, someone taps what was used. The difference is your load list.</p>
-  <p>It takes from your shop shelf first. When the shelf runs short, the rest goes on a Buy list with the supplier and SKU you entered.</p></div>
+<section class="print">
+  <h2>From the job to the load list</h2>
+  <div class="slot" aria-hidden="true"></div>
+  <div class="paper">
+    <div class="step"><h3>Set the levels once</h3><p>Add each part with size, material, unit, shelf and how many the van should carry. Copper, PEX, PVC and brass. Each, feet or boxes.</p></div>
+    <div class="step"><h3>Tap what the job used</h3><p>Pick the van, type the address, press plus. Restow stops you if the list says the van never had that many.</p></div>
+    <figure class="out"><figcaption class="mono">Then you get this. Real screen, made-up sample shop.</figcaption><img src="/a/restow/list-van1.webp" width="869" height="2443" alt="Restow load list for Van 1, grouped by shelf: 37.5 feet of red PEX, 14 copper elbows, 4 copper couplings with 3 more to buy, and so on"></figure>
+    <div class="step"><h3>Load in shelf order</h3><p>Press “Loaded” and the van goes up while the shop shelf goes down. Print the list or copy it into a text.</p></div>
+    <div class="step"><h3>Count when it drifts</h3><p>Type what is really in the bin. Restow shows what is missing before it changes anything.</p></div>
+  </div>
 </section>
 
-<div class="label"><h2>The list you get</h2></div>
-<section class="row">
-  <img class="shot" src="/a/restow/shot-list.webp" width="780" height="1688" alt="Restow load list for Van 1: 37.5 ft of red PEX, 14 copper elbows, 4 copper couplings with 3 to buy, grouped by shelf">
-  <ol class="steps">
-    <li><h3>Set the levels once</h3><p>Add each part with size, material, unit, shelf and how many the van should carry. Copper, PEX, PVC and brass; each, feet or boxes.</p></li>
-    <li><h3>Tap what the job used</h3><p>Pick the van, type the address, press plus. Restow stops you if the list says the van never had that many.</p></li>
-    <li><h3>Load in shelf order</h3><p>Press “Loaded” and the van goes up while the shop shelf goes down. Print the list or copy it into a text.</p></li>
-    <li><h3>Count when it drifts</h3><p>Type what is really in the bin. Restow shows what is missing before it changes anything.</p></li>
-  </ol>
+<section class="four">
+  <img src="/a/restow/web-four.webp" width="1800" height="1199" alt="Four copper couplings on a dusty shop shelf">
+  <div class="t"><div><h2>The van is short&nbsp;7.<br>The shop has&nbsp;4.</h2><p>Restow takes from your shop shelf first. When the shelf runs short, the rest goes on a Buy list with the supplier and SKU you entered. Two vans are never promised the same part.</p></div>
+  <div><span class="mono">Goes on the Buy list</span><span class="n buy">+3</span></div></div>
 </section>
+<div class="beam"></div>
 
-<div class="label"><h2>Next to what you use now</h2></div>
-<section class="row" style="grid-template-columns:1fr">
-  <table class="cmp">
-    <thead><tr><th>What you use</th><th>Good at</th><th>Where it hurts for van stock</th></tr></thead>
-    <tbody>
-      <tr><th>Memory, a whiteboard, texts</th><td>Nothing to set up.</td><td>Nobody can say what Van 2 is short of without opening the doors.</td></tr>
-      <tr><th>A spreadsheet</th><td>Free and flexible.</td><td>You write the formulas, and typing into cells on a phone at a job is slow.</td></tr>
-      <tr><th>General inventory apps</th><td>Barcodes, photos, several users.</td><td>Built for many kinds of business. Plans and item limits vary, so check before you load your list in.</td></tr>
-      <tr><th>Field service software</th><td>Scheduling, invoices and more.</td><td>A much bigger system to move your shop into. Inventory may need a higher plan or a quote.</td></tr>
-      <tr><th>Restow</th><td>Tomorrow’s load list by van and shelf, in the browser.</td><td>No barcode scanning, and phones do not sync with each other yet.</td></tr>
-    </tbody>
-  </table>
+<section class="cmp">
+  <h2>What you use now</h2>
+  <div class="beam"></div>
+  <div class="sh"><h3>Memory, a whiteboard, texts</h3><p><span class="mono">Good at</span>Nothing to set up.</p><p><span class="mono">Where it hurts</span>Nobody can say what Van 2 is short of without opening the doors.</p></div>
+  <div class="beam"></div>
+  <div class="sh"><h3>A spreadsheet</h3><p><span class="mono">Good at</span>Free and flexible.</p><p><span class="mono">Where it hurts</span>You write the formulas, and typing into cells on a phone at a job is slow.</p></div>
+  <div class="beam"></div>
+  <div class="sh"><h3>General inventory apps</h3><p><span class="mono">Good at</span>Barcodes, photos, several users.</p><p><span class="mono">Where it hurts</span>Built for many kinds of business. Plans and item limits vary, so check before you load your list in.</p></div>
+  <div class="beam"></div>
+  <div class="sh"><h3>Field service software</h3><p><span class="mono">Good at</span>Scheduling, invoices and more.</p><p><span class="mono">Where it hurts</span>A much bigger system to move your shop into. Inventory may need a higher plan or a quote.</p></div>
+  <div class="beam"></div>
+  <div class="sh us"><h3>Restow</h3><p><span class="mono">Good at</span>Tomorrow’s load list by van and shelf, in the browser.</p><p><span class="mono">Where it hurts</span>No barcode scanning, and phones do not sync with each other yet.</p></div>
 </section>
+<div class="beam"></div>
 
-<div class="label"><h2>Questions</h2></div>
-<section class="row" style="grid-template-columns:1fr">
+<section class="faq">
+  <h2>Questions</h2>
   <div>
-  <details><summary>Can my techs each use their own phone?</summary><p>Not as one shared list yet. The list lives in one browser on one device. Today that works best when one person, often the owner, keeps it and techs tell them what they used.</p></details>
+  <details open><summary>Can my techs each use their own phone?</summary><p>Not as one shared list yet. The list lives in one browser on one device. Today that works best when one person, often the owner, keeps it and techs tell them what they used.</p></details>
   <details><summary>What happens if I lose the phone?</summary><p>The list goes with it unless you saved a backup. Under More, press Export backup and keep the file somewhere else. You can import it on another device.</p></details>
-  <details><summary>Do I have to scan barcodes?</summary><p>No. You add parts by name and size, and tap plus or type a number.</p></details>
+  <details><summary>Do I have to scan barcodes?</summary><p>No, and it cannot scan them. You add parts by name and size, and tap plus or type a number.</p></details>
   <details><summary>Can it go below zero?</summary><p>No. If you enter more than the list shows, nothing is saved and you are told why. Fix the number with a count, then log the job.</p></details>
   <details><summary>Does it order parts for me?</summary><p>No. It writes a Buy list with your supplier names and SKUs. You order the way you already do.</p></details>
   <details><summary>What does it cost?</summary><p>It is free to use while we test.</p></details>
   </div>
 </section>
 
-<div class="label"><h2>Tell us how your vans are set up</h2></div>
-<section class="row" style="grid-template-columns:1fr">
-  <form data-signup data-ok="Thank you. You are on the list." class="sign">
+<section class="sign">
+  <div class="q"><h2>Tell us how your vans are set up</h2><p>Leave your email and we will write when Restow changes.</p></div>
+  <form data-signup data-ok="Thank you. You are on the list.">
     <label>Email<input type="email" name="email" required autocomplete="email"></label>
     <label>How many vans, and how do you track parts today? (optional)<textarea name="note" rows="3" maxlength="1000"></textarea></label>
-    <label style="display:flex;gap:10px;font-weight:400"><input type="checkbox" name="consent" value="1" required><span>I agree to receive email updates about this project from Bluluma Design. I can unsubscribe at any time.</span></label>
-    <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+    <label class="ok"><input type="checkbox" name="consent" value="1" required><span>I agree to receive email updates about this project from Bluluma Design. I can unsubscribe at any time.</span></label>
+    <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;height:48px">
     <button class="btn" type="submit">Send</button>
     <p data-msg role="status"></p>
   </form>
 </section>
-</div>
+
 <footer class="foot">
-  <div><h2>Stock the vans tonight</h2><p>Try it with the sample shop, then put your own bins in.</p><a class="btn" href="/restow/app">Open the free tool</a></div>
-  <div><img src="/a/restow/logo-white.svg" alt="Restow"><p>Van stock keeper for small plumbing shops.</p><nav><a href="/restow/app">Tool</a><a href="/privacy">Privacy</a></nav></div>
+  <div class="stand"><i></i><img src="/a/restow/logo.svg" width="929" height="202" alt="Restow"><i></i></div>
+  <div class="under"><h2>Put back what the job took</h2><a class="btn w" href="/restow/app">Open the free tool</a><nav><a href="/restow/app">Tool</a><a href="/privacy">Privacy</a></nav></div>
 </footer>
 </div>
+<script>
+(function(){
+  var should=20,on=6,shop=40,$=function(i){return document.getElementById(i)},num=$('num'),say=$('say'),onEl=$('on');
+  function show(t){
+    var add=should-on;
+    num.textContent=add?'+'+add:'full';num.className='n'+(add?'':' full');void num.offsetWidth;num.classList.add('hit');
+    onEl.textContent=on+' of '+should+' on van';say.textContent=t;
+  }
+  $('use').addEventListener('click',function(){
+    if(on<1){show('The list says this bin is empty, so Restow stops you here. Press Loaded.');return}
+    on--;show('One used. Load '+(should-on)+' before tomorrow.');
+  });
+  $('load').addEventListener('click',function(){
+    var add=should-on;
+    if(!add){show('This bin is already full. Take one out.');return}
+    if(shop<add){on=6;shop=40;show('The shop shelf ran short, so we put the sample back. Load 14.');return}
+    on=should;shop-=add;show('Van back to 20. The shop shelf went from '+(shop+add)+' to '+shop+'.');
+  });
+})();
+</script>

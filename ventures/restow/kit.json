@@ -1,8 +1,8 @@
 {
  "what_zh": "給 1 到 5 台車的水電行用的車上庫存本：記下這趟用了什麼，就知道明天出門前每台車要補什麼、店裡缺什麼要買。",
- "tagline": "Know what to load before the van leaves",
+ "tagline": "Put back what the job took.",
  "category": "Software, Product/Service",
- "bio": "Van stock keeper for plumbing shops with 1 to 5 vans. Early test, free to use while we test.",
+ "bio": "Van stock for plumbing shops. Tap what the job used, get tomorrow's load list. Free while we test.",
  "about": "Restow keeps a should-carry number for every bin on every van. Tap what a job used and it writes tomorrow's load list by shelf, plus a Buy list for what the shop is short of. It runs in your browser with no account. Early test by Bluluma Design, Vancouver.\n\nRestow 幫水電行記每台車每一格應該放多少。記下這趟用掉什麼，就列出明天要照層架裝什麼、店裡不夠的要買什麼。直接用瀏覽器開，不用註冊。目前是早期測試，由溫哥華 Bluluma Design 製作。",
  "usernames": [
   "restowapp",
@@ -12,41 +12,162 @@
  "avatar": "avatar.png",
  "cover": "cover.jpg",
  "cover_check": "cover-check.jpg",
- "name_check": "查名日期 2026-12-29。定案名稱：Restow（slug restow）。\n1) Wyebin（第一候選）：沒看到完全同名；但 Shopify App Store 有盤點 app「Webin Stocktake」（webinstudio，2026-10 上架，$19/月），只差一個字母、同是庫存盤點，判定太像，換下一個。\n2) Restow（第二候選）：查了「Restow」＋inventory／van stock／plumbing／warehouse、「Restow company software」、App Store／Google Play／Shopify／Facebook／LinkedIn 網域限定搜尋、「Restow trademark USPTO」。最接近：restowbackup.com（Microsoft 365 備份軟體，不同類別）；Facebook 有叫 Restow、Restowmeal 的專頁（內容未查，facebook.com/restowww 擋抓取）；名稱相近的有 RestoWin、Restoke、RestoWare（餐飲類）。沒看到同名的庫存或水電產品。與 pcc_ventures.co_name、pcc_projects 名稱比對無重複。\n未查：USPTO／CIPO 資料庫直接查詢、網域是否可註冊、Facebook 使用者名稱是否可用。\n其餘候選 Vanpar、Teebox Supply、Fullbin 未用到。\n\n對手（步驟 1）：VanTrack（水電車庫存，頁面標價 $30/月 1 台、$90/月 5 台內、$150/月 10 台內）；Stoccr（$9.99/月起）；VanStock（免費版 1 台車 30 品項，Pro $6.99/月）；Ply（按庫存地點數報價，不公開價格）；Sortly（Capterra 評論摘要提到漲價、缺專門的盤點模組）。\n抄：用料後產生補貨單、每台車的應備量、車與倉互相調撥。避開：要先報價或註冊、要先貼條碼才能用。不一樣：第一屏就是明天要裝什麼（照層架排、先扣店裡庫存、不夠的另列採購），免帳號在瀏覽器用。弱點（要誠實講）：不能掃條碼、多支手機不同步。\n\nLogo：車上零件盒的側面輪廓（左上缺角），盒子裡空掉的位置是一個 90° 彎頭，同時讀成小寫 r，意思是「少的那一顆」。避開扳手、水滴、水龍頭、車子剪影、紙箱、條碼。撞款檢查：logo-design 圖庫查字母 r、負空間、pipe，並肉眼比對；圖庫以科技品牌為主，不等於商標檢索。字體 Alumni Sans 800 ＋ Hind（OFL）。\n設計：清單架式版型、左文右車內層架剖面、標籤條分段、單張色卡頁尾；紫 #5B2A86＋管白 #F3F3F6。貼文裡的數字都來自範例資料。\n\n這是初步查名，不是商標律師檢索\n來源：\nhttps://apps.shopify.com/webin-stocktake-dev\nhttps://restowbackup.com/\nhttps://www.facebook.com/people/Restow/100068971277878/\nhttps://getvantrack.com/\nhttps://apps.apple.com/app/id6757651263\nhttps://apps.apple.com/app/id6761395213\nhttps://www.getply.com/pricing/\nhttps://www.capterra.com/p/169199/Sortly-Pro/reviews/\nhttps://ustechautomations.com/resources/blog/best-van-stock-replenishment-software-for-plumbers-2027\n擬真照片待補",
+ "name_check": "查名日期 2026-12-29。定案名稱：Restow（slug restow）。\n1) Wyebin（第一候選）：沒看到完全同名；但 Shopify App Store 有盤點 app「Webin Stocktake」（webinstudio，2026-10 上架，$19/月），只差一個字母、同是庫存盤點，判定太像，換下一個。\n2) Restow（第二候選）：查了「Restow」＋inventory／van stock／plumbing／warehouse、「Restow company software」、App Store／Google Play／Shopify／Facebook／LinkedIn 網域限定搜尋、「Restow trademark USPTO」。最接近：restowbackup.com（Microsoft 365 備份軟體，不同類別）；Facebook 有叫 Restow、Restowmeal 的專頁（內容未查，facebook.com/restowww 擋抓取）；名稱相近的有 RestoWin、Restoke、RestoWare（餐飲類）。沒看到同名的庫存或水電產品。與 pcc_ventures.co_name、pcc_projects 名稱比對無重複。\n未查：USPTO／CIPO 資料庫直接查詢、網域是否可註冊、Facebook 使用者名稱是否可用。\n其餘候選 Vanpar、Teebox Supply、Fullbin 未用到。\n\n對手（步驟 1）：VanTrack（水電車庫存，頁面標價 $30/月 1 台、$90/月 5 台內、$150/月 10 台內）；Stoccr（$9.99/月起）；VanStock（免費版 1 台車 30 品項，Pro $6.99/月）；Ply（按庫存地點數報價，不公開價格）；Sortly（Capterra 評論摘要提到漲價、缺專門的盤點模組）。\n抄：用料後產生補貨單、每台車的應備量、車與倉互相調撥。避開：要先報價或註冊、要先貼條碼才能用。不一樣：第一屏就是明天要裝什麼（照層架排、先扣店裡庫存、不夠的另列採購），免帳號在瀏覽器用。弱點（要誠實講）：不能掃條碼、多支手機不同步。\n\n新 logo 撞款（2026-12-29）：鵜鶘，喉囊是料盒。logo-design 圖庫沒看到同款。要注意的：Pelican Products（工具箱品牌，客群有重疊）的註冊圖形，文字說明是兩隻飛的鵜鶘橫過太陽，跟我們站著的不同，但沒看到圖；Pelican Bay Plumbing 的商標是圓圈裡的鵜鶘剪影，也只看到文字說明。正式花錢推廣前要先看圖，並請人查商標。沒找到用鵜鶘的庫存軟體。\n查看：https://trademarks.justia.com/884/41/pelican-88441498.html 、https://trademark.justia.com/864/98/pelican-bay-86498294.html\n貼文和網站裡的數字都來自範例資料。\n\n這是初步查名，不是商標律師檢索\n來源：\nhttps://apps.shopify.com/webin-stocktake-dev\nhttps://restowbackup.com/\nhttps://www.facebook.com/people/Restow/100068971277878/\nhttps://getvantrack.com/\nhttps://apps.apple.com/app/id6757651263\nhttps://apps.apple.com/app/id6761395213\nhttps://www.getply.com/pricing/\nhttps://www.capterra.com/p/169199/Sortly-Pro/reviews/\nhttps://ustechautomations.com/resources/blog/best-van-stock-replenishment-software-for-plumbers-2027\n有 AI 照片的貼文：第 1、2、4、7 篇；作品牆是概念圖；封面和網站有 AI 照片。封面和這些貼文發佈時要開 AI 標示",
  "posts": [
   {
    "img": "post-1.png",
-   "text": "Is the elbow bin low, or does it only look low?\nPick a number for every bin on the van: how many should be there. Count what is in it, subtract, and you know what to add. Start with the ten parts you run out of most.\nWhich bin on your van empties first?\n\n彎頭那格到底是真的快沒了，還是只是看起來少？\n車上每一格先定一個數字：應該要有幾個。看裡面剩幾個，減一下就知道要補多少。可以先從最常缺的十樣開始。\n你車上哪一格最常見底？\n\nLink in the first comment／連結放在第一則留言\n#plumbing #plumbers #vanstock #tradesbusiness",
-   "first_comment": "https://ventures.designpreview.dev/restow?utm_source=facebook&utm_medium=organic&utm_campaign=post-1"
+   "text": "New logo. It's a pelican, and the pouch is a parts bin.\nEverything on it is purple except that bin. We only print magenta on one thing: what still has to go back on the van. So the bird is already nagging you.\nRestow is an early test, a van stock list for small plumbing shops. The pictures are mockups.\nBe honest. What did you see first, the bird or the bin? And does anything look off?\n\nLink in the first comment.\n\n新 logo 出來了，是一隻鵜鶘，嘴巴下面那個袋子其實是料盒。\n整隻都是紫色，只有袋子是洋紅色。洋紅色在我們這裡只有一個意思：還沒補回車上的東西。等於這隻鳥一直在催你補貨。\nRestow 還在早期測試，是給小水電行記車上庫存用的。圖是模擬的概念圖。\n老實說，你第一眼看到鳥還是料盒？有沒有哪裡怪怪的？\n\n連結放在第一則留言。\n\n#newlogo #plumbing #vanstock #水電",
+   "first_comment": "https://ventures.designpreview.dev/restow?utm_source=facebook&utm_medium=organic&utm_campaign=post-1",
+   "ai_photo": true
   },
   {
    "img": "post-2.png",
-   "text": "Nobody wants to count a whole van at 6 pm.\nSo don't. Count one shelf a week and fix the numbers that drifted. With four shelves you get through the whole van in a month.\nWhat day of the week is your quietest?\n\n下班了還要把整台車盤一遍，誰都不想。\n那就一週盤一層就好，數字跑掉的當場改掉。車上四層的話，一個月剛好輪完一次。\n你們一週裡哪一天比較有空？\n\nLink in the first comment／連結放在第一則留言\n#plumbing #plumbers #vanstock #shoporganization",
-   "first_comment": "https://ventures.designpreview.dev/restow?utm_source=facebook&utm_medium=organic&utm_campaign=post-2"
+   "text": "Is the elbow bin low, or does it only look low?\nPick a number for every bin: how many should be there. Say it's 20 and you count 6. Load 14. Start with the ten parts you run out of most.\nThe 14 is an example from our sample shop.\nWhich bin on your van empties first?\n\nLink in the first comment.\n\n彎頭那格是真的快沒了，還是看起來少而已？\n每一格先定一個數字，應該要有幾個。假設要放 20 個，數一數剩 6 個，那就補 14 個。先從最常缺的十樣開始就好。\n圖裡的 14 是我們範例店的數字。\n你車上哪一格最快見底？\n\n連結放在第一則留言。\n\n#plumbing #plumbers #vanstock #tradesbusiness",
+   "first_comment": "https://ventures.designpreview.dev/restow?utm_source=facebook&utm_medium=organic&utm_campaign=post-2",
+   "ai_photo": true
   },
   {
    "img": "post-3.png",
-   "text": "A bin that says only \"elbows\" will get the wrong elbows.\nPut five things on the label: part, size, material, shelf, and how many to carry. Then a new helper can restock it without asking you.\nWhat is on your bin labels now?\n\n標籤只寫「彎頭」，最後一定補錯。\n格子上寫五樣就夠：品名、尺寸、材質、第幾層、要放幾個。新來的助手不用問你也能補對。\n你們現在標籤上都寫什麼？\n\nLink in the first comment／連結放在第一則留言\n#plumbing #plumbers #vanstock #shoptips",
+   "text": "A bin that only says \"elbows\" will get the wrong elbows.\nPut five things on the label: part, size, material, shelf, and how many to carry. Then a new helper can restock it without asking you.\nWhat's on your bin labels right now?\n\nLink in the first comment.\n\n標籤只寫「彎頭」，最後一定補錯。\n寫五樣就夠：品名、尺寸、材質、第幾層、要放幾個。新來的助手不用問你也補得對。\n你們現在標籤上寫什麼？\n\n連結放在第一則留言。\n\n#plumbing #plumbers #vanstock #shoptips",
    "first_comment": "https://ventures.designpreview.dev/restow?utm_source=facebook&utm_medium=organic&utm_campaign=post-3"
   },
   {
    "img": "post-4.png",
-   "text": "The van needs 7 couplings and the shop shelf has 4. What should tomorrow's list say?\nWe had to settle this while building Restow. It says load 4, and puts 3 on the Buy list with your supplier and SKU. With more than one van, they are served from the shelf in the order you listed them, so the same part is never promised twice. The numbers here come from our sample shop.\nWho gets the last fitting in your shop?\n\n車上缺 7 個接頭，店裡架上只剩 4 個，明天的清單該怎麼寫？\n做 Restow 的時候我們得先決定這件事。現在是寫：先拿 4 個上車，另外 3 個放進要買的清單，附上你填的供應商和料號。車不只一台的話，照你排的順序分，同一個零件不會算給兩台車。圖裡的數字是我們的範例資料。\n你們店裡最後一個零件通常給誰？\n\nLink in the first comment／連結放在第一則留言\n#plumbing #plumbers #vanstock #buildinpublic",
-   "first_comment": "https://ventures.designpreview.dev/restow?utm_source=facebook&utm_medium=organic&utm_campaign=post-4"
+   "text": "Two vans want the last fitting. Who gets it?\nWe had to settle this while building Restow. Vans are served in the order you list them, so the same part is never promised twice. If a van needs 7 and the shop has 4, the list says load 4, and 3 go on the Buy list with your supplier and SKU. Those numbers come from our sample shop.\nWho gets the last one in your shop?\n\nLink in the first comment.\n\n兩台車都要最後那一顆，給誰？\n做 Restow 的時候我們得先把這件事講清楚。照你排的車順序分，同一個零件不會算給兩台車。車上缺 7 個、店裡只剩 4 個的話，清單會寫先拿 4 個，另外 3 個放進要買的清單，附上你填的供應商和料號。數字是範例店的資料。\n你們店裡最後一個通常給誰？\n\n連結放在第一則留言。\n\n#plumbing #plumbers #vanstock #buildinpublic",
+   "first_comment": "https://ventures.designpreview.dev/restow?utm_source=facebook&utm_medium=organic&utm_campaign=post-4",
+   "ai_photo": true
   },
   {
    "img": "post-5.png",
-   "text": "This is the screen you open the night before.\nEach van, shelf by shelf: what to take from the shop, and what you still need to buy. The data in the picture is a made-up sample shop.\nDo you load the van at night or in the morning?\n\n前一天晚上打開，看到的就是這個畫面。\n一台車一台車列出來，照層架排好：店裡拿什麼、還缺什麼要買。圖裡是我們編的範例店。\n你們是前一晚裝車，還是當天早上？\n\nLink in the first comment／連結放在第一則留言\n#plumbing #plumbers #inventory #vanstock",
+   "text": "Nobody wants to count a whole van at 6 pm.\nSo don't. Count one shelf a week and fix the numbers that drifted. With four shelves, you get through the whole van in about a month.\nWhat day of the week is your quietest?\n\nLink in the first comment.\n\n下班了還要把整台車盤一遍，誰都不想。\n一週盤一層就好，數字跑掉的當場改。車上四層的話，差不多一個月輪完一次。\n你們一週哪一天比較閒？\n\n連結放在第一則留言。\n\n#plumbing #plumbers #vanstock #shoporganization",
    "first_comment": "https://ventures.designpreview.dev/restow?utm_source=facebook&utm_medium=organic&utm_campaign=post-5"
   },
   {
    "img": "post-6.png",
-   "text": "Running 1 to 5 vans? Try Restow on one of them.\nIt is an early test, free to use while we test, with no account. Your list stays in your own browser, so save a backup now and then. It does not scan barcodes, and phones do not sync with each other yet.\nWhat would make you keep using it?\n\n手上有 1 到 5 台車的水電行，先拿一台試試看。\n現在是早期測試，測試期間免費，也不用註冊。資料存在你自己的瀏覽器裡，記得偶爾匯出備份。目前不能掃條碼，手機之間也還不會同步。\n要做到什麼程度你才會一直用？\n\nLink in the first comment／連結放在第一則留言\n#plumbing #plumbers #smallbusiness #vanstock",
+   "text": "This is the list you print the night before.\nOne van at a time, in shelf order: how many to take, which shelf it goes on, and where it sits in the shop. It's the real Restow printout. The shop in it is made up.\nDo you load at night or in the morning?\n\nLink in the first comment.\n\n前一天晚上印出來，就是這張。\n一台車一台車列，照層架排：拿幾個、放車上哪一層、在店裡哪個位置。這是 Restow 真的會印出來的清單，裡面的店是我們編的範例。\n你們是前一晚裝車，還是當天早上？\n\n連結放在第一則留言。\n\n#plumbing #plumbers #inventory #vanstock",
    "first_comment": "https://ventures.designpreview.dev/restow?utm_source=facebook&utm_medium=organic&utm_campaign=post-6"
+  },
+  {
+   "img": "post-7.png",
+   "text": "Running 1 to 5 vans? Try Restow on just one.\nIt's an early test, free to use while we test, no account. Your list stays in your own browser, so save a backup now and then. It doesn't scan barcodes, and phones don't sync with each other yet.\nWhat would make you keep using it?\n\nLink in the first comment.\n\n手上有 1 到 5 台車的水電行，先拿一台試試看就好。\n現在是早期測試，測試期間免費，不用註冊。資料存在你自己的瀏覽器，記得偶爾匯出備份。目前不能掃條碼，手機之間也還不會同步。\n要做到什麼程度，你才會一直用？\n\n連結放在第一則留言。\n\n#plumbing #plumbers #smallbusiness #vanstock",
+   "first_comment": "https://ventures.designpreview.dev/restow?utm_source=facebook&utm_medium=organic&utm_campaign=post-7",
+   "ai_photo": true
   }
  ],
- "site": {
-  "title": "Restow: van stock list for small plumbing shops",
-  "description": "Tap what each job used and get tomorrow's load list by van and shelf, plus what to buy. For plumbing shops with 1 to 5 vans."
+ "tagline_zh": "今天用掉的，今晚補回車上。",
+ "logo_story": "一隻鵜鶘，嘴巴下面的喉囊就是料盒，把用掉的東西收回去帶上車。喉囊是洋紅色，因為這間公司的洋紅只代表一件事：還沒補回去的那一格。",
+ "style_zh": "倉庫料架標籤系統：紫色單色照片印得像零件型錄，巨大窄體數字和條碼線出血到邊，條碼線同時是層架。洋紅只印在缺的那一格和要補的數字。",
+ "logos": [
+  {
+   "label": "主要 logo",
+   "file": "logo.svg"
+  },
+  {
+   "label": "直排",
+   "file": "logo-stacked.svg"
+  },
+  {
+   "label": "加 tagline",
+   "file": "logo-tagline.svg"
+  },
+  {
+   "label": "單色",
+   "file": "logo-mono.svg"
+  },
+  {
+   "label": "深色底",
+   "file": "logo-white.svg",
+   "bg": "#5B2A86"
+  }
+ ],
+ "brand": "brand.png",
+ "wall": "wall.jpg",
+ "logo_review": {
+  "result": "pass",
+  "date": "2026-12-29",
+  "final": "r3-c3",
+  "order": [
+   "點子",
+   "簡單",
+   "工藝",
+   "好記",
+   "小尺寸",
+   "圖字關係"
+  ],
+  "rounds": [
+   {
+    "round": "第 1 輪",
+    "candidate": "r1-c1 r 抱著 o",
+    "scores": {
+     "評審一": [
+      6.5,
+      7.5,
+      7,
+      7,
+      7.5,
+      8
+     ],
+     "評審二": [
+      7,
+      7.5,
+      7,
+      7,
+      7.5,
+      8
+     ]
+    },
+    "avg": 7.29,
+    "note": "點子不到 7"
+   },
+   {
+    "round": "第 2 輪",
+    "candidate": "r2-c3 四個彎頭",
+    "scores": {
+     "評審一": [
+      6,
+      6,
+      6,
+      6.5,
+      7,
+      6.5
+     ],
+     "評審二": [
+      6.5,
+      6.5,
+      6.5,
+      6.5,
+      6.5,
+      7.5
+     ]
+    },
+    "avg": 6.5
+   },
+   {
+    "round": "第 3 輪",
+    "candidate": "r3-c3 鵜鶘",
+    "scores": {
+     "評審一": [
+      7.5,
+      8,
+      7.5,
+      8,
+      7.5,
+      8
+     ],
+     "評審二": [
+      7,
+      8,
+      7.5,
+      8,
+      7.5,
+      7.5
+     ]
+    },
+    "avg": 7.67
+   }
+  ],
+  "benchmark_avg": 6.34,
+  "saw": "兩位都不用提示就說出：鵜鶘的喉囊是裝東西的容器",
+  "weak": "身體偏硬、單腳像沒畫完；鵜鶘在工具箱和水電業有別人在用，圖還沒親眼比對過"
  }
 }

@@ -3,7 +3,7 @@
  "description": "Check from the thrift store aisle whether you already own that vintage glass bowl or casserole, and whether yours is missing its lid.",
  "kit": {
   "what_zh": "逛二手店時查家裡有沒有同一個老玻璃碗或烤盤、缺不缺蓋子，清單放在手機上。",
-  "tagline": "Do you already own that bowl?",
+  "tagline": "Got that bowl already?",
   "category": "App Page, Kitchen & Cooking",
   "bio": "Do you already own that bowl? A list on your phone for thrift store bowl hunters. Early test.",
   "about": "Lidless is a list on your phone for people who buy vintage glass mixing bowls and bakeware at thrift stores. Search a pattern, color, bottom number or size to see if it is already in your cupboard and whether it is missing its lid. Early test, free to use while we test. A Bluluma Design project. Not affiliated with any glassware maker.\n\nLidless 是給逛二手店找老玻璃碗和烤盤的人用的清單，放在手機上。打花紋、顏色、底部編號或尺寸，就知道家裡有沒有、缺不缺蓋子。早期測試中，測試期間免費。Bluluma Design 的實驗專案，與任何玻璃器皿品牌無關。",
@@ -15,38 +15,79 @@
   "avatar": "avatar.png",
   "cover": "cover.jpg",
   "cover_check": "cover-check.jpg",
-  "name_check": "查名日期 2026-12-29。用網路搜尋查了：Lidless app；Lidless 玻璃蓋／收藏清單；Lidless company／kitchenware；Lidless App Store／Google Play 庫存類；Lidless Facebook vintage lids。\n看到最接近的：名為 Lidless 的電腦小工具（讓筆電闔蓋不休眠）、Lidwork: Keep Awake，屬於不同類別。沒看到收藏或廚房類的同名產品。pcc_ventures 與 pcc_projects 裡沒有同名或很像的。\n未查：Facebook 站內搜尋、商標資料庫、網域、粉專使用者名稱是否可用。這是初步查名，不是商標律師檢索。\n對手（2026-12-29 看商店頁，沒有實際安裝試用）：iCollect Everything（多品類庫存，分類內購 $49.99 起；商店頁評論抱怨付費方式與存檔錯誤）https://apps.apple.com/app/id559036969 ；DishTrack（特定一個餐具系列的收藏追蹤，$4.99）https://apps.apple.com/app/dishtrack/id6748243170 ；The Glass App（玻璃器型錄，月費 $9.99）https://apps.apple.com/us/app/-/id6757970323 ；Bits & Bobs（通用收藏清單，免費加 $2.99，評論提到想要備份與共用）https://apps.apple.com/us/app/bits-and-bobs/id1554786457\n抄什麼：快速搜尋、套組完成度、資料存在裝置、可備份。避開：先要建圖鑑、分類付費、估價。我們不同：打字後用一句話回答有沒有、缺不缺蓋子。\n撞款（logo-design 圖庫搜 bowl／pot／lid／cup／bell）：圖庫以科技品牌為主，最接近的只是咖啡杯剪影（CoffeeScript），圖形不同。圖庫沒有廚房類，未對同行 logo 做完整比對。\n內容依據：蓋子編號不一定等於盤子編號 https://www.pyrexcollector.com/lids.php ；Safari 可能清除久未造訪網站的儲存資料 https://webkit.org/?p=10218\n擬真照片待補",
+  "name_check": "查名日期 2026-12-29。用網路搜尋查了：Lidless app；Lidless 玻璃蓋／收藏清單；Lidless company／kitchenware；Lidless App Store／Google Play 庫存類；Lidless Facebook vintage lids。\n看到最接近的：名為 Lidless 的電腦小工具（讓筆電闔蓋不休眠）、Lidwork: Keep Awake，屬於不同類別。沒看到收藏或廚房類的同名產品。pcc_ventures 與 pcc_projects 裡沒有同名或很像的。\n未查：Facebook 站內搜尋、商標資料庫、網域、粉專使用者名稱是否可用。這是初步查名，不是商標律師檢索。\n對手（2026-12-29 看商店頁，沒有實際安裝試用）：iCollect Everything（多品類庫存，分類內購 $49.99 起；商店頁評論抱怨付費方式與存檔錯誤）https://apps.apple.com/app/id559036969 ；DishTrack（特定一個餐具系列的收藏追蹤，$4.99）https://apps.apple.com/app/dishtrack/id6748243170 ；The Glass App（玻璃器型錄，月費 $9.99）https://apps.apple.com/us/app/-/id6757970323 ；Bits & Bobs（通用收藏清單，免費加 $2.99，評論提到想要備份與共用）https://apps.apple.com/us/app/bits-and-bobs/id1554786457\n抄什麼：快速搜尋、套組完成度、資料存在裝置、可備份。避開：先要建圖鑑、分類付費、估價。我們不同：打字後用一句話回答有沒有、缺不缺蓋子。\n撞款（新 logo，2026-12-29）：logo-design 圖庫（1,400 多個）查 bowl、eye、tag、pot、house、lid、dish、face、bubble、mouth、cup、check、frog，逐一打開看最接近的：watchman（線條眼睛）、cassandra（寫實眼睛）、vaddy（圓環眼）、pumpkindb（單眼南瓜），沒有一個把碗和眼睛合成同一個形狀。網路搜尋「Lidless logo」「Pyrex 收藏 app」「碗＋眼 logo」只看了結果標題，沒看到明顯撞的。未查：以圖搜圖、商標圖形檢索。\n內容依據：蓋子編號不一定等於盤子編號 https://www.pyrexcollector.com/lids.php ；Safari 可能清除久未造訪網站的儲存資料 https://webkit.org/?p=10218\n有 AI 照片的貼文：第 1、2、3、4、5、6、7 篇；作品牆是概念圖；封面和這些貼文發佈時要開 AI 標示",
   "posts": [
    {
     "img": "post-1.png",
-    "text": "Check these four things before you pay for that thrift store bowl.\nRim: run a fingertip all the way around for chips. Cracks: hold it to a window and tilt it. Color: look for dull or patchy spots. Bottom: write the number down.\nThese checks are about condition. They do not tell you whether a dish is safe for food or the oven.\nWhich one have you missed and only noticed at home?\nLink in the first comment\n\n二手店那個碗要掏錢之前，先看四個地方。\n碗口：手指繞一圈摸有沒有缺角。裂痕：拿到窗邊斜著照。顏色：看有沒有霧霧的、一塊一塊的。底部：把編號抄下來。\n這四步只看外觀狀況，不能判斷能不能裝食物或進烤箱。\n你有沒有哪一項是回家才發現的？\n連結放在第一則留言\n\n#thrifting #vintagekitchen #mixingbowls #二手尋寶",
-    "first_comment": "https://ventures.designpreview.dev/lidless?utm_source=facebook&utm_medium=organic&utm_campaign=post-1"
+    "text": "New logo. It is a bowl. It is also an eye that cannot close, because nobody ever found the lid.\nWe like that it looks a bit surprised, like you do when you get home and there are already two of those on the shelf. The i in the name lost its dot too.\nLidless is an early test: a list on your phone that tells you if you already own that bowl. The pictures are mockups.\nHonest answers please. What did you see first, the bowl or the eye? Too weird, or just weird enough?\nLink in the first comment\n\n新 logo 出來了。它是一個碗，也是一隻闔不上的眼睛，因為蓋子一直沒找到。\n我們喜歡它有點嚇到的樣子，很像你回到家，發現櫃子裡已經有兩個一樣的。名字裡的 i 也沒有點，一起弄丟了。\nLidless 還在早期測試，是放在手機上的清單，幫你查這個碗家裡有沒有。圖是模擬的概念圖。\n拜託講真心話：你第一眼看到碗還是眼睛？會太怪，還是怪得剛剛好？\n連結放在第一則留言\n\n#newlogo #thrifting #vintagekitchen #二手尋寶",
+    "first_comment": "https://ventures.designpreview.dev/lidless?utm_source=facebook&utm_medium=organic&utm_campaign=post-1",
+    "ai_photo": true
    },
    {
     "img": "post-2.png",
-    "text": "Found a great dish with no lid? Take four notes before you walk away.\nNote the number on the bottom, the length and width of the opening, the shape, and the color. Lid numbers do not always match dish numbers, so the measurements help when you dig through a bin of loose lids.\nDo you buy dishes without lids, or only complete ones?\nLink in the first comment\n\n看到喜歡的盤子，可是沒蓋子？走之前先記幾件事。\n底部編號、開口的長跟寬、形狀、顏色。蓋子編號不一定跟盤子一樣，有量尺寸，之後翻散裝蓋子那一籃才好比對。\n沒蓋子的你會買嗎，還是一定要整組？\n連結放在第一則留言\n\n#thrifting #vintagekitchen #bakeware #二手尋寶",
-    "first_comment": "https://ventures.designpreview.dev/lidless?utm_source=facebook&utm_medium=organic&utm_campaign=post-2"
+    "text": "Run a fingertip gently around the rim. It usually finds the chip before your eyes do.\nThen three more checks before you pay. Cracks: hold it to a window and tilt it. Color: look for dull or patchy spots. Bottom: write the number down.\nThese checks are about condition. They do not tell you whether a dish is safe for food or the oven.\nWhich one have you missed and only noticed at home?\nLink in the first comment\n\n用指尖輕輕沿著碗口摸一圈，小心別割到。缺角通常手比眼睛先發現。\n掏錢之前再看三個地方。裂痕：拿到窗邊斜著照。顏色：看有沒有霧霧的、一塊一塊的。底部：把編號抄下來。\n這幾步只看外觀狀況，不能判斷能不能裝食物或進烤箱。\n你有沒有哪一項是回家才發現的？\n連結放在第一則留言\n\n#thrifting #vintagekitchen #mixingbowls #二手尋寶",
+    "first_comment": "https://ventures.designpreview.dev/lidless?utm_source=facebook&utm_medium=organic&utm_campaign=post-2",
+    "ai_photo": true
    },
    {
     "img": "post-3.png",
-    "text": "You can stop buying doubles with an index card.\nOne line per piece: what you call it, bottom number, color, size, and whether the lid is there, missing, or never existed. Keep a photo of the card on your phone.\nThe example in the picture is made up.\nWhat would you add as a sixth column?\nLink in the first comment\n\n不想再買到重複的？一張小卡就能開始。\n一件寫一行：你怎麼叫它、底部編號、顏色、容量、蓋子是有、不見了、還是本來就沒有。寫完拍起來放手機。\n圖上的例子是虛構的。\n如果再加第六欄，你想記什麼？\n連結放在第一則留言\n\n#thrifting #vintagekitchen #collecting #收藏",
-    "first_comment": "https://ventures.designpreview.dev/lidless?utm_source=facebook&utm_medium=organic&utm_campaign=post-3"
+    "text": "Great dish. No lid. Take notes before you walk away.\nThe number on the bottom, the length and width of the opening, the shape, and the color. Lid numbers do not always match dish numbers, so the measurements help when you dig through a bin of loose lids.\nDo you buy dishes without lids, or only complete ones?\nLink in the first comment\n\n盤子很美，蓋子不見了。走之前先記幾件事。\n底部編號、開口的長跟寬、形狀、顏色。蓋子編號不一定跟盤子一樣，有量尺寸，之後翻散裝蓋子那一籃才好比對。\n沒蓋子的你會買嗎，還是一定要整組？\n連結放在第一則留言\n\n#thrifting #vintagekitchen #bakeware #二手尋寶",
+    "first_comment": "https://ventures.designpreview.dev/lidless?utm_source=facebook&utm_medium=organic&utm_campaign=post-3",
+    "ai_photo": true
    },
    {
     "img": "post-4.png",
-    "text": "The person holding a bowl in a store has one question: do I have it?\nWe read the store pages of a few collection apps before building ours. They lead with catalogs and lists. So we put one search box first and have it answer in a sentence. We are still testing whether that is enough.\nWhat do you check first when you find something good?\nLink in the first comment\n\n站在店裡拿著碗的人，想知道的只有一件事：我家有沒有？\n做之前我們先看了幾個收藏 app 的商店介紹頁，主打的多半是圖鑑跟清單。所以我們把一個搜尋框放最前面，打完直接用一句話回答。這樣夠不夠用，我們還在測。\n你挖到好東西的時候，第一個會確認什麼？\n連結放在第一則留言\n\n#thrifting #vintagekitchen #buildinpublic #收藏",
-    "first_comment": "https://ventures.designpreview.dev/lidless?utm_source=facebook&utm_medium=organic&utm_campaign=post-4"
+    "text": "One index card can stop you from buying the same bowl twice.\nOne card per piece: what you call it, bottom number, color, size, and whether the lid is there, missing, or never existed. Take a photo of the card and keep it on your phone.\nThe bowl on this card is made up.\nWhat else would you write on it?\nLink in the first comment\n\n不想再買到一樣的碗？一張小卡就能開始。\n一件寫一張：你怎麼叫它、底部編號、顏色、容量、蓋子是有、不見了、還是本來就沒有。寫完拍起來放手機。\n卡片上的碗是虛構的。\n換成你，還會多寫什麼？\n連結放在第一則留言\n\n#thrifting #vintagekitchen #collecting #收藏",
+    "first_comment": "https://ventures.designpreview.dev/lidless?utm_source=facebook&utm_medium=organic&utm_campaign=post-4",
+    "ai_photo": true
    },
    {
     "img": "post-5.png",
-    "text": "Type \"harvest sprig\" and you get: Yes, you have 2. One is missing its lid.\nThis is the real Lidless screen with made-up sample pieces. You can search by pattern, color, bottom number or size, and keep a list of the lids you still need.\nWhat is the first word you would type?\nLink in the first comment\n\n打「harvest sprig」，它回你：有，兩個，其中一個沒蓋子。\n這是 Lidless 的實際畫面，裡面的東西是虛構的範例。花紋、顏色、底部編號、容量都能搜，還缺哪些蓋子也會列給你。\n你第一個會打什麼字？\n連結放在第一則留言\n\n#thrifting #vintagekitchen #mixingbowls #收藏",
-    "first_comment": "https://ventures.designpreview.dev/lidless?utm_source=facebook&utm_medium=organic&utm_campaign=post-5"
+    "text": "You are in the aisle, bowl in one hand, and there is only one question.\nWe read the store pages of a few collection apps before building ours. They lead with catalogs and lists. So we put one search box first and have it answer in a sentence. We are still testing whether that is enough.\nWhat do you check first when you find something good?\nLink in the first comment\n\n站在店裡，一手拿著碗，腦袋裡只有一句：這個我家是不是有了？\n做之前我們先看了幾個收藏 app 的商店介紹頁，主打的多半是圖鑑跟清單。所以我們把一個搜尋框放最前面，打完直接用一句話回答。這樣夠不夠用，我們還在測。\n你挖到好東西的時候，第一個會確認什麼？\n連結放在第一則留言\n\n#thrifting #vintagekitchen #buildinpublic #收藏",
+    "first_comment": "https://ventures.designpreview.dev/lidless?utm_source=facebook&utm_medium=organic&utm_campaign=post-5",
+    "ai_photo": true
    },
    {
     "img": "post-6.png",
-    "text": "Bring us your messiest cupboard.\nLidless is in early test and free to use while we test. Open it, play with the sample bowls, add three of your own, and tell us where you got stuck. Your list stays in your browser.\nWhich shelf at your place is the worst?\nLink in the first comment\n\n你家最亂的那一層櫃子，拿來考考它。\nLidless 還在早期測試，測試期間免費。打開先玩範例，再加三件你自己的，哪裡卡住跟我們說。清單只存在你自己的瀏覽器。\n你家哪一層最不敢打開？\n連結放在第一則留言\n\n#thrifting #vintagekitchen #collecting #二手尋寶",
-    "first_comment": "https://ventures.designpreview.dev/lidless?utm_source=facebook&utm_medium=organic&utm_campaign=post-6"
+    "text": "Type \"harvest sprig\". Get told off, gently: Yes, you have 2. One is missing its lid.\nThat is the real answer from the Lidless screen, with made-up sample pieces. You can search by pattern, color, bottom number or size, and keep a list of the lids you still need.\nWhat is the first word you would type?\nLink in the first comment\n\n打「harvest sprig」，它就老實跟你說：有，兩個，其中一個沒蓋子。\n上面那句是 Lidless 畫面上真的會出現的回答，裡面的東西是虛構的範例。花紋、顏色、底部編號、容量都能搜，還缺哪些蓋子也會列給你。\n你第一個會打什麼字？\n連結放在第一則留言\n\n#thrifting #vintagekitchen #mixingbowls #收藏",
+    "first_comment": "https://ventures.designpreview.dev/lidless?utm_source=facebook&utm_medium=organic&utm_campaign=post-6",
+    "ai_photo": true
+   },
+   {
+    "img": "post-7.png",
+    "text": "If your cupboard needs a hair elastic to stay shut, we would like to meet it.\nLidless is in early test and free to use while we test. Open it, play with the sample bowls, add three of your own, and tell us where you got stuck. Your list stays in your browser.\nWhich shelf at your place is the worst?\nLink in the first comment\n\n櫃子要用髮圈才關得起來的，請舉手。\nLidless 還在早期測試，測試期間免費。打開先玩範例，再加三件你自己的，哪裡卡住跟我們說。清單只存在你自己的瀏覽器。\n你家哪一層最不敢打開？\n連結放在第一則留言\n\n#thrifting #vintagekitchen #collecting #二手尋寶",
+    "first_comment": "https://ventures.designpreview.dev/lidless?utm_source=facebook&utm_medium=organic&utm_campaign=post-7",
+    "ai_photo": true
    }
-  ]
+  ],
+  "tagline_zh": "這個碗，你家是不是已經有了？",
+  "logo_story": "沒有蓋子的碗，碗口就是一隻闔不上的眼睛，在二手店替你盯著，免得又買到一樣的；字裡的 i 也沒有點，e 的洞是同一隻眼睛。",
+  "style_zh": "1950 年代食譜小冊和廚房廣告：玉綠、奶油、櫻桃紅、粉桃的純色背景，硬閃光拍有刮痕的老玻璃碗，胖胖的標題沿著碗口彎，配紅白格紋桌布。",
+  "logos": [
+   {
+    "label": "主要 logo",
+    "file": "logo.svg"
+   },
+   {
+    "label": "直排",
+    "file": "logo-stacked.svg"
+   },
+   {
+    "label": "加 tagline",
+    "file": "logo-tagline.svg"
+   },
+   {
+    "label": "單色",
+    "file": "logo-mono.svg"
+   },
+   {
+    "label": "深色底",
+    "file": "logo-white.svg",
+    "bg": "#B3202E"
+   }
+  ],
+  "brand": "brand.png",
+  "wall": "wall.jpg",
+  "logo_review": "第 1 輪過關（3 個候選選碗和眼睛）。2 個沒參與製作的評審盲評平均 8.08，門檻 6 個 logo 平均 6.18。點子 9、簡單 7、工藝 8、好記 9、小尺寸 8、圖字關係 7.5。兩人都沒提示就說出「碗＝闔不上的眼睛」。評審嫌：眼睛盯著人有點毛，薄荷綠在白底偏淡。"
  }
 }

@@ -33,7 +33,8 @@ details p{max-width:70ch}
 ul{padding-left:20px}li{margin-bottom:8px}
 form{max-width:480px}label{display:block;font-weight:500;margin-bottom:10px}
 input[type=email],textarea{width:100%;min-height:48px;border:1.5px solid #8592A6;border-radius:6px;padding:10px;font:inherit;background:#fff;color:var(--ink)}
-.chk{display:flex;gap:10px;align-items:flex-start;font-size:15px}.chk input{width:22px;height:22px;flex:none;accent-color:var(--cob)}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:15px}.chk.consent{min-height:48px;padding:4px 0;align-items:center;cursor:pointer}
+.chk input{width:22px;height:22px;flex:none;accent-color:var(--cob)}
 button.btn{font:inherit;font-weight:700;cursor:pointer}
 .hp{position:absolute;left:-9999px;height:44px}
 .shot img{width:100%}.hero,section.band>*{min-width:0}
@@ -93,6 +94,7 @@ section.band{grid-template-columns:1fr;gap:20px;padding:36px 0}.full{padding:36p
 </svg><div id="hots"></div></div><p class="readout" id="readout" aria-live="polite"></p></div>
 <div class="copy"><h1>Know what's due before Saturday.</h1>
 <p>Burrlog is a maintenance board for cafe owners who look after their own espresso machine, grinders and water filter.</p>
+<p>Why Saturday? A breakdown hurts most on your busiest morning.</p>
 <p><a class="btn" href="/burrlog/app">Open your machine</a></p></div>
 </div>
 
@@ -107,7 +109,7 @@ section.band{grid-template-columns:1fr;gap:20px;padding:36px 0}.full{padding:36p
 <div><h2>One list for the week, one sheet for the wall</h2>
 <p>This week shows every job due in the next seven days. Press Done today and the clock starts again. The job goes into the repair log with the cost, who did it and a note, and you can undo it.</p>
 <p>Print the wall list so the closing barista can initial it. Send the due dates to your calendar as an .ics file. Count your spare gaskets and burr sets so you see when the shelf is empty.</p></div>
-<div><div class="shot"><img src="/a/burrlog/week.webp" width="1256" height="998" alt="The This week list in Burrlog, with overdue jobs in red and a Done today button on each" loading="lazy"></div>
+<div><div class="shot"><img src="/a/burrlog/week.webp" width="1256" height="1000" alt="The This week list in Burrlog, with overdue jobs in red and a Done today button on each" loading="lazy"></div>
 <div class="shot" style="margin-top:18px"><img src="/a/burrlog/wallshot.webp" width="1520" height="996" alt="The printable wall list with each job, its interval, next due date and boxes to initial" loading="lazy"></div></div>
 </section>
 
@@ -142,7 +144,7 @@ section.band{grid-template-columns:1fr;gap:20px;padding:36px 0}.full{padding:36p
 <section class="band" style="border:0;padding-bottom:0"><div><h2>Tell us what your bar needs</h2><p>We are testing Burrlog. Leave your email if you want to hear what changes.</p></div>
 <form data-signup data-ok="Thanks. You are on the list."><label>Email<input type="email" name="email" required autocomplete="email"></label>
 <label>Which machine do you run? (optional)<textarea name="note" rows="2"></textarea></label>
-<label class="chk"><input type="checkbox" name="consent" value="1" required><span>I agree to receive email updates about this project from Bluluma Design. I can unsubscribe at any time.</span></label>
+<label class="chk consent"><input type="checkbox" name="consent" value="1" required><span>I agree to receive email updates about this project from Bluluma Design. I can unsubscribe at any time.</span></label>
 <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
 <button class="btn" type="submit">Join the test</button><p data-msg role="status"></p></form></section>
 </main>

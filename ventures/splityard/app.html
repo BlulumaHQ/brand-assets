@@ -1,0 +1,721 @@
+<style>
+:root{--ink:#1f2328;--paper:#fff;--accent:#1d5c45;--line:#c9ced3;--muted:#4d545c;--bad:#a3231b;--head:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 var(--body);overflow-wrap:anywhere}
+.wrap{max-width:1120px;margin:0 auto;padding:12px 16px 40px}
+header{border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:12px}
+h1{font:700 22px/1.2 var(--head);margin:0}h1 a{color:var(--ink);text-decoration:none;display:inline-block;min-height:44px;line-height:44px}
+header p{margin:0;color:var(--muted);font-size:14px}
+h2{font:700 20px/1.25 var(--head);margin:0 0 8px}h3{font:700 16px/1.3 var(--head);margin:0 0 6px}
+section{margin:0 0 24px}
+p{margin:0 0 8px}
+input,select,button,textarea{font:inherit;color:var(--ink)}
+input[type=text],input[type=date],input[type=email],select,textarea{width:100%;min-width:0;min-height:44px;border:1px solid #7d858d;border-radius:6px;padding:8px;background:var(--paper)}
+textarea{min-height:88px}
+input[type=date]{-webkit-appearance:none;appearance:none}
+button,.btn{min-height:44px;padding:8px 14px;border:1px solid var(--accent);border-radius:6px;background:var(--paper);color:var(--accent);font-weight:600;cursor:pointer;touch-action:manipulation}
+button.main{background:var(--accent);color:var(--paper)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+label{display:block;font-size:13px;color:var(--muted)}
+.err{display:block;color:var(--bad);font-size:13px;font-weight:600}.err:empty{display:none}
+[aria-invalid=true]{border-color:var(--bad)!important;border-width:2px!important}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+.note{font-size:14px;color:var(--muted)}
+.bar{border:1px solid var(--line);border-left:4px solid var(--accent);padding:8px 10px;margin-bottom:12px;font-size:14px}
+.bar.warn{border-left-color:var(--bad)}
+#undoBar{grid-column:1/-1;margin:8px 0;background:var(--paper)}
+.bar button{margin-top:4px}
+#answer{border:2px solid var(--accent);border-radius:8px;padding:12px 14px}
+.total{font:800 40px/1.1 var(--head);margin:2px 0;overflow-wrap:anywhere}
+.save{font-size:18px;font-weight:700;color:var(--accent)}
+.flag{font-weight:700;color:var(--bad)}
+.minbox{max-width:420px;margin:10px 0}
+.buy{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.buy>div{border-top:1px solid var(--line);padding-top:10px;overflow-wrap:anywhere}
+ul{margin:0 0 8px;padding-left:18px}
+.item{border-top:1px solid var(--line);padding:10px 0;display:grid;gap:8px;grid-template-columns:repeat(6,minmax(0,1fr))}
+.item .nm{grid-column:1/-1}.item .sz{grid-column:span 2}.item .ln,.item .qt{grid-column:span 2}.item .cu{grid-column:span 3}.item .rm{grid-column:1/-1;justify-self:end}
+.item>div{align-self:end}
+[hidden]{display:none!important}
+.yards{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+details{border:1px solid var(--line);border-radius:8px;padding:0 10px}
+summary{min-height:48px;padding:12px 0;cursor:pointer;font-weight:700;overflow-wrap:anywhere}
+.yf{display:grid;gap:8px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin-bottom:8px}
+.q{border-top:1px solid var(--line);padding:8px 0;display:grid;gap:6px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.q .ql{grid-column:1/-1;font-weight:600;font-size:14px;overflow-wrap:anywhere}
+.ex{font-weight:400;color:var(--muted);font-size:12px;border:1px solid var(--line);border-radius:4px;padding:0 4px;white-space:nowrap}
+.cmp{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px}
+th,td{text-align:right;padding:6px 3px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+th:first-child,td:first-child{text-align:left;width:25%}
+tr.low td{font-weight:700;background:#eef5f1}tr.low td:first-child{border-left:4px solid var(--accent);padding-left:4px}
+.tag{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--accent)}
+dialog{width:min(560px,calc(100vw - 24px));border:1px solid var(--line);border-radius:8px;padding:16px}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog textarea{min-height:260px;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+form[data-signup]{max-width:520px;display:grid;gap:8px}
+.check{display:flex;gap:10px;align-items:flex-start;min-height:44px;font-size:14px;color:var(--ink)}.check input{width:24px;height:24px;flex:none}
+.filebtn{display:inline-flex;align-items:center;font-size:16px}
+.filebtn input{position:absolute;opacity:0;width:1px;height:1px}
+.filebtn:focus-within{outline:3px solid var(--accent);outline-offset:2px}
+#printOrders,#printHead{display:none}
+@media(min-width:760px){
+.buy{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.item{grid-template-columns:minmax(0,3fr) minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr) auto;align-items:end}
+.item .nm,.item .sz,.item .ln,.item .qt,.item .rm{grid-column:auto}.item .cu{grid-column:span 2}
+.yards{grid-template-columns:repeat(auto-fit,minmax(300px,1fr));align-items:start}
+.cmp{grid-template-columns:repeat(2,minmax(0,1fr))}
+table{font-size:14px}
+}
+@media print{
+body{font-size:12px}.noprint,button,.minbox,header p{display:none!important}
+.wrap{max-width:none;padding:0}#answer{border-width:1px}.total{font-size:26px}
+.cmp{grid-template-columns:1fr 1fr}.cmpitem,.buy>div,#printOrders pre{break-inside:avoid}
+#printOrders,#printHead{display:block}
+tr.low td{background:none}
+}
+</style>
+
+<div class="wrap">
+<header>
+<h1><a href="/splityard">Splityard</a></h1>
+<p>For small deck and fence crews comparing lumber yard quotes.</p>
+<p>Early test. Free to use while we test.</p>
+</header>
+
+<div id="storeWarn" class="bar warn" role="alert" hidden></div>
+<div id="dataBar" class="bar warn noprint" role="status" hidden><span id="dataText"></span><br><button type="button" data-act="dl-raw">Download original data</button> <button type="button" data-act="drop-raw">Discard that copy</button></div>
+<div id="exBar" class="bar noprint" hidden><span id="exText"></span> <button type="button" data-act="clear-ex">Remove example entries</button></div>
+<div id="undoBar" class="bar noprint" role="status" hidden><span id="undoText"></span> <button type="button" id="undoBtn" data-act="undo">Undo</button></div>
+
+<main>
+<div id="printHead"></div>
+<section id="answer" aria-labelledby="ansHead">
+<div id="ans" aria-live="polite"></div>
+<div class="minbox noprint">
+<label for="minSave">Minimum saving to bother with another yard ($)</label>
+<input type="text" inputmode="decimal" id="minSave" data-jf="minSave" maxlength="20" placeholder="0" autocomplete="off" aria-describedby="e-minSave">
+<span class="err" id="e-minSave" data-err="minSave"></span>
+<p class="note">Every yard after the first has to save at least this much. Same cost: fewer yards wins, then the yard listed first.</p>
+</div>
+<div id="buy" class="buy"></div>
+<p class="note">Before tax. Lumber grade and moisture content are not compared, so check that the quotes are for the same grade first. Free-delivery thresholds are not handled: if you would reach one, set that yard's delivery to 0 and look again.</p>
+<button type="button" class="noprint" data-act="print">Print comparison and orders</button>
+</section>
+
+<section class="noprint" aria-labelledby="jobHead">
+<h2 id="jobHead">Job</h2>
+<div class="row">
+<div style="flex:1 1 220px"><label for="jobSel">Saved jobs</label><select id="jobSel"></select></div>
+<button type="button" data-act="new-job">New job</button>
+<button type="button" data-act="del-job">Delete job</button>
+</div>
+<div class="row" style="margin-top:8px">
+<div style="flex:2 1 220px"><label for="jobName">Job name</label><input type="text" id="jobName" data-jf="name" maxlength="80" autocomplete="off"></div>
+<div style="flex:1 1 160px"><label for="jobDate">Job date</label><input type="date" id="jobDate" data-jf="date" min="2000-01-01" max="2100-12-31" aria-describedby="e-jobDate"><span class="err" id="e-jobDate" data-err="jobDate"></span></div>
+</div>
+</section>
+
+<section class="noprint" aria-labelledby="matHead">
+<h2 id="matHead">Materials</h2>
+<div id="items"></div>
+<button type="button" data-act="add-item">Add a material line</button>
+</section>
+
+<section class="noprint" aria-labelledby="yardHead">
+<h2 id="yardHead">Yard quotes</h2>
+<p class="note">Enter each price the way the yard wrote it. Leave a price blank if they did not quote that line. MBF means per thousand board feet.</p>
+<div id="yards" class="yards"></div>
+<p style="margin-top:12px"><button type="button" id="addYard" data-act="add-yard">Add a yard (up to 5)</button></p>
+</section>
+
+<section aria-labelledby="cmpHead">
+<h2 id="cmpHead">Line by line</h2>
+<p class="note">Per piece, per LF (linear foot) and per BF (board foot) are the line cost divided by what you need, so a bundle's spare pieces are counted in. Board feet use nominal size: thickness x width (inches) x length (feet) / 12.</p>
+<div id="compare" class="cmp"></div>
+</section>
+
+<section id="printOrders" aria-label="Purchase orders"></section>
+
+<section class="noprint" aria-labelledby="bkHead">
+<h2 id="bkHead">Your data</h2>
+<p class="note">Jobs are saved only in this browser on this device. Export a backup file before clearing browser data or switching devices.</p>
+<div class="row">
+<button type="button" data-act="export">Export backup</button>
+<label class="btn filebtn">Import backup<input type="file" id="file" accept=".json,application/json"></label>
+</div>
+<p id="bkMsg" role="status" class="note"></p>
+</section>
+
+<section class="noprint" aria-labelledby="fbHead">
+<h2 id="fbHead">Tell us what is missing</h2>
+<form data-signup data-ok="Thanks. We got your note.">
+<div><label for="fbEmail">Email</label><input type="email" id="fbEmail" name="email" required autocomplete="email"></div>
+<div><label for="fbNote">Note (optional)</label><textarea id="fbNote" name="note"></textarea></div>
+<label class="check" for="fbOk"><input type="checkbox" id="fbOk" name="consent" value="1" required><span>I agree to receive email updates about this project from Bluluma Design. I can unsubscribe at any time.</span></label>
+<div class="hp" aria-hidden="true"><label for="fbWeb">Website</label><input type="text" id="fbWeb" name="website" tabindex="-1" autocomplete="off"></div>
+<div><button type="submit" class="main">Send</button></div>
+</form>
+</section>
+</main>
+</div>
+
+<dialog id="orderDlg" aria-labelledby="ordHead">
+<h2 id="ordHead">Order preview</h2>
+<label for="ordText">Plain text, ready to paste</label>
+<textarea id="ordText" readonly></textarea>
+<p id="ordMsg" role="status" class="note"></p>
+<div class="row"><button type="button" class="main" id="ordCopy">Copy</button><button type="button" data-close>Close</button></div>
+</dialog>
+<dialog id="impDlg" aria-labelledby="impHead">
+<h2 id="impHead">Replace your saved jobs?</h2>
+<p id="impText"></p>
+<div class="row"><button type="button" class="main" data-act="import-go">Replace with the file</button><button type="button" data-close>Cancel</button></div>
+</dialog>
+
+<script>
+(function(){
+'use strict';
+var KEY='splityard.v1';
+var SIZES={'5/4x6':['5/4','6'],'2x4':['2','4'],'2x6':['2','6'],'2x8':['2','8'],'2x10':['2','10'],'2x12':['2','12'],'4x4':['4','4'],'6x6':['6','6'],'1x6':['1','6']};
+var UNITS={each:'each (per piece)',lf:'per LF',bf:'per BF',mbf:'per MBF',bundle:'per bundle'};
+var UNITWORD={each:'each',lf:'per LF',bf:'per BF',mbf:'per MBF',bundle:'per bundle'};
+var MAXJOBS=30,MAXITEMS=60,MAXYARDS=5;
+var $=function(id){return document.getElementById(id)};
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function own(o,k){return Object.prototype.hasOwnProperty.call(o,k)}
+
+/* ---------- dates (local calendar days) ---------- */
+function pad(n){return (n<10?'0':'')+n}
+function ymd(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function today(){return ymd(new Date())}
+function addDays(s,n){var p=s.split('-');return ymd(new Date(+p[0],+p[1]-1,+p[2]+n,12))}
+function rdate(v,t){return (v&&typeof v==='object')?addDays(t,v.r):(v||'')}
+function dateOk(s){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s);if(!m)return false;var y=+m[1],mo=+m[2],d=+m[3];if(y<2000||y>2100)return false;var x=new Date(y,mo-1,d,12);return x.getMonth()===mo-1&&x.getDate()===d}
+
+/* ---------- calculation (see SPEC) ---------- */
+function clean(s,money){s=String(s==null?'':s).trim();if(money&&s.charAt(0)==='$')s=s.slice(1).trim();if(/^\d{1,3}(,\d{3})+(\.\d*)?$/.test(s))s=s.replace(/,/g,'');return s}
+/* decimal string -> BigInt scaled by 10^places, or null */
+function dec(s,places,money){s=clean(s,money);var m=/^(\d{0,12})(?:\.(\d*))?$/.exec(s);if(!m||(!m[1]&&!m[2]))return null;var f=m[2]||'';if(f.length>places)return null;while(f.length<places)f+='0';return BigInt((m[1]||'0')+f)}
+function dim(s){s=clean(s);var m=/^(\d{1,3})\/(\d{1,3})$/.exec(s),n,d;if(m){n=BigInt(m[1]);d=BigInt(m[2])}else{n=dec(s,4);d=10000n}if(n===null||d===0n||n<=0n||n>24n*d)return null;return [n,d]}
+function rnd(n,d){return (2n*n+d)/(2n*d)}
+function blankStr(s){return String(s==null?'':s).trim()===''}
+
+function compute(job,t){
+  var errors=[],items=[],yards=[];
+  function err(key,msg,what){errors.push({key:key,msg:msg,what:what})}
+  function money(raw,key,what){if(blankStr(raw))return 0n;var v=dec(raw,2,true);if(v===null||v>100000000n){err(key,'Use a dollar amount from 0 to 1,000,000, up to 2 decimals.',what);return 0n}return v}
+  var X=money(job.minSave,'minSave','Minimum saving');
+  var jd=rdate(job.date,t);if(jd&&!dateOk(jd))err('jobDate','Use a date with a year from 2000 to 2100.','Job date');
+  job.items.forEach(function(it,idx){
+    var quoted=job.yards.some(function(y){return own(y.q,it.id)&&!blankStr(y.q[it.id].p)});
+    if(blankStr(it.name)&&blankStr(it.len)&&blankStr(it.qty)&&!quoted)return;
+    var label=it.name.trim()||('Line '+(idx+1)),ok=true;
+    var dims=it.size==='custom'?[it.t,it.w]:SIZES[it.size];
+    var tt=dim(dims[0]),ww=dim(dims[1]);
+    if(!tt){err('t-'+it.id,'Thickness: more than 0, up to 24 in (1.5 or 5/4).',label);ok=false}
+    if(!ww){err('w-'+it.id,'Width: more than 0, up to 24 in.',label);ok=false}
+    var L=dec(it.len,2);if(L===null||L<=0n||L>6000n){err('len-'+it.id,'Length in feet: more than 0, up to 60.',label);ok=false}
+    var q=dec(it.qty,0);if(q===null||q<1n||q>100000n){err('qty-'+it.id,'Pieces: a whole number from 1 to 100,000.',label);ok=false}
+    if(!ok)return;
+    var sizeText=it.size==='custom'?clean(it.t)+'x'+clean(it.w):it.size;
+    items.push({id:it.id,label:label,size:sizeText,len:clean(it.len),qty:q,L:L,bfn:tt[0]*ww[0]*L,bfd:tt[1]*ww[1]*1200n,ex:!!it.ex});
+  });
+  job.yards.forEach(function(y,i){
+    var name=y.name.trim()||('Yard '+(i+1));
+    var qd=rdate(y.quoted,t),vd=rdate(y.valid,t);
+    if(qd&&!dateOk(qd))err('quoted-'+y.id,'Use a year from 2000 to 2100.',name);
+    else if(qd&&qd>t)err('quoted-'+y.id,'Quote date is in the future.',name);
+    if(vd&&!dateOk(vd))err('valid-'+y.id,'Use a year from 2000 to 2100.',name);
+    else if(vd&&qd&&dateOk(qd)&&vd<qd)err('valid-'+y.id,'Valid-until is before the quote date.',name);
+    yards.push({id:y.id,i:i,name:name,quoted:qd,valid:vd,expired:!!vd&&dateOk(vd)&&vd<t,delivery:money(y.delivery,'delivery-'+y.id,name),lines:{}});
+  });
+  items.forEach(function(it){
+    job.yards.forEach(function(y,i){
+      if(!own(y.q,it.id))return;var c=y.q[it.id];if(blankStr(c.p))return;
+      var k=y.id+'-'+it.id,what=yards[i].name+', '+it.label;
+      var P=dec(c.p,4,true);if(P===null||P<=0n||P>1000000000n){err('p-'+k,'Price: more than 0, up to 100,000, up to 4 decimals.',what);return}
+      var cents,extra=0n,bundles=0n,pcs=0n;
+      if(c.u==='each')cents=rnd(P*it.qty,100n);
+      else if(c.u==='lf')cents=rnd(P*it.L*it.qty,10000n);
+      else if(c.u==='bf')cents=rnd(P*it.bfn*it.qty,it.bfd*100n);
+      else if(c.u==='mbf')cents=rnd(P*it.bfn*it.qty,it.bfd*100000n);
+      else{pcs=dec(c.n,0);if(pcs===null||pcs<1n||pcs>10000n){err('n-'+k,'Pieces per bundle: a whole number from 1 to 10,000.',what);return}
+        bundles=(it.qty+pcs-1n)/pcs;extra=bundles*pcs-it.qty;cents=rnd(P*bundles,100n)}
+      yards[i].lines[it.id]={cents:cents,u:c.u,P:P,pcs:pcs,bundles:bundles,extra:extra,ex:!!c.ex,
+        per:rnd(cents,it.qty),lf:rnd(cents*1000n,it.L*it.qty),bf:rnd(cents*10n*it.bfd,it.bfn*it.qty)};
+    });
+  });
+  var out={errors:errors,items:items,yards:yards,X:X,state:'ok'};
+  if(errors.length){out.state='errors';return out}
+  var covered=[],missing=[];
+  items.forEach(function(it){
+    var best=null;yards.forEach(function(y){var l=own(y.lines,it.id)?y.lines[it.id]:null;if(l&&(best===null||l.cents<best))best=l.cents});
+    if(best===null){missing.push(it.id)}else{covered.push(it);yards.forEach(function(y){if(own(y.lines,it.id))y.lines[it.id].low=y.lines[it.id].cents===best})}
+  });
+  out.missing=missing;
+  if(!covered.length){out.state='empty';return out}
+  function solve(x){
+    var pen=x>0n?x-1n:0n,best=null;
+    for(var m=1;m<(1<<yards.length);m++){
+      var lines={},mat=0n,use={},ok=true;
+      for(var a=0;a<covered.length&&ok;a++){
+        var id=covered[a].id,w=-1,wc=null;
+        for(var i=0;i<yards.length;i++)if(m&(1<<i)){var l=own(yards[i].lines,id)?yards[i].lines[id]:null;if(l&&(wc===null||l.cents<wc)){wc=l.cents;w=i}}
+        if(w<0)ok=false;else{lines[id]=w;use[w]=1;mat+=wc}
+      }
+      if(!ok)continue;
+      var used=Object.keys(use).map(Number).sort(function(p,q){return p-q});
+      var total=mat;used.forEach(function(i){total+=yards[i].delivery});
+      var c={used:used,total:total,lines:lines,score:total+BigInt(used.length-1)*pen};
+      if(!best||c.score<best.score||(c.score===best.score&&(c.used.length<best.used.length||(c.used.length===best.used.length&&c.used.join('')<best.used.join('')))))best=c;
+    }
+    return best;
+  }
+  out.plan=solve(X);out.cheapest=solve(0n);
+  out.singles=yards.map(function(y){
+    var miss=[],total=y.delivery;
+    items.forEach(function(it){if(own(y.lines,it.id))total+=y.lines[it.id].cents;else miss.push(it.id)});
+    return {i:y.i,missing:miss,total:miss.length?null:total};
+  });
+  out.best=null;out.singles.forEach(function(s){if(s.total!==null&&(!out.best||s.total<out.best.total))out.best=s});
+  out.saving=(!missing.length&&out.best)?out.best.total-out.plan.total:null;
+  return out;
+}
+/* plain JSON view of a result, used by tests */
+function calcJson(job,t){return JSON.parse(JSON.stringify(compute(job,t||today()),function(k,v){return typeof v==='bigint'?String(v):v}))}
+
+/* ---------- formatting ---------- */
+function group(s){return s.replace(/\B(?=(\d{3})+(?!\d))/g,',')}
+function fix(v,places){var s=String(v);while(s.length<=places)s='0'+s;return group(s.slice(0,-places))+'.'+s.slice(-places)}
+function usd(c){return '$'+fix(c,2)}
+function mills(c){return '$'+fix(c,3)}
+function price(P){var s=fix(P,4);return '$'+s.replace(/0{1,2}$/,'')}
+
+/* ---------- state ---------- */
+var seq=0;
+function uid(p){seq++;return p+Date.now().toString(36)+seq+Math.floor(Math.random()*1296).toString(36)}
+function blankItem(){return {id:uid('i'),name:'',size:'2x4',t:'',w:'',len:'',qty:'',ex:false}}
+function blankYard(name){return {id:uid('y'),name:name,quoted:'',valid:'',delivery:'',exf:[],q:{}}}
+function blankJob(){return {id:uid('j'),name:'',date:today(),minSave:'',exf:[],items:[blankItem()],yards:[blankYard('Yard A'),blankYard('Yard B')]}}
+function demoState(){
+  var rows=[['PT joist','2x8','12','14'],['PT beam','2x10','12','6'],['PT post','6x6','8','6'],['PT decking','5/4x6','16','40'],['PT rim board','2x8','16','4'],['PT stair stringer','2x12','12','4'],['PT rail post','4x4','8','8'],['PT rail cap','2x6','12','6']];
+  var items=rows.map(function(r,i){return {id:'ix'+(i+1),name:r[0],size:r[1],t:'',w:'',len:r[2],qty:r[3],ex:true}});
+  function yard(id,name,qd,vd,del,prices){var q={};prices.forEach(function(p,i){if(p)q['ix'+(i+1)]={p:p[0],u:p[1],n:p[2]||'',ex:true}});return {id:id,name:name,quoted:{r:qd},valid:{r:vd},delivery:del,exf:['name','quoted','valid','delivery'],q:q}}
+  var yards=[
+    yard('yx1','Yard A',-4,10,'75',[['17.40','each'],['27.90','each'],['35.50','each'],['24.90','each'],['24.60','each'],['33.80','each'],['9.80','each'],['10.90','each']]),
+    yard('yx2','Yard B',-2,12,'90',[['860','mbf'],['940','mbf'],['1950','mbf'],['2350','mbf'],['880','mbf'],['1020','mbf'],['1900','mbf'],['1150','mbf']]),
+    yard('yx3','Yard C',-6,8,'60',[['1.42','lf'],['2.45','lf'],['8.10','lf'],['384','bundle','24'],['1.38','lf'],['3.05','lf'],['1.80','lf'],['0.98','lf']])
+  ];
+  return {app:'splityard',v:1,cur:'jx1',jobs:[{id:'jx1',name:'Example: 12 x 16 deck',date:{r:0},minSave:'',exf:['name','date','minSave'],items:items,yards:yards}]};
+}
+
+/* ---------- validation of stored / imported data ---------- */
+function isObj(o){return o!==null&&typeof o==='object'&&!Array.isArray(o)}
+function realDate(s){var m=/^(\d{4,6})-(\d{2})-(\d{2})$/.exec(s);if(!m)return false;var x=new Date(2000,0,1,12);x.setFullYear(2000+(+m[1])%400,+m[2]-1,+m[3]);return x.getMonth()===+m[2]-1&&x.getDate()===+m[3]}
+/* A bad single field is shortened, blanked or left marked wrong, and listed in notes. Only a broken structure throws. */
+function sanitize(d,notes){
+  notes=notes||[];
+  function bad(){throw new Error('bad')}
+  function note(w){if(notes.indexOf(w)<0)notes.push(w)}
+  function str(v,n,w){if(typeof v!=='string'){note(w);v=(typeof v==='number'||typeof v==='boolean')?String(v):''}if(v.length>n){note(w);v=v.slice(0,n)}return v}
+  function bool(v){if(typeof v!=='boolean')note('an example marker');return v===true}
+  function id(v,p,seen){if(typeof v!=='string'||!new RegExp('^'+p+'[a-z0-9]{1,30}$').test(v)||seen[v])bad();seen[v]=1;return v}
+  function date(v,w){if(isObj(v)&&Number.isInteger(v.r)&&Math.abs(v.r)<=3650)return {r:v.r};if(v===''||(typeof v==='string'&&realDate(v)))return v;note(w);return ''}
+  function arr(v,a,b){if(!Array.isArray(v)||v.length<a||v.length>b)bad();return v}
+  function flags(v,allowed){if(!Array.isArray(v)){note('an example marker');return []}var out=allowed.filter(function(f){return v.indexOf(f)>=0});if(out.length!==v.length)note('an example marker');else out=v.slice();return out}
+  if(!isObj(d)||d.app!=='splityard'||d.v!==1)bad();
+  var js={};
+  var jobs=arr(d.jobs,1,MAXJOBS).map(function(j){
+    if(!isObj(j))bad();var is={},ys={};
+    var items=arr(j.items,0,MAXITEMS).map(function(it){if(!isObj(it))bad();
+      var o={id:id(it.id,'i',is),name:str(it.name,80,'a material name'),size:it.size,t:str(it.t,16,'a thickness'),w:str(it.w,16,'a width'),len:str(it.len,16,'a length'),qty:str(it.qty,16,'a piece count'),ex:bool(it.ex)};
+      if(o.size!=='custom'&&!own(SIZES,o.size)){note('a nominal size');o.size='custom';o.t='';o.w=''}
+      return o});
+    var yards=arr(j.yards,2,MAXYARDS).map(function(y){if(!isObj(y))bad();var q={},src=y.q;if(!isObj(src)){note('a yard\'s prices');src={}}
+      Object.keys(src).forEach(function(k){var c=src[k];if(!own(is,k)||!isObj(c)){note('a price with no matching line');return}
+        var p=str(c.p,20,'a price'),u=c.u;
+        if(!own(UNITS,u)){note('a price unit');u='each';if(!blankStr(p))p=('? '+p).slice(0,20)}
+        q[k]={p:p,u:u,n:str(c.n,16,'a bundle size'),ex:bool(c.ex)}});
+      return {id:id(y.id,'y',ys),name:str(y.name,80,'a yard name'),quoted:date(y.quoted,'a quote date'),valid:date(y.valid,'a valid-until date'),delivery:str(y.delivery,20,'a delivery fee'),exf:flags(y.exf,['name','quoted','valid','delivery']),q:q}});
+    return {id:id(j.id,'j',js),name:str(j.name,80,'a job name'),date:date(j.date,'a job date'),minSave:str(j.minSave,20,'the minimum saving'),exf:flags(j.exf,['name','date','minSave']),items:items,yards:yards};
+  });
+  return {app:'splityard',v:1,cur:own(js,d.cur)?d.cur:jobs[0].id,jobs:jobs};
+}
+
+/* ---------- storage ---------- */
+var S,dirty=false,cur;
+function warn(msg){$('storeWarn').textContent=msg;$('storeWarn').hidden=!msg}
+function readStore(){var raw=localStorage.getItem(KEY);return raw===null?null:sanitize(JSON.parse(raw))}
+function save(){
+  if(noSave){dirty=true;warn('Changes are not being saved, so your original data is not overwritten. Download it, then choose Discard that copy.');return}
+  try{localStorage.setItem(KEY,JSON.stringify(S));if(dirty){dirty=false;warn('')}}
+  catch(e){dirty=true;warn('Your changes are not being saved: this browser blocked or filled its storage. Export a backup before you close the page.')}
+}
+/* copies of data that could not be read in full are kept in their own slots */
+var noSave=false,heldRaw=null;
+var SLOTS=['.unreadable','.unreadable.2','.unreadable.3','.unreadable.4','.unreadable.5'].map(function(x){return KEY+x});
+function keptSlot(){try{return SLOTS.filter(function(k){return localStorage.getItem(k)!==null})[0]||null}catch(e){return null}}
+function setAside(raw){
+  try{
+    if(SLOTS.some(function(k){return localStorage.getItem(k)===raw}))return;
+    var free=SLOTS.filter(function(k){return localStorage.getItem(k)===null})[0];if(!free)throw new Error('full');
+    localStorage.setItem(free,raw);
+  }catch(e){noSave=true;heldRaw=raw}
+}
+function keptCount(){var n=heldRaw!==null?1:0;try{SLOTS.forEach(function(k){if(localStorage.getItem(k)!==null)n++})}catch(e){}return n}
+function dataBar(text){var n=keptCount();$('dataBar').hidden=!n;if(n)$('dataText').textContent=(text||'Earlier saved data that could not be read in full is kept here.')+' Copies of original data left: '+n+'.'}
+function load(){
+  var raw=null,found=null,notes=[];
+  try{raw=localStorage.getItem(KEY)}catch(e){warn('This browser is blocking storage, so changes will not be saved. Export a backup before you close the page.')}
+  if(raw!==null){
+    try{found=sanitize(JSON.parse(raw),notes)}catch(e){found=null}
+    if(!found){setAside(raw);warn('The saved data could not be read, so the example is shown. You can download the original data below.')}
+    else if(notes.length)setAside(raw);
+  }
+  S=found||demoState();cur=S.cur;
+  dataBar(found&&notes.length?'Some saved fields were too long or in an odd format, so they were shortened, blanked or marked to fix: '+notes.join(', ')+'.':'');
+}
+/* apply a change on top of the newest stored copy, so another tab is not overwritten */
+function mutate(fn){
+  if(!dirty){try{var latest=readStore();if(latest)S=latest}catch(e){}}
+  var r=fn(S);S.cur=findJob(cur)?cur:S.jobs[0].id;cur=S.cur;save();return r;
+}
+function findJob(id){return S.jobs.filter(function(j){return j.id===id})[0]}
+function job(){return findJob(cur)||S.jobs[0]}
+function byId(a,id){return a.filter(function(x){return x.id===id})[0]}
+function freeze(j){var t=today();if(j.date&&typeof j.date==='object')j.date=rdate(j.date,t);j.yards.forEach(function(y){['quoted','valid'].forEach(function(f){if(y[f]&&typeof y[f]==='object')y[f]=rdate(y[f],t)})})}
+function drop(list,v){var i=list.indexOf(v);if(i>=0)list.splice(i,1)}
+
+/* ---------- rendering ---------- */
+var openYards={},badDate={},last=null,shownDay=today();
+var wide=window.matchMedia('(min-width:760px)');
+function itemLabel(it,i){return it.name.trim()||('Line '+(i+1))}
+function itemSpec(it){var s=it.size==='custom'?(it.t||'?')+'x'+(it.w||'?'):it.size;return (it.qty||'?')+' pc, '+s+' x '+(it.len||'?')+' ft'}
+function errSpan(k){return '<span class="err" id="e-'+k+'" data-err="'+k+'"></span>'}
+function inp(id,label,val,attrs,key){return '<label for="'+id+'">'+label+'</label><input type="text" id="'+id+'" value="'+esc(val)+'" '+attrs+' autocomplete="off"'+(key?' aria-describedby="e-'+key+'"':'')+'>'+(key?errSpan(key):'')}
+
+/* the undo / limit notice is moved to the place of the last action */
+var noteEl=$('undoBar'),noteHome=noteEl.nextSibling,noteAt={at:'top',i:0};
+function placeNote(){
+  var box=noteAt.at==='items'?$('items'):noteAt.at==='yards'?$('yards'):null;
+  if(box)box.insertBefore(noteEl,box.children[noteAt.i]||null);
+  else if(noteAt.at==='job')$('jobSel').closest('section').appendChild(noteEl);
+  else noteHome.parentNode.insertBefore(noteEl,noteHome);
+}
+/* scroll so that el ends up where the pressed thing was */
+function keepAt(el,top){window.scrollBy({top:el.getBoundingClientRect().top-top,behavior:'instant'})}
+function focusStill(sel){var el=document.querySelector(sel);if(el)el.focus({preventScroll:true})}
+function topOf(sel){var el=document.querySelector(sel);return el?el.getBoundingClientRect().top:0}
+
+function renderEditor(){
+  noteEl.remove();
+  badDate={};
+  var j=job(),t=today();
+  $('jobSel').innerHTML=S.jobs.map(function(x,i){return '<option value="'+x.id+'">'+esc(x.name||('Untitled job '+(i+1)))+'</option>'}).join('');
+  $('jobSel').value=j.id;
+  $('jobName').value=j.name;$('jobDate').value=rdate(j.date,t);$('minSave').value=j.minSave;
+  $('items').innerHTML=j.items.map(function(it,i){
+    var a=function(f){return 'data-item="'+it.id+'" data-f="'+f+'"'},k=it.id;
+    var opts=Object.keys(SIZES).concat('custom').map(function(s){return '<option value="'+s+'"'+(s===it.size?' selected':'')+'>'+(s==='custom'?'Custom size':s)+'</option>'}).join('');
+    return '<div class="item" data-row="'+k+'">'+
+      '<div class="nm">'+inp('name-'+k,'Material name'+(it.ex?' <span class="ex">example</span>':''),it.name,a('name')+' maxlength="80" placeholder="PT joist"')+'</div>'+
+      '<div class="sz"><label for="size-'+k+'">Nominal size (in)</label><select id="size-'+k+'" '+a('size')+'>'+opts+'</select></div>'+
+      '<div class="cu" data-custom="'+k+'">'+inp('t-'+k,'Thickness (in)',it.t,a('t')+' maxlength="16"','t-'+k)+'</div>'+
+      '<div class="cu" data-custom="'+k+'">'+inp('w-'+k,'Width (in)',it.w,a('w')+' maxlength="16" inputmode="decimal"','w-'+k)+'</div>'+
+      '<div class="ln">'+inp('len-'+k,'Length (ft)',it.len,a('len')+' maxlength="16" inputmode="decimal"','len-'+k)+'</div>'+
+      '<div class="qt">'+inp('qty-'+k,'Pieces needed',it.qty,a('qty')+' maxlength="16" inputmode="numeric"','qty-'+k)+'</div>'+
+      '<button type="button" class="rm" data-act="rm-item" data-id="'+k+'" aria-label="Remove line '+(i+1)+'">Remove</button></div>';
+  }).join('');
+  $('yards').innerHTML=j.yards.map(function(y,i){
+    var k=y.id,a=function(f){return 'data-yard="'+k+'" data-yf="'+f+'"'};
+    var open=own(openYards,k)?openYards[k]:wide.matches;
+    var lines=j.items.map(function(it,n){
+      var c=own(y.q,it.id)?y.q[it.id]:{p:'',u:'each',n:'',ex:false},ck=k+'-'+it.id;
+      var b='data-yard="'+k+'" data-item="'+it.id+'"';
+      var opts=Object.keys(UNITS).map(function(u){return '<option value="'+u+'"'+(u===c.u?' selected':'')+'>'+UNITS[u]+'</option>'}).join('');
+      return '<div class="q"><div class="ql"><span data-qlabel="'+it.id+'"></span>'+(c.ex?' <span class="ex">example price</span>':'')+'</div>'+
+        '<div>'+inp('p-'+ck,'Price ($)<span class="hp"> for line '+(n+1)+'</span>',c.p,b+' data-qf="p" maxlength="20" inputmode="decimal" placeholder="not quoted"','p-'+ck)+'</div>'+
+        '<div><label for="u-'+ck+'">Unit</label><select id="u-'+ck+'" '+b+' data-qf="u">'+opts+'</select></div>'+
+        '<div data-pcs="'+ck+'">'+inp('n-'+ck,'Pieces per bundle',c.n,b+' data-qf="n" maxlength="16" inputmode="numeric"','n-'+ck)+'</div></div>';
+    }).join('');
+    return '<details data-yardbox="'+k+'"'+(open?' open':'')+'><summary data-sum="'+k+'"></summary>'+
+      '<div class="yf"><div style="grid-column:1/-1">'+inp('yn-'+k,'Yard name',y.name,a('name')+' maxlength="80"')+'</div>'+
+      '<div><label for="quoted-'+k+'">Quote date</label><input type="date" id="quoted-'+k+'" min="2000-01-01" max="2100-12-31" value="'+esc(rdate(y.quoted,t))+'" '+a('quoted')+'>'+errSpan('quoted-'+k)+'</div>'+
+      '<div><label for="valid-'+k+'">Valid until (optional)</label><input type="date" id="valid-'+k+'" min="2000-01-01" max="2100-12-31" value="'+esc(rdate(y.valid,t))+'" '+a('valid')+'>'+errSpan('valid-'+k)+'</div>'+
+      '<div style="grid-column:1/-1">'+inp('delivery-'+k,'Delivery fee, flat ($)',y.delivery,a('delivery')+' maxlength="20" inputmode="decimal" placeholder="0"','delivery-'+k)+'</div></div>'+
+      lines+'<p><button type="button" data-act="rm-yard" data-id="'+k+'"'+(j.yards.length<=2?' disabled':'')+'>Remove this yard</button></p></details>';
+  }).join('');
+  $('addYard').disabled=j.yards.length>=MAXYARDS;
+  placeNote();
+  renderResults();
+}
+
+function exCount(j){var n=0;j.items.forEach(function(i){if(i.ex)n++});j.yards.forEach(function(y){if(y.exf.length)n++;Object.keys(y.q).forEach(function(k){if(y.q[k].ex)n++})});return n}
+function names(a){return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1]}
+
+function orderText(j,r,yi){
+  var y=r.yards[yi],L=['Order for '+y.name,'Job: '+(j.name.trim()||'(no name)')];
+  var jd=rdate(j.date,today());if(jd&&dateOk(jd))L.push('Job date: '+jd);
+  if(y.quoted||y.valid)L.push((y.quoted?'Your quote dated '+y.quoted:'Your quote')+(y.valid?', valid until '+y.valid:'')+(y.expired?' (EXPIRED, please re-confirm prices)':''));
+  var mine=r.items.filter(function(it){return r.plan.lines[it.id]===yi});
+  if(mine.some(function(it){return y.lines[it.id].ex}))L.push('EXAMPLE PRICES, NOT MARKET PRICES');
+  L.push('');var mat=0n;
+  mine.forEach(function(it){var l=y.lines[it.id];mat+=l.cents;
+    var qty=it.qty+' pc';if(l.u==='bundle')qty=l.bundles+(l.bundles===1n?' bundle':' bundles')+' of '+l.pcs+' ('+(it.qty+l.extra)+' pc, '+it.qty+' needed, '+l.extra+' extra)';
+    L.push(qty+' | '+it.size+' x '+it.len+' ft | '+it.label+' | quoted '+price(l.P)+' '+UNITWORD[l.u]+' | '+usd(l.cents));
+  });
+  L.push('','Materials: '+usd(mat),'Delivery: '+usd(y.delivery),'Total before tax: '+usd(mat+y.delivery));
+  return L.join('\n');
+}
+
+function renderResults(){
+  var j=job(),t=today();shownDay=t;
+  var r=compute(j,t);
+  Object.keys(badDate).forEach(function(k){if(badDate[k]){r.errors.push({key:k,msg:'Finish the date or clear it.',what:'Date'});r.state='errors'}});
+  last=r;
+  var n=exCount(j);$('exBar').hidden=!n;$('exText').textContent='This job includes example entries. Example prices, not market prices.';
+  /* field errors */
+  var msgs={};r.errors.forEach(function(e){msgs[e.key]=e.msg});
+  [].forEach.call(document.querySelectorAll('[data-err]'),function(el){
+    var k=el.getAttribute('data-err'),m=msgs[k]||'';if(el.textContent!==m)el.textContent=m;
+    var f=el.previousElementSibling;if(f)f.setAttribute('aria-invalid',m?'true':'false');
+  });
+  j.items.forEach(function(it,i){
+    [].forEach.call(document.querySelectorAll('[data-qlabel="'+it.id+'"]'),function(el){el.textContent=itemLabel(it,i)+' ('+itemSpec(it)+')'});
+    [].forEach.call(document.querySelectorAll('[data-custom="'+it.id+'"]'),function(el){el.hidden=it.size!=='custom'});
+  });
+  j.yards.forEach(function(y,i){
+    var count=0;j.items.forEach(function(it){var c=own(y.q,it.id)?y.q[it.id]:null;if(c&&!blankStr(c.p))count++;var p=document.querySelector('[data-pcs="'+y.id+'-'+it.id+'"]');if(p)p.hidden=!(c&&c.u==='bundle')});
+    var bad=r.errors.some(function(e){return e.key.indexOf(y.id)>=0});
+    var s=document.querySelector('[data-sum="'+y.id+'"]');
+    if(s)s.textContent=(y.name.trim()||('Yard '+(i+1)))+': '+count+' of '+j.items.length+' lines priced'+(r.yards[i].expired?' (quote expired)':'')+(bad?' (check the fields)':'');
+    if(bad){var d=document.querySelector('[data-yardbox="'+y.id+'"]');if(d&&!d.open)d.open=true}
+  });
+  var ans='',buy='',cmp='',orders='';
+  function head(h){return '<h2 id="ansHead">'+h+'</h2>'}
+  if(r.state==='errors'){
+    ans=head('Fix these to see the answer')+'<ul>'+r.errors.slice(0,8).map(function(e){return '<li>'+esc(e.what)+': '+esc(e.msg)+'</li>'}).join('')+'</ul>'+(r.errors.length>8?'<p>And '+(r.errors.length-8)+' more.</p>':'');
+    cmp='<p>No comparison until the fields above are fixed.</p>';
+  }else if(r.state==='empty'){
+    ans=head('Add materials and prices')+'<p>List what you need, then type each yard\'s price for each line. The cheapest way to buy shows up here.</p>';
+    cmp='<p>Nothing to compare yet.</p>';
+  }else{
+    var P=r.plan,Y=r.yards,used=P.used.map(function(i){return esc(Y[i].name)});
+    var label=function(id){return esc(byId(r.items,id).label)};
+    var inc=r.missing.length>0;
+    ans=head((inc?'Partial plan: ':'Cheapest way to buy: ')+(P.used.length===1?(inc?'quoted lines from ':'all from ')+used[0]:'split between '+names(used)));
+    if(inc)ans+='<p class="flag">INCOMPLETE. No yard quoted: '+r.missing.map(label).join(', ')+'. This total leaves '+(r.missing.length>1?'those lines':'that line')+' out.</p>';
+    ans+='<p class="total" data-total>'+usd(P.total)+'</p><p>before tax, delivery included'+(inc?' (incomplete)':'')+'</p>';
+    if(!inc){
+      if(!r.best)ans+='<p><strong>No single yard quoted every line</strong>, so there is no one-yard price to compare against.</p>';
+      else if(P.used.length>1)ans+='<p class="save">Saves '+usd(r.saving)+' against buying it all from '+esc(Y[r.best.i].name)+' ('+usd(r.best.total)+'), the cheapest single yard.</p>';
+      else{
+        var next=null;r.singles.forEach(function(s){if(s.total!==null&&s.i!==r.best.i&&(!next||s.total<next.total))next=s});
+        if(next)ans+='<p class="save">'+(next.total===r.best.total?'Same price as '+esc(Y[next.i].name)+'.':'Saves '+usd(next.total-r.best.total)+' against the next single yard, '+esc(Y[next.i].name)+' ('+usd(next.total)+').')+'</p>';
+      }
+    }
+    if(r.cheapest.total<P.total)ans+='<p>Splitting between '+names(r.cheapest.used.map(function(i){return esc(Y[i].name)}))+' would cost '+usd(P.total-r.cheapest.total)+' less, but it does not save '+usd(r.X)+' for each extra yard, so it is not recommended.</p>';
+    var exp=Y.filter(function(y){return y.expired&&Object.keys(y.lines).length});
+    if(exp.length)ans+='<p class="flag">Expired quote: '+exp.map(function(y){return esc(y.name)+' (valid until '+y.valid+')'}).join(', ')+'. Prices are still counted. Ask for a fresh quote.</p>';
+    var partial=r.singles.filter(function(s){return s.missing.length});
+    if(partial.length)ans+='<p class="note">Not a one-yard option: '+partial.map(function(s){return esc(Y[s.i].name)+' (no price for '+s.missing.map(label).join(', ')+')'}).join('; ')+'.</p>';
+    P.used.forEach(function(yi){
+      var y=Y[yi],mat=0n,li='';
+      r.items.forEach(function(it){if(P.lines[it.id]!==yi)return;var l=y.lines[it.id];mat+=l.cents;
+        li+='<li>'+esc(it.label)+': '+it.qty+' pc, '+esc(it.size)+' x '+esc(it.len)+' ft, '+usd(l.cents)+(l.u==='bundle'?' ('+l.bundles+(l.bundles===1n?' bundle':' bundles')+', '+l.extra+' extra pc)':'')+'</li>'});
+      buy+='<div><h3>Buy from '+esc(y.name)+(y.expired?' <span class="flag">(quote expired)</span>':'')+'</h3><ul>'+li+'</ul><p><strong>'+usd(mat+y.delivery)+'</strong> = '+usd(mat)+' lumber + '+usd(y.delivery)+' delivery</p><button type="button" class="main" data-order="'+yi+'">Copy order for '+esc(y.name)+'</button></div>';
+      orders+='<pre>'+esc(orderText(j,r,yi))+'</pre>';
+    });
+    if(orders)orders='<h2>Purchase orders'+(inc?' (incomplete: some lines have no quote)':'')+'</h2>'+orders;
+    r.items.forEach(function(it){
+      var rows=Y.map(function(y){
+        var nm=esc(y.name)+(y.expired?' <span class="flag">(expired)</span>':'');
+        if(!own(y.lines,it.id))return '<tr><td>'+nm+'</td><td colspan="4">not quoted</td></tr>';
+        var l=y.lines[it.id],quotes=Y.filter(function(z){return own(z.lines,it.id)}).length;
+        return '<tr'+(l.low?' class="low"':'')+'><td>'+nm+(l.low?'<span class="tag">'+(quotes>1?'Lowest':'Only quote')+'</span>':'')+'</td><td>'+usd(l.per)+'</td><td>'+mills(l.lf)+'</td><td>'+mills(l.bf)+'</td><td>'+usd(l.cents)+(l.u==='bundle'&&l.extra>0n?'<br>+'+l.extra+' extra':'')+'</td></tr>';
+      }).join('');
+      cmp+='<div class="cmpitem"><h3>'+esc(it.label)+': '+it.qty+' pc, '+esc(it.size)+' x '+esc(it.len)+' ft</h3>'+(r.missing.indexOf(it.id)>=0?'<p class="flag">No yard quoted this line.</p>':'')+
+        '<table><thead><tr><th scope="col">Yard</th><th scope="col">Per piece</th><th scope="col">Per LF</th><th scope="col">Per BF</th><th scope="col">Line cost</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+    });
+  }
+  var jd=rdate(j.date,t);
+  var exPrice=j.yards.some(function(y){return (y.exf.indexOf('delivery')>=0&&!blankStr(y.delivery))||Object.keys(y.q).some(function(k){return y.q[k].ex&&!blankStr(y.q[k].p)})});
+  set('printHead','<p><strong>Job: '+esc(j.name.trim()||'(no name)')+'</strong><br>'+(jd&&dateOk(jd)?'Job date: '+jd+'<br>':'')+'Printed: '+t+(exPrice?'<br><strong>example prices, not market prices</strong>':'')+'</p>');
+  set('ans',ans);set('buy',buy);set('compare',cmp);set('printOrders',orders);
+}
+var cache={};
+function set(id,html){if(cache[id]!==html){cache[id]=html;$(id).innerHTML=html}}
+
+/* ---------- editing ---------- */
+function onEdit(e){
+  var el=e.target;
+  if(el.id==='jobSel'){if(e.type==='change'){cur=el.value;mutate(function(){});badDate={};hideUndo();renderEditor()}return}
+  var jf=el.getAttribute('data-jf'),f=el.getAttribute('data-f'),yf=el.getAttribute('data-yf'),qf=el.getAttribute('data-qf');
+  if(!jf&&!f&&!yf&&!qf)return;
+  var yid=el.getAttribute('data-yard'),iid=el.getAttribute('data-item'),val=el.value,jid=cur;
+  if(el.type==='date'){
+    var k=jf?'jobDate':yf+'-'+yid;badDate[k]=!!(el.validity&&el.validity.badInput);
+    if(badDate[k]){renderResults();return}
+  }
+  /* nothing changed: do not count it as an edit */
+  var now=job(),old;
+  if(jf)old=jf==='date'?rdate(now.date,today()):now[jf];
+  else if(f){var a=byId(now.items,iid);old=a&&a[f]}
+  else if(yf){var b=byId(now.yards,yid);old=b&&(yf==='quoted'||yf==='valid'?rdate(b[yf],today()):b[yf])}
+  else{var c=byId(now.yards,yid);old=c&&(own(c.q,iid)?c.q[iid][qf]:(qf==='u'?'each':''))}
+  if(old===val){renderResults();return}
+  mutate(function(){
+    var j=findJob(jid);if(!j)return;freeze(j);
+    if(jf){j[jf]=val;drop(j.exf,jf)}
+    else if(f){var it=byId(j.items,iid);if(it){it[f]=val;it.ex=false}}
+    else{var y=byId(j.yards,yid);if(!y)return;
+      if(yf){y[yf]=val;drop(y.exf,yf)}
+      else if(byId(j.items,iid)){if(!own(y.q,iid))y.q[iid]={p:'',u:'each',n:'',ex:false};y.q[iid][qf]=val;y.q[iid].ex=false}
+    }
+  });
+  if(!findJob(jid)||(iid&&!byId(job().items,iid))||(yid&&!byId(job().yards,yid))){renderEditor();return}
+  if(jf==='name'){var o=$('jobSel').selectedOptions[0];if(o)o.textContent=val||'Untitled job'}
+  if(f){var row=el.closest('[data-row]'),tag=row&&row.querySelector('.ex');if(tag)tag.remove()}
+  if(qf){var box=el.closest('.q'),tg=box&&box.querySelector('.ex');if(tg)tg.remove()}
+  renderResults();
+}
+document.addEventListener('input',onEdit);
+document.addEventListener('change',function(e){if(e.target.id==='file'){pickFile(e.target);return}onEdit(e)});
+document.addEventListener('toggle',function(e){var k=e.target.getAttribute&&e.target.getAttribute('data-yardbox');if(k)openYards[k]=e.target.open},true);
+document.addEventListener('click',function(e){var s=e.target.closest('summary');if(s){var d=s.parentNode;openYards[d.getAttribute('data-yardbox')]=!d.open}},true);
+
+/* ---------- actions ---------- */
+var lockAt={},undoFn=null;
+/* 450 ms for the same button. The one exception: the same kind of button on the same spot within 240 ms is the next
+   row's button that moved up under a double tap, so it does not count. */
+var lastTap=null;
+function locked(e,act,id){
+  if(e.detail>1)return true;
+  var n=Date.now(),pointer=e.detail>0,key=act+':'+(id||'');
+  if(lockAt[key]&&n-lockAt[key]<450)return true;
+  if(pointer&&lastTap&&lastTap.act===act&&n-lastTap.t<240&&Math.abs(e.clientX-lastTap.x)<25&&Math.abs(e.clientY-lastTap.y)<25)return true;
+  lockAt[key]=n;if(pointer)lastTap={act:act,t:n,x:e.clientX,y:e.clientY};return false}
+function showUndo(text,fn){undoFn=fn;$('undoText').textContent=text;$('undoBtn').hidden=false;$('undoBar').hidden=false}
+function showNote(text){undoFn=null;$('undoText').textContent=text;$('undoBtn').hidden=true;$('undoBar').hidden=false}
+function hideUndo(){undoFn=null;$('undoBar').hidden=true}
+function nextYardName(j){var L='ABCDEFGH';for(var i=0;i<L.length;i++){var n='Yard '+L[i];if(!j.yards.some(function(y){return y.name===n}))return n}return 'Yard'}
+function focusOn(sel){var el=document.querySelector(sel);if(el)el.focus({preventScroll:false})}
+
+function download(text,name){
+  var blob=new Blob([text],{type:'application/json'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+}
+var ACT={
+  'add-item':function(){var made=mutate(function(){var j=job();if(j.items.length>=MAXITEMS)return null;freeze(j);var it=blankItem();j.items.push(it);return it.id});renderEditor();if(made)focusOn('#name-'+made)},
+  'rm-item':function(id){
+    var top=topOf('[data-row="'+id+'"]'),jid=cur,gone=mutate(function(){var j=findJob(jid);if(!j)return null;freeze(j);var i=j.items.findIndex(function(x){return x.id===id});if(i<0)return null;
+      var it=j.items.splice(i,1)[0],cells={};j.yards.forEach(function(y){if(own(y.q,id)){cells[y.id]=y.q[id];delete y.q[id]}});return {i:i,it:it,cells:cells}});
+    if(gone)noteAt={at:'items',i:gone.i};
+    renderEditor();
+    if(gone)showUndo('Removed '+(gone.it.name||'a material line')+'.',function(){var j=findJob(jid);if(!j||byId(j.items,id)||j.items.length>=MAXITEMS)return false;j.items.splice(gone.i,0,gone.it);j.yards.forEach(function(y){if(own(gone.cells,y.id))y.q[id]=gone.cells[y.id]});cur=jid;return true});
+    if(gone){keepAt(noteEl,top);var rows=job().items,next=rows[Math.min(gone.i,rows.length-1)];focusStill(next?'[data-act=rm-item][data-id="'+next.id+'"]':'[data-act=add-item]')}
+  },
+  'add-yard':function(){var made=mutate(function(){var j=job();if(j.yards.length>=MAXYARDS)return null;freeze(j);var y=blankYard(nextYardName(j));j.yards.push(y);return y.id});if(made)openYards[made]=true;renderEditor();if(made)focusOn('#yn-'+made)},
+  'rm-yard':function(id){
+    var top=topOf('[data-act=rm-yard][data-id="'+id+'"]'),jid=cur,gone=mutate(function(){var j=findJob(jid);if(!j||j.yards.length<=2)return null;freeze(j);var i=j.yards.findIndex(function(x){return x.id===id});if(i<0)return null;return {i:i,y:j.yards.splice(i,1)[0]}});
+    if(gone)noteAt={at:'yards',i:gone.i};
+    renderEditor();
+    if(gone)showUndo('Removed '+(gone.y.name||'a yard')+'.',function(){var j=findJob(jid);if(!j||byId(j.yards,id)||j.yards.length>=MAXYARDS)return false;
+      Object.keys(gone.y.q).forEach(function(k){if(!byId(j.items,k))delete gone.y.q[k]});j.yards.splice(gone.i,0,gone.y);cur=jid;return true});
+    if(gone){keepAt(noteEl,top);focusStill('[data-act=add-yard]')}
+  },
+  'new-job':function(){var top=topOf('[data-act=new-job]'),full=mutate(function(){if(S.jobs.length>=MAXJOBS)return true;var j=blankJob();S.jobs.push(j);cur=j.id;return false});badDate={};hideUndo();if(full)noteAt={at:'job'};renderEditor();if(full){showNote('You can keep '+MAXJOBS+' jobs. Delete one first.');keepAt(document.querySelector('[data-act=new-job]'),top)}else focusOn('#jobName')},
+  'del-job':function(){
+    var top=topOf('[data-act=del-job]'),jid=cur,gone=mutate(function(){var i=S.jobs.findIndex(function(x){return x.id===jid});if(i<0)return null;var j=S.jobs.splice(i,1)[0],filler=null;
+      if(!S.jobs.length){var b=blankJob();S.jobs.push(b);filler=b.id}cur=S.jobs[Math.min(i,S.jobs.length-1)].id;return {i:i,j:j,filler:filler}});
+    badDate={};noteAt={at:'job'};renderEditor();
+    if(gone)showUndo('Deleted '+(gone.j.name||'the job')+'.',function(){if(findJob(jid))return false;
+      var f=gone.filler&&findJob(gone.filler);
+      if(f&&!f.name&&!f.items.some(function(it){return it.name||it.len||it.qty})&&!f.yards.some(function(y){return Object.keys(y.q).length||y.delivery}))S.jobs.splice(S.jobs.indexOf(f),1);
+      if(S.jobs.length>=MAXJOBS)return false;S.jobs.splice(gone.i,0,gone.j);cur=jid;return true});
+    if(gone)keepAt(document.querySelector('[data-act=del-job]'),top);
+  },
+  'clear-ex':function(){
+    var jid=cur,before=mutate(function(){var j=findJob(jid);if(!j)return null;freeze(j);var copy=JSON.parse(JSON.stringify(j));
+      j.yards=j.yards.filter(function(y){
+        var touched=y.exf.length<4;
+        Object.keys(y.q).forEach(function(k){if(y.q[k].ex)delete y.q[k];else touched=true});
+        if(touched){['quoted','valid','delivery'].forEach(function(f){if(y.exf.indexOf(f)>=0)y[f]=''});y.exf=[]}
+        return touched;
+      });
+      j.items=j.items.filter(function(it){var keep=!it.ex||j.yards.some(function(y){return own(y.q,it.id)});if(keep)it.ex=false;return keep});
+      while(j.yards.length<2)j.yards.push(blankYard(nextYardName(j)));
+      if(!j.items.length)j.items.push(blankItem());
+      if(j.exf.indexOf('name')>=0)j.name='';
+      if(j.exf.indexOf('minSave')>=0)j.minSave='';
+      j.exf=[];return {copy:copy,after:JSON.stringify(j)}});
+    noteAt={at:'top'};renderEditor();
+    if(before)showUndo('Removed the example entries.',function(){var i=S.jobs.findIndex(function(x){return x.id===jid});if(i<0)return false;
+      if(JSON.stringify(S.jobs[i])===before.after){S.jobs[i]=before.copy;cur=jid;return true}
+      /* you typed something since: keep it and bring the example back as a separate job */
+      if(S.jobs.length>=MAXJOBS)return false;var c=before.copy;c.id=uid('j');S.jobs.push(c);cur=c.id;return true});
+  },
+  'undo':function(){var fn=undoFn;if(!fn)return;var ok=mutate(fn);hideUndo();renderEditor();if(!ok)showNote('That could not be undone because things changed since.')},
+  'export':function(){var name='splityard-backup-'+today()+'.json';download(JSON.stringify(S,null,1),name);$('bkMsg').textContent='Backup file created: '+name},
+  'import-go':function(){if(!pending)return;S=pending;pending=null;cur=S.cur;save();badDate={};openYards={};hideUndo();$('impDlg').close();renderEditor();$('bkMsg').textContent='Imported '+S.jobs.length+' job'+(S.jobs.length>1?'s':'')+'.'},
+  'dl-raw':function(){var k=keptSlot(),raw=heldRaw!==null?heldRaw:(k&&localStorage.getItem(k));if(raw===null)return;download(raw,'splityard-original-data-'+today()+'.json')},
+  'drop-raw':function(){if(!window.confirm('Delete the kept copy of your original data? Download it first if you still need it.'))return;if(heldRaw!==null){heldRaw=null;noSave=false;mutate(function(){});if(!dirty)warn('')}else{var k=keptSlot();if(k)try{localStorage.removeItem(k)}catch(e){}if(!keptCount()&&!dirty)warn('')}dataBar('')},
+  'print':function(){renderResults();window.print()}
+};
+document.addEventListener('click',function(e){
+  var c=e.target.closest('[data-close]');if(c){c.closest('dialog').close();return}
+  var o=e.target.closest('[data-order]');
+  if(o){if(last&&last.state==='ok'){$('ordText').value=orderText(job(),last,+o.getAttribute('data-order'));$('ordHead').textContent='Order preview';$('ordMsg').textContent='';$('orderDlg').showModal()}return}
+  var b=e.target.closest('[data-act]');if(!b)return;
+  var act=b.getAttribute('data-act');if(locked(e,act,b.getAttribute('data-id')))return;
+  ACT[act](b.getAttribute('data-id'));
+});
+$('ordCopy').addEventListener('click',function(){
+  var ta=$('ordText');
+  function fallback(){ta.focus();ta.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}$('ordMsg').textContent=ok?'Copied.':'Could not copy. The text is selected: copy it yourself.'}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(ta.value).then(function(){$('ordMsg').textContent='Copied.'},fallback);else fallback();
+});
+
+var pending=null;
+function pickFile(input){
+  var file=input.files&&input.files[0];input.value='';if(!file)return;
+  function no(){pending=null;$('bkMsg').textContent='That file is not a Splityard backup, or it is damaged. Nothing was changed.'}
+  if(file.size>20000000){no();return}
+  var fr=new FileReader();
+  fr.onload=function(){var notes=[];try{pending=sanitize(JSON.parse(fr.result),notes)}catch(e){no();return}
+    $('bkMsg').textContent='';
+    var n=S.jobs.length,m=pending.jobs.length;
+    $('impText').textContent='This replaces the '+n+' job'+(n>1?'s':'')+' now on this device ('+S.jobs.map(function(j){return j.name||'untitled'}).join(', ').slice(0,200)+') with the '+m+' job'+(m>1?'s':'')+' in the file.'+(notes.length?' Some fields in the file are too long or in an odd format and will be shortened, blanked or marked to fix: '+notes.join(', ')+'.':'');
+    $('impDlg').showModal()};
+  fr.onerror=no;fr.readAsText(file);
+}
+
+/* ---------- other tabs and midnight ---------- */
+function redrawKeepingFocus(){
+  var a=document.activeElement,id=a&&a.id,pos=null;try{pos=a.selectionStart}catch(e){}
+  renderEditor();
+  if(id&&$(id)&&document.activeElement!==$(id)){$(id).focus({preventScroll:true});if(pos!=null)try{$(id).setSelectionRange(pos,pos)}catch(e){}}
+}
+window.addEventListener('storage',function(e){
+  if(e.key!==KEY&&e.key!==null)return;
+  var n=null;try{n=readStore()}catch(x){return}
+  if(!n)return;S=n;if(!findJob(cur))cur=S.cur;redrawKeepingFocus();
+});
+function tick(){
+  if(today()===shownDay)return;
+  var j=job(),t=today();
+  [['jobDate',j.date]].concat(j.yards.map(function(y){return ['quoted-'+y.id,y.quoted]}),j.yards.map(function(y){return ['valid-'+y.id,y.valid]})).forEach(function(p){
+    if(p[1]&&typeof p[1]==='object'&&$(p[0])&&document.activeElement!==$(p[0]))$(p[0]).value=rdate(p[1],t)});
+  renderResults();
+}
+setInterval(tick,15000);
+document.addEventListener('visibilitychange',tick);window.addEventListener('focus',tick);window.addEventListener('beforeprint',renderResults);window.addEventListener('pageshow',tick);
+
+window.__calc={compute:calcJson,orderText:function(j,i){return orderText(j,compute(j,today()),i)}};
+load();renderEditor();
+})();
+</script>

@@ -1,0 +1,582 @@
+<style>
+.ca{--ink:#1d2126;--paper:#fff;--accent:#0b5c4a;--line:#c9ced4;--head:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mute:#50575f;--bad:#a3231b;color:var(--ink);background:var(--paper);font:16px/1.45 var(--body);margin:0 auto;max-width:1120px;padding:16px}
+.ca .ut,.ca #dlgp{overflow-wrap:anywhere}
+.ca .amt{white-space:nowrap}
+.ca .val{margin-left:auto;text-align:right}
+.ca .tw{overflow-x:auto;max-width:100%}
+body{margin:0;background:#fff}
+.ca *{box-sizing:border-box}
+.ca h1,.ca h2,.ca h3{font-family:var(--head);line-height:1.2;margin:0 0 8px}
+.ca h1{font-size:1.35rem}.ca h2{font-size:1.2rem;margin-top:32px;border-top:2px solid var(--ink);padding-top:12px}.ca h3{font-size:1rem;margin-top:20px}
+.ca a{color:var(--accent)}
+.ca header{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:center;margin-bottom:8px}
+.ca header a{font:700 1.1rem var(--head);min-height:44px;display:inline-flex;align-items:center;text-decoration:none}
+.ca p{margin:0 0 8px}
+.ca .small{font-size:.86rem;color:var(--mute)}
+.ca input,.ca select,.ca textarea,.ca button,.ca .filebtn{font:inherit;color:var(--ink);min-height:44px;border-radius:6px}
+.ca input:not([type=checkbox]):not([type=file]),.ca select,.ca textarea{width:100%;border:1px solid #7b838c;background:var(--paper);padding:8px 10px}
+.ca input[aria-invalid=true]{border:2px solid var(--bad)}
+.ca button,.ca .filebtn{border:1px solid var(--accent);background:var(--paper);color:var(--accent);padding:8px 14px;cursor:pointer;font-weight:600}
+.ca button.main{background:var(--accent);color:#fff}
+.ca :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.ca .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ca .exbar{border-left:4px solid var(--accent);padding:4px 0 4px 10px;margin:8px 0;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:space-between}
+.ca [hidden]{display:none!important}
+.ca .answers{display:grid;gap:0;margin:8px 0;border-top:1px solid var(--line)}
+.ca .ans{border-bottom:1px solid var(--line);padding:10px 0;display:grid;grid-template-columns:minmax(84px,auto) 1fr;gap:12px;align-items:center}
+.ca .big{font:800 3.6rem/1 var(--head);color:var(--accent);text-align:right;font-variant-numeric:tabular-nums}
+.ca .big.long{font-size:2rem}
+.ca .ans.huge{grid-template-columns:minmax(0,1fr)}
+.ca .ans.huge .big{text-align:left;font-size:1.6rem}
+.ca .ans b{display:block;font-size:1.08rem;line-height:1.25}
+.ca .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+.ca .f{display:flex;flex-direction:column;justify-content:flex-end;min-width:0}
+.ca .f label{font-size:.9rem;margin-bottom:3px}
+.ca .msg{color:var(--bad);font-size:.85rem}
+.ca .msg.note{color:var(--mute)}
+.ca .other{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:8px;margin-top:8px}
+.ca .other button{grid-column:1/-1;justify-self:start}
+.ca .status{font-weight:600;margin:8px 0}
+.ca .low{border:2px solid var(--ink);padding:10px 12px;margin:10px 0;border-radius:6px}
+.ca .low.neg{border-color:var(--bad)}
+.ca table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.ca .scr thead{position:absolute;left:-9999px}
+.ca .scr tr{display:block;border-bottom:1px solid var(--line);padding:8px 0}
+.ca .scr td,.ca .scr th{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;text-align:right;padding:1px 0}
+.ca .scr th{font-weight:700}
+.ca .scr td::before{content:attr(data-l);text-align:left;color:var(--mute)}
+.ca .scr td:empty{display:none}
+.ca .scr tr.lowest{border-left:4px solid var(--accent);padding-left:8px}
+.ca .negv{color:var(--bad);font-weight:700}
+.ca .hp{position:absolute;left:-9999px}
+.ca .check{display:flex;gap:10px;align-items:flex-start;min-height:44px}
+.ca .check input{width:24px;height:24px;min-height:24px;flex:none}
+.ca dialog{border:1px solid var(--ink);border-radius:8px;max-width:min(92vw,420px);padding:18px;color:var(--ink)}
+.ca .print{display:none}
+@media(min-width:600px){
+.ca .scr tbody{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}
+}
+@media(min-width:760px){
+.ca{padding:28px}
+.ca .answers{grid-template-columns:1fr 1fr;column-gap:40px}
+.ca .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 32px;align-items:start}
+}
+@media(min-width:960px){
+.ca .scr thead{position:static}
+.ca .scr tbody{display:table-row-group}
+.ca .scr tr{display:table-row;padding:0}
+.ca .scr td,.ca .scr th{display:table-cell;border-bottom:1px solid var(--line);padding:7px 5px;text-align:right;font-size:.88rem}
+.ca .scr th:first-child{text-align:left}
+.ca .scr tbody th{white-space:nowrap}
+.ca .scr th[scope=row].ut{white-space:normal}
+.ca .scr td::before{content:none}
+.ca .scr td:empty{display:table-cell}
+.ca .scr tr.lowest>*{background:#eef1f0}
+}
+@page{size:letter portrait;margin:.45in}
+@media print{
+body{margin:0}
+.ca{padding:0;max-width:none;font-size:9pt;line-height:1.3;color:#000}
+.ca .screen{display:none!important}
+.ca .print{display:block}
+.ca .print h2{font-size:14pt;margin:0 0 4px;border:0;padding:0}
+.ca .print h3{font-size:10pt;margin:9px 0 3px}
+.ca .print ul{columns:3;column-gap:16px;margin:0;padding:0;list-style:none;font-size:8pt}
+.ca .print li{break-inside:avoid;margin-bottom:1px}
+.ca .print table{font-size:7.6pt}
+.ca .print td{white-space:nowrap}
+.ca .print th,.ca .print td{border-bottom:.5pt solid #999;padding:2.5px 2px;text-align:right}
+.ca .print th:first-child,.ca .print td:first-child{text-align:left;white-space:nowrap}
+.ca .print p{margin:2px 0}
+}
+</style>
+<div class="ca" id="ca">
+<div class="screen">
+<header><a href="/cuts-a-day">Cuts a Day</a><span class="small">Early test. Free to use while we test.</span></header>
+<main>
+<h1>How many cuts a day would your own barbershop need?</h1>
+<div class="exbar" id="exbar" hidden><span><strong>Example numbers.</strong> Type over them with yours.</span><button type="button" data-act="clear">Clear example numbers</button></div>
+<div class="row" id="scnrow"><label for="scn" class="small">Scenario</label><select id="scn" style="width:auto;flex:1;max-width:320px"></select></div>
+<p id="notice" class="status" role="status"></p>
+<p><button type="button" id="undo" data-act="undo" hidden>Undo</button></p>
+<section id="answers" aria-live="polite" aria-label="Results"></section>
+<p class="small">Cuts a Day only adds up the numbers you type. It is not financial, lending, tax or legal advice. All figures are before tax.</p>
+<div class="row"><button type="button" class="main" data-act="print">Print the one-page sheet</button><a href="#cash">See the 12-month cash table</a></div>
+
+<form id="inputs" novalidate autocomplete="off">
+<div class="cols">
+<div>
+<h2>Now: renting a chair</h2>
+<div class="grid" data-g="now"></div>
+<p class="small" id="nowline" aria-live="polite"></p>
+<p class="small">If you pay card fees now, add them into supplies per cut.</p>
+</div>
+<div>
+<h2>New shop, each month</h2>
+<div class="f"><label for="f_name">Scenario name</label><input id="f_name" maxlength="40"></div>
+<div class="grid" data-g="month" style="margin-top:10px"></div>
+<div id="others"></div>
+<p style="margin-top:8px"><button type="button" data-act="addrow">Add another cost</button></p>
+<p class="small">Loan payment: type the monthly amount yourself. No interest is calculated here.</p>
+<h3>Price and days at the new shop</h3>
+<div class="grid" data-g="price"></div>
+</div>
+<div>
+<h2>Chairs you rent out</h2>
+<div class="grid" data-g="chairs"></div>
+<h3>Before you open</h3>
+<div class="grid" data-g="up"></div>
+<h3>First 12 months</h3>
+<div class="grid" data-g="year"></div>
+<p style="margin-top:8px"><button type="button" data-act="usekeep">Use what I keep now as my monthly draw</button></p>
+<p class="small">Months 1 to 3 start at 60%, 75% and 90% of your usual day. These are assumptions you can change. They are not industry data. From month 4 the table uses 100%.</p>
+</div>
+</div>
+</form>
+
+<section id="cash"><h2>12-month cash table</h2><div id="table" aria-live="polite"></div></section>
+<section id="compare"></section>
+
+<h2>Save, copy and compare</h2>
+<p class="small">Your numbers are saved only in this browser on this device. Export a backup file to keep a copy or move it.</p>
+<div class="row">
+<button type="button" data-act="dup">Copy this as a new scenario</button>
+<button type="button" data-act="del">Delete this scenario</button>
+<button type="button" data-act="export">Export backup</button>
+<button type="button" data-act="import">Import backup</button>
+<input type="file" id="file" accept=".json,application/json" hidden>
+</div>
+<div class="f" style="max-width:320px;margin-top:12px"><label for="f_who">Your name, for the printed sheet</label><input id="f_who" maxlength="60" autocomplete="name"></div>
+
+<h2>Tell us what is missing</h2>
+<form data-signup data-ok="Thanks. We got your note." style="max-width:480px">
+<div class="f"><label for="s_email">Email</label><input id="s_email" name="email" type="email" required autocomplete="email"></div>
+<div class="f"><label for="s_note">Note (optional)</label><textarea id="s_note" name="note" rows="3"></textarea></div>
+<label class="check"><input type="checkbox" name="consent" value="1" required><span>I agree to receive email updates about this project from Bluluma Design. I can unsubscribe at any time.</span></label>
+<input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+<p><button type="submit">Send</button></p>
+</form>
+</main>
+<dialog id="dlg" aria-labelledby="dlgt"><h3 id="dlgt" style="margin-top:0"></h3><p id="dlgp"></p><div class="row"><button type="button" class="main" id="dlgok"></button><button type="button" id="dlgno">Cancel</button></div></dialog>
+</div>
+<div class="print" id="print"></div>
+</div>
+<script>
+(function(){
+"use strict";
+/* ---------- calculation (exact integer fractions) ---------- */
+var B=function(x){return BigInt(x)};
+function rnd(n,d){var neg=(n<0n)!==(d<0n);if(n<0n)n=-n;if(d<0n)d=-d;var q=(2n*n+d)/(2n*d);return neg?-q:q}
+function ceil(n,d){return n<=0n?0n:(n+d-1n)/d}
+var MONEY=2;
+var SPEC={
+ rent0:{l:"Chair rent you pay, per week ($)",max:1000000,dp:2,req:1,g:"now"},
+ cuts:{l:"Cuts you do per week",max:1000,dp:1,req:1,g:"now"},
+ price:{l:"Average price per cut ($)",max:10000,dp:2,req:1,g:"now"},
+ tip:{l:"Average tip per cut ($)",max:10000,dp:2,g:"now"},
+ supply:{l:"Supplies per cut ($)",max:10000,dp:2,g:"now"},
+ rent:{l:"Shop rent ($)",max:1000000,dp:2,req:1,g:"month"},
+ nnn:{l:"NNN / CAM, extra lease charges ($)",max:1000000,dp:2,g:"month"},
+ util:{l:"Utilities and internet ($)",max:1000000,dp:2,g:"month"},
+ ins:{l:"Insurance ($)",max:1000000,dp:2,g:"month"},
+ soft:{l:"Software and other fixed fees, not card fees ($)",max:1000000,dp:2,g:"month"},
+ loanpay:{l:"Loan payment ($)",max:1000000,dp:2,g:"month"},
+ nprice:{l:"New price per cut ($)",max:10000,dp:2,g:"price",ph:"Same as now"},
+ ntip:{l:"New tip per cut ($)",max:10000,dp:2,g:"price",ph:"Same as now"},
+ fee:{l:"Card fee (% of price + tip)",max:20,dp:2,g:"price"},
+ days:{l:"Days open per week (1 to 7)",max:7,min:1,dp:0,req:1,g:"price"},
+ chairs:{l:"Chairs rented to others",max:10,dp:0,g:"chairs"},
+ crent:{l:"Weekly rent per chair ($)",max:1000000,dp:2,g:"chairs"},
+ from:{l:"Rented from month (1 to 12, blank = 1)",max:12,min:1,dp:0,g:"chairs",t:1},
+ deposit:{l:"Deposit ($)",max:10000000,dp:2,g:"up",t:1},
+ build:{l:"Build-out ($)",max:10000000,dp:2,g:"up",t:1},
+ equip:{l:"Chairs and equipment ($)",max:10000000,dp:2,g:"up",t:1},
+ lic:{l:"Licences and permits ($)",max:10000000,dp:2,g:"up",t:1},
+ upother:{l:"Other opening costs ($)",max:10000000,dp:2,g:"up",t:1},
+ cash:{l:"Cash you have ($)",max:10000000,dp:2,g:"up",t:1},
+ loan:{l:"Loan money you receive ($)",max:10000000,dp:2,g:"up",t:1},
+ open:{l:"Opening month (YYYY-MM)",g:"year",t:1,month:1},
+ usual:{l:"Usual cuts per day at the new shop",max:200,dp:1,g:"year",t:1},
+ draw:{l:"You take out each month ($)",max:10000000,dp:2,g:"year",t:1},
+ r1:{l:"Month 1, % of usual",max:100,dp:2,g:"year",t:1},
+ r2:{l:"Month 2, % of usual",max:100,dp:2,g:"year",t:1},
+ r3:{l:"Month 3, % of usual",max:100,dp:2,g:"year",t:1}
+};
+var KEYS=Object.keys(SPEC),NOWK=KEYS.filter(function(k){return SPEC[k].g==="now"}),SCK=KEYS.filter(function(k){return SPEC[k].g!=="now"});
+function parse(k,raw){
+ var s=SPEC[k],t=String(raw).trim();
+ if(t==="")return{empty:true,v:0n};
+ if(s.month){var m=/^(\d{4})-(\d{1,2})$/.exec(t);if(!m||+m[2]<1||+m[2]>12)return{err:"Type a year and month like 2027-03."};if(+m[1]<2000||+m[1]>2100)return{err:"Year must be 2000 to 2100."};return{v:{y:+m[1],m:+m[2]}}}
+ if(/^-/.test(t)||/^\$\s*-/.test(t))return{err:"This can’t be negative."};
+ var x=/^\$?\s*(\d{1,3}(?:,\d{3})+|\d*)(?:\.(\d*))?%?$/.exec(t);
+ if(!x||(x[1]===""&&!x[2]))return{err:"Type a number, such as 35 or 1,250.50."};
+ var i=x[1].replace(/,/g,"")||"0",f=(x[2]||"").replace(/0+$/,"");
+ if(f.length>s.dp)return{err:s.dp?"Use at most "+s.dp+" decimal place"+(s.dp>1?"s":"")+".":"Use a whole number."};
+ var scale=s.dp,v=B(i+(f+"000").slice(0,scale));
+ var p=B(Math.pow(10,scale));
+ if(v>B(s.max)*p)return{err:"Too large. The most is "+s.max.toLocaleString("en-US")+"."};
+ if(s.min!=null&&v<B(s.min)*p)return{err:"The least is "+s.min+"."};
+ return{v:v};
+}
+/* now: {key:string}, sc: {v:{key:string}, other:[{label,amt}]} */
+function calc(now,sc){
+ var P={},errs={},k,o;
+ KEYS.forEach(function(k){var src=SPEC[k].g==="now"?now:sc.v;o=parse(k,src[k]==null?"":src[k]);P[k]=o;if(o.err)errs[k]=o.err});
+ var others=0n,oe=[];
+ (sc.other||[]).forEach(function(r,i){var p=parse("rent",r.amt);if(p.err){oe[i]=p.err}else others+=p.v});
+ var out={errs:errs,otherErrs:oe,missing:[],table:null,tableMissing:[]};
+ var V=function(k){return P[k].v||0n};
+ var coreBad=oe.length>0||KEYS.some(function(k){return errs[k]&&!SPEC[k].t});
+ KEYS.forEach(function(k){if(SPEC[k].req&&P[k].empty)out.missing.push(k)});
+ var p0=V("price")+V("tip");
+ var nowOk=!NOWK.some(function(k){return errs[k]})&&!["rent0","cuts","price"].some(function(k){return P[k].empty});
+ var A=0n;
+ if(nowOk){var wk=V("cuts")*(p0-V("supply"))-10n*V("rent0");A=wk*52n;out.weekKeep=rnd(wk,10n);out.monthKeep=rnd(A,120n);out.losing=A<0n}
+ if(coreBad){out.state="error";return out}
+ if(out.missing.length){out.state="missing";return out}
+ var price=P.nprice.empty?V("price"):V("nprice"),tip=P.ntip.empty?V("tip"):V("ntip"),Pc=price+tip,fee=V("fee"),sup=V("supply"),days=V("days");
+ var nNum=Pc*(10000n-fee)-sup*10000n;
+ var F=V("rent")+V("nnn")+V("util")+V("ins")+V("soft")+V("loanpay")+others;
+ var chairs=V("chairs"),crent=V("crent"),Rn=chairs*crent*52n;/* /12 */
+ out.F=F;out.netCut=rnd(nNum,10000n);out.hasChairs=chairs>0n&&crent>0n;out.chairMonth=rnd(Rn,12n);out.days=days;out.daysMonth10=rnd(days*520n,12n);
+ out.price=price;out.tip=tip;
+ if(nNum<=0n){out.state="nonet"}else{
+  out.state="ok";
+  var den=120n*nNum*days*52n,mk=function(num120){/* monthly cents x120 */if(num120<0n)num120=0n;var n=num120*10000n*12n;return{whole:ceil(n,den),hund:rnd(n*100n,den)}};
+  out.cover=mk(F*120n);out.coverR=mk(F*120n-Rn*10n);
+  if(!out.losing){out.pay=mk(F*120n+A);out.payR=mk(F*120n+A-Rn*10n)}
+ }
+ /* table */
+ var tErr=KEYS.some(function(k){return errs[k]&&SPEC[k].t});
+ ["usual","open"].forEach(function(k){if(P[k].empty)out.tableMissing.push(k)});
+ if(tErr||out.tableMissing.length)return out;
+ var start=V("cash")+V("loan")-(V("deposit")+V("build")+V("equip")+V("lic")+V("upother"));
+ var from=P.from.empty?1n:V("from"),cash=start,rows=[],tot={cutsN:0n,income:0n,chair:0n,vari:0n,fixed:0n,left:0n,draw:0n},low=null;
+ var o0=P.open.v,cd=10n*10000n*12n;
+ for(var m=1;m<=12;m++){
+  var ramp=m<=3?(P["r"+m].empty?10000n:V("r"+m)):10000n;
+  var cn=V("usual")*ramp*days*52n;/* cuts = cn/cd */
+  var income=rnd(cn*Pc,cd),vari=rnd(cn*(Pc*fee+sup*10000n),cd*10000n),ch=B(m)>=from?out.chairMonth:0n;
+  var left=income+ch-vari-F;cash+=left-V("draw");
+  var idx=o0.y*12+o0.m-1+m-1;
+  var row={y:Math.floor(idx/12),m:idx%12+1,cuts10:rnd(cn*10n,cd),income:income,chair:ch,vari:vari,fixed:F,left:left,draw:V("draw"),cash:cash};
+  rows.push(row);tot.cutsN+=cn;["income","chair","vari","fixed","left","draw"].forEach(function(k){tot[k]+=row[k]});
+  if(low===null||cash<rows[low].cash)low=m-1;
+ }
+ tot.cuts10=rnd(tot.cutsN*10n,cd);delete tot.cutsN;
+ out.table={start:start,rows:rows,tot:tot,low:low};
+ return out;
+}
+window.__calc={calc:calc,parse:parse,keys:KEYS,spec:SPEC};
+
+/* ---------- formatting ---------- */
+var MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function group(s){return s.replace(/\B(?=(\d{3})+(?!\d))/g,",")}
+function money(c){var neg=c<0n;if(neg)c=-c;var s=c.toString().padStart(3,"0");return(neg?"-":"")+"$"+group(s.slice(0,-2))+"."+s.slice(-2)}
+function tenth(t){var s=t.toString().padStart(2,"0");return group(s.slice(0,-1))+"."+s.slice(-1)}
+function whole(n){return group(n.toString())}
+function amt(c){return'<span class="amt">'+money(c)+'</span>'}
+/* two decimals, rounded; never "8.00" next to a whole number of 9 */
+function before(a){if(a.whole>0n&&a.hund===(a.whole-1n)*100n)return"just over "+whole(a.whole-1n);var s=a.hund.toString().padStart(3,"0");return group(s.slice(0,-2))+"."+s.slice(-2)}
+var BLANKDRAW="You take out each month: left blank, counted as $0.";
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+var $=function(id){return document.getElementById(id)};
+function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function exampleOpen(){var d=new Date(),i=d.getFullYear()*12+d.getMonth()+3;return Math.floor(i/12)+"-"+String(i%12+1).padStart(2,"0")}
+
+/* ---------- state ---------- */
+var KEY="cuts-a-day:v1",AKEY="cuts-a-day:active",MAXS=6,MAXR=8;
+var EXNOW={rent0:"250",cuts:"50",price:"35",tip:"7",supply:"1.25"};
+var EXA={rent:"2300",nnn:"500",util:"350",ins:"150",soft:"120",loanpay:"600",nprice:"",ntip:"",fee:"2.75",days:"6",chairs:"1",crent:"225",from:"4",deposit:"4600",build:"18000",equip:"6500",lic:"900",upother:"2500",cash:"12000",loan:"25000",open:"@auto",usual:"10",draw:"5500"};
+var EXB={rent:"1600",nnn:"300",util:"250",ins:"130",soft:"120",loanpay:"400",nprice:"",ntip:"",fee:"2.75",days:"6",chairs:"0",crent:"",from:"1",deposit:"3200",build:"9000",equip:"4000",lic:"900",upother:"2000",cash:"12000",loan:"15000",open:"@auto",usual:"10",draw:"5500"};
+var RAMP={r1:"60",r2:"75",r3:"90"};
+var EXDEF={a:{name:"Main St unit",v:EXA,row:["Cleaning and laundry","180"]},b:{name:"Smaller unit",v:EXB,row:["Cleaning and laundry","120"]}};
+function uid(){return"s"+Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function exScenario(id){var d=EXDEF[id],v={},ex={},k;SCK.forEach(function(k){if(k in RAMP){v[k]=RAMP[k]}else{v[k]=d.v[k]||"";if(v[k]!=="")ex[k]=1}});ex.name=1;return{id:id,name:d.name,v:v,ex:ex,other:[{id:"r"+id,label:d.row[0],amt:d.row[1],ex:1}]}}
+function demo(){var ex={};NOWK.forEach(function(k){ex[k]=1});return{rev:0,who:"",now:Object.assign({},EXNOW),nowEx:ex,sc:[exScenario("a"),exScenario("b")]}}
+function isObj(o){return o!==null&&typeof o==="object"&&!Array.isArray(o)}
+function str(s,n){return typeof s==="string"&&s.length<=n}
+function flags(o,keys){return isObj(o)&&Object.keys(o).every(function(k){return keys.indexOf(k)>=0&&o[k]===1})}
+function vals(o,keys){return isObj(o)&&Object.keys(o).length===keys.length&&keys.every(function(k){return str(o[k],24)})}
+function valid(d){
+ if(!isObj(d)||!Number.isSafeInteger(d.rev)||d.rev<0||!str(d.who,60)||!vals(d.now,NOWK)||!flags(d.nowEx,NOWK)||!Array.isArray(d.sc)||d.sc.length<1||d.sc.length>MAXS)return false;
+ var ids={};
+ return d.sc.every(function(s){
+  if(!isObj(s)||!str(s.id,40)||!/^[a-z0-9]+$/.test(s.id)||ids[s.id])return false;ids[s.id]=1;
+  var rid={};
+  return str(s.name,40)&&vals(s.v,SCK)&&flags(s.ex,SCK.concat("name"))&&Array.isArray(s.other)&&s.other.length<=MAXR&&s.other.every(function(r){if(!isObj(r)||!str(r.id,40)||!/^[a-z0-9]+$/.test(r.id)||rid[r.id])return false;rid[r.id]=1;return str(r.label,40)&&str(r.amt,24)&&(r.ex===0||r.ex===1)})
+ });
+}
+var saveFailed=false;
+function readStore(){try{var t=localStorage.getItem(KEY);if(t===null)return null;var d=JSON.parse(t);if(valid(d))return d;try{localStorage.setItem(KEY+":unreadable",t)}catch(e){}return null}catch(e){return null}}
+var S=readStore()||demo(),active="a";
+try{active=localStorage.getItem(AKEY)||"a"}catch(e){}
+function cur(){return S.sc.filter(function(s){return s.id===active})[0]||S.sc[0]}
+function write(){
+ try{localStorage.setItem(KEY,JSON.stringify(S));saveFailed=false}catch(e){saveFailed=true;say("Could not save on this device. Your changes will be lost when you close this page. Use Export backup.")}
+}
+/* every change is applied on top of the newest stored copy, so another tab is not overwritten */
+function mutate(fn){
+ var latest=saveFailed?null:readStore();
+ if(latest&&latest.rev!==S.rev)S=latest;
+ if(fn(S)===false){sync();return false}
+ S.rev++;write();return true;
+}
+function byId(id){return S.sc.filter(function(s){return s.id===id})[0]}
+function say(t){$("notice").textContent=t}
+
+/* ---------- inputs ---------- */
+var shownScn=null;
+function fieldHTML(k){var s=SPEC[k];return'<div class="f"><label for="f_'+k+'">'+esc(s.l)+'</label><input id="f_'+k+'" data-k="'+k+'" type="text" maxlength="24"'+(s.month?'':' inputmode="decimal"')+(s.ph?' placeholder="'+s.ph+'"':'')+' aria-describedby="e_'+k+'"><span class="msg" id="e_'+k+'"></span></div>'}
+Array.prototype.forEach.call(document.querySelectorAll("[data-g]"),function(el){el.innerHTML=KEYS.filter(function(k){return SPEC[k].g===el.dataset.g}).map(fieldHTML).join("")});
+function setVal(el,v){if(el.value!==v)el.value=v}
+function show(v){return v==="@auto"?exampleOpen():v}
+function fill(){
+ var s=cur();active=s.id;
+ NOWK.forEach(function(k){setVal($("f_"+k),S.now[k])});
+ SCK.forEach(function(k){setVal($("f_"+k),show(s.v[k]))});
+ setVal($("f_name"),s.name);setVal($("f_who"),S.who);
+ var ids=s.id+":"+s.other.map(function(r){return r.id}).join(",");
+ if(ids!==shownScn){
+  shownScn=ids;
+  $("others").innerHTML=s.other.map(function(r){return'<div class="other" data-r="'+r.id+'"><div class="f"><label for="l_'+r.id+'">Other cost name</label><input id="l_'+r.id+'" data-rl maxlength="40"></div><div class="f"><label for="a_'+r.id+'">Per month ($)</label><input id="a_'+r.id+'" data-ra inputmode="decimal" maxlength="24" aria-describedby="m_'+r.id+'"></div><span class="msg" id="m_'+r.id+'" style="grid-column:1/-1"></span><button type="button" data-act="delrow" data-id="'+r.id+'">Remove this cost</button></div>'}).join("");
+ }
+ s.other.forEach(function(r){setVal($("l_"+r.id),r.label);setVal($("a_"+r.id),r.amt)});
+ var sel=$("scn"),h=S.sc.map(function(x){return'<option value="'+x.id+'">'+esc(x.name||"(no name)")+'</option>'}).join("");
+ if(sel.innerHTML!==h)sel.innerHTML=h;sel.value=s.id;
+}
+function hasEx(){return Object.keys(S.nowEx).length>0||S.sc.some(function(s){return Object.keys(s.ex).some(function(k){return k!=="name"&&s.v[k]!==""})||s.other.some(function(r){return r.ex})})}
+function resolved(s){var v=Object.assign({},s.v);v.open=show(v.open);return{v:v,other:s.other}}
+
+/* ---------- output ---------- */
+function labels(keys){return keys.map(function(k){return SPEC[k].l.replace(/ \(.*?\)$/,"").toLowerCase()}).join(", ")}
+function bigCls(n){return whole(n).length>3?"big long":"big"}
+function losingText(c){return"Right now you pay out more than you take in: about "+amt(-c.weekKeep)+" a week, "+amt(-c.monthKeep)+" a month."}
+function ansHTML(c){
+ if(c.state==="error")return'<p class="status">Fix the field marked in red to see your numbers.</p>';
+ if(c.state==="missing")return'<p class="status">To see your numbers, enter: '+esc(labels(c.missing))+'.</p>';
+ if(c.state==="nonet")return'<p class="status">This can’t be worked out. After card fees and supplies, each cut leaves '+amt(c.netCut)+', so more cuts never cover the bills. Check price, tip, card fee and supplies.</p>';
+ var one=function(a,t,id){return'<div class="ans'+(whole(a.whole).length>9?' huge':'')+'"><div class="'+bigCls(a.whole)+'" id="'+id+'">'+whole(a.whole)+'</div><div><b>'+(a.whole===1n?"cut":"cuts")+' a day '+t+'</b><span class="small">Before rounding up: '+before(a)+'</span></div></div>'};
+ var h='<div class="answers">'+one(c.cover,"covers the shop’s bills","ansX")+(c.pay?one(c.pay,"pays you what you keep now","ansY"):'')+'</div>';
+ if(c.losing)h+='<p class="status" id="losing">'+losingText(c)+' So there is no current pay to match. The number above is what it takes for the new shop to stop losing money each month.</p>';
+ h+='<p class="small">'+(c.hasChairs?"With no chairs rented yet. ":"No chairs rented out. ")+"Open "+whole(c.days)+" day"+(c.days===1n?"":"s")+" a week ("+tenth(c.daysMonth10)+" a month).</p>";
+ if(c.hasChairs)h+='<p id="rented"><strong>With your chairs rented:</strong> '+whole(c.coverR.whole)+' ('+before(c.coverR)+') to cover bills'+(c.payR?', '+whole(c.payR.whole)+' ('+before(c.payR)+') to keep what you keep now':'')+'.</p>';
+ return h;
+}
+var NAMES={income:"Cut income + tips",chair:"Chair rent in",vari:"Supplies + card fees",fixed:"Fixed costs",left:"Month result",draw:"You take out",cash:"Cash at month end"};
+var COLS=["cuts","income","chair","vari","fixed","left","draw","cash"];
+function cell(r,k){if(k==="cuts")return tenth(r.cuts10);if(r[k]===undefined)return"";var t=amt(r[k]);return r[k]<0n?'<span class="negv">'+t+'</span>':t}
+function tableHTML(t,cls){
+ var h='<table class="'+cls+'"><thead><tr><th scope="col">Month</th><th scope="col">Cuts</th>'+COLS.slice(1).map(function(k){return'<th scope="col">'+NAMES[k]+'</th>'}).join("")+'</tr></thead><tbody>';
+ var row=function(label,r,c){return'<tr class="'+c+'"><th scope="row">'+label+'</th>'+COLS.map(function(k){var v=cell(r,k);return'<td data-l="'+(k==="cuts"?"Cuts":NAMES[k])+'" data-c="'+k+'">'+v+'</td>'}).join("")+'</tr>'};
+ t.rows.forEach(function(r,i){h+=row(MON[r.m-1]+" "+r.y+(i===t.low?" (lowest)":""),r,i===t.low?"lowest":"")});
+ var tot=Object.assign({},t.tot);
+ h+=row("12-month total",tot,"total");
+ return h+"</tbody></table>";
+}
+function lowText(t){
+ var r=t.rows[t.low],m=MON[r.m-1]+" "+r.y;
+ return"Lowest month-end cash: "+amt(r.cash)+" in "+m+". "+(r.cash<0n?"That is "+amt(-r.cash)+" below $0.":"It does not go below $0 at month end.");
+}
+function cashHTML(c){
+ if(!c.table){
+  if(c.state==="error"||Object.keys(c.errs).length)return'<p class="status">Fix the field marked in red to see the table.</p>';
+  var miss=c.missing.concat(c.tableMissing);return'<p class="status">To build the table, enter: '+esc(labels(miss))+'.</p>';
+ }
+ var t=c.table,neg=t.rows[t.low].cash<0n;
+ return'<p>Cash before opening (cash + loan money, minus opening costs): <strong id="start">'+amt(t.start)+'</strong>'+(t.start<0n?' <span class="negv">The opening costs are '+amt(-t.start)+' more than your cash and loan money.</span>':'')+'</p><div class="low'+(neg?" neg":"")+'" id="low">'+lowText(t)+'</div>'+(cur().v.draw.trim()===""?'<p id="drawnote">'+BLANKDRAW+'</p>':'')+'<div class="tw">'+tableHTML(t,"scr")+'</div><p class="small">Each month is 52/12 weeks. Money is rounded to the cent each month (half a cent rounds up), and totals add the rounded months. Cuts are shown to one decimal, so the cuts column may not add exactly. Cash is counted at month end only; it can be lower during a month.</p>';
+}
+function compareHTML(){
+ if(S.sc.length<2)return"";
+ var h='<h2>Compare scenarios</h2><div class="tw"><table class="scr"><thead><tr><th scope="col">Scenario</th><th scope="col">Cuts a day: bills</th><th scope="col">Cuts a day: your pay</th><th scope="col">Lowest month-end cash</th></tr></thead><tbody>';
+ S.sc.forEach(function(s){
+  var c=calc(S.now,resolved(s)),x="not ready",y="not ready",l="not ready";
+  if(c.state==="ok"){x=whole(c.cover.whole)+(c.hasChairs?" ("+whole(c.coverR.whole)+" with chairs rented)":"");if(c.pay)y=whole(c.pay.whole)+(c.hasChairs?" ("+whole(c.payR.whole)+" with chairs rented)":"");else if(c.losing)y="no current pay to match"}
+  else if(c.state==="nonet"){x=y="can’t be worked out"}
+  if(c.table){var r=c.table.rows[c.table.low];l=amt(r.cash)+", "+MON[r.m-1]+" "+r.y}
+  h+='<tr><th scope="row" class="ut">'+esc(s.name||"(no name)")+'</th><td data-l="Cuts a day: bills"><span class="val">'+x+'</span></td><td data-l="Cuts a day: your pay"><span class="val">'+y+'</span></td><td data-l="Lowest cash"><span class="val">'+l+'</span></td></tr>';
+ });
+ return h+"</tbody></table></div>";
+}
+/* shrink the printed table so the widest amounts stay on one line inside 7.6in */
+function printFont(t){
+ var chars=17;COLS.forEach(function(k){var n=k==="cuts"?6:7;t.rows.concat([t.tot]).forEach(function(r){if(k==="cuts")n=Math.max(n,tenth(r.cuts10).length);else if(r[k]!==undefined)n=Math.max(n,money(r[k]).length)});chars+=n});
+ return Math.min(10.1,Math.floor(6800/(chars*.62))/10).toFixed(1);
+}
+function scnHasEx(s){return Object.keys(S.nowEx).length>0||Object.keys(s.ex).some(function(k){return k!=="name"&&s.v[k]!==""})||s.other.some(function(r){return r.ex})}
+function printHTML(c){
+ var s=cur(),v=resolved(s).v,h='<h2 class="ut">'+esc(s.name||"New shop")+': shop numbers and 12-month cash table</h2><p class="ut">Prepared by '+(S.who.trim()?esc(S.who.trim()):"______________________")+', '+today()+'. Figures are the owner’s own estimates, before tax.</p>';
+ if(scnHasEx(s))h+='<p><strong>Contains example numbers. Replace them before showing this to anyone.</strong></p>';
+ if(c.state==="ok"){
+  var line=function(a,t){return"<p style='font-size:11pt'><strong>"+whole(a.whole)+" cuts a day "+t+"</strong> (before rounding up: "+before(a)+")</p>"};
+  h+=line(c.cover,"covers the shop’s bills")+(c.pay?line(c.pay,"pays the owner what the owner keeps now"):"");
+  if(c.losing)h+="<p>The owner currently pays out more than they take in ("+amt(-c.monthKeep)+" a month), so there is no current pay to match.</p>";
+  if(c.hasChairs)h+="<p>"+(c.pay?"Both are":"This is")+" with no chairs rented. With chairs rented: "+whole(c.coverR.whole)+" ("+before(c.coverR)+")"+(c.payR?" and "+whole(c.payR.whole)+" ("+before(c.payR)+")":"")+".</p>";
+ }else h+="<p>"+(c.state==="nonet"?"Cuts a day can’t be worked out: each cut leaves "+amt(c.netCut)+" after fees and supplies.":"Numbers are incomplete or have an error. Fix them on screen before printing.")+"</p>";
+ var li=[],add=function(l,val){li.push('<li class="ut">'+esc(l)+': <strong'+(val.indexOf("$")>=0?' class="amt"':'')+'>'+esc(val)+"</strong></li>")};
+ var fmt=function(k,raw){var p=parse(k,raw);if(p.err)return"error";var sp=SPEC[k];if(sp.month)return raw;if(k==="from"&&p.empty)return"1";if(k==="draw"&&p.empty)return"left blank, counted as $0";if(/\(\$\)/.test(sp.l))return money(p.v);return String(raw).trim().replace(/%$/,"")||"0"};
+ var short=function(k){return SPEC[k].l.replace(" ($)","")};
+ NOWK.forEach(function(k){add("Now: "+short(k).replace(/^Chair rent you pay, per week/,"chair rent per week"),fmt(k,S.now[k]))});
+ if(c.monthKeep!==undefined)add(c.losing?"Now: paid out above takings per month":"Now: kept per month",money(c.losing?-c.monthKeep:c.monthKeep));
+ ["rent","nnn","util","ins","soft","loanpay"].forEach(function(k){add("Monthly: "+short(k),fmt(k,v[k]))});
+ s.other.forEach(function(r){var p=parse("rent",r.amt);add("Monthly: "+(r.label||"other cost"),p.err?"error":money(p.v))});
+ if(c.F!==undefined)add("Total fixed per month",money(c.F));
+ add("Price per cut",c.price===undefined?"":money(c.price));add("Tip per cut",c.tip===undefined?"":money(c.tip));
+ ["fee","days","chairs","crent","from","deposit","build","equip","lic","upother","cash","loan","open","usual","draw"].forEach(function(k){add(short(k),fmt(k,v[k]))});
+ add("Months 1, 2, 3 (% of usual; assumption)",[v.r1,v.r2,v.r3].map(function(x){return x.trim()===""?"100":x}).join(", "));
+ h+="<h3>Assumptions</h3><ul>"+li.join("")+"</ul>";
+ if(c.table){h+="<h3>12-month cash table</h3><p>Cash before opening: <strong>"+money(c.table.start)+"</strong>. "+lowText(c.table)+"</p>"+tableHTML(c.table,"pt").replace('<table class="pt">','<table class="pt" style="font-size:'+printFont(c.table)+'px">')}
+ else h+="<p>The 12-month table is not complete.</p>";
+ return h+"<p>A month is 52/12 weeks; money is rounded to the cent each month; cuts shown to one decimal. Made with Cuts a Day from the numbers typed by the owner. Not financial, lending, tax or legal advice.</p>";
+}
+var lastDay=today();
+function render(){
+ var s=cur(),c=calc(S.now,resolved(s));
+ KEYS.forEach(function(k){
+  var el=$("f_"+k),m=c.errs[k]||"";
+  if(!m&&k==="open"){var p=parse("open",el.value),d=new Date();if(p.v&&!p.empty&&p.v.y*12+p.v.m<d.getFullYear()*12+d.getMonth()+1)m="That month has already passed. The table still starts there."}
+  if(!m&&k==="loanpay"&&el.value.trim()===""&&(parse("loan",$("f_loan").value).v||0n)>0n)m="You entered loan money but no monthly payment.";
+  var note="";
+  if(!m&&el.value.trim()===""){if(k==="from"&&c.hasChairs)note="Left blank, counted as month 1.";if(k==="draw")note="Left blank, counted as $0."}
+  $("e_"+k).textContent=m||note;$("e_"+k).className=note?"msg note":"msg";el.setAttribute("aria-invalid",c.errs[k]?"true":"false");
+ });
+ s.other.forEach(function(r,i){$("m_"+r.id).textContent=c.otherErrs[i]||"";$("a_"+r.id).setAttribute("aria-invalid",c.otherErrs[i]?"true":"false")});
+ $("answers").innerHTML=ansHTML(c);
+ $("nowline").innerHTML=c.weekKeep===undefined?"":c.losing?losingText(c)+" Before tax.":"You keep now: "+amt(c.weekKeep)+" a week, "+amt(c.monthKeep)+" a month, before tax.";
+ $("table").innerHTML=cashHTML(c);
+ $("compare").innerHTML=compareHTML();
+ $("print").innerHTML=printHTML(c);
+ $("exbar").hidden=!hasEx();
+ document.querySelector('[data-act=del]').disabled=S.sc.length<2;
+ document.querySelector('[data-act=dup]').disabled=S.sc.length>=MAXS;
+ document.querySelector('[data-act=addrow]').disabled=s.other.length>=MAXR;
+}
+function sync(){fill();render()}
+
+/* ---------- editing ---------- */
+var undoFn=null;
+function offerUndo(label,fn){undoFn=fn;$("undo").textContent=label;$("undo").hidden=false}
+function dropUndo(){undoFn=null;$("undo").hidden=true}
+$("ca").addEventListener("input",function(e){
+ var el=e.target,id=active,v=el.value;
+ if(el.closest("[data-signup]")||el.id==="file"||el.id==="scn")return;
+ var row=el.closest("[data-r]"),k=el.dataset.k,ok=mutate(function(S){
+  if(el.id==="f_who"){S.who=v;return}
+  if(k&&SPEC[k].g==="now"){S.now[k]=v;delete S.nowEx[k];return}
+  var s=byId(id);if(!s){say("That scenario was deleted in another tab.");return false}
+  if(el.id==="f_name"){s.name=v;delete s.ex.name;return}
+  if(k){s.v[k]=v;delete s.ex[k];return}
+  if(row){var r=s.other.filter(function(r){return r.id===row.dataset.r})[0];if(!r){say("That cost was removed in another tab.");return false}if(el.hasAttribute("data-rl"))r.label=v;else r.amt=v;r.ex=0;return}
+ });
+ if(ok){if(!saveFailed)say("");sync()}
+});
+$("scn").addEventListener("change",function(){active=this.value;try{localStorage.setItem(AKEY,active)}catch(e){}say("");sync()});
+function ask(title,text,okLabel,fn){
+ var d=$("dlg");$("dlgt").textContent=title;$("dlgp").textContent=text;$("dlgok").textContent=okLabel;
+ $("dlgok").onclick=function(e){if(e.detail>1||!d.open)return;d.close();fn()};$("dlgno").onclick=function(){d.close()};d.showModal();$("dlgno").focus();
+}
+function setActive(id){active=id;try{localStorage.setItem(AKEY,id)}catch(e){}}
+var ACT={
+ clear:function(){
+  var cleared;
+  mutate(function(S){
+   cleared={now:[],sc:[]};
+   Object.keys(S.nowEx).forEach(function(k){cleared.now.push([k,S.now[k]]);S.now[k]=""});S.nowEx={};
+   var keep=[];
+   S.sc.forEach(function(s,i){
+    var before=JSON.parse(JSON.stringify(s));
+    var base=EXDEF[s.id];
+    var untouched=base&&JSON.stringify(s)===JSON.stringify(exScenario(s.id));
+    if(untouched&&s.id!==active){cleared.sc.push({removed:before,at:i});return}
+    Object.keys(s.ex).forEach(function(k){if(k!=="name")s.v[k]=""});
+    if(s.ex.name){var n=1,nm="My unit",taken=function(x){return S.sc.some(function(o){return o!==s&&!o.ex.name&&o.name===x})};while(taken(nm))nm="My unit "+(++n);s.name=nm}
+    s.ex={};
+    s.other=s.other.filter(function(r){return!r.ex});
+    cleared.sc.push({before:before,after:JSON.stringify(s)});keep.push(s);
+   });
+   S.sc=keep;
+  });
+  shownScn=null;say("Example numbers cleared. Anything you typed is still here.");
+  offerUndo("Bring back the example numbers",function(){
+   mutate(function(S){
+    cleared.now.forEach(function(p){if(S.now[p[0]]===""){S.now[p[0]]=p[1];S.nowEx[p[0]]=1}});
+    cleared.sc.forEach(function(c){
+     if(c.removed){if(S.sc.length<MAXS&&!byId(c.removed.id))S.sc.splice(Math.min(c.at,S.sc.length),0,c.removed);return}
+     var s=byId(c.before.id);if(!s)return;
+     Object.keys(c.before.ex).forEach(function(k){if(k==="name"){if(s.name===JSON.parse(c.after).name){s.name=c.before.name;s.ex.name=1}}else if(s.v[k]===""){s.v[k]=c.before.v[k];s.ex[k]=1}});
+     c.before.other.forEach(function(r){if(r.ex&&s.other.length<MAXR&&!s.other.some(function(x){return x.id===r.id}))s.other.push(r)});
+    });
+   });
+   shownScn=null;say("Example numbers are back.");
+  });
+ },
+ addrow:function(){var id=active,rid=uid();if(mutate(function(){var s=byId(id);if(!s||s.other.length>=MAXR)return false;s.other.push({id:rid,label:"",amt:"",ex:0})})){sync();$("l_"+rid).focus()}},
+ delrow:function(b){
+  var id=active,rid=b.dataset.id,gone,at;
+  if(!mutate(function(){var s=byId(id);if(!s)return false;at=s.other.findIndex(function(r){return r.id===rid});if(at<0)return false;gone=s.other.splice(at,1)[0]}))return;
+  say("Cost removed.");offerUndo("Undo remove",function(){mutate(function(){var s=byId(id);if(!s||s.other.length>=MAXR){say("Could not put it back.");return false}s.other.splice(at,0,gone)});say("Cost restored.")});
+ },
+ usekeep:function(){
+  var c=calc(S.now,resolved(cur()));
+  if(c.monthKeep===undefined){say("Fill in the Now section first.");return}
+  var id=active,k=c.monthKeep<0n?0n:c.monthKeep,v=(k/100n).toString()+"."+(k%100n).toString().padStart(2,"0");
+  mutate(function(){var s=byId(id);if(!s)return false;s.v.draw=v;delete s.ex.draw});say((c.losing?"You keep nothing now. ":"")+"Monthly draw set to "+money(k)+".");
+ },
+ dup:function(){
+  var id=active,nid=uid();
+  if(!mutate(function(S){var s=byId(id);if(!s||S.sc.length>=MAXS)return false;var c=JSON.parse(JSON.stringify(s));c.id=nid;c.name=("Copy of "+s.name).slice(0,40);delete c.ex.name;S.sc.push(c)}))return;
+  setActive(nid);shownScn=null;say("New scenario made. Change what is different.");dropUndo();
+ },
+ del:function(){
+  if(S.sc.length<2)return;var id=active,s=cur();
+  ask("Delete this scenario?",'"'+s.name+'" and its numbers will be removed.',"Delete",function(){
+   var gone,at;
+   if(!mutate(function(S){at=S.sc.findIndex(function(x){return x.id===id});if(at<0||S.sc.length<2)return false;gone=S.sc.splice(at,1)[0]})){return}
+   setActive(S.sc[0].id);shownScn=null;say("Scenario deleted.");offerUndo("Undo delete",function(){mutate(function(S){if(S.sc.length>=MAXS||byId(gone.id)){say("Could not put it back. Remove a scenario first.");return false}S.sc.splice(Math.min(at,S.sc.length),0,gone)});setActive(gone.id);shownScn=null;say("Scenario restored.")});sync();
+  });
+ },
+ undo:function(){var f=undoFn;dropUndo();if(f)f()},
+ print:function(){render();window.print()},
+ "export":function(){
+  var latest=saveFailed?null:readStore();if(latest)S=latest;
+  var blob=new Blob([JSON.stringify({app:"cuts-a-day",version:1,data:S},null,1)],{type:"application/json"}),a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);a.download="cuts-a-day-backup-"+today()+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},4000);say("Backup file downloaded.");
+ },
+ "import":function(){$("file").value="";$("file").click()}
+};
+var last={};
+$("ca").addEventListener("click",function(e){
+ var b=e.target.closest("[data-act]");if(!b||b.disabled)return;
+ if(e.detail>1)return;/* second tap of a double tap */
+ var key=b.dataset.act+":"+(b.dataset.id||""),now=performance.now();
+ if(now-(last[key]||-1e9)<500)return;last[key]=now;
+ ACT[b.dataset.act](b);
+ if(b.dataset.act!=="import"&&b.dataset.act!=="print")sync();
+});
+$("inputs").addEventListener("submit",function(e){e.preventDefault()});
+$("file").addEventListener("change",function(){
+ var f=this.files&&this.files[0];if(!f)return;
+ var bad=function(){say("That file is not a Cuts a Day backup. Nothing was changed.")};
+ if(f.size>200000){bad();return}
+ var r=new FileReader();r.onerror=bad;
+ r.onload=function(){
+  var d;try{d=JSON.parse(r.result)}catch(e){bad();return}
+  if(!isObj(d)||d.app!=="cuts-a-day"||d.version!==1||!valid(d.data)){bad();return}
+  ask("Replace what is here?","The backup has "+d.data.sc.length+" scenario(s). It will replace your Now numbers, name and all "+S.sc.length+" scenario(s) on this device.","Replace",function(){
+   mutate(function(cur){var rev=cur.rev;S=JSON.parse(JSON.stringify(d.data));S.rev=Math.max(rev,d.data.rev)});
+   setActive(S.sc[0].id);shownScn=null;dropUndo();sync();if(!saveFailed)say("Backup imported.");
+  });
+ };
+ r.readAsText(f);
+});
+window.addEventListener("storage",function(e){
+ if(e.key!==KEY&&e.key!==null)return;
+ var d=readStore();S=d||demo();shownScn=null;sync();say("Updated with changes from another tab.");
+});
+window.addEventListener("beforeprint",render);
+function tick(){var t=today();if(t!==lastDay){lastDay=t;sync()}}
+setInterval(tick,20000);document.addEventListener("visibilitychange",tick);window.addEventListener("focus",tick);
+try{localStorage.setItem("cuts-a-day:probe","1");localStorage.removeItem("cuts-a-day:probe")}catch(e){saveFailed=true;say("This browser is not saving data. Your changes will be lost when you close this page.")}
+sync();
+})();
+</script>

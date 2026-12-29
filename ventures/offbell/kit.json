@@ -1,0 +1,52 @@
+{
+ "what_zh": "給小咖啡店和手搖店老闆的週班表：知道工讀生的課表，缺哪一班、誰有空、誰為什麼不行，一次看清楚。",
+ "tagline": "Shifts that fit around class.",
+ "category": "Software, Business Service",
+ "bio": "Weekly shift schedule for cafés and boba shops with student staff. Early test, free to use.",
+ "about": "Offbell is a weekly shift schedule for owners of small cafés and bubble tea shops whose staff are students. It knows class times and travel time, lists the shifts that still need someone, and says why each person is or is not free. It is an early test and free to use while we test.\n\nOffbell 是給小咖啡店和手搖店老闆用的週班表。它記得工讀生的課表和通車時間，先列出還缺人的班，每個人能不能排、為什麼，都寫給你看。現在是早期測試，免費使用。",
+ "usernames": [
+  "offbellshifts",
+  "offbellschedule",
+  "useoffbell"
+ ],
+ "avatar": "avatar.png",
+ "cover": "cover.jpg",
+ "cover_check": "cover-check.jpg",
+ "name_check": "名字：Offbell（查名日期 2026-12-29）\n查了什麼：WebSearch「Offbell app scheduling」「\"Offbell\" company software」「Offbell shift schedule」「site:apps.apple.com Offbell」「Offbell Google Play / Facebook」；pcc_ventures.co_name 與 pcc_projects.name。\n最接近的：\n1. iOS 上有一個同名 App「Offbell」（offbellapp.github.io），功能是鎖住指定的 App，屬螢幕時間類，跟排班不同類。照手冊（同類撞名才換）定案，但 App Store 名稱若要上架會撞名，上架前要改名或加副標。\n2. Ovenbell：家庭烘焙接單 App（Google Play、alternativeto），不同類，名字讀音有點像。\n3. OffBe LLC：美國整體健康中心，不同類。\n4. Sony 自己的專案 Offlo 同樣是 Off 開頭，念法和意思不同，請知悉。\n排班類沒有看到叫 Offbell 的產品。\nFacebook 專頁搜尋：未查（沒有直接查 FB 站內）。商標資料庫（CIPO、USPTO）：未查。網域與社群帳號：未查。\n備選沒有逐一定案：Counterbell 已有 WordPress 外掛、Google Play App 和一家行銷公司使用。\n\n對手與定位（來源是比較文章，多為競品自己寫的）：\n抄：直接列出缺人的班、讓老闆一鍵指派、可複製上週。\n避：依人頭或分店收費的大系統、員工要註冊。\n不同：課表加通車時間一起算，每個不能排的人都寫原因。When2Work 的說明頁寫法是把上課時間登成請假或 Cannot Work，看到的段落沒有提到通車時間；其他家是否能做到未逐一查。\n\n事實與來源：\n- 價格與免費方案（Homebase、7shifts、When I Work、Sling 等）：https://workfeed.io/blog/best-employee-scheduling-software/ 、https://www.zoomshift.com/blog/best-free-employee-scheduling-software/\n- Homebase 的缺點整理：https://www.hivedesk.com/homebase-review\n- When2Work 學生課表做法：https://when2work.com/help/mgr/h-sub-emp-view-edit/f-students/\n- 開學排班的痛點（競品 Shifty 的文章）：https://shifty-app.com/master-back-to-school-schedules/\n- 同名 App：https://offbellapp.github.io/\n- Counterbell：https://wordpress.org/plugins/counterbell/ 、https://counterbell.co/\n貼文裡的時間（2:50 加 20 分 = 3:10、9pm 到 7:30am = 10.5 小時）是算術，不是法規。\n這是初步查名，不是商標律師檢索\n擬真照片待補",
+ "posts": [
+  {
+   "img": "post-1.png",
+   "text": "A class that ends at 2:50 and a shift that starts at 3:00 only fit on paper.\nSay the shop is 20 minutes from campus. That person is free from 3:10. Add the travel time before you write the name in.\nHow far is your shop from where your staff have class?\nLink in the first comment\n\n2:50 下課、3:00 上班，只有在班表上排得下。\n假設從學校到店要 20 分鐘，這個人 3:10 才到得了。填名字之前，先把路上的時間加進去。\n你們店離員工上課的地方要多久？\n連結放在第一則留言\n\n#cafeowner #bobashop #shiftschedule #studentstaff",
+   "first_comment": "https://ventures.designpreview.dev/offbell?utm_source=facebook&utm_medium=organic&utm_campaign=post-1"
+  },
+  {
+   "img": "post-2.png",
+   "text": "Closed at 9pm, opening at 7:30am. That is 10.5 hours, commute and sleep included.\nBefore you give someone the morning, look at who closed the night before. Pick the minimum rest your shop will allow and write it down. Labour rules differ by place, so check yours.\nHow many hours do you leave between a close and an open?\nLink in the first comment\n\n晚上 9 點打烊，隔天早上 7:30 開店，中間 10.5 小時，通車跟睡覺都算在裡面。\n排早班之前，先看前一晚是誰收的店。自己訂一個最少要休幾小時，寫下來。各地勞動法規不一樣，記得查你那邊的。\n你們收店班接開店班，中間會留幾個小時？\n連結放在第一則留言\n\n#cafelife #bobashop #shiftschedule #smallbusinessowner",
+   "first_comment": "https://ventures.designpreview.dev/offbell?utm_source=facebook&utm_medium=organic&utm_campaign=post-2"
+  },
+  {
+   "img": "post-3.png",
+   "text": "Five questions to ask every student before week one.\nClass days and times. Minutes from campus to the shop. Exam dates. The most hours they want. What they can do: bar, till, open, close. Write the answers in one place so you are not scrolling the chat in week three.\nWhich one do you usually forget to ask?\nLink in the first comment\n\n開學前，每個工讀生問這五題。\n哪幾天幾點有課、從學校到店要多久、考試是哪幾天、一週最多想排幾小時、會哪些（吧台、收銀、開店、收店）。答案記在同一個地方，第三週就不用回群組一直往上滑。\n哪一題你最常忘記問？\n連結放在第一則留言\n\n#cafeowner #bobashop #studentjobs #shiftschedule",
+   "first_comment": "https://ventures.designpreview.dev/offbell?utm_source=facebook&utm_medium=organic&utm_campaign=post-3"
+  },
+  {
+   "img": "post-4.png",
+   "text": "Sunday night and Monday morning belong to two different weeks, and a schedule can lose track of that.\nWe are building Offbell, a shift schedule for shops with student staff. One thing we test: if someone closes on Sunday, the Monday open has to see it, even though it sits on next week's page.\nHave you ever caught a close-then-open after the schedule was already out?\nLink in the first comment\n\n星期天晚上跟星期一早上，分在兩張不同的週班表上。\n我們在做 Offbell，給有工讀生的店用的班表。其中一個要測的就是：星期天收店的人，排星期一開店時要看得出來，就算那是下一週的班表。\n你有沒有班表都發出去了，才發現有人收完店隔天又開店？\n連結放在第一則留言\n\n#buildinpublic #cafeowner #shiftschedule",
+   "first_comment": "https://ventures.designpreview.dev/offbell?utm_source=facebook&utm_medium=organic&utm_campaign=post-4"
+  },
+  {
+   "img": "post-5.png",
+   "text": "Here is a week where the shifts go around the classes.\nStriped blocks are class, solid blocks are work. The names are sample data. Offbell lists the empty shifts first, and for each one says who is free and why the others are not.\nWhich shift is always the hardest to fill at your shop?\nLink in the first comment\n\n這是一週「班繞著課排」的樣子。\n斜線是上課，實心是上班，名字是示範資料。Offbell 會先列出還沒人的班，每一班都寫誰有空、其他人為什麼不行。\n你們店哪一班最難找到人？\n連結放在第一則留言\n\n#bobashop #cafeowner #studentstaff #shiftschedule",
+   "first_comment": "https://ventures.designpreview.dev/offbell?utm_source=facebook&utm_medium=organic&utm_campaign=post-5"
+  },
+  {
+   "img": "post-6.png",
+   "text": "Try next week's schedule in Offbell before you send it to the group.\nType in your shifts and your students' class times, and see which spots are still empty. It is free while we test, there is no account, and the data stays in your browser.\nWhat would you need it to do before you used it for real?\nLink in the first comment\n\n下週的班表，丟進群組之前先在 Offbell 排一次看看。\n把班別跟工讀生的課表打進去，哪裡還缺人一眼就看到。測試期間免費，不用註冊，資料只存在你的瀏覽器。\n要多做到什麼，你才會真的拿它來排班？\n連結放在第一則留言\n\n#cafeowner #bobashop #shiftschedule #smallbusiness",
+   "first_comment": "https://ventures.designpreview.dev/offbell?utm_source=facebook&utm_medium=organic&utm_campaign=post-6"
+  }
+ ],
+ "site": {
+  "title": "Offbell: shift schedules around class times",
+  "description": "A weekly shift schedule for cafés and bubble tea shops with student staff. See empty shifts, who is free and why. Free while we test."
+ }
+}

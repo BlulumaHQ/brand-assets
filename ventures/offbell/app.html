@@ -1,0 +1,461 @@
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Grandstander:wght@800&family=Figtree:wght@400;600;800&display=swap');
+.ob{--t:#C8371F;--i:#22252B;--m:#E8F0F4;--s:#C9D6DE;--d:'Grandstander','Trebuchet MS',sans-serif;background:var(--m);color:var(--i);font:400 17px/1.5 'Figtree','Segoe UI',sans-serif;min-height:100vh}
+.ob *{box-sizing:border-box}
+.ob h1,.ob h2,.ob h3{font-family:var(--d);font-weight:800;line-height:1.15;margin:0}
+.ob h2{font-size:24px;margin:0 0 10px}.ob h3{font-size:18px}
+.ob .wrap{max-width:1360px;margin:0 auto;padding:0 16px}
+.ob header{background:#fff;border-bottom:2px solid var(--i)}
+.ob header .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;padding-top:10px;padding-bottom:10px}
+.ob .lg{height:40px;width:auto;display:block}
+@media(min-width:800px){.ob .lg{height:48px}}
+.ob nav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+.ob .who button{white-space:nowrap}
+.ob button,.ob .btn{font:600 16px/1.2 'Figtree',sans-serif;min-height:44px;padding:8px 14px;border:2px solid var(--i);border-radius:10px;background:#fff;color:var(--i);cursor:pointer}
+.ob button.pri{background:var(--t);border-color:var(--t);color:#fff}
+.ob button.quiet{border-color:var(--s)}
+.ob button:disabled{opacity:.5;cursor:default}
+.ob nav button{border-color:transparent}
+.ob nav button[aria-selected=true]{background:var(--i);color:#fff}
+.ob input,.ob select,.ob textarea{font:400 16px 'Figtree',sans-serif;min-height:44px;padding:8px 10px;border:2px solid #8da0ad;border-radius:8px;background:#fff;color:var(--i);max-width:100%}
+.ob input[type=checkbox]{min-height:0;width:20px;height:20px;accent-color:var(--t);flex:none}
+.ob label.ck{display:inline-flex;gap:8px;align-items:center;max-width:100%;min-height:44px;margin-right:16px}
+.ob label.f{display:flex;flex-direction:column;gap:4px;font-weight:600;min-width:0;max-width:100%}
+.ob input[type=file]{width:100%;min-width:0}
+.ob fieldset{min-width:0}
+.ob .err{color:#a5260f;font-weight:600;display:block;margin:4px 0}
+.ob .row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.ob section{margin:22px 0}
+.ob .panel{background:#fff;border-radius:16px;padding:16px}
+.ob .sample{background:var(--i);color:#fff;border-radius:12px;padding:8px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:14px}
+.ob .weekbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px}
+.ob .weekbar b{font-family:var(--d);font-size:19px;margin-right:auto}
+.ob h1{font-size:clamp(30px,5vw,52px);margin:14px 0 4px}
+.ob h1.bad{color:var(--t)}
+.ob .open{border-top:2px solid var(--s);padding:12px 0}
+.ob .open:first-of-type{border-top:0}
+.ob .openhead{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}
+.ob .openhead strong{font-size:18px}
+.ob .need{color:var(--t);font-weight:800}
+.ob .who{display:grid;gap:0 28px;margin-top:8px}
+@media(min-width:900px){.ob .who{grid-template-columns:1fr 1.3fr}}
+.ob .who ul{list-style:none;margin:0;padding:0}
+.ob .who li{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--s)}
+.ob .who h4{margin:8px 0 0;font-size:16px}
+.ob .muted{color:#4c5560}
+.ob .warn{border:2px solid var(--t);background:#fff;border-radius:12px;padding:10px 14px;margin-top:14px}
+.ob .warn ul{margin:4px 0 0;padding-left:18px}
+.ob .scroll{overflow-x:auto}
+.ob table.tt{border-collapse:collapse;width:100%;min-width:880px;table-layout:fixed}
+.ob .tt th{font-size:16px;text-align:left;padding:4px 6px}
+.ob .tt td{border-top:2px solid var(--s);padding:6px 3px;vertical-align:middle}
+.ob .tt th:first-child,.ob .tt td:first-child{width:104px;position:sticky;left:0;background:#fff;z-index:2;font-weight:800;padding-left:0}
+.ob .lane{position:relative;height:46px;background:#f4f8fa;border-radius:6px;overflow:hidden}
+.ob .lane i{position:absolute;display:block;border-radius:4px;font-style:normal}
+.ob .lane i.cls{top:0;bottom:0;background:repeating-linear-gradient(45deg,var(--s) 0 4px,#fff 4px 8px);border:1px solid #8da0ad}
+.ob .lane i.sh{top:11px;bottom:11px;background:var(--i)}
+.ob .lane i.off{inset:0;background:var(--s);font-size:13px;font-weight:600;padding:12px 6px}
+.ob .cap{font-size:13px;line-height:1.3;min-height:17px;font-weight:600;white-space:nowrap;overflow:hidden}
+.ob .key{display:flex;flex-wrap:wrap;gap:16px;font-size:16px;margin-top:8px}
+.ob .key span::before{content:'';display:inline-block;width:18px;height:14px;margin-right:6px;border-radius:3px;background:var(--i)}
+.ob .key span.k2::before{background:repeating-linear-gradient(45deg,var(--s) 0 3px,#fff 3px 6px);border:1px solid #8da0ad}
+.ob .days{display:grid;gap:8px}
+@media(min-width:1100px){.ob .days{grid-template-columns:repeat(7,1fr)}}
+.ob .day{background:#fff;border-radius:12px;padding:10px}
+.ob .slot{border-top:2px solid var(--s);padding:8px 0 4px;font-size:16px}
+.ob .chip{display:block;width:100%;text-align:left;margin-top:4px;background:var(--i);color:#fff;border-color:var(--i)}
+.ob .chip.clash{background:#fff;color:var(--i);border-color:var(--t)}
+.ob .gap{display:block;width:100%;margin-top:4px;border:2px dashed var(--t);color:#a5260f;text-align:left}
+.ob .hrs{display:grid;grid-template-columns:90px 1fr 120px;gap:10px;align-items:center;padding:4px 0}
+.ob .bar{height:14px;background:var(--m);border-radius:7px;overflow:hidden}
+.ob .bar i{display:block;height:100%;background:var(--i)}
+.ob .bar.over i{background:var(--t)}
+.ob pre{white-space:pre-wrap;background:var(--m);padding:12px;border-radius:10px;font:400 16px/1.5 'Figtree',sans-serif;margin:10px 0 0}
+.ob .item{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;border-top:2px solid var(--s);padding:10px 0}
+.ob .toast{position:fixed;left:12px;right:12px;bottom:84px;margin:auto;max-width:520px;background:var(--i);color:#fff;border-radius:12px;padding:10px 14px;display:flex;gap:12px;align-items:center;justify-content:space-between;z-index:20}
+@media(min-width:800px){.ob .toast{bottom:20px}}
+.ob .dock{position:sticky;bottom:0;background:#fff;border-top:2px solid var(--i);padding:10px 12px;display:flex;gap:8px;z-index:10}
+.ob .dock button{flex:1}
+@media(min-width:800px){.ob .dock{display:none}}
+.ob [hidden]{display:none!important}
+.ob #print{display:none}
+@media print{
+ @page{size:landscape;margin:10mm}
+ body>footer,.ob>*:not(#print){display:none!important}
+ .ob{background:#fff;min-height:0}
+ .ob #print{display:block;font-size:12px}
+ .ob #print table{border-collapse:collapse;width:100%}
+ .ob #print td,.ob #print th{border:1px solid #555;padding:4px;vertical-align:top;text-align:left}
+}
+</style>
+<div class="ob">
+<header><div class="wrap">
+<a href="/offbell" aria-label="Offbell home"><svg class="lg" role="img" aria-label="Offbell" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 483.8 137"><g transform="translate(-12.04 1.32) scale(0.6689)"><path fill="#C8371F" fill-rule="evenodd" d="M91 37.6a18 18 0 1 1 18 0V57.2C131.4 61.4 148 81 148 104v16l34 34v14H18v-14l34-34v-16c0-23 16.600-42.600 39-46.800ZM65 86h70v10H65ZM71 101h58l-8 49H79ZM86 140a4.500 4.500 0 1 0 9 0a4.500 4.500 0 1 0-9 0ZM95.500 131a4.500 4.500 0 1 0 9 0a4.500 4.500 0 1 0-9 0ZM105 140a4.500 4.500 0 1 0 9 0a4.500 4.500 0 1 0-9 0Z"/><circle fill="#C8371F" cx="100" cy="185" r="12"/></g><g fill="#22252B" transform="translate(142.00 105.87)"><path fill-rule="evenodd" d="M33.3 2.55Q22.6 2.55 15.83 -1.95Q9.05 -6.45 5.85 -14.22Q2.65 -22 2.65 -31.8Q2.65 -41.7 6.3 -49.43Q9.95 -57.15 16.78 -61.58Q23.6 -66 33.3 -66Q41.35 -66 47.15 -63.42Q52.95 -60.85 56.68 -56.23Q60.4 -51.6 62.2 -45.4Q64 -39.2 64 -32Q64 -25.25 62.23 -19.02Q60.45 -12.8 56.75 -7.95Q53.05 -3.1 47.23 -0.27Q41.4 2.55 33.3 2.55ZM18.5-52H48.5V-46H18.5ZM21.5-43H45.5L41.5-13.5H25.5Z"/><path d="M79.25 0.65Q79.1 -0.25 78.8 -2.48Q78.5 -4.7 78.08 -7.83Q77.65 -10.95 77.18 -14.57Q76.7 -18.2 76.3 -21.8Q75.45 -21.65 73.68 -21.15Q71.9 -20.65 70.35 -20.1Q69.55 -22.8 69.08 -27.05Q68.6 -31.3 68.6 -35.25Q69.05 -35.4 69.95 -35.65Q70.85 -35.9 71.88 -36.17Q72.9 -36.45 73.83 -36.65Q74.75 -36.85 75.2 -36.95Q74.9 -39 74.75 -41.05Q74.6 -43.1 74.6 -45.05Q74.6 -51 76.88 -56.2Q79.15 -61.4 83.83 -64.65Q88.5 -67.9 95.6 -67.9Q99.9 -67.9 102.9 -67.05Q105.9 -66.2 107.9 -64.95Q109.9 -63.7 111.1 -62.35Q112.3 -61 112.95 -60Q111.75 -57.8 110 -54.88Q108.25 -51.95 106.62 -49.4Q105 -46.85 104.25 -45.85Q103.65 -46.7 102.85 -47.53Q102.05 -48.35 101.15 -49.05Q100.25 -49.75 99.28 -50.17Q98.3 -50.6 97.25 -50.6Q95.25 -50.6 94 -49.7Q92.75 -48.8 92.18 -47.23Q91.6 -45.65 91.6 -43.7Q91.6 -42.75 91.7 -41.67Q91.8 -40.6 92.1 -39.5Q93.65 -39.55 96.03 -39.5Q98.4 -39.45 100.62 -39.38Q102.85 -39.3 103.9 -39.15Q104.25 -36.2 104.38 -32.18Q104.5 -28.15 104.5 -24.95Q104.05 -24.95 102.1 -24.88Q100.15 -24.8 97.85 -24.68Q95.55 -24.55 94.1 -24.45Q94.3 -23.1 94.75 -20.48Q95.2 -17.85 95.78 -14.7Q96.35 -11.55 96.9 -8.55Q97.45 -5.55 97.88 -3.28Q98.3 -1 98.45 -0.3Q96.25 0.05 92.83 0.25Q89.4 0.45 85.75 0.55Q82.1 0.65 79.25 0.65Z M124.05 0.65Q123.9 -0.25 123.6 -2.48Q123.3 -4.7 122.88 -7.83Q122.45 -10.95 121.97 -14.57Q121.5 -18.2 121.1 -21.8Q120.25 -21.65 118.47 -21.15Q116.7 -20.65 115.15 -20.1Q114.35 -22.8 113.88 -27.05Q113.4 -31.3 113.4 -35.25Q113.85 -35.4 114.75 -35.65Q115.65 -35.9 116.68 -36.17Q117.7 -36.45 118.62 -36.65Q119.55 -36.85 120 -36.95Q119.7 -39 119.55 -41.05Q119.4 -43.1 119.4 -45.05Q119.4 -51 121.68 -56.2Q123.95 -61.4 128.62 -64.65Q133.3 -67.9 140.4 -67.9Q144.7 -67.9 147.7 -67.05Q150.7 -66.2 152.7 -64.95Q154.7 -63.7 155.9 -62.35Q157.1 -61 157.75 -60Q156.55 -57.8 154.8 -54.88Q153.05 -51.95 151.43 -49.4Q149.8 -46.85 149.05 -45.85Q148.45 -46.7 147.65 -47.53Q146.85 -48.35 145.95 -49.05Q145.05 -49.75 144.07 -50.17Q143.1 -50.6 142.05 -50.6Q140.05 -50.6 138.8 -49.7Q137.55 -48.8 136.98 -47.23Q136.4 -45.65 136.4 -43.7Q136.4 -42.75 136.5 -41.67Q136.6 -40.6 136.9 -39.5Q138.45 -39.55 140.82 -39.5Q143.2 -39.45 145.43 -39.38Q147.65 -39.3 148.7 -39.15Q149.05 -36.2 149.18 -32.18Q149.3 -28.15 149.3 -24.95Q148.85 -24.95 146.9 -24.88Q144.95 -24.8 142.65 -24.68Q140.35 -24.55 138.9 -24.45Q139.1 -23.1 139.55 -20.48Q140 -17.85 140.57 -14.7Q141.15 -11.55 141.7 -8.55Q142.25 -5.55 142.68 -3.28Q143.1 -1 143.25 -0.3Q141.05 0.05 137.62 0.25Q134.2 0.45 130.55 0.55Q126.9 0.65 124.05 0.65Z M162.7 0.2Q162.55 -1.55 162.4 -5.63Q162.25 -9.7 162.05 -15.3Q161.85 -20.9 161.62 -27.33Q161.4 -33.75 161.25 -40.25Q161.1 -46.75 160.95 -52.55Q160.8 -58.35 160.73 -62.83Q160.65 -67.3 160.65 -69.55Q161.35 -69.7 165.95 -70.55Q170.55 -71.4 177.35 -72.45Q177.35 -69.4 177.43 -64.05Q177.5 -58.7 177.68 -52.15Q177.85 -45.6 178.25 -39.05Q179.5 -40.3 181.18 -41.53Q182.85 -42.75 184.9 -43.75Q186.95 -44.75 189.28 -45.35Q191.6 -45.95 194 -45.95Q199.75 -45.95 204.15 -43.33Q208.55 -40.7 211.03 -35.45Q213.5 -30.2 213.5 -22.25Q213.5 -12 208.1 -6.03Q202.7 -0.05 193.65 -0.05Q190.15 -0.05 187.35 -1.05Q184.55 -2.05 182.68 -3.38Q180.8 -4.7 180.05 -5.7Q180.1 -4.75 180.18 -3.27Q180.25 -1.8 180.32 -0.57Q180.4 0.65 180.4 0.95Q175.5 1 170.85 0.82Q166.2 0.65 162.7 0.2ZM179.55 -17.9Q180.35 -17.45 181.78 -16.88Q183.2 -16.3 184.95 -15.9Q186.7 -15.5 188.55 -15.5Q193.3 -15.5 195.43 -17.55Q197.55 -19.6 197.55 -23.6Q197.55 -25.8 196.83 -27.62Q196.1 -29.45 194.58 -30.55Q193.05 -31.65 190.5 -31.65Q187.4 -31.65 185.15 -30.65Q182.9 -29.65 181.43 -28.3Q179.95 -26.95 179.1 -25.85Q179.1 -25.45 179.15 -24.68Q179.2 -23.9 179.25 -22.9Q179.3 -21.9 179.35 -20.88Q179.4 -19.85 179.45 -19.08Q179.5 -18.3 179.55 -17.9Z M269.8 -8.25Q268.35 -6.45 266.18 -4.83Q264 -3.2 261.08 -2.03Q258.15 -0.85 254.43 -0.15Q250.7 0.55 246.1 0.55Q238.55 0.55 232.62 -2.3Q226.7 -5.15 223.38 -10.75Q220.05 -16.35 220.05 -24.75Q220.05 -33.35 223.45 -39.75Q226.85 -46.15 233.05 -49.68Q239.25 -53.2 247.55 -53.2Q258.05 -53.2 264.15 -47.53Q270.25 -41.85 270.4 -31.65Q270.4 -29.7 270.28 -28.2Q270.15 -26.7 269.8 -24.95Q269.05 -25 266.48 -25.05Q263.9 -25.1 260.7 -25.15Q257.5 -25.2 254.75 -25.25Q252 -25.3 250.9 -25.3Q246.85 -25.3 243.15 -24.95Q239.45 -24.6 237.15 -24.2Q237.15 -23.45 237.25 -22.7Q237.35 -21.95 237.6 -21.3Q238.2 -19.55 239.6 -18.35Q241 -17.15 243 -16.53Q245 -15.9 247.25 -15.9Q249.1 -15.9 250.73 -16.28Q252.35 -16.65 253.85 -17.4Q255.35 -18.15 256.7 -19.15Q258.05 -20.15 259.4 -21.4Q259.7 -21.15 261.05 -19.8Q262.4 -18.45 264.12 -16.45Q265.85 -14.45 267.43 -12.28Q269 -10.1 269.8 -8.25ZM237.85 -34.4Q239.7 -34.75 242.48 -35Q245.25 -35.25 248.95 -35.25Q251 -35.25 252.7 -35.17Q254.4 -35.1 255.1 -35.05Q255.1 -35.9 254.8 -36.95Q254.4 -38.45 253.32 -39.7Q252.25 -40.95 250.65 -41.73Q249.05 -42.5 246.9 -42.5Q244.05 -42.5 242.08 -41.25Q240.1 -40 239.05 -38.12Q238 -36.25 237.85 -34.4Z M306.05 -2.05Q304.55 -0.65 300.43 0.73Q296.3 2.1 291.45 2.1Q285.2 2.1 281.92 -0.73Q278.65 -3.55 277.48 -8.7Q276.3 -13.85 276.3 -20.85Q276.3 -26.65 276.4 -32.27Q276.5 -37.9 276.68 -43.25Q276.85 -48.6 277.05 -53.58Q277.25 -58.55 277.5 -63.05Q277.75 -67.55 278 -71.45Q282 -71.75 285.35 -71.75Q287.5 -71.75 289.62 -71.65Q291.75 -71.55 294.3 -71.3Q294.05 -66.65 293.73 -61.28Q293.4 -55.9 293.1 -50.43Q292.8 -44.95 292.55 -39.92Q292.3 -34.9 292.15 -30.95Q292 -27 292 -24.75Q292 -21.75 292.27 -19.2Q292.55 -16.65 293.43 -15.13Q294.3 -13.6 296.05 -13.6Q297.7 -13.6 298.75 -14.28Q299.8 -14.95 300.45 -16.05Q300.8 -15.35 301.62 -13.35Q302.45 -11.35 303.4 -8.93Q304.35 -6.5 305.1 -4.55Q305.85 -2.6 306.05 -2.05Z M338.3 -2.05Q336.8 -0.65 332.68 0.73Q328.55 2.1 323.7 2.1Q317.45 2.1 314.17 -0.73Q310.9 -3.55 309.73 -8.7Q308.55 -13.85 308.55 -20.85Q308.55 -26.65 308.65 -32.27Q308.75 -37.9 308.93 -43.25Q309.1 -48.6 309.3 -53.58Q309.5 -58.55 309.75 -63.05Q310 -67.55 310.25 -71.45Q314.25 -71.75 317.6 -71.75Q319.75 -71.75 321.88 -71.65Q324 -71.55 326.55 -71.3Q326.3 -66.65 325.98 -61.28Q325.65 -55.9 325.35 -50.43Q325.05 -44.95 324.8 -39.92Q324.55 -34.9 324.4 -30.95Q324.25 -27 324.25 -24.75Q324.25 -21.75 324.52 -19.2Q324.8 -16.65 325.68 -15.13Q326.55 -13.6 328.3 -13.6Q329.95 -13.6 331 -14.28Q332.05 -14.95 332.7 -16.05Q333.05 -15.35 333.88 -13.35Q334.7 -11.35 335.65 -8.93Q336.6 -6.5 337.35 -4.55Q338.1 -2.6 338.3 -2.05Z"/><path d="M100-39.5H122V-24.6H100Z"/></g></svg></a>
+<nav role="tablist" aria-label="Sections">
+<button role="tab" data-tab="week" aria-selected="true">Week</button>
+<button role="tab" data-tab="team" aria-selected="false">Team</button>
+<button role="tab" data-tab="shifts" aria-selected="false">Shifts</button>
+<button role="tab" data-tab="settings" aria-selected="false">Settings</button>
+</nav></div></header>
+<main class="wrap">
+<div class="sample" id="sample" hidden><span>Sample data: a made-up café with six students. Try anything.</span><button data-a="clear">Clear sample data</button></div>
+<div id="v-week">
+<div class="weekbar"><b id="wk"></b><button data-a="prev">Previous week</button><button data-a="this">This week</button><button data-a="next">Next week</button></div>
+<h1 id="status"></h1>
+<div id="weekbody"></div>
+</div>
+<div id="v-team" hidden></div>
+<div id="v-shifts" hidden></div>
+<div id="v-settings" hidden>
+<section class="panel"><h2>Rest between close and open</h2>
+<label class="f" style="max-width:260px">Hours of rest you want<input id="rest" type="number" min="0" max="24" step="0.5" inputmode="decimal"></label><span class="err" id="restErr"></span>
+<p>Offbell warns you when someone has less than this between a shift on one day and a shift on the next. Rules on breaks, rest and young workers differ by place. Check your local labour rules.</p></section>
+<section class="panel"><h2>New semester</h2><p>Remove every class time and keep people, roles and shifts. Then type in the new timetables.</p><button data-a="semester">Remove all class times</button></section>
+<section class="panel"><h2>Your data</h2><p>Everything stays on this device, in this browser. Nothing is uploaded. Save a backup file before you clear your browser or switch phones.</p>
+<div class="row"><button data-a="export">Export backup</button><label class="f">Import a backup file<input type="file" id="imp" accept=".json,application/json"></label></div><span class="err" id="impErr"></span>
+<div class="row" style="margin-top:14px"><button data-a="loadsample">Load sample data</button><button data-a="wipe">Delete everything</button></div></section>
+<section class="panel"><h2>How the fill button chooses</h2><p>It starts with the shift that has the fewest free people. It gives that spot to the free person with the most hours left under their maximum. A tie goes to the person with fewer shifts, then by name. It never puts someone on during class or travel time, on an exam or day off, over their maximum, in a role they don't have, or with too little rest.</p></section>
+<section class="panel"><h2>Tell us what is missing</h2>
+<form data-signup data-ok="Thank you. We got your note.">
+<p><label class="f">Email<input type="email" name="email" required autocomplete="email"></label></p>
+<p><label class="f">What should Offbell do better?<textarea name="note" rows="3" maxlength="900"></textarea></label></p>
+<label class="ck"><input type="checkbox" name="consent" value="1" required>I agree to receive email updates about this project from Bluluma Design. I can unsubscribe at any time.</label>
+<input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+<p><button class="pri">Send</button></p><p data-msg role="status"></p></form></section>
+</div>
+</main>
+<div class="dock" id="dock"><button class="pri" data-a="fill">Fill what you can</button><button data-a="copy">Copy for chat</button></div>
+<div class="toast" id="toast" role="status" hidden><span id="tmsg"></span><button id="undo" data-a="undo" hidden>Undo</button></div>
+<div id="print"></div>
+</div>
+<script>
+(function(){
+'use strict';
+var KEY='offbell_v1',DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],ROLES=['bar','till','open','close'],MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+var root=document.querySelector('.ob');
+function $(s){return root.querySelector(s)}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function pad(n){return (n<10?'0':'')+n}
+function ymd(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function pdate(s){var m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');if(!m)return null;var d=new Date(+m[1],+m[2]-1,+m[3],12);return ymd(d)===s?d:null}
+function addDays(s,n){var d=pdate(s);d.setDate(d.getDate()+n);return ymd(d)}
+function monday(d){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate(),12);x.setDate(x.getDate()-(x.getDay()+6)%7);return ymd(x)}
+function today(){return ymd(new Date())}
+function short(s){var d=pdate(s);return MON[d.getMonth()]+' '+d.getDate()}
+function mins(t){var m=/^([01]\d|2[0-3]):([0-5]\d)$/.exec(t||'');return m?+m[1]*60+ +m[2]:null}
+function clock(n){n=((n%1440)+1440)%1440;var h=Math.floor(n/60),m=n%60;return (h%12||12)+(m?':'+pad(m):'')+(h<12?'am':'pm')}
+function span(a,b){return clock(mins(a))+'–'+clock(mins(b))}
+function hrs(n){return Math.round(n*100)/100}
+function uid(){return Math.random().toString(36).slice(2,9)}
+function blank(){return {v:1,sample:false,rest:10,people:[],shifts:[],weeks:{}}}
+
+/* ---- rules ---- */
+function len(sh){return (mins(sh.end)-mins(sh.start))/60}
+function person(id){return S.people.filter(function(p){return p.id===id})[0]}
+function assigned(wk,sid){return ((S.weeks[wk]||{})[sid]||[])}
+function shiftsOf(pid,wk){return S.shifts.filter(function(s){return assigned(wk,s.id).indexOf(pid)>-1})}
+function total(pid,wk){return shiftsOf(pid,wk).reduce(function(a,s){return a+len(s)},0)}
+function label(s){return DAYS[s.day]+' '+span(s.start,s.end)+' '+s.role}
+/* every reason this person should not take this shift in week wk */
+function reasons(p,sh,wk){
+ var out=[],a=mins(sh.start),b=mins(sh.end),date=addDays(wk,sh.day);
+ if(p.roles.indexOf(sh.role)<0)out.push({k:'role',t:'Not set up for '+sh.role});
+ p.off.forEach(function(o){if(o.date===date)out.push({k:'off',t:(o.why==='exam'?'Exam':'Day off')+' on '+DAYS[sh.day]+' '+short(date)})});
+ p.classes.forEach(function(c){
+  if(c.day!==sh.day)return;var cs=mins(c.start),ce=mins(c.end),tr=p.travel;
+  if(a<ce+tr&&b>cs-tr){
+   var t;
+   if(a<cs&&b>ce)t='Class '+span(c.start,c.end)+' is in the middle of this shift';
+   else if(a<cs){t=b>cs?'Class starts at '+clock(cs)+(tr?', has to leave by '+clock(cs-tr):''):'Class at '+clock(cs)+', needs '+tr+' min to get there, has to leave by '+clock(cs-tr)}
+   else t='Class until '+clock(ce)+(tr?', needs '+tr+' min to get here (free from '+clock(ce+tr)+')':'');
+   out.push({k:'class',t:t});
+  }});
+ var mine=shiftsOf(p.id,wk).filter(function(s){return s.id!==sh.id});
+ mine.forEach(function(s){if(s.day===sh.day&&a<mins(s.end)&&b>mins(s.start))out.push({k:'double',o:s.id,t:'Already on '+span(s.start,s.end)+' '+s.role})});
+ var would=total(p.id,wk)+(assigned(wk,sh.id).indexOf(p.id)>-1?0:len(sh));
+ if(would>p.max+1e-9)out.push({k:'max',t:'Would be '+hrs(would)+' h, max is '+hrs(p.max)+' h'});
+ if(S.rest>0){
+  var start=sh.day*1440+a,end=sh.day*1440+b;
+  [-7,0,7].forEach(function(off){
+   var w=addDays(wk,off);
+   shiftsOf(p.id,w).forEach(function(s){
+    var day=s.day+off;if(day===sh.day)return;
+    if(Math.abs(day-sh.day)>1)return;
+    var os=day*1440+mins(s.start),oe=day*1440+mins(s.end);
+    var gap=day<sh.day?(start-oe)/60:(os-end)/60;
+    if(gap<S.rest)out.push({k:'rest',t:'Only '+hrs(gap)+' h rest '+(day<sh.day?'after '+DAYS[(s.day+7)%7]+' ends at '+clock(mins(s.end)):'before '+DAYS[s.day]+' starts at '+clock(mins(s.start)))+', you set '+hrs(S.rest)+' h'});
+   });
+  });
+ }
+ return out;
+}
+function openSpots(wk){return S.shifts.map(function(s){return {s:s,n:Math.max(0,s.need-assigned(wk,s.id).length)}}).filter(function(x){return x.n>0}).sort(function(a,b){return a.s.day-b.s.day||mins(a.s.start)-mins(b.s.start)})}
+function freeFor(sh,wk){return S.people.filter(function(p){return assigned(wk,sh.id).indexOf(p.id)<0&&!reasons(p,sh,wk).length}).sort(function(a,b){return (b.max-total(b.id,wk))-(a.max-total(a.id,wk))||shiftsOf(a.id,wk).length-shiftsOf(b.id,wk).length||a.name.localeCompare(b.name)})}
+function put(wk,sid,pid){var w=S.weeks[wk]||(S.weeks[wk]={});var l=w[sid]||(w[sid]=[]);if(l.indexOf(pid)<0)l.push(pid)}
+function fill(wk){
+ var n=0;
+ for(;;){
+  var c=openSpots(wk).map(function(x){return {s:x.s,f:freeFor(x.s,wk)}}).filter(function(x){return x.f.length});
+  if(!c.length)return n;
+  c.sort(function(a,b){return a.f.length-b.f.length||a.s.day-b.s.day||mins(a.s.start)-mins(b.s.start)});
+  put(wk,c[0].s.id,c[0].f[0].id);n++;
+ }
+}
+function problems(wk){
+ var out=[];
+ S.shifts.slice().sort(function(a,b){return a.day-b.day||mins(a.start)-mins(b.start)}).forEach(function(s){
+  assigned(wk,s.id).forEach(function(pid){var p=person(pid);reasons(p,s,wk).forEach(function(r){
+   if(r.k==='max'||(r.k==='double'&&r.o<s.id&&assigned(wk,r.o).indexOf(pid)>-1))return;out.push({pid:pid,sid:s.id,t:p.name+', '+label(s)+': '+r.t})})})});
+ S.people.forEach(function(p){var h=total(p.id,wk);if(h>p.max+1e-9)out.push({pid:p.id,t:p.name+' has '+hrs(h)+' h, over their '+hrs(p.max)+' h maximum'})});
+ return out;
+}
+
+/* ---- sample ---- */
+function sampleData(){
+ var d=blank();d.sample=true;var wk=monday(new Date());
+ function P(id,name,roles,max,travel,cls,off){d.people.push({id:id,name:name,roles:roles,max:max,travel:travel,classes:cls.map(function(c){return {day:c[0],start:c[1],end:c[2]}}),off:off||[]})}
+ P('mia','Mia',['open','till','bar'],20,20,[[0,'13:00','14:50'],[2,'13:00','14:50'],[1,'09:30','12:20'],[3,'09:30','12:20']]);
+ P('jay','Jay',['bar','close','till'],18,15,[[0,'09:00','11:50'],[2,'09:00','11:50'],[3,'14:00','16:50']]);
+ P('priya','Priya',['open','till','bar'],16,30,[[1,'13:00','15:50'],[3,'09:00','11:50'],[4,'10:00','11:50']]);
+ P('leo','Leo',['close','bar'],20,10,[[0,'10:00','12:50'],[1,'10:00','13:50'],[4,'13:00','15:50']],[{date:addDays(wk,3),why:'exam'}]);
+ P('ana','Ana',['open','till','close'],18,25,[[2,'15:00','17:50'],[4,'09:00','11:50'],[0,'16:00','17:50']],[{date:addDays(wk,5),why:'off'}]);
+ P('sam','Sam',['till','bar','close','open'],24,45,[[3,'13:00','15:50'],[0,'09:00','10:20'],[1,'15:00','17:50']]);
+ var i=0;function Sh(day,start,end,role,need){d.shifts.push({id:'s'+(i++),day:day,start:start,end:end,role:role,need:need})}
+ for(var day=0;day<5;day++){Sh(day,'07:30','11:30','open',1);Sh(day,'11:30','15:30','bar',1);Sh(day,'16:00','21:00','close',1)}
+ [5,6].forEach(function(day){Sh(day,'10:00','16:00','bar',1);Sh(day,'16:00','21:00','close',1)});
+ var keep=S;S=d;fill(wk);
+ var open=openSpots(wk).reduce(function(a,x){return a+x.n},0);
+ ['s4','s8','s17','s1','s14','s10'].forEach(function(id){if(open<3&&assigned(wk,id).length){d.weeks[wk][id]=[];open++}});
+ S=keep;return d;
+}
+
+/* ---- storage ---- */
+function num(x,a,b,def){x=+x;return isFinite(x)&&x>=a&&x<=b?x:def}
+function clean(o){
+ if(!o||o.v!==1||!Array.isArray(o.people)||!Array.isArray(o.shifts)||typeof o.weeks!=='object'||!o.weeks)throw 0;
+ var d=blank(),ids={},sids={};d.sample=!!o.sample;d.edited=!!o.edited;d.rest=num(o.rest,0,24,10);
+ function okId(x){return typeof x==='string'&&/^[a-z0-9]{1,20}$/.test(x)&&!(x in {constructor:1,__proto__:1})}
+ function times(c){var a=mins(c.start),b=mins(c.end);if(a===null||b===null||b<=a||!(c.day>=0&&c.day<=6&&c.day%1===0))throw 0}
+ o.people.slice(0,100).forEach(function(p){if(!okId(p.id)||ids[p.id]||typeof p.name!=='string'||!p.name.trim())throw 0;ids[p.id]=1;
+  d.people.push({id:p.id,name:p.name.trim().slice(0,40),roles:ROLES.filter(function(r){return (p.roles||[]).indexOf(r)>-1}),max:num(p.max,1,80,20),travel:num(p.travel,0,240,0),
+  classes:(p.classes||[]).slice(0,60).map(function(c){times(c);return {day:c.day,start:c.start,end:c.end}}),
+  off:(p.off||[]).slice(0,100).map(function(f){var x=pdate(f.date);if(!x||x.getFullYear()<2000||x.getFullYear()>2100)throw 0;return {date:f.date,why:f.why==='exam'?'exam':'off'}})})});
+ o.shifts.slice(0,200).forEach(function(s){times(s);if(!okId(s.id)||sids[s.id]||ROLES.indexOf(s.role)<0)throw 0;sids[s.id]=1;d.shifts.push({id:s.id,day:s.day,start:s.start,end:s.end,role:s.role,need:Math.round(num(s.need,1,20,1))})});
+ Object.keys(o.weeks).forEach(function(w){var x=pdate(w);if(!x||monday(x)!==w)return;var out={};Object.keys(o.weeks[w]||{}).forEach(function(sid){if(!sids[sid]||!Array.isArray(o.weeks[w][sid]))return;out[sid]=o.weeks[w][sid].filter(function(p,i,a){return ids[p]&&a.indexOf(p)===i})});d.weeks[w]=out});
+ return d;
+}
+var S=blank(),storeOk=true,loadBad=false;
+function load(){var raw=null;try{raw=localStorage.getItem(KEY)}catch(e){storeOk=false}
+ if(raw===null)return sampleData();
+ try{var d=clean(JSON.parse(raw));return d.sample&&!d.edited&&!d.weeks[monday(new Date())]?sampleData():d}catch(e){loadBad=true;try{localStorage.setItem(KEY+'_unreadable',raw)}catch(x){}return blank()}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));storeOk=true}catch(e){storeOk=false}}
+S=load();save();
+
+/* ---- state ---- */
+var week=monday(new Date()),tab='week',openSid=null,editP=null,draft=null,undoState=null,tTimer,note='';
+function toast(msg,undoable){$('#tmsg').textContent=msg;$('#undo').hidden=!undoable;$('#toast').hidden=false;clearTimeout(tTimer);tTimer=setTimeout(function(){$('#toast').hidden=true},undoable?9000:4000)}
+function change(msg,fn){var before=JSON.stringify(S);fn();if(S.sample)S.edited=true;undoState=before;save();render();if(msg)toast(msg,true)}
+function weekName(wk){var end=addDays(wk,6);return short(wk)+' – '+short(end)+', '+pdate(end).getFullYear()}
+function chatText(wk){
+ var t='Schedule, '+weekName(wk)+'\n';
+ S.people.forEach(function(p){var l=shiftsOf(p.id,wk).sort(function(a,b){return a.day-b.day||mins(a.start)-mins(b.start)});
+  t+='\n'+p.name+' ('+hrs(total(p.id,wk))+' h)\n'+(l.length?l.map(function(s){return '  '+DAYS[s.day]+' '+short(addDays(wk,s.day))+': '+span(s.start,s.end)+' '+s.role}).join('\n'):'  No shifts this week')+'\n'});
+ var o=openSpots(wk);if(o.length)t+='\nStill need someone\n'+o.map(function(x){return '  '+label(x.s)+(x.n>1?' x'+x.n:'')}).join('\n')+'\n';
+ return t;
+}
+
+/* ---- render ---- */
+function renderWeek(){
+ $('#wk').textContent='Week of '+weekName(week);
+ var h=$('#status'),body=$('#weekbody'),open=openSpots(week),n=open.length;
+ h.className=n?'bad':'';
+ if(!S.people.length||!S.shifts.length){
+  h.className='';h.textContent='Set up your week';
+  body.innerHTML=(note?'<div class="warn">'+note+'</div>':'')+'<section class="panel"><p>Three steps. Add your shifts, add your people with their class times, then fill the week.</p><div class="row"><button class="pri" data-a="go" data-v="shifts">1. Add shifts ('+S.shifts.length+' so far)</button><button data-a="go" data-v="team">2. Add people ('+S.people.length+' so far)</button><button data-a="loadsample">Show me the sample</button></div></section>';
+  return;
+ }
+ h.textContent=n?n+(n===1?' shift still needs someone':' shifts still need someone'):'Every shift has someone';
+ var o='',pr=problems(week);
+ if(!storeOk)o+='<div class="warn">This browser is not letting Offbell save. Export a backup before you leave.</div>';
+ if(note)o+='<div class="warn">'+note+'</div>';
+ if(pr.length)o+='<div class="warn" id="problems"><strong>'+pr.length+(pr.length===1?' thing to check':' things to check')+'</strong><ul>'+pr.map(function(x){return '<li>'+esc(x.t)+'</li>'}).join('')+'</ul></div>';
+ if(n){
+  if(openSid===null||!open.some(function(x){return x.s.id===openSid}))openSid=openSid===''?'':open[0].s.id;
+  o+='<section class="panel"><div class="openhead"><h2>Open shifts</h2><button class="pri" data-a="fill">Fill what you can</button></div><p class="muted">Fill takes the hardest shift first and gives it to the free person with the most hours left.</p>';
+  open.forEach(function(x){var s=x.s,f=freeFor(s,week),on=s.id===openSid;
+   o+='<div class="open"><div class="openhead"><span><strong>'+DAYS[s.day]+' '+short(addDays(week,s.day))+', '+span(s.start,s.end)+', '+s.role+'</strong> <span class="need">needs '+x.n+(assigned(week,s.id).length?' more':'')+'</span></span><button data-a="toggle" data-s="'+s.id+'" aria-expanded="'+on+'">'+(on?'Hide':f.length+' free')+'</button></div>';
+   if(on){
+    var no=S.people.filter(function(p){return assigned(week,s.id).indexOf(p.id)<0&&f.indexOf(p)<0});
+    o+='<div class="who"><div><h4>Free ('+f.length+')</h4><ul>'+(f.length?f.map(function(p){return '<li><span><strong>'+esc(p.name)+'</strong><br><span class="muted">'+hrs(total(p.id,week))+' of '+hrs(p.max)+' h so far</span></span><button class="pri" data-a="assign" data-s="'+s.id+'" data-p="'+p.id+'">Assign</button></li>'}).join(''):'<li>Nobody is free for this one.</li>')+'</ul></div><div><h4>Not free ('+no.length+')</h4><ul>'+no.map(function(p){return '<li><span><strong>'+esc(p.name)+'</strong><br><span class="muted">'+reasons(p,s,week).map(function(r){return esc(r.t)}).join('. ')+'</span></span><button class="quiet" data-a="assign" data-s="'+s.id+'" data-p="'+p.id+'">Add anyway</button></li>'}).join('')+'</ul></div></div>';
+   }
+   o+='</div>';
+  });
+  o+='</section>';
+ }
+ /* timetable */
+ var lo=420,hi=1320;
+ S.shifts.forEach(function(s){lo=Math.min(lo,mins(s.start));hi=Math.max(hi,mins(s.end))});
+ S.people.forEach(function(p){p.classes.forEach(function(c){lo=Math.min(lo,mins(c.start));hi=Math.max(hi,mins(c.end))})});
+ function pos(a,b){return 'left:'+((a-lo)/(hi-lo)*100).toFixed(2)+'%;width:'+((b-a)/(hi-lo)*100).toFixed(2)+'%'}
+ o+='<section class="panel" id="timetable"><h2>Shifts around classes</h2><div class="scroll"><table class="tt"><thead><tr><th>Name</th>'+DAYS.map(function(d,i){return '<th>'+d+' '+pdate(addDays(week,i)).getDate()+'</th>'}).join('')+'</tr></thead><tbody>';
+ S.people.forEach(function(p){
+  o+='<tr><td>'+esc(p.name)+'</td>';
+  for(var d=0;d<7;d++){var date=addDays(week,d),off=p.off.filter(function(f){return f.date===date})[0],mine=shiftsOf(p.id,week).filter(function(s){return s.day===d});
+   var tip=p.classes.filter(function(c){return c.day===d}).map(function(c){return 'Class '+span(c.start,c.end)}).concat(mine.map(function(s){return 'Shift '+span(s.start,s.end)})).join(', ');
+   o+='<td><div class="lane" title="'+esc(tip)+'">'+(off?'<i class="off">'+(off.why==='exam'?'Exam':'Day off')+'</i>':'')+p.classes.filter(function(c){return c.day===d}).map(function(c){return '<i class="cls" style="'+pos(mins(c.start),mins(c.end))+'"></i>'}).join('')+mine.map(function(s){return '<i class="sh" style="'+pos(mins(s.start),mins(s.end))+'"></i>'}).join('')+'</div><div class="cap">'+mine.map(function(s){return clock(mins(s.start)).replace(/[ap]m/,'')+'–'+clock(mins(s.end)).replace(/[ap]m/,'')}).join(', ')+'</div></td>';
+  }
+  o+='</tr>';
+ });
+ o+='</tbody></table></div><div class="key"><span>Shift</span><span class="k2">Class</span><em class="muted">Each box runs from '+clock(lo)+' to '+clock(hi)+'.</em></div></section>';
+ /* day list */
+ o+='<section><h2>The week by day</h2><p class="muted">Tap a name to take them off.</p><div class="days">';
+ for(var d=0;d<7;d++){
+  var list=S.shifts.filter(function(s){return s.day===d}).sort(function(a,b){return mins(a.start)-mins(b.start)});
+  o+='<div class="day"><h3>'+DAYS[d]+' '+short(addDays(week,d))+'</h3>'+(list.length?'':'<p class="muted">No shifts</p>')+list.map(function(s){
+   var c='<div class="slot"><strong>'+span(s.start,s.end)+'</strong><br>'+s.role;
+   assigned(week,s.id).forEach(function(pid){var bad=reasons(person(pid),s,week).length>0;c+='<button class="chip'+(bad?' clash':'')+'" data-a="unassign" data-s="'+s.id+'" data-p="'+pid+'" aria-label="Remove '+esc(person(pid).name)+'">'+esc(person(pid).name)+(bad?' (check)':'')+'</button>'});
+   for(var k=assigned(week,s.id).length;k<s.need;k++)c+='<button class="gap" data-a="pick" data-s="'+s.id+'">Empty</button>';
+   return c+'</div>'}).join('')+'</div>';
+ }
+ o+='</div></section>';
+ o+='<section class="panel"><h2>Hours this week</h2>'+S.people.map(function(p){var t=total(p.id,week);return '<div class="hrs"><strong>'+esc(p.name)+'</strong><div class="bar'+(t>p.max?' over':'')+'"><i style="width:'+Math.min(100,t/p.max*100)+'%"></i></div><span>'+hrs(t)+' of '+hrs(p.max)+' h</span></div>'}).join('')+'</section>';
+ o+='<section class="panel"><h2>Send it out</h2><div class="row"><button data-a="copy">Copy for group chat</button><button data-a="print">Print the week</button><button data-a="copylast">Copy last week into this one</button><button data-a="emptyweek">Empty this week</button></div><details><summary style="min-height:44px;padding-top:10px">See the text</summary><pre id="chat">'+esc(chatText(week))+'</pre></details></section>';
+ body.innerHTML=o;
+}
+function renderPrint(){
+ var o='<h2>Schedule, '+weekName(week)+'</h2><table><tr>'+DAYS.map(function(d,i){return '<th>'+d+' '+short(addDays(week,i))+'</th>'}).join('')+'</tr><tr>';
+ for(var d=0;d<7;d++){o+='<td>'+S.shifts.filter(function(s){return s.day===d}).sort(function(a,b){return mins(a.start)-mins(b.start)}).map(function(s){var names=assigned(week,s.id).map(function(i){return esc(person(i).name)});for(var k=names.length;k<s.need;k++)names.push('______');return '<p><strong>'+span(s.start,s.end)+'</strong><br>'+s.role+': '+names.join(', ')+'</p>'}).join('')+'</td>'}
+ o+='</tr></table><p>'+S.people.map(function(p){return esc(p.name)+' '+hrs(total(p.id,week))+' h'}).join(' · ')+'</p>';
+ $('#print').innerHTML=o;
+}
+function opts(list,sel){return list.map(function(x,i){return '<option value="'+i+'"'+(i===sel?' selected':'')+'>'+x+'</option>'}).join('')}
+function renderTeam(){
+ var v=$('#v-team');
+ if(draft){
+  v.innerHTML='<section class="panel"><h2>'+(editP?'Edit '+esc(person(editP).name):'Add a person')+'</h2><form id="pf" novalidate>'+
+  '<label class="f" style="max-width:320px">Name<input name="name_" maxlength="40" value="'+esc(draft.name)+'"></label><span class="err" data-e="name"></span>'+
+  '<fieldset style="border:0;padding:0;margin:12px 0"><legend style="font-weight:600">Can work as</legend>'+ROLES.map(function(r){return '<label class="ck"><input type="checkbox" name="role" value="'+r+'"'+(draft.roles.indexOf(r)>-1?' checked':'')+'>'+r+'</label>'}).join('')+'<span class="err" data-e="roles"></span></fieldset>'+
+  '<div class="row" style="align-items:flex-start"><div><label class="f">Most hours a week<input name="max" type="number" inputmode="decimal" value="'+esc(draft.max)+'"></label><span class="err" data-e="max"></span></div><div><label class="f">Minutes from campus to the shop<input name="travel" type="number" inputmode="numeric" value="'+esc(draft.travel)+'"></label><span class="err" data-e="travel"></span></div></div>'+
+  '<h3 style="margin-top:18px">Class times this semester</h3>'+draft.classes.map(function(c,i){return '<div class="item"><span>'+DAYS[c.day]+' '+span(c.start,c.end)+'</span><button type="button" data-a="delclass" data-i="'+i+'">Remove</button></div>'}).join('')+
+  '<div class="row" style="margin-top:8px"><fieldset style="border:0;padding:0;margin:0"><legend style="font-weight:600">Days</legend>'+DAYS.map(function(d,i){return '<label class="ck"><input type="checkbox" name="cday" value="'+i+'">'+d+'</label>'}).join('')+'</fieldset><label class="f">Starts<input name="cs" type="time"></label><label class="f">Ends<input name="ce" type="time"></label><button type="button" data-a="addclass">Add class</button></div><span class="err" data-e="class"></span>'+
+  '<h3 style="margin-top:18px">Exam dates and days off</h3>'+draft.off.map(function(f,i){return '<div class="item"><span>'+(f.why==='exam'?'Exam':'Day off')+', '+DAYS[(pdate(f.date).getDay()+6)%7]+' '+short(f.date)+' '+pdate(f.date).getFullYear()+'</span><button type="button" data-a="deloff" data-i="'+i+'">Remove</button></div>'}).join('')+
+  '<div class="row" style="margin-top:8px"><label class="f">Date<input name="od" type="date" min="'+today()+'" max="2100-12-31"></label><label class="f">Reason<select name="ow"><option value="exam">Exam</option><option value="off">Day off</option></select></label><button type="button" data-a="addoff">Add date</button></div><span class="err" data-e="off"></span>'+
+  '<div class="row" style="margin-top:18px"><button class="pri">Save person</button><button type="button" data-a="cancel">Cancel</button></div></form></section>';
+  return;
+ }
+ v.innerHTML='<section class="panel"><div class="openhead"><h2>Team</h2><button class="pri" data-a="addperson">Add a person</button></div>'+(S.people.length?S.people.map(function(p){return '<div class="item"><span><strong>'+esc(p.name)+'</strong> <span class="muted">'+(p.roles.join(', ')||'no role yet')+' · max '+hrs(p.max)+' h · '+p.travel+' min away · '+p.classes.length+(p.classes.length===1?' class time':' class times')+'</span></span><span><button data-a="edit" data-p="'+p.id+'">Edit</button> <button class="quiet" data-a="delperson" data-p="'+p.id+'">Delete</button></span></div>'}).join(''):'<p>No people yet. Add the first one with their class times.</p>')+'</section>';
+}
+function renderShifts(){
+ var v=$('#v-shifts');
+ if(!v.firstChild){
+  v.innerHTML='<section class="panel"><h2>Add a shift</h2><p>These repeat every week. Shifts that run past midnight are not supported yet.</p><form id="sf" novalidate><fieldset style="border:0;padding:0;margin:0"><legend style="font-weight:600">Days</legend>'+DAYS.map(function(d,i){return '<label class="ck"><input type="checkbox" name="day" value="'+i+'">'+d+'</label>'}).join('')+'</fieldset><span class="err" data-e="days"></span><div class="row"><label class="f">Starts<input name="start" type="time"></label><label class="f">Ends<input name="end" type="time"></label><label class="f">Role<select name="role">'+ROLES.map(function(r){return '<option>'+r+'</option>'}).join('')+'</select></label><label class="f">People needed<input name="need" type="number" inputmode="numeric" value="1" style="width:120px"></label><button class="pri">Add shift</button></div><span class="err" data-e="time"></span><span class="err" data-e="need"></span></form></section><section class="panel" id="slist"></section>';
+ }
+ var l=S.shifts.slice().sort(function(a,b){return a.day-b.day||mins(a.start)-mins(b.start)});
+ $('#slist').innerHTML='<h2>Your weekly shifts ('+l.length+')</h2>'+(l.length?l.map(function(s){return '<div class="item"><span><strong>'+label(s)+'</strong></span><span class="row" style="align-items:center">People needed <input type="number" data-need="'+s.id+'" value="'+s.need+'" aria-label="People needed for '+label(s)+'" style="width:80px"><button class="quiet" data-a="delshift" data-s="'+s.id+'">Delete</button></span></div>'}).join(''):'<p>No shifts yet.</p>');
+}
+function render(){
+ ['week','team','shifts','settings'].forEach(function(t){$('#v-'+t).hidden=t!==tab});
+ root.querySelectorAll('[data-tab]').forEach(function(b){b.setAttribute('aria-selected',b.dataset.tab===tab)});
+ $('#sample').hidden=!S.sample;
+ $('#dock').hidden=tab!=='week'||!S.people.length||!S.shifts.length;
+ if(tab==='week')renderWeek();if(tab==='team')renderTeam();if(tab==='shifts')renderShifts();
+ if(tab==='settings'){$('#rest').value=S.rest;$('#restErr').textContent='';$('#impErr').textContent=''}
+}
+function readDraft(){var f=$('#pf');draft.name=f.name_.value;draft.max=f.max.value;draft.travel=f.travel.value;draft.roles=Array.prototype.filter.call(f.querySelectorAll('[name=role]'),function(x){return x.checked}).map(function(x){return x.value})}
+function err(form,k,t){form.querySelector('[data-e="'+k+'"]').textContent=t}
+function copy(){
+ var t=chatText(week);
+ function fallback(){var a=document.createElement('textarea');a.value=t;root.appendChild(a);a.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();toast(ok?'Copied. Paste it into your group chat.':'Could not copy. Open “See the text” and copy it by hand.')}
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){toast('Copied. Paste it into your group chat.')},fallback);else fallback();
+}
+root.addEventListener('click',function(e){
+ var b=e.target.closest('button');if(!b)return;
+ if(b.dataset.tab){tab=b.dataset.tab;draft=null;render();return}
+ var a=b.dataset.a,s=b.dataset.s,p=b.dataset.p;if(!a)return;
+ if(a==='prev'||a==='next'){var w=addDays(week,a==='next'?7:-7),y=pdate(w).getFullYear();if(y<2000||y>2100)return;week=w;openSid=null;note='';render()}
+ else if(a==='this'){week=monday(new Date());openSid=null;note='';render()}
+ else if(a==='go'){tab=b.dataset.v;render()}
+ else if(a==='toggle'){openSid=openSid===s?'':s;render()}
+ else if(a==='pick'){openSid=s;render();var el=root.querySelector('[data-a=toggle][data-s="'+s+'"]');if(el)el.scrollIntoView({block:'center'})}
+ else if(a==='assign'){change(person(p).name+' added.',function(){put(week,s,p)})}
+ else if(a==='unassign'){change(person(p).name+' taken off.',function(){S.weeks[week][s]=S.weeks[week][s].filter(function(x){return x!==p})})}
+ else if(a==='fill'){note='';var n;change('',function(){n=fill(week)});var left=openSpots(week).length;toast(n?'Filled '+n+(n===1?' spot':' spots')+(left?'. '+left+(left===1?' shift':' shifts')+' still open.':'.'):'Nobody is free for the open spots. See the reasons under each shift.',n>0)}
+ else if(a==='copy')copy();
+ else if(a==='print'){renderPrint();window.print()}
+ else if(a==='copylast'){var prev=addDays(week,-7),added=0,skip=[];
+  change('',function(){S.shifts.slice().sort(function(x,y){return x.day-y.day||mins(x.start)-mins(y.start)}).forEach(function(sh){assigned(prev,sh.id).forEach(function(pid){if(assigned(week,sh.id).indexOf(pid)>-1||assigned(week,sh.id).length>=sh.need)return;var r=reasons(person(pid),sh,week);if(r.length)skip.push(person(pid).name+', '+label(sh)+': '+r[0].t);else{put(week,sh.id,pid);added++}})})});
+  note=skip.length?'<strong>Not copied from last week</strong><ul>'+skip.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>':'';render();
+  toast(added?'Copied '+added+(added===1?' spot':' spots')+' from last week.':(Object.keys(S.weeks[prev]||{}).length?'Nothing new to copy from last week.':'Last week is empty, so there is nothing to copy.'),added>0)}
+ else if(a==='emptyweek'){note='';change('This week is empty.',function(){delete S.weeks[week]})}
+ else if(a==='clear'){week=monday(new Date());note='';change('Sample data cleared.',function(){S=blank()})}
+ else if(a==='wipe'){if(confirm('Delete all people, shifts and weeks on this device?')){note='';change('Everything deleted.',function(){S=blank()})}}
+ else if(a==='loadsample'){if(S.people.length&&!S.sample&&!confirm('Replace your own data with the sample?'))return;week=monday(new Date());tab='week';note='';change('Sample data loaded.',function(){S=sampleData()})}
+ else if(a==='semester'){if(confirm('Remove every class time for all people?'))change('All class times removed.',function(){S.people.forEach(function(x){x.classes=[]})})}
+ else if(a==='undo'){if(undoState){S=clean(JSON.parse(undoState));undoState=null;note='';save();render();toast('Undone.')}}
+ else if(a==='export'){var u=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'})),l=document.createElement('a');l.href=u;l.download='offbell-backup-'+today()+'.json';root.appendChild(l);l.click();l.remove();setTimeout(function(){URL.revokeObjectURL(u)},1000);toast('Backup saved to your downloads.')}
+ else if(a==='addperson'){editP=null;draft={name:'',roles:[],max:20,travel:15,classes:[],off:[]};render()}
+ else if(a==='edit'){editP=p;draft=JSON.parse(JSON.stringify(person(p)));render();scrollTo(0,0)}
+ else if(a==='cancel'){draft=null;render()}
+ else if(a==='delperson'){change(person(p).name+' deleted.',function(){S.people=S.people.filter(function(x){return x.id!==p});Object.keys(S.weeks).forEach(function(w){Object.keys(S.weeks[w]).forEach(function(k){S.weeks[w][k]=S.weeks[w][k].filter(function(x){return x!==p})})})})}
+ else if(a==='delshift'){change('Shift deleted.',function(){S.shifts=S.shifts.filter(function(x){return x.id!==s});Object.keys(S.weeks).forEach(function(w){delete S.weeks[w][s]})})}
+ else if(a==='delclass'||a==='deloff'){readDraft();draft[a==='delclass'?'classes':'off'].splice(+b.dataset.i,1);render()}
+ else if(a==='addclass'){var f=$('#pf'),days=Array.prototype.filter.call(f.querySelectorAll('[name=cday]'),function(x){return x.checked}).map(function(x){return +x.value}),cs=f.cs.value,ce=f.ce.value;
+  if(!days.length)return err(f,'class','Tick at least one day.');
+  if(mins(cs)===null||mins(ce)===null)return err(f,'class','Enter a start time and an end time.');
+  if(mins(ce)<=mins(cs))return err(f,'class','The end time must be after the start time.');
+  readDraft();days.forEach(function(d){if(!draft.classes.some(function(c){return c.day===d&&c.start===cs&&c.end===ce}))draft.classes.push({day:d,start:cs,end:ce})});
+  draft.classes.sort(function(x,y){return x.day-y.day||mins(x.start)-mins(y.start)});render()}
+ else if(a==='addoff'){var g=$('#pf'),v=g.od.value,d=pdate(v);
+  if(!d)return err(g,'off','Pick a full date.');
+  if(d.getFullYear()<2000||d.getFullYear()>2100)return err(g,'off','Use a year from 2000 to 2100.');
+  if(v<today())return err(g,'off','That date has passed.');
+  if(draft.off.some(function(x){return x.date===v}))return err(g,'off','That date is already on the list.');
+  readDraft();draft.off.push({date:v,why:g.ow.value});draft.off.sort(function(x,y){return x.date<y.date?-1:1});render()}
+});
+root.addEventListener('submit',function(e){
+ var f=e.target;if(f.id!=='pf'&&f.id!=='sf')return;e.preventDefault();
+ f.querySelectorAll('[data-e]').forEach(function(x){x.textContent=''});var bad=false;
+ function no(k,t){err(f,k,t);bad=true}
+ if(f.id==='pf'){
+  readDraft();var name=draft.name.trim(),max=+draft.max,tr=+draft.travel;
+  if(!name)no('name','Enter a name.');else if(S.people.some(function(x){return x.id!==editP&&x.name.toLowerCase()===name.toLowerCase()}))no('name','Someone already has this name. Add a last initial.');
+  if(!draft.roles.length)no('roles','Tick at least one role.');
+  if(draft.max===''||!(max>=1&&max<=80))no('max','Enter 1 to 80 hours.');
+  if(draft.travel===''||!(tr>=0&&tr<=240)||tr%1)no('travel','Enter 0 to 240 whole minutes.');
+  if(f.cs.value||f.ce.value)no('class','You typed a class time. Press Add class, or empty both boxes.');
+  if(f.od.value)no('off','You picked a date. Press Add date, or empty the box.');
+  if(bad){var first=Array.prototype.filter.call(f.querySelectorAll('[data-e]'),function(x){return x.textContent})[0];first.scrollIntoView({block:'center'});return}
+  var rec={id:editP||uid(),name:name,roles:draft.roles,max:max,travel:tr,classes:draft.classes,off:draft.off};
+  draft=null;change('Saved '+name+'.',function(){if(editP)S.people=S.people.map(function(x){return x.id===rec.id?rec:x});else S.people.push(rec)});
+ }else{
+  var days=Array.prototype.filter.call(f.querySelectorAll('[name=day]'),function(x){return x.checked}).map(function(x){return +x.value}),a=f.start.value,b=f.end.value,need=+f.need.value;
+  if(!days.length)no('days','Tick at least one day.');
+  if(mins(a)===null||mins(b)===null)no('time','Enter a start time and an end time.');
+  else if(mins(b)<=mins(a))no('time','The end time must be after the start time. Overnight shifts are not supported.');
+  if(f.need.value===''||!(need>=1&&need<=20)||need%1)no('need','People needed must be a whole number from 1 to 20.');
+  if(S.shifts.length+days.length>200)no('days','200 shifts a week is the limit.');
+  if(bad)return;
+  change('Added '+days.length+(days.length===1?' shift.':' shifts.'),function(){days.forEach(function(d){S.shifts.push({id:uid(),day:d,start:a,end:b,role:f.role.value,need:need})})});
+  f.reset();
+ }
+});
+/* a changed field clears its old message */
+root.addEventListener('input',function(e){
+ var f=e.target.closest('#pf,#sf');if(f)f.querySelectorAll('[data-e]').forEach(function(x){x.textContent=''});
+ if(e.target.id==='rest')$('#restErr').textContent='';
+});
+root.addEventListener('change',function(e){
+ var t=e.target;
+ if(t.id==='rest'){var v=+t.value;if(t.value===''||!(v>=0&&v<=24)){$('#restErr').textContent='Enter 0 to 24 hours. Still using '+S.rest+'.';return}S.rest=v;save();toast('Saved.')}
+ else if(t.dataset.need){var n=+t.value,id=t.dataset.need;if(!(n>=1&&n<=20)||n%1){toast('People needed must be a whole number from 1 to 20.');render();return}change('Saved.',function(){S.shifts.forEach(function(s){if(s.id===id)s.need=n})})}
+ else if(t.id==='imp'){var file=t.files[0];if(!file)return;var fr=new FileReader();
+  fr.onload=function(){var d;try{if(file.size>2e6)throw 0;d=clean(JSON.parse(fr.result))}catch(x){$('#impErr').textContent='That file is not an Offbell backup. Nothing was changed.';t.value='';return}
+   if(S.people.length&&!S.sample&&!confirm('Replace what is on this device with the backup?')){t.value='';return}
+   note='';week=monday(new Date());tab='week';t.value='';change('Backup loaded.',function(){S=d})};
+  fr.readAsText(file)}
+});
+window.addEventListener('beforeprint',renderPrint);
+if(loadBad)note='Offbell could not read the saved data, so it started empty. Import your last backup under Settings.';
+render();
+})();
+</script>

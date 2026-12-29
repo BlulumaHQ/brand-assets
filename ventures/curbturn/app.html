@@ -54,6 +54,8 @@ dialog h2{margin-bottom:4px}dialog label.tick{display:flex;align-items:center;ga
 .ok{color:#1B5E2A;font-weight:700;margin:0}#even{margin:0 0 12px}.slot{margin-bottom:8px}
 @media print{.modes{display:none}}
 [hidden]{display:none!important}
+.earlier{margin-top:16px;background:#fff;border-radius:10px;padding:0 14px}.earlier summary{min-height:48px;display:flex;align-items:center;font-weight:700;cursor:pointer}#earlierList{display:flex;flex-direction:column;gap:6px;padding-bottom:12px}#earlierList button{border-radius:10px;text-align:left;font-weight:500}
+@media print{.earlier{display:none}}
 .ct-week{display:grid;grid-template-columns:repeat(auto-fit,minmax(218px,1fr));gap:14px;align-items:start}
 .ct-day{background:#fff;border-radius:18px 18px 6px 6px;padding:12px;min-width:0}
 .ct-day h3{font:800 24px/1.1 'Bricolage Grotesque','Trebuchet MS',sans-serif;margin:2px 4px 12px;color:#1B2230}
@@ -92,7 +94,8 @@ button.ct-leg{cursor:pointer}button.ct-leg:hover{background:#F2F5F8}
  <p class="check">Curbturn does not check driver's licences, insurance, or child seats and boosters. Each family confirms those before kids ride.</p>
  <p id="status" role="status" aria-live="polite"></p>
  <div id="weekview"></div><div id="print"></div>
- <div class="row tools" id="tools"><p style="margin:10px 0">Tap a trip to swap a driver, add a car or mark a kid who isn't riding.</p><button type="button" id="printBtn">Print the roster</button></div>
+ <div class="row tools" id="tools"><p style="margin:10px 0">Tap a trip to swap a driver, add a car or mark a kid who isn't riding. Tap a done trip to correct who drove.</p><button type="button" id="printBtn">Print the roster</button></div>
+ <details class="earlier" id="earlier" hidden><summary>Earlier trips, outside these dates</summary><div id="earlierList"></div></details>
  <section class="tally" id="tallyBox"><h2>Drives so far</h2><div id="tally"></div><p><small>Grey seats are drives already done. Red seats are upcoming.</small></p></section>
  <section class="msg" id="message"><div id="msg"><h2>Group chat message</h2><label>Which weeks<select id="msgweek"></select></label><textarea id="text" readonly aria-label="Message to copy"></textarea><button type="button" class="go" id="copy">Copy message</button></div></section>
 </div>
@@ -136,13 +139,13 @@ function legs(s){
  var st=parseDate(s.start),out=upcoming(s);if(!st)return out;
  var from=iso(st),to=iso(addDays(st,s.weeks*7));
  (s.past||[]).forEach(function(r){if(r.date<from||r.date>=to)return;var d=parseDate(r.date);
-  out.push({key:r.key,date:r.date,week:Math.floor(Math.round((d-st)/864e5)/7),practice:{id:r.key.split('|')[1],name:r.name},dir:r.dir,time:r.time,place:r.place,riders:[],all:[],done:true,cars:r.cars,manual:r.manual})});
+  out.push({key:r.key,date:r.date,week:Math.floor(Math.round((d-st)/864e5)/7),practice:{id:r.key.split('|')[1],name:r.name},dir:r.dir,time:r.time,place:r.place,riders:[],all:[],done:true,cars:r.cars,manual:r.manual,fixed:r.fixed,off:r.off})});
  return out.sort(function(a,b){var x=a.date+(a.practice.id)+a.time,y=b.date+(b.practice.id)+b.time;return a.date!==b.date?(a.date<b.date?-1:1):x<y?-1:x>y?1:0})}
 /* before anything changes, write down the trips whose day has passed */
 function archive(s){
  if(!s.roster)return false;var t=clock(),have={},moved=false;s.past=s.past||[];s.past.forEach(function(r){have[r.key]=1});
  raw(s).forEach(function(l){var r=s.roster[l.key];if(l.date>=t||!r||have[l.key])return;var sp=split(s,l,r.drivers);
-  s.past.push({key:l.key,date:l.date,name:l.practice.name,dir:l.dir,time:l.time,place:l.place,manual:!!r.manual,cars:r.drivers.map(function(id){return{id:id,name:famById(s,id).name,kids:sp[id]}})});delete s.roster[l.key];moved=true});
+  s.past.push({key:l.key,date:l.date,name:l.practice.name,dir:l.dir,time:l.time,place:l.place,manual:!!r.manual,fixed:false,off:false,kids:l.riders.map(function(k){return labels(s)[k.id].full}),cars:r.drivers.map(function(id){return{id:id,name:famById(s,id).name,kids:sp[id]}})});delete s.roster[l.key];moved=true});
  if(s.past.length>600)s.past=s.past.slice(-600);return moved}
 /* labels that stay different even when two kids share a name */
 function labels(s){
@@ -252,8 +255,9 @@ function seatRow(cars){
  return cars.map(function(c){var h='';for(var i=0;i<Math.max(c.seats,c.kids.length);i++){var k=c.kids[i];h+=k?'<span class="ct-seat" title="'+esc(k.full)+'">'+esc(k.short)+'</span>':'<span class="ct-seat ct-empty"></span>'}return '<span class="ct-car">'+h+'</span>'}).join('')}
 function legHtml(s,leg,act){
  var d=WD[parseDate(leg.date).getDay()];
- if(leg.done){var names=leg.cars.map(function(c){return c.name}).join(' + ')||'Nobody recorded';
-  return '<div class="ct-leg ct-done"><span class="ct-meta"><b>'+(leg.dir==='there'?'There':'Back')+'</b> '+time(leg.time)+' <i>done</i></span><span class="ct-who">'+esc(names)+'</span>'+leg.cars.map(function(c){return '<span class="ct-place">'+esc(c.kids.join(', '))+'</span>'}).join('')+'</div>'}
+ if(leg.done){var names=leg.off?'Did not happen':leg.cars.map(function(c){var f=famById(s,c.id);return f?f.name:c.name}).join(' + ')||'Nobody recorded';
+  var t=act?'button type="button" data-past="'+esc(leg.key)+'"':'div';
+  return '<'+t+' class="ct-leg ct-done"><span class="ct-meta"><b>'+(leg.dir==='there'?'There':'Back')+'</b> '+time(leg.time)+' <i>done</i>'+(leg.fixed?' <i>corrected by you</i>':'')+'</span><span class="ct-who">'+esc(names)+'</span>'+leg.cars.map(function(c){return '<span class="ct-place">'+esc(c.kids.join(', '))+'</span>'}).join('')+'</'+(act?'button':'div')+'>'}
  var r=(s.roster&&s.roster[leg.key])||{drivers:[]},none=!leg.riders.length,open=!none&&!r.drivers.length;
  var who=none?'No riders':open?'Needs a driver':r.drivers.map(function(id){return famById(s,id).name}).join(' + ');
  var sp=split(s,leg,r.drivers),cars=r.drivers.map(function(id){return{seats:famById(s,id).seats,kids:sp.short[id]}});
@@ -317,7 +321,7 @@ function clean(o){
   return{id:id(p.id),name:str(p.name,40,'A practice name'),day:int(p.day,0,6,'A practice day'),there:p.there,back:p.back,from:str(p.from,60,'A place'),pick:str(p.pick,60,'A place')}});
  if(o.past!==undefined){if(!Array.isArray(o.past)||o.past.length>600)bad('The record of past trips is broken.');var had={};
   s.past=o.past.map(function(r){if(!r||!CT.parseDate(r.date)||typeof r.key!=='string'||r.key.indexOf(r.date+'|')!==0||had[r.key]||!Array.isArray(r.cars)||r.cars.length>10||(r.dir!=='there'&&r.dir!=='back')||!/^\d\d:\d\d$/.test(r.time))bad('The record of past trips is broken.');had[r.key]=1;
-   return{key:str(r.key,80,'A past trip'),date:r.date,name:str(r.name,40,'A past practice'),dir:r.dir,time:r.time,place:str(r.place,60,'A place'),manual:!!r.manual,cars:r.cars.map(function(c){if(!c||!Array.isArray(c.kids)||c.kids.length>30)bad('The record of past trips is broken.');return{id:id(c.id),name:str(c.name,30,'A past driver'),kids:c.kids.map(function(k){return str(k,60,'A kid name')})}})}})}
+   return{key:str(r.key,80,'A past trip'),date:r.date,name:str(r.name,40,'A past practice'),dir:r.dir,time:r.time,place:str(r.place,60,'A place'),manual:!!r.manual,fixed:!!r.fixed,off:!!r.off,kids:(function(k){if(k===undefined)return undefined;if(!Array.isArray(k)||k.length>80)bad('The record of past trips is broken.');return k.map(function(x){return str(x,60,'A kid name')})})(r.kids),cars:r.cars.map(function(c){if(!c||!Array.isArray(c.kids)||c.kids.length>30)bad('The record of past trips is broken.');return{id:id(c.id),name:str(c.name,30,'A past driver'),kids:c.kids.map(function(k){return str(k,60,'A kid name')})}})}})}
  var keys={};CT.raw(s).forEach(function(l){keys[l.key]=l});
  Object.keys(o.absent||{}).forEach(function(k){if(keys[k]&&Array.isArray(o.absent[k]))s.absent[k]=o.absent[k].filter(function(x){return typeof x==='string'})});
  if(o.roster&&typeof o.roster==='object'){var R={},ok=true;CT.raw(s).forEach(function(l){var r=o.roster[l.key],fine=r&&Array.isArray(r.drivers)&&(!r.drivers.length||CT.valid(s,l,r.drivers));
@@ -326,27 +330,29 @@ function clean(o){
 function blank(){return{v:1,demo:false,mode:'share',past:[],start:CT.iso(CT.monday(new Date())),weeks:2,families:[],practices:[],absent:{},roster:null}}
 var S;
 try{var raw=localStorage.getItem(KEY);S=raw?clean(JSON.parse(raw)):CT.demo(new Date())}catch(x){S=CT.demo(new Date());memory=true}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));memory=false}catch(x){memory=true}}
+function save(){undo=null;try{localStorage.setItem(KEY,JSON.stringify(S));memory=false}catch(x){memory=true}}
 function say(t){$('status').textContent=t}
 var flash={id:'',text:''},undo=null;
 function clone(o){return JSON.parse(JSON.stringify(o))}
 function when(key){var d=CT.parseDate(key.slice(0,10));return CT.WD[d.getDay()]+' '+CT.short(d)+', '+key.split('|')[2]}
 /* one door for every change: record past trips, apply it, rebuild what's ahead, and ask before a swap is lost */
 function commit(change,opt){
- opt=opt||{};CT.archive(S);var next=clone(S);change(next);var lost=[],moved=0;
- if(!opt.force&&JSON.stringify(next)===JSON.stringify(S)){if(opt.done)opt.done(0);render();return}
+ opt=opt||{};CT.archive(S);var next=clone(S);change(next);var lost=[],moved=[];
+ if(!opt.force&&JSON.stringify(next)===JSON.stringify(S)){if(opt.done)opt.done([]);render();return}
  if(next.roster){var before=S.roster||{};
   if(opt.rebuild!==false)next.roster=CT.build(next,next.roster);
   var ahead={};CT.upcoming(S).forEach(function(l){ahead[l.key]=1});
   Object.keys(before).forEach(function(k){if(!ahead[k])return;var a=before[k],b=next.roster[k];
    if(opt.rebuild!==false&&a.manual&&!(b&&b.manual)){var names=a.drivers.map(function(id){var f=CT.famById(S,id);return f?f.name:'a removed family'}).join(' + ');lost.push(when(k)+' ('+names+')')}
-   if(b&&a.drivers.join()!==b.drivers.join())moved++})}
- function apply(){S=next;if(!opt.keepDemo)S.demo=false;save();if(opt.done)opt.done(moved);render()}
+   if(b&&a.drivers.slice().sort().join()!==b.drivers.slice().sort().join())moved.push(k)})}
+ moved.sort();var told=moved.map(function(k){var d=next.roster[k].drivers;return when(k)+' (now '+(d.map(function(id){return CT.famById(next,id).name}).join(' + ')||'no driver')+')'});
+ function apply(){S=next;if(!opt.keepDemo)S.demo=false;save();if(opt.done)opt.done(told);render()}
  if(!lost.length)return apply();
  var dlg=$('dlg');if(dlg.open)dlg.close();
  dlg.innerHTML='<h2>This drops '+(lost.length===1?'a swap':lost.length+' swaps')+' you made</h2><p>With this change, these trips can no longer be driven the way you set them:</p><ul>'+lost.map(function(x){return '<li>'+e(x)+'</li>'}).join('')+'</ul><div class="row"><button type="button" class="go" id="yes">Save and drop '+(lost.length===1?'it':'them')+'</button><button type="button" class="plain" id="no">Keep things as they are</button></div>';
  dlg.showModal();$('yes').onclick=function(){dlg.close();apply()};$('no').onclick=function(){dlg.close();say('Nothing was changed.');render()}}
-function saved(id,what){return function(n){flash={id:id,text:what+(S.roster?(n?' '+n+(n===1?' upcoming trip':' upcoming trips')+' changed drivers.':' Upcoming drivers stay the same.'):' Press Build roster when you are ready.')};say(flash.text)}}
+function changedText(n){return n.length?' Drivers changed on '+n.length+(n.length===1?' trip':' trips')+': '+n.join('; ')+'. If you already sent the message, send it again.':' Upcoming drivers stay the same.'}
+function saved(id,what){return function(n){flash={id:id,text:what+(S.roster?changedText(n):' Press Build roster when you are ready.')};say(flash.text)}}
 function note(id){return flash.id===id?'<p class="ok">'+e(flash.text)+'</p>':''}
 function familyForm(f){
  var days=[1,2,3,4,5,6,0].map(function(d){return '<label><input type="checkbox" name="noDays" value="'+d+'"'+(f.noDays.indexOf(d)>=0?' checked':'')+'>'+CT.WD[d]+'</label>'}).join('');
@@ -387,6 +393,9 @@ function out(){
   $('weekview').innerHTML=CT.weekHtml(S,week,true);
   $('print').innerHTML=Array.from({length:S.weeks},function(_,i){return '<div class="printweek">'+CT.weekHtml(S,i,false)+'</div>'}).join('');
   $('gaps').textContent=gapL.length?gapL.length+(gapL.length===1?' trip still needs a driver.':' trips still need a driver.'):'Every upcoming trip has a driver.'}
+ var shown={};all.forEach(function(l){shown[l.key]=1});var old=(S.past||[]).filter(function(r){return !shown[r.key]}).sort(function(a,b){return a.key<b.key?1:-1});
+ $('earlier').hidden=!old.length;
+ $('earlierList').innerHTML=old.slice(0,120).map(function(r){return '<button type="button" data-past="'+e(r.key)+'">'+e(when(r.key)+': '+(r.off?'did not happen':r.cars.map(function(c){var f=CT.famById(S,c.id);return f?f.name:c.name}).join(' + ')||'nobody recorded'))+'</button>'}).join('');
  var t=CT.tally(S);
  $('tally').innerHTML=named.map(function(f){var x=t[f.id],total=x.before+x.now,pips='';
   for(var i=0;i<Math.min(total,60);i++)pips+='<i class="'+(i<x.before?'old':'')+'"></i>';
@@ -432,9 +441,10 @@ document.addEventListener('click',function(ev){
  if(b.dataset.week){week=+b.dataset.week;out();$('weekbtns').querySelector('[data-week="'+week+'"]').focus()}
  else if(b.dataset.del){var form=b.closest('form'),id=form.dataset.fam||form.dataset.pr;
   if(b.dataset.sure){var list=b.dataset.del;commit(function(n){n[list]=n[list].filter(function(x){return x.id!==id})},{done:saved('','Removed.')})}else{b.dataset.sure=1;b.textContent='Press again to remove'}}
- else if(b.dataset.leg)editLeg(b.dataset.leg)});
-$('addFam').onclick=function(){if(S.families.length>=10)return say('10 families is the most one roster holds.');var id=uid('f');S.families.push({id:id,name:'',seats:4,kids:[],noDays:[],noDates:[],done:0});S.demo=false;open[id]=true;render();document.querySelector('[data-fam="'+id+'"] [name=name]').focus()};
-$('addPr').onclick=function(){if(S.practices.length>=14)return say('14 practices a week is the most.');var id=uid('p');S.practices.push({id:id,name:'',day:2,there:'',back:'',from:'',pick:''});S.demo=false;open[id]=true;render();document.querySelector('[data-pr="'+id+'"] [name=name]').focus()};
+ else if(b.dataset.leg)editLeg(b.dataset.leg)
+ else if(b.dataset.past)editPast(b.dataset.past)});
+$('addFam').onclick=function(){if(S.families.length>=10)return say('10 families is the most one roster holds.');var id=uid('f');dropUndo();S.families.push({id:id,name:'',seats:4,kids:[],noDays:[],noDates:[],done:0});S.demo=false;open[id]=true;render();document.querySelector('[data-fam="'+id+'"] [name=name]').focus()};
+$('addPr').onclick=function(){if(S.practices.length>=14)return say('14 practices a week is the most.');var id=uid('p');dropUndo();S.practices.push({id:id,name:'',day:2,there:'',back:'',from:'',pick:''});S.demo=false;open[id]=true;render();document.querySelector('[data-pr="'+id+'"] [name=name]').focus()};
 $('start').oninput=$('weeks').oninput=function(){$('dateErr').textContent='';say('Press Build roster to use the new dates.');$('dateNote').textContent=S.roster?'Your roster stays as it is until you press Build roster.':''};
 $('build').onclick=function(){
  var E=$('dateErr'),v=$('start').value,w=$('weeks').value.trim(),d=CT.parseDate(v);E.textContent='';$('dateNote').textContent='';
@@ -450,8 +460,38 @@ $('build').onclick=function(){
  var probe=clone(S);probe.start=v;probe.weeks=+w;if(!CT.upcoming(probe).length)return no('None of your practices fall on the days still ahead in those dates.');
  commit(function(n){n.start=v;n.weeks=+w;n.roster=n.roster||{};var keys={};CT.raw(n).forEach(function(l){keys[l.key]=1});Object.keys(n.absent).forEach(function(k){if(!keys[k])delete n.absent[k]})},{force:true,keepDemo:S.demo&&v===S.start&&+w===S.weeks,done:function(){week=null;say('Roster built.')}})};
 Array.from(document.querySelectorAll('[name=mode]')).forEach(function(r){r.onchange=function(){var m=this.value;commit(function(n){n.mode=m},{keepDemo:S.demo,done:function(k){say(m==='share'?'Sharing the driving.':'Using the fewest cars.')}})}});
+var PASSED="That trip's day has passed. It now shows as done; tap it to correct who drove.";
+/* a finished trip: record who really drove, or that it never happened */
+function editPast(key){
+ if(CT.archive(S))save();
+ var rec=(S.past||[]).filter(function(r){return r.key===key})[0];if(!rec)return;
+ var d=CT.parseDate(rec.date),dlg=$('dlg'),drivers=rec.cars.map(function(c){return c.id}),off=!!rec.off,touched=false;
+ var people=CT.fams(S).map(function(f){return{id:f.id,name:f.name}});rec.cars.forEach(function(c){if(!CT.famById(S,c.id))people.push({id:c.id,name:c.name,gone:true})});
+ function draw(focus){
+  var h='<h2>'+CT.WD[d.getDay()]+' '+CT.short(d)+', '+(rec.dir==='there'?'there':'back')+' '+CT.time(rec.time)+'</h2><p>'+e(rec.name)+'. What really happened?</p><label class="tick"><input type="checkbox" id="didnot"'+(off?' checked':'')+'> This trip did not happen</label>';
+  if(!off){drivers.forEach(function(id,i){h+='<div class="slot"><label>'+(drivers.length>1?'Driver of car '+(i+1):'Who drove')+'<select data-slot="'+i+'">'+people.map(function(p){return '<option value="'+e(p.id)+'"'+(p.id===id?' selected':'')+(p.id!==id&&drivers.indexOf(p.id)>=0?' disabled':'')+'>'+e(p.name+(p.gone?' (removed)':''))+'</option>'}).join('')+'</select></label>'+(drivers.length>1?'<button type="button" class="plain" data-drop="'+i+'">Remove car '+(i+1)+'</button>':'')+'</div>'});
+   if(people.some(function(p){return drivers.indexOf(p.id)<0}))h+='<p><button type="button" id="addCar">'+(drivers.length?'Add another car':'Add who drove')+'</button></p>'}
+  h+='<p class="err" id="derr" role="alert"></p><div class="row"><button type="button" class="go" id="dsave">Save this trip</button><button type="button" class="plain" id="dclose">Cancel</button></div>';
+  dlg.innerHTML=h;
+  $('didnot').onchange=function(){off=this.checked;touched=true;draw('#didnot')};
+  if($('addCar'))$('addCar').onclick=function(){drivers.push(people.filter(function(p){return drivers.indexOf(p.id)<0})[0].id);touched=true;draw('[data-slot="'+(drivers.length-1)+'"]')};
+  dlg.querySelectorAll('[data-drop]').forEach(function(b){b.onclick=function(){drivers.splice(+b.dataset.drop,1);touched=true;draw('[data-slot="0"]')}});
+  dlg.querySelectorAll('[data-slot]').forEach(function(x){x.onchange=function(){drivers[+x.dataset.slot]=x.value;touched=true;draw('[data-slot="'+x.dataset.slot+'"]')}});
+  $('dclose').onclick=function(){dlg.close()};
+  $('dsave').onclick=function(){
+   if(!touched){dlg.close();return}
+   if(!off&&!drivers.length){$('derr').textContent='Add who drove, or tick that the trip did not happen.';return}
+   dlg.close();
+   commit(function(x){var r=x.past.filter(function(r){return r.key===key})[0],kids=r.kids||r.cars.reduce(function(a,c){return a.concat(c.kids)},[]);
+     var same=!off&&drivers.length===r.cars.length;
+     r.cars=off?[]:drivers.map(function(id,i){return{id:id,name:people.filter(function(p){return p.id===id})[0].name,kids:same?r.cars[i].kids:kids.filter(function(k,j){return j%drivers.length===i})}});
+     r.kids=kids;r.off=off;r.fixed=true},
+    {done:function(n){say('Past trip corrected. The count is updated.'+(S.roster?changedText(n):''))}});
+   var b=document.querySelector('[data-past="'+key+'"]');if(b)b.focus()}
+  if(focus&&dlg.querySelector(focus))dlg.querySelector(focus).focus()}
+ draw();dlg.showModal()}
 function editLeg(key){
- var leg=CT.upcoming(S).filter(function(l){return l.key===key})[0];if(!leg)return;
+ var leg=CT.upcoming(S).filter(function(l){return l.key===key})[0];if(!leg){render();say(PASSED);return}
  var r=S.roster[key]||{drivers:[]},d=CT.parseDate(leg.date),dlg=$('dlg'),drivers=r.drivers.slice(),off=(S.absent[key]||[]).slice(),touched=false;
  function riders(){return leg.all.filter(function(k){return off.indexOf(k.id)<0})}
  function draw(focus){
@@ -479,6 +519,7 @@ function editLeg(key){
   var n=riders().length;
   if(swapped&&n&&CT.seatsOf(S,drivers)<n){$('derr').textContent='Those cars hold '+CT.seatsOf(S,drivers)+' and '+n+' kids are riding. Add another car or pick a bigger one.';return}
   dlg.close();
+  if(!CT.upcoming(S).some(function(l){return l.key===key})){render();say(PASSED);return}
   commit(function(x){if(off.length)x.absent[key]=off;else delete x.absent[key];
     var now=CT.upcoming(x).filter(function(l){return l.key===key})[0];
     if(swapped)x.roster[key]={drivers:now.riders.length?drivers:[],manual:true};
@@ -495,11 +536,14 @@ $('export').onclick=function(){var a=document.createElement('a');a.href=URL.crea
 $('importBtn').onclick=function(){$('file').click()};
 $('file').onchange=function(){var f=this.files[0],E=$('fileErr'),input=this;E.textContent='';if(!f)return;
  if(f.size>500000){E.textContent='That file is too big to be a Curbturn backup.';input.value='';return}
- var rd=new FileReader();rd.onload=function(){try{var o;try{o=JSON.parse(rd.result)}catch(x){throw new Error('That file is not a readable backup.')}var next=clean(o);undo={state:S,text:'Backup loaded.'};S=next;week=null;open={};flash={id:'',text:''};save();render();say('Backup loaded.'+(S.roster?'':' Press Build roster.'))}catch(x){E.textContent=x.message+' Nothing was changed.'}input.value=''};rd.readAsText(f)};
-function wipe(text){undo={state:clone(S),text:text};S=blank();open={};week=null;flash={id:'',text:''};save();render();say(text+' You can undo this.')}
+ var rd=new FileReader();rd.onload=function(){try{var o;try{o=JSON.parse(rd.result)}catch(x){throw new Error('That file is not a readable backup.')}var next=clean(o),before=S;S=next;week=null;open={};flash={id:'',text:''};save();undo={state:before,text:'Backup loaded.'};render();say('Backup loaded.'+(S.roster?'':' Press Build roster.'))}catch(x){E.textContent=x.message+' Nothing was changed.'}input.value=''};rd.readAsText(f)};
+function wipe(text){var before=clone(S),older=undo;S=blank();open={};week=null;flash={id:'',text:''};save();undo=before.families.length||(before.past||[]).length?{state:before,text:text}:older;render();say(text+' You can undo this.')}
 $('clearDemo').onclick=function(){wipe('Demo data cleared.')};
 $('wipe').onclick=function(){if(this.dataset.sure){delete this.dataset.sure;this.textContent='Erase everything';wipe('Everything erased.')}else{this.dataset.sure=1;this.textContent='Press again to erase'}};
-$('undo').onclick=function(){if(!undo)return;S=undo.state;undo=null;open={};week=null;save();render();say('Put back.')};
+$('undo').onclick=function(){if(!undo)return;S=undo.state;open={};week=null;flash={id:'',text:''};save();render();say('Put back.')};
+function dropUndo(){undo=null;$('undoBar').hidden=true}
+['fams','prs'].forEach(function(i){$(i).addEventListener('input',dropUndo)});
+$('start').addEventListener('input',dropUndo);$('weeks').addEventListener('input',dropUndo);
 render();
 })();
 

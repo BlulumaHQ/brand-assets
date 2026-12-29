@@ -21,7 +21,7 @@ button.ct-leg{cursor:pointer}button.ct-leg:hover{background:#F2F5F8}
  <p class="a" data-t="eyebrow" style="left:212px;top:208px;font-size:30px;font-weight:700;color:#B83320">Practice carpool roster</p>
  <p class="a" data-t="sub" style="left:212px;top:468px;font-size:38px;line-height:1.3;width:760px">Even turns for 3 to 5<br>families. Paste it in the chat.</p>
  <p class="a" data-t="tag" style="left:212px;top:640px;font-size:28px;font-weight:700;background:#1B2230;color:#fff;border-radius:99px;padding:8px 22px">Free while we test</p>
- <div class="a" data-screen id="shot" style="left:1080px;top:172px;display:flex;gap:18px;transform:scale(1.66);transform-origin:top left"></div><script>/* Curbturn roster engine and roster view. Shared by the app and the home page. */
+ <div class="a" data-screen id="shot" style="left:1222px;top:356px;display:flex;gap:18px;transform:scale(1.28);transform-origin:top left"></div><script>/* Curbturn roster engine and roster view. Shared by the app and the home page. */
 var CT=(function(){
 var WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],WDL=['Sundays','Mondays','Tuesdays','Wednesdays','Thursdays','Fridays','Saturdays'],MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function pad(n){return (n<10?'0':'')+n}
@@ -51,13 +51,13 @@ function legs(s){
  var st=parseDate(s.start),out=upcoming(s);if(!st)return out;
  var from=iso(st),to=iso(addDays(st,s.weeks*7));
  (s.past||[]).forEach(function(r){if(r.date<from||r.date>=to)return;var d=parseDate(r.date);
-  out.push({key:r.key,date:r.date,week:Math.floor(Math.round((d-st)/864e5)/7),practice:{id:r.key.split('|')[1],name:r.name},dir:r.dir,time:r.time,place:r.place,riders:[],all:[],done:true,cars:r.cars,manual:r.manual})});
+  out.push({key:r.key,date:r.date,week:Math.floor(Math.round((d-st)/864e5)/7),practice:{id:r.key.split('|')[1],name:r.name},dir:r.dir,time:r.time,place:r.place,riders:[],all:[],done:true,cars:r.cars,manual:r.manual,fixed:r.fixed,off:r.off})});
  return out.sort(function(a,b){var x=a.date+(a.practice.id)+a.time,y=b.date+(b.practice.id)+b.time;return a.date!==b.date?(a.date<b.date?-1:1):x<y?-1:x>y?1:0})}
 /* before anything changes, write down the trips whose day has passed */
 function archive(s){
  if(!s.roster)return false;var t=clock(),have={},moved=false;s.past=s.past||[];s.past.forEach(function(r){have[r.key]=1});
  raw(s).forEach(function(l){var r=s.roster[l.key];if(l.date>=t||!r||have[l.key])return;var sp=split(s,l,r.drivers);
-  s.past.push({key:l.key,date:l.date,name:l.practice.name,dir:l.dir,time:l.time,place:l.place,manual:!!r.manual,cars:r.drivers.map(function(id){return{id:id,name:famById(s,id).name,kids:sp[id]}})});delete s.roster[l.key];moved=true});
+  s.past.push({key:l.key,date:l.date,name:l.practice.name,dir:l.dir,time:l.time,place:l.place,manual:!!r.manual,kids:l.riders.map(function(k){return labels(s)[k.id].full}),cars:r.drivers.map(function(id){return{id:id,name:famById(s,id).name,kids:sp[id]}})});delete s.roster[l.key];moved=true});
  if(s.past.length>600)s.past=s.past.slice(-600);return moved}
 /* labels that stay different even when two kids share a name */
 function labels(s){
@@ -167,8 +167,9 @@ function seatRow(cars){
  return cars.map(function(c){var h='';for(var i=0;i<Math.max(c.seats,c.kids.length);i++){var k=c.kids[i];h+=k?'<span class="ct-seat" title="'+esc(k.full)+'">'+esc(k.short)+'</span>':'<span class="ct-seat ct-empty"></span>'}return '<span class="ct-car">'+h+'</span>'}).join('')}
 function legHtml(s,leg,act){
  var d=WD[parseDate(leg.date).getDay()];
- if(leg.done){var names=leg.cars.map(function(c){return c.name}).join(' + ')||'Nobody recorded';
-  return '<div class="ct-leg ct-done"><span class="ct-meta"><b>'+(leg.dir==='there'?'There':'Back')+'</b> '+time(leg.time)+' <i>done</i></span><span class="ct-who">'+esc(names)+'</span>'+leg.cars.map(function(c){return '<span class="ct-place">'+esc(c.kids.join(', '))+'</span>'}).join('')+'</div>'}
+ if(leg.done){var names=leg.off?'Did not happen':leg.cars.map(function(c){var f=famById(s,c.id);return f?f.name:c.name}).join(' + ')||'Nobody recorded';
+  var t=act?'button type="button" data-past="'+esc(leg.key)+'"':'div';
+  return '<'+t+' class="ct-leg ct-done"><span class="ct-meta"><b>'+(leg.dir==='there'?'There':'Back')+'</b> '+time(leg.time)+' <i>done</i>'+(leg.fixed?' <i>corrected by you</i>':'')+'</span><span class="ct-who">'+esc(names)+'</span>'+leg.cars.map(function(c){return '<span class="ct-place">'+esc(c.kids.join(', '))+'</span>'}).join('')+'</'+(act?'button':'div')+'>'}
  var r=(s.roster&&s.roster[leg.key])||{drivers:[]},none=!leg.riders.length,open=!none&&!r.drivers.length;
  var who=none?'No riders':open?'Needs a driver':r.drivers.map(function(id){return famById(s,id).name}).join(' + ');
  var sp=split(s,leg,r.drivers),cars=r.drivers.map(function(id){return{seats:famById(s,id).seats,kids:sp.short[id]}});

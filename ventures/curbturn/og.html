@@ -50,13 +50,13 @@ function legs(s){
  var st=parseDate(s.start),out=upcoming(s);if(!st)return out;
  var from=iso(st),to=iso(addDays(st,s.weeks*7));
  (s.past||[]).forEach(function(r){if(r.date<from||r.date>=to)return;var d=parseDate(r.date);
-  out.push({key:r.key,date:r.date,week:Math.floor(Math.round((d-st)/864e5)/7),practice:{id:r.key.split('|')[1],name:r.name},dir:r.dir,time:r.time,place:r.place,riders:[],all:[],done:true,cars:r.cars,manual:r.manual})});
+  out.push({key:r.key,date:r.date,week:Math.floor(Math.round((d-st)/864e5)/7),practice:{id:r.key.split('|')[1],name:r.name},dir:r.dir,time:r.time,place:r.place,riders:[],all:[],done:true,cars:r.cars,manual:r.manual,fixed:r.fixed,off:r.off})});
  return out.sort(function(a,b){var x=a.date+(a.practice.id)+a.time,y=b.date+(b.practice.id)+b.time;return a.date!==b.date?(a.date<b.date?-1:1):x<y?-1:x>y?1:0})}
 /* before anything changes, write down the trips whose day has passed */
 function archive(s){
  if(!s.roster)return false;var t=clock(),have={},moved=false;s.past=s.past||[];s.past.forEach(function(r){have[r.key]=1});
  raw(s).forEach(function(l){var r=s.roster[l.key];if(l.date>=t||!r||have[l.key])return;var sp=split(s,l,r.drivers);
-  s.past.push({key:l.key,date:l.date,name:l.practice.name,dir:l.dir,time:l.time,place:l.place,manual:!!r.manual,cars:r.drivers.map(function(id){return{id:id,name:famById(s,id).name,kids:sp[id]}})});delete s.roster[l.key];moved=true});
+  s.past.push({key:l.key,date:l.date,name:l.practice.name,dir:l.dir,time:l.time,place:l.place,manual:!!r.manual,kids:l.riders.map(function(k){return labels(s)[k.id].full}),cars:r.drivers.map(function(id){return{id:id,name:famById(s,id).name,kids:sp[id]}})});delete s.roster[l.key];moved=true});
  if(s.past.length>600)s.past=s.past.slice(-600);return moved}
 /* labels that stay different even when two kids share a name */
 function labels(s){
@@ -166,8 +166,9 @@ function seatRow(cars){
  return cars.map(function(c){var h='';for(var i=0;i<Math.max(c.seats,c.kids.length);i++){var k=c.kids[i];h+=k?'<span class="ct-seat" title="'+esc(k.full)+'">'+esc(k.short)+'</span>':'<span class="ct-seat ct-empty"></span>'}return '<span class="ct-car">'+h+'</span>'}).join('')}
 function legHtml(s,leg,act){
  var d=WD[parseDate(leg.date).getDay()];
- if(leg.done){var names=leg.cars.map(function(c){return c.name}).join(' + ')||'Nobody recorded';
-  return '<div class="ct-leg ct-done"><span class="ct-meta"><b>'+(leg.dir==='there'?'There':'Back')+'</b> '+time(leg.time)+' <i>done</i></span><span class="ct-who">'+esc(names)+'</span>'+leg.cars.map(function(c){return '<span class="ct-place">'+esc(c.kids.join(', '))+'</span>'}).join('')+'</div>'}
+ if(leg.done){var names=leg.off?'Did not happen':leg.cars.map(function(c){var f=famById(s,c.id);return f?f.name:c.name}).join(' + ')||'Nobody recorded';
+  var t=act?'button type="button" data-past="'+esc(leg.key)+'"':'div';
+  return '<'+t+' class="ct-leg ct-done"><span class="ct-meta"><b>'+(leg.dir==='there'?'There':'Back')+'</b> '+time(leg.time)+' <i>done</i>'+(leg.fixed?' <i>corrected by you</i>':'')+'</span><span class="ct-who">'+esc(names)+'</span>'+leg.cars.map(function(c){return '<span class="ct-place">'+esc(c.kids.join(', '))+'</span>'}).join('')+'</'+(act?'button':'div')+'>'}
  var r=(s.roster&&s.roster[leg.key])||{drivers:[]},none=!leg.riders.length,open=!none&&!r.drivers.length;
  var who=none?'No riders':open?'Needs a driver':r.drivers.map(function(id){return famById(s,id).name}).join(' + ');
  var sp=split(s,leg,r.drivers),cars=r.drivers.map(function(id){return{seats:famById(s,id).seats,kids:sp.short[id]}});

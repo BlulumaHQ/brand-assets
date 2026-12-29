@@ -1,0 +1,148 @@
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Gabarito:wght@500;700;800;900&family=Karla:wght@400;700&display=swap');
+#bl{--g:#F5E9E6;--a:#4A1F3D;--h:#E8A04C;--w:#FFF9F7;background:var(--g);color:var(--a);font:400 19px/1.55 Karla,Verdana,sans-serif;overflow:hidden}
+#bl *{box-sizing:border-box}
+#bl h1,#bl h2,#bl h3{font-family:Gabarito,'Trebuchet MS',sans-serif;margin:0;line-height:1.05}
+#bl h2{font-size:clamp(34px,5vw,60px);font-weight:800;max-width:16ch}
+#bl h3{font-size:25px}
+#bl p{margin:12px 0 0;max-width:58ch}
+#bl img{display:block;width:100%;max-width:100%;height:auto;overflow:hidden;overflow-wrap:anywhere}
+#bl a{color:inherit}
+#bl .wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+#bl .test{background:var(--h);color:#2E0F26;font-weight:700;font-size:15px;text-align:center;padding:8px 14px}
+#bl .btn{display:inline-flex;align-items:center;min-height:56px;padding:14px 30px;border-radius:12px;background:var(--a);color:var(--g);font:700 20px Karla,Verdana,sans-serif;text-decoration:none;border:2px solid var(--a)}
+#bl .btn:focus-visible,#bl a:focus-visible,#bl button:focus-visible,#bl input:focus-visible,#bl summary:focus-visible{outline:3px solid var(--h);outline-offset:3px}
+#bl .hero{position:relative;background:linear-gradient(90deg,var(--g) 50%,var(--a) 50%);padding:22px 0 0}
+#bl .top{display:flex;justify-content:space-between;align-items:center;max-width:1120px;margin:0 auto;padding:0 22px}
+#bl .top>svg{width:210px;height:auto}
+#bl .top a{font-weight:700;color:var(--g);min-height:44px;display:flex;align-items:center}
+#bl h1{font-size:clamp(46px,7.4vw,108px);font-weight:900;text-align:center;letter-spacing:-.015em;line-height:1.02;padding:22px 0 6px;width:100%;background:linear-gradient(90deg,var(--a) 50%,var(--g) 50%);-webkit-background-clip:text;background-clip:text;color:transparent}
+#bl h1 span{display:block}
+#bl .halves{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#bl .halves>*,#bl .split>*,#bl .say>*,#bl .bowls>*{min-width:0}
+#bl .half{padding:16px 22px 54px;display:flex;flex-direction:column;align-items:center;text-align:center}
+#bl .half .mark{width:96px;fill:var(--a)}
+#bl .half .name{font:800 30px/1.1 Gabarito,sans-serif;margin:8px 0 14px}
+#bl .half img{max-width:390px;border-radius:14px;background:var(--g)}
+#bl .half .shot{display:grid;width:100%;max-width:422px;min-width:0;background:var(--g);border-radius:18px;padding:14px;border:2px solid var(--a)}
+#bl .half+.half{color:var(--g)}
+#bl .half+.half .mark{fill:var(--g)}
+#bl .half+.half .shot{border-color:var(--g)}
+#bl .say{display:grid;grid-template-columns:1fr 1fr;align-items:center}
+#bl .say p{margin:0;justify-self:end;max-width:38ch;padding:8px 34px;text-align:right;font-size:21px;line-height:1.4}
+#bl .say>div{padding:8px 34px}
+#bl .say .btn{background:var(--g);color:var(--a);border-color:var(--g)}
+#bl section{padding:76px 0}
+#bl .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:center}
+#bl .morning{border-top:3px solid var(--a)}
+#bl .lines{margin:0;padding:0;list-style:none}
+#bl .lines li{display:grid;grid-template-columns:96px 1fr;gap:14px;padding:16px 0;border-bottom:2px solid #D9C3BF}
+#bl .lines b{font:800 22px Gabarito,sans-serif}
+#bl .dark{background:var(--a);color:var(--g)}
+#bl .dark img{border-radius:14px;max-width:420px;margin:0 auto}
+#bl .sheetimg{border:2px solid var(--a);border-radius:6px;background:var(--g);padding:18px;height:560px;overflow:hidden}
+#bl table{width:100%;border-collapse:collapse;margin-top:28px;font-size:18px}
+#bl th,#bl td{text-align:left;vertical-align:top;padding:14px 16px 14px 0;border-bottom:2px solid #D9C3BF}
+#bl thead th{font:700 20px Gabarito,sans-serif;border-bottom:3px solid var(--a)}
+#bl details{border-bottom:2px solid var(--a);max-width:760px}
+#bl summary{font:700 21px Gabarito,sans-serif;cursor:pointer;padding:18px 0;min-height:56px}
+#bl details p{margin:0 0 18px}
+#bl .join{background:var(--w)}
+#bl label{display:block;font-weight:700;margin:14px 0 5px}
+#bl input[type=email],#bl textarea{width:100%;font:400 18px Karla,Verdana,sans-serif;padding:12px;min-height:52px;border:2px solid var(--a);border-radius:10px;background:#fff;color:var(--a)}
+#bl .consent{display:flex;gap:10px;font-weight:400;font-size:17px}
+#bl .consent input{width:22px;height:22px;flex:none;accent-color:var(--a)}
+#bl button{margin-top:18px;cursor:pointer}
+#bl .hp{position:absolute;left:-9999px}
+#bl footer{background:var(--a);color:var(--g);padding:70px 22px 30px}
+#bl .bowls{display:grid;grid-template-columns:1fr 1fr;gap:28px;max-width:1240px;margin:0 auto;align-items:end}
+#bl .big{position:relative;min-height:360px;color:var(--a);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:112px 40px 34px}
+#bl .big>svg{position:absolute;inset:0;width:100%;height:100%}
+#bl .big>*:not(svg){position:relative}
+#bl .big h3{font-size:34px;font-weight:900;margin-bottom:8px}
+#bl .big a{font-weight:700;min-height:46px;display:flex;align-items:center;font-size:20px}
+#bl .fine{max-width:1120px;margin:30px auto 0;font-size:15px}
+@media(max-width:760px){
+#bl .hero{background:var(--g);padding-top:14px}
+#bl .top>svg{width:170px}
+#bl .top a{color:var(--a)}
+#bl h1{background:none;color:var(--a);font-size:clamp(44px,13.5vw,70px);text-align:left;padding:28px 22px 14px}
+#bl h1 span{display:inline}
+#bl .say{grid-template-columns:minmax(0,1fr);gap:14px;padding:0 22px 22px}
+#bl .say p{justify-self:start;text-align:left;padding:0;font-size:19px;max-width:none}
+#bl .say>div{padding:0}
+#bl .say .btn{width:100%;justify-content:center;background:var(--a);color:var(--g);border-color:var(--a)}
+#bl .halves{grid-template-columns:minmax(0,1fr)}
+#bl .half{padding:22px 18px 30px;flex-direction:row;flex-wrap:wrap;justify-content:space-between}
+#bl .half .mark{width:76px}
+#bl .half .name{margin:0;align-self:center}
+#bl .half .shot{width:100%;margin-top:14px;padding:8px}
+#bl .half+.half{background:var(--a);flex-direction:row-reverse}
+#bl section{padding:52px 0}
+#bl .split{grid-template-columns:minmax(0,1fr);gap:30px}
+#bl .lines li{grid-template-columns:80px 1fr}
+#bl table,#bl tbody,#bl tr,#bl td,#bl th{display:block;border:0}
+#bl thead{display:none}
+#bl tr{border-bottom:3px solid var(--a);padding:14px 0}
+#bl td,#bl th{padding:4px 0}
+#bl td:before{content:attr(data-h) ": ";font-weight:700}
+#bl .sheetimg{height:400px;padding:10px}
+#bl .bowls{grid-template-columns:minmax(0,1fr)}
+#bl .big{min-height:300px;padding-top:92px}
+}
+</style>
+<div id="bl">
+<div class="test" id="top">Early test. Free to use while we test.</div>
+<div class="hero">
+<div class="top"><svg role="img" aria-label="Bothbowls" xmlns="http://www.w3.org/2000/svg" viewBox="-6 -80 698.3 106" fill="#4A1F3D"><g transform="translate(-4.10 -137.20) scale(2.0478)"><mask id="bm" maskUnits="userSpaceOnUse" x="-10" y="0" width="130" height="100"><rect x="-10" width="130" height="100" fill="#fff"/><path d="M10 47.6C12 29.5 38 29.5 40 47.6C32 51 18 51 10 47.6Z" fill="#000" stroke="#000" stroke-width="5"/></mask><g mask="url(#bm)"><path fill-rule="evenodd" d="M2 46C2 40 12 36 25 36S48 40 48 46L45 58C44 64 35 67 25 67S6 64 5 58ZM8 45.5C8 49 15 52 25 52S42 49 42 45.5S35 40.5 25 40.5S8 42 8 45.5Z"/></g><path d="M10 47.6C12 29.5 38 29.5 40 47.6C32 51 18 51 10 47.6Z"/><path fill-rule="evenodd" d="M52 46C52 40 62 36 75 36S98 40 98 46L95 58C94 64 85 67 75 67S56 64 55 58ZM58 45.5C58 49 65 52 75 52S92 49 92 45.5S85 40.5 75 40.5S58 42 58 45.5Z"/></g><g transform="translate(223.54 0)"><path d="M83.9 1.3Q76.2 1.3 70.4 -2Q64.6 -5.3 61.3 -11.1Q58 -16.9 58 -24.4Q58 -32 61.3 -37.8Q64.6 -43.6 70.4 -46.95Q76.2 -50.3 83.9 -50.3Q91.7 -50.3 97.55 -46.95Q103.4 -43.6 106.65 -37.8Q109.9 -32 109.9 -24.4Q109.9 -16.9 106.65 -11.1Q103.4 -5.3 97.55 -2Q91.7 1.3 83.9 1.3ZM83.9 -14.5Q88.1 -14.5 90.8 -17.25Q93.5 -20 93.5 -24.5Q93.5 -29 90.8 -31.75Q88.1 -34.5 83.9 -34.5Q79.8 -34.5 77.1 -31.75Q74.4 -29 74.4 -24.5Q74.4 -20.1 77.1 -17.3Q79.8 -14.5 83.9 -14.5Z M138.8 0.8Q130.1 0.8 125.15 -3.3Q120.2 -7.4 120.2 -16.9V-48.4L120 -49L123.4 -60.9H136.4V-21.3Q136.4 -17.7 138.05 -16.2Q139.7 -14.7 142.4 -14.7Q143.9 -14.7 145.25 -15Q146.6 -15.3 147.5 -15.6V-0.4Q145.6 0.2 143.5 0.5Q141.4 0.8 138.8 0.8ZM112.6 -34V-49H147.5V-34Z M155.4 0V-68.1H171.6V0ZM185.8 0V-28.2Q185.8 -32 184.6 -33.2Q183.4 -34.4 181.1 -34.4Q179.4 -34.4 177.5 -33.75Q175.6 -33.1 173.75 -31.85Q171.9 -30.6 170.1 -28.9L164.7 -39.5Q167.2 -42.3 170.55 -44.75Q173.9 -47.2 177.85 -48.75Q181.8 -50.3 186.2 -50.3Q191.1 -50.3 194.2 -48.6Q197.3 -46.9 199 -44.05Q200.7 -41.2 201.35 -37.6Q202 -34 202 -30.1V0Z M288.8 1.3Q281.1 1.3 275.3 -2Q269.5 -5.3 266.2 -11.1Q262.9 -16.9 262.9 -24.4Q262.9 -32 266.2 -37.8Q269.5 -43.6 275.3 -46.95Q281.1 -50.3 288.8 -50.3Q296.6 -50.3 302.45 -46.95Q308.3 -43.6 311.55 -37.8Q314.8 -32 314.8 -24.4Q314.8 -16.9 311.55 -11.1Q308.3 -5.3 302.45 -2Q296.6 1.3 288.8 1.3ZM288.8 -14.5Q293 -14.5 295.7 -17.25Q298.4 -20 298.4 -24.5Q298.4 -29 295.7 -31.75Q293 -34.5 288.8 -34.5Q284.7 -34.5 282 -31.75Q279.3 -29 279.3 -24.5Q279.3 -20.1 282 -17.3Q284.7 -14.5 288.8 -14.5Z M330.8 0 316.3 -49H332.1L342.8 -10.3H336L348.5 -49H360.8L373.4 -10.3H366.5L377.2 -49H392.4L377.8 0H363.1L351.9 -32H357.4L346.2 0Z M411.8 0.5Q407.8 0.5 404.3 -1.05Q400.8 -2.6 398.65 -6.1Q396.5 -9.6 396.5 -15.4V-68.1H412.6V-21.1Q412.6 -17.3 413.85 -16.25Q415.1 -15.2 417.3 -15.2V0.1Q416.4 0.3 414.75 0.4Q413.1 0.5 411.8 0.5Z M441.8 1.6Q435.7 1.6 430.45 -0.65Q425.2 -2.9 420.6 -8.5L429.2 -17.4Q432.7 -14 436.05 -12.5Q439.4 -11 443 -11Q444.8 -11 446 -11.75Q447.2 -12.5 447.2 -13.6Q447.2 -14.6 446.45 -15.3Q445.7 -16 443.45 -16.7Q441.2 -17.4 436.9 -18.5Q429 -20.5 425.3 -24.25Q421.6 -28 421.6 -34.1Q421.6 -38.6 424 -42.35Q426.4 -46.1 430.9 -48.35Q435.4 -50.6 441.5 -50.6Q448.8 -50.6 453.9 -47.9Q459 -45.2 462.4 -41.4L452.9 -32.9Q450.5 -35 447.25 -36.3Q444 -37.6 440.2 -37.6Q438.2 -37.6 436.9 -36.95Q435.6 -36.3 435.6 -35.1Q435.6 -34 437.35 -33.15Q439.1 -32.3 444.6 -31Q453.7 -28.8 457.8 -24.95Q461.9 -21.1 461.9 -14.6Q461.9 -9.8 459.35 -6.15Q456.8 -2.5 452.25 -0.45Q447.7 1.6 441.8 1.6Z"/><path d="M32.7 1.3Q26.4 1.3 21.65 -1.8Q16.9 -4.9 14.25 -10.7Q11.6 -16.5 11.6 -24.5Q11.6 -33 14.2 -38.75Q16.8 -44.5 21.5 -47.4Q26.2 -50.3 32.6 -50.3Q39.1 -50.3 44.25 -47Q49.4 -43.7 52.3 -37.85Q55.2 -32 55.2 -24.5Q55.2 -17.1 52.35 -11.2Q49.5 -5.3 44.45 -2Q39.4 1.3 32.7 1.3ZM4.8 0V-68.1H21V-34.5H20.1V-13.4H21L16.8 0ZM20.20 -30.70C20.20 -20.53 23.90 -14.30 29.45 -14.30C35.00 -14.30 38.70 -20.53 38.70 -30.70Z"/><path d="M237.6 1.3Q231.3 1.3 226.55 -1.8Q221.8 -4.9 219.15 -10.7Q216.5 -16.5 216.5 -24.5Q216.5 -33 219.1 -38.75Q221.7 -44.5 226.4 -47.4Q231.1 -50.3 237.5 -50.3Q244 -50.3 249.15 -47Q254.3 -43.7 257.2 -37.85Q260.1 -32 260.1 -24.5Q260.1 -17.1 257.25 -11.2Q254.4 -5.3 249.35 -2Q244.3 1.3 237.6 1.3ZM209.7 0V-68.1H225.9V-34.5H225V-13.4H225.9L221.7 0ZM225.10 -30.70C225.10 -20.53 228.80 -14.30 234.35 -14.30C239.90 -14.30 243.60 -20.53 243.60 -30.70Z"/></g></svg><a href="/bothbowls/app">Open the log</a></div>
+<h1><span>Did you already </span><span>give her the pill?</span></h1>
+<div class="say"><p>For two people caring for two old dogs on daily medicine. Whoever gives it taps once, and the other one sees who and when.</p><div><a class="btn" href="/bothbowls/app">Open the log</a></div></div>
+<div class="halves">
+<div class="half"><svg class="mark" viewBox="0 27 50 42" aria-hidden="true"><path d="M10 45.5C11 24.5 39 24.5 40 45.5Z"/><path fill-rule="evenodd" d="M2 46C2 40 12 36 25 36S48 40 48 46L45 58C44 64 35 67 25 67S6 64 5 58ZM8 45.5C8 49 15 52 25 52S42 49 42 45.5S35 40.5 25 40.5S8 42 8 45.5Z"/></svg><div class="name">Biscuit's morning</div><div class="shot"><img src="/a/bothbowls/shot-biscuit.png" width="1026" height="720" style="aspect-ratio:1026/720" alt="The log for Biscuit: Morning tablet, given at 7:42 AM by Sam"></div></div>
+<div class="half"><svg class="mark" viewBox="0 27 50 42" aria-hidden="true"><path fill-rule="evenodd" d="M2 46C2 40 12 36 25 36S48 40 48 46L45 58C44 64 35 67 25 67S6 64 5 58ZM8 45.5C8 49 15 52 25 52S42 49 42 45.5S35 40.5 25 40.5S8 42 8 45.5Z"/></svg><div class="name">Moose's morning</div><div class="shot"><img src="/a/bothbowls/shot-moose.png" width="1026" height="744" style="aspect-ratio:1026/744" alt="The log for Moose: Joint chew at 7:30 AM, not logged yet"></div></div>
+</div>
+</div>
+<section class="morning"><div class="wrap split">
+<div><h2>One dog is easy to remember. Two get blurry.</h2><p>Mornings at home do not happen in order. One person feeds, the other comes downstairs ten minutes later and finds two licked bowls. Did the tablet go in?</p></div>
+<ul class="lines">
+<li><b>7:30</b><span>Biscuit's tablet is due. Sam is holding the leash and the coffee.</span></li>
+<li><b>7:42</b><span>Sam gives it and taps Given on the kitchen tablet.</span></li>
+<li><b>7:55</b><span>Alex reaches for the bottle, looks at the screen, and puts it back.</span></li>
+</ul></div>
+<div class="wrap"><p>This is an example with made-up dogs and people.</p></div></section>
+<section class="dark"><div class="wrap split">
+<div><h2>A second tap asks first</h2><p>If that time already has an entry, you see the time and the name before anything is added. Cancel is the easy button. Undo takes back a slip.</p><p>If nothing was logged, the screen says: "Ask your vet what to do about a missed dose." It will never work out a make-up dose.</p></div>
+<img src="/a/bothbowls/shot-warn.png" width="840" height="640" style="aspect-ratio:840/640" alt="Warning box: Already given at 7:42 AM by Sam">
+</div></section>
+<section><div class="wrap split">
+<div class="sheetimg"><img src="/a/bothbowls/shot-sheet.png" width="1024" height="1300" style="aspect-ratio:1024/1300" alt="Printable 30 day record with given and skipped counts and notes"></div>
+<div><h2>Take the last 30 days to the vet</h2><p>Print one sheet with every entry: given, skipped, times with no entry, and the notes you typed, such as "ate little".</p><p>It also counts pills. Type in how many are left and Bothbowls shows the first time you will be short, based on the times you entered. It is plain counting, so recount the bottle now and then.</p></div>
+</div></section>
+<section class="morning"><div class="wrap"><h2>What you might be using now</h2>
+<table><thead><tr><th></th><th>Good at</th><th>Where it slips</th></tr></thead><tbody>
+<tr><th>Whiteboard or paper chart</th><td data-h="Good at">Everyone walks past it</td><td data-h="Where it slips">Somebody forgets to wipe it, and yesterday's tick looks like today's</td></tr>
+<tr><th>Phone alarms</th><td data-h="Good at">Telling you it is time</td><td data-h="Where it slips">An alarm you dismissed does not tell the other person anything</td></tr>
+<tr><th>Pet care apps</th><td data-h="Good at">Reminders, and some sync between phones</td><td data-h="Where it slips">Often built for all of pet life, so there is more to set up. Some keep sharing or extra pets for paid plans</td></tr>
+<tr><th>Bothbowls</th><td data-h="Good at">Two dogs side by side, one tap, a warning on the second tap</td><td data-h="Where it slips">No reminders and no sync. You both have to use the same device</td></tr>
+</tbody></table></div></section>
+<section><div class="wrap"><h2>Questions</h2>
+<details open><summary>Can we each use our own phone?</summary><p>Not yet. The log lives in one browser on one device, so pick a kitchen tablet or an old phone that stays by the food. Two phones would keep two separate logs.</p></details>
+<details><summary>Will it remind us?</summary><p>No. It has no alarms or notifications. Keep your phone alarms if you use them.</p></details>
+<details><summary>Does it give any advice about medicine?</summary><p>No. You copy the name and amount from your vet's label. Bothbowls does not suggest doses, check whether medicines can go together, or say what is wrong with a dog.</p></details>
+<details><summary>Where does our data go?</summary><p>What you log stays in the browser on your device. Export a backup file from the app, because clearing browser data erases the log. The email form on this page is separate: what you type there is sent to us.</p></details>
+<details><summary>Does it work for cats?</summary><p>You can type any two names. We built it around two old dogs, so the words on screen say dog.</p></details>
+</div></section>
+<section class="join" id="join"><div class="wrap split">
+<div><h2>Tell us about your two</h2><p>We are testing Bothbowls. Leave your email to hear what changes, and tell us what your mornings are like.</p></div>
+<form data-signup data-ok="Thanks. You are on the list.">
+<label for="e">Email</label><input id="e" type="email" name="email" required autocomplete="email">
+<label for="n">What gets confusing? (optional)</label><textarea id="n" name="note" rows="3"></textarea>
+<label class="consent"><input type="checkbox" name="consent" value="1" required><span>I agree to receive email updates about this project from Bluluma Design. I can unsubscribe at any time.</span></label>
+<input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+<button class="btn" type="submit">Send</button>
+</form></div></section>
+<footer><div class="bowls">
+<nav class="big" aria-label="Product"><svg viewBox="0 0 500 330" preserveAspectRatio="none" aria-hidden="true"><path d="M0 62C0 28 112 0 250 0S500 28 500 62L458 278C448 312 360 330 250 330S52 312 42 278Z" fill="#F5E9E6"/><ellipse cx="250" cy="62" rx="214" ry="39" fill="#4A1F3D"/></svg><h3>Biscuit's bowl</h3><a href="/bothbowls/app">Open the log</a><a href="/bothbowls/app#sheet">Print a vet sheet</a></nav>
+<nav class="big" aria-label="About"><svg viewBox="0 0 500 330" preserveAspectRatio="none" aria-hidden="true"><path d="M0 62C0 28 112 0 250 0S500 28 500 62L458 278C448 312 360 330 250 330S52 312 42 278Z" fill="#F5E9E6"/><ellipse cx="250" cy="62" rx="214" ry="39" fill="#4A1F3D"/></svg><h3>Moose's bowl</h3><a href="#join">Send us a note</a><a href="#top">Back to the top</a></nav>
+</div><p class="fine">Bothbowls is a record, not veterinary advice. For anything about your dog's medicine, ask your vet.</p></footer>
+</div>

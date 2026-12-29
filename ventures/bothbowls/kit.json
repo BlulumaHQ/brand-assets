@@ -1,0 +1,48 @@
+{
+ "what_zh": "兩個人顧兩隻吃藥的老狗，在廚房平板上按一下記下誰幾點給了藥，再按一次會先提醒已經給過。",
+ "tagline": "Did you already give her the pill?",
+ "category": "Pet Service, App Page",
+ "bio": "A shared medicine log for two people and two old dogs. Early test, free while we test.",
+ "about": "Bothbowls is a shared log for a home with two old dogs on daily medicine. Tap when you give it, and see who did and when. It is a record only and gives no medical advice. Everything stays on one device.\nBothbowls 是給兩個人、兩隻老狗用的用藥紀錄。給了藥按一下，看得到是誰、幾點給的。只做紀錄，不提供醫療建議，資料只存在那一台裝置。",
+ "usernames": [
+  "bothbowls",
+  "bothbowlslog",
+  "bothbowlsapp"
+ ],
+ "avatar": "avatar.png",
+ "cover": "cover.jpg",
+ "cover_check": "cover-check.jpg",
+ "name_check": "查名日期 2026-12-29。用 WebSearch 查了「\"Bothbowls\" app OR company OR pet」、「\"Both Bowls\" pet app company」、「Bothbowls Facebook page OR Google Play OR trademark」：沒看到同名產品、公司或粉專。最接近的是寵物餵食類 app（TopiBowl、Bowgle、Always Full、My Dog Bowl），名稱和功能都不同。\nHQ 比對：pcc_ventures.co_name 沒有含 bowl 的重複名；pcc_projects 有「碗算 BowlWise」（Sony 自己的飲食熱量產品），字首不同、行業不同，仍請留意都有 bowl。\n未查：App Store 和 Google Play 站內搜尋（此環境連不到，只靠網頁搜尋）、Facebook 站內搜尋、三個 username 是否可用、網域。這是初步查名，不是商標律師檢索。\n撞款檢查：在 logo-design 圖庫用 bowl 相關字查詢，沒有找到碗形標誌；未做網路以圖搜圖。\n對手（頁面是搜尋工具存檔版，2026-11 下旬）：DogLog https://apps.apple.com/app/id1229529595（免費含內購，月 US$3.99；可組 pack 共用）；PetPill https://apps.apple.com/app/id6760020801（免費版一隻寵物一種藥，household sharing 列在 Pro 功能）。貼文 4 的「至少一個把家人共用放在付費方案」依據是 PetPill 這一頁，發文前建議再看一次。\n抄：一鍵記錄、看得到誰給的、可帶去看獸醫的紀錄。避開：要帳號、功能包山包海、任何用藥建議。不一樣：兩隻狗並排、重複點會先問、一台共用裝置。\n擬真照片待補",
+ "posts": [
+  {
+   "img": "post-1.png",
+   "text": "Two dogs, two labels, and one of you is half awake. Put these four things on a list by the bowls.\nFor each medicine: the name on the label, the amount copied word for word, the clock times, and with food or without. Then you both read the same line. If something on the label is unclear, ask the clinic.\nThe link is in the first comment. Where does your list live now?\n\n兩隻狗、兩種標籤，早上還有一個人沒睡醒。狗碗旁邊的清單，先寫這四件事。\n每一種藥：標籤上的名稱、照抄的份量、幾點給、要不要配食物。兩個人看的就是同一行字。標籤看不懂的地方，直接問診所。\n連結放在第一則留言。你家的清單現在貼在哪裡？\n\n#seniordogs #dogcare #twodogs #老狗照顧",
+   "first_comment": "https://ventures.designpreview.dev/bothbowls?utm_source=facebook&utm_medium=organic&utm_campaign=post-1"
+  },
+  {
+   "img": "post-2.png",
+   "text": "The vet asks \"how has she been?\" and suddenly last week is a blur.\nJot down four things as they happen: doses given and skipped, days your dog ate little, any throwing up or unusual sleep with the date, and pills left in each bottle. Bring the page with you.\nThe link is in the first comment. What do you always forget to mention?\n\n獸醫問「她最近怎麼樣？」，上禮拜的事突然一片空白。\n發生當天記四件事：哪幾次有給藥、哪幾次跳過；哪天吃得少；有沒有吐或睡得不太一樣，連日期一起寫；每瓶還剩幾顆。回診時帶著這張去。\n連結放在第一則留言。你每次都忘了跟醫生講什麼？\n\n#seniordogs #vetvisit #dogcare #老狗照顧",
+   "first_comment": "https://ventures.designpreview.dev/bothbowls?utm_source=facebook&utm_medium=organic&utm_campaign=post-2"
+  },
+  {
+   "img": "post-3.png",
+   "text": "You don't need an app to stop asking \"did you give it?\"\nDraw one column per dog and one row per time of day. Whoever gives the medicine writes their name and the time. Stick it where the bottles are and start a fresh one each morning. If a box is empty and you aren't sure, check with each other, and ask your vet what to do about a missed dose.\nThe link is in the first comment. Who usually does mornings at your place?\n\n不用任何 app，也可以少問一次「你餵藥了沒？」\n一隻狗畫一欄，一個時間畫一列。誰給的藥，誰寫上名字和時間。貼在藥瓶旁邊，每天早上換一張新的。格子空著又不確定的時候，先問對方；漏掉的藥要怎麼辦，請問獸醫。\n連結放在第一則留言。你家早上通常是誰負責？\n\n#twodogs #seniordogs #doglife #養狗日常",
+   "first_comment": "https://ventures.designpreview.dev/bothbowls?utm_source=facebook&utm_medium=organic&utm_campaign=post-3"
+  },
+  {
+   "img": "post-4.png",
+   "text": "Our log has no accounts and no sync, and we chose that for this test.\nWe looked at pet medicine apps first. At least one lists household sharing under its paid plan. We wanted to try something smaller: one screen on the kitchen tablet that two people walk past, with both dogs side by side. The catch is real. If you're out, you can't check it from your phone. We're testing whether that matters to you.\nThe link is in the first comment. Would one shared screen work at your place?\n\n我們的紀錄本沒有帳號、也不會同步，這次測試是刻意這樣做的。\n動手之前先看了幾個寵物用藥 app，至少有一個把家人共用放在付費方案。我們想試小一點的做法：廚房平板上一個畫面，兩隻狗左右並排，兩個人走過去就看得到。缺點也很明白，人在外面就沒辦法用手機查。這點對你重不重要，正是我們想知道的。\n連結放在第一則留言。放一台共用的在廚房，你家行得通嗎？\n\n#seniordogs #buildinpublic #dogcare #老狗照顧",
+   "first_comment": "https://ventures.designpreview.dev/bothbowls?utm_source=facebook&utm_medium=organic&utm_campaign=post-4"
+  },
+  {
+   "img": "post-5.png",
+   "text": "Tap \"Given\" for a time that already has an entry and Bothbowls stops to ask you.\nIt shows when it was logged and by whom, like \"Already given at 7:42 AM by Sam\". You can cancel, or add a second entry if it really was given again. It only records. Questions about doses go to your vet. The screen in the picture uses made-up dogs.\nThe link is in the first comment. Have you two ever had to stop and ask each other?\n\n同一個時段已經記過，再按一次「Given」，Bothbowls 會先停下來問你。\n畫面會寫是誰、幾點記的，例如「7:42 AM，Sam 已經給過」。你可以取消；真的又給了一次，再確認加上去。它只負責記錄，劑量的問題要問獸醫。圖裡的狗是我們編的示範資料。\n連結放在第一則留言。你們有沒有站在廚房互相問過「給了沒」？\n\n#twodogs #seniordogs #petcare #養狗日常",
+   "first_comment": "https://ventures.designpreview.dev/bothbowls?utm_source=facebook&utm_medium=organic&utm_campaign=post-5"
+  },
+  {
+   "img": "post-6.png",
+   "text": "Two old dogs on daily medicine at your house? Try Bothbowls on the kitchen tablet this week.\nType in each medicine the way the label says, then tap when you give it. It's free while we test. It has no reminders and it lives on one device, so use it where you both pass by. Tell us where it gets in your way.\nThe link is in the first comment. What are your two called?\n\n家裡兩隻老狗每天都要吃藥？這週在廚房平板上試試 Bothbowls。\n照著標籤把藥打進去，給了就按一下。測試期間免費。它不會提醒，資料也只在那一台，所以放在你們兩個都會經過的地方。哪裡卡卡的，跟我們說。\n連結放在第一則留言。你家那兩隻叫什麼名字？\n\n#seniordogs #twodogs #dogcare #老狗照顧",
+   "first_comment": "https://ventures.designpreview.dev/bothbowls?utm_source=facebook&utm_medium=organic&utm_campaign=post-6"
+  }
+ ]
+}

@@ -62,7 +62,7 @@ footer{padding-bottom:18px;background:#fffae0}
 footer svg{display:block;width:100%;height:28px}
 footer p{margin:10px 0 0;font-size:14px;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center}
 footer p b{font:600 17px Newsreader,Georgia,serif;color:#3D2C8D}
-@media(max-width:600px){.hero .lede2{display:none}.hero{gap:14px;padding-bottom:12px}.diff th,.diff td{display:block;width:auto;border:0;padding:4px 0}.diff tr{display:block;border-bottom:1px solid #3D2C8D;padding:12px 0}.diff th{padding-top:4px}.diff tr.us{background:#3D2C8D;padding:12px 16px}.diff tr.us th,.diff tr.us td{padding:4px 0}}
+@media(max-width:600px){.hero{gap:14px;padding-bottom:12px}.diff th,.diff td{display:block;width:auto;border:0;padding:4px 0}.diff tr{display:block;border-bottom:1px solid #3D2C8D;padding:12px 0}.diff th{padding-top:4px}.diff tr.us{background:#3D2C8D;padding:12px 16px}.diff tr.us th,.diff tr.us td{padding:4px 0}}
 .bfs{overflow-x:auto;overflow-y:hidden;max-width:100%;-webkit-overflow-scrolling:touch}
 .bfs-track{display:flex;position:relative;padding:34px 0 0;min-width:100%;width:max-content}
 .bfs-day{flex:1 0 23px;min-width:23px;display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:0;margin:0;border:0;border-radius:0;background:transparent;color:#3D2C8D;font:12px/1.3 Geist,system-ui,sans-serif;text-align:center}
@@ -92,7 +92,7 @@ button.bfs-day:hover,button.bfs-day.on{background:#3D2C8D1a}
 <section class="w hero">
  <div><h1>Find the day your account runs thin.</h1></div>
  <div>
-  <p>For two-income homes where paydays land in different weeks and bills land everywhere. <span class="lede2">Enter your balance, both pay schedules and your bills. You get the lowest day of the next 60, in dollars.</span></p>
+  <p>For two-income homes where paydays land in different weeks and bills land everywhere. Enter your balance, pay and bills. Get the lowest day in the next 60.</p>
   <p style="margin-top:14px"><a class="btn" href="/betweenfridays/app">Open the calculator</a><span class="free">No account. No bank connection.</span></p>
  </div>
 </section>
@@ -115,7 +115,7 @@ button.bfs-day:hover,button.bfs-day.on{background:#3D2C8D1a}
 <section class="w shots">
  <h2>What you see after you enter your dates</h2>
  <div class="row">
-  <div class="txt"><h3>Each paycheck gets its list</h3><p>Every bill is filed under the last paycheck that lands before it. You see what that pay has to cover, what to keep for a later short one, and what is free.</p></div>
+  <div class="txt"><h3>Each paycheck gets its list</h3><p>Every bill is filed under the last paycheck that lands before it. You see what is in the account after that pay, the bills before the next one, how much to keep for later, and what is free to spend.</p></div>
   <picture><source media="(max-width:600px)" srcset="/a/betweenfridays/screen-cycle-m.png"><img style="padding:14px;box-sizing:border-box" src="/a/betweenfridays/screen-cycle.png" alt="A paycheck card listing the bills it has to cover and the amount left free" width="1662" loading="lazy"></picture>
  </div>
  <div class="row flip">
@@ -219,11 +219,17 @@ function simulate(s,move){
    cycles.push({n:n,pays:ps,income:ps.reduce(function(t,x){return t+x.amount},0),from:n+1,to:i+1<pd.length?pd[i+1]:H})});
  cycles.forEach(function(c){c.bills=bills.filter(function(x){return x.n>=c.from&&x.n<=c.to});
    c.need=c.bills.reduce(function(t,x){return t+x.amount},0)});
- /* walk backwards: how much each paycheck has to keep for later ones that cannot cover their own bills */
- var owed=0;for(var i=cycles.length-1;i>=0;i--){var c=cycles[i];c.hold=owed;var spare=c.income-c.need-owed;c.free=Math.max(0,spare);c.short=Math.max(0,-spare);owed=c.short}
  cycles=cycles.filter(function(c){return c.n===null||c.n<=END});
+ /* "free" is checked against the running balance, day by day, as far as the last card's bills reach */
+ var T=cycles[cycles.length-1].to,run=[],b2=s.balance;
+ for(var m=A;m<=T;m++){var o=0,q=0;bills.forEach(function(x){if(x.n===m)o+=x.amount});pays.forEach(function(x){if(x.n===m)q+=x.amount});var l=b2-o;b2=l+q;run.push({n:m,low:l,end:b2})}
+ cycles.forEach(function(c){var first=c.n===null?A:c.n+1,worst=null,wn=null;
+   c.have=c.n===null?s.balance:run[c.n-A].end;
+   if(c.n!==null){worst=c.have;wn=c.n}
+   for(var k=first;k<=T;k++)if(worst===null||run[k-A].low<worst){worst=run[k-A].low;wn=k}
+   c.worst=worst;c.worstDay=wn;c.free=Math.max(0,worst);c.gap=Math.max(0,c.need-c.have);c.keep=Math.max(0,c.have-c.need-c.free)});
  var paid={};bills.forEach(function(x){if(x.n<=END)paid[x.id]=(paid[x.id]||0)+1});
- return{A:A,END:END,days:days,low:low,neg:neg,cycles:cycles,paid:paid}}
+ return{A:A,END:END,T:T,days:days,low:low,neg:neg,cycles:cycles,paid:paid}}
 /* Sample household. The balance is chosen so the sample low point is $212 on any start date. */
 function sample(A){
  var fri=A+((5-parts(A).w+7)%7||7),w=function(k){return iso(A+k)};
@@ -243,9 +249,12 @@ return{dn:dn,parts:parts,dim:dim,parse:parse,iso:iso,today:today,long:long,short
 /* the two-month strip, shared by the site and the app */
 function bfStrip(el,r,opt){opt=opt||{};var B=BF,max=0,min=0;r.days.forEach(function(d){max=Math.max(max,d.end,d.low);min=Math.min(min,d.low)});
  if(max===min)max=min+1;var H=opt.height||150,zero=Math.round(H*max/(max-min));el.textContent='';el.classList.add('bfs');
- var track=document.createElement('div');track.className='bfs-track';el.appendChild(track);var lowCol;
+ var track=document.createElement('div');track.className='bfs-track';el.appendChild(track);var lowCol,cols=[];function rove(c){cols.forEach(function(x){x.tabIndex=x===c?0:-1})}
+
  r.days.forEach(function(d,i){var p=B.parts(d.n),c=document.createElement(opt.onPick?'button':'div');c.className='bfs-day';
-  if(opt.onPick){c.type='button';c.onclick=function(){opt.onPick(d,c)}}
+  if(opt.onPick){c.type='button';c.tabIndex=d===r.low?0:-1;c.onclick=function(){rove(c);opt.onPick(d,c)};
+   c.onkeydown=function(ev){var j={ArrowLeft:i-1,ArrowRight:i+1,Home:0,End:r.days.length-1}[ev.key];if(j===undefined)return;ev.preventDefault();var t=cols[Math.max(0,Math.min(r.days.length-1,j))];t.focus();t.click()}}
+  cols.push(c);
   if(p.w===5)c.className+=' fri';if(d.pays.length)c.className+=' pay';if(d===r.low){c.className+=' low';lowCol=c}if(d.low<0)c.className+=' neg';
   if(p.d===1&&i)c.className+=' first';
   c.setAttribute('aria-label',B.long(d.n)+': lowest '+B.money(d.low)+(d.pays.length?', payday':'')+(d.bills.length?', '+d.bills.length+' bill'+(d.bills.length>1?'s':''):''));

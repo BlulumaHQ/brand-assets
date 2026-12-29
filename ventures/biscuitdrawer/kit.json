@@ -1,6 +1,6 @@
 {
  "what_zh": "幫爸媽七十幾歲的子女記下每份重要文件放在哪裡的一頁清單，不存文件也不存號碼。",
- "tagline": "Know where the papers are before the call.",
+ "tagline": "Know where the papers are.",
  "category": "Software, Product/service",
  "bio": "One page for your parents' papers: where each one is and who to call. Free while we test.",
  "about": "Biscuit Drawer is a one-page \"where is it\" sheet for the grown child of parents in their 70s. Note where each paper is, who has a copy, who to call and any renewal date. No documents, account numbers or passwords. It is a memory aid, not legal advice. Early test from Bluluma Design.\nBiscuit Drawer 是給爸媽七十幾歲的子女用的一頁清單：記下每份文件放哪、誰有備份、要打給誰、什麼時候到期。不存文件、帳號或密碼。這是幫忙記事的工具，不是法律意見。目前是 Bluluma Design 的早期測試。",
@@ -12,37 +12,78 @@
  "avatar": "avatar.png",
  "cover": "cover.jpg",
  "cover_check": "cover-check.jpg",
- "name_check": "查名日期 2026-12-29（用 WebSearch）。第一候選 Papertin：App Store 有 PaperTin: Bills & Warranties（apps.apple.com/app/id6821065840），同類，棄用。Biscuit Drawer：查了「\"Biscuit Drawer\" app/company/brand」、「\"Biscuit Tin\" OR \"Biscuit Drawer\" family documents」、「\"Biscuit Drawer\" facebook/google play/ltd/shop」，沒看到同名；最接近的是 Biscuiteers（餅乾禮品，類別不同）。pcc_ventures.co_name 與 pcc_projects 無相似名稱。FB 站內搜尋、Google Play 站內搜尋、網域、帳號名稱可用性、商標資料庫：未查。這是初步查名，不是商標律師檢索。\n對手（2026-12-29 查）：Trustworthy（免費方案，付費月費 10 到 40 美元、年繳，trustworthy.com/pricing）、Everplans（文件保存 app，everplans.com/what-is-everplans）、Parata（記放哪裡、一頁封面，與本產品最接近，apps.apple.com/app/id6791521863）、Alderbook（照護資料夾，49.99 美元解鎖，apps.apple.com/app/id6821496063）。客人抱怨：查不到可靠的低分評論，未查到。\n抄什麼：一頁總表、只記位置。避開什麼：要上傳掃描、要先安裝或開帳號。哪裡不同：寫給去問的子女，把空白排成下次要問的 5 題。\n擬真照片待補",
+ "name_check": "查名日期 2026-12-29（用 WebSearch）。第一候選 Papertin：App Store 有 PaperTin: Bills & Warranties（apps.apple.com/app/id6821065840），同類，棄用。Biscuit Drawer：查了「\"Biscuit Drawer\" app/company/brand」、「\"Biscuit Tin\" OR \"Biscuit Drawer\" family documents」、「\"Biscuit Drawer\" facebook/google play/ltd/shop」，沒看到同名；最接近的是 Biscuiteers（餅乾禮品，類別不同）。pcc_ventures.co_name 與 pcc_projects 無相似名稱。FB 站內搜尋、Google Play 站內搜尋、網域、帳號名稱可用性、商標資料庫：未查。這是初步查名，不是商標律師檢索。\n對手（2026-12-29 查）：Trustworthy（免費方案，付費月費 10 到 40 美元、年繳，trustworthy.com/pricing）、Everplans（文件保存 app，everplans.com/what-is-everplans）、Parata（記放哪裡、一頁封面，與本產品最接近，apps.apple.com/app/id6791521863）、Alderbook（照護資料夾，49.99 美元解鎖，apps.apple.com/app/id6821496063）。客人抱怨：查不到可靠的低分評論，未查到。\n抄什麼：一頁總表、只記位置。避開什麼：要上傳掃描、要先安裝或開帳號。哪裡不同：寫給去問的子女，把空白排成下次要問的 5 題。\n補查（2026-12-29）：SideDrawer（SideDrawer Inc.，家庭文件保存 app，現在網站主打律師、會計師、理財顧問；美國商標 SIDEDRAWER 註冊號 7015012，2023-04-04 註冊，9、42 類，有效；apps.apple.com/ca/app/sidedrawer/id1451170345、trademarkregistration.app/Trademark/Details/90482096）和 WhichDrawer（記工具和零件放哪個抽屜的 app，apps.apple.com/app/whichdrawer/id6757281867）。名字裡都有 Drawer，正式推廣前建議問商標律師。\nLogo 撞款（2026-12-29，新 logo：D 是咬過的餅乾抽屜）：圖庫 1,400 多個 logo 裡，字母 D、餅乾、咬痕、半圓等 219 個排在一起肉眼比過，沒有同款；最接近的是 DatoCMS（圓角的 D，沒有咬痕和拉手）。網搜甜甜圈店和餅乾店「咬一口的 D」沒看到同款；打開看過的圖形商標：97630431（圓餅乾咬兩口）、88386421（咬過的圓餅乾）、D2 DONUTS（方形甜甜圈加 D，已取消）、DD COOKIES（已放棄），都不像。網搜只有文字結果，沒有做以圖搜圖；99879966、88346666 的頁面沒有打開成功。咬一口的字母在甜點業常見。這是初步比對，不是商標律師檢索。\n有 AI 照片的貼文：第 1、2、3、4、5、6、7 篇；封面和這些貼文發佈時要開 AI 標示",
  "posts": [
   {
    "img": "post-1.png",
-   "text": "Next time you visit your parents, take these 5 questions with you.\nWhere are the health cards? Is there a medication list? Is there a power of attorney? Are your health care wishes written down? Is there a will?\nYou do not need all the answers in one visit. Write down where things are and save the rest for next time.\nWhich of the five could you answer today?\n\n下次回爸媽家，順口問這 5 件事。\n健保卡放哪裡？有沒有在吃的藥的清單？有沒有簽授權書？醫療上的意願有沒有寫下來？有沒有遺囑？\n不用一次問完，問到哪就記到哪，剩下的下次再問。\n這五題，你現在答得出幾題？\n\nLink in the first comment／連結放在第一則留言\n\n#AgingParents #FamilyPapers #爸媽的事 #照顧父母",
-   "first_comment": "https://ventures.designpreview.dev/biscuitdrawer?utm_source=facebook&utm_medium=organic&utm_campaign=post-1"
+   "text": "We have a new logo, and it has a bite out of it.\nLook at the D. It is a biscuit someone already got to, and the hole in the middle is the pull on a drawer. The drawer is a concept picture, made to see how the logo prints on a tin, a card and an envelope.\nHonest answers please: what did you see first, and does anything look off?\n\nLink in the first comment.\n\n我們的新 logo 出來了，D 已經被偷咬一口。\n看一下那個 D：它是一塊餅乾，中間的洞是抽屜的拉手。圖裡的抽屜是概念圖，拿來看印在鐵盒、卡片和信封上會長怎樣。\n請講真心話：你第一眼看到什麼？有沒有哪裡怪怪的？\n\n連結放在第一則留言。\n\n#NewLogo #LogoDesign #FamilyPapers #爸媽的事",
+   "first_comment": "https://ventures.designpreview.dev/biscuitdrawer?utm_source=facebook&utm_medium=organic&utm_campaign=post-1",
+   "ai_photo": true
   },
   {
    "img": "post-2.png",
-   "text": "Write down where it is. Leave the number off.\n\"Grey folder in the den\" is enough for your sister to find the will. Bank numbers, card numbers, ID numbers and passwords should stay off any sheet that sits in a drawer or on a fridge.\nWhere do your parents keep the car papers?\n\n記放在哪裡就好，號碼不要寫。\n像「書房的灰色資料夾」，家人就找得到了。銀行帳號、卡號、身分證字號、密碼，都不要寫在會放抽屜或貼冰箱的紙上。\n你爸媽的行照平常放哪裡？\n\nLink in the first comment／連結放在第一則留言\n\n#FamilyPapers #PrivacyTips #家庭整理 #爸媽的事",
-   "first_comment": "https://ventures.designpreview.dev/biscuitdrawer?utm_source=facebook&utm_medium=organic&utm_campaign=post-2"
+   "text": "Take five questions to your parents' place this weekend. This is the first one.\nThe other four: Is there an up-to-date medication list? Is there a power of attorney? Are their health care wishes written down? Is there a will?\nYou do not need every answer in one visit. Write down where things are and save the rest.\nWhich of the five could you answer today?\n\nLink in the first comment.\n\n這週末回爸媽家，帶五個問題去，第一題就是健保卡放哪裡。\n另外四題：平常吃的藥有沒有列成清單？有沒有簽授權書？醫療上的意願有沒有寫下來？有沒有遺囑？\n不用一次問完，問到哪就記到哪。\n這五題，你現在答得出幾題？\n\n連結放在第一則留言。\n\n#AgingParents #FamilyPapers #爸媽的事 #照顧父母",
+   "first_comment": "https://ventures.designpreview.dev/biscuitdrawer?utm_source=facebook&utm_medium=organic&utm_campaign=post-2",
+   "ai_photo": true
   },
   {
    "img": "post-3.png",
-   "text": "Could your whole family find the papers from one page?\nThis is the Biscuit Drawer sheet, filled in for made-up parents. Each line says where a paper is, who has a copy and who to call. The blanks are what you still need to ask.\nWhere would you keep a page like this?\n\n一張紙，家裡的人就知道東西在哪。\n這是 Biscuit Drawer 的清單，圖上的爸媽是我們虛構的範例。每一行寫東西放哪、誰有備份、要打給誰。空著的就是還要問的。\n（介面是英文）\n這張紙你會收在哪裡？\n\nLink in the first comment／連結放在第一則留言\n\n#FamilyPapers #Organizing #家庭整理 #照顧父母",
-   "first_comment": "https://ventures.designpreview.dev/biscuitdrawer?utm_source=facebook&utm_medium=organic&utm_campaign=post-3"
+   "text": "Write down where it is. Leave the number off.\n\"Will: grey folder in the den\" is enough for your sister to find the will. Bank numbers, card numbers, ID numbers and passwords should stay off any sheet that sits in a drawer or on a fridge.\nWhere do your parents keep the car papers?\n\nLink in the first comment.\n\n寫放在哪裡就好，號碼不要寫。\n「遺囑：書房的灰色資料夾」，家人這樣就找得到了。銀行帳號、卡號、身分證字號、密碼，都不要寫在會放抽屜或貼冰箱的紙上。\n你爸媽的行照平常放哪裡？\n\n連結放在第一則留言。\n\n#FamilyPapers #PrivacyTips #家庭整理 #爸媽的事",
+   "first_comment": "https://ventures.designpreview.dev/biscuitdrawer?utm_source=facebook&utm_medium=organic&utm_campaign=post-3",
+   "ai_photo": true
   },
   {
    "img": "post-4.png",
-   "text": "If the hospital called about your mom tonight, could you find these four?\nHealth cards, medication list, power of attorney if there is one, and a spare key.\nAsk on a quiet day, when nobody is in a hurry.\nWhich one would be hardest for you to find?\n\n如果今晚醫院打來，這四樣你找得到嗎？\n健保卡、平常吃的藥的清單、授權書（如果有簽的話）、家裡的備用鑰匙。\n趁大家都沒事的時候問，比較問得出來。\n哪一樣你最沒把握？\n\nLink in the first comment／連結放在第一則留言\n\n#AgingParents #EmergencyPrep #照顧父母 #爸媽的事",
-   "first_comment": "https://ventures.designpreview.dev/biscuitdrawer?utm_source=facebook&utm_medium=organic&utm_campaign=post-4"
+   "text": "One page, so the whole family can find things.\nThis is the real Biscuit Drawer sheet, filled in for made-up parents. Each line says where a paper is, who has a copy and who to call. \"Don't know yet\" is what you still need to ask.\nWhere would you keep a page like this?\n\nLink in the first comment.\n\n一張紙，全家都知道東西在哪。\n這是 Biscuit Drawer 真的印出來的清單，上面的爸媽是我們虛構的。每一行寫東西放哪、誰有備份、要打給誰。寫著 Don't know yet 的，就是還要問的。（介面是英文）\n這張紙你會收在哪裡？\n\n連結放在第一則留言。\n\n#FamilyPapers #Organizing #家庭整理 #照顧父母",
+   "first_comment": "https://ventures.designpreview.dev/biscuitdrawer?utm_source=facebook&utm_medium=organic&utm_campaign=post-4",
+   "ai_photo": true
   },
   {
    "img": "post-5.png",
-   "text": "We are testing a smaller idea for family paperwork.\nWe looked at what is out there. Several well-known services are built to store your documents. Ours stores none. It only notes where each paper is, so you can start after one phone call with Mom.\nWe do not know yet if that is enough.\nWould you rather upload copies, or just know where the originals are?\n\n我們在試一個比較小的做法。\n查了現有的工具，幾個比較有名的服務是讓你把文件存上去。我們做的這個不存任何文件，只記每樣東西放在哪，跟媽媽講一通電話就能開始填。\n這樣夠不夠用，我們還不知道。\n你會想把文件掃描上傳，還是知道正本在哪就好？\n\nLink in the first comment／連結放在第一則留言\n\n#BuildingInPublic #FamilyPapers #家庭整理",
-   "first_comment": "https://ventures.designpreview.dev/biscuitdrawer?utm_source=facebook&utm_medium=organic&utm_campaign=post-5"
+   "text": "If the hospital called about your mom tonight, could you find these four?\nHealth cards, medication list, power of attorney if there is one, and a spare key.\nAsk on a quiet day, when nobody is in a hurry.\nWhich one would be hardest for you to find?\n\nLink in the first comment.\n\n如果今晚醫院打來，這四樣你找得到嗎？\n健保卡、平常吃的藥的清單、授權書（如果有簽的話）、家裡的備用鑰匙。\n趁大家都沒事的時候問，比較問得出來。\n哪一樣你最沒把握？\n\n連結放在第一則留言。\n\n#AgingParents #EmergencyPrep #照顧父母 #爸媽的事",
+   "first_comment": "https://ventures.designpreview.dev/biscuitdrawer?utm_source=facebook&utm_medium=organic&utm_campaign=post-5",
+   "ai_photo": true
   },
   {
    "img": "post-6.png",
-   "text": "Start one sheet for your parents this week.\n18 things are already listed. Mark what you know, and Biscuit Drawer gives you the next five questions to ask. It is free while we test, and your sheet stays in your own browser.\nWho in your family would get the call?\n\n這週幫爸媽開一張清單吧。\n18 樣常見的東西已經幫你列好，知道的先勾，不知道的它會排成下次要問的 5 題。測試期間免費，填的內容只存在你自己的瀏覽器。（介面是英文）\n你們家如果有事，電話會先打給誰？\n\nLink in the first comment／連結放在第一則留言\n\n#FamilyPapers #AgingParents #爸媽的事 #照顧父母",
-   "first_comment": "https://ventures.designpreview.dev/biscuitdrawer?utm_source=facebook&utm_medium=organic&utm_campaign=post-6"
+   "text": "We are testing a smaller idea for family paperwork.\nWe looked at what is out there. Several well-known services are built to store your documents. Ours stores none. It only notes where each paper is, so you can start after one phone call with Mom.\nWe do not know yet if that is enough.\nWould you rather upload copies, or just know where the originals are?\n\nLink in the first comment.\n\n我們在試一個比較小的做法。\n查了現有的工具，幾個比較有名的服務是讓你把文件存上去。我們這個不存任何文件，只記每樣東西放在哪，跟媽媽講一通電話就能開始填。\n這樣夠不夠用，我們還不知道。\n你會想把文件掃描上傳，還是知道正本在哪就好？\n\n連結放在第一則留言。\n\n#BuildingInPublic #FamilyPapers #家庭整理",
+   "first_comment": "https://ventures.designpreview.dev/biscuitdrawer?utm_source=facebook&utm_medium=organic&utm_campaign=post-6",
+   "ai_photo": true
+  },
+  {
+   "img": "post-7.png",
+   "text": "Pick one paper this Sunday and ask where it lives.\n18 things are already listed. Mark what you know, and Biscuit Drawer gives you the next five questions to ask. It is free while we test, and your sheet stays in your own browser.\nWho in your family would get the call?\n\nLink in the first comment.\n\n這個星期天，先問一樣就好。\n18 樣常見的東西已經幫你列好，知道的先勾，不知道的它會排成下次要問的 5 題。測試期間免費，填的內容只存在你自己的瀏覽器。（介面是英文）\n你們家如果有事，電話會先打給誰？\n\n連結放在第一則留言。\n\n#FamilyPapers #AgingParents #爸媽的事 #照顧父母",
+   "first_comment": "https://ventures.designpreview.dev/biscuitdrawer?utm_source=facebook&utm_medium=organic&utm_campaign=post-7",
+   "ai_photo": true
   }
- ]
+ ],
+ "logos": [
+  {
+   "label": "主要 logo",
+   "file": "logo.svg"
+  },
+  {
+   "label": "直排（盒蓋標籤）",
+   "file": "logo-stacked.svg"
+  },
+  {
+   "label": "加 tagline",
+   "file": "logo-tagline.svg"
+  },
+  {
+   "label": "單色",
+   "file": "logo-mono.svg"
+  },
+  {
+   "label": "深色底",
+   "file": "logo-white.svg",
+   "bg": "#1D3F8C"
+  }
+ ],
+ "tagline_zh": "文件放哪，一張紙就知道。",
+ "logo_story": "D 是一塊被咬了一口的餅乾，中間半圓的洞是抽屜的拉手：很多人家的餅乾盒裡，裝的都不是餅乾。",
+ "style_zh": "像老鐵盒上的印刷：寶藍鐵皮、餅乾色細圈、有刮痕的白字，配上拉開的舊木抽屜、鑰匙和舊眼鏡；要寫的東西用打字機打在索引卡上。",
+ "brand": "brand.png",
+ "wall": "wall.jpg",
+ "logo_review": "第 3 輪過關，選 cand-8（D 就是咬過的餅乾抽屜）。分數順序：點子/簡單/工藝/好記/小尺寸/圖字關係，兩位沒參與製作的評審盲評。\n第 1 輪沒過：cand-1 咬過的一頁（評審七 6/8/7/6/8/6、評審八 5/8/7/5/6/6）；cand-2 餅乾撥號盤電話（評審七 8/6/7/9/6/8、評審八 8/7/8/9/6/8，好記，但沒有抽屜、小尺寸會糊）；cand-3 餅乾加抽屜的 B（評審七 8/7/7/7/7/8、評審八 8/6/6/7/6/8）。\n第 2 輪沒過：cand-4 咬過的櫃子（評審九 7/7/7/7/7/6、評審十 8/7/6/7/6/6）；cand-5 餅乾把手（評審九 5/6/6/5/5/7、評審十 5/6/5/5/6/7）；cand-6 餅乾那一層（評審九 8/6/7/8/6/8、評審十 7/5/6/7/5/8）。\n第 3 輪：cand-8 評審十一 8/8/7/8/8/8、評審十二 8/7/7/8/8/8，過關；cand-7 名字在兩層抽屜裡（評審十一 6/5/6/6/5/7、評審十二 6/5/6/6/4/6）和 cand-9 拉開的抽屜（評審十一 7/6/5/7/6/7、評審十二 7/6/6/7/6/6）沒過。同板門檻 6 個平均：評審十一 5.97、評審十二 6.25。\n評審十一看到「胖襯線字，D 是被咬的餅乾」，第二眼「D 的半圓洞是抽屜拉手」；評審十二看到「胖襯線藍字，D 是咬一口的餅乾」，第二眼「D 的字腔是抽屜拉手」。\n最弱：餅乾色的 D 在淺色底上比藍字輕，小尺寸可能先讀到 rawer，所以網站頁首和多數場景用寶藍底反白版。延伸版沒有另外盲評。"
 }

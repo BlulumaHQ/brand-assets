@@ -2641,7 +2641,7 @@ var DEMOKEYS=['name','ssid','pass','guide','list','review'];
 function isDemoPlace(p){return DEMOKEYS.some(function(k){return p[k]===DEMO[k]})}
 function clearDemo(p){var r=copy(p),b=blank();DEMOKEYS.forEach(function(k){if(p[k]===DEMO[k])r[k]=b[k]});if(p.list===DEMO.list&&p.time===DEMO.time)r.time='';return r}
 function leftovers(){var p=state.places[state.cur],on={};current.forEach(function(c){if(c.body)on[c.id]=1});
- return [on.guide&&p.guide.trim()===DEMO.guide&&'house guide link',on.checkout&&p.list===DEMO.list&&'check-out list',on.review&&p.review.trim()===DEMO.review&&'review link'].filter(Boolean)}
+ return [on.wifi&&(p.ssid===DEMO.ssid||(p.sec!=='nopass'&&p.pass===DEMO.pass))&&'Wi-Fi name or password',on.guide&&p.guide.trim()===DEMO.guide&&'house guide link',on.checkout&&p.list===DEMO.list&&'check-out list',on.review&&p.review.trim()===DEMO.review&&'review link'].filter(Boolean)}
 $('f').addEventListener('submit',function(e){e.preventDefault()});
 FIELDS.forEach(function(k){var h=function(){var e=$(k),p=state.places[state.cur];p[k]=e.type==='checkbox'?e.checked:e.value;save();render();
  if(k==='name'){var b=$('tabs').children[state.cur];b.textContent=p.name.trim()||'Place '+(state.cur+1)}$('clear').hidden=!state.places.some(isDemoPlace)};

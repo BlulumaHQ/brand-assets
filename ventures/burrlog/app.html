@@ -1,8 +1,17 @@
-<style>@import url('https://fonts.googleapis.com/css2?family=Gabarito:wght@500;700;800&family=Gantari:wght@400;500;700&display=swap');
+<style>@import url('https://fonts.googleapis.com/css2?family=Gantari:wght@400;500;600;700&family=Host+Grotesk:wght@400;500;600&family=Martian+Mono:wght@400;500&display=swap');
+@font-face{font-family:BLHost;src:url(/a/burrlog/fonts/host-grotesk-400.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:BLHost;src:url(/a/burrlog/fonts/host-grotesk-500.woff2) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:BLHost;src:url(/a/burrlog/fonts/host-grotesk-600.woff2) format('woff2');font-weight:600;font-display:swap}
+@font-face{font-family:BLMono;src:url(/a/burrlog/fonts/martian-mono-400.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:BLMono;src:url(/a/burrlog/fonts/martian-mono-500.woff2) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:BLText;src:url(/a/burrlog/fonts/gantari-400.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:BLText;src:url(/a/burrlog/fonts/gantari-500.woff2) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:BLText;src:url(/a/burrlog/fonts/gantari-600.woff2) format('woff2');font-weight:600;font-display:swap}
+@font-face{font-family:BLText;src:url(/a/burrlog/fonts/gantari-700.woff2) format('woff2');font-weight:700;font-display:swap}
 :root{--por:#F1F4F3;--cob:#1D46C2;--ink:#14203B;--line:#C9D2D6;--mut:#4A556E;--red:#B3261E;--amb:#8A5300;--ok:#1D46C2;--white:#fff}
 *{box-sizing:border-box}
-body{margin:0;background:var(--por);color:var(--ink);font:16px/1.45 Gantari,'Segoe UI',Arial,sans-serif}
-h1,h2,h3,.disp{font-family:Gabarito,'Trebuchet MS',Arial,sans-serif;line-height:1.08;margin:0}
+body{margin:0;background:var(--por);color:var(--ink);font:16px/1.45 BLText,Gantari,'Segoe UI',Arial,sans-serif}
+h1,h2,h3,.disp{font-family:BLHost,'Host Grotesk','Segoe UI',Arial,sans-serif;line-height:1.08;margin:0}
 a{color:var(--cob)}
 button,input,select,textarea{font:inherit;color:inherit}
 button{min-height:44px;border:2px solid var(--ink);background:transparent;border-radius:8px;padding:8px 16px;font-weight:700;cursor:pointer}
@@ -25,7 +34,7 @@ header.top a.logo svg{display:block;width:100%;height:auto}
 .stage{position:relative;width:100%;max-width:900px;margin:0 auto}
 .stage>svg{display:block;width:100%;height:auto}
 .hot{position:absolute;width:52px;height:52px;min-height:0;margin:-26px 0 0 -26px;padding:0;border:0;border-radius:50%;background:conic-gradient(var(--c) calc(var(--f)*1turn),#D7DEE4 0);display:grid;place-items:center;box-shadow:0 0 0 2px var(--ink)}
-.hot i{width:38px;height:38px;border-radius:50%;background:#fff;display:grid;place-items:center;font:800 15px/1 Gabarito,Arial,sans-serif;font-style:normal;color:var(--ink)}
+.hot i{width:38px;height:38px;border-radius:50%;background:#fff;display:grid;place-items:center;font:600 15px/1 BLHost,'Host Grotesk','Segoe UI',Arial,sans-serif;font-style:normal;color:var(--ink)}
 .hot.over{background:var(--red)}.hot.over i{background:var(--red);color:#fff;box-shadow:inset 0 0 0 2px #fff}
 .hot.today{background:var(--amb)}.hot.today i{background:#FFE7AE}
 .hot.sel{box-shadow:0 0 0 3px #fff,0 0 0 7px var(--ink);z-index:2}
@@ -33,7 +42,7 @@ header.top a.logo svg{display:block;width:100%;height:auto}
 .legend{font-size:13px;color:var(--mut);margin:14px 0 0;text-align:center}
 #selline{font-size:16px;color:var(--ink);border-top:2px solid var(--ink);padding-top:8px}#selline+.hint{margin-top:2px}
 .side{border-left:2px solid var(--ink);padding:20px 0 20px 22px;min-width:0}
-.side h1{font-size:34px;font-weight:800;margin-bottom:4px}
+.side h1{font-size:30px;font-weight:500;margin-bottom:4px}
 .side .sub{color:var(--mut);margin:0 0 14px}
 #detail h2{font-size:22px;margin:0 0 10px}
 .task{border-top:1.5px solid var(--line);padding:12px 0}
@@ -48,7 +57,7 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .err{color:var(--red);font-weight:700;font-size:14px;margin:6px 0}
 nav.tabs{display:flex;flex-wrap:wrap;gap:0;border-bottom:2px solid var(--ink)}
-nav.tabs button{border:0;border-radius:0;border-bottom:4px solid transparent;font-family:Gabarito,Arial,sans-serif;font-size:17px;white-space:nowrap}
+nav.tabs button{border:0;border-radius:0;border-bottom:4px solid transparent;font-family:BLHost,'Host Grotesk','Segoe UI',Arial,sans-serif;font-size:17px;white-space:nowrap}
 nav.tabs button[aria-selected=true]{border-bottom-color:var(--cob);color:var(--cob)}
 .panel{padding:20px 0 30px}
 .panel h2{font-size:24px;margin-bottom:10px}
@@ -62,7 +71,7 @@ td input{min-width:88px}
 .scroll{overflow-x:auto}
 .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}
 fieldset{border:0;border-top:2px solid var(--ink);padding:12px 0;margin:14px 0 0}
-legend{font:700 18px Gabarito,Arial,sans-serif;padding:0 8px 0 0}
+legend{font:500 18px BLHost,'Host Grotesk','Segoe UI',Arial,sans-serif;padding:0 8px 0 0}
 #toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:10px;padding:8px 10px 8px 16px;display:none;gap:14px;align-items:center;z-index:9;width:max-content;max-width:calc(100vw - 24px)}
 #toast button{border-color:#fff;color:#fff}
 .feedback{max-width:520px}
@@ -74,56 +83,57 @@ legend{font:700 18px Gabarito,Arial,sans-serif;padding:0 8px 0 0}
 @media(max-width:900px){.front{grid-template-columns:1fr}.side{border-left:0;border-top:2px solid var(--ink);padding:16px 0}.stagecol{padding:12px 0 8px}.stage{margin:0 -12px;width:auto;max-width:none}.hot{width:44px;height:44px;margin:-22px 0 0 -22px;background:none!important;box-shadow:none!important}.hot:before{content:"";position:absolute;inset:6px;border-radius:50%;background:conic-gradient(var(--c,#1D46C2) calc(var(--f)*1turn),#D7DEE4 0);box-shadow:0 0 0 1.5px var(--ink)}.hot.over:before{background:#B3261E}.hot.today:before{background:#8A5300}.hot.sel:before{box-shadow:0 0 0 2px #fff,0 0 0 4.5px var(--ink)}.hot i{position:relative;width:26px;height:26px;font-size:12px;letter-spacing:-.2px}.hot.over i{box-shadow:none}.hot span{display:none}.side h1{font-size:28px}.cols{grid-template-columns:1fr}.hide-s{display:none}header.top a.logo{width:120px}nav.tabs button{padding:8px 11px;font-size:16px}}
 @media(max-width:600px){table.parts thead{display:none}table.parts,table.parts tbody,table.parts tr,table.parts td{display:block;width:100%}table.parts tr{border-top:2px solid var(--ink);padding:10px 0}table.parts td{border:0;padding:3px 0}table.parts td[data-l]:not([data-l=""]):before{content:attr(data-l);display:block;font-size:13px;color:var(--mut)}table.parts td[data-l=""]{display:none}}
 @media print{@page{margin:12mm}body{background:#fff}body *{visibility:hidden}#app,#toast,#notice{display:none!important}#wall{display:block;position:absolute;left:0;top:0;width:100%}#wall,#wall *{visibility:visible}#wall table{font-size:13px}#wall th,#wall td{border:1px solid #555;padding:6px}#wall td.box{width:52px}}
+h1,h2,h3,legend{font-weight:500}.tag,.legend.hint,th{font-family:BLMono,'Martian Mono',Consolas,monospace;font-size:12px;font-weight:400}
 </style>
 <div id="app">
 <div id="notice" role="alert"></div>
 <div class="wrap">
-<header class="top"><a class="logo" href="/burrlog" aria-label="Burrlog home"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="-8 -8 354 141"><g fill="#1D46C2" transform="translate(-12 0)"><path d="M12 7C12 2.5 16 0 22 0S32 2.5 32 7L29 31Q28.6 34 25.5 34H18.5Q15.4 34 15 31Z"/><path d="M17.5 33H26.5V45H30V72H14V45H17.5Z"/><path fill-rule="evenodd" d="M46 40A32 32 0 1 1 46 104A32 32 0 1 1 46 40ZM46 56A16 16 0 1 0 46 88A16 16 0 1 0 46 56Z"/></g><g fill="#14203B" transform="translate(71 102.7)"><path d="M21.7 1.3Q16.3 1.3 12.85 -0.3Q9.4 -1.9 7.5 -4.65Q5.6 -7.4 4.85 -11.05Q4.1 -14.7 4.1 -18.9V-49H20.3V-20.7Q20.3 -17 21.75 -15.75Q23.2 -14.5 25.5 -14.5Q27.3 -14.5 29.05 -15.1Q30.8 -15.7 32.55 -16.9Q34.3 -18.1 36 -20L39.4 -12H34.4V-49H50.7V0H38.7L35.4 -10.1L41.3 -9.4Q38.9 -6.7 35.8 -4.25Q32.7 -1.8 29.15 -0.25Q25.6 1.3 21.7 1.3Z M71.8 -49 76 -35.3V0H59.8V-49ZM72.2 -25.8 69.6 -26.9V-39.7L70.6 -40.8Q71.8 -42.6 74.15 -44.8Q76.5 -47 79.55 -48.65Q82.6 -50.3 85.9 -50.3Q87.5 -50.3 88.8 -50.05Q90.1 -49.8 90.8 -49.3V-34.5H87.5Q81.3 -34.5 77.45 -32.45Q73.6 -30.4 72.2 -25.8Z M108.8 -49 113 -35.3V0H96.8V-49ZM109.2 -25.8 106.6 -26.9V-39.7L107.6 -40.8Q108.8 -42.6 111.15 -44.8Q113.5 -47 116.55 -48.65Q119.6 -50.3 122.9 -50.3Q124.5 -50.3 125.8 -50.05Q127.1 -49.8 127.8 -49.3V-34.5H124.5Q118.3 -34.5 114.45 -32.45Q110.6 -30.4 109.2 -25.8Z M131.6 -68.1H152.1L149.9 -52V-21.1Q149.9 -17.3 151.15 -16.25Q152.4 -15.2 154.6 -15.2V0.1Q153.7 0.3 152.05 0.4Q150.4 0.5 149.1 0.5Q145.1 0.5 141.6 -1.05Q138.1 -2.6 135.95 -6.1Q133.8 -9.6 133.8 -15.4V-52Z M238.6 20.1Q234.7 20.1 230.55 18.9Q226.4 17.7 222.85 14.95Q219.3 12.2 217.1 7.5L216.2 5.7L227.7 0Q230.1 3.7 232.55 5.3Q235 6.9 238.8 6.9Q242.9 6.9 245.55 4.25Q248.2 1.6 248.2 -3.7V-17.8H249.2V-35.7H248.2L252.4 -49H264.4V-7.3Q264.4 1.4 261.4 7.5Q258.4 13.6 252.65 16.85Q246.9 20.1 238.6 20.1ZM236.4 -2.5Q229.9 -2.5 224.8 -5.55Q219.7 -8.6 216.8 -14Q213.9 -19.4 213.9 -26.3Q213.9 -33.2 216.75 -38.65Q219.6 -44.1 224.6 -47.2Q229.6 -50.3 236.1 -50.3Q242.1 -50.3 246.6 -47.25Q251.1 -44.2 253.65 -38.85Q256.2 -33.5 256.2 -26.3Q256.2 -18.8 253.75 -13.45Q251.3 -8.1 246.85 -5.3Q242.4 -2.5 236.4 -2.5ZM239.7 -16.7Q243.7 -16.7 246.35 -19.45Q249 -22.2 249 -26.3Q249 -30.6 246.35 -33.35Q243.7 -36.1 239.7 -36.1Q235.6 -36.1 232.95 -33.35Q230.3 -30.6 230.3 -26.3Q230.3 -22.2 232.95 -19.45Q235.6 -16.7 239.7 -16.7Z"/><path fill-rule="evenodd" d="M184.2 -50.3A25.8 25.8 0 1 1 184.2 1.3000000000000007A25.8 25.8 0 1 1 184.2 -50.3ZM184.2 -35.5A11 11 0 1 0 184.2 -13.5A11 11 0 1 0 184.2 -35.5Z"/></g></svg></a>
+<header class="top"><a class="logo" href="/burrlog" aria-label="Burrlog home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 824.28 240.00" aria-hidden="true"><path fill="#14203B" d="M64 0C89 0 102 14 100 37L88 114Q86.5 124 77 124V139H51V124Q41.5 124 40 114L28 37C26 14 39 0 64 0Z"/><path fill="#1D46C2" d="M22.62 211H7C3.13 211 0 207.87 0 204V188C0 184.13 3.13 181 7 181H22.62C28.76 164.08 44.97 152 64 152C83.03 152 99.24 164.08 105.38 181H121C124.87 181 128 184.13 128 188V204C128 207.87 124.87 211 121 211H105.38C99.24 227.92 83.03 240 64 240C44.97 240 28.76 227.92 22.62 211Z"/><path fill="#14203B" d="M182.89 50H188.67C193.89 50 198.88 52.16 202.45 55.97C206.02 59.78 207.86 64.9 207.52 70.11L205.72 97.94Q209.71 93.35 214.98 90.8Q221.58 87.6 230.58 87.6Q244.78 87.6 254.88 93.8Q264.98 100 270.38 111.7Q273.62 118.72 274.92 127.5Q275.78 133.36 275.78 140Q275.78 156.4 270.38 168.2Q264.98 180 254.88 186.2Q244.78 192.4 230.58 192.4Q221.38 192.4 214.58 188.9Q208.63 185.84 204.36 180.25Q204.07 179.86 203.78 179.46Q203.48 179.04 203.18 178.6L201.98 190H167.78V128L164.04 70.11C163.7 64.9 165.54 59.78 169.11 55.97C172.68 52.16 177.67 50 182.89 50ZM207.6 127.5Q206.7 128.7 205.98 130.1Q203.78 134.4 203.78 140Q203.78 145.6 205.98 149.9Q208.18 154.2 212.08 156.7Q215.98 159.2 220.98 159.2Q225.98 159.2 229.78 156.7Q233.58 154.2 235.88 149.9Q238.18 145.6 238.18 140Q238.18 134.4 235.98 130.1Q235.26 128.7 234.38 127.5Q232.54 125.02 229.98 123.4Q226.18 121 221.18 121Q216.18 121 212.18 123.4Q209.48 125.02 207.6 127.5Z"/><path fill="#14203B" d="M318.78 192.4Q306.58 192.4 298.58 187.5Q290.58 182.6 286.68 172.6Q282.78 162.6 282.78 147.2V90H318.78V141.2Q318.78 146.8 320.08 150.6Q321.38 154.4 323.88 156.4Q326.38 158.4 330.18 158.6Q337.78 158.8 341.58 155Q345.38 151.2 345.38 143.2V90H381.38V190H347.38L345.98 177.8Q341.18 184.8 334.18 188.6Q327.18 192.4 318.78 192.4Z"/><path fill="#14203B" d="M390.38 190V90H426.38V108.8Q432.78 99.4 442.28 94.5Q451.78 89.6 461.78 89.6V124.8Q452.38 124.8 444.28 126.5Q436.18 128.2 431.28 131.6Q426.38 135 426.38 139.8V190H390.38Z"/><path fill="#14203B" d="M467.78 190V90H503.78V108.8Q510.18 99.4 519.68 94.5Q529.18 89.6 539.18 89.6V124.8Q529.78 124.8 521.68 126.5Q513.58 128.2 508.68 131.6Q503.78 135 503.78 139.8V190H467.78Z"/><path fill="#14203B" d="M546.19 69.57C546.01 64.45 547.91 59.47 551.48 55.78C555.04 52.08 559.94 50 565.07 50H571.98C577.11 50 582.02 52.08 585.58 55.78C589.14 59.47 591.05 64.45 590.86 69.57L586.63 187.11C586.57 188.72 585.25 190 583.63 190H553.42C551.81 190 550.48 188.72 550.42 187.11L546.19 69.57Z"/><path fill="#14203B" d="M653.48 192.4Q637.48 192.4 625.18 185.7Q612.88 179 605.88 167.2Q598.88 155.4 598.88 140Q598.88 124.6 605.78 112.8Q612.68 101 624.98 94.3Q637.28 87.6 653.08 87.6Q669.08 87.6 681.38 94.3Q693.68 101 700.58 112.8Q707.48 124.6 707.48 140Q707.48 155.4 700.58 167.2Q693.68 179 681.48 185.7Q669.28 192.4 653.48 192.4ZM653.48 159.2Q658.48 159.2 662.28 156.7Q666.08 154.2 668.28 149.9Q670.48 145.6 670.48 140Q670.48 134.4 668.28 130.1Q666.08 125.8 662.18 123.3Q658.28 120.8 653.08 120.8Q648.08 120.8 644.18 123.3Q640.28 125.8 638.08 130.1Q635.88 134.4 635.88 140Q635.88 145.6 638.08 149.9Q640.28 154.2 644.28 156.7Q648.28 159.2 653.48 159.2Z"/><path fill="#14203B" d="M768.88 232.8Q755.88 232.8 746.38 231.4Q736.88 230 730.28 227.3Q723.68 224.6 718.88 220.8L733.08 192.2Q736.28 193.8 740.58 195.9Q744.88 198 751.28 199.6Q757.68 201.2 767.08 201.2Q773.28 201.2 778.08 198.8Q782.88 196.4 785.58 191.6Q788.28 186.8 788.28 179.6V170.8Q783.68 177.6 776.38 181.4Q769.08 185.2 759.68 185.2Q745.48 185.2 735.38 179.7Q725.28 174.2 719.88 163.9Q714.48 153.6 714.48 139.2Q714.48 123 719.88 111.5Q725.28 100 735.38 93.8Q745.48 87.6 759.68 87.6Q769.08 87.6 776.38 91.9Q783.68 96.2 788.28 104.4V90H824.28V178Q824.28 194.6 817.98 207Q811.68 219.4 799.38 226.1Q787.08 232.8 768.88 232.8ZM770.68 155.4Q775.68 155.4 779.18 153.1Q782.68 150.8 784.58 146.8Q786.48 142.8 786.48 137.8Q786.48 132.4 784.48 128.4Q782.48 124.4 778.98 122.2Q775.48 120 770.48 120Q765.68 120 762.08 122.2Q758.48 124.4 756.48 128.4Q754.48 132.4 754.28 137.8Q754.48 142.8 756.48 146.8Q758.48 150.8 762.18 153.1Q765.88 155.4 770.68 155.4Z"/></svg></a>
 <div class="topr"><span class="tag" id="sampletag">Sample data</span><button class="quiet" id="clear">Clear sample data</button></div></header>
 <main>
 <section class="front">
 <div class="stagecol"><div class="stage" id="stage">
 <svg viewBox="0 0 1000 640" role="img" aria-label="Front view of a two-group espresso machine with two grinders and a water filter">
-<rect x="0" y="520" width="1000" height="14" fill="#14203B"/>
-<path d="M205 590H250V548H300" fill="none" stroke="#14203B" stroke-width="10"/>
-<g stroke="#14203B" stroke-width="4"><rect x="140" y="540" width="70" height="20" rx="4" fill="#14203B"/><rect x="146" y="560" width="58" height="74" rx="14" fill="#FFFFFF"/><rect x="146" y="588" width="58" height="22" fill="#1D46C2"/></g>
-<g stroke="#14203B" stroke-width="4" stroke-linejoin="round">
-<path fill="#FFFFFF" d="M42 60H158L132 180H68Z"/><path fill="#14203B" d="M36 46H164V62H36Z"/>
-<path fill="#8A5A34" stroke="none" d="M58 118H142L130 176H70Z"/>
-<rect x="60" y="180" width="80" height="34" fill="#14203B"/>
-<path fill="#1D46C2" d="M42 214H158V500H42Z"/>
-<rect x="72" y="300" width="56" height="78" rx="10" fill="#14203B"/><path fill="#F1F4F3" d="M86 378H114L108 398H92Z"/>
-<rect x="30" y="500" width="140" height="20" rx="4" fill="#14203B"/></g>
-<rect x="50" y="430" width="100" height="30" rx="4" fill="#F1F4F3"/><text id="g1name" x="100" y="450" text-anchor="middle" font-family="Gantari,Arial" font-size="14" font-weight="700" fill="#14203B">Grinder</text><g stroke="#14203B" stroke-width="4" stroke-linejoin="round">
-<path fill="#FFFFFF" d="M842 60H958L932 180H868Z"/><path fill="#14203B" d="M836 46H964V62H836Z"/>
-<path fill="#8A5A34" stroke="none" d="M858 118H942L930 176H870Z"/>
-<rect x="860" y="180" width="80" height="34" fill="#14203B"/>
-<path fill="#1D46C2" d="M842 214H958V500H842Z"/>
-<rect x="872" y="300" width="56" height="78" rx="10" fill="#14203B"/><path fill="#F1F4F3" d="M886 378H914L908 398H892Z"/>
-<rect x="830" y="500" width="140" height="20" rx="4" fill="#14203B"/></g>
-<rect x="850" y="430" width="100" height="30" rx="4" fill="#F1F4F3"/><text id="g2name" x="900" y="450" text-anchor="middle" font-family="Gantari,Arial" font-size="14" font-weight="700" fill="#14203B">Grinder</text>
-<g stroke="#14203B" stroke-width="4" stroke-linejoin="round">
+<rect x="0" y="520" width="1000" height="14" fill="#1D46C2"/>
+<path d="M205 590H250V548H300" fill="none" stroke="#1D46C2" stroke-width="10"/>
+<g stroke="#1D46C2" stroke-width="4"><rect x="140" y="540" width="70" height="20" rx="4" fill="#FFFFFF"/><rect x="146" y="560" width="58" height="74" rx="14" fill="#FFFFFF"/><rect x="146" y="588" width="58" height="22" fill="#FFFFFF"/></g>
+<g stroke="#1D46C2" stroke-width="4" stroke-linejoin="round">
+<path fill="#FFFFFF" d="M42 60H158L132 180H68Z"/><path fill="#FFFFFF" d="M36 46H164V62H36Z"/>
+<path fill="#D3DCF4" stroke="none" d="M58 118H142L130 176H70Z"/>
+<rect x="60" y="180" width="80" height="34" fill="#FFFFFF"/>
+<path fill="#FFFFFF" d="M42 214H158V500H42Z"/>
+<rect x="72" y="300" width="56" height="78" rx="10" fill="#FFFFFF"/><path fill="#F1F4F3" d="M86 378H114L108 398H92Z"/>
+<rect x="30" y="500" width="140" height="20" rx="4" fill="#FFFFFF"/></g>
+<rect x="50" y="430" width="100" height="30" rx="4" fill="#F1F4F3"/><text id="g1name" x="100" y="450" text-anchor="middle" font-family="BLText,Gantari,Arial" font-size="14" font-weight="700" fill="#14203B">Grinder</text><g stroke="#1D46C2" stroke-width="4" stroke-linejoin="round">
+<path fill="#FFFFFF" d="M842 60H958L932 180H868Z"/><path fill="#FFFFFF" d="M836 46H964V62H836Z"/>
+<path fill="#D3DCF4" stroke="none" d="M858 118H942L930 176H870Z"/>
+<rect x="860" y="180" width="80" height="34" fill="#FFFFFF"/>
+<path fill="#FFFFFF" d="M842 214H958V500H842Z"/>
+<rect x="872" y="300" width="56" height="78" rx="10" fill="#FFFFFF"/><path fill="#F1F4F3" d="M886 378H914L908 398H892Z"/>
+<rect x="830" y="500" width="140" height="20" rx="4" fill="#FFFFFF"/></g>
+<rect x="850" y="430" width="100" height="30" rx="4" fill="#F1F4F3"/><text id="g2name" x="900" y="450" text-anchor="middle" font-family="BLText,Gantari,Arial" font-size="14" font-weight="700" fill="#14203B">Grinder</text>
+<g stroke="#1D46C2" stroke-width="4" stroke-linejoin="round">
 <path fill="none" d="M262 130V112H738V130"/>
 <rect x="222" y="130" width="556" height="30" rx="6" fill="#FFFFFF"/>
-<rect x="214" y="160" width="572" height="300" rx="22" fill="#1D46C2"/>
+<rect x="214" y="160" width="572" height="300" rx="22" fill="#FFFFFF"/>
 <rect x="276" y="176" width="448" height="86" rx="12" fill="#F1F4F3"/>
 <rect x="276" y="262" width="448" height="186" fill="#FFFFFF"/>
 <rect x="240" y="448" width="520" height="44" rx="8" fill="#F1F4F3"/>
-<path fill="#14203B" d="M250 492H290V520H250ZM710 492H750V520H710Z"/></g>
-<g stroke="#14203B" stroke-width="7" stroke-linecap="round"><path d="M268 456V480"/><path d="M290 456V480"/><path d="M312 456V480"/><path d="M334 456V480"/><path d="M356 456V480"/><path d="M378 456V480"/><path d="M400 456V480"/><path d="M422 456V480"/><path d="M444 456V480"/><path d="M466 456V480"/><path d="M488 456V480"/><path d="M510 456V480"/><path d="M532 456V480"/><path d="M554 456V480"/><path d="M576 456V480"/><path d="M598 456V480"/><path d="M620 456V480"/><path d="M642 456V480"/><path d="M664 456V480"/><path d="M686 456V480"/><path d="M708 456V480"/><path d="M730 456V480"/></g>
-<g fill="#FFFFFF" stroke="#14203B" stroke-width="4"><circle cx="500" cy="170" r="44"/></g>
-<path d="M500 170L474 150" stroke="#14203B" stroke-width="4" stroke-linecap="round"/>
-<g fill="#14203B"><circle cx="312" cy="205" r="9"/><circle cx="342" cy="205" r="9"/><circle cx="372" cy="205" r="9"/><circle cx="628" cy="205" r="9"/><circle cx="658" cy="205" r="9"/><circle cx="688" cy="205" r="9"/></g>
-<g stroke="#14203B" stroke-width="4" stroke-linejoin="round">
+<path fill="#FFFFFF" d="M250 492H290V520H250ZM710 492H750V520H710Z"/></g>
+<g stroke="#1D46C2" stroke-width="7" stroke-linecap="round"><path d="M268 456V480"/><path d="M290 456V480"/><path d="M312 456V480"/><path d="M334 456V480"/><path d="M356 456V480"/><path d="M378 456V480"/><path d="M400 456V480"/><path d="M422 456V480"/><path d="M444 456V480"/><path d="M466 456V480"/><path d="M488 456V480"/><path d="M510 456V480"/><path d="M532 456V480"/><path d="M554 456V480"/><path d="M576 456V480"/><path d="M598 456V480"/><path d="M620 456V480"/><path d="M642 456V480"/><path d="M664 456V480"/><path d="M686 456V480"/><path d="M708 456V480"/><path d="M730 456V480"/></g>
+<g fill="#FFFFFF" stroke="#1D46C2" stroke-width="4"><circle cx="500" cy="170" r="44"/></g>
+<path d="M500 170L474 150" stroke="#1D46C2" stroke-width="4" stroke-linecap="round"/>
+<g fill="#1D46C2"><circle cx="312" cy="205" r="9"/><circle cx="342" cy="205" r="9"/><circle cx="372" cy="205" r="9"/><circle cx="628" cy="205" r="9"/><circle cx="658" cy="205" r="9"/><circle cx="688" cy="205" r="9"/></g>
+<g stroke="#1D46C2" stroke-width="4" stroke-linejoin="round">
 <path fill="#FFFFFF" d="M308 262H412V292H308Z"/><path fill="#F1F4F3" d="M298 292H422V316H298Z"/>
-<path fill="#14203B" d="M312 316H408V326H312Z"/>
+<path fill="#FFFFFF" d="M312 316H408V326H312Z"/>
 <path fill="#FFFFFF" d="M308 326H412L400 360H320Z"/>
-<path fill="#14203B" d="M346 360H374L377 448Q360 462 343 448Z"/></g><g stroke="#14203B" stroke-width="4" stroke-linejoin="round">
+<path fill="#FFFFFF" d="M346 360H374L377 448Q360 462 343 448Z"/></g><g stroke="#1D46C2" stroke-width="4" stroke-linejoin="round">
 <path fill="#FFFFFF" d="M588 262H692V292H588Z"/><path fill="#F1F4F3" d="M578 292H702V316H578Z"/>
-<path fill="#14203B" d="M592 316H688V326H592Z"/>
+<path fill="#FFFFFF" d="M592 316H688V326H592Z"/>
 <path fill="#FFFFFF" d="M588 326H692L680 360H600Z"/>
-<path fill="#14203B" d="M626 360H654L657 448Q640 462 623 448Z"/></g>
-<g fill="none" stroke="#14203B" stroke-linecap="round"><path stroke-width="14" d="M225 270Q255 272 255 310V418"/><path stroke="#FFFFFF" stroke-width="6" d="M225 270Q255 272 255 310V418"/><path stroke-width="18" d="M255 418V432"/></g><g fill="none" stroke="#14203B" stroke-linecap="round"><path stroke-width="14" d="M775 270Q745 272 745 310V418"/><path stroke="#FFFFFF" stroke-width="6" d="M775 270Q745 272 745 310V418"/><path stroke-width="18" d="M745 418V432"/></g>
+<path fill="#FFFFFF" d="M626 360H654L657 448Q640 462 623 448Z"/></g>
+<g fill="none" stroke="#1D46C2" stroke-linecap="round"><path stroke-width="14" d="M225 270Q255 272 255 310V418"/><path stroke="#FFFFFF" stroke-width="6" d="M225 270Q255 272 255 310V418"/><path stroke-width="18" d="M255 418V432"/></g><g fill="none" stroke="#1D46C2" stroke-linecap="round"><path stroke-width="14" d="M775 270Q745 272 745 310V418"/><path stroke="#FFFFFF" stroke-width="6" d="M775 270Q745 272 745 310V418"/><path stroke-width="18" d="M745 418V432"/></g>
 </svg>
 <div id="hots"></div></div>
 <p class="legend" id="selline" aria-live="polite"></p><p class="legend hint">Tap a ring. The number is days left, and the ring shows how much is left.</p></div>

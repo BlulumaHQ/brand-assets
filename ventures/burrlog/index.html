@@ -1,164 +1,147 @@
-<style>@import url('https://fonts.googleapis.com/css2?family=Gabarito:wght@500;700;800&family=Gantari:wght@400;500;700&display=swap');
-:root{--por:#F1F4F3;--cob:#1D46C2;--ink:#14203B;--mut:#4A556E;--line:#C9D2D6}
+<style>@import url('https://fonts.googleapis.com/css2?family=Gantari:wght@400;500;600;700&family=Host+Grotesk:wght@400;500;600&family=Martian+Mono:wght@400;500&display=swap');
+@font-face{font-family:BLHost;src:url(/a/burrlog/fonts/host-grotesk-400.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:BLHost;src:url(/a/burrlog/fonts/host-grotesk-500.woff2) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:BLHost;src:url(/a/burrlog/fonts/host-grotesk-600.woff2) format('woff2');font-weight:600;font-display:swap}
+@font-face{font-family:BLMono;src:url(/a/burrlog/fonts/martian-mono-400.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:BLMono;src:url(/a/burrlog/fonts/martian-mono-500.woff2) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:BLText;src:url(/a/burrlog/fonts/gantari-400.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:BLText;src:url(/a/burrlog/fonts/gantari-500.woff2) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:BLText;src:url(/a/burrlog/fonts/gantari-600.woff2) format('woff2');font-weight:600;font-display:swap}
+@font-face{font-family:BLText;src:url(/a/burrlog/fonts/gantari-700.woff2) format('woff2');font-weight:700;font-display:swap}
+:root{--por:#F1F4F3;--cob:#1D46C2;--ink:#14203B;--mut:#46526B;--red:#B3261E;--amb:#8A5300}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;background:var(--por);color:var(--ink);font:17px/1.55 Gantari,'Segoe UI',Arial,sans-serif}
-h1,h2,h3{font-family:Gabarito,'Trebuchet MS',Arial,sans-serif;line-height:1.05;margin:0 0 14px}
-h1{font-size:58px;font-weight:800;letter-spacing:-.5px}h2{font-size:34px;font-weight:800}h3{font-size:20px}
-a{color:var(--cob)}p{margin:0 0 14px}img{max-width:100%;height:auto;display:block}
-.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
-.beta{background:var(--ink);color:#fff;text-align:center;font-size:14px;font-weight:700;padding:7px 12px}
-header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 0;border-bottom:2px solid var(--ink)}
-header .logo{width:190px}header .logo svg{display:block;width:100%;height:auto}
-.btn{display:inline-flex;align-items:center;min-height:52px;padding:10px 24px;border-radius:8px;background:var(--cob);color:#fff;text-decoration:none;font-weight:700;border:2px solid var(--cob)}
-header .lnk{font-weight:700;min-height:44px;display:inline-flex;align-items:center}
-.hero{display:grid;grid-template-columns:minmax(0,1fr) 420px;border-bottom:2px solid var(--ink)}
-.stagecol{padding:24px 24px 12px 0;align-self:center;min-width:0}
-.copy{border-left:2px solid var(--ink);padding:56px 0 40px 32px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
-.stage{position:relative}.stage>svg{display:block;width:100%;height:auto}
-.hot{position:absolute;width:50px;height:50px;margin:-25px 0 0 -25px;padding:0;border:0;border-radius:50%;background:conic-gradient(var(--c,#1D46C2) calc(var(--f)*1turn),#D7DEE4 0);display:grid;place-items:center;box-shadow:0 0 0 2px var(--ink);cursor:pointer}
-.hot i{width:36px;height:36px;border-radius:50%;background:#fff;display:grid;place-items:center;font:800 15px/1 Gabarito,Arial,sans-serif;font-style:normal;color:var(--ink)}
-.hot.over{background:#B3261E}.hot.over i{background:#B3261E;color:#fff;box-shadow:inset 0 0 0 2px #fff}
-.hot.today{background:#8A5300}.hot.today i{background:#FFE7AE}
-.hot[aria-pressed=true]{box-shadow:0 0 0 3px #fff,0 0 0 7px var(--ink);z-index:2}
-.hot:focus-visible{outline:3px solid #E6A100;outline-offset:8px}
-.readout{margin:10px 0 0;border-top:2px solid var(--ink);padding:10px 0 0;font-size:16px;min-height:62px}
-.readout b{font-family:Gabarito,Arial,sans-serif;font-size:19px}
-section.band{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px;padding:56px 0;border-bottom:2px solid var(--ink);align-items:center}
-.shot{border:2px solid var(--ink);border-radius:14px;background:var(--por);padding:14px}
-.narrow{max-width:460px;width:100%;margin:0 auto}
-dl{margin:0}dl>div{display:grid;grid-template-columns:240px 1fr;gap:20px;border-top:1.5px solid var(--line);padding:14px 0}dt{font:700 19px/1.3 Gabarito,Arial,sans-serif}dd{margin:0}
-.full{padding:56px 0;border-bottom:2px solid var(--ink)}
-details{border-top:1.5px solid var(--line)}summary{cursor:pointer;font:700 19px/1.3 Gabarito,Arial,sans-serif;padding:14px 0;min-height:52px}
-details p{max-width:70ch}
-ul{padding-left:20px}li{margin-bottom:8px}
-form{max-width:480px}label{display:block;font-weight:500;margin-bottom:10px}
-input[type=email],textarea{width:100%;min-height:48px;border:1.5px solid #8592A6;border-radius:6px;padding:10px;font:inherit;background:#fff;color:var(--ink)}
-.chk{display:flex;gap:10px;align-items:flex-start;font-size:15px}.chk.consent{min-height:48px;padding:4px 0;align-items:center;cursor:pointer}
-.chk input{width:22px;height:22px;flex:none;accent-color:var(--cob)}
-button.btn{font:inherit;font-weight:700;cursor:pointer}
+body{margin:0;background:var(--por);color:var(--ink);font:17px/1.55 BLText,Gantari,'Segoe UI',Arial,sans-serif}
+h1,h2,h3{font-family:BLHost,'Host Grotesk','Segoe UI',Arial,sans-serif;font-weight:500;letter-spacing:-.01em;line-height:1.14;margin:0 0 14px}
+h1{font-size:38px}h2{font-size:27px;max-width:26ch;text-wrap:balance}h3{font-size:19px}
+a{color:var(--cob)}p{margin:0 0 14px;max-width:62ch}img{display:block;max-width:100%;height:auto}
+.m,.run,.n,.d,th,figcaption,.beta{font-family:BLMono,'Martian Mono',Consolas,monospace;font-size:13px;line-height:1.45}
+.wrap{max-width:1280px;margin:0 auto;padding:0 28px}
+.beta{border-bottom:2px solid var(--cob);color:var(--cob);text-align:center;padding:8px 12px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 0 14px}
+header .logo{width:168px;display:block}header .logo svg{display:block;width:100%;height:auto}
+header .lnk{min-height:44px;display:inline-flex;align-items:center;font-weight:600}
+.run{display:flex;justify-content:space-between;color:var(--cob);border-top:2px solid var(--cob);padding:9px 0 0}
+.btn{display:inline-flex;align-items:center;min-height:52px;padding:10px 26px;background:var(--cob);color:#fff;text-decoration:none;font:600 17px/1.2 BLText,Gantari,'Segoe UI',Arial,sans-serif;border:2px solid var(--cob);border-radius:3px;cursor:pointer}
+.btn:hover{background:#16379A}:focus-visible{outline:3px solid #E6A100;outline-offset:3px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 356px;margin-top:8px}
+.draw{padding:26px 34px 22px 0;border-right:2px solid var(--cob)}
+.stage{position:relative}.stage>svg{display:block;width:100%;height:auto;overflow:visible}
+.p{transition:fill .15s}.p.on{fill:#C9D5F5}.p.on .nf{fill:none}.ld.on{stroke-width:4}
+.b{position:absolute;width:52px;height:52px;margin:-26px 0 0 -26px;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer}
+.b i{width:42px;height:42px;border:2px solid var(--cob);border-radius:50%;background:var(--por);color:var(--cob);display:grid;place-items:center;font:500 15px/1 BLMono,'Martian Mono',Consolas,monospace;font-style:normal}
+.b:hover i,.b[aria-pressed=true] i{background:var(--cob);color:#fff}
+.read{margin:18px 0 0;padding-top:12px;border-top:2px solid var(--cob);min-height:58px;max-width:none}.read b{font-family:BLHost,'Host Grotesk','Segoe UI',Arial,sans-serif;font-weight:500;font-size:19px}
+.side{padding:26px 0 0 28px;display:flex;flex-direction:column}.side p{margin-bottom:12px}.side .btn{align-self:flex-start;margin:4px 0 22px}
+.list{list-style:none;margin:0;padding:0}.cap{color:var(--cob);margin:0 0 6px}
+.r{width:100%;min-height:40px;display:grid;grid-template-columns:30px 1fr auto;gap:6px;align-items:center;text-align:left;border:0;border-top:1px solid #9FB0DE;background:none;color:inherit;font:500 15px/1.2 BLText,Gantari,'Segoe UI',Arial,sans-serif;padding:5px 4px;cursor:pointer}
+.side .x{margin:0}.x{display:none;padding:2px 4px 12px 40px;background:#DCE4F7;font-size:15px;line-height:1.4}.r[aria-pressed=true]+.x{display:block}.r .n{color:var(--cob)}.r .d{font-size:12px}.r.over .d{color:var(--red)}.r.today .d,.r.soon .d{color:var(--amb)}.r:hover,.r[aria-pressed=true]{background:#DCE4F7}
+section{margin-top:78px}section>.run{margin-bottom:30px}
+.spread{display:grid;grid-template-columns:1fr 1fr}.spread>div:first-child{padding-right:40px;border-right:2px solid var(--cob)}.spread>div:last-child{padding-left:40px}
+table{border-collapse:collapse;width:100%;margin-top:22px}th{white-space:nowrap;text-align:left;font-weight:400;color:var(--cob);padding:0 14px 8px 0;vertical-align:bottom}td{border-top:1px solid #9FB0DE;padding:11px 14px 11px 0;vertical-align:top}tr:last-child td{border-bottom:1px solid #9FB0DE}
+td.k{white-space:nowrap;font-family:BLMono,'Martian Mono',Consolas,monospace;font-size:14px;padding-top:14px}sup{line-height:0;font-family:BLMono,'Martian Mono',Consolas,monospace;font-size:11px}sup a{text-decoration:none;display:inline-block;line-height:1;padding:15px 14px;margin:-15px -10px -15px -8px}
+figure{margin:0}figure img{border:2px solid var(--cob);width:100%}.sw{display:none}figcaption{margin-top:9px;color:var(--cob)}
+.plate{margin-top:44px}.plate img{aspect-ratio:3.1;object-fit:cover;object-position:50% 47%}
+.sheets{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:44px;align-items:start}.sheets figure+figure{margin-top:34px}.sheets img{background:#fff}.sheets .wk{padding:20px;border:2px solid var(--cob);background:var(--por)}.sheets .wk img{border:0;background:none}.sheets .ws{padding:22px;background:#fff;border:2px solid var(--cob)}.sheets .ws img{border:0}
+.tr td:first-child{width:23%;font-family:BLHost,'Host Grotesk','Segoe UI',Arial,sans-serif;font-weight:500;font-size:18px}.tr td:nth-child(2){width:36%}
+.notes{display:grid;grid-template-columns:300px 1fr;gap:44px}ol{margin:0;padding:0;list-style:none;columns:2;column-gap:44px;font-size:15.5px}ol li{break-inside:avoid;padding:0 0 14px 34px;position:relative}ol li:target{background:#DCE4F7}ol li:before{content:attr(data-n);position:absolute;left:0;top:2px;font:400 13px/1.45 BLMono,'Martian Mono',Consolas,monospace;color:var(--cob)}
+.qa{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:60px;align-items:start}details{border-top:1px solid #9FB0DE}details:last-of-type{border-bottom:1px solid #9FB0DE}summary{cursor:pointer;font:500 18px/1.35 BLHost,'Host Grotesk','Segoe UI',Arial,sans-serif;padding:13px 0;min-height:50px}
+.caution{display:grid;grid-template-columns:42px 1fr;gap:20px;border:2px solid var(--cob);padding:22px}.caution svg{display:block;width:42px}.caution p{margin:0;font-size:16px}
+.card{display:grid;grid-template-columns:5fr 7fr;border:2px solid var(--cob);background:#fff}.card>div{position:relative;min-height:380px;border-right:2px dashed var(--cob);background:var(--por)}.card>div img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:70% 18%}
+form{padding:34px 40px 36px}label{display:block;margin-bottom:18px}label>.m{color:var(--cob);display:block;margin-bottom:12px}
+input[type=email],textarea{width:100%;min-height:48px;border:0;border-bottom:2px solid var(--ink);border-radius:0;padding:8px 2px;font:inherit;background:none;color:var(--ink);display:block}
+.chk{display:flex;gap:12px;align-items:center;min-height:48px;font-size:15px;cursor:pointer}.chk input{width:22px;height:22px;flex:none;accent-color:var(--cob)}
 .hp{position:absolute;left:-9999px;height:44px}
-.shot img{width:100%}.hero,section.band>*{min-width:0}
-.grate{height:26px;margin-top:40px;background:repeating-linear-gradient(90deg,var(--ink) 0 6px,transparent 6px 16px);border-radius:4px}
-.foot{padding:12px 0 28px;font-size:15px;color:var(--mut)}
-@media(max-width:940px){h1{font-size:40px}h2{font-size:28px}header .logo{width:140px}
-.hero{display:flex;flex-direction:column}.copy{order:-1;border-left:0;padding:22px 0 6px}.copy p{margin-bottom:10px}.stagecol{padding:8px 0 12px}
-.stage{margin:0 -12px;width:auto;max-width:none}.hot{width:44px;height:44px;margin:-22px 0 0 -22px;background:none!important;box-shadow:none!important}.hot:before{content:"";position:absolute;inset:6px;border-radius:50%;background:conic-gradient(var(--c,#1D46C2) calc(var(--f)*1turn),#D7DEE4 0);box-shadow:0 0 0 1.5px var(--ink)}.hot.over:before{background:#B3261E}.hot.today:before{background:#8A5300}.hot[aria-pressed=true]:before{box-shadow:0 0 0 2px #fff,0 0 0 4.5px var(--ink)}.hot i{position:relative;width:26px;height:26px;font-size:12px;letter-spacing:-.2px}.hot.over i{box-shadow:none}.hot span{display:none}
-section.band{grid-template-columns:1fr;gap:20px;padding:36px 0}.full{padding:36px 0}dl>div{grid-template-columns:1fr;gap:4px}}
+.end{margin-top:80px;border-top:2px solid var(--cob);padding:14px 0 30px;display:flex;justify-content:space-between;gap:20px;color:var(--mut);font-size:15px}
+@media(max-width:940px){.wrap{padding:0 18px}h1{font-size:31px;margin-bottom:10px}h2{font-size:24px}header{padding:14px 0 12px}header .logo{width:138px}
+.hero{display:flex;flex-direction:column;margin-top:0}.intro{order:-1}.side{display:contents}.intro{padding-top:18px}.intro p{margin-bottom:10px}.draw{border-right:0;border-top:2px solid var(--cob);padding:16px 0 0}.stage{margin:0 -8px}
+.b{width:44px;height:44px;margin:-22px 0 0 -22px}.b i{width:30px;height:30px;font-size:12.5px}.read{margin-top:12px;min-height:84px}.list{margin:6px 0 0}.r{min-height:44px;font-size:16px}
+section{margin-top:54px}section>.run{margin-bottom:22px}.spread,.sheets,.notes,.qa,.card{display:block}.spread>div:first-child{padding:0 0 30px;border-right:0}.spread>div:last-child{padding:26px 0 0;border-top:2px solid var(--cob)}
+.plate img{aspect-ratio:2.1}td.k{white-space:normal}.sw{display:inline!important}.plate{margin-top:30px}.sheets figure{margin-top:22px}.sheets .wk{padding:14px}.sheets .ws{padding:12px;overflow-x:auto}.sheets .ws img{min-width:560px}
+.tr thead{display:none}.tr tr,.tr td,.tr tbody{display:block;width:100%!important}.tr td{border:0!important;padding:3px 0}.tr tr{border-top:1px solid #9FB0DE;padding:14px 0}.tr td[data-h]:before{content:attr(data-h);display:block;font:400 12px/1.6 BLMono,'Martian Mono',Consolas,monospace;color:var(--cob)}
+ol{columns:1;margin-top:18px}.caution{margin-top:26px}.card>div{min-height:250px;border-right:0;border-bottom:2px dashed var(--cob)}form{padding:24px 20px 28px}.end{display:block}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.p{transition:none}}
 </style>
 <div class="beta">Early test. Free to use while we test.</div>
 <div class="wrap">
-<header><a class="logo" href="/burrlog" aria-label="Burrlog"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="-8 -8 354 141"><g fill="#1D46C2" transform="translate(-12 0)"><path d="M12 7C12 2.5 16 0 22 0S32 2.5 32 7L29 31Q28.6 34 25.5 34H18.5Q15.4 34 15 31Z"/><path d="M17.5 33H26.5V45H30V72H14V45H17.5Z"/><path fill-rule="evenodd" d="M46 40A32 32 0 1 1 46 104A32 32 0 1 1 46 40ZM46 56A16 16 0 1 0 46 88A16 16 0 1 0 46 56Z"/></g><g fill="#14203B" transform="translate(71 102.7)"><path d="M21.7 1.3Q16.3 1.3 12.85 -0.3Q9.4 -1.9 7.5 -4.65Q5.6 -7.4 4.85 -11.05Q4.1 -14.7 4.1 -18.9V-49H20.3V-20.7Q20.3 -17 21.75 -15.75Q23.2 -14.5 25.5 -14.5Q27.3 -14.5 29.05 -15.1Q30.8 -15.7 32.55 -16.9Q34.3 -18.1 36 -20L39.4 -12H34.4V-49H50.7V0H38.7L35.4 -10.1L41.3 -9.4Q38.9 -6.7 35.8 -4.25Q32.7 -1.8 29.15 -0.25Q25.6 1.3 21.7 1.3Z M71.8 -49 76 -35.3V0H59.8V-49ZM72.2 -25.8 69.6 -26.9V-39.7L70.6 -40.8Q71.8 -42.6 74.15 -44.8Q76.5 -47 79.55 -48.65Q82.6 -50.3 85.9 -50.3Q87.5 -50.3 88.8 -50.05Q90.1 -49.8 90.8 -49.3V-34.5H87.5Q81.3 -34.5 77.45 -32.45Q73.6 -30.4 72.2 -25.8Z M108.8 -49 113 -35.3V0H96.8V-49ZM109.2 -25.8 106.6 -26.9V-39.7L107.6 -40.8Q108.8 -42.6 111.15 -44.8Q113.5 -47 116.55 -48.65Q119.6 -50.3 122.9 -50.3Q124.5 -50.3 125.8 -50.05Q127.1 -49.8 127.8 -49.3V-34.5H124.5Q118.3 -34.5 114.45 -32.45Q110.6 -30.4 109.2 -25.8Z M131.6 -68.1H152.1L149.9 -52V-21.1Q149.9 -17.3 151.15 -16.25Q152.4 -15.2 154.6 -15.2V0.1Q153.7 0.3 152.05 0.4Q150.4 0.5 149.1 0.5Q145.1 0.5 141.6 -1.05Q138.1 -2.6 135.95 -6.1Q133.8 -9.6 133.8 -15.4V-52Z M238.6 20.1Q234.7 20.1 230.55 18.9Q226.4 17.7 222.85 14.95Q219.3 12.2 217.1 7.5L216.2 5.7L227.7 0Q230.1 3.7 232.55 5.3Q235 6.9 238.8 6.9Q242.9 6.9 245.55 4.25Q248.2 1.6 248.2 -3.7V-17.8H249.2V-35.7H248.2L252.4 -49H264.4V-7.3Q264.4 1.4 261.4 7.5Q258.4 13.6 252.65 16.85Q246.9 20.1 238.6 20.1ZM236.4 -2.5Q229.9 -2.5 224.8 -5.55Q219.7 -8.6 216.8 -14Q213.9 -19.4 213.9 -26.3Q213.9 -33.2 216.75 -38.65Q219.6 -44.1 224.6 -47.2Q229.6 -50.3 236.1 -50.3Q242.1 -50.3 246.6 -47.25Q251.1 -44.2 253.65 -38.85Q256.2 -33.5 256.2 -26.3Q256.2 -18.8 253.75 -13.45Q251.3 -8.1 246.85 -5.3Q242.4 -2.5 236.4 -2.5ZM239.7 -16.7Q243.7 -16.7 246.35 -19.45Q249 -22.2 249 -26.3Q249 -30.6 246.35 -33.35Q243.7 -36.1 239.7 -36.1Q235.6 -36.1 232.95 -33.35Q230.3 -30.6 230.3 -26.3Q230.3 -22.2 232.95 -19.45Q235.6 -16.7 239.7 -16.7Z"/><path fill-rule="evenodd" d="M184.2 -50.3A25.8 25.8 0 1 1 184.2 1.3000000000000007A25.8 25.8 0 1 1 184.2 -50.3ZM184.2 -35.5A11 11 0 1 0 184.2 -13.5A11 11 0 1 0 184.2 -35.5Z"/></g></svg></a><a class="lnk" href="/burrlog/app">Open the app</a></header>
+<header><a class="logo" href="/burrlog" aria-label="Burrlog"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 824.28 240.00" aria-hidden="true"><path fill="#14203B" d="M64 0C89 0 102 14 100 37L88 114Q86.5 124 77 124V139H51V124Q41.5 124 40 114L28 37C26 14 39 0 64 0Z"/><path fill="#1D46C2" d="M22.62 211H7C3.13 211 0 207.87 0 204V188C0 184.13 3.13 181 7 181H22.62C28.76 164.08 44.97 152 64 152C83.03 152 99.24 164.08 105.38 181H121C124.87 181 128 184.13 128 188V204C128 207.87 124.87 211 121 211H105.38C99.24 227.92 83.03 240 64 240C44.97 240 28.76 227.92 22.62 211Z"/><path fill="#14203B" d="M182.89 50H188.67C193.89 50 198.88 52.16 202.45 55.97C206.02 59.78 207.86 64.9 207.52 70.11L205.72 97.94Q209.71 93.35 214.98 90.8Q221.58 87.6 230.58 87.6Q244.78 87.6 254.88 93.8Q264.98 100 270.38 111.7Q273.62 118.72 274.92 127.5Q275.78 133.36 275.78 140Q275.78 156.4 270.38 168.2Q264.98 180 254.88 186.2Q244.78 192.4 230.58 192.4Q221.38 192.4 214.58 188.9Q208.63 185.84 204.36 180.25Q204.07 179.86 203.78 179.46Q203.48 179.04 203.18 178.6L201.98 190H167.78V128L164.04 70.11C163.7 64.9 165.54 59.78 169.11 55.97C172.68 52.16 177.67 50 182.89 50ZM207.6 127.5Q206.7 128.7 205.98 130.1Q203.78 134.4 203.78 140Q203.78 145.6 205.98 149.9Q208.18 154.2 212.08 156.7Q215.98 159.2 220.98 159.2Q225.98 159.2 229.78 156.7Q233.58 154.2 235.88 149.9Q238.18 145.6 238.18 140Q238.18 134.4 235.98 130.1Q235.26 128.7 234.38 127.5Q232.54 125.02 229.98 123.4Q226.18 121 221.18 121Q216.18 121 212.18 123.4Q209.48 125.02 207.6 127.5Z"/><path fill="#14203B" d="M318.78 192.4Q306.58 192.4 298.58 187.5Q290.58 182.6 286.68 172.6Q282.78 162.6 282.78 147.2V90H318.78V141.2Q318.78 146.8 320.08 150.6Q321.38 154.4 323.88 156.4Q326.38 158.4 330.18 158.6Q337.78 158.8 341.58 155Q345.38 151.2 345.38 143.2V90H381.38V190H347.38L345.98 177.8Q341.18 184.8 334.18 188.6Q327.18 192.4 318.78 192.4Z"/><path fill="#14203B" d="M390.38 190V90H426.38V108.8Q432.78 99.4 442.28 94.5Q451.78 89.6 461.78 89.6V124.8Q452.38 124.8 444.28 126.5Q436.18 128.2 431.28 131.6Q426.38 135 426.38 139.8V190H390.38Z"/><path fill="#14203B" d="M467.78 190V90H503.78V108.8Q510.18 99.4 519.68 94.5Q529.18 89.6 539.18 89.6V124.8Q529.78 124.8 521.68 126.5Q513.58 128.2 508.68 131.6Q503.78 135 503.78 139.8V190H467.78Z"/><path fill="#14203B" d="M546.19 69.57C546.01 64.45 547.91 59.47 551.48 55.78C555.04 52.08 559.94 50 565.07 50H571.98C577.11 50 582.02 52.08 585.58 55.78C589.14 59.47 591.05 64.45 590.86 69.57L586.63 187.11C586.57 188.72 585.25 190 583.63 190H553.42C551.81 190 550.48 188.72 550.42 187.11L546.19 69.57Z"/><path fill="#14203B" d="M653.48 192.4Q637.48 192.4 625.18 185.7Q612.88 179 605.88 167.2Q598.88 155.4 598.88 140Q598.88 124.6 605.78 112.8Q612.68 101 624.98 94.3Q637.28 87.6 653.08 87.6Q669.08 87.6 681.38 94.3Q693.68 101 700.58 112.8Q707.48 124.6 707.48 140Q707.48 155.4 700.58 167.2Q693.68 179 681.48 185.7Q669.28 192.4 653.48 192.4ZM653.48 159.2Q658.48 159.2 662.28 156.7Q666.08 154.2 668.28 149.9Q670.48 145.6 670.48 140Q670.48 134.4 668.28 130.1Q666.08 125.8 662.18 123.3Q658.28 120.8 653.08 120.8Q648.08 120.8 644.18 123.3Q640.28 125.8 638.08 130.1Q635.88 134.4 635.88 140Q635.88 145.6 638.08 149.9Q640.28 154.2 644.28 156.7Q648.28 159.2 653.48 159.2Z"/><path fill="#14203B" d="M768.88 232.8Q755.88 232.8 746.38 231.4Q736.88 230 730.28 227.3Q723.68 224.6 718.88 220.8L733.08 192.2Q736.28 193.8 740.58 195.9Q744.88 198 751.28 199.6Q757.68 201.2 767.08 201.2Q773.28 201.2 778.08 198.8Q782.88 196.4 785.58 191.6Q788.28 186.8 788.28 179.6V170.8Q783.68 177.6 776.38 181.4Q769.08 185.2 759.68 185.2Q745.48 185.2 735.38 179.7Q725.28 174.2 719.88 163.9Q714.48 153.6 714.48 139.2Q714.48 123 719.88 111.5Q725.28 100 735.38 93.8Q745.48 87.6 759.68 87.6Q769.08 87.6 776.38 91.9Q783.68 96.2 788.28 104.4V90H824.28V178Q824.28 194.6 817.98 207Q811.68 219.4 799.38 226.1Q787.08 232.8 768.88 232.8ZM770.68 155.4Q775.68 155.4 779.18 153.1Q782.68 150.8 784.58 146.8Q786.48 142.8 786.48 137.8Q786.48 132.4 784.48 128.4Q782.48 124.4 778.98 122.2Q775.48 120 770.48 120Q765.68 120 762.08 122.2Q758.48 124.4 756.48 128.4Q754.48 132.4 754.28 137.8Q754.48 142.8 756.48 146.8Q758.48 150.8 762.18 153.1Q765.88 155.4 770.68 155.4Z"/></svg></a><a class="lnk" href="/burrlog/app">Open the app</a></header>
 <main>
+<div class="run"><span>Machine overview</span><span>1</span></div>
 <div class="hero">
-<div class="stagecol"><div class="stage"><svg viewBox="0 0 1000 640" role="img" aria-label="Front view of a two-group espresso machine with two grinders and a water filter">
-<rect x="0" y="520" width="1000" height="14" fill="#14203B"/>
-<path d="M205 590H250V548H300" fill="none" stroke="#14203B" stroke-width="10"/>
-<g stroke="#14203B" stroke-width="4"><rect x="140" y="540" width="70" height="20" rx="4" fill="#14203B"/><rect x="146" y="560" width="58" height="74" rx="14" fill="#FFFFFF"/><rect x="146" y="588" width="58" height="22" fill="#1D46C2"/></g>
-<g stroke="#14203B" stroke-width="4" stroke-linejoin="round">
-<path fill="#FFFFFF" d="M42 60H158L132 180H68Z"/><path fill="#14203B" d="M36 46H164V62H36Z"/>
-<path fill="#8A5A34" stroke="none" d="M58 118H142L130 176H70Z"/>
-<rect x="60" y="180" width="80" height="34" fill="#14203B"/>
-<path fill="#1D46C2" d="M42 214H158V500H42Z"/>
-<rect x="72" y="300" width="56" height="78" rx="10" fill="#14203B"/><path fill="#F1F4F3" d="M86 378H114L108 398H92Z"/>
-<rect x="30" y="500" width="140" height="20" rx="4" fill="#14203B"/></g>
-<rect x="50" y="430" width="100" height="30" rx="4" fill="#F1F4F3"/><text id="g1name" x="100" y="450" text-anchor="middle" font-family="Gantari,Arial" font-size="14" font-weight="700" fill="#14203B">Grinder</text><g stroke="#14203B" stroke-width="4" stroke-linejoin="round">
-<path fill="#FFFFFF" d="M842 60H958L932 180H868Z"/><path fill="#14203B" d="M836 46H964V62H836Z"/>
-<path fill="#8A5A34" stroke="none" d="M858 118H942L930 176H870Z"/>
-<rect x="860" y="180" width="80" height="34" fill="#14203B"/>
-<path fill="#1D46C2" d="M842 214H958V500H842Z"/>
-<rect x="872" y="300" width="56" height="78" rx="10" fill="#14203B"/><path fill="#F1F4F3" d="M886 378H914L908 398H892Z"/>
-<rect x="830" y="500" width="140" height="20" rx="4" fill="#14203B"/></g>
-<rect x="850" y="430" width="100" height="30" rx="4" fill="#F1F4F3"/><text id="g2name" x="900" y="450" text-anchor="middle" font-family="Gantari,Arial" font-size="14" font-weight="700" fill="#14203B">Grinder</text>
-<g stroke="#14203B" stroke-width="4" stroke-linejoin="round">
-<path fill="none" d="M262 130V112H738V130"/>
-<rect x="222" y="130" width="556" height="30" rx="6" fill="#FFFFFF"/>
-<rect x="214" y="160" width="572" height="300" rx="22" fill="#1D46C2"/>
-<rect x="276" y="176" width="448" height="86" rx="12" fill="#F1F4F3"/>
-<rect x="276" y="262" width="448" height="186" fill="#FFFFFF"/>
-<rect x="240" y="448" width="520" height="44" rx="8" fill="#F1F4F3"/>
-<path fill="#14203B" d="M250 492H290V520H250ZM710 492H750V520H710Z"/></g>
-<g stroke="#14203B" stroke-width="7" stroke-linecap="round"><path d="M268 456V480"/><path d="M290 456V480"/><path d="M312 456V480"/><path d="M334 456V480"/><path d="M356 456V480"/><path d="M378 456V480"/><path d="M400 456V480"/><path d="M422 456V480"/><path d="M444 456V480"/><path d="M466 456V480"/><path d="M488 456V480"/><path d="M510 456V480"/><path d="M532 456V480"/><path d="M554 456V480"/><path d="M576 456V480"/><path d="M598 456V480"/><path d="M620 456V480"/><path d="M642 456V480"/><path d="M664 456V480"/><path d="M686 456V480"/><path d="M708 456V480"/><path d="M730 456V480"/></g>
-<g fill="#FFFFFF" stroke="#14203B" stroke-width="4"><circle cx="500" cy="170" r="44"/></g>
-<path d="M500 170L474 150" stroke="#14203B" stroke-width="4" stroke-linecap="round"/>
-<g fill="#14203B"><circle cx="312" cy="205" r="9"/><circle cx="342" cy="205" r="9"/><circle cx="372" cy="205" r="9"/><circle cx="628" cy="205" r="9"/><circle cx="658" cy="205" r="9"/><circle cx="688" cy="205" r="9"/></g>
-<g stroke="#14203B" stroke-width="4" stroke-linejoin="round">
-<path fill="#FFFFFF" d="M308 262H412V292H308Z"/><path fill="#F1F4F3" d="M298 292H422V316H298Z"/>
-<path fill="#14203B" d="M312 316H408V326H312Z"/>
-<path fill="#FFFFFF" d="M308 326H412L400 360H320Z"/>
-<path fill="#14203B" d="M346 360H374L377 448Q360 462 343 448Z"/></g><g stroke="#14203B" stroke-width="4" stroke-linejoin="round">
-<path fill="#FFFFFF" d="M588 262H692V292H588Z"/><path fill="#F1F4F3" d="M578 292H702V316H578Z"/>
-<path fill="#14203B" d="M592 316H688V326H592Z"/>
-<path fill="#FFFFFF" d="M588 326H692L680 360H600Z"/>
-<path fill="#14203B" d="M626 360H654L657 448Q640 462 623 448Z"/></g>
-<g fill="none" stroke="#14203B" stroke-linecap="round"><path stroke-width="14" d="M225 270Q255 272 255 310V418"/><path stroke="#FFFFFF" stroke-width="6" d="M225 270Q255 272 255 310V418"/><path stroke-width="18" d="M255 418V432"/></g><g fill="none" stroke="#14203B" stroke-linecap="round"><path stroke-width="14" d="M775 270Q745 272 745 310V418"/><path stroke="#FFFFFF" stroke-width="6" d="M775 270Q745 272 745 310V418"/><path stroke-width="18" d="M745 418V432"/></g>
-</svg><div id="hots"></div></div><p class="readout" id="readout" aria-live="polite"></p></div>
-<div class="copy"><h1>Know what's due before Saturday.</h1>
+<div class="draw"><div class="stage"><svg viewBox="0 -80 1000 810" role="img" aria-label="Line drawing of a two-group espresso machine, two grinders and a water filter, with ten numbered parts"><g fill="#fff" stroke="#1D46C2" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M0 520H1000M0 530H1000"/><path d="M262 130V112H738V130"/><path d="M296 112V130"/><path d="M330 112V130"/><path d="M364 112V130"/><path d="M398 112V130"/><path d="M432 112V130"/><path d="M466 112V130"/><path d="M500 112V130"/><path d="M534 112V130"/><path d="M568 112V130"/><path d="M602 112V130"/><path d="M636 112V130"/><path d="M670 112V130"/><path d="M704 112V130"/><rect x="222" y="130" width="556" height="30" rx="6"/><rect x="214" y="160" width="572" height="300" rx="16"/><rect x="276" y="178" width="448" height="84" rx="8"/><path d="M276 262V448M724 262V448"/><path d="M250 496V520M290 496V520M710 496V520M750 496V520"/><g class="p" data-k="tech"><circle cx="500" cy="212" r="33"/><circle cx="500" cy="212" r="3"/><path d="M500 212L480 196M478 236L483 230M467 212H474M500 179V186M526 212H533M522 236L517 230"/></g><circle cx="318" cy="212" r="9"/><circle cx="348" cy="212" r="9"/><circle cx="378" cy="212" r="9"/><circle cx="622" cy="212" r="9"/><circle cx="652" cy="212" r="9"/><circle cx="682" cy="212" r="9"/><rect x="308" y="262" width="104" height="26"/><rect x="588" y="262" width="104" height="26"/><g class="p" data-k="gasket"><rect x="298" y="288" width="124" height="15" rx="3"/><rect x="578" y="288" width="124" height="15" rx="3"/></g><g class="p" data-k="screen"><rect x="312" y="303" width="96" height="10"/><path d="M320 303V313"/><path d="M330 303V313"/><path d="M340 303V313"/><path d="M350 303V313"/><path d="M360 303V313"/><path d="M370 303V313"/><path d="M380 303V313"/><path d="M390 303V313"/><path d="M400 303V313"/><rect x="592" y="303" width="96" height="10"/><path d="M600 303V313"/><path d="M610 303V313"/><path d="M620 303V313"/><path d="M630 303V313"/><path d="M640 303V313"/><path d="M650 303V313"/><path d="M660 303V313"/><path d="M670 303V313"/><path d="M680 303V313"/></g><g class="p" data-k="pf"><rect x="296" y="319" width="128" height="16" rx="3"/><path d="M314 335H406L396 366H324Z"/><path d="M347 366L343 446Q343 462 360 462Q377 462 377 446L373 366Z"/><rect x="576" y="319" width="128" height="16" rx="3"/><path d="M594 335H686L676 366H604Z"/><path d="M627 366L623 446Q623 462 640 462Q657 462 657 446L653 366Z"/></g><g class="p" data-k="backflush"><rect x="446" y="314" width="108" height="86" rx="8" stroke-dasharray="7 6"/><path d="M478 332V382L468 368M478 382L488 368M522 382V332L512 346M522 332L532 346" fill="none"/></g><path d="M217 262Q249 264 249 304V410M217 276Q235 278 235 308V410"/><path d="M783 262Q751 264 751 304V410M783 276Q765 278 765 308V410"/><g class="p" data-k="tip"><rect x="233" y="410" width="18" height="24" rx="4"/><rect x="749" y="410" width="18" height="24" rx="4"/></g><g class="p" data-k="tray"><rect x="240" y="468" width="520" height="28" rx="5"/><path d="M262 474V490"/><path d="M279 474V490"/><path d="M296 474V490"/><path d="M313 474V490"/><path d="M330 474V490"/><path d="M347 474V490"/><path d="M364 474V490"/><path d="M381 474V490"/><path d="M398 474V490"/><path d="M415 474V490"/><path d="M432 474V490"/><path d="M449 474V490"/><path d="M466 474V490"/><path d="M483 474V490"/><path d="M500 474V490"/><path d="M517 474V490"/><path d="M534 474V490"/><path d="M551 474V490"/><path d="M568 474V490"/><path d="M585 474V490"/><path d="M602 474V490"/><path d="M619 474V490"/><path d="M636 474V490"/><path d="M653 474V490"/><path d="M670 474V490"/><path d="M687 474V490"/><path d="M704 474V490"/><path d="M721 474V490"/><path d="M738 474V490"/></g><g class="p" data-k="filter"><rect x="140" y="544" width="70" height="18" rx="4"/><rect x="146" y="562" width="58" height="76" rx="12"/><path d="M146 588H204M146 612H204"/></g><path d="M210 553H252V530" fill="none"/><g class="p" data-k="ga"><path d="M42 62H158L132 180H68Z"/><rect x="36" y="46" width="128" height="16" rx="3"/><path d="M54 118H146"/><rect x="60" y="180" width="80" height="34"/><path d="M70 186V208"/><path d="M80 186V208"/><path d="M90 186V208"/><path d="M100 186V208"/><path d="M110 186V208"/><path d="M120 186V208"/><path d="M130 186V208"/><rect x="42" y="214" width="116" height="286" rx="4"/><rect x="72" y="292" width="56" height="70" rx="8"/><path d="M86 362H114L108 384H92Z"/><path d="M56 410H144M56 418V410M144 418V410"/><rect x="30" y="500" width="140" height="20" rx="4"/></g><g class="p" data-k="gb"><path d="M842 62H958L932 180H868Z"/><rect x="836" y="46" width="128" height="16" rx="3"/><path d="M854 118H946"/><rect x="860" y="180" width="80" height="34"/><path d="M870 186V208"/><path d="M880 186V208"/><path d="M890 186V208"/><path d="M900 186V208"/><path d="M910 186V208"/><path d="M920 186V208"/><path d="M930 186V208"/><rect x="842" y="214" width="116" height="286" rx="4"/><rect x="872" y="292" width="56" height="70" rx="8"/><path d="M886 362H914L908 384H892Z"/><path d="M856 410H944M856 418V410M944 418V410"/><rect x="830" y="500" width="140" height="20" rx="4"/></g></g><g fill="#1D46C2" stroke="#1D46C2" stroke-width="1.6"><g class="ld" data-k="ga"><path d="M100 -18L100 46"/><circle cx="100" cy="46" r="5"/></g><g class="ld" data-k="gasket"><path d="M300 -18L330 288"/><circle cx="330" cy="288" r="5"/></g><g class="ld" data-k="tech"><path d="M500 -18L500 179"/><circle cx="500" cy="179" r="5"/></g><g class="ld" data-k="screen"><path d="M700 -18L670 304"/><circle cx="670" cy="304" r="5"/></g><g class="ld" data-k="gb"><path d="M900 -18L900 46"/><circle cx="900" cy="46" r="5"/></g><g class="ld" data-k="filter"><path d="M100 668L150 610"/><circle cx="150" cy="610" r="5"/></g><g class="ld" data-k="pf"><path d="M300 668L352 452"/><circle cx="352" cy="452" r="5"/></g><g class="ld" data-k="backflush"><path d="M500 668L500 400"/><circle cx="500" cy="400" r="5"/></g><g class="ld" data-k="tray"><path d="M700 668L660 496"/><circle cx="660" cy="496" r="5"/></g><g class="ld" data-k="tip"><path d="M900 668L768 424"/><circle cx="768" cy="424" r="5"/></g></g></svg><div id="hots"><button type="button" class="b" data-k="ga" style="left:10.0%;top:4.44%" aria-label="1, Espresso grinder: Cleaning is due today. Burrs in about 2 weeks."><i>1</i></button><button type="button" class="b" data-k="gasket" style="left:30.0%;top:4.44%" aria-label="2, Group gasket: Replace in 41 days."><i>2</i></button><button type="button" class="b" data-k="tech" style="left:50.0%;top:4.44%" aria-label="3, Boiler and electrics: Technician visit in 30 days. Leave this one to a tech."><i>3</i></button><button type="button" class="b" data-k="screen" style="left:70.0%;top:4.44%" aria-label="4, Shower screen: The monthly soak is 3 days overdue."><i>4</i></button><button type="button" class="b" data-k="gb" style="left:90.0%;top:4.44%" aria-label="5, Decaf grinder: Cleaning in 11 days."><i>5</i></button><button type="button" class="b" data-k="filter" style="left:10.0%;top:95.56%" aria-label="6, Water filter: New cartridge in 60 days."><i>6</i></button><button type="button" class="b" data-k="pf" style="left:30.0%;top:95.56%" aria-label="7, Portafilters: The soak is due today."><i>7</i></button><button type="button" class="b" data-k="backflush" style="left:50.0%;top:95.56%" aria-label="8, Backflush: Detergent backflush is due today."><i>8</i></button><button type="button" class="b" data-k="tray" style="left:70.0%;top:95.56%" aria-label="9, Drip tray: The weekly wash is 2 days overdue."><i>9</i></button><button type="button" class="b" data-k="tip" style="left:90.0%;top:95.56%" aria-label="10, Steam tips: Soak the tips within 4 days."><i>10</i></button></div></div><p class="read" id="readout" aria-live="polite"></p></div>
+<div class="side"><div class="intro"><h1>Know what's due before Saturday.</h1>
 <p>Burrlog is a maintenance board for cafe owners who look after their own espresso machine, grinders and water filter.</p>
 <p>Why Saturday? A breakdown hurts most on your busiest morning.</p>
 <p><a class="btn" href="/burrlog/app">Open your machine</a></p></div>
+<div class="list"><p class="cap m">Parts, sample cafe</p><ol style="columns:1;font-size:inherit" id="rows"><li style="padding:0"><button type="button" class="r today" data-k="ga"><span class="n">1</span><span>Espresso grinder</span><span class="d">due today</span></button><p class="x">Cleaning is due today. Burrs in about 2 weeks.</p></li><li style="padding:0"><button type="button" class="r ok" data-k="gasket"><span class="n">2</span><span>Group gasket</span><span class="d">41 days left</span></button><p class="x">Replace in 41 days.</p></li><li style="padding:0"><button type="button" class="r ok" data-k="tech"><span class="n">3</span><span>Boiler and electrics</span><span class="d">30 days left</span></button><p class="x">Technician visit in 30 days. Leave this one to a tech.</p></li><li style="padding:0"><button type="button" class="r over" data-k="screen"><span class="n">4</span><span>Shower screen</span><span class="d">3 days late</span></button><p class="x">The monthly soak is 3 days overdue.</p></li><li style="padding:0"><button type="button" class="r ok" data-k="gb"><span class="n">5</span><span>Decaf grinder</span><span class="d">11 days left</span></button><p class="x">Cleaning in 11 days.</p></li><li style="padding:0"><button type="button" class="r ok" data-k="filter"><span class="n">6</span><span>Water filter</span><span class="d">60 days left</span></button><p class="x">New cartridge in 60 days.</p></li><li style="padding:0"><button type="button" class="r today" data-k="pf"><span class="n">7</span><span>Portafilters</span><span class="d">due today</span></button><p class="x">The soak is due today.</p></li><li style="padding:0"><button type="button" class="r today" data-k="backflush"><span class="n">8</span><span>Backflush</span><span class="d">due today</span></button><p class="x">Detergent backflush is due today.</p></li><li style="padding:0"><button type="button" class="r over" data-k="tray"><span class="n">9</span><span>Drip tray</span><span class="d">2 days late</span></button><p class="x">The weekly wash is 2 days overdue.</p></li><li style="padding:0"><button type="button" class="r soon" data-k="tip"><span class="n">10</span><span>Steam tips</span><span class="d">4 days left</span></button><p class="x">Soak the tips within 4 days.</p></li></ol></div></div>
 </div>
 
-<section class="band">
-<div><h2>Some parts wear out by the day, others by the kilo</h2>
+<section><div class="run"><span>Intervals</span><span>2</span></div>
+<div class="spread"><div><h2>Some parts wear out by the day, others by the kilo</h2>
 <p>You change a group gasket after some months. You change burrs after some amount of coffee. A filter cartridge has both limits. With no service contract, keeping track of all that falls on you, between shots.</p>
-<p>Tell Burrlog how many drinks go through each grinder and how many grams each takes. It estimates the kilos, puts a date on the burrs, and takes whichever limit arrives first.</p></div>
-<div class="shot narrow"><img src="/a/burrlog/burr.webp" width="692" height="464" alt="The grinder 1 burrs in Burrlog: kilos used, the due date and a Done today button" loading="lazy"></div>
-</section>
+<table><thead><tr><th>By the day</th><th>Starts at</th></tr></thead><tbody>
+<tr><td>Detergent backflush<sup><a href="#n1" aria-label="Source 1">1</a></sup></td><td class="k">1 day</td></tr><tr><td>Soak portafilters and baskets<sup><a href="#n6" aria-label="Source 6">6</a></sup></td><td class="k">1 day</td></tr><tr><td>Wash drip tray<sup><a href="#n3" aria-label="Source 3">3</a></sup></td><td class="k">7 days</td></tr><tr><td>Soak shower screens and steam tips<sup><a href="#n3" aria-label="Source 3">3</a></sup></td><td class="k">30 days</td></tr><tr><td>Replace group gaskets and shower screens<sup><a href="#n2" aria-label="Source 2">2</a></sup></td><td class="k">180 days</td></tr><tr><td>Technician service<sup><a href="#n7" aria-label="Source 7">7</a></sup></td><td class="k">180 days</td></tr></tbody></table></div>
+<div><h2>Tell it your drinks and it counts the coffee</h2><p>Tell Burrlog how many drinks go through each grinder and how many grams each takes. It estimates the kilos, puts a date on the burrs, and takes whichever limit arrives first.</p>
+<table><thead><tr><th>By use</th><th>Starts at</th></tr></thead><tbody>
+<tr><td>Replace grinder burrs<sup><a href="#n5" aria-label="Source 5">5</a></sup></td><td class="k">400 kg</td></tr><tr><td>Replace water filter<sup><a href="#n4" aria-label="Source 4">4</a></sup><br><span style="color:var(--mut)">Whichever comes first. Set your own litres.</span></td><td class="k">180 days or 4,000 L</td></tr></tbody></table></div></div>
+<figure class="plate"><img src="/a/burrlog/burrs.webp" width="1024" height="680" alt="Grinder parts in the order they come off: collar, upper carrier, two flat burrs, lower carrier and three screws" loading="lazy"><figcaption>Fig. 1  Grinder, taken apart. The two toothed rings are the burrs.</figcaption></figure></section>
 
-<section class="band">
-<div><h2>One list for the week, one sheet for the wall</h2>
+<section><div class="run"><span>Weekly sheet</span><span>3</span></div>
+<div class="sheets"><div><h2>One list for the week, one sheet for the wall</h2>
 <p>This week shows every job due in the next seven days. Press Done today and the clock starts again. The job goes into the repair log with the cost, who did it and a note, and you can undo it.</p>
 <p>Print the wall list so the closing barista can initial it. Send the due dates to your calendar as an .ics file. Count your spare gaskets and burr sets so you see when the shelf is empty.</p></div>
-<div><div class="shot"><img src="/a/burrlog/week.webp" width="1256" height="1000" alt="The This week list in Burrlog, with overdue jobs in red and a Done today button on each" loading="lazy"></div>
-<div class="shot" style="margin-top:18px"><img src="/a/burrlog/wallshot.webp" width="1520" height="996" alt="The printable wall list with each job, its interval, next due date and boxes to initial" loading="lazy"></div></div>
-</section>
+<div><figure><div class="wk"><picture><source media="(max-width:940px)" srcset="/a/burrlog/app-week-phone.webp" width="716" height="1062"><img src="/a/burrlog/app-week.webp" width="1300" height="695" alt="The This week list in Burrlog, with overdue jobs in red and a Done today button on each" loading="lazy"></picture></div><figcaption>Fig. 2  This week, in the app</figcaption></figure>
+<figure><div class="ws" tabindex="0" role="region" aria-label="Printed wall list, scrolls sideways on small screens"><img src="/a/burrlog/app-sheet.webp" width="1400" height="664" alt="The printed wall list with each job, its interval, next due date and boxes to initial" loading="lazy"></div><figcaption>Fig. 3  The sheet it prints<span class="sw">. Swipe to see the rest.</span></figcaption></figure></div></div></section>
 
-<section class="full"><h2>Compared with what you may use now</h2>
-<dl>
-<div><dt>A sheet taped by the machine</dt><dd>Good for daily initials, which is why Burrlog prints one. Paper will not count kilos or tell you the date the burrs are due.</dd></div>
-<div><dt>A phone calendar</dt><dd>A repeating reminder keeps the same gap when you start selling twice as many drinks. Burrlog recalculates the date when you change your numbers.</dd></div>
-<div><dt>Shot timer apps</dt><dd>Some, such as CoffeeMan, include backflush and descale reminders. Burrlog is only about upkeep, down to each part on the bar and two separate grinders.</dd></div>
-<div><dt>Maintenance software</dt><dd>Tools such as MaintainX and Limble are built around teams, assets and work orders. Burrlog is one drawing of one coffee bar, with no account to set up.</dd></div>
-</dl></section>
+<section><div class="run"><span>Comparison</span><span>4</span></div>
+<h2>Compared with what you may use now</h2>
+<table class="tr"><thead><tr><th>You use</th><th>What it does and doesn't do</th><th>What Burrlog does</th></tr></thead><tbody>
+<tr><td>A sheet taped by the machine</td><td data-h="What it does and doesn&#39;t do">Good for daily initials. Paper will not count kilos or tell you the date the burrs are due.</td><td data-h="What Burrlog does">Prints a sheet too, and works out the dates.</td></tr>
+<tr><td>A phone calendar</td><td data-h="What it does and doesn&#39;t do">A repeating reminder keeps the same gap when you start selling twice as many drinks.</td><td data-h="What Burrlog does">Recalculates the date when you change your numbers.</td></tr>
+<tr><td>Shot timer apps</td><td data-h="What it does and doesn&#39;t do">Some, such as CoffeeMan, include backflush and descale reminders.</td><td data-h="What Burrlog does">Is only about upkeep, down to each part on the bar and two separate grinders.</td></tr>
+<tr><td>Maintenance software</td><td data-h="What it does and doesn&#39;t do">Tools such as MaintainX and Limble are built around teams, assets and work orders.</td><td data-h="What Burrlog does">Is one drawing of one coffee bar, with no account to set up.</td></tr></tbody></table></section>
 
-<section class="band">
-<div><h2>Where the starting intervals come from</h2>
-<p>Every job says which source its default came from. Change any of them to match your own manual, which always wins.</p></div>
-<ul>
-<li>Detergent backflush daily: <a href="https://cdn.shopify.com/s/files/1/0039/9530/4045/files/2015-Commercial-Cleaning-Guide.pdf" rel="noopener">Merlo's commercial cleaning guide</a>.</li>
-<li>Group gaskets and shower screens every 180 days: <a href="https://lamarzoccousa.com/wp-content/uploads/2024/06/6_month_linea_classic_s_pm-check-list.pdf" rel="noopener">La Marzocco's 6-month checklist</a> for the Linea Classic S.</li>
-<li>Shower screen and steam tip soak monthly, drip tray wash weekly: <a href="https://www.seattlecoffeegear.com/blogs/learning-center/espresso-machine-maintenance-schedule" rel="noopener">Seattle Coffee Gear</a>.</li>
-<li>Water filter at 180 days: the <a href="https://www.webstaurantstore.com/documents/pdf/claris_manual.pdf" rel="noopener">Everpure Claris manual</a> says 6 months, 12 at the latest. Litres depend on your water, so set your own.</li>
-<li>Burrs at 400 kg: <a href="https://www.mazzer.com/en/?p=19539" rel="noopener">Mazzer's figure</a> for Super Jolly flat burrs. Your grinder may be far from that.</li>
-<li>Grinder cleaning has no default we could confirm, so it is marked as your own setting.</li>
-</ul></section>
-
-<section class="full"><h2>Questions</h2>
+<section><div class="run"><span>Support</span><span>5</span></div>
+<div class="qa"><div><h2>Questions</h2>
 <details><summary>Does Burrlog connect to my machine or grinder?</summary><p>No. It works from the dates you log and the daily numbers you type in, so the kilos and litres are estimates.</p></details>
 <details><summary>Will it show me how to fix a boiler or electrical fault?</summary><p>No. Anything involving boiler pressure or electrics says to find a tech. Burrlog only reminds you to book the visit and records what it cost.</p></details>
 <details><summary>Where are my records?</summary><p>In the browser on the device you use. Nothing is uploaded. Export a backup file to keep a copy or to move to another device.</p></details>
 <details><summary>Can my staff see the same board?</summary><p>Only on that one device for now. There is no syncing between phones. The printed wall list is the simple way to share it.</p></details>
-<details><summary>What if I have one grinder, or one group?</summary><p>The drawing shows two of each. Leave the second grinder at zero drinks, clear its intervals under All parts, and treat the group rings as your one group.</p></details>
-</section>
+<details><summary>What if I have one grinder, or one group?</summary><p>The drawing shows two of each. Leave the second grinder at zero drinks, clear its intervals under All parts, and treat the group rings as your one group.</p></details></div>
+<div class="caution"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 240" aria-hidden="true"><path fill="#14203B" d="M64 0C89 0 102 14 100 37L88 114Q86.5 124 77 124V139H51V124Q41.5 124 40 114L28 37C26 14 39 0 64 0Z"/><path fill="#1D46C2" d="M22.62 211H7C3.13 211 0 207.87 0 204V188C0 184.13 3.13 181 7 181H22.62C28.76 164.08 44.97 152 64 152C83.03 152 99.24 164.08 105.38 181H121C124.87 181 128 184.13 128 188V204C128 207.87 124.87 211 121 211H105.38C99.24 227.92 83.03 240 64 240C44.97 240 28.76 227.92 22.62 211Z"/></svg><div><p class="m" style="color:var(--cob);margin-bottom:6px">Caution</p><p>Boiler pressure and electrics are a technician's job. Burrlog reminds you to book the visit.</p></div></div></div></section>
 
-<section class="band" style="border:0;padding-bottom:0"><div><h2>Tell us what your bar needs</h2><p>We are testing Burrlog. Leave your email if you want to hear what changes.</p></div>
-<form data-signup data-ok="Thanks. You are on the list."><label>Email<input type="email" name="email" required autocomplete="email"></label>
-<label>Which machine do you run? (optional)<textarea name="note" rows="2"></textarea></label>
+<section><div class="run"><span>Reply card</span><span>6</span></div>
+<div class="card"><div><img src="/a/burrlog/hand.webp" width="819" height="1024" alt="Hands holding a used shower screen up to a window to check the holes" loading="lazy"></div>
+<form data-signup data-ok="Thanks. You are on the list."><h2>Tell us what your bar needs</h2><p>We are testing Burrlog. Leave your email if you want to hear what changes.</p>
+<label><span class="m">Email</span><input type="email" name="email" required autocomplete="email"></label>
+<label><span class="m">Which machine do you run? (optional)</span><textarea name="note" rows="2"></textarea></label>
 <label class="chk consent"><input type="checkbox" name="consent" value="1" required><span>I agree to receive email updates about this project from Bluluma Design. I can unsubscribe at any time.</span></label>
 <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-<button class="btn" type="submit">Join the test</button><p data-msg role="status"></p></form></section>
+<button class="btn" type="submit">Join the test</button><p data-msg role="status"></p></form></div></section>
+
+<section><div class="run"><span>Notes</span><span>7</span></div>
+<div class="notes"><div><h2>Where the starting intervals come from</h2>
+<p>Every job says which source its default came from. Change any of them to match your own manual, which always wins.</p></div>
+<ol>
+<li id="n1" data-n="1">Detergent backflush daily: <a href="https://cdn.shopify.com/s/files/1/0039/9530/4045/files/2015-Commercial-Cleaning-Guide.pdf" rel="noopener">Merlo's commercial cleaning guide</a>.</li>
+<li id="n2" data-n="2">Group gaskets and shower screens every 180 days: <a href="https://lamarzoccousa.com/wp-content/uploads/2024/06/6_month_linea_classic_s_pm-check-list.pdf" rel="noopener">La Marzocco's 6-month checklist</a> for the Linea Classic S.</li>
+<li id="n3" data-n="3">Shower screen and steam tip soak monthly, drip tray wash weekly: <a href="https://www.seattlecoffeegear.com/blogs/learning-center/espresso-machine-maintenance-schedule" rel="noopener">Seattle Coffee Gear</a>.</li>
+<li id="n4" data-n="4">Water filter at 180 days: the <a href="https://www.webstaurantstore.com/documents/pdf/claris_manual.pdf" rel="noopener">Everpure Claris manual</a> says 6 months, 12 at the latest. Litres depend on your water, so set your own.</li>
+<li id="n5" data-n="5">Burrs at 400 kg: <a href="https://www.mazzer.com/en/?p=19539" rel="noopener">Mazzer's figure</a> for Super Jolly flat burrs. Your grinder may be far from that.</li>
+<li id="n6" data-n="6">Portafilter and basket soak daily: <a href="https://cdn.shopify.com/s/files/1/0229/9465/files/Cafiza_Powder_-_training_guide.pdf" rel="noopener">Urnex Cafiza training guide</a>.</li>
+<li id="n7" data-n="7">Technician service every 180 days: <a href="https://lamarzoccousa.com/wp-content/uploads/2024/06/6_month_linea_classic_s_pm-check-list.pdf" rel="noopener">La Marzocco's 6-month checklist</a> for the Linea Classic S.</li>
+<li data-n="8">Grinder cleaning has no default we could confirm, so it is marked as your own setting.</li>
+</ol></div></section>
 </main>
-<div class="grate" aria-hidden="true"></div>
-<div class="foot">Burrlog keeps your espresso bar's upkeep on one drawing.</div>
+<div class="end"><span>Burrlog keeps your espresso bar's upkeep on one drawing.</span></div>
 </div>
 <script>
 (function(){
 /* sample cafe, same numbers the app opens with */
-var Z=[['gasket','Group gasket',36,46.9,'41',.23,'ok','Replace in 41 days.'],['screen','Shower screen',64,46.9,'-3',0,'over','The monthly soak is 3 days overdue.'],['backflush','Backflush',50,46.9,'now',0,'today','Detergent backflush is due today.'],['pf','Portafilters',36,67.2,'now',0,'today','The soak is due today.'],['tip','Steam tips',74.5,67.2,'4',.13,'soon','Soak the tips within 4 days.'],['filter','Water filter',9,92.2,'60',.33,'ok','New cartridge in 60 days.'],['ga','Espresso grinder',10,39,'now',0,'today','Cleaning is due today. Burrs in about 2 weeks.'],['gb','Decaf grinder',90,39,'11',.79,'ok','Cleaning in 11 days.'],['tray','Drip tray',50,73.4,'-2',0,'over','The weekly wash is 2 days overdue.'],['tech','Boiler and electrics',50,26.6,'30',.17,'ok','Technician visit in 30 days. Leave this one to a tech.']];
-var h=document.getElementById('hots'),r=document.getElementById('readout');
-document.getElementById('g1name').textContent='Espresso';document.getElementById('g2name').textContent='Decaf';
-Z.forEach(function(z){var b=document.createElement('button');b.type='button';b.className='hot '+z[6];b.style.left=z[2]+'%';b.style.top=z[3]+'%';b.style.setProperty('--f',z[5]);if(z[6]==='soon')b.style.setProperty('--c','#8A5300');b.setAttribute('aria-label',z[1]+': '+z[7]);var i=document.createElement('i');i.textContent=z[4];b.appendChild(i);
- b.onclick=function(){[].forEach.call(h.children,function(c){c.setAttribute('aria-pressed','false')});b.setAttribute('aria-pressed','true');r.textContent='';var s=document.createElement('b');s.textContent=z[1]+'. ';r.appendChild(s);r.appendChild(document.createTextNode(z[7]+' (Sample cafe.)'))};h.appendChild(b)});
-h.children[1].click();
+var Z={"ga": ["Espresso grinder", "Cleaning is due today. Burrs in about 2 weeks."], "gasket": ["Group gasket", "Replace in 41 days."], "tech": ["Boiler and electrics", "Technician visit in 30 days. Leave this one to a tech."], "screen": ["Shower screen", "The monthly soak is 3 days overdue."], "gb": ["Decaf grinder", "Cleaning in 11 days."], "filter": ["Water filter", "New cartridge in 60 days."], "pf": ["Portafilters", "The soak is due today."], "backflush": ["Backflush", "Detergent backflush is due today."], "tray": ["Drip tray", "The weekly wash is 2 days overdue."], "tip": ["Steam tips", "Soak the tips within 4 days."]};
+var r=document.getElementById('readout'),all=[].slice.call(document.querySelectorAll('[data-k]'));
+function pick(k){all.forEach(function(e){var on=e.getAttribute('data-k')===k;if(e.tagName==='BUTTON')e.setAttribute('aria-pressed',on?'true':'false');else e.classList.toggle('on',on)});
+r.textContent='';var b=document.createElement('b');b.textContent=Z[k][0]+'. ';r.appendChild(b);r.appendChild(document.createTextNode(Z[k][1]+' (Sample cafe.)'))}
+all.forEach(function(e){e.addEventListener('click',function(){pick(e.getAttribute('data-k'))})});
+pick('screen');
 })();
 </script>

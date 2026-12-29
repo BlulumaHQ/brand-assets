@@ -1,15 +1,15 @@
 <meta charset="utf-8"><style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{width:1640px;height:924px;overflow:hidden;position:relative;font-family:'Public Sans';color:#21130D;background:#FF7A1A}
-.d,h1,h2{font-family:'Big Shoulders Display';font-weight:900;text-transform:uppercase;line-height:1}
-.a{position:absolute}
-img{display:block}
-.tk{position:absolute;background:#fff;padding:40px 30px 46px;-webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - 16px) no-repeat,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/32px 16px repeat-x}
-.tk:before{content:"";position:absolute;left:50%;top:0;width:110px;height:20px;margin-left:-55px;background:#21130D;border-radius:0 0 10px 10px}
-.rail{position:absolute;left:0;right:0;height:28px;background:#21130D}
-h1{font-size:104px}</style><div class="a" data-t="eyebrow" style="left:214px;top:210px;font:700 28px/1.2 'Public Sans'">For food truck owners</div>
-<h1 class="a" data-t="headline" style="left:210px;top:246px;width:800px">Can this truck work that city?</h1>
-<div class="a" data-t="sub" style="left:214px;top:476px;width:780px;font:600 36px/1.3 'Public Sans'">Pick a truck, a city and a date.<br>See which permit runs out first.</div>
-<div class="a" data-t="tag" style="left:214px;top:640px;background:#21130D;color:#fff;font:700 28px/1 'Public Sans';padding:18px 22px">Free to test</div>
-<div data-screen class="a" style="left:1254px;top:366px;width:300px"><img src="app-ready.webp" style="width:300px"></div>
-<div data-screen class="a" style="left:1254px;top:478px;width:300px"><img src="app-ticket.webp" style="width:300px"></div>
+@font-face{font-family:WPAnton;src:url(fonts/anton-400.woff2)}
+@font-face{font-family:WPWide;src:url(fonts/special-gothic-expanded-one-400.woff2)}
+@font-face{font-family:WPSlab;src:url(fonts/besley-900.woff2)}
+@font-face{font-family:WPSans;src:url(fonts/public-sans-600.woff2);font-weight:600}
+@font-face{font-family:WPSans;src:url(fonts/public-sans-700.woff2);font-weight:700}
+@font-face{font-family:WPSans;src:url(fonts/public-sans-800.woff2);font-weight:800}
+:root{--o:#FF7A1A;--k:#21130D;--w:#F6EBDD}
+*{box-sizing:border-box;margin:0;padding:0;font-synthesis:none}
+body{width:1640px;height:924px;overflow:hidden;position:relative;background:var(--w);color:var(--k);font:600 32px/1.35 WPSans}
+.p{position:absolute}.l{white-space:nowrap}.a{font-family:WPAnton}.x{font-family:WPWide}.s{font-family:WPSlab}.b{font-family:WPSans;font-weight:700}
+img{display:block}.m{mix-blend-mode:multiply}
+.ink{position:absolute;inset:0;background:url(ink.webp);pointer-events:none}
+.p:has(>[style*=WPSans]),.p:has(>p){z-index:2}
+</style><div class="p" style="left:1064px;top:0.0px;width:576px;height:924px;background:var(--o)"></div><div class="p" style="left:1084px;top:-26.0px;width:640px;"><div class="l x" data-screen  style="font-size:216.84px;height:153.96px;line-height:153.96px;margin-left:-3.39px;color:var(--k);margin-bottom:29px;"><span style="position:relative;top:0.0000em">CITY</span></div><div class="l a" data-screen  style="font-size:237.71px;height:204.28px;line-height:204.28px;margin-left:-7.43px;color:var(--w);margin-bottom:29px;"><span style="position:relative;top:0.0061em">PERMIT</span></div><div class="l x" data-screen  style="font-size:88.84px;height:63.08px;line-height:63.08px;margin-left:0.00px;color:var(--k);margin-bottom:29px;"><span style="position:relative;top:0.0000em">SATURDAY?</span></div><div class="l s" data-screen  style="font-size:141.97px;height:106.48px;line-height:106.48px;margin-left:-2.22px;color:var(--w);margin-bottom:29px;"><span style="position:relative;top:-0.0375em">TRUCK</span></div><div class="l x" data-screen  style="font-size:154.36px;height:109.59px;line-height:109.59px;margin-left:-7.24px;color:var(--k);margin-bottom:29px;"><span style="position:relative;top:0.0000em">READY</span></div><div class="l s" data-screen  style="font-size:211.70px;height:158.78px;line-height:158.78px;margin-left:-3.31px;color:var(--w);margin-bottom:29px;"><span style="position:relative;top:-0.0375em">PASS</span></div></div><div class="p" style="left:214px;top:214.0px;"><div data-t="eyebrow" style="font:700 28px/1.2 WPSans">For food truck owners</div></div><div class="p" style="left:210px;top:268.0px;width:800px;"><div class="l x"  data-t="headline" style="font-size:79.98px;height:56.79px;line-height:56.79px;margin-left:-1.25px;color:var(--k);"><span style="position:relative;top:0.0000em">CAN THIS TRUCK</span></div></div><div class="p" style="left:210px;top:340.8px;width:800px;"><div class="l a"  data-t="headline" style="font-size:124.90px;height:107.33px;line-height:107.33px;margin-left:0.00px;color:var(--k);"><span style="position:relative;top:0.0061em">WORK THAT CITY?</span></div></div><div class="p" style="left:214px;top:474.1px;width:780px;"><div data-t="sub" style="font:700 36px/1.28 WPSans">Pick a truck, a city and a date.<br>See which permit runs out first.</div></div><div class="p" style="left:210px;top:594.1px;"><div data-t="tag" style="background:var(--k);color:var(--w);font:700 28px/1 WPSans;padding:18px 22px">Free to test</div></div><div class="p" style="left:0px;top:120.0px;width:1040px;height:14px;background:var(--k)"></div><div class="p" style="left:0px;top:798.0px;width:1040px;height:14px;background:var(--k)"></div><div class="p" style="left:-60px;top:-22.0px;width:1090px;"><div class="l a" data-screen  style="font-size:93.23px;height:80.12px;line-height:80.12px;margin-left:-2.91px;color:var(--o);"><span style="position:relative;top:0.0061em">HEALTH PERMIT FIRE INSPECTION</span></div></div><div class="p" style="left:-60px;top:834.0px;width:1090px;"><div class="l a" data-screen  style="font-size:109.13px;height:93.79px;line-height:93.79px;margin-left:-3.41px;color:var(--o);"><span style="position:relative;top:0.0061em">CHECK BEFORE YOU SAY YES</span></div></div><div class="ink"></div>

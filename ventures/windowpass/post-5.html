@@ -1,11 +1,15 @@
 <meta charset="utf-8"><style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{width:1080px;height:1350px;overflow:hidden;position:relative;font-family:'Public Sans';color:#21130D;background:#FF7A1A}
-.d,h1,h2{font-family:'Big Shoulders Display';font-weight:900;text-transform:uppercase;line-height:1}
-.a{position:absolute}
-img{display:block}
-.tk{position:absolute;background:#fff;padding:40px 30px 46px;-webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - 16px) no-repeat,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/32px 16px repeat-x}
-.tk:before{content:"";position:absolute;left:50%;top:0;width:110px;height:20px;margin-left:-55px;background:#21130D;border-radius:0 0 10px 10px}
-.rail{position:absolute;left:0;right:0;height:28px;background:#21130D}
-</style><h2 class="a" style="left:96px;top:130px;width:880px;font-size:128px">Not ready, and here is why</h2>
-<div data-screen class="a" style="left:90px;top:470px;width:900px"><img src="app-tickets.webp" style="width:900px"></div>
+@font-face{font-family:WPAnton;src:url(fonts/anton-400.woff2)}
+@font-face{font-family:WPWide;src:url(fonts/special-gothic-expanded-one-400.woff2)}
+@font-face{font-family:WPSlab;src:url(fonts/besley-900.woff2)}
+@font-face{font-family:WPSans;src:url(fonts/public-sans-600.woff2);font-weight:600}
+@font-face{font-family:WPSans;src:url(fonts/public-sans-700.woff2);font-weight:700}
+@font-face{font-family:WPSans;src:url(fonts/public-sans-800.woff2);font-weight:800}
+:root{--o:#FF7A1A;--k:#21130D;--w:#F6EBDD}
+*{box-sizing:border-box;margin:0;padding:0;font-synthesis:none}
+body{width:1080px;height:1350px;overflow:hidden;position:relative;background:var(--w);color:var(--k);font:600 32px/1.35 WPSans}
+.p{position:absolute}.l{white-space:nowrap}.a{font-family:WPAnton}.x{font-family:WPWide}.s{font-family:WPSlab}.b{font-family:WPSans;font-weight:700}
+img{display:block}.m{mix-blend-mode:multiply}
+.ink{position:absolute;inset:0;background:url(ink.webp);pointer-events:none}
+.p:has(>[style*=WPSans]),.p:has(>p){z-index:2}
+</style><div class="p" style="left:-30px;top:-14.0px;width:1160px;transform-origin:0 0;transform:scaleY(2.105)"><div class="l a" data-screen  style="font-size:761.92px;height:654.78px;line-height:654.78px;margin-left:0.00px;color:var(--o);"><span style="position:relative;top:0.0061em">YES.</span></div></div><div class="p m" style="inset:0"><div class="p" style="left:100px;top:972.0px;width:880px;"><div class="l x"   style="font-size:63.77px;height:45.28px;line-height:45.28px;margin-left:-2.99px;color:var(--k);"><span style="position:relative;top:0.0000em">DOES A PERMIT COUNT</span></div><div style="height:16px"></div><div class="l x"   style="font-size:60.67px;height:43.08px;line-height:43.08px;margin-left:-1.90px;color:var(--k);"><span style="position:relative;top:0.0000em">ON THE DAY IT EXPIRES?</span></div></div><div class="p" style="left:100px;top:1124.0px;width:880px;"><p style=font-weight:800>We picked that rule for Windowpass.<br>Your city may treat it differently, so ask.</p></div></div><div class="ink"></div>

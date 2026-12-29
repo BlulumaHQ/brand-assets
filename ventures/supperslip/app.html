@@ -80,17 +80,20 @@ body>*:not(#print){display:none!important}
 #print{display:block;color:#241016}
 .tent{width:100%;height:var(--half);padding:12mm 16mm;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden;overflow-wrap:anywhere}
 .tent.flip{transform:rotate(180deg);border-top:1px dashed #999}
-.tent h2{font-size:22pt;margin:0 0 2mm}
+.tent h2{font-size:22pt;margin:0 0 2mm;max-width:100%}.tent h2.long{font-size:15pt}.tent h2.longer{font-size:12.5pt}
+.tent>*{flex:none}
 .tent img{width:70mm;height:70mm;margin:3mm 0}
 .tent p{margin:1mm 0;font-size:11pt}
 .tent .fine{font-size:8.5pt;max-width:150mm}
 .page{break-after:page}.page:last-child{break-after:auto}
 .sheet{text-align:center;overflow-wrap:anywhere}
-.sheet h2{font-size:22pt;margin:0}
-.sheet .d{break-inside:avoid;border-top:1px solid #C9A9B1;padding:2.5mm 0}
+.sheet h2{font-size:18pt;margin:0}.sheet h2.long{font-size:13pt}
+.sheet table{width:100%;border-collapse:collapse;table-layout:fixed}.sheet thead{display:table-header-group}.sheet tr{break-inside:avoid}.sheet td{padding:0;text-align:center}
+.sheet thead td{border-bottom:1px solid #241016;padding-bottom:2mm}.sheet thead .warn{font-size:8.5pt}
+.sheet td.d{border-bottom:1px solid #C9A9B1;padding:2.3mm 0}
 .sheet .d b{font-family:'Rufina',Georgia,serif;font-size:13pt}
 .sheet p{margin:.6mm 0;font-size:10pt;line-height:1.35;white-space:pre-line}
-.sheet.tight .d{padding:1.4mm 0}.sheet.tight p{font-size:8.5pt}.sheet.tight .d b{font-size:11pt}
+.sheet.tight td.d{padding:1.2mm 0}.sheet.tight p{font-size:8.5pt}.sheet.tight .d b{font-size:11pt}
 .sheet .foot{display:flex;gap:6mm;align-items:center;text-align:left;border-top:1px solid #241016;padding-top:3mm;break-inside:avoid}
 .sheet .foot img{width:56mm;height:56mm;flex:none}
 }
@@ -101,7 +104,7 @@ body>*:not(#print){display:none!important}
 <h1 id="title">Write tonight’s menu</h1>
 <div id="host">
 <p>Type the courses, get one QR code, and your guests read the menu on their own phones.</p>
-<div class="example" id="exbar" hidden><span><b>Example menu.</b> The dinner and the host are made up.</span><button type="button" id="clearEx">Clear the example</button></div>
+<div class="example" id="exbar" hidden><span><b id="exTitle">Example menu.</b> <span id="exText">The dinner and the host are made up.</span></span><button type="button" id="clearEx">Clear the example</button></div>
 <div class="cols">
 <section id="result" aria-labelledby="rh">
 <h2 id="rh">Tonight’s QR</h2>
@@ -2461,7 +2464,28 @@ var qrcode = function() {
 (function(){
 'use strict';
 var KEY='supperslip_v1',MAXC=12,MAXB=20000,MAXHASH=8000;
-var AL=['Milk','Eggs','Fish','Crustacean shellfish','Tree nuts','Peanuts','Wheat','Soybeans','Sesame','Mustard','Sulphites'];
+var AL=['Milk','Eggs','Fish','Crustacean shellfish','Tree nuts','Peanuts','Wheat','Soybeans','Sesame','Mustard','Sulphites','Molluscs','Gluten (barley, rye, oats)'];
+/* words that point to an allergen; used to warn, never to clear a dish */
+var WORDS=['milk|dairy|cream|butter|buttermilk|buttery|creamy|cheese|cheesecake|yogurt|yoghurt|ghee|whey|casein|lactose|custard|creme fraiche|brulee|parmesan|parmigiano|pecorino|mozzarella|ricotta|mascarpone|burrata|feta|brie|cheddar|gruyere|paneer|gelato|ice cream|pesto',
+'egg|yolk|mayo|mayonnaise|aioli|meringue|custard|hollandaise|brulee',
+'fish|anchovy|anchovies|salmon|tuna|cod|trout|halibut|sardine|mackerel|sea bass|snapper|bonito|dashi|worcestershire|caviar|roe',
+'shellfish|shrimp|prawn|crab|lobster|crayfish|crawfish|langoustine|crustacean',
+'tree nut|treenut|nut|almond|cashew|walnut|pecan|pistachio|hazelnut|filbert|macadamia|pine nut|brazil nut|praline|marzipan|frangipane|pesto',
+'peanut|groundnut|nut|satay',
+'wheat|flour|bread|breadcrumb|sourdough|brioche|pasta|noodle|couscous|semolina|farro|spelt|triticale|seitan|gluten|soy sauce',
+'soy|soya|soybean|tofu|miso|edamame|tempeh|soy sauce',
+'sesame|tahini|halva|halvah|zaatar',
+'mustard|dijon',
+'sulphite|sulfite|wine|cider|vermouth|sherry|prosecco|champagne|dried fruit|dried apricot',
+'mollusc|mollusk|shellfish|oyster|mussel|clam|scallop|squid|calamari|octopus|snail|escargot|cuttlefish|abalone',
+'barley|rye|oat|oatmeal|malt|beer|gluten'];
+var CJK=['牛奶|鮮奶|奶油|黃油|起司|芝士|乳酪|忌廉','蛋','魚|鱼','蝦|虾|蟹','堅果|坚果|杏仁|核桃|腰果|榛果|開心果','花生','小麥|小麦|麵|面粉','黃豆|黄豆|大豆|豆腐|醬油|酱油|味噌','芝麻|麻醬','芥末','亞硫酸|亚硫酸|紅酒|白酒','牡蠣|蠔|生蚝|蛤|扇貝|干貝|魷|章魚|淡菜','大麥|燕麥|黑麥'];
+var RX=WORDS.map(function(w){return new RegExp('\\b(?:'+w+')(?:s|es)?\\b')}),CJ=CJK.map(function(w){return new RegExp(w)});
+function mentions(text){
+  var t=String(text).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,'').replace(/[-_]/g,' ');
+  var noMilk=t.replace(/\b(peanut|almond|cashew|cocoa|apple|seed) butter|\b(coconut|oat|soy|soya|almond|rice|cashew) (milk|cream)|\bbutter (lettuce|beans?)|\bcream of tartar/g,' ');
+  var m=0;for(var i=0;i<RX.length;i++){if(RX[i].test(i===0?noMilk:t)||CJ[i].test(t))m|=1<<i}return m;
+}
 var LIM={n:80,h:60,t:400,c:120,cn:80,cd:240,cp:80,co:80};
 var $=function(id){return document.getElementById(id)};
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
@@ -2472,16 +2496,16 @@ function ymd(x){return x.getFullYear()+'-'+('0'+(x.getMonth()+1)).slice(-2)+'-'+
 function niceDate(s){var x=parseDate(s);return x?x.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'}):s}
 
 /* ---------- data ---------- */
-function blankCourse(){return{n:'',d:'',p:'',a:0,o:'',r:false}}
-function blank(){return{n:'',d:'',h:'',t:'',c:'',x:false,k:[blankCourse()]}}
+function blankCourse(){return{n:'',d:'',p:'',a:0,o:'',r:false,e:[]}}
+function blank(){return{n:'',d:'',h:'',t:'',c:'',x:false,e:[],k:[blankCourse()]}}
 function bits(){var m=0;for(var i=0;i<arguments.length;i++)m|=1<<AL.indexOf(arguments[i]);return m}
 function example(){
   var t=new Date();t.setDate(t.getDate()+3);
-  function c(n,d,p,a,o){return{n:n,d:d,p:p,a:a,o:o||'',r:true}}
-  return{n:'Table Nine: a winter supper',d:ymd(t),h:'Marisol (example host)',t:'Six courses, one long table. Tell me before the first plate if something has changed since you booked.',c:'Text me at the number on your invite',x:true,k:[
+  function c(n,d,p,a,o){var x={n:n,d:d,p:p,a:a,o:o||'',r:true};x.e=['n','d','p','a','o'].filter(function(k){return!!x[k]});return x}
+  return{n:'Table Nine: a winter supper',d:ymd(t),h:'Marisol (example host)',t:'Six courses, one long table. Tell me before the first plate if something has changed since you booked.',c:'Text me at the number on your invite',x:true,e:['n','d','h','t','c'],k:[
     c('Charred leek toast','Sourdough, cultured butter, smoked salt','Dry cider',bits('Milk','Wheat','Sulphites')),
     c('Kabocha soup','Brown butter, toasted pepitas, chili oil','',bits('Milk')),
-    c('Seared scallop','Celery root purée, green apple','Muscadet',bits('Milk','Sulphites'),'Molluscs, celery'),
+    c('Seared scallop','Celery root purée, green apple','Muscadet',bits('Milk','Sulphites','Molluscs'),'Celery'),
     c('Braised short rib','Miso, mustard greens, short-grain rice','Gamay',bits('Soybeans','Mustard','Sulphites')),
     c('Blood orange sorbet','Just fruit, sugar and a little salt','',0),
     c('Sesame crème brûlée','Black sesame custard, burnt sugar','Jasmine tea',bits('Milk','Eggs','Sesame'))]}
@@ -2490,9 +2514,10 @@ function example(){
 function cleanMenu(m){
   function s(v,max){if(typeof v!=='string'||v.length>max)throw new Error('bad text');return v}
   if(!m||typeof m!=='object'||!Array.isArray(m.k)||m.k.length<1||m.k.length>MAXC)throw new Error('bad menu');
-  return{n:s(m.n,2000),d:s(m.d,20),h:s(m.h,2000),t:s(m.t,4000),c:s(m.c,2000),x:m.x===true,k:m.k.map(function(c){
-    if(!c||!Number.isInteger(c.a)||c.a<0||c.a>2047)throw new Error('bad course');
-    return{n:s(c.n,2000),d:s(c.d,4000),p:s(c.p,2000),a:c.a,o:s(c.o,2000),r:c.r===true}})};
+  function marks(v,ok){return Array.isArray(v)?ok.filter(function(k){return v.indexOf(k)>=0}):[]}
+  return{e:marks(m.e,['n','d','h','t','c']),n:s(m.n,2000),d:s(m.d,20),h:s(m.h,2000),t:s(m.t,4000),c:s(m.c,2000),x:m.x===true,k:m.k.map(function(c){
+    if(!c||!Number.isInteger(c.a)||c.a<0||c.a>8191)throw new Error('bad course');
+    return{e:marks(c.e,['n','d','p','a','o']),n:s(c.n,2000),d:s(c.d,4000),p:s(c.p,2000),a:c.a,o:s(c.o,2000),r:c.r===true}})};
 }
 
 /* ---------- link format: #m=<z1|p1>.<checksum>.<base64url> ---------- */
@@ -2549,7 +2574,7 @@ async function decode(hash){
   function s(v,max){if(typeof v!=='string'||v.length>max)fail('broken');return v}
   if(!o||typeof o!=='object'||!Array.isArray(o.k)||o.k.length<1||o.k.length>MAXC||!parseDate(o.d))fail('broken');
   var menu={n:s(o.n,LIM.n),d:o.d,h:s(o.h,LIM.h),t:s(o.t,LIM.t),c:s(o.c,LIM.c),x:o.x===1,k:o.k.map(function(c){
-    if(!Array.isArray(c)||c.length!==5||!Number.isInteger(c[3])||c[3]<0||c[3]>2047)fail('broken');
+    if(!Array.isArray(c)||c.length!==5||!Number.isInteger(c[3])||c[3]<0||c[3]>8191)fail('broken');
     return{n:s(c[0],LIM.cn),d:s(c[1],LIM.cd),p:s(c[2],LIM.cp),a:c[3],o:s(c[4],LIM.co)}})};
   if(!menu.n||!menu.h||menu.k.some(function(c){return!c.n}))fail('broken');
   return menu;
@@ -2557,7 +2582,13 @@ async function decode(hash){
 
 /* ---------- guest view ---------- */
 var CAUTION='The host filled this in. No label does not mean a dish is free of that allergen. If you have an allergy, confirm with your host directly. The kitchen may have cross-contact.';
-function listed(c){var a=AL.filter(function(_,i){return c.a&(1<<i)});if(c.o.trim())a.push(c.o.trim());return a}
+function ticked(c){return AL.filter(function(_,i){return c.a&(1<<i)})}
+function allergenLine(c){
+  var t=ticked(c),o=c.o.trim(),note=o?'Host’s note on allergens: '+o:'';
+  if(!t.length&&!o)return'Host has not listed allergens';
+  if(!t.length)return note+' (no boxes ticked)';
+  return'Host lists: '+t.join(', ')+(o?'. '+note:'');
+}
 function renderGuest(menu,root,heading){
   root.textContent='';
   var head=el('div','gm-head');
@@ -2577,20 +2608,29 @@ function renderGuest(menu,root,heading){
     var body=el('div');body.appendChild(el('h3',null,c.n));
     if(c.d)body.appendChild(el('p','desc',c.d));
     if(c.p)body.appendChild(el('p','pour','To drink: '+c.p));
-    var l=listed(c);body.appendChild(el('p',l.length?'al':'al none',l.length?'Host lists: '+l.join(', '):'Host has not listed allergens'));
+    body.appendChild(el('p',c.a||c.o.trim()?'al':'al none',allergenLine(c)));
     var f=el('p','flag');f.hidden=true;body.appendChild(f);
     d.appendChild(body);root.appendChild(d);return{box:d,flag:f,c:c}});
   function mark(){
-    var names=AL.filter(function(_,i){return picked[i]}),hits=0,unknown=0;
+    var want=0;AL.forEach(function(_,i){if(picked[i])want|=1<<i});
+    function names(m){return AL.filter(function(_,i){return m&(1<<i)}).join(', ')}
+    var hits=0;
     dishes.forEach(function(x){
-      var m=AL.filter(function(_,i){return picked[i]&&(x.c.a&(1<<i))});
-      x.box.classList.toggle('hit',m.length>0);x.flag.hidden=!names.length;
-      if(!names.length)return;
-      if(m.length){hits++;x.flag.textContent='Host lists '+m.join(', ').toLowerCase()+' in this dish'}
-      else if(!listed(x.c).length){unknown++;x.flag.textContent='No allergen information. Ask your host.'}
-      else x.flag.textContent=names.join(', ')+' not listed here. Still confirm with your host.';
+      var c=x.c,tick=c.a&want,note=mentions(c.o)&want&~tick,text=mentions(c.n+' . '+c.d+' . '+c.p)&want&~tick&~note,rest=want&~tick&~note&~text,say=[];
+      x.box.classList.toggle('hit',!!(tick|note|text));x.flag.hidden=!want;
+      if(!want)return;
+      if(tick|note|text)hits++;
+      if(tick)say.push('Host lists for this dish: '+names(tick)+'.');
+      if(note)say.push('The host’s note mentions: '+names(note)+'. Read it and ask your host.');
+      if(text)say.push('The menu text mentions: '+names(text)+'. Ask your host.');
+      if(rest){
+        if(c.o.trim())say.push('Read the host’s note on this dish and ask your host about: '+names(rest)+'.');
+        else if(!c.a)say.push('No allergen information. Ask your host.');
+        else say.push('Not ticked by the host: '+names(rest)+'. Ask your host before you eat this.');
+      }
+      x.flag.textContent=say.join(' ');
     });
-    status.textContent=names.length?hits+' of '+dishes.length+' dishes list what you picked.'+(unknown?' '+unknown+' '+(unknown===1?'has':'have')+' no allergen information.':''):'';
+    status.textContent=want?hits+' of '+dishes.length+' dishes list or mention what you picked. This does not clear any dish. Ask your host about every one you plan to eat.':'';
   }
   if(menu.c){var p=el('p',null,'Reach your host: '+menu.c);p.style.cssText='border-top:1px solid var(--ink);padding-top:12px;overflow-wrap:anywhere';root.appendChild(p)}
 }
@@ -2627,25 +2667,25 @@ function drawCourses(){
     rm.onclick=function(){if((c.n||c.d)&&!confirm('Remove course '+(i+1)+'?'))return;S.k.splice(i,1);changed();drawCourses()};tools.appendChild(rm);
     head.appendChild(tools);w.appendChild(head);
     var rev;
-    function bind(input,key){input.oninput=function(){c[key]=input.value;c.r=false;rev.checked=false;changed()}}
+    function bind(input,key){input.oninput=function(){unmark(c,key);c[key]=input.value;c.r=false;rev.checked=false;changed()}}
     bind(field(w,'c'+i+'-n','Dish name',c.n),'n');
     bind(field(w,'c'+i+'-d','Description',c.d,'textarea','optional'),'d');
     bind(field(w,'c'+i+'-p','Drink pairing',c.p,'input','optional'),'p');
     var fs=el('fieldset');fs.appendChild(el('legend',null,'Allergens in course '+(i+1)));var grid=el('div','checks');
-    AL.forEach(function(name,j){var l=el('label','check'),b=el('input');b.type='checkbox';b.checked=!!(c.a&(1<<j));b.onchange=function(){c.a=b.checked?c.a|(1<<j):c.a&~(1<<j);c.r=false;rev.checked=false;changed()};l.appendChild(b);l.appendChild(el('span',null,name));grid.appendChild(l)});
-    fs.appendChild(grid);w.appendChild(fs);
-    bind(field(w,'c'+i+'-o','Also contains',c.o,'input','optional: molluscs, celery, gluten from barley'),'o');
+    AL.forEach(function(name,j){var l=el('label','check'),b=el('input');b.type='checkbox';b.checked=!!(c.a&(1<<j));if(j===0)b.id='c'+i+'-a';b.onchange=function(){unmark(c,'a');c.a=b.checked?c.a|(1<<j):c.a&~(1<<j);c.r=false;rev.checked=false;changed()};l.appendChild(b);l.appendChild(el('span',null,name));grid.appendChild(l)});
+    fs.appendChild(grid);var hp=el('p','err');hp.id='c'+i+'-hint';hp.hidden=true;hp.setAttribute('role','status');fs.appendChild(hp);w.appendChild(fs);
+    bind(field(w,'c'+i+'-o','Also contains',c.o,'input','optional: celery, lupin, coconut'),'o');
     var rw=el('div','reviewed'),rl=el('label','check');rev=el('input');rev.type='checkbox';rev.id='c'+i+'-r';rev.checked=c.r;
     rev.onchange=function(){c.r=rev.checked;changed()};rl.appendChild(rev);rl.appendChild(el('span',null,'I checked this dish'));rw.appendChild(rl);w.appendChild(rw);
-    box.appendChild(w)});
+    box.appendChild(w);hint(i)});
   $('count').textContent=S.k.length+' of '+MAXC;$('add').disabled=S.k.length>=MAXC;
   if(tried)validate(true);
 }
-function fill(){['n','d','h','t','c'].forEach(function(k){$('f-'+k).value=S[k]});$('exbar').hidden=!S.x;drawCourses()}
+function fill(){['n','d','h','t','c'].forEach(function(k){$('f-'+k).value=S[k]});exbar();drawCourses()}
 function setErr(input,msg){
   var id=input.id+'-err',p=$(id);
   if(!msg){if(p)p.remove();input.removeAttribute('aria-invalid');input.removeAttribute('aria-describedby');return}
-  if(!p){p=el('p','err');p.id=id;(input.type==='checkbox'?input.closest('.reviewed'):input).insertAdjacentElement('afterend',p)}
+  if(!p){p=el('p','err');p.id=id;(input.type==='checkbox'?input.closest('.reviewed')||input.closest('.checks'):input).insertAdjacentElement('afterend',p)}
   p.textContent=msg;input.setAttribute('aria-invalid','true');input.setAttribute('aria-describedby',id);
 }
 function long(v,max){return v.trim().length>max?'Keep this to '+max+' characters or fewer (now '+v.trim().length+').':''}
@@ -2654,6 +2694,33 @@ function dateError(){
   if(!S.d)return'Pick the date of the dinner.';var x=parseDate(S.d);if(!x)return'Enter a real date with a year from 2000 to 2100.';
   if(x.getFullYear()<2000||x.getFullYear()>2100)return'The year must be from 2000 to 2100.';
   if(S.d<ymd(new Date()))return'That date has passed. Choose today or a later day.';return''}
+function unmark(o,key){var i=o.e.indexOf(key);if(i>=0)o.e.splice(i,1)}
+var NAMES={n:'Dinner name',d:'Date',h:'Host name',t:'Note to guests',c:'How to reach you'},CNAMES={n:'dish name',d:'description',p:'drink pairing',a:'allergen ticks',o:'“Also contains”'};
+/* boxes that still hold example content, once the host has started editing */
+function leftovers(){
+  var out=[];if(S.x)return out;
+  S.e.forEach(function(k){out.push({id:'f-'+k,label:NAMES[k]})});
+  S.k.forEach(function(c,i){c.e.forEach(function(k){out.push({id:'c'+i+'-'+k,label:'Course '+(i+1)+' '+CNAMES[k]})})});
+  return out;
+}
+function exbar(){
+  var n=leftovers().length;$('exbar').hidden=!S.x&&!n;
+  $('exText').textContent=S.x?'The dinner and the host are made up.':n+(n===1?' box still holds':' boxes still hold')+' example content. It will not go on a QR code until you change or clear it.';
+  $('exTitle').textContent=S.x?'Example menu.':'Leftover example.';
+  $('clearEx').textContent=S.x?'Clear the example':'Clear leftover example';
+}
+function clearLeftovers(){
+  S.e.forEach(function(k){S[k]=''});S.e=[];
+  S.k=S.k.filter(function(c){
+    var had=c.e.length;c.e.forEach(function(k){c[k]=k==='a'?0:''});c.e=[];if(had)c.r=false;
+    return!had||c.n||c.d||c.p||c.a||c.o});
+  if(!S.k.length)S.k=[blankCourse()];
+}
+function hint(i){
+  var c=S.k[i],p=$('c'+i+'-hint');if(!p)return;
+  var m=mentions([c.n,c.d,c.p,c.o].join(' . '))&~c.a,n=AL.filter(function(_,j){return m&(1<<j)});
+  p.hidden=!n.length;p.textContent=n.length?'Check this: the words in course '+(i+1)+' point to '+n.join(', ')+', and '+(n.length===1?'that box is':'those boxes are')+' not ticked.':'';
+}
 /* returns the first invalid input, or null */
 function validate(needReview){
   var first=null;
@@ -2667,11 +2734,15 @@ function validate(needReview){
     check($('c'+i+'-n'),!c.n.trim()?'Name the dish, or remove this course.':long(c.n,LIM.cn));
     check($('c'+i+'-d'),long(c.d,LIM.cd));check($('c'+i+'-p'),long(c.p,LIM.cp));check($('c'+i+'-o'),long(c.o,LIM.co));
     check($('c'+i+'-r'),needReview&&!c.r?'Check the allergens for this dish, then tick this box.':'');
+    if(!c.e.length)setErr($('c'+i+'-a'),'');
   });
+  leftovers().forEach(function(l){var input=$(l.id);if(input)check(input,l.id.slice(-2)==='-a'?'These ticks came with the example. Clear the leftover example, then tick your own.':'This is still the example. Change it, or clear the leftover example.')});
   return first;
 }
 function dropQR(msg){seq++;current=null;$('qrBox').hidden=true;$('print').textContent='';$('qrEmpty').hidden=false;$('qrEmpty').textContent=msg}
 function changed(){
+  if(S.x){S.x=false;S.k.forEach(function(c){c.r=false});document.querySelectorAll('[id$="-r"]').forEach(function(b){b.checked=false})}
+  S.k.forEach(function(_,i){hint(i)});exbar();
   save();dropQR('The menu changed. Press “Make tonight’s QR” again, and reprint anything you already printed.');
   $('topErr').hidden=true;if(tried)validate(true);
 }
@@ -2692,7 +2763,11 @@ function drawQR(q,canvas){
 async function make(scroll){
   tried=true;$('topErr').hidden=true;
   var bad=validate(true);
-  if(bad){dropQR('Fix the fields marked in red, then press the button again.');if(scroll)goTo(bad);return}
+  if(bad){
+    var left=leftovers();
+    if(left.length)topError('Still example content in: '+left.map(function(l){return l.label}).join(', ')+'. Change those boxes or press “Clear leftover example”.');
+    else dropQR('Fix the fields marked in red, then press the button again.');
+    if(scroll)goTo(bad);return}
   var mine=++seq,menu=JSON.parse(JSON.stringify(S));
   var url=location.href.split('#')[0]+'#'+await encode(menu);
   if(mine!==seq)return;
@@ -2724,18 +2799,21 @@ function fillPrint(kind,n){
   for(var i=0;i<n;i++){
     var page=el('div','page');
     if(kind==='tent'){
-      ['tent flip','tent'].forEach(function(cls){var t=el('div',cls);t.appendChild(el('h2',null,m.n));t.appendChild(el('p',null,niceDate(m.d)+' · Hosted by '+m.h));
+      ['tent flip','tent'].forEach(function(cls){var t=el('div',cls);var len=Array.from(m.n).length;t.appendChild(el('h2',len>60?'longer':len>34?'long':null,m.n));t.appendChild(el('p',null,niceDate(m.d)+' · Hosted by '+m.h));
         var img=el('img');img.src=src;img.alt='QR code for tonight’s menu';t.appendChild(img);t.appendChild(el('p',null,'Scan for tonight’s menu and allergens'));
         t.appendChild(el('p','fine',CAUTION));page.appendChild(t)});
     }else{
       var size=m.k.reduce(function(a,c){return a+c.n.length+c.d.length+c.p.length+90},m.t.length);
-      var s=el('div','sheet'+(m.k.length>6||size>1100?' tight':''));s.appendChild(el('h2',null,m.n));s.appendChild(el('p',null,niceDate(m.d)+' · Hosted by '+m.h));
-      if(m.x)s.appendChild(el('p',null,'Example menu. This dinner is made up.'));
-      if(m.t.trim())s.appendChild(el('p',null,m.t));
-      m.k.forEach(function(c,j){var d=el('div','d');d.appendChild(el('b',null,(j+1)+'. '+c.n));if(c.d)d.appendChild(el('p',null,c.d));if(c.p)d.appendChild(el('p',null,'To drink: '+c.p));
-        var l=listed(c);d.appendChild(el('p',null,l.length?'Host lists: '+l.join(', '):'Host has not listed allergens'));s.appendChild(d)});
+      var s=el('div','sheet'+(m.k.length>5||size>1100?' tight':'')),table=el('table'),head=el('thead'),body=el('tbody');
+      function row(parent){var tr=el('tr'),td=el('td');tr.appendChild(td);parent.appendChild(tr);return td}
+      var h=row(head);h.appendChild(el('h2',Array.from(m.n).length>40?'long':null,m.n));h.appendChild(el('p',null,niceDate(m.d)+' · Hosted by '+m.h));
+      h.appendChild(el('p','warn',CAUTION));
+      if(m.x||m.t.trim()){var top=row(body);if(m.x)top.appendChild(el('p',null,'Example menu. This dinner is made up.'));if(m.t.trim())top.appendChild(el('p',null,m.t))}
+      m.k.forEach(function(c,j){var d=row(body);d.className='d';d.appendChild(el('b',null,(j+1)+'. '+c.n));if(c.d)d.appendChild(el('p',null,c.d));if(c.p)d.appendChild(el('p',null,'To drink: '+c.p));
+        d.appendChild(el('p',null,allergenLine(c)))});
       var f=el('div','foot'),img=el('img');img.src=src;img.alt='QR code for tonight’s menu';f.appendChild(img);
-      var tx=el('div');tx.appendChild(el('p',null,CAUTION));if(m.c.trim())tx.appendChild(el('p',null,'Reach your host: '+m.c));tx.appendChild(el('p',null,'Scan to read this menu on your phone.'));f.appendChild(tx);s.appendChild(f);page.appendChild(s);
+      var tx=el('div');if(m.c.trim())tx.appendChild(el('p',null,'Reach your host: '+m.c));tx.appendChild(el('p',null,'Scan to read this menu on your phone.'));f.appendChild(tx);row(body).appendChild(f);
+      table.appendChild(head);table.appendChild(body);s.appendChild(table);page.appendChild(s);
     }
     root.appendChild(page);
   }
@@ -2752,7 +2830,7 @@ $('copy').onclick=function(){
   if(!navigator.clipboard)return manual();
   navigator.clipboard.writeText(current.url).then(function(){$('copyMsg').textContent='Link copied.'},manual);
 };
-['n','d','h','t','c'].forEach(function(k){$('f-'+k).oninput=function(){S[k]=$('f-'+k).value;changed();if(k==='d')setErr($('f-d'),S.d||$('f-d').validity.badInput?dateError():'')}});
+['n','d','h','t','c'].forEach(function(k){$('f-'+k).oninput=function(){unmark(S,k);S[k]=$('f-'+k).value;changed();if(k==='d')setErr($('f-d'),S.d||$('f-d').validity.badInput?dateError():'')}});
 $('add').onclick=function(){if(S.k.length>=MAXC)return;S.k.push(blankCourse());changed();drawCourses();$('c'+(S.k.length-1)+'-n').focus()};
 $('make').onclick=function(){make(true)};
 $('preview').onclick=function(){
@@ -2763,8 +2841,11 @@ $('preview').onclick=function(){
 };
 $('dlgClose').onclick=function(){var d=$('dlg');if(d.close)d.close();else d.removeAttribute('open')};
 function replace(next,msg){S=next;tried=false;save();$('topErr').hidden=true;dropQR(msg);document.querySelectorAll('#editor .err:not(#topErr)').forEach(function(p){p.remove()});document.querySelectorAll('#editor [aria-invalid]').forEach(function(i){i.removeAttribute('aria-invalid')});fill()}
-$('clearEx').onclick=function(){replace(blank(),'Press “Make tonight’s QR” when your menu is ready.');$('f-n').focus()};
-$('newMenu').onclick=function(){if(!confirm('Clear the courses and start a new menu? Your name and contact stay.'))return;var n=blank();n.h=S.x?'':S.h;n.c=S.x?'':S.c;replace(n,'Press “Make tonight’s QR” when your menu is ready.');$('ioMsg').textContent=''};
+$('clearEx').onclick=function(){
+  if(S.x){replace(blank(),'Press “Make tonight’s QR” when your menu is ready.');$('f-n').focus();return}
+  clearLeftovers();replace(S,'The example is gone. Press “Make tonight’s QR” when your menu is ready.');
+};
+$('newMenu').onclick=function(){if(!confirm('Clear the courses and start a new menu? Your name and contact stay.'))return;var n=blank();n.h=S.x||S.e.indexOf('h')>=0?'':S.h;n.c=S.x||S.e.indexOf('c')>=0?'':S.c;replace(n,'Press “Make tonight’s QR” when your menu is ready.');$('ioMsg').textContent=''};
 $('export').onclick=function(){var a=el('a'),u=URL.createObjectURL(new Blob([JSON.stringify({app:'supperslip',version:1,menu:S},null,2)],{type:'application/json'}));a.href=u;a.download='supperslip-backup-'+ymd(new Date())+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},1000);$('ioMsg').textContent='Backup downloaded.'};
 $('importBtn').onclick=function(){$('importFile').value='';$('importFile').click()};
 $('importFile').onchange=function(){

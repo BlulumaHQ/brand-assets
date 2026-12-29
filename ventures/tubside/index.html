@@ -1,0 +1,132 @@
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Familjen+Grotesk:wght@500;600;700&display=swap');
+:root{--wine:#5A1020;--aqua:#A9D6D3;--grout:#F7F4EC;--line:#DDD6C6;--ink:#2B171B;--pale:#DCEDEA}
+*{box-sizing:border-box}
+body{margin:0;background:var(--grout);color:var(--ink);font:400 18px/1.55 'Atkinson Hyperlegible',Verdana,sans-serif}
+h1,h2,h3{font-family:'Familjen Grotesk','Helvetica Neue',Arial,sans-serif;color:var(--wine);line-height:1.05;margin:0 0 12px;letter-spacing:-.015em}
+h2{font-size:clamp(28px,4.4vw,46px)}h3{font-size:23px}
+p{margin:0 0 12px}
+img{max-width:100%;height:auto;display:block}
+a{color:var(--wine)}
+.strip{background:var(--wine);color:#fff;text-align:center;font-size:15px;padding:7px 12px}
+.wrap{max-width:1152px;margin:0 auto;padding:0 12px}
+header{display:flex;justify-content:space-between;align-items:center;padding-top:8px;padding-bottom:8px;gap:10px}
+header a.lg{width:146px;min-height:44px;display:flex;align-items:center}
+header a.lg svg{width:146px;height:auto}
+header nav a{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
+/* a wall of 4 inch squares: everything sits on the same tile unit */
+.wall{--c:4;--g:6px;--u:calc((min(100vw,1152px) - 24px - var(--g) * (var(--c) + 1)) / var(--c));display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));grid-auto-rows:minmax(var(--u),auto);gap:var(--g);padding:var(--g);background:var(--line);border-radius:8px}
+.t{background:var(--aqua);border-radius:5px;box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -3px 0 rgba(43,23,27,.10);min-width:0;padding:16px}
+.t.w{background:#fff}.t.p{background:var(--pale)}.t.d{background:var(--wine);color:#fff}
+.t.d h2,.t.d h3{color:#fff}
+.blank{padding:0}
+.gone{padding:0;background:repeating-linear-gradient(135deg,var(--wine) 0 13px,var(--line) 13px 26px);box-shadow:none}
+.s4{grid-column:span 4}.s2{grid-column:span 2}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:10px 26px;border-radius:5px;background:var(--wine);color:#fff;font-weight:700;text-decoration:none;border:0;font:700 18px 'Atkinson Hyperlegible',Verdana,sans-serif;cursor:pointer}
+.d .btn{background:var(--aqua);color:var(--wine)}
+h1{font-size:clamp(34px,6.2vw,68px)}
+.hero .head{grid-column:1/-1;background:#fff;padding:20px 18px}
+.hero .head p{max-width:34ch}
+.hero .shot{grid-column:1/-1;background:var(--line);padding:0;box-shadow:none}
+.hero .shot img{width:100%;border-radius:8px}
+.hero figcaption{font-size:14px;padding:6px 4px 2px}
+.hero figure{margin:0}
+.hero .deco{display:none}
+@media(min-width:760px){
+.wall{--c:8}
+.s2{grid-column:span 2}.s3{grid-column:span 3}.s5{grid-column:span 5}.s4{grid-column:span 4}.s6{grid-column:span 6}.s8{grid-column:span 8}
+.hero .head{grid-column:1/7;grid-row:1/span 2;padding:34px 36px}
+.hero .shot{grid-column:2/9;grid-row:3/span 2}
+.hero .deco{display:block}
+}
+@media(max-width:759px){.s2,.s3,.s5,.s6,.s8{grid-column:1/-1}.lines .t:not(.intro){font-size:14px;padding:8px}}
+section{margin:56px 0}
+.lines .t{display:flex;align-items:flex-end;font-weight:700;font-size:16px;line-height:1.25;padding:10px;overflow-wrap:break-word}
+.lines .intro{display:block;font-weight:400;font-size:18px;grid-column:1/-1;padding:20px}
+@media(min-width:760px){.lines .intro{grid-column:span 4;grid-row:span 2;font-size:18px}}
+@media(max-width:759px){.lines{--c:3}.lines .gone{display:block}}
+.shotbox{background:var(--line);padding:0;box-shadow:none}
+.shotbox img{width:100%;border-radius:6px}
+.num{font:700 56px/1 'Familjen Grotesk',Arial,sans-serif;display:block;margin-bottom:10px}
+details{border-bottom:2px solid var(--line);padding:0}
+summary{cursor:pointer;font-weight:700;min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:12px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";width:16px;height:16px;border-radius:3px;background:var(--aqua);flex:none}
+details[open] summary::after{background:var(--wine)}
+.faq{display:grid;gap:8px 48px}
+@media(min-width:900px){.faq{grid-template-columns:320px 1fr}}
+form{display:grid;gap:12px}
+form label{font-weight:700;font-size:16px}
+form input[type=text],form input[type=email]{display:block;width:100%;min-height:48px;border:2px solid #8C7F78;border-radius:5px;padding:8px 10px;font:inherit;margin-top:3px;background:#fff}
+form .chk{display:flex;gap:12px;align-items:flex-start;font-weight:400;min-height:44px}
+form .chk input{width:22px;height:22px;flex:none;accent-color:var(--wine);margin:3px 0 0}
+.hp{position:absolute;left:-5000px}
+.trim{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;grid-auto-rows:34px;height:34px;overflow:hidden;margin-top:64px}
+.trim i{background:var(--aqua);border-radius:17px 17px 3px 3px;box-shadow:inset 0 4px 0 rgba(255,255,255,.6)}
+footer{background:var(--wine);color:#fff;padding:26px 0 8px;overflow:hidden;font-size:16px}
+footer a{color:#fff;display:inline-flex;align-items:center;min-height:44px;margin-right:20px}
+footer .big{font:700 22vw/1 'Familjen Grotesk',Arial,sans-serif;letter-spacing:-.045em;color:var(--aqua);white-space:nowrap;margin-top:8px}
+@media(min-width:1200px){footer .big{font-size:270px}}
+</style>
+<div class="strip">Early test. Free to use while we test.</div>
+<header class="wrap"><a class="lg" href="/tubside" aria-label="Tubside home"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 508.0 130"><g transform="scale(1.3)"><path fill="#5A1020" d="M26 0H74Q100 0 100 26V31Q100 34 97 34H3Q0 34 0 31V26Q0 0 26 0ZM3 46H41Q44 46 44 49V97Q44 100 41 100H3Q0 100 0 97V49Q0 46 3 46ZM65.00 46.00L78.00 46.00L56.00 68.00L56.00 55.00ZM90.00 46.00L100.00 46.00L100.00 49.00L56.00 93.00L56.00 80.00ZM100.00 61.00L100.00 74.00L74.00 100.00L61.00 100.00ZM100.00 86.00L100.00 99.00L99.00 100.00L86.00 100.00Z"/></g><path transform="translate(162.5 98)" fill="#5A1020" fill-rule="evenodd" d="M21.75 0V-54H2.5V-65H55V-54H35.75V0Z M78.33 1.25Q70 1.25 65.75 -4Q61.5 -9.25 61.5 -18.25V-50H75V-20.5Q75 -15.42 76.83 -12.58Q78.67 -9.75 82.75 -9.75Q87.67 -9.75 90.33 -13.58Q93 -17.42 93 -23V-50H106.5V0H94.33V-7.5H92.33Q91.08 -3.75 87.75 -1.25Q84.42 1.25 78.33 1.25Z M145.83 1Q140.25 1 136.92 -1.17Q133.58 -3.33 131.83 -6.5H129.83V0H117.33V-66.67H130.83V-44.5H132.83Q134.67 -47.5 137.83 -49.25Q141 -51 145.83 -51Q152.5 -51 156.96 -47.75Q161.42 -44.5 163.62 -38.67Q165.83 -32.83 165.83 -25.08Q165.83 -17.58 163.67 -11.67Q161.5 -5.75 157.08 -2.38Q152.67 1 145.83 1ZM134.83 -41.5H147.83Q151.83 -41.5 151.83 -37.5V-12.5Q151.83 -8.5 147.83 -8.5H134.83Q130.83 -8.5 130.83 -12.5V-37.5Q130.83 -41.5 134.83 -41.5Z M192 1.25Q183.67 1.25 178.71 -1.38Q173.75 -4 171.46 -8Q169.17 -12 168.83 -16H181.67Q182.08 -13.83 183.46 -12.04Q184.83 -10.25 187.12 -9.25Q189.42 -8.25 192.67 -8.25Q196.67 -8.25 198.42 -9.62Q200.17 -11 200.17 -13.17Q200.17 -15.17 198.54 -16.54Q196.92 -17.92 193.25 -19.08L187.25 -21.08Q182.92 -22.58 179.25 -24.38Q175.58 -26.17 173.38 -29Q171.17 -31.83 171.17 -36.33Q171.17 -43 176.25 -47.12Q181.33 -51.25 190.67 -51.25Q197.42 -51.25 201.71 -49.17Q206 -47.08 208.17 -43.62Q210.33 -40.17 210.67 -36H198.33Q197.92 -39 195.83 -40.62Q193.75 -42.25 190.17 -42.25Q186.92 -42.25 185.29 -41Q183.67 -39.75 183.67 -37.58Q183.67 -35.42 185.42 -34Q187.17 -32.58 190.75 -31.42L196.75 -29.5Q201.08 -28.17 204.71 -26.38Q208.33 -24.58 210.5 -21.71Q212.67 -18.83 212.67 -14.25Q212.67 -7.25 207.38 -3Q202.08 1.25 192 1.25Z M219.33 0V-50H232.83V0ZM220.83 -70H231.33Q233.33 -70 233.33 -68V-58.5Q233.33 -56.5 231.33 -56.5H220.83Q218.83 -56.5 218.83 -58.5V-68Q218.83 -70 220.83 -70Z M260.33 1Q253.5 1 249.08 -2.38Q244.67 -5.75 242.5 -11.67Q240.33 -17.58 240.33 -25.08Q240.33 -32.83 242.54 -38.67Q244.75 -44.5 249.21 -47.75Q253.67 -51 260.33 -51Q265.25 -51 268.38 -49.25Q271.5 -47.5 273.33 -44.5H275.33V-66.67H288.83V0H276.33V-6.5H274.33Q272.58 -3.33 269.25 -1.17Q265.92 1 260.33 1ZM258.33000000000004 -41.5H271.33000000000004Q275.33000000000004 -41.5 275.33000000000004 -37.5V-12.5Q275.33000000000004 -8.5 271.33000000000004 -8.5H258.33000000000004Q254.33 -8.5 254.33 -12.5V-37.5Q254.33 -41.5 258.33000000000004 -41.5Z M320.58 1.25Q308.75 1.25 302.54 -5.83Q296.33 -12.92 296.33 -25.08Q296.33 -33.25 299.12 -39.08Q301.92 -44.92 307.29 -48.08Q312.67 -51.25 320.42 -51.25Q331.58 -51.25 337.54 -44.5Q343.5 -37.75 343.5 -24.67V-21.83H309.5Q309.92 -15.5 312.79 -11.88Q315.67 -8.25 320.58 -8.25Q324.5 -8.25 326.88 -10.58Q329.25 -12.92 330 -16H342.83Q342.08 -11.42 339.5 -7.5Q336.92 -3.58 332.25 -1.17Q327.58 1.25 320.58 1.25ZM309.5 -30.33H330.33Q330 -36 327.5 -39.12Q325 -42.25 320.33 -42.25Q315.75 -42.25 312.96 -39.29Q310.17 -36.33 309.5 -30.33Z"/></svg></a><nav><a href="/tubside/app">Open calculator</a></nav></header>
+<main class="wrap">
+<div class="wall hero">
+<div class="t head"><h1>Your bathroom quote says $14,200. What will you pay?</h1>
+<p>Tubside is for homeowners holding one or two contractor quotes to redo their only bathroom. Mark what each quote leaves out, type your own prices, and see the real totals side by side.</p>
+<a class="btn" href="/tubside/app">Compare my quotes</a></div>
+<div class="t blank deco" style="grid-column:7;grid-row:1"></div><div class="t p blank deco" style="grid-column:8;grid-row:1"></div>
+<div class="t p blank deco" style="grid-column:7;grid-row:2"></div><div class="t gone deco" style="grid-column:8;grid-row:2" aria-hidden="true"></div>
+<div class="t blank deco" style="grid-column:1;grid-row:3"></div><div class="t p blank deco" style="grid-column:1;grid-row:4"></div>
+<figure class="t shot"><picture><source media="(max-width:759px)" srcset="/a/tubside/screen-narrow.png"><img src="/a/tubside/screen-result.png" alt="Tubside result with sample numbers: Quote A says 14,200 dollars and comes to about 25,043. Quote B says 17,900 and comes to about 21,786."></picture><figcaption>The real calculator, filled with made-up sample numbers. Quote A looks cheaper and ends up costing more.</figcaption></figure>
+</div>
+
+<section class="wall lines" aria-labelledby="h-lines">
+<div class="t w intro"><h2 id="h-lines">Is it in the quote?</h2><p>A short total can mean some of the work is left to you. Check each of these on every quote. Tubside starts you with this list and lets you add your own lines.</p></div>
+<div class="t">Demo and haul-away</div><div class="t p">Permit and inspection</div><div class="t">Waterproofing</div><div class="t p">Toilet</div>
+<div class="t p">Vanity and top</div><div class="t">Sink faucet</div><div class="t p">Shower valve and trim</div><div class="t">Shower glass</div>
+<div class="t">Tile, floor and walls</div><div class="t p">Exhaust fan</div><div class="t">Electrical</div><div class="t p">Paint</div>
+<div class="t">Mirror and accessories</div><div class="t gone" aria-hidden="true"></div>
+</section>
+
+<section class="wall" aria-labelledby="h-how">
+<div class="t d s8" style="display:flex;align-items:center"><h2 id="h-how" style="margin:0">How you use it</h2></div>
+<div class="t w s3"><span class="num" style="color:var(--wine)">1</span><h3>Mark each line</h3><p>Included, allowance, not in quote, or not clear. An allowance is money the quote sets aside for something you choose later. If your choice costs more, the difference is yours to pay.</p></div>
+<div class="t shotbox s5"><picture><source media="(max-width:759px)" srcset="/a/tubside/screen-items-m.png"><img src="/a/tubside/screen-items.png" alt="Item rows for toilet, vanity, faucet, shower valve and shower glass, marked for Quote A and Quote B" loading="lazy"></picture></div>
+<div class="t shotbox s5"><picture><source media="(max-width:759px)" srcset="/a/tubside/screen-math-m.png"><img src="/a/tubside/screen-math.png" alt="Line by line totals for both quotes, including tax and contingency" loading="lazy"></picture></div>
+<div class="t w s3"><span class="num" style="color:var(--wine)">2</span><h3>Check the math</h3><p>Every added line, the tax and your contingency (spare money for surprises) are listed, so you can redo the sum with a phone calculator.</p><p>You also see how much of your budget is left, or how far over you are.</p></div>
+<div class="t w s5"><span class="num" style="color:var(--wine)">3</span><h3>Send your questions</h3><p>Each missing, unclear or allowance line becomes a question for that contractor. Copy the list into an email or a text.</p><p>Get the answers in writing, change the marks, and the totals update.</p><a class="btn" href="/tubside/app">Try it with sample numbers</a></div>
+<div class="t shotbox s3"><img src="/a/tubside/screen-questions.png" alt="A numbered list of questions to ask about Quote A" loading="lazy"></div>
+</section>
+
+<section class="wall" aria-labelledby="h-diff">
+<div class="t w s8"><h2 id="h-diff">How it differs from what you may be using now</h2></div>
+<div class="t p s3"><h3>Online cost calculators</h3><p>Many give an average price for a bathroom of a certain size. Tubside has no average prices. It works from the two quotes on your table.</p></div>
+<div class="t p s3"><h3>A spreadsheet or notes app</h3><p>You can do this yourself. You also have to remember the lines, handle allowances and work out tax on each extra.</p></div>
+<div class="t d s2"><h3>Where your numbers go</h3><p>They stay in your browser. No account, no upload, and no contractor gets your details from Tubside.</p></div>
+</section>
+
+<section class="faq" aria-labelledby="h-faq">
+<h2 id="h-faq">Questions</h2>
+<div>
+<details><summary>Is this an estimate?</summary><p>No. Tubside adds up numbers you type. It is not an estimate, a price guide or financial advice.</p></details>
+<details><summary>How does it handle tax?</summary><p>For each quote you say whether tax is already in the total and give the rate. If tax is in, the quote is not taxed again. Things you add are taxed at that rate unless you untick "Add tax" on the line. Tax rules differ by place, so ask your contractor what they charge tax on.</p></details>
+<details><summary>What if my choice costs less than the allowance?</summary><p>Tubside does not subtract the difference, because a quote may not give it back. It shows you the amount and adds a question about a credit.</p></details>
+<details><summary>Where do I get a price for a line the quote skips?</summary><p>From a store page for fixtures, or by asking a contractor or trade what they would charge. Until you type it, the total is marked "At least".</p></details>
+<details><summary>Can I compare just one quote?</summary><p>Yes. You see its real total against your budget. You can compare up to three.</p></details>
+<details><summary>Are my numbers saved?</summary><p>They are saved in this browser on this device only. Use "Save backup file" to keep a copy or move to another device.</p></details>
+</div>
+</section>
+
+<section class="wall" aria-labelledby="h-join">
+<div class="t d s4"><h2 id="h-join">Tell us what your quote left out</h2><p>We are testing Tubside. Leave your email to hear about changes, and add a note if a line is missing from the list.</p></div>
+<div class="t w s4"><form data-signup data-ok="Thanks. You are on the list.">
+<label>Email<input type="email" name="email" required autocomplete="email"></label>
+<label>Note (optional)<input type="text" name="note" maxlength="500"></label>
+<label class="chk"><input type="checkbox" name="consent" value="1" required><span>I agree to receive email updates about this project from Bluluma Design. I can unsubscribe at any time.</span></label>
+<input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+<button class="btn">Keep me posted</button></form></div>
+</section>
+</main>
+<div class="trim" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<footer><div class="wrap"><p>Tubside does the adding up for bathroom quotes. It is not an estimate or financial advice.</p><a href="/tubside/app">Open the calculator</a><a href="#h-faq">Questions</a><div class="big" aria-hidden="true">Tubside</div></div></footer>

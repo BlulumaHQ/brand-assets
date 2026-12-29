@@ -1,0 +1,362 @@
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Familjen+Grotesk:wght@500;600;700&display=swap');
+:root{--wine:#5A1020;--aqua:#A9D6D3;--grout:#F7F4EC;--line:#DDD6C6;--ink:#2B171B;--pale:#DCEDEA}
+*{box-sizing:border-box}
+body{margin:0;background:var(--grout);color:var(--ink);font:400 17px/1.5 'Atkinson Hyperlegible',Verdana,sans-serif}
+h1,h2,h3,.disp{font-family:'Familjen Grotesk','Helvetica Neue',Arial,sans-serif;color:var(--wine);line-height:1.08;margin:0}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+a{color:var(--wine)}
+button,input,select{font:inherit;color:inherit}
+button{min-height:46px;padding:8px 18px;border:2px solid var(--wine);border-radius:5px;background:transparent;color:var(--wine);font-weight:700;cursor:pointer}
+button.solid{background:var(--wine);color:#fff}
+button.link{border:0;padding:0 4px;text-decoration:underline;font-weight:400}
+input[type=text],input[type=email],select{width:100%;min-height:46px;padding:8px 10px;border:2px solid #8C7F78;border-radius:5px;background:#fff}
+input[aria-invalid=true]{border-color:#B00020;background:#FFF0F1}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--wine);flex:none;margin:0}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+label.f{display:block;font-weight:700;font-size:15px}
+.err{display:block;color:#A0001C;font-size:14px;font-weight:700;margin-top:2px}
+.err:empty{display:none}
+:focus-visible{outline:3px solid var(--wine);outline-offset:2px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:12px;padding-bottom:12px}
+.top a{display:block;width:132px;line-height:0;min-height:44px;display:flex;align-items:center}
+.top a svg{width:132px;height:auto}
+.sample{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;background:var(--wine);color:#fff;padding:6px 14px;border-radius:5px;margin-bottom:10px;font-size:15px}
+.sample button{color:#fff;border-color:#fff;min-height:44px}
+h1{font-size:clamp(24px,4vw,40px);margin:4px 0 10px;letter-spacing:-.01em}
+/* the wall: every block is a tile set in grout */
+.wall{display:grid;gap:6px;padding:6px;background:var(--line);border-radius:8px}
+.tile{background:var(--aqua);border-radius:5px;box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -3px 0 rgba(43,23,27,.10);padding:12px 14px;min-width:0}
+.tile.white{background:#fff}
+.tile.best{background:var(--wine);color:#fff}
+.tile.best .disp,.tile.best h3{color:#fff}
+.tile h3{font-size:19px}
+.says{font-size:15px;margin:2px 0}
+.real{font-size:clamp(40px,11vw,64px);font-weight:700;letter-spacing:-.03em;line-height:1;margin:4px 0;overflow-wrap:anywhere}
+.real small{font-size:15px;letter-spacing:0;font-weight:600;display:block;margin-bottom:2px}
+.budg{font-weight:700;font-size:16px}
+#verdict{font-size:18px;font-weight:700}
+.res{grid-template-columns:repeat(var(--n,2),minmax(0,1fr))}
+.res>.full{grid-column:1/-1}
+@media(max-width:620px){.res{grid-template-columns:1fr}.res .q{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:10px;padding:10px 14px}.res .q h3,.res .q .says,.res .q .budg{grid-column:1}.res .q .real{grid-column:2;grid-row:1/span 3;font-size:34px;text-align:right}.res .q .real small{font-size:13px}}
+.section{margin:34px 0}
+h2{font-size:clamp(24px,3.4vw,32px);margin-bottom:6px}
+.hint{margin:0 0 12px;max-width:70ch;font-size:16px}
+.cols{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td{padding:4px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td:last-child{text-align:right;white-space:nowrap;padding-left:8px;font-variant-numeric:tabular-nums}
+tr.sum td{font-weight:700;border-bottom:0;font-size:17px;border-top:2px solid var(--wine)}
+tr.sub td:first-child{padding-left:14px}
+.fields{display:grid;gap:10px}
+.two{grid-template-columns:1fr 1fr}
+.item{display:grid;gap:6px;grid-template-columns:repeat(var(--n,2),minmax(0,1fr)) ;background:var(--line);padding:6px;border-radius:8px;margin-bottom:12px}
+.item .what{grid-column:1/-1}
+.what{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:4px 14px;align-items:start}
+.what h3{font-size:20px;align-self:center;min-height:46px;display:flex;align-items:center}
+.pl{display:block;font-size:13px;font-weight:700}
+.what .opts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:0 18px;font-size:15px}
+.cell .who{display:block;font-weight:700;font-size:14px;margin-bottom:3px;overflow-wrap:anywhere}
+.cell input{margin-top:6px}
+.cell .note{display:block;font-size:13px;margin-top:4px;font-weight:700}
+.item.skip .cell{display:none}
+.cell.notin{background:#fff;outline:2px solid var(--wine);outline-offset:-2px}
+.cell.unsure{background:repeating-linear-gradient(135deg,#fff 0 10px,var(--pale) 10px 18px)}
+.cell.in{background:var(--aqua)}
+.cell.allow{background:var(--pale)}
+@media(min-width:900px){.item{grid-template-columns:330px repeat(var(--n,2),minmax(0,1fr))}.item .what{grid-column:auto;background:#fff;border-radius:5px;padding:10px 12px;grid-template-columns:minmax(0,1fr) 120px}.item .what h3{font-size:18px}.item.skip{grid-template-columns:330px 1fr}}
+@media(max-width:899px){.what{background:#fff;border-radius:5px;padding:10px 12px}.item{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#qs ol{padding-left:22px;margin:8px 0}
+#qs li{margin-bottom:6px}
+textarea{width:100%;min-height:90px;font:inherit;padding:10px;border:2px solid #8C7F78;border-radius:5px}
+.note-box{border-left:6px solid var(--aqua);padding:4px 14px;font-size:15px;max-width:76ch}
+.fb{display:grid;gap:10px;max-width:520px}
+.fb .hp{position:absolute;left:-5000px}
+.undo{position:fixed;left:12px;right:12px;bottom:12px;background:var(--ink);color:#fff;padding:10px 14px;border-radius:6px;display:none;justify-content:space-between;align-items:center;gap:10px;z-index:5;max-width:520px;margin:0 auto}
+.undo button{color:#fff;border-color:#fff}
+.trim{margin-top:48px;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;height:30px;overflow:hidden;grid-auto-rows:30px}
+.trim i{background:var(--aqua);border-radius:16px 16px 3px 3px;box-shadow:inset 0 4px 0 rgba(255,255,255,.6)}
+footer{background:var(--wine);color:#fff;padding:22px 0 8px;overflow:hidden}
+footer a{color:#fff;display:inline-flex;align-items:center;min-height:44px;margin-right:18px}
+footer .big{font-family:'Familjen Grotesk',Arial,sans-serif;font-weight:700;font-size:22vw;line-height:1;letter-spacing:-.045em;color:var(--aqua);margin-top:6px;white-space:nowrap}
+@media(min-width:1200px){footer .big{font-size:270px}}
+</style>
+<header class="wrap top"><a href="/tubside" aria-label="Tubside home"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 508.0 130"><g transform="scale(1.3)"><path fill="#5A1020" d="M26 0H74Q100 0 100 26V31Q100 34 97 34H3Q0 34 0 31V26Q0 0 26 0ZM3 46H41Q44 46 44 49V97Q44 100 41 100H3Q0 100 0 97V49Q0 46 3 46ZM65.00 46.00L78.00 46.00L56.00 68.00L56.00 55.00ZM90.00 46.00L100.00 46.00L100.00 49.00L56.00 93.00L56.00 80.00ZM100.00 61.00L100.00 74.00L74.00 100.00L61.00 100.00ZM100.00 86.00L100.00 99.00L99.00 100.00L86.00 100.00Z"/></g><path transform="translate(162.5 98)" fill="#5A1020" fill-rule="evenodd" d="M21.75 0V-54H2.5V-65H55V-54H35.75V0Z M78.33 1.25Q70 1.25 65.75 -4Q61.5 -9.25 61.5 -18.25V-50H75V-20.5Q75 -15.42 76.83 -12.58Q78.67 -9.75 82.75 -9.75Q87.67 -9.75 90.33 -13.58Q93 -17.42 93 -23V-50H106.5V0H94.33V-7.5H92.33Q91.08 -3.75 87.75 -1.25Q84.42 1.25 78.33 1.25Z M145.83 1Q140.25 1 136.92 -1.17Q133.58 -3.33 131.83 -6.5H129.83V0H117.33V-66.67H130.83V-44.5H132.83Q134.67 -47.5 137.83 -49.25Q141 -51 145.83 -51Q152.5 -51 156.96 -47.75Q161.42 -44.5 163.62 -38.67Q165.83 -32.83 165.83 -25.08Q165.83 -17.58 163.67 -11.67Q161.5 -5.75 157.08 -2.38Q152.67 1 145.83 1ZM134.83 -41.5H147.83Q151.83 -41.5 151.83 -37.5V-12.5Q151.83 -8.5 147.83 -8.5H134.83Q130.83 -8.5 130.83 -12.5V-37.5Q130.83 -41.5 134.83 -41.5Z M192 1.25Q183.67 1.25 178.71 -1.38Q173.75 -4 171.46 -8Q169.17 -12 168.83 -16H181.67Q182.08 -13.83 183.46 -12.04Q184.83 -10.25 187.12 -9.25Q189.42 -8.25 192.67 -8.25Q196.67 -8.25 198.42 -9.62Q200.17 -11 200.17 -13.17Q200.17 -15.17 198.54 -16.54Q196.92 -17.92 193.25 -19.08L187.25 -21.08Q182.92 -22.58 179.25 -24.38Q175.58 -26.17 173.38 -29Q171.17 -31.83 171.17 -36.33Q171.17 -43 176.25 -47.12Q181.33 -51.25 190.67 -51.25Q197.42 -51.25 201.71 -49.17Q206 -47.08 208.17 -43.62Q210.33 -40.17 210.67 -36H198.33Q197.92 -39 195.83 -40.62Q193.75 -42.25 190.17 -42.25Q186.92 -42.25 185.29 -41Q183.67 -39.75 183.67 -37.58Q183.67 -35.42 185.42 -34Q187.17 -32.58 190.75 -31.42L196.75 -29.5Q201.08 -28.17 204.71 -26.38Q208.33 -24.58 210.5 -21.71Q212.67 -18.83 212.67 -14.25Q212.67 -7.25 207.38 -3Q202.08 1.25 192 1.25Z M219.33 0V-50H232.83V0ZM220.83 -70H231.33Q233.33 -70 233.33 -68V-58.5Q233.33 -56.5 231.33 -56.5H220.83Q218.83 -56.5 218.83 -58.5V-68Q218.83 -70 220.83 -70Z M260.33 1Q253.5 1 249.08 -2.38Q244.67 -5.75 242.5 -11.67Q240.33 -17.58 240.33 -25.08Q240.33 -32.83 242.54 -38.67Q244.75 -44.5 249.21 -47.75Q253.67 -51 260.33 -51Q265.25 -51 268.38 -49.25Q271.5 -47.5 273.33 -44.5H275.33V-66.67H288.83V0H276.33V-6.5H274.33Q272.58 -3.33 269.25 -1.17Q265.92 1 260.33 1ZM258.33000000000004 -41.5H271.33000000000004Q275.33000000000004 -41.5 275.33000000000004 -37.5V-12.5Q275.33000000000004 -8.5 271.33000000000004 -8.5H258.33000000000004Q254.33 -8.5 254.33 -12.5V-37.5Q254.33 -41.5 258.33000000000004 -41.5Z M320.58 1.25Q308.75 1.25 302.54 -5.83Q296.33 -12.92 296.33 -25.08Q296.33 -33.25 299.12 -39.08Q301.92 -44.92 307.29 -48.08Q312.67 -51.25 320.42 -51.25Q331.58 -51.25 337.54 -44.5Q343.5 -37.75 343.5 -24.67V-21.83H309.5Q309.92 -15.5 312.79 -11.88Q315.67 -8.25 320.58 -8.25Q324.5 -8.25 326.88 -10.58Q329.25 -12.92 330 -16H342.83Q342.08 -11.42 339.5 -7.5Q336.92 -3.58 332.25 -1.17Q327.58 1.25 320.58 1.25ZM309.5 -30.33H330.33Q330 -36 327.5 -39.12Q325 -42.25 320.33 -42.25Q315.75 -42.25 312.96 -39.29Q310.17 -36.33 309.5 -30.33Z"/></svg></a><a href="#items" style="width:auto;font-weight:700">Edit the items</a></header>
+<main class="wrap">
+<div id="banner" class="sample" hidden><span><strong>Sample numbers.</strong> Made up to show how it works.</span><button type="button" id="clear">Clear sample data</button></div>
+<h1>What will each quote really cost you?</h1>
+<div id="results" class="wall res" aria-live="polite"></div>
+
+<section class="section" id="math"><h2>How each total adds up</h2>
+<p class="hint">Quote, plus tax if the quote left it out, plus everything you still have to pay for, plus your contingency (spare money for surprises).</p>
+<div id="breakdown" class="wall cols"></div></section>
+
+<section class="section" id="quotes"><h2>Your budget and quotes</h2>
+<div class="wall cols">
+<div class="tile white fields">
+<div><label class="f" for="budget">Your budget ($)</label><input type="text" inputmode="decimal" id="budget" autocomplete="off"><span class="err" id="e-budget"></span></div>
+<div><label class="f" for="cont">Contingency for surprises (%)</label><input type="text" inputmode="decimal" id="cont" autocomplete="off"><span class="err" id="e-cont"></span></div>
+</div>
+<div id="qcards" style="display:contents"></div>
+</div>
+<p><button type="button" id="addq">Add a third quote</button></p></section>
+
+<section class="section" id="items"><h2>What each quote covers</h2>
+<p class="hint">For every line, type the price of the one you actually want (or what someone quoted you to do it). Then mark what each contractor wrote. <strong>Allowance</strong> is the amount a quote sets aside for something you pick later. If your pick costs more, you pay the difference. If it costs less, Tubside does not subtract anything, so ask whether you get a credit.</p>
+<div id="ilist"></div>
+<button type="button" id="addi">Add your own item</button></section>
+
+<section class="section" id="ask"><h2>Questions to ask your contractor</h2>
+<p class="hint">Written from every line that is missing, unclear or only an allowance.</p>
+<div id="qs" class="wall cols"></div></section>
+
+<section class="section"><h2>Keep a copy</h2>
+<p class="hint">Your numbers are saved only in this browser, on this device. Nothing is uploaded. Save a backup file to move them or keep them.</p>
+<div class="row"><button type="button" id="export">Save backup file</button><button type="button" id="importbtn">Open backup file</button><input type="file" id="import" accept=".json,application/json" hidden><button type="button" id="reset">Start over</button><button type="button" id="loadsample">Load sample numbers</button></div>
+<p id="msg" role="status" style="font-weight:700"></p></section>
+
+<p class="note-box">Tubside only does the adding up and keeps your list. It is not an estimate, a price guide or financial advice, and it has no market or average prices. Every amount comes from you. Check tax rules, permits and contract terms for where you live.</p>
+
+<section class="section"><h2>Something missing or confusing?</h2>
+<p class="hint">Tubside is an early test. Leave your email and a note.</p>
+<form class="fb" data-signup data-ok="Thanks. Your note is in.">
+<label class="f">Email<input type="email" name="email" required autocomplete="email"></label>
+<label class="f">Note (optional)<input type="text" name="note" maxlength="500"></label>
+<label class="chk"><input type="checkbox" name="consent" value="1" required><span>I agree to receive email updates about this project from Bluluma Design. I can unsubscribe at any time.</span></label>
+<input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+<button class="solid">Send</button></form></section>
+</main>
+<div class="trim" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<footer><div class="wrap"><a href="/tubside">About Tubside</a><a href="/tubside/app">The calculator</a><div class="big" aria-hidden="true">Tubside</div></div></footer>
+<div class="undo" id="undo" role="status"><span id="undotext"></span><button type="button" id="undobtn">Undo</button></div>
+<script>
+(function(){
+var KEY='tubside_v1',MAXQ=3,MAXMONEY=1000000;
+var ITEMS=[['demo','Demo and haul-away'],['permit','Permit and inspection'],['toilet','Toilet'],['vanity','Vanity and top'],['faucet','Sink faucet'],['valve','Shower valve and trim'],['glass','Shower glass'],['tile','Tile, floor and walls'],['water','Waterproofing'],['fan','Exhaust fan'],['elec','Electrical'],['paint','Paint'],['acc','Mirror and accessories']];
+function cell(c){ if(!c)return{s:'unsure',a:''}; if(c==='i')return{s:'in',a:''}; if(c==='n')return{s:'notin',a:''}; if(c==='u')return{s:'unsure',a:''}; return{s:'allow',a:String(c)} }
+function sample(){
+ var rows={demo:['1100','n','i'],permit:['350','n','i'],toilet:['420',250,'i'],vanity:['980',600,1000],faucet:['240','n',250],valve:['310','i','i'],glass:['1450','n',1200],tile:['1900',900,1800],water:['650','n','i'],fan:['380','u','i'],elec:['700','n','i'],paint:['420','u','i'],acc:['260','n','n']};
+ return{v:1,sample:true,budget:'22000',cont:'10',quotes:[{name:'Quote A',total:'14200',inc:false,rate:'7'},{name:'Quote B',total:'17900',inc:false,rate:'7'}],
+ items:ITEMS.map(function(it){var r=rows[it[0]];return{id:it[0],name:it[1],price:r[0],tax:it[0]!=='permit',skip:false,custom:false,cells:[cell(r[1]),cell(r[2]),cell()]}})};
+}
+function blank(){return{v:1,sample:false,budget:'',cont:'10',quotes:[{name:'Quote A',total:'',inc:false,rate:''},{name:'Quote B',total:'',inc:false,rate:''}],items:ITEMS.map(function(it){return{id:it[0],name:it[1],price:'',tax:it[0]!=='permit',skip:false,custom:false,cells:[cell(),cell(),cell()]}})}}
+function str(v,n){return typeof v==='string'?v.slice(0,n):''}
+/* accept only the shape we wrote ourselves; anything else is rejected */
+function clean(o){
+ if(!o||o.v!==1||!Array.isArray(o.quotes)||!Array.isArray(o.items)||o.quotes.length<1||o.quotes.length>MAXQ||o.items.length<1||o.items.length>60)return null;
+ var bad=false;
+ var s={v:1,sample:o.sample===true,budget:str(o.budget,20),cont:str(o.cont,10),
+  quotes:o.quotes.map(function(q,i){if(!q||typeof q.total!=='string'){bad=true;return{}}return{name:str(q.name,40),total:str(q.total,20),inc:q.inc===true,rate:str(q.rate,10)}}),
+  items:o.items.map(function(t,i){if(!t||typeof t.name!=='string'||!Array.isArray(t.cells)){bad=true;return{}}
+   var cs=[0,1,2].map(function(k){var c=t.cells[k]||{};return{s:['in','allow','notin','unsure'].indexOf(c.s)>-1?c.s:'unsure',a:str(c.a,20)}});
+   return{id:str(t.id,20)||('c'+i),name:str(t.name,60),price:str(t.price,20),tax:t.tax===true,skip:t.skip===true,custom:t.custom===true,cells:cs}})};
+ return bad?null:s;
+}
+var S=null;
+try{var raw=localStorage.getItem(KEY);if(raw)S=clean(JSON.parse(raw))}catch(e){}
+if(!S)S=sample();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){msg('This browser would not save. Use "Save backup file" before you leave.')}}
+var $=function(id){return document.getElementById(id)};
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function msg(t){$('msg').textContent=t}
+/* parse to a number; {v:null} = empty, {e:'..'} = rejected */
+function num(s,max,pct){
+ var t=String(s).trim(); if(!pct)t=t.replace(/^\$/,'').replace(/,(?=\d{3}(\D|$))/g,'').trim(); else t=t.replace(/%$/,'').trim();
+ if(t==='')return{v:null};
+ if(/^-/.test(t))return{v:null,e:'Cannot be below 0.'};
+ if(!/^(\d+(\.\d{0,2})?|\.\d{1,2})$/.test(t)&&!(pct&&/^\d*\.\d+$/.test(t)))return{v:null,e:pct?'Numbers only, for example 7 or 8.25.':'Numbers only, for example 14200 or 249.99.'};
+ var n=Number(t); if(!(n<=max))return{v:null,e:pct?'Use 0 to '+max+'.':'Too big. The limit is $'+max.toLocaleString('en-US')+'.'};
+ return{v:n};
+}
+var cents=function(n){return Math.round(n*100)};
+function money(c){var n=c/100;return(n<0?'-':'')+'$'+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:Number.isInteger(n)?0:2,maximumFractionDigits:2})}
+function whole(c){return'$'+Math.round(Math.abs(c)/100).toLocaleString('en-US')}
+function compute(){
+ var errs={},count=0;
+ function chk(id,val,max,pct){var r=num(val,max,pct);if(r.e){errs[id]=r.e;count++}return r.v}
+ var budget=chk('budget',S.budget,MAXMONEY),cont=chk('cont',S.cont,50,true)||0;
+ var prices=S.items.map(function(t,i){return t.skip?null:chk('p'+i,t.price,MAXMONEY)});
+ var res=S.quotes.map(function(q,k){
+  var total=chk('t'+k,q.total,MAXMONEY);if(total===0){errs['t'+k]='Must be more than 0.';count++;total=null}
+  var rate=chk('r'+k,q.rate,25,true);
+  var r={name:q.name.trim()||('Quote '+'ABC'[k]),ready:false,need:'',lines:[],missing:[],under:[]};
+  var extras=0,taxable=0;
+  S.items.forEach(function(t,i){
+   if(t.skip)return; var c=t.cells[k],p=prices[i],a=null;
+   if(c.s==='allow')a=chk('a'+i+'_'+k,c.a,MAXMONEY);
+   if(c.s==='in')return;
+   var label=t.name.trim()||'Unnamed item';
+   if(p===null||(c.s==='allow'&&a===null)){r.missing.push(label);return}
+   var add=c.s==='allow'?Math.max(0,cents(p)-cents(a)):cents(p);
+   if(c.s==='allow'&&cents(p)<cents(a))r.under.push({name:label,d:cents(a)-cents(p)});
+   if(add>0){r.lines.push({name:label,add:add,kind:c.s,tax:t.tax});extras+=add;if(t.tax)taxable+=add}
+  });
+  if(total===null){r.need=errs['t'+k]?'':'Type the quote total';return r}
+  if(rate===null){r.need=errs['r'+k]?'':'Type the tax rate (0 if none)';return r}
+  var base=cents(total),qtax=q.inc?0:Math.round(base*rate/100),xtax=Math.round(taxable*rate/100);
+  var sub=base+qtax+extras+xtax,spare=Math.round(sub*cont/100);
+  r.ready=true;r.base=base;r.inc=q.inc;r.rate=rate;r.qtax=qtax;r.extras=extras;r.xtax=xtax;r.spare=spare;r.cont=cont;r.real=sub+spare;
+  return r;
+ });
+ return{errs:errs,count:count,res:res,budget:budget===null?null:cents(budget),prices:prices};
+}
+function list(a){return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1]}
+function paintErrors(errs){
+ document.querySelectorAll('[data-e]').forEach(function(inp){var e=errs[inp.getAttribute('data-e')]||'';inp.setAttribute('aria-invalid',e?'true':'false');var n=$('e-'+inp.getAttribute('data-e'));if(n)n.textContent=e});
+}
+function update(){
+ var C=compute(); paintErrors(C.errs);
+ var R=$('results');R.style.setProperty('--n',C.res.length);
+ $('banner').hidden=!S.sample;
+ if(C.count){
+  R.innerHTML='<div class="tile white full"><h3>No totals yet</h3><p>Fix the '+(C.count===1?'highlighted field':C.count+' highlighted fields')+' below.</p><button type="button" id="jump">Show me</button></div>';
+  $('jump').onclick=function(){var x=document.querySelector('[aria-invalid=true]');if(x){x.scrollIntoView({block:'center'});x.focus()}};
+  $('breakdown').innerHTML='<div class="tile white">Totals are hidden until the fields are fixed.</div>';
+  $('qs').innerHTML='<div class="tile white">Questions are hidden until the fields are fixed.</div>';
+  notes(C);return;
+ }
+ var ready=C.res.filter(function(r){return r.ready});
+ var min=ready.length>1?Math.min.apply(null,ready.map(function(r){return r.real})):null;
+ var winners=ready.filter(function(r){return r.real===min});
+ var open=ready.some(function(r){return r.missing.length});
+ var h=C.res.map(function(r){
+  if(!r.ready)return'<div class="tile white q"><h3>'+esc(r.name)+'</h3><p class="says">'+esc(r.need)+'</p></div>';
+  var best=winners.length===1&&winners[0]===r&&!open;
+  var b='';if(C.budget!==null){var d=C.budget-r.real;b=d>0?whole(d)+' left in budget':d<0?whole(d)+' over budget':'Exactly on budget'; if(d!==0&&Math.abs(d)<50)b=money(Math.abs(d))+(d>0?' left in budget':' over budget')}
+  return'<div class="tile q'+(best?' best':'')+'"><h3>'+esc(r.name)+'</h3><p class="says">Quote says <strong>'+money(r.base)+'</strong>'+(r.inc?' with tax':' before tax')+'</p><div class="disp real"><small>'+(r.missing.length?'At least':'Really about')+'</small>'+whole(r.real)+'</div><div class="budg">'+b+'</div></div>';
+ }).join('');
+ var v='';
+ if(ready.length<2)v=ready.length?'Add a second quote total to compare.':'Type a quote total to start.';
+ else if(open)v='Not final yet. Some lines still need a price, so do not pick a winner.';
+ else if(winners.length>1)v=(winners.length===ready.length?'The quotes come out the same':list(winners.map(function(r){return r.name}))+' tie for lowest')+' once everything is added.';
+ else{
+  var w=winners[0],low=ready.slice().sort(function(a,b){return a.base-b.base})[0];
+  var others=ready.filter(function(r){return r!==w}).sort(function(a,b){return a.real-b.real})[0];
+  if(low!==w&&low.base<w.base)v=low.name+' looks '+money(w.base-low.base)+' cheaper on paper. It ends up about '+whole(low.real-w.real)+' more expensive than '+w.name+'.';
+  else v=w.name+' is still the lower one, by about '+whole(others.real-w.real)+'.';
+  if(ready.some(function(r){return r.inc!==ready[0].inc}))v+=' One quote includes tax and another does not; both are compared with tax in.';
+ }
+ h+='<div class="tile white full" id="verdict">'+esc(v)+'</div>';
+ R.innerHTML=h;
+ $('breakdown').innerHTML=C.res.map(function(r){
+  if(!r.ready)return'<div class="tile white"><h3>'+esc(r.name)+'</h3><p>'+esc(r.need)+'</p></div>';
+  var t='<tr><td>Quote total'+(r.inc?' (tax already in it)':'')+'</td><td>'+money(r.base)+'</td></tr>';
+  t+=r.inc?'':'<tr><td>Tax on the quote, '+r.rate+'%</td><td>'+money(r.qtax)+'</td></tr>';
+  t+='<tr><td><strong>Still to pay for</strong></td><td><strong>'+money(r.extras)+'</strong></td></tr>';
+  t+=r.lines.map(function(l){return'<tr class="sub"><td>'+esc(l.name)+(l.kind==='allow'?', over allowance':l.kind==='unsure'?', not clear':', not in quote')+(l.tax?'':', no tax')+'</td><td>'+money(l.add)+'</td></tr>'}).join('');
+  t+='<tr><td>Tax on those extras, '+r.rate+'%</td><td>'+money(r.xtax)+'</td></tr>';
+  t+='<tr><td>Contingency, '+r.cont+'% of everything above</td><td>'+money(r.spare)+'</td></tr>';
+  t+='<tr class="sum"><td>Real total</td><td>'+money(r.real)+'</td></tr>';
+  var extra='';
+  if(r.missing.length)extra+='<p><strong>Missing a price or allowance, so not counted:</strong> '+esc(list(r.missing))+'.</p>';
+  if(r.under.length)extra+='<p>Under the allowance and not subtracted: '+esc(list(r.under.map(function(u){return u.name+' ('+money(u.d)+')'})))+'. Ask about a credit.</p>';
+  return'<div class="tile white"><h3>'+esc(r.name)+'</h3><table>'+t+'</table>'+extra+'</div>';
+ }).join('');
+ questions(C); notes(C);
+}
+function notes(C){
+ S.items.forEach(function(t,i){S.quotes.forEach(function(q,k){
+  var n=$('n'+i+'_'+k);if(!n)return;var c=t.cells[k],p=C.prices[i],txt='';
+  if(!C.count){
+   if(c.s==='allow'){var a=num(c.a,MAXMONEY).v;if(a!==null&&p!==null)txt=p>a?'You pay '+money(cents(p)-cents(a))+' more':p<a?money(cents(a)-cents(p))+' under. Not subtracted.':'Covers your price';else txt='Needs '+(a===null?'the allowance':'your price')}
+   else if(c.s!=='in')txt=p===null?'Needs your price':'Adds '+money(cents(p));
+  }
+  n.textContent=txt;
+ })});
+}
+var qtext=[];
+function questions(C){
+ qtext=[];
+ $('qs').innerHTML=S.quotes.map(function(q,k){
+  var r=C.res[k],out=[];
+  S.items.forEach(function(t,i){
+   if(t.skip)return;var c=t.cells[k],p=C.prices[i],n=t.name.trim()||'this item';
+   if(c.s==='notin')out.push(n+': this is not in your quote. Can you add it in writing, and what will it cost?');
+   else if(c.s==='unsure')out.push(n+': does your price include it? If not, what would you charge?');
+   else if(c.s==='allow'){var a=num(c.a,MAXMONEY).v;var head=n+': '+(a===null?'what is the allowance amount?':'the allowance is '+money(cents(a))+'.');
+    head+=' Does it cover the product only, or installation too?';
+    if(a!==null&&p!==null&&p>a)head+=' The one I want is '+money(cents(p))+'. Do I pay just the '+money(cents(p)-cents(a))+' difference, or is there a markup on top?';
+    if(a!==null&&p!==null&&p<a)head+=' If I spend less than that, do I get the difference back?';
+    out.push(head)}
+  });
+  if(!q.inc)out.push('Your total does not include tax. What rate will you charge, and on which parts?');
+  out.push('If you open the wall or floor and find damage or old pipes, how do you price the change, and will I approve it in writing first?');
+  out.push('Is there any other charge that is not written on this quote?');
+  qtext[k]='Questions about '+r.name+'\n'+out.map(function(x,j){return(j+1)+'. '+x}).join('\n');
+  return'<div class="tile white"><h3>'+esc(r.name)+' ('+out.length+')</h3><ol>'+out.map(function(x){return'<li>'+esc(x)+'</li>'}).join('')+'</ol><button type="button" class="solid" data-copy="'+k+'">Copy these questions</button><span class="copied" role="status"></span></div>';
+ }).join('');
+}
+function field(id,label,val,extra){return'<div><label class="f" for="'+id+'">'+label+'</label><input type="text" id="'+id+'" data-e="'+id+'" value="'+esc(val)+'" autocomplete="off" '+(extra||'')+'><span class="err" id="e-'+id+'"></span></div>'}
+function build(){
+ $('budget').value=S.budget;$('cont').value=S.cont;
+ $('qcards').innerHTML=S.quotes.map(function(q,k){
+  return'<div class="tile fields" data-k="'+k+'"><div><label class="f" for="nm'+k+'">Contractor or quote name</label><input type="text" id="nm'+k+'" data-f="name" maxlength="40" value="'+esc(q.name)+'"></div>'+
+  field('t'+k,'Quote total ($)',q.total,'inputmode="decimal" data-f="total"')+
+  '<label class="chk"><input type="checkbox" data-f="inc"'+(q.inc?' checked':'')+'><span>Tax is already in this total</span></label>'+
+  field('r'+k,'Tax rate (%)',q.rate,'inputmode="decimal" data-f="rate"')+
+  '<small>Also used for the things you add.</small>'+
+  (S.quotes.length>1?'<button type="button" data-delq="'+k+'">Remove this quote</button>':'')+'</div>';
+ }).join('');
+ $('addq').hidden=S.quotes.length>=MAXQ;
+ $('addq').textContent=S.quotes.length===1?'Add a second quote':'Add a third quote';
+ $('ilist').innerHTML=S.items.map(function(t,i){
+  var head='<div class="what">'+(t.custom?'<div><label class="f" for="in'+i+'">Item name</label><input type="text" id="in'+i+'" data-f="iname" maxlength="60" value="'+esc(t.name)+'"></div>':'<h3>'+esc(t.name)+'</h3>')+
+  '<div><small class="pl" aria-hidden="true">Your price ($)</small><input type="text" inputmode="decimal" data-f="price" data-e="p'+i+'" aria-label="Your price for '+esc(t.name||'your item')+', in dollars" placeholder="0.00" value="'+esc(t.price)+'"'+(t.skip?' disabled':'')+'><span class="err" id="e-p'+i+'"></span></div>'+
+  '<div class="opts"><label class="chk"><input type="checkbox" data-f="tax"'+(t.tax?' checked':'')+'><span>Add tax</span></label><label class="chk"><input type="checkbox" data-f="skip"'+(t.skip?' checked':'')+'><span>Not doing this</span></label>'+(t.custom?'<button type="button" class="link" data-deli="'+i+'">Remove item</button>':'')+'</div></div>';
+  var cells=S.quotes.map(function(q,k){var c=t.cells[k];
+   var opts=[['in','Included'],['allow','Allowance'],['notin','Not in quote'],['unsure','Not clear']].map(function(o){return'<option value="'+o[0]+'"'+(c.s===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('');
+   var nm=q.name.trim()||('Quote '+'ABC'[k]);
+   return'<div class="tile cell '+c.s+'" data-k="'+k+'"><span class="who" data-who="'+k+'">'+esc(nm)+'</span><select data-f="s" aria-label="'+esc(t.name||'your item')+', '+esc(nm)+'">'+opts+'</select>'+
+   '<input type="text" inputmode="decimal" data-f="a" data-e="a'+i+'_'+k+'" aria-label="Allowance amount in dollars, '+esc(t.name)+', '+esc(nm)+'" placeholder="Allowance $" value="'+esc(c.a)+'"'+(c.s==='allow'?'':' hidden')+'><span class="err" id="e-a'+i+'_'+k+'"></span><span class="note" id="n'+i+'_'+k+'"></span></div>';
+  }).join('');
+  return'<div class="item'+(t.skip?' skip':'')+'" data-i="'+i+'" style="--n:'+S.quotes.length+'">'+head+cells+'</div>';
+ }).join('');
+ update();
+}
+function onEdit(e){
+ var el=e.target,f=el.getAttribute('data-f');
+ if(el.type!=='file'){$('undo').style.display='none'}
+ if(el.id==='budget'||el.id==='cont'){S[el.id]=el.value;save();update();return}
+ if(!f)return;
+ var card=el.closest('#qcards [data-k]'),item=el.closest('.item');
+ if(card){var q=S.quotes[+card.getAttribute('data-k')];
+  if(f==='inc')q.inc=el.checked;else q[f]=el.value;
+  if(f==='name')document.querySelectorAll('[data-who="'+card.getAttribute('data-k')+'"]').forEach(function(w){w.textContent=el.value.trim()||('Quote '+'ABC'[+card.getAttribute('data-k')])});
+ }else if(item){var t=S.items[+item.getAttribute('data-i')],c=el.closest('.cell');
+  if(c){var x=t.cells[+c.getAttribute('data-k')];x[f]=el.value;if(f==='s'){c.className='tile cell '+el.value;c.querySelector('[data-f=a]').hidden=el.value!=='allow';if(el.value!=='allow'){x.a='';c.querySelector('[data-f=a]').value=''}}}
+  else if(f==='iname')t.name=el.value;
+  else if(f==='price')t.price=el.value;
+  else{t[f]=el.checked;if(f==='skip'){item.classList.toggle('skip',el.checked);item.querySelector('[data-f=price]').disabled=el.checked;if(el.checked&&num(t.price,MAXMONEY).e){t.price='';item.querySelector('[data-f=price]').value=''}}}
+ }else return;
+ save();update();
+}
+document.addEventListener('input',onEdit);
+document.addEventListener('change',function(e){if(e.target.tagName==='SELECT'||e.target.type==='checkbox')onEdit(e)});
+/* editing anything keeps the sample banner until you clear it, so made-up numbers stay labelled */
+var back=null,timer=null;
+function replace(next,text){back=JSON.stringify(S);S=next;save();build();msg('');$('undotext').textContent=text;$('undo').style.display='flex';clearTimeout(timer);timer=setTimeout(function(){$('undo').style.display='none'},15000)}
+$('undobtn').onclick=function(){if(back){S=JSON.parse(back);back=null;save();build();$('undo').style.display='none'}};
+document.addEventListener('click',function(e){
+ var b=e.target.closest('button');if(!b)return;
+ if(b.hasAttribute('data-delq')){var k=+b.getAttribute('data-delq');var n=JSON.parse(JSON.stringify(S));n.quotes.splice(k,1);n.items.forEach(function(t){t.cells.splice(k,1);t.cells.push(cell())});replace(n,'Quote removed.')}
+ else if(b.hasAttribute('data-deli')){var m=JSON.parse(JSON.stringify(S));m.items.splice(+b.getAttribute('data-deli'),1);replace(m,'Item removed.')}
+ else if(b.hasAttribute('data-copy')){var t=qtext[+b.getAttribute('data-copy')],note=b.nextElementSibling;
+  var fail=function(){var ta=document.createElement('textarea');ta.value=t;ta.readOnly=true;b.parentNode.appendChild(ta);ta.select();note.textContent=' Select the text below and copy it.'};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){note.textContent=' Copied.'},fail);else fail()}
+});
+$('addq').onclick=function(){if(S.quotes.length>=MAXQ)return;var k=S.quotes.length;var names=S.quotes.map(function(q){return q.name});var nm=['Quote A','Quote B','Quote C'].filter(function(x){return names.indexOf(x)<0})[0];S.quotes.push({name:nm,total:'',inc:false,rate:S.quotes[0].rate});S.items.forEach(function(t){t.cells[k]=cell()});save();build();$('t'+k).focus()};
+$('addi').onclick=function(){if(S.items.length>=60){msg('That is the most lines Tubside keeps.');return}S.items.push({id:'c'+Date.now(),name:'',price:'',tax:true,skip:false,custom:true,cells:[cell(),cell(),cell()]});save();build();$('in'+(S.items.length-1)).focus()};
+$('clear').onclick=function(){replace(blank(),'Sample cleared. Type your own numbers.');$('quotes').scrollIntoView()};
+$('reset').onclick=function(){if(confirm('Erase your numbers on this device and start with a blank sheet?'))replace(blank(),'Started over.')};
+$('loadsample').onclick=function(){replace(sample(),'Sample numbers loaded.');window.scrollTo(0,0)};
+$('export').onclick=function(){var d=new Date(),p=function(n){return(n<10?'0':'')+n};
+ var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download='tubside-backup-'+d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'.json';document.body.appendChild(a);a.click();a.remove();msg('Backup file saved to your downloads.')};
+$('importbtn').onclick=function(){$('import').click()};
+$('import').onchange=function(){var f=this.files[0];this.value='';if(!f)return;
+ var no=function(){msg('That file is not a Tubside backup. Nothing was changed.')};
+ if(f.size>200000){no();return}
+ var r=new FileReader();r.onload=function(){var n=null;try{n=clean(JSON.parse(r.result))}catch(e){}if(!n){no();return}replace(n,'Backup opened.');msg('Backup opened.')};r.onerror=no;r.readAsText(f)};
+build();
+})();
+</script>

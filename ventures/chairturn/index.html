@@ -1,0 +1,205 @@
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Ibarra+Real+Nova:wght@600;700&family=Wix+Madefor+Text:wght@400;600;700&display=swap');
+:root{--cop:#B8643C;--cop-d:#A65430;--mau:#8E8AA3;--ink:#2A2230;--pap:#F7F4F1;--wht:#FCFBFA;--mut:#5F5A70;--lite:#FFF9F4;--h:"Ibarra Real Nova",Georgia,"Times New Roman",serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--wht);color:var(--ink);font:400 18px/1.55 "Wix Madefor Text",system-ui,sans-serif}
+h1,h2,h3{font-family:var(--h);font-weight:700;letter-spacing:-.012em;margin:0;text-wrap:balance}
+h2{font-size:clamp(40px,5.4vw,76px);line-height:.98}
+p{margin:0 0 14px;text-wrap:pretty}
+img{display:block;max-width:100%}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.w{max-width:1200px;margin:0 auto;padding:0 28px}
+.bar{background:var(--ink);color:var(--pap);text-align:center;font-size:15px;padding:8px 16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border:0;border-radius:26px;background:var(--ink);color:var(--pap);font:600 18px/1.1 "Wix Madefor Text",system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.btn:hover{background:#43374d}
+.lnk{display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-underline-offset:5px;text-decoration-thickness:2px}
+
+/* 1: the sheet on the table, one swipe across it */
+.hero{position:relative;background:#7d737b url(/a/chairturn/table.webp) center top/cover no-repeat;overflow:hidden;min-height:min(860px,calc(100svh - 39px))}
+.sheet{position:relative;width:62.5vw;max-width:1080px;margin:0 auto;padding:26px 0 46px}
+.top{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:20px}
+.top svg{display:block;width:216px;height:auto}
+.swipe{position:relative;width:100vw;margin:clamp(66px,6.4vw,100px) 0 clamp(64px,5.6vw,92px) calc(50% - 50vw);padding:clamp(24px,2vw,32px) 0 clamp(16px,1.4vw,24px)}
+.swipe>img{position:absolute;left:-3vw;top:-42%;width:107vw;max-width:none;height:187%;filter:drop-shadow(0 2px 2px rgba(42,34,48,.25))}
+.swipe>div{position:relative;width:62.5vw;max-width:1080px;margin:0 auto;color:var(--lite)}
+h1{font-size:clamp(50px,6.9vw,112px);line-height:.92;text-shadow:0 1px 3px rgba(74,28,8,.55)}
+.ticks{display:flex;margin:clamp(18px,2vw,30px) 0 0;position:relative}
+.ticks:before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--lite);border-radius:2px}
+.ticks button{flex:1;position:relative;min-height:62px;padding:16px 0 0;border:0;background:none;color:var(--lite);font:700 clamp(22px,2.1vw,32px)/1 var(--h);text-align:left;cursor:pointer;text-shadow:0 1px 3px rgba(74,28,8,.6)}
+.ticks button:before{content:"";position:absolute;left:0;top:0;width:3px;height:13px;background:var(--lite)}
+.ticks button[aria-pressed=true]:after{content:"";position:absolute;left:-7px;top:-7px;width:17px;height:17px;border-radius:50%;background:var(--ink);border:3px solid var(--lite)}
+.ticks button[aria-pressed=true]{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:7px}
+.ticks :focus-visible{outline-color:var(--lite)}
+.now{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:0;min-height:86px}
+.now div{border:0}.now b{display:block;font:700 34px/1.05 var(--h)}.now span{color:#4b4559}
+.low{display:grid;grid-template-columns:1fr auto;gap:30px;align-items:center;margin-top:18px}
+.low p{margin:0;max-width:33em}.low small{display:block;text-align:center;margin-top:8px;font-size:15px;color:#4b4559}
+
+/* 2: the clock runs down the left edge */
+.back{padding:120px 0 110px}
+.back .w{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:70px}
+.run{position:relative;margin:0;padding:0;list-style:none}
+.run li{display:grid;grid-template-columns:150px 92px 1fr;gap:20px;position:relative}
+.run time{font:700 54px/1 var(--h);letter-spacing:-.02em;transform:translateY(-.5em);border:0}
+.run .m{position:relative}.run .m img{position:absolute;inset:4px 0;width:100%;height:calc(100% - 8px);max-width:none}
+.run h3{font-size:30px;line-height:1.05}.run p{color:var(--mut);margin:4px 0 0}
+.run li>div:last-child{align-self:center}
+.run .end{padding-top:14px}.run .end time{font-size:108px;color:var(--cop-d);transform:none;grid-column:1/-1;line-height:.85}
+.run .end p{grid-column:1/-1;font-size:20px;color:var(--ink)}
+.why{position:sticky;top:60px;align-self:start}.why p{font-size:20px;margin-top:24px}
+.why img{height:auto;aspect-ratio:5/4;object-fit:cover;object-position:88% 50%;margin-top:34px;width:calc(100% + max(28px,50vw - 572px));max-width:none}
+
+/* 3: swatch strips as the comparison */
+.cmp{background:var(--pap);padding:110px 0 100px}
+.cmp ul{list-style:none;margin:54px 0 0;padding:0}
+.cmp li{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:40px;align-items:center;min-height:148px}
+.cmp .s{position:relative;height:124px;display:flex;align-items:center}
+.cmp .s img{position:absolute;left:-26px;top:0;height:100%;width:calc(100% + 26px);max-width:none}
+.cmp h3{position:relative;font-size:clamp(28px,3vw,40px);line-height:1;padding-left:64px;color:#fff;text-shadow:0 1px 4px rgba(30,20,36,.75)}
+.cmp li p{margin:0;font-size:19px}
+.cmp .us{min-height:210px}.cmp .us .s{height:196px}.cmp .us h3{font-size:clamp(46px,5vw,70px);text-shadow:0 1px 4px rgba(74,28,8,.6)}.cmp .us p{font-size:22px;font-weight:600}
+
+/* 4: on the mirror */
+.mir{background:#494148;color:var(--pap);display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}
+.mir img{width:100%;height:100%;object-fit:cover;min-height:560px;max-height:940px}
+.mir>div{padding:90px max(28px,calc(50vw - 572px)) 90px 64px;align-self:center}
+.mir p{font-size:20px;margin-top:22px}.mir small{font-size:15px;color:#ddd6dc}
+
+/* 5: what it will and will not say */
+.say{padding:120px 0}
+.say dl{margin:56px 0 0;display:grid;gap:44px}
+.say dt{font:700 clamp(34px,4.6vw,64px)/1 var(--h);letter-spacing:-.012em}
+.say dd{margin:10px 0 0;max-width:37em;font-size:19px;text-wrap:balance}
+.say dl>div:nth-child(1){margin-left:0}.say dl>div:nth-child(2){margin-left:14%}.say dl>div:nth-child(3){margin-left:28%}
+.say dl>div:nth-child(1) dt{color:var(--cop-d)}.say dl>div:nth-child(2) dt{color:#6F6A88}
+
+/* 6: questions and the form, like two sheets */
+.ask{background:var(--mau);padding:100px 0}
+.ask .w{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:64px;align-items:start}
+.ask h2{font-size:clamp(36px,4vw,56px)}
+details{border-top:2px solid var(--ink)}details:last-of-type{border-bottom:2px solid var(--ink)}
+.faq{margin-top:30px}
+summary{cursor:pointer;min-height:60px;display:flex;align-items:center;justify-content:space-between;gap:16px;font:700 25px/1.15 var(--h);list-style:none;padding:8px 0}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"";flex:none;width:18px;height:18px;border-radius:50%;border:3px solid var(--ink)}details[open] summary:after{background:var(--ink)}
+details p{padding:0 30px 10px 0;margin:0}
+form{background:var(--wht);padding:40px 36px;box-shadow:0 2px 3px rgba(42,34,48,.3)}
+form label{display:block;font-weight:600;margin-top:18px}
+input[type=email],textarea{display:block;width:100%;margin-top:6px;border:0;border-bottom:2px solid var(--ink);background:#fff;min-height:50px;padding:10px 4px;font:400 18px/1.4 "Wix Madefor Text",system-ui,sans-serif;color:var(--ink);border-radius:0}
+textarea{min-height:96px;resize:vertical}
+form .ck{display:flex;gap:12px;font-weight:400;font-size:16px;line-height:1.45;margin:22px 0}.ck input{flex:none;width:24px;height:24px;margin:0;accent-color:var(--ink)}
+.hp{position:absolute;left:-9999px;min-height:44px}
+.foot{position:relative;background:#A2562F}
+.foot picture img{width:100%;height:auto}
+.foot p{position:absolute;left:0;right:0;bottom:0;margin:0;padding:12px 28px;background:var(--ink);color:var(--pap);font-size:15px;display:flex;justify-content:space-between;gap:8px 30px;flex-wrap:wrap}
+@media(min-width:1700px){.sheet,.swipe>div{max-width:1130px}}
+@media(max-width:900px){
+ body{font-size:17px}.w{padding:0 22px}
+ .hero{background:#EDEEF1 url(/a/chairturn/table.webp) 47% 0/auto 100%;min-height:0}
+ .hero:before{content:"";position:absolute;inset:0;background:rgba(240,241,244,.35)}
+ .sheet{width:auto;padding:14px 22px 34px}.top svg{width:158px}.top .lnk{font-size:16px}
+ .swipe{margin:50px 0 56px -22px;padding:18px 0 8px}.swipe>img{left:-20vw;width:142vw}
+ .swipe>div{width:auto;padding:0 22px}
+ h1{font-size:clamp(46px,14.2vw,76px)}
+ .ticks{margin-top:18px}.ticks button{font-size:21px;min-height:52px;padding-top:15px}
+ .now{gap:16px;min-height:104px}.now b{font-size:29px}.now span{font-size:16px;line-height:1.35;display:block}
+ .low{grid-template-columns:minmax(0,1fr);gap:18px;margin-top:10px}.low .btn{width:100%}
+ .back{padding:76px 0 60px}.back .w{grid-template-columns:minmax(0,1fr);gap:64px}.why{position:static;order:-1}.why img{width:calc(100% + 44px);margin-left:-22px}
+ .run li{grid-template-columns:104px 62px 1fr;gap:14px}.run time{font-size:40px}.run h3{font-size:26px}.run .end time{font-size:92px}
+ .cmp{padding:76px 0 64px}.cmp ul{margin-top:36px}.cmp li{grid-template-columns:minmax(0,1fr);gap:8px;margin-bottom:34px;min-height:0}.cmp .s{height:104px;overflow:visible}.cmp .s img{width:calc(100vw - 14px)}.cmp h3{padding-left:44px}.cmp .us .s{height:150px}.cmp .us{min-height:0}.cmp .us p{font-size:19px}.cmp .us h3{font-size:42px}.cmp .us .s img{width:112vw}
+ .cmp{overflow:hidden}
+ .mir{grid-template-columns:minmax(0,1fr)}.mir img{min-height:0}.mir>div{padding:54px 22px 70px}
+ .say{padding:80px 0}.say dl>div:nth-child(n){margin-left:0}
+ .ask{padding:70px 0}.ask .w{grid-template-columns:minmax(0,1fr);gap:54px}form{padding:30px 22px;margin:0 -6px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+<div class="bar">Early test. Free to use while we test.</div>
+<header class="hero">
+ <div class="sheet">
+  <div class="top"><a href="/chairturn"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 782 162" role="img" aria-label="Chairturn"><path fill="#2A2230" d="M84 74.9A12.9 12.9 0 0 0 71.1 62L46 62A46 46 0 0 0 0 108L0 116A46 46 0 0 0 46 162L71.1 162A12.9 12.9 0 0 0 84 149.1L84 148.9A12.9 12.9 0 0 0 71.1 136L47 136A20 20 0 0 1 27 116L27 108A20 20 0 0 1 47 88L71.1 88A12.9 12.9 0 0 0 84 75.1Z"/><path fill="#B8643C" d="M113.9 162A12.9 12.9 0 0 1 101 149.1L101 62L89.94 15.91A12.9 12.9 0 0 1 102.48 0L102.95 0A12.9 12.9 0 0 1 115.49 9.89L125.06 49.73A16 16 0 0 0 140.61 62L149 62A46 46 0 0 1 195 108L195 149.1A12.9 12.9 0 0 1 182.1 162L180.9 162A12.9 12.9 0 0 1 168 149.1L168 108A20 20 0 0 0 148 88L137 88A9 9 0 0 0 128 97L128 149.1A12.9 12.9 0 0 1 115.1 162Z"/><path fill="#2A2230" d="M252 62A46 46 0 0 0 206 108L206 116A46 46 0 0 0 252 162L287.1 162A12.9 12.9 0 0 0 300 149.1L300 74.9A12.9 12.9 0 0 0 287.1 62ZM264 88A9 9 0 0 1 273 97L273 127A9 9 0 0 1 264 136L253 136A20 20 0 0 1 233 116L233 108A20 20 0 0 1 253 88Z"/><path fill="#2A2230" d="M327.9 162A12.9 12.9 0 0 1 315 149.1L315 74.9A12.9 12.9 0 0 1 327.9 62L329.1 62A12.9 12.9 0 0 1 342 74.9L342 149.1A12.9 12.9 0 0 1 329.1 162ZM311.5 34A17 17 0 1 1 345.5 34A17 17 0 1 1 311.5 34Z"/><path fill="#2A2230" d="M369.9 162A12.9 12.9 0 0 1 357 149.1L357 74.9A12.9 12.9 0 0 1 369.9 62L406.1 62A12.9 12.9 0 0 1 419 74.9L419 75.1A12.9 12.9 0 0 1 406.1 88L393 88A9 9 0 0 0 384 97L384 149.1A12.9 12.9 0 0 1 371.1 162Z"/><path fill="#2A2230" d="M428 74.9A12.9 12.9 0 0 1 440.9 62L445 62L445 40.9A12.9 12.9 0 0 1 457.9 28L459.1 28A12.9 12.9 0 0 1 472 40.9L472 62L479.1 62A12.9 12.9 0 0 1 492 74.9L492 75.1A12.9 12.9 0 0 1 479.1 88L475 88A3 3 0 0 0 472 91L472 127A9 9 0 0 0 481 136L479.1 136A12.9 12.9 0 0 1 492 148.9L492 149.1A12.9 12.9 0 0 1 479.1 162L485 162A40 40 0 0 1 445 122L445 91A3 3 0 0 0 442 88L440.9 88A12.9 12.9 0 0 1 428 75.1Z"/><path fill="#2A2230" d="M586.1 62A12.9 12.9 0 0 1 599 74.9L599 149.1A12.9 12.9 0 0 1 586.1 162L551 162A46 46 0 0 1 505 116L505 74.9A12.9 12.9 0 0 1 517.9 62L519.1 62A12.9 12.9 0 0 1 532 74.9L532 116A20 20 0 0 0 552 136L563 136A9 9 0 0 0 572 127L572 74.9A12.9 12.9 0 0 1 584.9 62Z"/><path fill="#2A2230" d="M626.9 162A12.9 12.9 0 0 1 614 149.1L614 74.9A12.9 12.9 0 0 1 626.9 62L663.1 62A12.9 12.9 0 0 1 676 74.9L676 75.1A12.9 12.9 0 0 1 663.1 88L650 88A9 9 0 0 0 641 97L641 149.1A12.9 12.9 0 0 1 628.1 162Z"/><path fill="#2A2230" d="M700.9 162A12.9 12.9 0 0 1 688 149.1L688 74.9A12.9 12.9 0 0 1 700.9 62L736 62A46 46 0 0 1 782 108L782 149.1A12.9 12.9 0 0 1 769.1 162L767.9 162A12.9 12.9 0 0 1 755 149.1L755 108A20 20 0 0 0 735 88L724 88A9 9 0 0 0 715 97L715 149.1A12.9 12.9 0 0 1 702.1 162Z"/></svg></a><a class="lnk" href="/chairturn/app">Open the app</a></div>
+  <div class="swipe"><img src="/a/chairturn/streak.webp" alt=""><div>
+   <h1>Ready by 11. Who sits at 7?</h1>
+   <div class="ticks" id="ticks" role="group" aria-label="Pick a time to see who is in the chair"><button type="button" aria-pressed="false" data-t="390">6:30</button><button type="button" aria-pressed="true" data-t="420">7:00</button><button type="button" aria-pressed="false" data-t="480">8:00</button><button type="button" aria-pressed="false" data-t="540">9:00</button><button type="button" aria-pressed="false" data-t="600">10:00</button><button type="button" aria-pressed="false" data-t="660">11:00</button></div>
+  </div></div>
+  <div class="now" id="now" aria-live="polite"><div><b>Anita</b><span>Hair with Bea, until 7:10</span></div><div><b>Lee</b><span>Makeup with Ana, until 7:15</span></div></div>
+  <div class="low"><p>For freelance bridal hair and makeup artists. Chairturn works backwards from the time everyone must be ready, so you know who sits in which chair and when. Then you print one sheet for the mirror.</p><div><a class="btn" href="/chairturn/app">Work out my morning</a><small>No account. Sample wedding inside.</small></div></div>
+ </div>
+</header>
+
+<section class="back"><div class="w">
+ <ol class="run" aria-label="Worked example, counted backwards">
+  <li style="min-height:92px"><time>10:00</time><div class="m"><img src="/a/chairturn/v-mauve.webp" alt=""></div><div><h3>Buffer, 15 min</h3><p>For the zip that sticks.</p></div></li>
+  <li style="min-height:420px"><time>9:45</time><div class="m"><img src="/a/chairturn/v-copper.webp" alt=""></div><div><h3>Bride, 105 min</h3><p>Hair 60, makeup 45. She finishes last.</p></div></li>
+  <li style="min-height:66px"><time>8:00</time><div class="m"><img src="/a/chairturn/v-mauve.webp" alt="" style="width:52%;left:20%"></div><div><h3>Changeover, 5 min</h3></div></li>
+  <li style="min-height:240px"><time>7:55</time><div class="m"><img src="/a/chairturn/v-copper.webp" alt="" style="transform:scaleX(-1)"></div><div><h3>Bridesmaid, 60 min</h3><p>Hair 30, makeup 30.</p></div></li>
+  <li class="end" style="display:block"><time>6:55</time><p>First face in the chair. One artist, two people.</p></li>
+ </ol>
+ <div class="why"><h2>You start at the end.</h2><p>Two people is arithmetic. Five people and two artists is a puzzle, because nobody can be in both chairs at once.</p><p>Then a cousin gets added, and every time before hers moves.</p><img src="/a/chairturn/suite.webp" width="1500" height="844" alt="An artist pins up the hair of a woman in a folding chair, seen from behind" loading="lazy"></div>
+</div></section>
+
+<section class="cmp"><div class="w">
+ <h2>Four ways to get to a start time</h2>
+ <ul>
+  <li><div class="s"><img src="/a/chairturn/sw-ink.webp" alt=""><h3>In your head</h3></div><p>Quick for one artist and a small party. You do the sums again each time someone is added.</p></li>
+  <li><div class="s"><img src="/a/chairturn/sw-mauve.webp" alt=""><h3>A fixed template</h3></div><p>Laid out for a set number of people and artists. If yours is different, you move the times yourself.</p></li>
+  <li><div class="s"><img src="/a/chairturn/sw-cream.webp" alt=""><h3>A studio suite</h3></div><p>Quotes, invoices and bookings in one place. More than you need if tonight's question is chair times.</p></li>
+  <li class="us"><div class="s"><img src="/a/chairturn/sw-copper.webp" alt=""><h3>Chairturn</h3></div><p>One job. Your minutes per person, your ready-by time, and who sits when. No account.</p></li>
+ </ul>
+</div></section>
+
+<section class="mir"><img src="/a/chairturn/sheet-photo.webp" width="1000" height="1250" alt="A hand presses a printed Chairturn mirror sheet onto a mirror. The first face is in the chair at 7:00 AM." loading="lazy"><div>
+ <h2>Tape it to the mirror</h2>
+ <p>Time, who, hair or makeup, and with whom. Anyone in the room can check it without asking you mid-curl.</p>
+ <p>Someone ran over? Tap their chair, mark it late, and see who now finishes after ready-by. Your original plan stays.</p>
+ <p><a class="lnk" href="/chairturn/app">Print the sample sheet</a></p>
+ <small>The sheet shown is a real print from the app, for a made-up wedding, placed in a mock-up photo.</small>
+</div></section>
+
+<section class="say"><div class="w">
+ <h2>It tells you how sure it is</h2>
+ <dl>
+  <div><dt>Latest possible start</dt><dd>Only when the search has proved that a later first chair cannot work.</dd></div>
+  <div><dt>A schedule that works</dt><dd>Every rule is met, but a later start might exist. Common with bigger parties.</dd></div>
+  <div><dt>No schedule fits these rules</dt><dd>Where it can see what is short, it says by how many minutes, and lists changes it has checked. If it runs out of time before it can decide, it tells you that instead.</dd></div>
+ </dl>
+</div></section>
+
+<section class="ask"><div class="w">
+ <div><h2>Before you open it</h2><div class="faq">
+  <details open><summary>How big a party can it take?</summary><p>1 to 4 artists and 1 to 16 people, on one wedding date. Nothing before 4:00 AM and nothing past midnight, in 5-minute steps.</p></details>
+  <details><summary>Can the bride finish last?</summary><p>Yes. Last, second to last, or no rule. You can also add a break, a time someone must be done by, a fixed start, or keep a person with one artist.</p></details>
+  <details><summary>Does hair have to come before makeup?</summary><p>No. The app may put either one first. If you need a fixed order for someone, pin her start times.</p></details>
+  <details><summary>Will it print on one page?</summary><p>It shrinks the type to fit one Letter or A4 page. We tested that in Chromium with 4 artists and up to 16 people, not on every browser or printer, so check your print preview.</p></details>
+  <details><summary>Where are my weddings saved?</summary><p>In this browser, on this device. Nothing syncs to your phone or your team. Export a backup file to keep a copy or move it.</p></details>
+  <details><summary>Does it know about travel?</summary><p>Not yet. Artists have an arrival time, but there is no travel between rooms or venues, and no leaving time.</p></details>
+ </div></div>
+ <form data-signup data-ok="Thanks. We read every note."><h2>Tell us about your last early start</h2>
+  <label>Email<input type="email" name="email" required autocomplete="email" maxlength="120"></label>
+  <label>What went wrong, or what is missing? (optional)<textarea name="note" maxlength="2000"></textarea></label>
+  <label class="ck"><input type="checkbox" name="consent" value="1" required><span>I agree to receive email updates about this project from Bluluma Design. I can unsubscribe at any time.</span></label>
+  <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <button type="submit" class="btn">Send it</button>
+ </form>
+</div></section>
+
+<footer class="foot"><picture><source media="(max-width:900px)" srcset="/a/chairturn/footer-m.webp"><img src="/a/chairturn/footer.webp" width="2000" height="860" alt="The Chairturn logo pressed into crushed copper powder" loading="lazy"></picture><p><span>Chairturn is an early test by Bluluma Design.</span><span>Photos are AI-generated mock-ups.</span></p></footer>
+<script>
+(function(){
+ /* the app's built-in sample wedding, ready by 11:00: [start, end, who, service, artist] in minutes */
+ var J=[[390,430,'Anita','Hair','Bea'],[435,465,'Noor','Hair','Bea'],[470,545,'Priya, the bride','Hair','Bea'],[550,595,'Lee','Hair','Bea'],[600,645,'Dana','Hair','Bea'],[395,435,'Lee','Makeup','Ana'],[440,480,'Anita','Makeup','Ana'],[485,530,'Noor','Makeup','Ana'],[535,575,'Dana','Makeup','Ana'],[580,640,'Priya, the bride','Makeup','Ana']];
+ var T=document.getElementById('ticks'),N=document.getElementById('now');
+ function f(t){return Math.floor(t/60)+':'+('0'+t%60).slice(-2);}
+ function card(a,b){return'<div><b>'+a+'</b><span>'+b+'</span></div>';}
+ function show(t){
+  if(t>=645){N.innerHTML=card('Everyone is ready','The last chair emptied at 10:45.')+card('15 min to spare','That is the buffer.');return;}
+  N.innerHTML=['Bea','Ana'].map(function(a){
+   var on=J.filter(function(j){return j[4]===a&&j[0]<=t&&t<j[1];})[0],nx=J.filter(function(j){return j[4]===a&&j[0]>t;})[0];
+   return on?card(on[2],on[3]+' with '+a+', until '+f(on[1])):nx?card(nx[2]+' is next',nx[3]+' with '+a+', from '+f(nx[0])):card(a+' is done','No more chairs.');
+  }).join('');
+ }
+ T.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;[].forEach.call(T.children,function(x){x.setAttribute('aria-pressed',x===b);});show(+b.dataset.t);});
+})();
+</script>

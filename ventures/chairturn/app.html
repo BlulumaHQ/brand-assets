@@ -1,11 +1,13 @@
 <style>
-:root{--bg:#f6f6f4;--card:#fff;--ink:#1c1d1f;--mute:#55585d;--line:#c9cbce;--accent:#1f4e79;--accent-ink:#fff;--warn-bg:#fff4d6;--warn-ink:#5a4200;--bad:#a1161b;--soft:#eaeef3;--font:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+@import url('https://fonts.googleapis.com/css2?family=Ibarra+Real+Nova:wght@600;700&family=Wix+Madefor+Text:wght@400;600;700;800&display=swap');
+:root{--bg:#F7F4F1;--card:#fff;--ink:#2A2230;--mute:#5F5A70;--line:#CDC8D4;--accent:#A65430;--accent-ink:#fff;--warn-bg:#E9E6EE;--warn-ink:#2A2230;--bad:#a1161b;--soft:#EDEAF1;--head:"Ibarra Real Nova",Georgia,"Times New Roman",serif;--sheet-font:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--font:"Wix Madefor Text",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--font);overflow-wrap:anywhere}
 .wrap{max-width:1360px;margin:0 auto;padding:16px}
 h1{font-size:1.4rem;margin:0}
-h2{font-size:1.15rem;margin:0 0 10px}
+h1 svg{display:block;height:40px;width:auto;margin:2px 0 12px}
+h2{font-family:var(--head);font-weight:700;font-size:1.45rem;line-height:1.1;margin:0 0 10px}
 h3{font-size:1rem;margin:0 0 6px}
 p{margin:6px 0}
 .mute{color:var(--mute);font-size:.9rem}
@@ -14,27 +16,27 @@ button,select,input:not([type=checkbox]),.btn{min-height:44px;border-radius:8px}
 button,.btn{border:1px solid var(--accent);background:var(--card);color:var(--accent);padding:8px 14px;cursor:pointer;font-weight:600;min-width:44px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 button.primary{background:var(--accent);color:var(--accent-ink)}
 button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
-input,select,textarea{border:1px solid #777b81;background:#fff;padding:8px 10px;width:100%;min-width:0}
+input,select,textarea{border:1px solid #7A7590;background:#fff;padding:8px 10px;width:100%;min-width:0}
 input[type=checkbox]{width:22px;height:22px;flex:none;margin:0}
 input[aria-invalid=true],select[aria-invalid=true]{border:2px solid var(--bad)}
-:focus-visible{outline:3px solid #d97706;outline-offset:2px}
+:focus-visible{outline:3px solid #2A2230;outline-offset:2px}
 label{display:block;font-size:.88rem;font-weight:600;min-width:0}
 .err{display:block;color:var(--bad);font-size:.85rem;font-weight:600}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:0 0 12px;min-width:0}
-.banner{background:var(--warn-bg);color:var(--warn-ink);border:1px solid #d9b650;border-radius:10px;padding:10px 12px;margin:0 0 12px}
+.banner{background:var(--warn-bg);color:var(--warn-ink);border:1px solid #8E8AA3;border-radius:10px;padding:10px 12px;margin:0 0 12px}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 10px}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 8px}
 .item{border-top:1px solid var(--line);padding:12px 0 4px}
 .layout{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:980px){.layout{grid-template-columns:420px minmax(0,1fr);align-items:start}.inputs{grid-column:1;grid-row:1}.views{grid-column:2;grid-row:1}}
-.big{font-size:clamp(1.8rem,6vw,3rem);line-height:1.1;font-weight:800;margin:4px 0}
+.big{font-family:var(--head);font-size:clamp(2.1rem,6.6vw,3.5rem);line-height:1.02;font-weight:700;margin:4px 0}
 .tag{display:inline-block;font-size:.8rem;font-weight:700;border:1px solid var(--line);border-radius:99px;padding:2px 10px;background:var(--soft)}
 .blocked{border:2px solid var(--bad)}
 details summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600;color:var(--accent)}
 ul{margin:6px 0;padding-left:20px}
 .job{display:block;width:100%;text-align:left;justify-content:flex-start;color:var(--ink);border:1px solid var(--line);border-left:5px solid var(--accent);background:var(--card);font-weight:400;border-radius:6px;padding:4px 8px;line-height:1.25}
-.job.M{border-left-style:double;border-left-width:7px;background:var(--soft)}
+.job.M{border-left-color:#6F6A88;border-left-style:double;border-left-width:7px;background:var(--soft)}
 .job.over{border:2px solid var(--bad);border-left-width:7px}
 .lanes{display:none}
 .stack .job{margin:0 0 6px}
@@ -45,15 +47,15 @@ ul{margin:6px 0;padding-left:20px}
 .people{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr))}
 .people .card{margin:0}
 dialog{border:1px solid var(--line);border-radius:12px;padding:18px;width:min(440px,calc(100vw - 24px));color:var(--ink)}
-dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog::backdrop{background:rgba(42,34,48,.55)}
 textarea{min-height:110px}
 .hp{position:absolute;left:-9999px}
 #sheet{display:none}
 @page{margin:9mm}
 /* mirror sheet: the same rules on paper and while it is measured off screen */
-#sheet{width:190mm;font-size:10pt;line-height:1.2;color:#000;overflow-wrap:anywhere}
+#sheet{width:190mm;font-family:var(--sheet-font);font-size:10pt;line-height:1.2;color:#000;overflow-wrap:anywhere}
 #sheet.measure{display:block;position:absolute;left:-10000px;top:0;visibility:hidden}
-#sheet h2{font-size:1.25em;margin:0 0 .25em}
+#sheet h2{font-family:inherit;line-height:inherit;font-size:1.25em;margin:0 0 .25em}
 #sheet .first{font-size:2em;font-weight:800;margin:0 0 .1em}
 #sheet p{margin:0 0 .2em}
 #sheet table{font:inherit;width:100%;border-collapse:collapse;table-layout:fixed;margin-top:.5em}
@@ -69,7 +71,7 @@ textarea{min-height:110px}
 
 <div class="wrap">
  <header class="row" style="justify-content:space-between">
-  <h1>Chairturn</h1>
+  <h1><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 782 162" role="img" aria-label="Chairturn"><title>Chairturn</title><path fill="#2A2230" d="M84 74.9A12.9 12.9 0 0 0 71.1 62L46 62A46 46 0 0 0 0 108L0 116A46 46 0 0 0 46 162L71.1 162A12.9 12.9 0 0 0 84 149.1L84 148.9A12.9 12.9 0 0 0 71.1 136L47 136A20 20 0 0 1 27 116L27 108A20 20 0 0 1 47 88L71.1 88A12.9 12.9 0 0 0 84 75.1Z"/><path fill="#B8643C" d="M113.9 162A12.9 12.9 0 0 1 101 149.1L101 62L89.94 15.91A12.9 12.9 0 0 1 102.48 0L102.95 0A12.9 12.9 0 0 1 115.49 9.89L125.06 49.73A16 16 0 0 0 140.61 62L149 62A46 46 0 0 1 195 108L195 149.1A12.9 12.9 0 0 1 182.1 162L180.9 162A12.9 12.9 0 0 1 168 149.1L168 108A20 20 0 0 0 148 88L137 88A9 9 0 0 0 128 97L128 149.1A12.9 12.9 0 0 1 115.1 162Z"/><path fill="#2A2230" d="M252 62A46 46 0 0 0 206 108L206 116A46 46 0 0 0 252 162L287.1 162A12.9 12.9 0 0 0 300 149.1L300 74.9A12.9 12.9 0 0 0 287.1 62ZM264 88A9 9 0 0 1 273 97L273 127A9 9 0 0 1 264 136L253 136A20 20 0 0 1 233 116L233 108A20 20 0 0 1 253 88Z"/><path fill="#2A2230" d="M327.9 162A12.9 12.9 0 0 1 315 149.1L315 74.9A12.9 12.9 0 0 1 327.9 62L329.1 62A12.9 12.9 0 0 1 342 74.9L342 149.1A12.9 12.9 0 0 1 329.1 162ZM311.5 34A17 17 0 1 1 345.5 34A17 17 0 1 1 311.5 34Z"/><path fill="#2A2230" d="M369.9 162A12.9 12.9 0 0 1 357 149.1L357 74.9A12.9 12.9 0 0 1 369.9 62L406.1 62A12.9 12.9 0 0 1 419 74.9L419 75.1A12.9 12.9 0 0 1 406.1 88L393 88A9 9 0 0 0 384 97L384 149.1A12.9 12.9 0 0 1 371.1 162Z"/><path fill="#2A2230" d="M428 74.9A12.9 12.9 0 0 1 440.9 62L445 62L445 40.9A12.9 12.9 0 0 1 457.9 28L459.1 28A12.9 12.9 0 0 1 472 40.9L472 62L479.1 62A12.9 12.9 0 0 1 492 74.9L492 75.1A12.9 12.9 0 0 1 479.1 88L475 88A3 3 0 0 0 472 91L472 127A9 9 0 0 0 481 136L479.1 136A12.9 12.9 0 0 1 492 148.9L492 149.1A12.9 12.9 0 0 1 479.1 162L485 162A40 40 0 0 1 445 122L445 91A3 3 0 0 0 442 88L440.9 88A12.9 12.9 0 0 1 428 75.1Z"/><path fill="#2A2230" d="M586.1 62A12.9 12.9 0 0 1 599 74.9L599 149.1A12.9 12.9 0 0 1 586.1 162L551 162A46 46 0 0 1 505 116L505 74.9A12.9 12.9 0 0 1 517.9 62L519.1 62A12.9 12.9 0 0 1 532 74.9L532 116A20 20 0 0 0 552 136L563 136A9 9 0 0 0 572 127L572 74.9A12.9 12.9 0 0 1 584.9 62Z"/><path fill="#2A2230" d="M626.9 162A12.9 12.9 0 0 1 614 149.1L614 74.9A12.9 12.9 0 0 1 626.9 62L663.1 62A12.9 12.9 0 0 1 676 74.9L676 75.1A12.9 12.9 0 0 1 663.1 88L650 88A9 9 0 0 0 641 97L641 149.1A12.9 12.9 0 0 1 628.1 162Z"/><path fill="#2A2230" d="M700.9 162A12.9 12.9 0 0 1 688 149.1L688 74.9A12.9 12.9 0 0 1 700.9 62L736 62A46 46 0 0 1 782 108L782 149.1A12.9 12.9 0 0 1 769.1 162L767.9 162A12.9 12.9 0 0 1 755 149.1L755 108A20 20 0 0 0 735 88L724 88A9 9 0 0 0 715 97L715 149.1A12.9 12.9 0 0 1 702.1 162Z"/></svg></h1>
   <span class="mute">Who sits in which chair, and when. Your weddings are saved only on this device.</span>
  </header>
  <div id="storeWarn" class="banner" role="alert" hidden></div>

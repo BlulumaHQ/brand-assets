@@ -1,0 +1,791 @@
+<style>
+.cit{--a:#0b5c8c;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1b1f23;background:#fff;max-width:760px;margin:0 auto;padding:16px;box-sizing:border-box;overflow-wrap:anywhere}
+.cit *{box-sizing:border-box;min-width:0}
+.cit [hidden]{display:none!important}
+.cit h1{font-size:30px;margin:4px 0}.cit h2{font-size:20px;margin:28px 0 8px}.cit h3{font-size:17px;margin:16px 0 4px}
+.cit p{margin:6px 0}.cit ul{padding-left:20px;margin:6px 0}
+.cit .early{font-size:14px;color:#44505a;border-bottom:1px solid #d6dbe0;padding-bottom:8px}
+.cit button,.cit input,.cit select,.cit textarea{font:inherit;color:inherit;min-height:44px;border:1px solid #6b7680;border-radius:6px;background:#fff;padding:8px 12px;max-width:100%}
+.cit button{cursor:pointer}.cit button.main{background:var(--a);border-color:var(--a);color:#fff}
+.cit button:disabled{cursor:not-allowed;background:#eef0f2;color:#4d5760;border-color:#c5cbd1}
+.cit textarea{width:100%;min-height:110px;font:13px/1.4 ui-monospace,Menlo,monospace}
+.cit input[type=checkbox],.cit input[type=radio]{min-height:0;width:20px;height:20px;padding:0;flex:none}
+.cit :focus-visible{outline:3px solid #c25700;outline-offset:2px}
+.cit .drop{border:2px dashed #6b7680;border-radius:8px;padding:16px;margin:10px 0}
+.cit .drop.over{border-color:var(--a);background:#eef6fb}
+.cit .drop input{width:100%}
+.cit .row{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin:8px 0}
+.cit label.f{display:flex;flex-direction:column;font-size:14px;gap:2px}
+.cit label.c{display:flex;gap:8px;align-items:center;min-height:44px}
+.cit .err{color:#a1160a;font-weight:600}
+.cit .note{background:#fff6e0;border-left:4px solid #b26b00;padding:8px 12px;margin:8px 0}
+.cit .big{font-size:22px;font-weight:700;margin:4px 0}
+.cit .prev{border:1px solid #c5cbd1;border-radius:8px;padding:8px;text-align:center;background:repeating-conic-gradient(#eceef0 0 25%,#fff 0 50%) 0 0/20px 20px}
+.cit .prev img{max-width:100%;max-height:320px;width:auto;height:auto}
+.cit ul.list{list-style:none;padding:0}.cit ul.list>li{border-top:1px solid #d6dbe0;padding:8px 0}
+.cit .tag{font-size:12px;border:1px solid #6b7680;border-radius:4px;padding:0 5px;margin-left:6px}
+.cit .pname{width:200px}.cit .num{width:110px}
+.cit .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.cit .small{font-size:14px;color:#44505a}
+.cit form .row input[type=email],.cit form .row input[type=text]{width:260px}
+</style>
+<div class="cit">
+<p class="early">Early test. Free to use while we test.</p>
+<h1>Came in Tiny</h1>
+<p>Your SVG opened at the wrong size? See how many inches it is, set the size you want, and download it.</p>
+<p class="small">Your file stays in this browser. It is not uploaded. Not affiliated with Cricut, Silhouette or any other cutting machine or software maker.</p>
+
+<h2>1. Open an SVG</h2>
+<div class="drop" id="cit-drop">
+<label class="f">Choose a .svg file, or drop one here (up to 5 MB)
+<input type="file" id="cit-file" accept=".svg,image/svg+xml"></label>
+<div class="row"><button type="button" id="cit-sample">Try the sample leaf</button></div>
+</div>
+<details><summary>Or paste SVG code</summary>
+<label class="f">SVG code <textarea id="cit-paste" spellcheck="false" placeholder="<svg ...>"></textarea></label>
+<div class="row"><button type="button" id="cit-usepaste">Read pasted code</button></div></details>
+<p id="cit-status" role="status"></p>
+<p class="err" id="cit-err" role="alert"></p>
+
+<div id="cit-result" hidden>
+<h2>2. How big it is now</h2>
+<div class="prev"><img id="cit-img" alt="Preview of your SVG"></div>
+<div id="cit-now"></div>
+<div id="cit-removed"></div>
+<h2>3. Set the size</h2>
+<fieldset id="cit-modes"><legend>The size I type is for</legend>
+<label class="c"><input type="radio" name="cit-mode" value="canvas" checked> the canvas (the whole page of the file)</label>
+<label class="c"><input type="radio" name="cit-mode" value="art"> the artwork itself (trims the blank space around it)</label></fieldset>
+<p class="small" id="cit-artinfo"></p>
+<div class="row">
+<label class="f">Side<select id="cit-side"><option value="w">Width</option><option value="h">Height</option></select></label>
+<label class="f">Size<input class="num" id="cit-size" inputmode="decimal" maxlength="12" autocomplete="off"></label>
+<label class="f">Unit<select id="cit-unit"><option value="in">inches</option><option value="cm">cm</option></select></label>
+</div>
+<div class="row" id="cit-chips"></div>
+<p class="err" id="cit-sizeerr" role="alert"></p>
+<p class="big" id="cit-out"></p>
+<div class="row"><button type="button" class="main" id="cit-dl">Download SVG in inches</button></div>
+<p class="small">If your program ignores inches and reads plain numbers, try one of these instead. Some programs read them at 72 per inch, some at 96.</p>
+<div class="row"><button type="button" id="cit-dl72">Download for 72 per inch</button><button type="button" id="cit-dl96">Download for 96 per inch</button></div>
+<p id="cit-done" role="status"></p>
+<h2>4. Check before you cut</h2>
+<div id="cit-checks"></div>
+</div>
+
+<h2>Saved sizes</h2>
+<p class="small">Saved only in this browser.</p>
+<div id="cit-store"></div>
+<div class="note" id="cit-exbar" hidden><p>Sizes marked example are made up to show how this works. Change them to yours.</p><button type="button" id="cit-clearex">Clear example data</button></div>
+<div class="row"><button type="button" id="cit-undo" disabled>Undo</button></div>
+<p id="cit-msg" role="status"></p>
+<ul class="list" id="cit-presets"></ul>
+<form id="cit-add" novalidate>
+<div class="row">
+<label class="f">Name<input class="pname" id="cit-pname" maxlength="40" autocomplete="off"></label>
+<label class="f">Size<input class="num" id="cit-pval" inputmode="decimal" maxlength="12" autocomplete="off"></label>
+<label class="f">Unit<select id="cit-punit"><option value="in">inches</option><option value="cm">cm</option></select></label>
+<button type="submit">Add size</button>
+</div></form>
+
+<h2>Last 10 files</h2>
+<p class="small">Only the file name, size and date are kept. Never the file itself.</p>
+<ul class="list" id="cit-recent"></ul>
+<div class="row"><button type="button" id="cit-clearrec">Clear list</button></div>
+
+<h3>Back up</h3>
+<div class="row"><button type="button" id="cit-export">Export JSON</button></div>
+<label class="f">Import JSON (replaces saved sizes and file list)<input type="file" id="cit-import" accept=".json,application/json"></label>
+
+<h2>Tell us what went wrong or what is missing</h2>
+<form data-signup data-ok="Thanks. We read every note.">
+<div class="row"><label class="f">Email<input type="email" name="email" required></label>
+<label class="f">Note (optional)<input type="text" name="note"></label></div>
+<label class="c"><input type="checkbox" name="consent" value="1" required> <span>I agree to receive email updates about this project from Bluluma Design. I can unsubscribe at any time.</span></label>
+<div class="hp" aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off"></div>
+<div class="row"><button type="submit">Send</button></div>
+</form>
+</div>
+<script>
+(function(){
+"use strict";
+var SVGNS='http://www.w3.org/2000/svg', XLINK='http://www.w3.org/1999/xlink';
+var MAX=5*1024*1024;
+var $=function(id){return document.getElementById('cit-'+id)};
+function UserError(m){this.userMessage=m}
+
+/* ---------- reading ---------- */
+function decode(bytes){
+  if(!bytes.length) throw new UserError('This file is empty.');
+  if(bytes.length>MAX) throw new UserError('This file is over 5 MB. Save a simpler copy and try again.');
+  var h=function(a){for(var i=0;i<a.length;i++)if(bytes[i]!==a[i])return false;return true};
+  if(h([0x1f,0x8b])) throw new UserError('This is a compressed .svgz file. Unzip it or save it as a plain .svg first.');
+  var kind=h([0x89,0x50,0x4e,0x47])?'PNG picture':h([0xff,0xd8,0xff])?'JPEG picture':h([0x47,0x49,0x46,0x38])?'GIF picture':h([0x25,0x50,0x44,0x46])?'PDF':h([0x50,0x4b,0x03,0x04])?'ZIP archive':'';
+  if(kind) throw new UserError('This is a '+kind+', not an SVG, even if its name ends in .svg. Renaming does not convert it.');
+  var enc='utf-8';
+  if(h([0xff,0xfe])||(bytes[0]===0x3c&&bytes[1]===0)) enc='utf-16le';
+  else if(h([0xfe,0xff])||(bytes[0]===0&&bytes[1]===0x3c)) enc='utf-16be';
+  else{
+    var head=String.fromCharCode.apply(null,bytes.subarray(0,200));
+    var m=head.match(/^<\?xml[^>]*encoding\s*=\s*["']([A-Za-z0-9._-]+)["']/);
+    if(m&&!/^utf-?(8|16)/i.test(m[1])) enc=m[1];
+  }
+  try{return new TextDecoder(enc,{fatal:enc==='utf-8'}).decode(bytes)}
+  catch(e){throw new UserError('This file is not readable text ('+enc+'). Save it again as a UTF-8 .svg.')}
+}
+
+/* DOCTYPE is removed before parsing. Only plain internal entities are expanded. */
+function stripDoctype(t){
+  var i=0,m;
+  for(;;){
+    m=/^(\s+|<\?[\s\S]*?\?>|<!--[\s\S]*?-->)/.exec(t.slice(i,i+100000));
+    if(!m)break; i+=m[0].length;
+  }
+  if(!/^<!DOCTYPE/i.test(t.slice(i,i+9))) return {text:t,doctype:false};
+  var j=i+9,q='',depth=0,end=-1;
+  while(j<t.length){
+    var c=t[j];
+    if(q){if(c===q)q=''}
+    else if(t.startsWith('<!--',j)){var k=t.indexOf('-->',j+4);if(k<0)break;j=k+3;continue}
+    else if(c==='"'||c==="'")q=c;
+    else if(c==='[')depth++;
+    else if(c===']')depth--;
+    else if(c==='>'&&depth<=0){end=j;break}
+    j++;
+  }
+  if(end<0) throw new UserError('This file is cut off inside its DOCTYPE line.');
+  var dt=t.slice(i,end+1).replace(/<!--[\s\S]*?-->/g,''), good=new Map(), bad=new Set();
+  var re=/<!ENTITY\s+(%\s+)?([^\s"'%;&<>]+)\s+(?:"([^"]*)"|'([^']*)'|(SYSTEM|PUBLIC)\b[^>]*)\s*>/g;
+  while((m=re.exec(dt))){
+    var name=m[2],v=m[3]!==undefined?m[3]:m[4];
+    if(m[1])continue;
+    if(m[5]||v===undefined||v.length>2000||v.indexOf('<')>=0||/%|&(?!(amp|lt|gt|quot|apos|#\d+|#x[0-9a-fA-F]+);)/.test(v)) bad.add(name);
+    else if(!good.has(name)) good.set(name,v.replace(/"/g,'&quot;').replace(/'/g,'&apos;').replace(/>/g,'&gt;'));
+  }
+  var total=0;
+  var body=(t.slice(0,i)+t.slice(end+1)).replace(/(<!--[\s\S]*?-->|<!\[CDATA\[[\s\S]*?\]\]>|<\?[\s\S]*?\?>)|&([^\s;&<#"']+);/g,function(all,skip,n){
+    if(skip||/^(amp|lt|gt|quot|apos)$/.test(n))return all;
+    if(good.has(n)){total+=good.get(n).length;if(total>MAX)throw new UserError('This file expands to far too much text, so it was not opened.');return good.get(n)}
+    throw new UserError('This file uses a DOCTYPE shortcut ('+n.slice(0,30)+') that points outside the file or nests other shortcuts. It was not opened. Re-save it from your design program as a plain SVG.');
+  });
+  return {text:body,doctype:true};
+}
+
+function parseXML(t){
+  var d=new DOMParser().parseFromString(t,'image/svg+xml');
+  var pe=d.getElementsByTagNameNS('http://www.w3.org/1999/xhtml','parsererror')[0]||(d.documentElement&&d.documentElement.localName==='parsererror'?d.documentElement:null);
+  return pe?null:d;
+}
+
+function readSVG(text){
+  text=text.replace(/^\uFEFF/,'').replace(/^\s+/,'');
+  if(!text) throw new UserError('There is nothing to read.');
+  var st=stripDoctype(text), t=st.text.replace(/^\s+/,''), notes=[];
+  if(t[0]!=='<') throw new UserError('This does not look like SVG code. An SVG starts with a < sign.');
+  /* snippets copied out of a web page often lack namespace declarations */
+  var root=/<((?:[A-Za-z_][\w.-]*:)?svg)(?=[\s/>])/.exec(t.replace(/<!--[\s\S]*?-->/g,function(c){return c.replace(/</g,' ')}));
+  var d=parseXML(t);
+  if(root&&root[1]==='svg'&&(!d||!d.documentElement.namespaceURI)){
+    var tag=/<svg(?=[\s/>])(?:[^>"']|"[^"]*"|'[^']*')*>/.exec(t);
+    if(tag){
+      var add='';
+      if(!/\sxmlns\s*=/.test(tag[0]))add+=' xmlns="'+SVGNS+'"';
+      if(/\sxlink:/.test(t)&&!/xmlns:xlink\s*=/.test(t))add+=' xmlns:xlink="'+XLINK+'"';
+      if(add){var d2=parseXML(t.slice(0,tag.index+4)+add+t.slice(tag.index+4));if(d2){d=d2;notes.push('Added the missing xmlns line so other programs can read it.')}}
+    }
+  }
+  if(!d){
+    if(root&&!/<\/(?:[\w.-]+:)?svg\s*>\s*(<!--[\s\S]*?-->\s*)*$/.test(t)&&!/^[\s\S]*\/>\s*$/.test(t)) throw new UserError('This SVG looks cut off: the closing </svg> tag is missing. Download or export it again.');
+    if(!root) throw new UserError('This is not an SVG file.');
+    throw new UserError('This SVG has a code error, so it cannot be read. Open it in your design program and save it again.');
+  }
+  var el=d.documentElement;
+  if(el.localName!=='svg'||el.namespaceURI!==SVGNS) throw new UserError('This is not an SVG file (its first tag is <'+el.nodeName.slice(0,30)+'>).');
+  if(st.doctype)notes.push('Removed the DOCTYPE line and wrote its shortcuts out in full.');
+  return {doc:d,notes:notes};
+}
+
+/* ---------- cleaning ---------- */
+var RASTER=/^data:image\/(png|jpe?g|gif|webp|bmp)[;,]/i;
+function okRef(v){v=v.trim();return v===''||v[0]==='#'||RASTER.test(v)}
+function cssUnescape(s){return s.replace(/\\(?:([0-9a-fA-F]{1,6})[ \t\n\f]?|([^\n0-9a-fA-F]))/g,function(a,h,c){if(h){var n=parseInt(h,16);return n&&n<=0x10ffff?String.fromCodePoint(n):'\uFFFD'}return c})}
+var URLRE=/url\(\s*(?:"([^"]*)"|'([^']*)'|([^)"']*))\s*(?:\)|$)/gi;
+function cleanCSS(css,count){
+  function run(s){
+    var n=0;
+    s=s.replace(/@import\b[^;{}]*(;|$)/gi,function(){n++;return ''});
+    s=s.replace(/(-webkit-)?image-set\s*\((?:[^()]|\([^()]*\))*\)?/gi,function(){n++;return 'none'});
+    s=s.replace(URLRE,function(a,x,y,z){var v=x!==undefined?x:y!==undefined?y:z;if(okRef(v)||/^\s*data:(font\/|application\/(x-)?font)/i.test(v))return a;n++;return 'none'});
+    return {s:s,n:n};
+  }
+  var r=run(css);
+  if(css.indexOf('\\')>=0){var u=run(cssUnescape(css));if(u.n>r.n)r=u}
+  count(r.n);return r.s;
+}
+function sanitize(doc){
+  var removed={};
+  var add=function(k,n){if(n!==0)removed[k]=(removed[k]||0)+(n===undefined?1:n)};
+  Array.prototype.slice.call(doc.childNodes).forEach(function(n){if(n.nodeType===7){doc.removeChild(n);add('stylesheet links')}});
+  var all=[doc.documentElement].concat(Array.prototype.slice.call(doc.documentElement.getElementsByTagName('*')));
+  all.forEach(function(e){
+    var ln=e.localName.toLowerCase();
+    var why=ln==='script'?'scripts':ln==='foreignobject'?'embedded web page blocks (foreignObject)':
+      (/^(iframe|embed|object|audio|video|handler|listener)$/.test(ln)||e.namespaceURI==='http://www.w3.org/1999/xhtml')?'web page elements':
+      (/^(set|animate)/.test(ln)&&/^\s*(on|(xlink:)?href)/i.test(e.getAttribute('attributeName')||''))?'animations that change links or run code':'';
+    if(why&&e!==doc.documentElement){if(e.parentNode){e.parentNode.removeChild(e);add(why)}return}
+    Array.prototype.slice.call(e.attributes).forEach(function(a){
+      var n=a.localName.toLowerCase(), v=a.value, drop='';
+      if(a.namespaceURI==='http://www.w3.org/2000/xmlns/')return;
+      if(!a.namespaceURI&&/^on/.test(n))drop='event handlers (on...)';
+      else if(a.name==='xml:base')drop='base web addresses';
+      else if((n==='href'||n==='src')&&!okRef(v))drop='links outside the file';
+      else if(/^\s*(javascript|vbscript):/i.test(v.replace(/[\u0000-\u0020]/g,'')))drop='script links';
+      if(drop){e.removeAttributeNode(a);add(drop);return}
+      if(n==='style'||/url\s*\(/i.test(v)||v.indexOf('\\')>=0&&/^(fill|stroke|filter|mask|clip-path|marker|marker-start|marker-mid|marker-end|cursor|to|from|by|values)$/.test(n)){
+        var c=cleanCSS(v,function(k){add('links outside the file',k)});if(c!==v)a.value=c;
+      }
+    });
+    if(ln==='style'){
+      var css=e.textContent, c2=cleanCSS(css,function(k){add('links outside the file',k)});
+      if(c2!==css)e.textContent=c2;
+      if(e.firstElementChild)e.textContent=c2;
+    }
+  });
+  return removed;
+}
+
+/* ---------- size ---------- */
+var NUM='[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][+-]?\\d+)?';
+var PER={'in':1,cm:1/2.54,mm:1/25.4,pt:1/72,pc:1/6};
+function len(s){
+  if(s===null)return null;
+  var m=new RegExp('^\\s*('+NUM+')(px|in|cm|mm|pt|pc)?\\s*$','i').exec(s);
+  if(!m)return null;var v=parseFloat(m[1]);
+  if(!(v>0)||!isFinite(v))return null;
+  var u=(m[2]||'').toLowerCase();return {v:v,u:u==='px'?'':u};
+}
+function viewBox(s){
+  if(s===null)return null;
+  var p=s.trim().split(/\s*,\s*|\s+/);
+  if(p.length!==4)return null;
+  var re=new RegExp('^'+NUM+'$');
+  if(!p.every(function(x){return re.test(x)}))return null;
+  var n=p.map(Number);
+  if(!n.every(isFinite)||!(n[2]>0)||!(n[3]>0))return null;
+  return {x:n[0],y:n[1],w:n[2],h:n[3]};
+}
+function inches(l,d){return l.u?l.v*PER[l.u]:l.v/d}
+function parsePAR(s){
+  var m=/^\s*(?:defer\s+)?(none|x(?:Min|Mid|Max)Y(?:Min|Mid|Max))(?:\s+(meet|slice))?\s*$/.exec(s||'');
+  if(!m)return {align:'xMidYMid',fit:'meet'};
+  return {align:m[1],fit:m[2]||'meet'};
+}
+function sizeInfo(el){
+  var rw=el.getAttribute('width'),rh=el.getAttribute('height'),rv=el.getAttribute('viewBox');
+  var w=len(rw),h=len(rh),vb=viewBox(rv),notes=[],from='';
+  Array.prototype.forEach.call(el.attributes,function(a){if(a.name!=='viewBox'&&a.name.toLowerCase()==='viewbox')notes.push('The file spells it "'+a.name+'". Only "viewBox" counts, so that line is ignored.')});
+  if(rv!==null&&!vb)notes.push('The viewBox line is broken, so it is ignored.');
+  [['width',rw,w],['height',rh,h]].forEach(function(x){if(x[1]!==null&&!x[2])notes.push(x[0]+'="'+x[1].slice(0,20)+'" is not a fixed size, so it does not set the inches.')});
+  if(/(^|;)\s*(width|height)\s*:/i.test(el.getAttribute('style')||''))notes.push('The file also sets a size in its style line. The download removes that so only the new size counts.');
+  var W=null,H=null;
+  if(w&&h){W=w;H=h;from='size'}
+  else if(vb&&w){W=w;H={v:w.v*vb.h/vb.w,u:w.u};from='width'}
+  else if(vb&&h){H=h;W={v:h.v*vb.w/vb.h,u:h.u};from='height'}
+  else if(vb){W={v:vb.w,u:''};H={v:vb.h,u:''};from='viewbox'}
+  var r={w:W,h:H,vb:vb,from:from,notes:notes,par:parsePAR(el.getAttribute('preserveAspectRatio')),mismatch:false,physical:false,at96:null,at72:null};
+  if(W){
+    r.at96={w:inches(W,96),h:inches(H,96)};r.at72={w:inches(W,72),h:inches(H,72)};
+    if(![r.at96.w,r.at96.h,r.at72.w,r.at72.h].every(function(n){return isFinite(n)&&n>0&&n<1e9}))throw new UserError('The size written in this file is too large or too small to work with.');
+    r.physical=!!(W.u&&H.u);
+    if(vb){var a=(r.at96.w/r.at96.h)/(vb.w/vb.h);r.mismatch=Math.abs(a-1)>0.001}
+  }
+  return r;
+}
+
+/* ---------- checklist ---------- */
+var SHAPES=/^(path|rect|circle|ellipse|line|polyline|polygon|text|image)$/;
+var PROPS=['fill','stroke','display','visibility','opacity','fill-opacity','stroke-opacity','filter','mask','clip-path','color','stroke-width'];
+var INHERIT={fill:1,stroke:1,visibility:1,'fill-opacity':1,'stroke-opacity':1,color:1,'stroke-width':1};
+function decls(s){
+  var o=[];s.replace(/\/\*[\s\S]*?\*\//g,'').split(';').forEach(function(d){
+    var i=d.indexOf(':');if(i<0)return;var k=d.slice(0,i).trim().toLowerCase(),v=d.slice(i+1).trim(),imp=/!\s*important$/i.test(v);
+    v=v.replace(/\s*!\s*important$/i,'');if(PROPS.indexOf(k)>=0&&v)o.push([k,v,imp]);
+  });return o;
+}
+function sheet(root){
+  var rules=[],unsure=false,order=0;
+  Array.prototype.forEach.call(root.getElementsByTagNameNS(SVGNS,'style'),function(st){
+    var css=st.textContent.replace(/\/\*[\s\S]*?\*\//g,'').replace(/<!--|-->/g,'');
+    if(css.indexOf('@')>=0){unsure=true;css=css.replace(/@[^{};]*(;|\{(?:[^{}]|\{[^{}]*\})*\})/g,'')}
+    var m,re=/([^{}]+)\{([^{}]*)\}/g;
+    while((m=re.exec(css))){
+      var d=decls(m[2]);
+      m[1].split(',').forEach(function(sel){
+        sel=sel.trim();var p=/^([A-Za-z][\w-]*)?(?:([.#])([\w-]+))?$/.exec(sel);
+        if(!p||!sel){if(d.length)unsure=true;return}
+        rules.push({tag:p[1]||'',kind:p[2]||'',name:p[3]||'',spec:(p[2]==='#'?100:p[2]==='.'?10:0)+(p[1]?1:0),order:order++,d:d});
+      });
+    }
+  });
+  rules.sort(function(a,b){return a.spec-b.spec||a.order-b.order});
+  return {rules:rules,unsure:unsure};
+}
+function styleOf(e,parent,sh){
+  var own={},imp={};
+  function set(k,v,i){if(imp[k]&&!i)return;own[k]=v;if(i)imp[k]=1}
+  PROPS.forEach(function(k){var v=e.getAttribute(k);if(v!==null&&v.trim())own[k]=v.trim()});
+  var cls=(e.getAttribute('class')||'').split(/\s+/),id=e.getAttribute('id');
+  sh.rules.forEach(function(r){
+    if(r.tag&&r.tag!==e.localName)return;
+    if(r.kind==='.'&&cls.indexOf(r.name)<0)return;
+    if(r.kind==='#'&&id!==r.name)return;
+    r.d.forEach(function(d){set(d[0],d[1],d[2])});
+  });
+  decls(e.getAttribute('style')||'').forEach(function(d){set(d[0],d[1],d[2])});
+  var out={};
+  PROPS.forEach(function(k){
+    var v=own[k];
+    if(v==='inherit'||(v===undefined&&INHERIT[k]))v=parent[k];
+    if(v!==undefined)out[k]=v;
+    if(v&&/var\(/.test(v))sh.unsure=true;
+  });
+  return out;
+}
+var colorCtx=document.createElement('canvas').getContext('2d');
+function colorKey(v){
+  v=v.trim().toLowerCase();
+  colorCtx.fillStyle='#010203';colorCtx.fillStyle=v;var a=colorCtx.fillStyle;
+  colorCtx.fillStyle='#030201';colorCtx.fillStyle=v;
+  return a===colorCtx.fillStyle?a:v;
+}
+function inspect(doc){
+  var root=doc.documentElement, sh=sheet(root), ids=new Map();
+  Array.prototype.forEach.call(root.getElementsByTagName('*'),function(e){var i=e.getAttribute('id');if(i&&!ids.has(i))ids.set(i,e)});
+  var c={text:0,image:0,line:0,gradient:0,pattern:0,filter:0,mask:0,clip:0,hidden:0},colors=new Set(),visits=0,stack=new Set();
+  function zero(v){return v!==undefined&&parseFloat(v)===0}
+  function ref(v){var m=/url\(\s*["']?#([^"')]+)/.exec(v||'');return m?ids.get(m[1]):null}
+  function walk(e,ps,invisible,depth){
+    if(++visits>20000||depth>60)throw new UserError('This file repeats or nests shapes too many times to open safely.');
+    var ln=e.localName;
+    if(e.namespaceURI!==SVGNS)return;
+    if(/^(defs|clipPath|mask|pattern|marker|linearGradient|radialGradient|filter|style|metadata|title|desc)$/.test(ln))return;
+    if(ln==='symbol'&&!(depth&&e.__used))return;
+    var s=styleOf(e,ps,sh);
+    if(s.display==='none'){c.hidden++;return}
+    if(!invisible&&zero(s.opacity)){c.hidden++;invisible=true}
+    if(!invisible){
+      if(s.filter&&s.filter!=='none')c.filter++;
+      if(s.mask&&s.mask!=='none')c.mask++;
+      if(s['clip-path']&&s['clip-path']!=='none')c.clip++;
+    }
+    if(SHAPES.test(ln)){
+      if(invisible)return;
+      if(s.visibility==='hidden'||s.visibility==='collapse'){c.hidden++;return}
+      if(ln==='image'){if(e.getAttribute('href')||e.getAttributeNS(XLINK,'href'))c.image++;return}
+      var fill=ln==='line'?'none':(s.fill===undefined?'#000':s.fill),stroke=s.stroke===undefined?'none':s.stroke;
+      var hasF=fill!=='none'&&fill!=='transparent'&&!zero(s['fill-opacity']);
+      var hasS=stroke!=='none'&&stroke!=='transparent'&&!zero(s['stroke-opacity'])&&!zero(s['stroke-width']);
+      if(ln==='text'){c.text++}
+      if(!hasF&&!hasS){if(ln!=='text')c.hidden++;return}
+      [hasF?fill:null,hasS?stroke:null].forEach(function(v){var t=ref(v);if(!t)return;if(/Gradient$/.test(t.localName))c.gradient++;else if(t.localName==='pattern')c.pattern++});
+      if(!hasF&&ln!=='text')c.line++;
+      if(hasF&&!/url\(/.test(fill))colors.add(colorKey(/^currentcolor$/i.test(fill)?(s.color||'#000'):fill));
+      if(ln!=='text')return;
+    }
+    if(ln==='text'){Array.prototype.forEach.call(e.children,function(k){if(!invisible){var ks=styleOf(k,s,sh);if(ks.fill&&ks.fill!=='none'&&!/url\(/.test(ks.fill))colors.add(colorKey(ks.fill))}});return}
+    if(ln==='use'){
+      var h=e.getAttribute('href')||e.getAttributeNS(XLINK,'href')||'';
+      var t=h[0]==='#'?ids.get(h.slice(1)):null;
+      if(t&&!stack.has(t)){stack.add(t);t.__used=true;walk(t,s,invisible,depth+1);t.__used=false;stack.delete(t)}
+      return;
+    }
+    var kids=Array.prototype.slice.call(e.children);
+    if(ln==='switch')kids=kids.filter(function(k){return !k.getAttribute('requiredExtensions')&&!k.hasAttribute('systemLanguage')}).slice(0,1);
+    kids.forEach(function(k){walk(k,s,invisible,depth+1)});
+  }
+  walk(root,{},false,0);
+  return {counts:c,colors:colors.size,unsure:sh.unsure};
+}
+function hasPercent(el){
+  var list=el.getElementsByTagName('*');
+  for(var i=0;i<list.length;i++){
+    var e=list[i];if(e.namespaceURI!==SVGNS||/Gradient$|^stop$|^filter$|^fe|^mask$|^pattern$/.test(e.localName))continue;
+    var a=['x','y','width','height','cx','cy','r','rx','ry','x1','y1','x2','y2','stroke-width','font-size','dx','dy'];
+    for(var j=0;j<a.length;j++)if(/(%|v[wh]|vmin|vmax)\s*$/i.test(e.getAttribute(a[j])||''))return true;
+  }
+  return false;
+}
+
+/* ---------- analyse, measure, write ---------- */
+function analyzeText(text){
+  var r=readSVG(text), removed=sanitize(r.doc), el=r.doc.documentElement;
+  return {doc:r.doc,removed:removed,notes:r.notes,size:sizeInfo(el),report:inspect(r.doc),percent:hasPercent(el),art:null,artError:''};
+}
+function serialize(el){return new XMLSerializer().serializeToString(el)}
+function stripRootStyle(el){
+  var s=el.getAttribute('style');if(s===null)return;
+  var k=s.split(';').filter(function(d){return d.trim()&&!/^\s*(width|height|min-width|min-height|max-width|max-height)\s*:/i.test(d)});
+  if(k.join(';')!==s.replace(/;\s*$/,'')){if(k.length)el.setAttribute('style',k.join(';'));else el.removeAttribute('style')}
+}
+/* mapping of user units to canvas inches (96 per inch) */
+function mapping(a){
+  var s=a.size;
+  if(!s.w)return {sx:1/96,sy:1/96,canvas:null};
+  var W=s.at96.w,H=s.at96.h,vb=s.vb||{x:0,y:0,w:W*96,h:H*96};
+  var sx=W/vb.w,sy=H/vb.h;
+  if(s.vb&&s.par.align!=='none'){var k=s.par.fit==='slice'?Math.max(sx,sy):Math.min(sx,sy);sx=sy=k}
+  var al=s.par.align, f=function(ax){var m=new RegExp(ax+'(Min|Mid|Max)').exec(al);return !m?0:m[1]==='Min'?0:m[1]==='Mid'?0.5:1};
+  var cw=W/sx,ch=H/sy;
+  return {sx:sx,sy:sy,canvas:{x:vb.x-(cw-vb.w)*(al==='none'?0:f('x')),y:vb.y-(ch-vb.h)*(al==='none'?0:f('Y')),w:cw,h:ch}};
+}
+function loadImg(src){return new Promise(function(ok,no){var i=new Image();i.onload=function(){ok(i)};i.onerror=function(){no(new Error('img'))};i.src=src})}
+function scan(el,box,long,thr){
+  var pw=box.w>=box.h?long:Math.max(1,Math.round(long*box.w/box.h)),ph=box.h>box.w?long:Math.max(1,Math.round(long*box.h/box.w));
+  var c=el.cloneNode(true);stripRootStyle(c);
+  c.setAttribute('viewBox',[box.x,box.y,box.w,box.h].join(' '));c.setAttribute('width',pw);c.setAttribute('height',ph);c.setAttribute('preserveAspectRatio','none');
+  if(c.getAttribute('style'))c.setAttribute('style',c.getAttribute('style').replace(/(^|;)\s*background[\w-]*\s*:[^;]*/gi,'$1'));
+  var url=URL.createObjectURL(new Blob([serialize(c)],{type:'image/svg+xml'}));
+  return loadImg(url).then(function(img){
+    var cv=document.createElement('canvas');cv.width=pw;cv.height=ph;var g=cv.getContext('2d',{willReadFrequently:true});
+    g.drawImage(img,0,0,pw,ph);var d=g.getImageData(0,0,pw,ph).data,x0=pw,y0=ph,x1=-1,y1=-1;
+    for(var y=0;y<ph;y++)for(var x=0;x<pw;x++)if(d[(y*pw+x)*4+3]>thr){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+    URL.revokeObjectURL(url);
+    if(x1<0)return null;
+    var ux=box.w/pw,uy=box.h/ph;
+    return {x:box.x+x0*ux,y:box.y+y0*uy,w:(x1-x0+1)*ux,h:(y1-y0+1)*uy,ux:ux,uy:uy,edge:x0===0||y0===0||x1===pw-1||y1===ph-1};
+  },function(e){URL.revokeObjectURL(url);throw e});
+}
+function measure(a){
+  var el=a.doc.documentElement;
+  if(a.percent){a.artError='Some shapes are sized in percent of the page, so trimming would change them.';return Promise.resolve(a)}
+  var m=mapping(a), base=m.canvas||{x:0,y:0,w:300,h:150};
+  if(!m.canvas&&el.getAttribute('viewBox')!==null){a.artError='The viewBox line is broken.';}
+  /* search the page and the viewBox: a near look for detail, a wide look for shapes far off the page */
+  var vb=a.size.vb;
+  if(vb){var x0=Math.min(base.x,vb.x),y0=Math.min(base.y,vb.y);base={x:x0,y:y0,w:Math.max(base.x+base.w,vb.x+vb.w)-x0,h:Math.max(base.y+base.h,vb.y+vb.h)-y0}}
+  function look(k,px){return scan(el,{x:base.x-base.w*(k-1)/2,y:base.y-base.h*(k-1)/2,w:base.w*k,h:base.h*k},px,0)}
+  function union(p,q){
+    if(!p||!q)return p||q;
+    var x=Math.min(p.x,q.x),y=Math.min(p.y,q.y);
+    return {x:x,y:y,w:Math.max(p.x+p.w,q.x+q.w)-x,h:Math.max(p.y+p.h,q.y+q.h)-y,ux:Math.max(p.ux,q.ux),uy:Math.max(p.uy,q.uy),edge:q.edge};
+  }
+  return look(3,1500).then(function(near){
+    return look(27,3000).then(function(wide){
+      if(wide&&wide.edge)return look(243,3000).then(function(far){return union(near,far)});
+      var u=union(near,wide);if(u)u.edge=false;return u;
+    });
+  }).then(function(r){
+    if(!r){a.artError='No visible shapes were found.';return a}
+    if(r.edge){a.artError='The drawing reaches too far outside the page to measure.';return a}
+    var pad={x:r.x-3*r.ux,y:r.y-3*r.uy,w:r.w+6*r.ux,h:r.h+6*r.uy};
+    return scan(el,pad,2000,12).then(function(q){
+      if(!q){a.artError='The shapes are too faint to measure.';return a}
+      a.art={x:q.x,y:q.y,w:q.w,h:q.h};a.artError='';return a;
+    });
+  }).catch(function(){a.artError='This browser could not measure the drawing.';return a});
+}
+function fmt(n){return String(Math.round(n*1e6)/1e6)}
+function short(n){return n<0.01?String(Number(n.toPrecision(2))):String(Math.round(n*100)/100)}
+var LIM={'in':[0.1,120],cm:[0.254,304.8]};
+function parseSize(text,unit){
+  var s=String(text).trim(),L=LIM[unit];
+  if(!s)throw new UserError('Type a size.');
+  if(!/^(\d+(\.\d*)?|\.\d+)$/.test(s))throw new UserError('Type a plain number above zero, like 3 or 2.5.');
+  var v=Number(s);
+  if(v<L[0]-1e-12||v>L[1]+1e-12)throw new UserError('Use a size from '+L[0]+' to '+L[1]+' '+(unit==='in'?'inches':'cm')+'.');
+  return unit==='cm'?v/2.54:v;
+}
+function aspect(a,mode){
+  if(mode==='art'){
+    if(!a.art)throw new UserError(a.artError||'The artwork has not been measured.');
+    var m=mapping(a);return (a.art.w*m.sx)/(a.art.h*m.sy);
+  }
+  if(!a.size.w)throw new UserError('This file has no page size. Choose "the artwork itself".');
+  return a.size.at96.w/a.size.at96.h;
+}
+/* out: 'in', '72' or '96' */
+function build(a,o){
+  var ar=aspect(a,o.mode), W=o.side==='w'?o.inches:o.inches*ar, H=o.side==='w'?o.inches/ar:o.inches;
+  if(!(W>=0.001&&H>=0.001&&W<=100000&&H<=100000))throw new UserError('This shape is too long and thin for that size.');
+  var doc=a.doc.cloneNode(true),el=doc.documentElement;
+  stripRootStyle(el);
+  var k=o.out==='in'?1:Number(o.out),unit=o.out==='in'?'in':'';
+  el.setAttribute('width',fmt(W*k)+unit);el.setAttribute('height',fmt(H*k)+unit);
+  if(o.mode==='art'){var b=a.art;el.setAttribute('viewBox',[b.x,b.y,b.w,b.h].map(fmt).join(' '))}
+  else if(!a.size.vb)el.setAttribute('viewBox','0 0 '+fmt(a.size.at96.w*96)+' '+fmt(a.size.at96.h*96));
+  var text='<?xml version="1.0" encoding="UTF-8"?>\n'+serialize(el)+'\n';
+  var back=sizeInfo(readSVG(text).doc.documentElement),got=o.out==='in'?back.at96:o.out==='72'?back.at72:back.at96;
+  if(!(Math.abs(got.w-W)<=0.001&&Math.abs(got.h-H)<=0.001))throw new UserError('The new file did not read back at the right size, so nothing was saved.');
+  return {text:text,w:W,h:H};
+}
+function fileName(name,w,h,out,mode){
+  var b=String(name||'drawing').replace(/\.svg$/i,'').replace(/[\u0000-\u001f\u007f\\\/:*?"<>|\u202a-\u202e\u2066-\u2069]+/g,'-').replace(/^[.\s-]+|[.\s]+$/g,'');
+  b=Array.from(b).slice(0,80).join('')||'drawing';
+  return b+'-'+short(w)+'x'+short(h)+'in'+(mode==='art'?'-trimmed':'')+(out==='in'?'':'-'+out+'per')+'.svg';
+}
+
+/* ---------- saved data ---------- */
+var KEY='came-in-tiny-v1';
+var EXAMPLES=[['Mug decal',3],['Shirt front',10],['Tote bag',8],['Bottle sticker',2.5],['Window decal',6]].map(function(p,i){return {id:'ex'+i,name:p[0],value:p[1],unit:'in',example:true}});
+var mem=null,bad=null,noStore=false,undo=[],lastAct=-1e9;
+function fresh(){return {presets:EXAMPLES.map(function(p){return Object.assign({},p)}),recent:[]}}
+function isStr(s,n){return typeof s==='string'&&s.length>0&&s.length<=n}
+function num(v,a,b){return typeof v==='number'&&isFinite(v)&&v>=a&&v<=b}
+function validDate(s){var m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s);if(!m||+m[1]<2000||+m[1]>2100)return false;var d=new Date(+m[1],m[2]-1,+m[3]);return d.getMonth()===m[2]-1&&d.getDate()===+m[3]}
+function validate(o){
+  if(!o||typeof o!=='object'||!Array.isArray(o.presets)||!Array.isArray(o.recent))throw new Error('missing lists');
+  if(o.presets.length>30)throw new Error('more than 30 saved sizes');
+  if(o.recent.length>10)throw new Error('more than 10 files');
+  var seen={};
+  return {presets:o.presets.map(function(p){
+      if(!p||!isStr(p.id,40)||seen['$'+p.id]||!isStr(p.name,40)||!p.name.trim()||!LIM.hasOwnProperty(p.unit)||!num(p.value,LIM[p.unit][0],LIM[p.unit][1])||typeof p.example!=='boolean')throw new Error('a saved size is not valid');
+      seen['$'+p.id]=1;return {id:p.id,name:p.name,value:p.value,unit:p.unit,example:p.example}}),
+    recent:o.recent.map(function(r){
+      if(!r||!isStr(r.name,200)||!num(r.w,0,1e9)||!num(r.h,0,1e9)||typeof r.sure!=='boolean'||typeof r.date!=='string'||!validDate(r.date))throw new Error('a file entry is not valid');
+      return {name:r.name,w:r.w,h:r.h,sure:r.sure,date:r.date}})};
+}
+function load(){
+  var raw=null;
+  try{raw=localStorage.getItem(KEY)}catch(e){noStore=true;if(!mem)mem=fresh();return mem}
+  if(raw===null){bad=null;if(!noStore||!mem)mem=fresh();return mem}
+  try{mem=validate(JSON.parse(raw));bad=null}catch(e){bad=raw;mem={presets:[],recent:[]}}
+  return mem;
+}
+function save(d){
+  mem=d;
+  try{localStorage.setItem(KEY,JSON.stringify(d));noStore=false}catch(e){noStore=true}
+}
+/* every change reads the latest stored copy first, so another tab is not overwritten */
+function change(fn){
+  var d=noStore?mem:load();
+  if(bad!==null){say('Saved data could not be read. Use the buttons above first.');render();return false}
+  var copy=JSON.parse(JSON.stringify(d));
+  if(fn(copy)===false){render();return false}
+  save(copy);render();return true;
+}
+function act(fn){var n=performance.now();if(n-lastAct<600)return;lastAct=n;fn()}
+function say(t){$('msg').textContent=t}
+function push(label,fn){undo.push({label:label,fn:fn});if(undo.length>50)undo.shift();syncUndo()}
+function syncUndo(){$('undo').disabled=!undo.length;$('undo').textContent=undo.length?'Undo: '+undo[undo.length-1].label:'Undo'}
+/* key order does not matter when comparing saved entries */
+var stable=function(k,v){return v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce(function(o,x){o[x]=v[x];return o},{}):v};
+var same=function(a,b){return JSON.stringify(a,stable)===JSON.stringify(b,stable)};
+function doUndo(){
+  var u=undo.pop();if(!u)return;syncUndo();var why='';
+  var ok=change(function(d){var r=u.fn(d);if(typeof r==='string'){why=r;return false}});
+  say(ok?'Undone: '+u.label+'.':why||$('msg').textContent);
+}
+function insertAt(list,item,i){list.splice(Math.min(i,list.length),0,item)}
+function newId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+
+function node(tag,text,cls){var e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
+function labelled(text,control){var l=node('label',text,'f');l.appendChild(control);return l}
+function input(cls,val,max){var i=node('input',undefined,cls);i.value=val;i.maxLength=max;i.autocomplete='off';return i}
+var drafts={};
+function render(){
+  var d=mem, box=$('store');box.textContent='';
+  if(bad!==null){
+    var n=node('div',undefined,'note');n.appendChild(node('p','Your saved sizes could not be read. Nothing has been changed or erased.'));
+    var b1=node('button','Download the raw text');b1.type='button';b1.onclick=function(){download(bad,'came-in-tiny-raw.txt','text/plain')};
+    var b2=node('button','Start over');b2.type='button';b2.onclick=function(){act(function(){
+      if(!confirm('Erase the unreadable saved data and start fresh?'))return;lastAct=performance.now();
+      var raw=bad;bad=null;save(fresh());push('start over',function(){try{localStorage.setItem(KEY,raw)}catch(e){}bad=raw;return 'The unreadable data is back.'});render();say('Started fresh.')})};
+    var row=node('div',undefined,'row');row.appendChild(b1);row.appendChild(b2);n.appendChild(row);box.appendChild(n);
+  }
+  if(noStore)box.appendChild(node('p','This browser is not saving data. Changes will be lost when you close the page.','note'));
+  var ul=$('presets');ul.textContent='';
+  var live={};
+  d.presets.forEach(function(p,idx){
+    live[p.id]=1;
+    var li=node('li');li.dataset.id=p.id;
+    var head=node('strong',p.name+' \u2013 '+p.value+' '+p.unit);li.appendChild(head);if(p.example)li.appendChild(node('span','example','tag'));
+    var dr=drafts[p.id];
+    var nm=input('pname',dr?dr.name:p.name,40),val=input('num',dr?dr.value:String(p.value),12),un=node('select');
+    [['in','inches'],['cm','cm']].forEach(function(o){var x=node('option',o[1]);x.value=o[0];un.appendChild(x)});un.value=dr?dr.unit:p.unit;
+    var keep=function(){drafts[p.id]={name:nm.value,value:val.value,unit:un.value};err.textContent=''};
+    nm.oninput=val.oninput=un.onchange=keep;
+    var err=node('p','','err');
+    var f=node('form');f.noValidate=true;var row=node('div',undefined,'row');
+    row.appendChild(labelled('Name',nm));row.appendChild(labelled('Size',val));row.appendChild(labelled('Unit',un));
+    var sv=node('button','Save');sv.type='submit';var del=node('button','Delete');del.type='button';
+    row.appendChild(sv);row.appendChild(del);f.appendChild(row);f.appendChild(err);
+    var det=node('details');det.appendChild(node('summary','Edit'));det.appendChild(f);det.open=!!dr;li.appendChild(det);
+    f.onsubmit=function(ev){ev.preventDefault();act(function(){
+      var next;try{next=readPreset(nm.value,val.value,un.value)}catch(e){err.textContent=e.userMessage;return}
+      var before,after;
+      var ok=change(function(c){var q=c.presets.find(function(x){return x.id===p.id});if(!q){say('That size was removed in another tab.');return false}
+        if(q.name===next.name&&q.value===next.value&&q.unit===next.unit){say('No change.');delete drafts[p.id];return false}
+        before=Object.assign({},q);q.name=next.name;q.value=next.value;q.unit=next.unit;q.example=false;after=Object.assign({},q);delete drafts[p.id]});
+      if(ok){say('Saved '+next.name+'.');push('edit of '+before.name,function(c){var i=c.presets.findIndex(function(x){return x.id===p.id});if(i<0||!same(c.presets[i],after))return 'That size changed since, so the edit was not undone.';c.presets[i]=before})}
+    })};
+    del.onclick=function(){act(function(){
+      var gone,at;var ok=change(function(c){at=c.presets.findIndex(function(x){return x.id===p.id});if(at<0)return false;gone=c.presets.splice(at,1)[0];delete drafts[p.id]});
+      if(ok){say('Deleted '+gone.name+'.');push('delete '+gone.name,function(c){if(c.presets.some(function(x){return x.id===gone.id}))return 'That size is already there.';if(c.presets.length>=30)return 'The list is full.';insertAt(c.presets,gone,at)})}
+    })};
+    ul.appendChild(li);
+  });
+  Object.keys(drafts).forEach(function(k){if(!live[k])delete drafts[k]});
+  $('exbar').hidden=!d.presets.some(function(p){return p.example});
+  var rl=$('recent');rl.textContent='';
+  d.recent.forEach(function(r){rl.appendChild(node('li',r.date+' \u00b7 '+r.name+' \u00b7 '+short(r.w)+' \u00d7 '+short(r.h)+' in'+(r.sure?'':' (at 96 per inch)')))});
+  if(!d.recent.length)rl.appendChild(node('li','No files yet.'));
+  $('clearrec').disabled=!d.recent.length;
+  var ch=$('chips');ch.textContent='';
+  d.presets.forEach(function(p){var b=node('button',p.name+' '+p.value+' '+p.unit+(p.example?' (example)':''));b.type='button';b.onclick=function(){$('size').value=String(p.value);$('unit').value=p.unit;update()};ch.appendChild(b)});
+}
+function readPreset(name,value,unit){
+  name=name.trim();if(!name)throw new UserError('Give it a name.');
+  if(name.length>40)throw new UserError('Keep the name to 40 characters.');
+  parseSize(value,unit);return {name:name,value:Number(value.trim()),unit:unit};
+}
+function today(){var d=new Date(),p=function(n){return (n<10?'0':'')+n};return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())}
+
+/* ---------- screen ---------- */
+var cur=null,token=0,prevURL='';
+function reset(){cur=null;$('result').hidden=true;$('err').textContent='';$('status').textContent='';$('done').textContent='';$('img').removeAttribute('src');if(prevURL){URL.revokeObjectURL(prevURL);prevURL=''}}
+function fail(e){$('status').textContent='';$('err').textContent=e&&e.userMessage?e.userMessage:'This file could not be read. Try saving it again as a plain SVG.';if(!e.userMessage&&window.console)console.warn(e)}
+function open(get,name,isSample){
+  var t=++token;reset();$('status').textContent='Reading...';
+  Promise.resolve().then(get).then(function(text){
+    var a=analyzeText(text);a.name=name;
+    return measure(a);
+  }).then(function(a){
+    if(t!==token)return;
+    cur=a;show(a);
+    var shown=a.size.w?a.size.at96:a.art?{w:a.art.w/96,h:a.art.h/96}:null;
+    if(!isSample&&shown&&shown.w<=1e9&&shown.h<=1e9)change(function(d){d.recent.unshift({name:Array.from(name).slice(0,100).join(''),w:shown.w,h:shown.h,sure:a.size.physical,date:today()});d.recent.length=Math.min(d.recent.length,10)});
+  }).catch(function(e){if(t===token){reset();fail(e)}});
+}
+function show(a){
+  var s=a.size,now=$('now');now.textContent='';
+  var p=function(t,c){now.appendChild(node('p',t,c))};
+  var wh=function(o){return short(o.w)+' in wide \u00d7 '+short(o.h)+' in tall'};
+  if(!s.w)p('This file does not say how big it is. It has no width, height or viewBox we can use. Type the size you want for the artwork.','big');
+  else if(s.physical)p(wh(s.at96),'big'),p('The file states a real unit, so there is one answer.');
+  else{
+    p('At 96 per inch: '+wh(s.at96),'big');p('At 72 per inch: '+wh(s.at72),'big');
+    p('The file has no real unit for '+(s.w.u?'its height':s.h.u?'its width':'its size')+'. Some programs read it at 72, some at 96.');
+  }
+  if(s.from==='viewbox')p('No usable width or height, so the viewBox numbers are read as pixels.');
+  if(s.from==='width'||s.from==='height')p('Only the '+s.from+' is written. The other side follows the viewBox shape.');
+  if(s.mismatch)p('The page size and the viewBox have different shapes. '+(s.par.align==='none'?'This file says to stretch the drawing to fit the page. The download keeps that.':s.par.fit==='slice'?'This file says to fill the page and cut off what sticks out. The download keeps that.':'A browser keeps the drawing in proportion and leaves blank space. The download keeps that. A program that ignores this setting could stretch it.'),'note');
+  s.notes.concat(a.notes).forEach(function(t){p(t,'note')});
+  var rm=$('removed');rm.textContent='';var keys=Object.keys(a.removed);
+  if(keys.length){var n=node('div',undefined,'note');n.appendChild(node('p','Taken out of the download because it can run code or reach outside the file:'));var u=node('ul');keys.forEach(function(k){u.appendChild(node('li',a.removed[k]+' \u00d7 '+k))});n.appendChild(u);rm.appendChild(n)}
+  var pv=a.doc.documentElement.cloneNode(true);stripRootStyle(pv);
+  var m=mapping(a),box=s.w?null:a.art;
+  if(box){pv.setAttribute('viewBox',[box.x,box.y,box.w,box.h].join(' '))}
+  else if(s.w&&!s.vb)pv.setAttribute('viewBox','0 0 '+s.at96.w*96+' '+s.at96.h*96);
+  var ar=s.w?s.at96.w/s.at96.h:a.art?a.art.w/a.art.h:2;
+  pv.setAttribute('width',ar>=1?600:600*ar);pv.setAttribute('height',ar>=1?600/ar:600);
+  prevURL=URL.createObjectURL(new Blob([serialize(pv)],{type:'image/svg+xml'}));$('img').src=prevURL;
+  var radios=document.getElementsByName('cit-mode');
+  radios[0].disabled=!s.w;radios[1].disabled=!a.art;radios[0].checked=!!s.w;radios[1].checked=!s.w&&!!a.art;
+  var info=$('artinfo');
+  if(a.art&&s.w){
+    var aw=a.art.w*m.sx,ah=a.art.h*m.sy,c=m.canvas,tol=0.002*Math.max(c.w,c.h);
+    var out=a.art.x<c.x-tol||a.art.y<c.y-tol||a.art.x+a.art.w>c.x+c.w+tol||a.art.y+a.art.h>c.y+c.h+tol;
+    info.textContent='Canvas: '+short(s.at96.w)+' \u00d7 '+short(s.at96.h)+' in. Artwork itself: about '+short(aw)+' \u00d7 '+short(ah)+' in'+(s.physical?'':' (both at 96 per inch)')+'. Measured from the picture, to within about 0.1% of its longer side. White shapes count as artwork.'+(out?' Part of the drawing is outside the canvas.':'');
+  }else info.textContent=a.art?'Artwork measured: it will be trimmed to its own edges.':'Artwork not measured. '+a.artError;
+  var k=a.report.counts,list=node('ul');
+  var add=function(n,t){if(n)list.appendChild(node('li',n+' \u00d7 '+t))};
+  add(k.text,'live text. Its font may not travel with the file. Convert it to outlines or paths in your design program.');
+  add(k.image,'embedded picture (pixels, not shapes). A blade cannot follow it as a line. Trace it first, or use it for print then cut.');
+  add(k.line,'line-only shape (stroke, no fill). It may not cut as a solid shape. Turn the stroke into a path, or add a fill.');
+  add(k.gradient,'gradient paint. Use one flat colour for each layer of material.');
+  add(k.pattern,'pattern paint. Use a flat colour, or print it.');
+  add(k.filter,'use of a filter effect (such as blur or shadow). Remove it, or export that part as a picture.');
+  add(k.mask,'use of a mask. Merge it into the shapes in your design program.');
+  add(k.clip,'use of a clipping path. Merge the shapes so the hidden parts are really gone.');
+  add(k.hidden,'hidden or invisible item. Delete it if you do not want it to appear in your cutting software.');
+  add(a.report.colors,'different fill colour'+(a.report.colors===1?'':'s')+'. Each may become its own layer of material.');
+  var ck=$('checks');ck.textContent='';
+  if(list.children.length)ck.appendChild(list);else ck.appendChild(node('p','Nothing from our list was found.'));
+  if(a.report.unsure)ck.appendChild(node('p','This file uses style rules we cannot fully follow, so line-only, hidden and colour counts may be off.','note'));
+  ck.appendChild(node('p','These are reminders only. The download does not change them.','small'));
+  $('side').value='w';$('unit').value='in';
+  $('size').value=s.w&&s.at96.w>=0.1&&s.at96.w<=120?String(Math.round(s.at96.w*1000)/1000):'';
+  $('result').hidden=false;$('status').textContent='Opened '+a.name;
+  update();
+}
+function options(out){
+  var mode=document.querySelector('input[name="cit-mode"]:checked');
+  if(!mode)throw new UserError(cur.artError||'There is nothing to size.');
+  return {mode:mode.value,side:$('side').value,inches:parseSize($('size').value,$('unit').value),out:out};
+}
+function update(){
+  $('done').textContent='';$('sizeerr').textContent='';$('out').textContent='';
+  if(!cur)return;
+  var ok=false;
+  try{var o=options('in'),r=build(cur,o);ok=true;$('out').textContent='New size: '+short(r.w)+' in wide \u00d7 '+short(r.h)+' in tall ('+short(r.w*2.54)+' \u00d7 '+short(r.h*2.54)+' cm)'+(o.mode==='art'?', artwork trimmed':'')}
+  catch(e){$('sizeerr').textContent=e.userMessage||'Could not make the file.'}
+  ['dl','dl72','dl96'].forEach(function(id){$(id).disabled=!ok});
+}
+function download(text,name,type){
+  var a=document.createElement('a'),u=URL.createObjectURL(new Blob([text],{type:type||'image/svg+xml'}));
+  a.href=u;a.download=name;document.querySelector('.cit').appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},2000);
+}
+[['dl','in'],['dl72','72'],['dl96','96']].forEach(function(x){$(x[0]).onclick=function(){
+  if(!cur)return;
+  try{var o=options(x[1]),r=build(cur,o),n=fileName(cur.name,r.w,r.h,x[1],o.mode);download(r.text,n);$('done').textContent='Saved '+n+'. Check the size in your cutting software before you cut.'}
+  catch(e){$('sizeerr').textContent=e.userMessage||'Could not make the file.'}
+}});
+$('size').oninput=update;$('unit').onchange=update;$('side').onchange=function(){update()};
+document.getElementsByName('cit-mode').forEach(function(r){r.onchange=update});
+$('size').onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();update()}};
+function openFile(f){
+  if(!f)return;
+  if(f.size>MAX){++token;reset();fail(new UserError('This file is over 5 MB. Save a simpler copy and try again.'));return}
+  open(function(){return f.arrayBuffer().then(function(b){return decode(new Uint8Array(b))})},f.name);
+}
+$('file').onchange=function(){openFile(this.files[0]);this.value=''};
+var drop=$('drop');
+['dragenter','dragover'].forEach(function(t){drop.addEventListener(t,function(e){e.preventDefault();drop.classList.add('over')})});
+['dragleave','drop'].forEach(function(t){drop.addEventListener(t,function(e){e.preventDefault();drop.classList.remove('over')})});
+drop.addEventListener('drop',function(e){openFile(e.dataTransfer.files[0])});
+['dragover','drop'].forEach(function(t){window.addEventListener(t,function(e){if(e.dataTransfer&&Array.prototype.indexOf.call(e.dataTransfer.types,'Files')>=0)e.preventDefault()})});
+$('usepaste').onclick=function(){var v=$('paste').value;open(function(){
+  if(new Blob([v]).size>MAX)throw new UserError('That is over 5 MB. Use a smaller drawing.');
+  if(!v.trim())throw new UserError('Paste some SVG code first.');return v},'pasted.svg')};
+var SAMPLE='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 288 288" width="288" height="288">\n<path fill="#2f7d4f" d="M48 200C40 110 110 40 232 34C244 150 176 226 86 214L60 248L46 236L70 204Z"/>\n<path fill="#ffffff" d="M108 92H172V108H148V170H132V108H108Z"/>\n</svg>';
+$('sample').onclick=function(){open(function(){return SAMPLE},'sample-leaf.svg',true)};
+
+$('add').onsubmit=function(e){e.preventDefault();act(function(){
+  var p;try{p=readPreset($('pname').value,$('pval').value,$('punit').value)}catch(err){say(err.userMessage);return}
+  p.id=newId();p.example=false;
+  var ok=change(function(d){if(d.presets.length>=30){say('You can keep 30 sizes. Delete one first.');return false}d.presets.push(p)});
+  if(ok){$('pname').value='';$('pval').value='';say('Added '+p.name+'.');push('add '+p.name,function(d){var i=d.presets.findIndex(function(x){return x.id===p.id});if(i<0||!same(d.presets[i],p))return 'That size changed since, so it was not removed.';d.presets.splice(i,1)})}
+})};
+$('clearex').onclick=function(){act(function(){
+  var gone=[];
+  var ok=change(function(d){d.presets.forEach(function(p,i){if(p.example)gone.push([p,i])});if(!gone.length)return false;d.presets=d.presets.filter(function(p){return !p.example})});
+  if(ok){say('Cleared '+gone.length+' example sizes. Sizes you added or changed were kept.');push('clear examples',function(d){gone.forEach(function(g){if(d.presets.length<30&&!d.presets.some(function(x){return x.id===g[0].id}))insertAt(d.presets,g[0],g[1])})})}
+})};
+$('clearrec').onclick=function(){act(function(){
+  var gone;var ok=change(function(d){if(!d.recent.length)return false;gone=d.recent;d.recent=[]});
+  if(ok){say('Cleared '+gone.length+' file entries.');push('clear file list',function(d){d.recent=d.recent.concat(gone).slice(0,10)})}
+})};
+$('undo').onclick=function(){act(doUndo)};
+$('export').onclick=function(){
+  if(!noStore)load();
+  if(bad!==null){render();say('Saved data could not be read, so there is nothing to export. Download the raw text instead.');return}
+  download(JSON.stringify({app:'came-in-tiny',version:1,presets:mem.presets,recent:mem.recent},null,1),'came-in-tiny-backup.json','application/json');say('Exported your saved sizes and file list.');
+};
+$('import').onchange=function(){
+  var f=this.files[0];this.value='';if(!f)return;
+  if(f.size>200000){say('That file is too big to be a Came in Tiny backup. Nothing changed.');return}
+  f.text().then(function(t){act(function(){
+    var next;
+    try{var o=JSON.parse(t.replace(/^\uFEFF/,''));if(!o||o.app!=='came-in-tiny'||o.version!==1)throw new Error('not a Came in Tiny backup');next=validate(o)}
+    catch(e){say('Import failed: '+(e instanceof SyntaxError?'the file is not valid JSON':e.message)+'. Nothing changed.');return}
+    if(!confirm('Replace your saved sizes and file list with '+next.presets.length+' sizes and '+next.recent.length+' files?'))return;
+    lastAct=performance.now();
+    var before;var ok=change(function(d){before=JSON.parse(JSON.stringify(d));d.presets=next.presets;d.recent=next.recent});
+    if(ok){drafts={};render();say('Imported.');push('import',function(d){if(!same(d,next))return 'Data changed after the import, so it was not undone.';d.presets=before.presets;d.recent=before.recent})}
+  })});
+};
+window.addEventListener('storage',function(e){if(e.key===KEY||e.key===null){load();render();say('Updated from another tab.')}});
+load();render();syncUndo();
+window.CameInTiny={decode:decode,analyzeText:analyzeText,measure:measure,build:build,parseSize:parseSize,fileName:fileName,serialize:serialize,sizeInfo:sizeInfo,mapping:mapping};
+})();
+</script>

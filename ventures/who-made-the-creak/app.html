@@ -1,0 +1,638 @@
+<style>
+.wmc{box-sizing:border-box;max-width:860px;margin:0 auto;padding:16px;color:#1b1f24;background:#fff;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wmc *{box-sizing:border-box}
+.wmc h1{font-size:28px;line-height:1.2;margin:8px 0}
+.wmc h2{font-size:20px;margin:32px 0 8px}
+.wmc h3{font-size:16px;margin:16px 0 4px}
+.wmc p{margin:8px 0}
+.wmc label{display:block;font-weight:600;margin:12px 0 0}
+.wmc input[type=text],.wmc input[type=url],.wmc input[type=email],.wmc input[type=date],.wmc select,.wmc textarea{display:block;width:100%;max-width:100%;min-width:0;min-height:44px;padding:8px 10px;margin-top:4px;border:1px solid #6b7280;border-radius:6px;background:#fff;color:#1b1f24;font:inherit;font-weight:400}
+.wmc textarea{min-height:140px;font:14px/1.45 ui-monospace,Menlo,Consolas,monospace}
+.wmc input[type=date]{-webkit-appearance:none;appearance:none}
+.wmc input[type=checkbox]{width:22px;height:22px;margin:0;flex:none}
+.wmc .chk{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:400}
+.wmc button,.wmc .filebtn{min-height:44px;padding:8px 14px;border:1px solid #0b5d6b;border-radius:6px;background:#fff;color:#0b5d6b;font:600 15px/1.2 system-ui,sans-serif;cursor:pointer}
+.wmc button.main{background:#0b5d6b;color:#fff}
+.wmc button:disabled{border-color:#6b7280;color:#4b5563;background:#f3f4f6;cursor:default}
+.wmc :focus-visible{outline:3px solid #b45309;outline-offset:2px}
+.wmc .row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.wmc .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0 16px}
+.wmc .early{background:#eef6f7;border-radius:6px;padding:8px 12px;font-size:14px}
+.wmc .muted{color:#4b5563;font-size:14px}
+.wmc .note,.wmc .warnbox{border:1px solid #0b5d6b;border-radius:6px;padding:8px 12px;margin:10px 0;overflow-wrap:anywhere}
+.wmc .warnbox{border-color:#92400e;background:#fffbeb}
+.wmc .err{color:#a11212;font-weight:600;overflow-wrap:anywhere}
+.wmc .err:empty{display:none}
+.wmc ul.list{list-style:none;margin:8px 0;padding:0}
+.wmc li.snd{border:1px solid #d1d5db;border-radius:8px;padding:10px 12px;margin:8px 0;overflow-wrap:anywhere}
+.wmc .tag{display:inline-block;font-size:13px;font-weight:700;border-radius:4px;padding:1px 8px;border:1px solid}
+.wmc .ready{color:#14632c}.wmc .missing{color:#a11212}.wmc .check{color:#92400e}.wmc .ex{color:#4b5563}
+.wmc a{color:#0b5d6b}
+.wmc .hide{display:none}
+.wmc .trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.wmc table{border-collapse:collapse;width:100%;font-size:14px;color:inherit;table-layout:fixed}
+.wmc td,.wmc th{border-bottom:1px solid #d1d5db;padding:4px 6px 4px 0;text-align:left;vertical-align:top;font-size:inherit;overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){.wmc *{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+<div class="wmc">
+<p class="early">Early test. Free to use while we test.</p>
+<h1>Who Made the Creak</h1>
+<p>Keep track of who made each sound in your game, what license you noted, and get your credits text.</p>
+<p class="muted">This only sorts what you type in. It is not legal advice and it cannot tell whether your entries are right. Not affiliated with Freesound or Creative Commons. The tool does not go online or check any link; only the feedback form at the bottom sends anything. Your lists are stored in this browser only, so export a backup.</p>
+<div id="storeWarn" class="warnbox hide" role="alert"></div>
+<div id="bad" class="warnbox hide" role="alert">
+  <p>The saved data in this browser could not be read. It has not been changed.</p>
+  <div class="row"><button type="button" id="badDl">Download the saved text</button><button type="button" id="badNew">Start over</button></div>
+</div>
+<div id="app">
+<div id="msg" class="note hide" role="status"></div>
+<div class="row"><button type="button" id="undo" disabled>Undo</button></div>
+<div id="exBar" class="note hide"><p>You are looking at example data. The names and links are made up. Once you add your own sound, examples in that project are not counted.</p><button type="button" id="clearEx">Clear example data</button></div>
+
+<h2>Project</h2>
+<label for="projSel">Open project</label><select id="projSel"></select>
+<form id="projForm" novalidate>
+<div class="two">
+<div><label for="pName">Game name</label><input type="text" id="pName" autocomplete="off"></div>
+<div><label for="pSold">Will it be sold or have ads?</label><select id="pSold"><option value="yes">Yes</option><option value="no">No</option><option value="unsure">Not sure</option></select></div>
+</div>
+<p class="err" id="pErr" role="alert"></p>
+<div class="row"><button type="submit" class="main" id="pSave">Save project</button><button type="button" id="pNew">New project</button><button type="button" id="pDel">Delete project</button></div>
+</form>
+
+<h2 id="formTitle">Add a sound</h2>
+<form id="sForm" novalidate>
+<div class="two">
+<div><label for="fTitle">Sound title</label><input type="text" id="fTitle" autocomplete="off"></div>
+<div><label for="fAuthor">Author</label><input type="text" id="fAuthor" autocomplete="off"></div>
+<div><label for="fUrl">Source URL</label><input type="url" id="fUrl" autocomplete="off" placeholder="https://"></div>
+<div><label for="fLic">License</label><select id="fLic"></select></div>
+<div id="otherBox" class="hide"><label for="fLicName">License name</label><input type="text" id="fLicName" autocomplete="off"><label class="chk"><input type="checkbox" id="fCredit"> This license needs credit</label><p class="muted">Read your license to decide. This tool does not judge it.</p></div>
+<div><label for="fChanges">What you changed (optional)</label><input type="text" id="fChanges" autocomplete="off" placeholder="trimmed, pitched down"></div>
+<div><label for="fFile">File name in your game (optional)</label><input type="text" id="fFile" autocomplete="off"></div>
+<div><label for="fDate">Download date (optional)</label><input type="date" id="fDate" min="2000-01-01"></div>
+</div>
+<p class="err" id="sErr" role="alert"></p>
+<div class="row"><button type="submit" class="main" id="sSave">Add sound</button><button type="button" id="sCancel">Clear form</button></div>
+</form>
+
+<h2>Sounds</h2>
+<p id="counts"></p>
+<div id="dups" class="warnbox hide"></div>
+<ul class="list" id="list"></ul>
+
+<h2>Paste several</h2>
+<p class="muted">One sound per line, comma separated: title, author, url, license, changes, file. Put quotes around a value that has a comma. For a bought license write it as other: License name.</p>
+<label for="csv">Lines to add</label><textarea id="csv" maxlength="400000" spellcheck="false"></textarea>
+<div class="row"><button type="button" id="preview">Preview</button><button type="button" id="import" class="main hide">Add these sounds</button></div>
+<div id="pre"></div>
+
+<h2>Credits</h2>
+<label class="chk"><input type="checkbox" id="thank"> Thank CC0 authors too (CC0 does not require it)</label>
+<div id="outWarn"></div>
+<h3>In-game list</h3>
+<p class="muted">Short, with no links. Ship the CREDITS file or link to it as well, so sources and license links are available.</p>
+<textarea id="oShort" readonly aria-label="In-game list"></textarea>
+<div class="row"><button type="button" data-copy="oShort">Copy list</button><button type="button" data-dl="oShort" data-name="credits-ingame.txt">Download list</button></div>
+<h3>CREDITS.txt</h3>
+<textarea id="oTxt" readonly aria-label="CREDITS.txt"></textarea>
+<div class="row"><button type="button" data-copy="oTxt">Copy CREDITS.txt</button><button type="button" data-dl="oTxt" data-name="CREDITS.txt">Download CREDITS.txt</button></div>
+<h3>CREDITS.md</h3>
+<textarea id="oMd" readonly aria-label="CREDITS.md"></textarea>
+<div class="row"><button type="button" data-copy="oMd">Copy CREDITS.md</button><button type="button" data-dl="oMd" data-name="CREDITS.md">Download CREDITS.md</button></div>
+<p id="copyMsg" role="status" class="muted"></p>
+
+<h2>Backup</h2>
+<p class="muted">The backup file holds all your projects. Importing one replaces everything here; you can undo it.</p>
+<div class="row"><button type="button" id="exp">Export JSON</button><button type="button" id="impBtn">Import JSON</button></div>
+<input type="file" id="impFile" accept=".json,application/json" class="hide">
+<p class="err" id="impErr" role="alert"></p>
+</div>
+
+<h2>Feedback</h2>
+<form data-signup data-ok="Thanks. We read every note.">
+<label>Email <input type="email" name="email" required></label>
+<label>Note <textarea name="note"></textarea></label>
+<label class="chk"><input type="checkbox" name="consent" value="1" required> <span>I agree to receive email updates about this project from Bluluma Design. I can unsubscribe at any time.</span></label>
+<input type="text" name="website" class="trap" tabindex="-1" autocomplete="off" aria-hidden="true">
+<div class="row"><button>Send</button></div>
+</form>
+</div>
+<script>
+(function(){
+"use strict";
+var KEY="who-made-the-creak:v1",MAXP=5,MAXS=300;
+var MAX={title:200,author:100,url:500,changes:300,file:120,licName:100};
+var LABEL={title:"sound title",author:"author",url:"source URL",license:"license",licName:"license name",changes:"changes",file:"file name"};
+var LIC={cc0:"CC0 1.0",by4:"CC BY 4.0",by3:"CC BY 3.0",bync4:"CC BY-NC 4.0",bync3:"CC BY-NC 3.0",sp:"Sampling+ 1.0",own:"My own recording",other:"Bought/other license",unk:"I don't know yet"};
+var LICURL={cc0:"https://creativecommons.org/publicdomain/zero/1.0/",by4:"https://creativecommons.org/licenses/by/4.0/",by3:"https://creativecommons.org/licenses/by/3.0/",bync4:"https://creativecommons.org/licenses/by-nc/4.0/",bync3:"https://creativecommons.org/licenses/by-nc/3.0/",sp:"https://creativecommons.org/licenses/sampling+/1.0/"};
+
+/* ---------- pure rules ---------- */
+function clean(s){return String(s==null?"":s).replace(/[\u0000-\u001f\u007f-\u009f\s]+/g," ").trim();}
+function parseUrl(u){
+  var m=/^(https?):\/\/([^\/?#\s]+)([\/?#]\S*)?$/i.exec(u);
+  if(!m)return null;
+  var a=/^([^\s\/?#@:<>"\\^`{|}%\[\]]+)(?::(\d{1,5}))?$/.exec(m[2]);
+  if(!a||(a[2]&&Number(a[2])>65535))return null;
+  return {scheme:m[1].toLowerCase(),host:a[1].toLowerCase(),port:a[2]?String(Number(a[2])):"",rest:m[3]||""};
+}
+function normUrl(u){
+  var p=parseUrl(u); if(!p)return "";
+  var port=p.port; if((p.scheme==="http"&&port==="80")||(p.scheme==="https"&&port==="443"))port="";
+  var rest=p.rest.split("#")[0],q=rest.indexOf("?"),path=q<0?rest:rest.slice(0,q),query=q<0?"":rest.slice(q);
+  return p.host.replace(/^www\./,"")+(port?":"+port:"")+path.replace(/\/+$/,"")+query;
+}
+var ALIAS={};
+(function(){
+  function add(k,list){list.forEach(function(x){ALIAS[x]=k;});}
+  add("cc0",["cc0","cc0 1.0","cc-0","cc zero","creative commons 0","creative commons zero","cc0 1.0 universal"]);
+  [["4.0","by4","bync4"],["3.0","by3","bync3"]].forEach(function(v){
+    var n=v[0];
+    add(v[1],["cc by "+n,"cc-by "+n,"cc-by-"+n,"cc by-"+n,"attribution "+n,"attribution "+n+" international","creative commons attribution "+n,"creative commons attribution "+n+" international"]);
+    add(v[2],["cc by-nc "+n,"cc-by-nc "+n,"cc-by-nc-"+n,"cc by nc "+n,"attribution noncommercial "+n,"attribution-noncommercial "+n,"attribution noncommercial "+n+" international","attribution-noncommercial "+n+" international","creative commons attribution-noncommercial "+n+" international"]);
+  });
+  add("by3",["attribution 3.0 unported"]);
+  add("bync3",["attribution noncommercial 3.0 unported","attribution-noncommercial 3.0 unported"]);
+  add("sp",["sampling+ 1.0","sampling plus 1.0","cc sampling+ 1.0"]);
+  add("own",["my own recording","own recording","own"]);
+  add("unk",["","i don't know yet","i don't know","unknown"]);
+})();
+function mapLicense(text){
+  var raw=clean(text),o=/^other\s*:\s*(.*)$/i.exec(raw);
+  if(o)return {lic:"other",licName:o[1],note:""};
+  var t=raw.toLowerCase().replace(/[\u2010-\u2015\u2212]/g,"-").replace(/\u2019/g,"'");
+  if(Object.prototype.hasOwnProperty.call(ALIAS,t))return {lic:ALIAS[t],licName:"",note:""};
+  var u=/^https?:\/\/(?:www\.)?creativecommons\.org\/(publicdomain\/zero\/1\.0|licenses\/by\/4\.0|licenses\/by\/3\.0|licenses\/by-nc\/4\.0|licenses\/by-nc\/3\.0|licenses\/sampling\+\/1\.0)(?:\/(?:(?:deed|legalcode)(?:\.[a-z_-]+)?)?)?$/.exec(t);
+  if(u){var m={"publicdomain/zero/1.0":"cc0","licenses/by/4.0":"by4","licenses/by/3.0":"by3","licenses/by-nc/4.0":"bync4","licenses/by-nc/3.0":"bync3","licenses/sampling+/1.0":"sp"};return {lic:m[u[1]],licName:"",note:""};}
+  var bare=/^(cc[ -]?)?(by|by-nc|by nc|attribution|attribution[ -]noncommercial)$/.test(t)||t==="creative commons attribution";
+  return {lic:"unk",licName:"",note:bare?"\""+raw+"\" has no version, so none was guessed. Set to I don't know yet.":"\""+raw+"\" was not recognized. Set to I don't know yet."};
+}
+function needsCredit(s){return s.lic==="by4"||s.lic==="by3"||s.lic==="bync4"||s.lic==="bync3"||s.lic==="sp"||(s.lic==="other"&&s.credit);}
+function evaluate(s,sold){
+  var missing=[],notes=[],check=false;
+  if(s.lic==="unk")missing.push("license");
+  if(s.lic==="other"&&!s.licName)missing.push("licName");
+  if(needsCredit(s))["title","author","url"].forEach(function(k){if(!s[k])missing.push(k);});
+  if(s.lic==="bync4"||s.lic==="bync3"){
+    if(sold==="yes"){check=true;notes.push("Non-commercial license, but you marked this game as sold or having ads.");}
+    else if(sold==="unsure"){check=true;notes.push("Non-commercial license, and you have not decided whether this game will be sold or have ads. Settle that before you ship.");}
+    else notes.push("Non-commercial license. You marked this game as not sold and without ads. Check again if that changes.");
+  }
+  if(s.lic==="sp"){check=true;notes.push("Sampling+ is a retired license that excludes advertising and promotional uses. Read its terms yourself.");}
+  if(s.lic==="other")notes.push(s.credit?"Check your own license for the credit wording it asks for.":"Needs credit is not ticked, so this is not listed. Check your license.");
+  return {status:missing.length?"missing":check?"check":"ready",missing:missing,notes:notes};
+}
+function counted(p){var own=p.sounds.filter(function(s){return !s.ex;});return own.length?own:p.sounds;}
+function sortKey(s){return String(s).normalize("NFD").replace(/\p{M}/gu,"").toLowerCase();}
+function cmp(a,b){return a<b?-1:a>b?1:0;}
+function soundName(s,i){return s.title||s.file||s.url||("Sound "+(i+1));}
+function listedTitle(s){return s.title||s.file||"(untitled)";}
+function mdEsc(t){return t.replace(/[!-\/:-@\[-`{-~]/g,"\\$&");}
+function mdUrl(u){return "<"+u.replace(/</g,"%3C").replace(/>/g,"%3E")+">";}
+function licName(s){return s.lic==="other"?s.licName:LIC[s.lic];}
+function outputs(p){
+  var rows=counted(p),r={listed:[],incomplete:[],noAuthor:[],own:0,noCredit:0,cc0Off:0,checkListed:0};
+  rows.forEach(function(s){
+    var i=p.sounds.indexOf(s),e=evaluate(s,p.sold);
+    if(e.status==="missing"){r.incomplete.push(soundName(s,i));return;}
+    if(s.lic==="own"){r.own++;return;}
+    if(s.lic==="other"&&!s.credit){r.noCredit++;return;}
+    if(s.lic==="cc0"){if(!p.thankCC0){r.cc0Off++;return;}if(!s.author){r.noAuthor.push(soundName(s,i));return;}}
+    if(e.status==="check")r.checkListed++;
+    r.listed.push({s:s,i:i});
+  });
+  r.listed.sort(function(a,b){
+    var x=a.s,y=b.s,tx=listedTitle(x),ty=listedTitle(y);
+    return cmp(sortKey(x.author),sortKey(y.author))||cmp(sortKey(tx),sortKey(ty))||cmp(x.author,y.author)||cmp(tx,ty)||a.i-b.i;
+  });
+  var ex=rows.length&&rows.every(function(s){return s.ex;});
+  var head="Sound credits: "+p.name+(ex?" (EXAMPLE DATA)":"");
+  var short=[],txt=[],md=[];
+  r.listed.forEach(function(o){
+    var s=o.s,t=listedTitle(s),n=licName(s),u=LICURL[s.lic];
+    short.push("\""+t+"\" by "+s.author+" \u2014 "+n+(s.changes?" (modified)":""));
+    var a=["\""+t+"\" by "+s.author],m=["\""+mdEsc(t)+"\" by "+mdEsc(s.author)];
+    if(s.url){a.push("Source: "+s.url);m.push("Source: "+mdUrl(s.url));}
+    a.push("License: "+n+(u?" \u2014 "+u:""));m.push("License: "+mdEsc(n)+(u?" \u2014 "+mdUrl(u):""));
+    if(s.changes){a.push("Changes: "+s.changes);m.push("Changes: "+mdEsc(s.changes));}
+    txt.push(a.join("\n"));md.push(m.join("  \n"));
+  });
+  r.short=short.join("\n");
+  r.txt=r.listed.length?head+"\n\n"+txt.join("\n\n")+"\n":"";
+  r.md=r.listed.length?"# "+mdEsc(head)+"\n\n"+md.join("\n\n")+"\n":"";
+  return r;
+}
+function duplicates(p){
+  var rows=counted(p),out=[];
+  [["url","Same source link",function(s){return normUrl(s.url);}],["file","Same file name",function(s){return s.file.toLowerCase();}]].forEach(function(d){
+    var g=new Map();
+    rows.forEach(function(s){var k=d[2](s);if(!k)return;if(!g.has(k))g.set(k,[]);g.get(k).push(soundName(s,p.sounds.indexOf(s)));});
+    g.forEach(function(names){if(names.length>1)out.push({kind:d[0],label:d[1],names:names});});
+  });
+  return out;
+}
+function parseCSV(text){
+  var t=String(text).replace(/^\uFEFF/,"").replace(/\r\n?/g,"\n"),i=0,line=1,recs=[],n=t.length;
+  while(i<n){
+    var start=line,cells=[],err="";
+    for(;;){
+      var j=i;while(t[j]===" "||t[j]==="\t")j++;
+      var v="";
+      if(t[j]==='"'){
+        i=j+1;var closed=false;
+        while(i<n){
+          if(t[i]==='"'){if(t[i+1]==='"'){v+='"';i+=2;continue;}i++;closed=true;break;}
+          if(t[i]==="\n")line++;
+          v+=t[i++];
+        }
+        if(!closed){err="A quote was opened and never closed. Everything after it was read as part of this row.";}
+        else{
+          while(t[i]===" "||t[i]==="\t")i++;
+          if(i<n&&t[i]!==","&&t[i]!=="\n"){err="There is text after a closing quote.";while(i<n&&t[i]!=="\n")i++;}
+        }
+      }else{
+        while(i<n&&t[i]!==","&&t[i]!=="\n")v+=t[i++];
+      }
+      cells.push(clean(v));
+      if(t[i]===","){i++;continue;}
+      if(t[i]==="\n"){i++;line++;}
+      break;
+    }
+    if(err||cells.some(function(c){return c!=="";}))recs.push({line:start,cells:cells,err:err});
+  }
+  return recs;
+}
+var COLS=["title","author","url","license","changes","file"];
+function fieldError(s){
+  for(var k in MAX)if(s[k].length>MAX[k])return "The "+LABEL[k]+" is over "+MAX[k]+" characters.";
+  if(s.url&&!parseUrl(s.url))return "The source URL must be a web address starting with http:// or https://, with no spaces.";
+  if(!s.title&&!s.url&&!s.file)return "Give at least a title, a source URL or a file name.";
+  return "";
+}
+function readPaste(text,have){
+  var recs=parseCSV(text),r={rows:[],errors:[],headerError:""};
+  if(recs.length&&!recs[0].err){
+    var h=recs[0].cells.map(function(c){return c.toLowerCase();});
+    if(h[0]==="title"&&(h[1]==="author"||h[1]==="url")){
+      while(h.length&&!h[h.length-1])h.pop();
+      if(h.some(function(c,k){return c!==COLS[k];})){r.headerError="The header row must list the columns in this order: "+COLS.join(", ")+". Nothing was added.";return r;}
+      recs.shift();
+    }
+  }
+  recs.forEach(function(rec){
+    function bad(m){r.errors.push({line:rec.line,msg:m});}
+    if(rec.err)return bad(rec.err);
+    var c=rec.cells.slice();while(c.length>6&&!c[c.length-1])c.pop();
+    if(c.length>6)return bad("Too many columns. Put quotes around a value that has a comma.");
+    var m=mapLicense(c[3]||"");
+    var s={title:c[0]||"",author:c[1]||"",url:c[2]||"",lic:m.lic,licName:m.licName,credit:false,changes:c[4]||"",file:c[5]||"",date:""};
+    var e=fieldError(s);if(e)return bad(e);
+    if(have+r.rows.length>=MAXS)return bad("A project holds up to "+MAXS+" sounds.");
+    r.rows.push({line:rec.line,s:s,note:m.note});
+  });
+  return r;
+}
+function validDate(d){
+  var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d);if(!m)return false;
+  var y=+m[1],mo=+m[2],da=+m[3];if(y<2000||y>2100||mo<1||mo>12||da<1)return false;
+  return da<=new Date(Date.UTC(y,mo,0)).getUTCDate();
+}
+function checkState(o){
+  function fail(m){throw new Error(m);}
+  function str(v,max,what){if(typeof v!=="string"||v.length>max||v!==clean(v))fail("Bad "+what+".");return v;}
+  function bool(v,what){if(typeof v!=="boolean")fail("Bad "+what+".");return v;}
+  function id(v,seen){if(!Number.isInteger(v)||v<1||v>1e12||seen.has(v))fail("Bad or repeated id.");seen.add(v);return v;}
+  if(!o||typeof o!=="object"||o.app!=="who-made-the-creak"||o.v!==1)fail("This is not a Who Made the Creak backup.");
+  if(!Array.isArray(o.projects)||o.projects.length<1||o.projects.length>MAXP)fail("A backup holds 1 to "+MAXP+" projects.");
+  var seen=new Set();
+  var projects=o.projects.map(function(p){
+    if(!p||typeof p!=="object")fail("Bad project.");
+    var name=str(p.name,80,"game name");if(!name)fail("A game name is empty.");
+    if(["yes","no","unsure"].indexOf(p.sold)<0)fail("Bad sold value.");
+    if(!Array.isArray(p.sounds)||p.sounds.length>MAXS)fail("A project holds up to "+MAXS+" sounds.");
+    return {id:id(p.id,seen),name:name,sold:p.sold,thankCC0:bool(p.thankCC0,"CC0 setting"),ex:bool(p.ex,"example flag"),sounds:p.sounds.map(function(s){
+      if(!s||typeof s!=="object")fail("Bad sound.");
+      var out={id:id(s.id,seen)};
+      for(var k in MAX)out[k]=str(s[k],MAX[k],LABEL[k]);
+      if(!Object.prototype.hasOwnProperty.call(LIC,s.lic))fail("Unknown license value.");
+      out.lic=s.lic;out.credit=bool(s.credit,"credit flag");out.ex=bool(s.ex,"example flag");
+      out.date=str(s.date,10,"date");if(out.date&&!validDate(out.date))fail("Bad date.");
+      var e=fieldError(out);if(e)fail(e);
+      return out;
+    })};
+  });
+  if(!projects.some(function(p){return p.id===o.current;}))fail("The open project is missing.");
+  return {app:"who-made-the-creak",v:1,current:o.current,projects:projects};
+}
+window.__creak={parseCSV:parseCSV,readPaste:readPaste,mapLicense:mapLicense,normUrl:normUrl,parseUrl:parseUrl,evaluate:evaluate,outputs:outputs,duplicates:duplicates,mdEsc:mdEsc,checkState:checkState,clean:clean};
+
+/* ---------- state ---------- */
+function $(id){return document.getElementById(id);}
+function pad(n){return (n<10?"0":"")+n;}
+function localDay(back){var d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-(back||0));return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());}
+function seed(){
+  function s(i,title,author,slug,lic,changes,file,back){return {id:i,title:title,author:author,url:slug?"https://example.com/sounds/"+slug:"",lic:lic,licName:"",credit:false,changes:changes,file:file,date:localDay(back),ex:true};}
+  return {app:"who-made-the-creak",v:1,current:1,projects:[{id:1,name:"Example: Cellar Door",sold:"yes",thankCC0:true,ex:true,sounds:[
+    s(2,"Old hinge creak","example_mira","old-hinge-creak","by4","trimmed, pitched down","door_creak.wav",9),
+    s(3,"Footsteps on boards","Example Otto","footsteps-boards","cc0","","steps_wood.wav",8),
+    s(4,"Cellar drip","example_juno","cellar-drip","bync4","","drip_loop.ogg",6),
+    s(5,"Wind under the door","","wind-under-door","by3","","wind.ogg",3),
+    s(6,"Latch click","","","own","","latch.wav",1)
+  ]}]};
+}
+var state,lastRaw=null,badRaw=null,undoStack=[],editing=null,pending=null,lockUntil=0,day=localDay(0),formPid=null;
+function storeWarn(m){$("storeWarn").textContent=m;$("storeWarn").classList.toggle("hide",!m);}
+function readRaw(){try{return {ok:true,raw:localStorage.getItem(KEY)};}catch(e){return {ok:false,raw:null};}}
+function save(){
+  var raw=JSON.stringify(state);
+  try{localStorage.setItem(KEY,raw);lastRaw=raw;storeWarn("");}
+  catch(e){storeWarn("Changes are not being saved in this browser. Export a JSON backup before you close this page.");}
+}
+function load(){
+  var r=readRaw();lastRaw=r.raw;
+  if(!r.ok){state=seed();storeWarn("This browser is blocking storage, so changes will not be saved. Export a JSON backup before you close this page.");return;}
+  if(r.raw===null){state=seed();return;}
+  try{state=checkState(JSON.parse(r.raw));badRaw=null;}
+  catch(e){badRaw=r.raw;state=null;}
+}
+function cur(){return state.projects.filter(function(p){return p.id===state.current;})[0];}
+function nextId(){var m=0;state.projects.forEach(function(p){m=Math.max(m,p.id);p.sounds.forEach(function(s){m=Math.max(m,s.id);});});return m+1;}
+function say(m){$("msg").textContent=m;$("msg").classList.toggle("hide",!m);}
+function locked(){return Date.now()<lockUntil;}
+function lock(){lockUntil=Date.now()+600;}
+function ask(q){var y=window.confirm(q);lock();return y;}
+function otherTabChanged(){
+  var r=readRaw();
+  if(!r.ok||r.raw===lastRaw)return false;
+  load();undoStack=[];pending=null;
+  say("This list was changed in another tab, so it has been reloaded. Undo history was cleared. Check it and try again.");
+  render(true);return true;
+}
+/* every change to the data goes through here */
+function change(label,fn){
+  if(otherTabChanged())return false;
+  var before=JSON.stringify(state);
+  var extra=fn()||"";
+  undoStack.push({state:before,label:label});if(undoStack.length>30)undoStack.shift();
+  save();pending=null;say(label+"."+(extra?" "+extra:""));
+  return true;
+}
+function ownCount(p){return p.sounds.filter(function(s){return !s.ex;}).length;}
+function trimRoom(p){if(p.sounds.length>MAXS)p.sounds=p.sounds.filter(function(s){return !s.ex;});}
+function adopt(p){
+  if(!p.ex)return "";
+  p.ex=false;p.name="My game";p.sold="unsure";
+  return "The example project is now yours, named My game, with sold set to Not sure. Examples are no longer counted.";
+}
+
+/* ---------- rendering ---------- */
+function el(tag,text,cls){var e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e;}
+function fillForm(s){
+  $("fTitle").value=s?s.title:"";$("fAuthor").value=s?s.author:"";$("fUrl").value=s?s.url:"";$("fLic").value=s?s.lic:"unk";
+  $("fLicName").value=s?s.licName:"";$("fCredit").checked=s?s.credit:false;$("fChanges").value=s?s.changes:"";$("fFile").value=s?s.file:"";$("fDate").value=s?s.date:"";
+  $("otherBox").classList.toggle("hide",$("fLic").value!=="other");$("sErr").textContent="";
+}
+function resetForm(){editing=null;fillForm(null);$("formTitle").textContent="Add a sound";$("sSave").textContent="Add sound";$("sCancel").textContent="Clear form";}
+function clearPreview(){pending=null;$("pre").textContent="";$("import").classList.add("hide");}
+function plural(n,w){return n+" "+w+(n===1?"":"s");}
+function render(reset){
+  var bad=state===null;
+  $("bad").classList.toggle("hide",!bad);$("app").classList.toggle("hide",bad);
+  if(bad)return;
+  var p=cur();
+  if(formPid!==p.id){reset=true;$("csv").value="";formPid=p.id;}
+  var sel=$("projSel");sel.textContent="";
+  state.projects.forEach(function(q){var o=el("option",q.name);o.value=q.id;sel.appendChild(o);});
+  sel.value=p.id;
+  if(reset){$("pName").value=p.name;$("pSold").value=p.sold;$("pErr").textContent="";resetForm();}
+  else if(editing!==null&&!p.sounds.some(function(s){return s.id===editing;}))resetForm();
+  clearPreview();
+  $("pNew").disabled=state.projects.length>=MAXP;
+  $("undo").disabled=!undoStack.length;
+  $("fDate").max=localDay(0);
+  $("thank").checked=p.thankCC0;
+  $("exBar").classList.toggle("hide",!state.projects.some(function(q){return q.sounds.some(function(s){return s.ex;});}));
+  var rows=counted(p),c={ready:0,missing:0,check:0};
+  var list=$("list");list.textContent="";
+  p.sounds.forEach(function(s,i){
+    var e=evaluate(s,p.sold),li=el("li",null,"snd"),used=rows.indexOf(s)>=0;
+    if(used)c[e.status]++;
+    var tags=el("div");
+    tags.appendChild(el("span",{ready:"Ready",missing:"Missing info",check:"Check before you sell"}[e.status],"tag "+e.status));
+    if(s.ex){tags.appendChild(document.createTextNode(" "));tags.appendChild(el("span",used?"Example":"Example, not counted","tag ex"));}
+    li.appendChild(tags);
+    li.appendChild(el("h3",soundName(s,i)));
+    li.appendChild(el("div","Author: "+(s.author||"not filled")+" | License: "+(s.lic==="other"&&s.licName?"Bought/other: "+s.licName:LIC[s.lic])));
+    if(s.url&&parseUrl(s.url)){var d=el("div","Source: "),a=el("a",s.url);a.href=s.url;a.target="_blank";a.rel="noopener noreferrer";d.appendChild(a);li.appendChild(d);}
+    var extra=[];if(s.changes)extra.push("Changes: "+s.changes);if(s.file)extra.push("File: "+s.file);if(s.date)extra.push("Downloaded: "+s.date);
+    if(extra.length)li.appendChild(el("div",extra.join(" | "),"muted"));
+    if(e.missing.length)li.appendChild(el("div","Missing: "+e.missing.map(function(k){return LABEL[k];}).join(", "),"missing"));
+    e.notes.forEach(function(n){li.appendChild(el("div",n,e.status==="ready"?"muted":"check"));});
+    var row=el("div",null,"row"),b1=el("button","Edit"),b2=el("button","Delete");
+    b1.type=b2.type="button";b1.setAttribute("data-edit",s.id);b2.setAttribute("data-del",s.id);
+    b1.setAttribute("aria-label","Edit "+soundName(s,i));b2.setAttribute("aria-label","Delete "+soundName(s,i));
+    row.appendChild(b1);row.appendChild(b2);li.appendChild(row);list.appendChild(li);
+  });
+  $("counts").textContent=plural(rows.length,"sound")+": "+c.ready+" ready, "+c.missing+" missing info, "+c.check+" to check before you sell.";
+  var dups=duplicates(p),db=$("dups");db.textContent="";db.classList.toggle("hide",!dups.length);
+  if(dups.length){db.appendChild(el("strong","Possible duplicates. Nothing was removed."));dups.forEach(function(d){db.appendChild(el("div",d.label+": "+d.names.join(", ")));});}
+  var o=outputs(p),w=$("outWarn");w.textContent="";
+  function warn(t,cls){w.appendChild(el("div",t,cls||"warnbox"));}
+  if(o.incomplete.length)warn(plural(o.incomplete.length,"sound")+" not listed because info is missing: "+o.incomplete.join("; "));
+  if(o.noAuthor.length)warn(plural(o.noAuthor.length,"CC0 sound")+" not thanked because the author is empty: "+o.noAuthor.join("; "));
+  if(o.checkListed)warn(plural(o.checkListed,"listed sound")+" marked Check before you sell. Being in the credits does not settle that.");
+  var left=[];if(o.own)left.push(o.own+" your own");if(o.noCredit)left.push(o.noCredit+" bought/other without needs credit");if(o.cc0Off)left.push(o.cc0Off+" CC0 (thanks switched off)");
+  warn(plural(o.listed.length,"sound")+" listed."+(left.length?" Left out on purpose: "+left.join(", ")+".":""),"note");
+  $("oShort").value=o.short;$("oTxt").value=o.txt;$("oMd").value=o.md;
+  $("copyMsg").textContent="";
+}
+
+/* ---------- actions ---------- */
+function onClick(id,fn){$(id).addEventListener("click",fn);}
+Object.keys(LIC).forEach(function(k){var o=el("option",LIC[k]);o.value=k;$("fLic").appendChild(o);});
+$("fLic").addEventListener("change",function(){$("otherBox").classList.toggle("hide",this.value!=="other");});
+["sForm","projForm"].forEach(function(f){$(f).addEventListener("input",function(){$(f==="sForm"?"sErr":"pErr").textContent="";});});
+$("sForm").addEventListener("submit",function(ev){
+  ev.preventDefault();if(locked())return;lock();
+  if(otherTabChanged())return;
+  var p=cur(),lic=$("fLic").value;
+  var s={title:clean($("fTitle").value),author:clean($("fAuthor").value),url:clean($("fUrl").value),lic:lic,licName:lic==="other"?clean($("fLicName").value):"",credit:lic==="other"&&$("fCredit").checked,changes:clean($("fChanges").value),file:clean($("fFile").value),date:$("fDate").value,ex:false};
+  var err=fieldError(s);
+  if(!err&&$("fDate").validity&&$("fDate").validity.badInput)err="The download date is not a full date.";
+  if(!err&&s.date&&!validDate(s.date))err="The download date must be a real date from 2000 on.";
+  if(!err&&s.date>localDay(0))err="The download date cannot be after today.";
+  if(!err&&editing===null&&ownCount(p)>=MAXS)err="A project holds up to "+MAXS+" sounds.";
+  if(err){$("sErr").textContent=err;return;}
+  var id=editing,name=soundName(s,p.sounds.length),wasExample=p.ex;
+  change((id===null?"Added ":"Saved ")+name,function(){
+    var q=cur(),note=adopt(q);
+    if(id===null){s.id=nextId();q.sounds.push(s);trimRoom(q);}
+    else{q.sounds=q.sounds.map(function(x){if(x.id!==id)return x;s.id=id;return s;});}
+    return note;
+  });
+  resetForm();render();
+  if(wasExample){$("pName").value=cur().name;$("pSold").value=cur().sold;}
+});
+onClick("sCancel",function(){resetForm();});
+$("list").addEventListener("click",function(ev){
+  var b=ev.target.closest("button");if(!b||locked())return;
+  var p=cur(),ed=b.getAttribute("data-edit"),id=Number(ed||b.getAttribute("data-del"));
+  var i=p.sounds.findIndex(function(s){return s.id===id;});if(i<0)return;
+  var s=p.sounds[i];
+  if(ed){editing=id;fillForm(s);$("formTitle").textContent="Edit sound";$("sSave").textContent="Save sound";$("sCancel").textContent="Cancel edit";$("formTitle").scrollIntoView();$("fTitle").focus({preventScroll:true});return;}
+  lock();
+  change("Deleted "+soundName(s,i),function(){var q=cur();q.sounds=q.sounds.filter(function(x){return x.id!==id;});});
+  render();
+});
+$("projForm").addEventListener("submit",function(ev){
+  ev.preventDefault();if(locked())return;lock();
+  if(otherTabChanged())return;
+  var name=clean($("pName").value),sold=$("pSold").value,p=cur();
+  if(!name){$("pErr").textContent="Give the game a name.";return;}
+  if(name.length>80){$("pErr").textContent="The game name is over 80 characters.";return;}
+  if(name===p.name&&sold===p.sold){say("No change to save.");return;}
+  change("Saved project "+name,function(){var q=cur();q.name=name;q.sold=sold;q.ex=false;});
+  render();$("pName").value=cur().name;$("pSold").value=cur().sold;$("pErr").textContent="";
+});
+/* the answers on screen depend on this, so it applies as soon as it changes */
+$("pSold").addEventListener("change",function(){
+  var sold=this.value;
+  if(locked()){this.value=cur().sold;return;}lock();
+  if(!change("Saved sold or ads: "+{yes:"Yes",no:"No",unsure:"Not sure"}[sold],function(){var q=cur();q.sold=sold;q.ex=false;}))return;
+  render();
+});
+$("projSel").addEventListener("change",function(){
+  var id=Number(this.value);
+  if(otherTabChanged())return;
+  if(!state.projects.some(function(p){return p.id===id;}))return;
+  state.current=id;save();say("");render(true);
+});
+onClick("pNew",function(){
+  if(locked())return;lock();
+  if(state.projects.length>=MAXP)return;
+  change("Added a new project",function(){var id=nextId(),n=1;while(state.projects.some(function(p){return p.name==="New game "+n;}))n++;state.projects.push({id:id,name:"New game "+n,sold:"unsure",thankCC0:true,ex:false,sounds:[]});state.current=id;});
+  render(true);
+});
+function blank(id){return {id:id,name:"My game",sold:"unsure",thankCC0:true,ex:false,sounds:[]};}
+onClick("pDel",function(){
+  if(locked())return;lock();
+  if(otherTabChanged())return;
+  var p=cur(),what="project "+p.name+" and its "+plural(p.sounds.length,"sound");
+  if(!ask("Delete "+what+"?"))return;
+  change("Deleted "+what,function(){
+    state.projects=state.projects.filter(function(q){return q.id!==p.id;});
+    if(!state.projects.length)state.projects.push(blank(p.id+p.sounds.length+1));
+    state.current=state.projects[0].id;
+  });
+  render(true);
+});
+onClick("clearEx",function(){
+  if(locked())return;lock();
+  change("Cleared example data",function(){
+    var id=nextId();
+    state.projects.forEach(function(p){p.sounds=p.sounds.filter(function(s){return !s.ex;});});
+    state.projects=state.projects.filter(function(p){return !(p.ex&&!p.sounds.length);});
+    state.projects.forEach(function(p){p.ex=false;});
+    if(!state.projects.length)state.projects.push(blank(id));
+    if(!state.projects.some(function(p){return p.id===state.current;}))state.current=state.projects[0].id;
+  });
+  render();if(formPid===cur().id){$("pName").value=cur().name;$("pSold").value=cur().sold;}
+});
+onClick("undo",function(){
+  if(locked())return;lock();
+  if(otherTabChanged()||!undoStack.length)return;
+  var u=undoStack.pop();state=JSON.parse(u.state);save();say("Undone: "+u.label+".");render(true);
+});
+$("thank").addEventListener("change",function(){
+  var on=this.checked;
+  if(locked()){this.checked=cur().thankCC0;return;}lock();
+  change(on?"CC0 thanks switched on":"CC0 thanks switched off",function(){cur().thankCC0=on;});
+  render();
+});
+$("csv").addEventListener("input",clearPreview);
+onClick("preview",function(){
+  if(otherTabChanged())return;
+  clearPreview();
+  var text=$("csv").value,p=cur(),r=readPaste(text,ownCount(p)),box=$("pre");
+  if(r.headerError){box.appendChild(el("p",r.headerError,"err"));return;}
+  if(!r.rows.length&&!r.errors.length){box.appendChild(el("p","There is nothing to add.","err"));return;}
+  r.errors.forEach(function(e){box.appendChild(el("p","Line "+e.line+": "+e.msg,"err"));});
+  if(!r.rows.length)return;
+  box.appendChild(el("p",plural(r.rows.length,"sound")+" ready to add"+(r.errors.length?", "+plural(r.errors.length,"row")+" skipped":"")+"."));
+  var t=el("table"),h=el("tr");["Line","Title and author","License read as"].forEach(function(x){h.appendChild(el("th",x));});t.appendChild(h);
+  r.rows.forEach(function(row){var tr=el("tr");tr.appendChild(el("td",row.line));tr.appendChild(el("td",(row.s.title||"(no title)")+" / "+(row.s.author||"(no author)")));var td=el("td",row.s.lic==="other"?"Bought/other: "+row.s.licName:LIC[row.s.lic]);if(row.note)td.appendChild(el("div",row.note,"check"));tr.appendChild(td);t.appendChild(tr);});
+  box.appendChild(t);
+  pending={text:text,pid:p.id};$("import").classList.remove("hide");
+});
+onClick("import",function(){
+  if(locked())return;lock();
+  if(!pending||pending.text!==$("csv").value||pending.pid!==cur().id){clearPreview();return;}
+  var text=pending.text;
+  if(otherTabChanged())return;
+  var r=readPaste(text,ownCount(cur()));if(!r.rows.length){clearPreview();return;}
+  change("Added "+plural(r.rows.length,"pasted sound"),function(){
+    var q=cur(),note=adopt(q),id=nextId();
+    r.rows.forEach(function(row){row.s.id=id++;row.s.ex=false;q.sounds.push(row.s);});
+    trimRoom(q);
+    return note;
+  });
+  $("csv").value="";render(true);
+});
+function download(name,text){
+  var a=document.createElement("a"),u=URL.createObjectURL(new Blob([text],{type:"text/plain;charset=utf-8"}));
+  a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u);},1000);
+}
+document.querySelectorAll(".wmc [data-copy]").forEach(function(b){b.addEventListener("click",function(){
+  var t=$(b.getAttribute("data-copy"));
+  if(!t.value){$("copyMsg").textContent="There is nothing to copy yet.";return;}
+  function fail(){t.focus();t.select();$("copyMsg").textContent="Copy did not work here. The text is selected: press Ctrl+C or Cmd+C, or long press and choose Copy.";}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t.value).then(function(){$("copyMsg").textContent="Copied.";},fail);else fail();
+});});
+document.querySelectorAll(".wmc [data-dl]").forEach(function(b){b.addEventListener("click",function(){
+  var t=$(b.getAttribute("data-dl"));
+  if(!t.value){$("copyMsg").textContent="There is nothing to download yet.";return;}
+  download(b.getAttribute("data-name"),t.value);
+});});
+onClick("exp",function(){download("who-made-the-creak-backup.json",JSON.stringify(state,null,1));});
+onClick("impBtn",function(){$("impFile").value="";$("impErr").textContent="";$("impFile").click();});
+$("impFile").addEventListener("change",function(){
+  var f=this.files[0];if(!f)return;
+  if(f.size>5e6){$("impErr").textContent="That file is too large to be a backup.";return;}
+  var rd=new FileReader();
+  rd.onerror=function(){$("impErr").textContent="The file could not be read.";};
+  rd.onload=function(){
+    var next;
+    try{next=checkState(JSON.parse(String(rd.result).replace(/^\uFEFF/,"")));}
+    catch(e){$("impErr").textContent="Not imported. "+(e instanceof SyntaxError?"The file is not valid JSON.":e.message);return;}
+    if(otherTabChanged())return;
+    var n=next.projects.reduce(function(a,p){return a+p.sounds.length;},0);
+    if(!ask("Replace everything here with "+plural(next.projects.length,"project")+" and "+plural(n,"sound")+" from the file?"))return;
+    change("Imported a backup",function(){state=next;});
+    render(true);
+  };
+  rd.readAsText(f);
+});
+onClick("badDl",function(){download("who-made-the-creak-saved.txt",badRaw||"");});
+onClick("badNew",function(){
+  if(locked())return;lock();
+  var r=readRaw();if(r.ok&&r.raw!==lastRaw){load();render(true);return;}
+  if(!ask("Start over? The unreadable saved text will be replaced. Download it first if you want to keep it."))return;
+  state=seed();badRaw=null;save();render(true);
+});
+window.addEventListener("storage",function(ev){
+  if(ev.key!==null&&ev.key!==KEY)return;
+  if(state===null){load();render(true);return;}
+  otherTabChanged();
+});
+function newDay(){
+  var t=localDay(0);if(t===day)return;day=t;
+  $("fDate").max=t;
+  if(state&&lastRaw===null)state.projects.forEach(function(p){var back=[9,8,6,3,1];p.sounds.forEach(function(s){if(s.ex&&s.id>=2&&s.id<=6)s.date=localDay(back[s.id-2]);});});
+  if(state){var keep=pending;render();if(keep)clearPreview();}
+}
+setInterval(newDay,30000);
+document.addEventListener("visibilitychange",newDay);
+window.addEventListener("focus",newDay);
+load();render(true);
+})();
+</script>

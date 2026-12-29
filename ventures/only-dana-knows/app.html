@@ -1,0 +1,644 @@
+<style>
+.odk{--a:#1a56b8;--ink:#17202a;--mute:#4a5663;--line:#c9d0d8;--bad:#a1161b;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:#fff;max-width:900px;margin:0 auto;padding:16px;box-sizing:border-box;overflow-wrap:anywhere;text-align:left}
+.odk *,.odk *::before,.odk *::after{box-sizing:border-box}
+.odk [hidden]{display:none!important}
+.odk h1{font-size:28px;line-height:1.2;margin:8px 0}
+.odk h2{font-size:21px;line-height:1.3;margin:36px 0 8px;padding-top:16px;border-top:2px solid var(--ink)}
+.odk h3{font-size:17px;margin:20px 0 6px}
+.odk h4{font-size:16px;margin:0}
+.odk p{margin:6px 0}
+.odk ul,.odk ol{padding-left:22px;margin:6px 0}
+.odk li{margin:6px 0}
+.odk .mute{color:var(--mute)}
+.odk .top{font-weight:600;color:var(--a)}
+.odk button,.odk input,.odk select,.odk textarea{font:inherit;color:var(--ink);max-width:100%}
+.odk button{min-height:44px;padding:8px 14px;border:1px solid var(--a);border-radius:6px;background:#fff;color:var(--a);font-weight:600;cursor:pointer}
+.odk button.pri{background:var(--a);color:#fff}
+.odk input[type=text],.odk input[type=email],.odk input[type=date],.odk select,.odk textarea{display:block;width:100%;min-width:0;min-height:44px;padding:8px 10px;border:1px solid #6b7682;border-radius:6px;background:#fff}
+.odk textarea{min-height:110px;resize:vertical}
+.odk input[type=file]{width:100%;min-height:44px;padding:8px 0}
+.odk input[type=checkbox]{width:20px;height:20px;margin:0;flex:none;accent-color:var(--a)}
+.odk :focus-visible{outline:3px solid var(--a);outline-offset:2px}
+.odk label.f{display:block;font-weight:600;margin:10px 0}
+.odk label.f>*{font-weight:400;margin-top:4px}
+.odk label.ck{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-right:16px;max-width:100%}
+.odk label.ck span{min-width:0}
+.odk fieldset{border:0;padding:0;margin:10px 0;min-width:0}
+.odk legend{font-weight:600;padding:0}
+.odk .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0}
+.odk .box{border:1px solid var(--line);border-radius:8px;padding:12px;margin:10px 0}
+.odk .note{border-left:4px solid var(--a);background:#eef3fb;padding:8px 12px;margin:10px 0}
+.odk .err{color:var(--bad);font-weight:600}
+.odk .err:empty{display:none}
+.odk .warn{border-left:4px solid var(--bad);padding:8px 12px;margin:10px 0}
+.odk .tag{display:inline-block;border:1px solid var(--line);border-radius:4px;padding:0 6px;font-size:14px;color:var(--mute);margin-left:6px;font-weight:400}
+.odk .tag.stop{border-color:var(--bad);color:var(--bad)}
+.odk .skills{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:4px 16px}
+.odk .skills label{display:block;margin:4px 0;font-weight:600}
+.odk summary{min-height:44px;padding:10px 0;cursor:pointer;color:var(--a);font-weight:600}
+.odk .hp{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0);pointer-events:none}
+.odk-print{display:none}
+@media print{
+ body.odk-printing>*:not(.odk-print){display:none!important}
+ body.odk-printing>.odk-print{display:block!important}
+ body.odk-printing{margin:0;padding:0;background:#fff;height:auto;overflow:visible}
+}
+.odk-print{font:12pt/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#000;overflow-wrap:anywhere}
+.odk-print h2{font-size:17pt;margin:0 0 6pt}
+.odk-print h3{font-size:14pt;margin:14pt 0 4pt;border-bottom:1px solid #000;break-after:avoid}
+.odk-print h4{font-size:12pt;margin:10pt 0 2pt;break-after:avoid}
+.odk-print p{margin:2pt 0}
+.odk-print .steps{white-space:pre-wrap}
+</style>
+<div class="odk" id="odk">
+ <p class="top">Early test. Free to use while we test.</p>
+ <h1>Only Dana Knows</h1>
+ <p>Someone is out. See which jobs nobody can do that day, and what to teach next.</p>
+ <p class="mute">Your data stays in this browser only. Nothing is sent anywhere. Export a copy now and then.</p>
+ <div class="warn" id="odk-nostore" hidden role="alert"></div>
+ <div class="warn" id="odk-bad" hidden role="alert">
+  <p>The data saved in this browser can't be read. It has not been changed.</p>
+  <div class="row"><button type="button" id="odk-baddl">Download the saved text</button><button type="button" id="odk-badreset">Start over</button></div>
+ </div>
+ <div id="odk-app">
+  <div class="note" id="odk-demo" hidden>
+   <p>This is example data: a made-up pet grooming shop, so you can see how it works.</p>
+   <button type="button" id="odk-clear">Clear example data</button>
+  </div>
+
+  <section aria-labelledby="odk-h-who">
+   <h2 id="odk-h-who">Who's out?</h2>
+   <label class="f">Date<input type="date" id="odk-date" min="2000-01-01" max="2100-12-31"></label>
+   <p class="err" id="odk-dateerr" role="alert"></p>
+   <div id="odk-ticks"></div>
+   <div id="odk-answer" aria-live="polite"></div>
+   <div class="row"><button type="button" id="odk-print">Print cover sheet</button></div>
+  </section>
+
+  <section aria-labelledby="odk-h-teach">
+   <h2 id="odk-h-teach">Teach next</h2>
+   <p class="mute">How this is picked: for each needed weekday, we count who works that day and can do the job alone. Fewer than 2 is a short day. A suggestion scores 3 points for each short day the new person would help on a "Stops the day" job, 1 point on a "Can wait" job. Ties go to: already learning, then more days with nobody, then job list order, then people list order. Top 5, one per job. This uses the weekly schedule, not the date above.</p>
+   <div id="odk-teach"></div>
+  </section>
+
+  <section aria-labelledby="odk-h-only">
+   <h2 id="odk-h-only">Only one person knows</h2>
+   <p class="mute">Jobs that exactly one person in the whole shop can do alone.</p>
+   <div id="odk-only"></div>
+  </section>
+
+  <section aria-labelledby="odk-h-people">
+   <h2 id="odk-h-people">People</h2>
+   <p class="mute" id="odk-pcount"></p>
+   <div data-slot="people"></div>
+   <div id="odk-people"></div>
+   <form class="box" id="odk-pform" novalidate>
+    <h3 id="odk-ptitle">Add a person</h3>
+    <label class="f">Name<input type="text" id="odk-pname" autocomplete="off"></label>
+    <fieldset id="odk-pdays"><legend>Usually works</legend></fieldset>
+    <p class="err" id="odk-perr" role="alert"></p>
+    <div class="row"><button type="submit" class="pri" id="odk-psave">Add person</button><button type="button" id="odk-pcancel" hidden>Cancel</button></div>
+   </form>
+  </section>
+
+  <section aria-labelledby="odk-h-jobs">
+   <h2 id="odk-h-jobs">Jobs and who can do them</h2>
+   <p class="mute" id="odk-jcount"></p>
+   <div data-slot="jobs"></div>
+   <div id="odk-jobs"></div>
+   <form class="box" id="odk-jform" novalidate>
+    <h3 id="odk-jtitle">Add a job</h3>
+    <label class="f">Job name<input type="text" id="odk-jname" autocomplete="off"></label>
+    <fieldset id="odk-jdays"><legend>Needed on</legend></fieldset>
+    <label class="f">If it doesn't get done<select id="odk-jlevel"><option value="stop">Stops the day</option><option value="wait">Can wait</option></select></label>
+    <label class="f">How to do it (optional)<textarea id="odk-jhow" rows="5"></textarea></label>
+    <p class="mute">Don't put passwords, alarm codes or door codes in here.</p>
+    <label class="f">Where things are (optional)<input type="text" id="odk-jwhere" autocomplete="off"></label>
+    <p class="err" id="odk-jerr" role="alert"></p>
+    <div class="row"><button type="submit" class="pri" id="odk-jsave">Add job</button><button type="button" id="odk-jcancel" hidden>Cancel</button></div>
+   </form>
+  </section>
+
+  <section aria-labelledby="odk-h-data">
+   <h2 id="odk-h-data">Save a copy</h2>
+   <p>Everything is kept in this browser only. Clearing browser data erases it.</p>
+   <div data-slot="data"></div>
+   <div class="row"><button type="button" id="odk-export">Export JSON</button></div>
+   <label class="f">Import a JSON file (replaces what is here)<input type="file" id="odk-import" accept=".json,application/json"></label>
+   <p class="err" id="odk-ierr" role="alert"></p>
+  </section>
+ </div>
+
+ <div class="note" id="odk-status" role="status" hidden><p id="odk-msg"></p><button type="button" id="odk-undo">Undo</button></div>
+
+ <section aria-labelledby="odk-h-fb">
+  <h2 id="odk-h-fb">Tell us what's missing</h2>
+  <form data-signup data-ok="Thanks. We read every note." method="post">
+   <label class="f">Email<input type="email" name="email" required autocomplete="email" maxlength="120"></label>
+   <label class="f">Note (optional)<textarea name="note" maxlength="2000"></textarea></label>
+   <label class="ck" style="display:flex"><input type="checkbox" name="consent" value="1" required><span>I agree to receive email updates about this project from Bluluma Design. I can unsubscribe at any time.</span></label>
+   <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+   <div class="row"><button type="submit">Send</button></div>
+  </form>
+ </section>
+</div>
+<script>
+(function(){
+"use strict";
+var KEY='only-dana-knows:v1', APP='only-dana-knows';
+var DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+var MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+var SKILL={none:"Can't yet",learning:'Learning',can:'Can do alone'};
+var LEVEL={stop:'Stops the day',wait:'Can wait'};
+var root=document.getElementById('odk');
+function $(id){return document.getElementById('odk-'+id)}
+function el(tag,text,attrs){var e=document.createElement(tag);if(text!=null)e.textContent=text;if(attrs)for(var k in attrs)e.setAttribute(k,attrs[k]);return e}
+function add(p){for(var i=1;i<arguments.length;i++)if(arguments[i])p.appendChild(arguments[i]);return p}
+function len(s){return Array.from(s).length}
+function plural(n,w){return n+' '+w+(n===1?'':'s')}
+
+/* ---------- data ---------- */
+function W(s){return s.split('').map(function(c){return c==='1'})}
+function demo(){
+ var P=function(id,name,d){return{id:id,name:name,days:W(d),ex:true}};
+ var J=function(id,name,d,level,howto,where){return{id:id,name:name,days:W(d),level:level,howto:howto,where:where,ex:true}};
+ var s={app:APP,v:1,people:[P('pdana','Dana','1111110'),P('pluis','Luis','0111111'),P('ppriya','Priya','1011101')],jobs:[
+  J('jopen','Open the shop','1111111','stop','1. Lights and water heater on.\n2. Check the booking list.\n3. Unlock the front door.','Checklist is taped inside the front closet'),
+  J('jcard','Close out the card reader','1111111','stop','1. Run the end of day report.\n2. Match it to the booking list.','Reader and paper rolls under the counter'),
+  J('jdry','Bathe and dry dogs','1111110','stop','','Shampoo on the shelf over tub 2'),
+  J('jscissor','Scissor finish','0111110','stop','','Sharp scissors in the top drawer'),
+  J('jorder','Order shampoo and supplies','1000000','wait','Count the shelf, then order anything under two bottles.','Supplier list in the blue binder'),
+  J('jreply','Reply to booking messages','1111111','wait','','Shop phone, front counter')],skills:{}};
+ [['pdana','jopen','can'],['pdana','jcard','can'],['pdana','jdry','can'],['pdana','jscissor','can'],['pdana','jorder','can'],['pdana','jreply','can'],
+  ['pluis','jopen','can'],['pluis','jdry','can'],['pluis','jcard','learning'],['ppriya','jreply','can'],['ppriya','jscissor','learning'],['ppriya','jdry','can']
+ ].forEach(function(r){s.skills[r[0]+'|'+r[1]]={s:r[2],ex:true}});
+ return s;
+}
+function norm(s){return String(s).normalize('NFC').trim()}
+function oneLine(s){return norm(String(s).replace(/[\r\n\t]+/g,' '))}
+function lines(s){return norm(String(s).replace(/\r\n?/g,'\n'))}
+function fold(s){return s.toLowerCase()}
+function clean(o){
+ var bad=function(m){throw new Error(m)};
+ var obj=function(x){return x&&typeof x==='object'&&!Array.isArray(x)};
+ if(!obj(o)||o.app!==APP||o.v!==1)bad('This is not an Only Dana Knows file.');
+ if(!Array.isArray(o.people)||!Array.isArray(o.jobs)||!obj(o.skills))bad('The file is missing people, jobs or skill marks.');
+ if(o.people.length>15)bad('More than 15 people.');
+ if(o.jobs.length>60)bad('More than 60 jobs.');
+ var ids={},pn={},jn={},pid={},jid={};
+ function item(x,max,names,what){
+  if(!obj(x))bad('A '+what+' entry is not valid.');
+  if(typeof x.id!=='string'||!/^[a-z0-9]{2,24}$/.test(x.id)||ids['#'+x.id])bad('A '+what+' has a missing or repeated id.');
+  ids['#'+x.id]=1;
+  if(typeof x.name!=='string')bad('A '+what+' has no name.');
+  var n=oneLine(x.name);
+  if(!n||len(n)>max)bad('A '+what+' name must be 1 to '+max+' characters.');
+  if(names['#'+fold(n)])bad('Two '+what+' entries share a name.');
+  names['#'+fold(n)]=1;
+  if(!Array.isArray(x.days)||x.days.length!==7||!x.days.every(function(d){return typeof d==='boolean'}))bad('A '+what+' has bad days.');
+  if(typeof x.ex!=='boolean')bad('A '+what+' entry is missing a field.');
+  return{id:x.id,name:n,days:x.days.slice(),ex:x.ex};
+ }
+ var people=o.people.map(function(x){var p=item(x,30,pn,'person');pid['#'+p.id]=1;return p});
+ var jobs=o.jobs.map(function(x){
+  var j=item(x,60,jn,'job');jid['#'+j.id]=1;
+  if(j.days.indexOf(true)<0)bad('A job has no days.');
+  if(x.level!=='stop'&&x.level!=='wait')bad('A job has a bad importance.');
+  if(typeof x.howto!=='string'||typeof x.where!=='string')bad('A job has a bad how-to.');
+  var h=lines(x.howto),w=oneLine(x.where);
+  if(len(h)>2000)bad('A how-to is over 2000 characters.');
+  if(len(w)>120)bad('A "where things are" line is over 120 characters.');
+  return{id:j.id,name:j.name,days:j.days,level:x.level,howto:h,where:w,ex:j.ex};
+ });
+ var skills={};
+ Object.keys(o.skills).forEach(function(k){
+  var a=k.split('|'),v=o.skills[k];
+  if(a.length!==2||!pid['#'+a[0]]||!jid['#'+a[1]]||!obj(v)||(v.s!=='can'&&v.s!=='learning'&&v.s!=='none')||typeof v.ex!=='boolean')bad('A skill mark is not valid.');
+  if(v.s!=='none')skills[k]={s:v.s,ex:v.ex};
+ });
+ return{app:APP,v:1,people:people,jobs:jobs,skills:skills};
+}
+
+/* ---------- rules (pure) ---------- */
+function skill(s,p,j){var v=s.skills[p.id+'|'+j.id];return v?v.s:'none'}
+function levelOrder(list){return list.filter(function(x){return x.job.level==='stop'}).concat(list.filter(function(x){return x.job.level==='wait'}))}
+function analyze(s,w,outSet){
+ var here=[],out=[],off=[];
+ s.people.forEach(function(p){(!p.days[w]?off:outSet.has(p.id)?out:here).push(p)});
+ var none=[],one=[],two=0,needed=0;
+ s.jobs.forEach(function(j){
+  if(!j.days[w])return;
+  needed++;
+  var c=here.filter(function(p){return skill(s,p,j)==='can'});
+  if(c.length===0){
+   var f=function(list,k){return list.filter(function(p){return skill(s,p,j)===k})};
+   none.push({job:j,out:f(out,'can'),off:f(off,'can'),learning:f(here,'learning')});
+  }else if(c.length===1)one.push({job:j,who:c[0]});
+  else two++;
+ });
+ return{here:here,out:out,off:off,needed:needed,none:levelOrder(none),one:levelOrder(one),two:two};
+}
+function teach(s){
+ var cand=[],short=0;
+ s.jobs.forEach(function(j,ji){
+  var n=DAYS.map(function(_,d){return s.people.filter(function(p){return p.days[d]&&skill(s,p,j)==='can'}).length});
+  n.forEach(function(c,d){if(j.days[d]&&c<2)short++});
+  s.people.forEach(function(p,pi){
+   var k=skill(s,p,j);if(k==='can')return;
+   var gain=[];for(var d=0;d<7;d++)if(j.days[d]&&p.days[d]&&n[d]<2)gain.push({d:d,n:n[d]});
+   if(!gain.length)return;
+   var w=j.level==='stop'?3:1;
+   cand.push({p:p,j:j,pi:pi,ji:ji,gain:gain,w:w,score:gain.length*w,learning:k==='learning'?1:0,zero:gain.filter(function(g){return!g.n}).length});
+  });
+ });
+ cand.sort(function(a,b){return b.score-a.score||b.learning-a.learning||b.zero-a.zero||a.ji-b.ji||a.pi-b.pi});
+ var used=new Set(),top=[];
+ cand.forEach(function(c){if(top.length<5&&!used.has(c.j.id)){used.add(c.j.id);top.push(c)}});
+ return{top:top,short:short};
+}
+function onlyOne(s){
+ var by={};
+ s.jobs.forEach(function(j){
+  var c=s.people.filter(function(p){return skill(s,p,j)==='can'});
+  if(c.length===1)(by[c[0].id]=by[c[0].id]||[]).push(j);
+ });
+ return s.people.filter(function(p){return by[p.id]}).map(function(p){return{p:p,jobs:by[p.id]}});
+}
+
+/* ---------- dates ---------- */
+function pad(n){return(n<10?'0':'')+n}
+function today(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function parseDate(v){
+ var m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(v);if(!m)return null;
+ var y=+m[1],mo=+m[2],d=+m[3];if(y<2000||y>2100)return null;
+ var t=new Date(y,mo-1,d,12);if(t.getFullYear()!==y||t.getMonth()!==mo-1||t.getDate()!==d)return null;
+ var w=(t.getDay()+6)%7;
+ return{w:w,label:DAYS[w]+', '+MONTHS[mo-1]+' '+d+', '+y};
+}
+
+/* ---------- state and storage ---------- */
+var state,lastRaw=null,badRaw=null,canStore=true,undo=[],outBy=new Map(),date=today(),picked=false,open=new Set(),editP=null,editJ=null,status=null;
+function snapshot(){return JSON.stringify(state)}
+function fields(x){return JSON.stringify([x.name,x.days,x.level,x.howto,x.where])}
+function noStore(m){var n=$('nostore');n.textContent=m;n.hidden=false}
+function readRaw(){try{return localStorage.getItem(KEY)}catch(e){canStore=false;noStore("This browser isn't allowing saving. You can use the page, but your changes will be lost when you close it. Export a copy.");return null}}
+function load(){
+ var raw=readRaw();lastRaw=raw;badRaw=null;
+ if(raw===null){state=demo();
+  if(!outBy.has(date)){var p=state.people[0],d=parseDate(date);if(d&&p.days[d.w])outBy.set(date,new Set([p.id]))}
+  return}
+ try{state=clean(JSON.parse(raw))}catch(e){badRaw=raw;state={app:APP,v:1,people:[],jobs:[],skills:{}}}
+}
+function save(){
+ var raw=snapshot();
+ if(!canStore)return;
+ try{localStorage.setItem(KEY,raw);lastRaw=raw;$('nostore').hidden=true}
+ catch(e){noStore("Your last change could not be saved in this browser. Export a copy now.")}
+}
+function stale(){
+ if(!canStore)return false;
+ var raw=readRaw();
+ if(raw===lastRaw)return false;
+ reloadOther();return true;
+}
+function reloadOther(){
+ load();undo=[];resetP();resetJ();
+ status={msg:'This was changed in another tab. Now showing the newest data. Please check and try again.',slot:null};
+ render();
+}
+function commit(fn,msg,slot){
+ if(badRaw!==null||stale())return false;
+ var before=snapshot();
+ fn();
+ undo.push({before:before,label:msg});if(undo.length>50)undo.shift();
+ save();status={msg:msg,slot:slot};render();return true;
+}
+var lockUntil=0;
+function act(fn){var t=performance.now();if(t<lockUntil)return;lockUntil=t+600;fn()}
+function ask(m){var r=window.confirm(m);lockUntil=performance.now()+600;return r}
+function newId(c){return c+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36)}
+function hasEx(){return state.people.some(function(x){return x.ex})||state.jobs.some(function(x){return x.ex})||Object.keys(state.skills).some(function(k){return state.skills[k].ex})}
+function hasOwn(){return state.people.some(function(x){return!x.ex})||state.jobs.some(function(x){return!x.ex})}
+
+/* ---------- render ---------- */
+function names(list){return list.map(function(p){return p.name}).join(', ')}
+function outSet(){return outBy.get(date)||new Set()}
+function exTag(x){return x.ex?el('span','example',{'class':'tag'}):null}
+function lvTag(j){return el('span',LEVEL[j.level],{'class':'tag'+(j.level==='stop'?' stop':'')})}
+function mixNote(){return hasEx()&&hasOwn()?el('p','This answer still includes example data. Use "Clear example data" above to see only yours.',{'class':'note mix'}):null}
+function detail(r){
+ var out=[];
+ if(r.out.length)out.push('Can do it, but out: '+names(r.out)+'.');
+ if(r.off.length)out.push('Can do it, but not scheduled: '+names(r.off)+'.');
+ if(!r.out.length&&!r.off.length)out.push('No one has this marked "Can do alone".');
+ out.push(r.learning.length?'Learning and here: '+names(r.learning)+'.':'No one who is here is learning it.');
+ return out;
+}
+function renderWho(){
+ var d=parseDate(date),ticks=$('ticks'),ans=$('answer');
+ ticks.textContent='';ans.textContent='';
+ $('dateerr').textContent=d?'':'Pick a date between 2000 and 2100.';
+ $('print').hidden=!d;
+ if(!d)return;
+ var sel=outSet(),a=analyze(state,d.w,sel);
+ var sched=state.people.filter(function(p){return p.days[d.w]});
+ if(sched.length){
+  var fs=add(el('fieldset'),el('legend','Tick who is out'));
+  sched.forEach(function(p){
+   var c=el('input',null,{type:'checkbox','data-k':'out:'+p.id,value:p.id});c.checked=sel.has(p.id);
+   c.addEventListener('change',function(){var s=new Set(outSet());c.checked?s.add(p.id):s.delete(p.id);outBy.set(date,s);render()});
+   add(fs,add(el('label',null,{'class':'ck'}),c,add(el('span',p.name),exTag(p))));
+  });
+  ticks.appendChild(fs);
+ }else ticks.appendChild(el('p',state.people.length?'Nobody is scheduled on '+DAYS[d.w]+'.':'No people yet. Add them under People.'));
+ if(a.off.length)ticks.appendChild(el('p','Not scheduled on '+DAYS[d.w]+': '+names(a.off)+'.',{'class':'mute off'}));
+ add(ans,el('h3',d.label,{'class':'day'}),mixNote());
+ ans.appendChild(el('p','Out: '+(a.out.length?names(a.out):'nobody ticked')+'. Here: '+(a.here.length?names(a.here):'nobody')+'.',{'class':'roll'}));
+ if(!a.needed){ans.appendChild(el('p',state.jobs.length?'No jobs are needed on '+DAYS[d.w]+'.':'No jobs yet. Add them below.',{'class':'sum'}));return}
+ ans.appendChild(el('p',plural(a.needed,'job')+' needed. Nobody can do: '+a.none.length+'. One person can do: '+a.one.length+'. Two or more: '+a.two+'.',{'class':'sum'}));
+ if(a.none.length){
+  ans.appendChild(el('h3','Nobody can do these ('+a.none.length+')'));
+  var ul=el('ul',null,{'class':'none'});
+  a.none.forEach(function(r){
+   var li=add(el('li'),add(el('h4',r.job.name),lvTag(r.job),exTag(r.job)));
+   detail(r).forEach(function(t){li.appendChild(el('p',t))});ul.appendChild(li);
+  });ans.appendChild(ul);
+ }
+ if(a.one.length){
+  ans.appendChild(el('h3','Only one person here can do these ('+a.one.length+')'));
+  var u2=el('ul',null,{'class':'one'});
+  a.one.forEach(function(r){add(u2,add(el('li'),add(el('h4',r.job.name),lvTag(r.job),exTag(r.job)),el('p','Only '+r.who.name+'.')))});
+  ans.appendChild(u2);
+ }
+}
+function why(c){
+ var days=c.gain.map(function(g){return DAYS[g.d]+' ('+(g.n?'1 person':'nobody')+')'}).join(', ');
+ var n=c.gain.length;
+ return c.p.name+(c.learning?' is already learning it.':" can't do it yet.")+' Short days '+c.p.name+' works: '+days+'. '+LEVEL[c.j.level]+', so '+n+' x '+c.w+' = '+plural(c.score,'point')+'.';
+}
+function renderTeach(){
+ var box=$('teach');box.textContent='';
+ var t=teach(state);
+ add(box,mixNote());
+ if(!t.top.length){
+  box.appendChild(el('p',!state.jobs.length?'Add jobs first.':!t.short?'Every job has at least 2 people on every day it is needed.':!state.people.length?'Add people first.':'No suggestion: nobody who could still learn works on the short days.'));return}
+ var ol=el('ol');
+ t.top.forEach(function(c){add(ol,add(el('li'),add(el('h4','Teach '+c.p.name+': '+c.j.name),exTag(c.j)),el('p',why(c))))});
+ box.appendChild(ol);
+}
+function renderOnly(){
+ var box=$('only');box.textContent='';
+ var list=onlyOne(state);
+ add(box,mixNote());
+ if(!list.length){box.appendChild(el('p',state.jobs.length?'No job rests on exactly one person.':'Add jobs first.'));return}
+ var ul=el('ul');
+ list.forEach(function(r){add(ul,add(el('li'),add(el('h4',r.p.name+': '+plural(r.jobs.length,'job')),exTag(r.p)),el('p',r.jobs.map(function(j){return j.name}).join(', '))))});
+ box.appendChild(ul);
+}
+function dayText(days){var l=DAYS.filter(function(_,i){return days[i]});return l.length===7?'every day':l.length?l.join(', '):'no set days'}
+function btn(text,k,label,fn){var b=el('button',text,{type:'button','data-k':k,'aria-label':label});b.addEventListener('click',fn);return b}
+function renderPeople(){
+ var box=$('people');box.textContent='';
+ $('pcount').textContent=state.people.length+' of 15 people.';
+ state.people.forEach(function(p,i){
+  add(box,add(el('div',null,{'class':'box','data-id':p.id}),add(el('h4',p.name),exTag(p)),el('p','Works: '+dayText(p.days),{'class':'mute'}),
+   add(el('div',null,{'class':'row'}),
+    btn('Edit','pe:'+p.id,'Edit '+p.name,function(){startP(p.id)}),
+    btn('Delete','pd:'+p.id,'Delete '+p.name,function(){act(function(){del('people',p.id,i)})}))));
+ });
+}
+function renderJobs(){
+ var box=$('jobs');box.textContent='';
+ $('jcount').textContent=state.jobs.length+' of 60 jobs.';
+ state.jobs.forEach(function(j,i){
+  var can=0,learn=0;state.people.forEach(function(p){var k=skill(state,p,j);if(k==='can')can++;if(k==='learning')learn++});
+  var card=add(el('div',null,{'class':'box','data-id':j.id}),add(el('h4',j.name),lvTag(j),exTag(j)),el('p','Needed: '+dayText(j.days),{'class':'mute'}));
+  var det=el('details');det.open=open.has(j.id);
+  det.appendChild(el('summary','Who can do it ('+can+' alone, '+learn+' learning)',{'data-k':'s:'+j.id}));
+  det.addEventListener('toggle',function(){det.open?open.add(j.id):open.delete(j.id)});
+  var grid=el('div',null,{'class':'skills'});
+  if(!state.people.length)grid.appendChild(el('p','Add people first.'));
+  state.people.forEach(function(p){
+   var v=state.skills[p.id+'|'+j.id];
+   var sel=el('select',null,{'data-k':'k:'+p.id+':'+j.id,'aria-label':p.name+', '+j.name});
+   ['none','learning','can'].forEach(function(k){sel.appendChild(el('option',SKILL[k],{value:k}))});
+   sel.value=v?v.s:'none';
+   sel.addEventListener('change',function(){setSkill(p.id,j.id,sel.value)});
+   add(grid,add(el('label',p.name),v&&v.ex?el('span','example',{'class':'tag'}):null,sel));
+  });
+  add(det,grid);
+  add(card,det,add(el('div',null,{'class':'row'}),
+   btn('Edit','je:'+j.id,'Edit '+j.name,function(){startJ(j.id)}),
+   btn('Delete','jd:'+j.id,'Delete '+j.name,function(){act(function(){del('jobs',j.id,i)})})));
+  box.appendChild(card);
+ });
+}
+function renderStatus(){
+ var n=$('status');
+ if(!status){n.hidden=true;return}
+ $('msg').textContent=status.msg;
+ $('undo').hidden=!undo.length;
+ n.hidden=false;
+ var slot=status.slot;
+ if(slot&&slot.list){var list=$(slot.list);list.insertBefore(n,list.children[slot.at]||null)}
+ else{var t=root.querySelector('[data-slot="'+((slot&&slot.name)||'top')+'"]');
+  if(t)t.appendChild(n);else $('app').insertBefore(n,$('app').firstChild)}
+}
+function render(){
+ var k=document.activeElement&&document.activeElement.getAttribute&&document.activeElement.getAttribute('data-k');
+ $('app').appendChild($('status'));
+ $('bad').hidden=badRaw===null;$('app').hidden=badRaw!==null;
+ if(badRaw!==null)return;
+ if(editP&&!state.people.some(function(p){return p.id===editP.id}))resetP();
+ if(editJ&&!state.jobs.some(function(p){return p.id===editJ.id}))resetJ();
+ $('demo').hidden=!hasEx();
+ renderWho();renderTeach();renderOnly();renderPeople();renderJobs();renderStatus();
+ if(k){var f=root.querySelector('[data-k="'+k+'"]');if(f)f.focus({preventScroll:true})}
+}
+
+/* ---------- actions ---------- */
+function setSkill(pid,jid,v){
+ var p=state.people.find(function(x){return x.id===pid}),j=state.jobs.find(function(x){return x.id===jid});
+ if(!p||!j)return;
+ if(skill(state,p,j)===v)return;
+ var msg=p.name+', '+j.name+': '+SKILL[v]+'.',i=state.jobs.indexOf(j);
+ var ok=commit(function(){
+  var a=state.people.find(function(x){return x.id===pid}),b=state.jobs.find(function(x){return x.id===jid});
+  a.ex=false;b.ex=false;
+  if(v==='none')delete state.skills[pid+'|'+jid];else state.skills[pid+'|'+jid]={s:v,ex:false};
+ },msg,{list:'jobs',at:i});
+ if(!ok)render();
+}
+function del(kind,id,at){
+ var x=state[kind].find(function(y){return y.id===id});if(!x)return;
+ var i=kind==='people'?0:1,c=0,l=0;
+ var keys=Object.keys(state.skills).filter(function(k){return k.split('|')[i]===id});
+ keys.forEach(function(k){state.skills[k].s==='can'?c++:l++});
+ var msg='Deleted '+x.name+'. Also removed '+plural(c+l,'skill mark')+' ('+c+' Can do alone, '+l+' Learning)'+
+  (kind==='jobs'?', with its how-to and "where things are" line.':'.');
+ if(commit(function(){
+  state[kind]=state[kind].filter(function(y){return y.id!==id});
+  keys.forEach(function(k){delete state.skills[k]});
+ },msg,{list:kind,at:at}))$('undo').focus({preventScroll:true});
+}
+function dayBoxes(id){
+ DAYS.forEach(function(d,i){var c=el('input',null,{type:'checkbox',value:i});add($(id),add(el('label',null,{'class':'ck'}),c,el('span',d)))});
+}
+function getDays(id){return Array.from($(id).querySelectorAll('input')).map(function(c){return c.checked})}
+function setDays(id,days){$(id).querySelectorAll('input').forEach(function(c,i){c.checked=!!days[i]})}
+function resetP(){editP=null;$('pform').reset();$('perr').textContent='';$('ptitle').textContent='Add a person';$('psave').textContent='Add person';$('pcancel').hidden=true}
+function resetJ(){editJ=null;$('jform').reset();$('jerr').textContent='';$('jtitle').textContent='Add a job';$('jsave').textContent='Add job';$('jcancel').hidden=true}
+function startP(id){
+ var p=state.people.find(function(x){return x.id===id});if(!p)return;
+ resetP();editP={id:id,was:fields(p)};
+ $('pname').value=p.name;setDays('pdays',p.days);
+ $('ptitle').textContent='Edit '+p.name;$('psave').textContent='Save person';$('pcancel').hidden=false;$('pname').focus();
+}
+function startJ(id){
+ var j=state.jobs.find(function(x){return x.id===id});if(!j)return;
+ resetJ();editJ={id:id,was:fields(j)};
+ $('jname').value=j.name;setDays('jdays',j.days);$('jlevel').value=j.level;$('jhow').value=j.howto;$('jwhere').value=j.where;
+ $('jtitle').textContent='Edit '+j.name;$('jsave').textContent='Save job';$('jcancel').hidden=false;$('jname').focus();
+}
+function nameError(list,name,max,id,what){
+ if(!name)return'Type a name.';
+ if(len(name)>max)return'The name can be '+max+' characters at most. This one is '+len(name)+'.';
+ if(list.some(function(x){return x.id!==id&&fold(x.name)===fold(name)}))return'There is already a '+what+' called '+name+'.';
+ return'';
+}
+$('pform').addEventListener('submit',function(e){e.preventDefault();act(function(){
+ if(stale())return;
+ var err=$('perr'),name=oneLine($('pname').value),days=getDays('pdays'),id=editP&&editP.id;
+ var cur=id&&state.people.find(function(x){return x.id===id});
+ var m=nameError(state.people,name,30,id,'person');
+ if(!m&&!id&&state.people.length>=15)m='You already have 15 people, which is the limit.';
+ if(!m&&id&&(!cur||fields(cur)!==editP.was))m='This person changed since you pressed Edit. Press Cancel, then Edit again.';
+ err.textContent=m;if(m)return;
+ var at=id?state.people.indexOf(cur):state.people.length;
+ if(id&&cur.name===name&&String(cur.days)===String(days)){resetP();status={msg:'Nothing changed.',slot:{name:'people'}};undoHide();return}
+ resetP();
+ commit(function(){
+  if(id){var p=state.people.find(function(x){return x.id===id});p.name=name;p.days=days;p.ex=false}
+  else state.people.push({id:newId('p'),name:name,days:days,ex:false});
+ },(id?'Saved ':'Added ')+name+'.',{list:'people',at:at+1});
+})});
+function undoHide(){renderStatus();$('undo').hidden=true}
+$('jform').addEventListener('submit',function(e){e.preventDefault();act(function(){
+ if(stale())return;
+ var err=$('jerr'),name=oneLine($('jname').value),days=getDays('jdays'),level=$('jlevel').value,how=lines($('jhow').value),where=oneLine($('jwhere').value),id=editJ&&editJ.id;
+ var cur=id&&state.jobs.find(function(x){return x.id===id});
+ var m=nameError(state.jobs,name,60,id,'job');
+ if(!m&&days.indexOf(true)<0)m='Tick at least one day.';
+ if(!m&&len(how)>2000)m='The how-to can be 2000 characters at most. This one is '+len(how)+'.';
+ if(!m&&len(where)>120)m='"Where things are" can be 120 characters at most. This one is '+len(where)+'.';
+ if(!m&&!id&&state.jobs.length>=60)m='You already have 60 jobs, which is the limit.';
+ if(!m&&id&&(!cur||fields(cur)!==editJ.was))m='This job changed since you pressed Edit. Press Cancel, then Edit again.';
+ err.textContent=m;if(m)return;
+ var at=id?state.jobs.indexOf(cur):state.jobs.length;
+ if(id&&cur.name===name&&String(cur.days)===String(days)&&cur.level===level&&cur.howto===how&&cur.where===where){resetJ();status={msg:'Nothing changed.',slot:{name:'jobs'}};undoHide();return}
+ resetJ();
+ commit(function(){
+  var f={name:name,days:days,level:level,howto:how,where:where,ex:false};
+  if(id)Object.assign(state.jobs.find(function(x){return x.id===id}),f);
+  else state.jobs.push(Object.assign({id:newId('j')},f));
+ },(id?'Saved ':'Added ')+name+'.',{list:'jobs',at:at+1});
+})});
+$('pcancel').addEventListener('click',resetP);
+$('jcancel').addEventListener('click',resetJ);
+$('undo').addEventListener('click',function(){act(function(){
+ if(stale()||!undo.length)return;
+ var u=undo.pop();state=clean(JSON.parse(u.before));resetP();resetJ();
+ save();status={msg:'Undone: '+u.label+(undo.length?' ('+plural(undo.length,'more change')+' can be undone.)':''),slot:status&&status.slot};render();
+})});
+$('clear').addEventListener('click',function(){act(function(){
+ var np=state.people.filter(function(x){return x.ex}).length,nj=state.jobs.filter(function(x){return x.ex}).length;
+ var gone={};state.people.concat(state.jobs).forEach(function(x){if(x.ex)gone[x.id]=1});
+ var keys=Object.keys(state.skills).filter(function(k){var a=k.split('|');return state.skills[k].ex||gone[a[0]]||gone[a[1]]});
+ resetP();resetJ();
+ commit(function(){
+  state.people=state.people.filter(function(x){return!x.ex});
+  state.jobs=state.jobs.filter(function(x){return!x.ex});
+  keys.forEach(function(k){delete state.skills[k]});
+ },'Cleared example data: '+np+(np===1?' person':' people')+', '+plural(nj,'job')+' and '+plural(keys.length,'skill mark')+'.',null);
+})});
+function download(name,text){
+ var a=el('a',null,{download:name});a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));
+ document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},1000);
+}
+$('export').addEventListener('click',function(){download(APP+'-'+today()+'.json',JSON.stringify(state,null,1))});
+$('baddl').addEventListener('click',function(){download(APP+'-unreadable.txt',badRaw)});
+$('badreset').addEventListener('click',function(){act(function(){
+ if(stale())return;
+ if(!ask('Erase the unreadable data and start over? Download it first if you want to keep it.'))return;
+ try{localStorage.removeItem(KEY)}catch(e){}
+ outBy.clear();undo=[];status=null;load();render();
+})});
+$('import').addEventListener('change',function(){
+ var input=this,f=input.files[0];if(!f)return;
+ var err=$('ierr');err.textContent='';
+ var fail=function(m){err.textContent=m+' Nothing was changed.';input.value=''};
+ if(f.size>3000000)return fail('That file is too big.');
+ var r=new FileReader();
+ r.onerror=function(){fail('The file could not be read.')};
+ r.onload=function(){
+  var next;
+  try{next=clean(JSON.parse(r.result))}
+  catch(e){return fail(e instanceof SyntaxError?'That is not a JSON file.':e.message)}
+  input.value='';
+  lockUntil=0;
+  act(function(){
+   if(stale())return;
+   if(!ask('Replace what is here ('+state.people.length+' people, '+state.jobs.length+' jobs) with the file ('+next.people.length+' people, '+next.jobs.length+' jobs)? You can undo this.'))return;
+   resetP();resetJ();
+   commit(function(){state=next;outBy.clear()},'Imported the file: '+next.people.length+' people, '+next.jobs.length+' jobs.',{name:'data'});
+  });
+ };
+ r.readAsText(f);
+});
+
+/* ---------- cover sheet ---------- */
+var sheet=el('div',null,{'class':'odk-print',id:'odk-sheet'});
+document.body.appendChild(sheet);
+function buildSheet(){
+ sheet.textContent='';
+ var d=parseDate(date);if(!d||badRaw!==null)return false;
+ var a=analyze(state,d.w,outSet());
+ add(sheet,el('h2','Cover sheet: '+d.label),el('p','Out: '+(a.out.length?names(a.out):'nobody ticked')),
+  el('p','Not scheduled: '+(a.off.length?names(a.off):'nobody')),el('p','Here: '+(a.here.length?names(a.here):'nobody')),
+  hasEx()?el('p','Includes example data.'):null);
+ function block(title,rows,say){
+  sheet.appendChild(el('h3',title+' ('+rows.length+')'));
+  if(!rows.length)sheet.appendChild(el('p','None.'));
+  rows.forEach(function(r){
+   add(sheet,el('h4',r.job.name+' ('+LEVEL[r.job.level]+')'));
+   say(r).forEach(function(t){sheet.appendChild(el('p',t))});
+   add(sheet,el('p','Steps:'),el('p',r.job.howto||'No steps written yet',{'class':'steps'}),el('p','Where things are: '+(r.job.where||'Not written yet')));
+  });
+ }
+ block('Nobody here can do',a.none,detail);
+ block('One person here can do',a.one,function(r){return['Only '+r.who.name+'.']});
+ return true;
+}
+window.addEventListener('beforeprint',function(){if(buildSheet())document.body.classList.add('odk-printing')});
+window.addEventListener('afterprint',function(){document.body.classList.remove('odk-printing')});
+$('print').addEventListener('click',function(){if(buildSheet()){document.body.classList.add('odk-printing');window.print()}});
+
+/* ---------- date, tabs, start ---------- */
+function onDate(){var v=$('date').value;if(v===date)return;date=v;picked=v!==today();renderWho()}
+$('date').addEventListener('input',onDate);
+$('date').addEventListener('change',onDate);
+function rollover(){var t=today();if(!picked&&date!==t){date=t;$('date').value=t;if(badRaw===null)renderWho()}}
+setInterval(rollover,20000);
+document.addEventListener('visibilitychange',rollover);
+window.addEventListener('focus',rollover);
+window.addEventListener('storage',function(e){
+ if(e.key!==KEY&&e.key!==null)return;
+ if(readRaw()!==lastRaw)reloadOther();
+});
+$('pname').setAttribute('data-k','pname');
+dayBoxes('pdays');dayBoxes('jdays');
+load();
+$('date').value=date;
+render();
+})();
+</script>

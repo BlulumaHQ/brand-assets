@@ -10,7 +10,9 @@
 #bb button,#bb .btn{font:700 16px/1.2 Karla,Verdana,sans-serif;min-height:48px;padding:10px 16px;border:2px solid var(--a);background:transparent;color:var(--a);border-radius:10px;cursor:pointer}
 #bb button.fill{background:var(--a);color:var(--g)}
 #bb button.plain{border-color:transparent;text-decoration:underline;padding:10px 8px}
-#bb :focus-visible{outline:3px solid #9A4E00;outline-offset:2px}
+#bb :focus-visible{outline:4px solid var(--a);outline-offset:3px}
+#bb .bar :focus-visible,#bb .slot.given :focus-visible,#bb nav button[aria-current=page]:focus-visible{outline-color:#9A4E00}
+#bb .slot.given :focus-visible{outline-color:#fff}
 #bb .who{display:flex;gap:0;align-items:center;flex-wrap:wrap}
 #bb .who span{margin-right:10px;font-weight:700}
 #bb .who button{border-radius:0;min-width:92px;overflow-wrap:anywhere}
@@ -63,19 +65,25 @@
 #bb table{width:100%;border-collapse:collapse;font-size:15px;margin-top:8px}
 #bb th,#bb td{text-align:left;padding:6px 8px 6px 0;border-bottom:1px solid var(--l);vertical-align:top;overflow-wrap:anywhere}
 #bb th{overflow-wrap:normal}
+#bb .page{margin-top:22px}
+#bb .page h2{margin:0}
+#bb .meta{font-size:14px;margin:6px 0 0;max-width:none}
+#bb table.grid{font-size:13px;line-height:1.25}
+#bb table.grid th,#bb table.grid td{border:1px solid var(--l);padding:2px 4px}
+#bb table.grid tbody th{white-space:nowrap}
 #bb .scroll{overflow-x:auto}
 #bb .sheet h2{font-size:28px;margin:22px 0 4px}
 #bb .sheet h3{margin:14px 0 4px;font-size:19px}
 #bb dialog{border:3px solid var(--a);border-radius:14px;background:var(--g);color:var(--a);padding:20px;max-width:420px;width:calc(100% - 32px)}
 #bb dialog::backdrop{background:rgba(40,12,32,.6)}
 #bb dialog h2{font-size:28px}
-#bb .toast{position:fixed;left:12px;right:12px;bottom:12px;max-width:520px;margin:0 auto;background:var(--a);color:var(--g);border-radius:12px;padding:8px 8px 8px 16px;display:none;align-items:center;justify-content:space-between;gap:10px;z-index:5;border:2px solid var(--g)}
-#bb .toast button{border-color:var(--g);color:var(--g)}
-#bb .toast.on{display:flex}
+#bb #msg{min-height:26px;font-weight:700;margin:-8px 0 8px}
 #bb form[data-signup]{margin-top:30px;border-top:2px solid var(--a);padding-top:14px;max-width:520px}
 #bb .consent{display:flex;gap:10px;align-items:flex-start;font-weight:400}
 #bb .hp{position:absolute;left:-9999px}
 @media(max-width:760px){
+#bb nav button{flex:1 1 auto;padding:10px 4px;font-size:15px}
+#bb nav{gap:2px}
 #bb .pair{grid-template-columns:1fr}
 #bb .dog,#bb .dog:first-child,#bb .dog:last-child{padding:0;border:0}
 #bb .dog+.dog{border-top:8px solid var(--a);padding-top:16px;margin-top:8px}
@@ -86,7 +94,17 @@
 #bb .times{grid-template-columns:1fr 1fr}
 }
 @media(min-width:761px){#bb .jump{display:none}}
+@page{size:letter;margin:9mm}
 @media print{
+#bb .page{margin:0;break-inside:avoid}
+#bb .page+.page{break-before:page}
+#bb .sheet h2{font-size:18pt;margin:0}
+#bb .sheet h3{font-size:11pt;margin:6px 0 0}
+#bb .meta{font-size:8pt;margin:3px 0 0}
+#bb table.grid{font-size:7.5pt;line-height:1.15;margin-top:4px}
+#bb table.grid th,#bb table.grid td{padding:1px 3px;border-color:#999}
+#bb .scroll{overflow:visible}
+body{margin:0}
 body *{visibility:hidden}
 #bb{background:#fff;min-height:0;padding:0}
 #bb .sheet,#bb .sheet *{visibility:visible}
@@ -102,6 +120,7 @@ body *{visibility:hidden}
 <div id="warn" class="err" role="alert"></div>
 <div id="demo"></div>
 <nav aria-label="Sections"><button data-v="log">Log</button><button data-v="meds">Medicines</button><button data-v="sheet">Vet sheet</button><button data-v="data">Backup</button></nav>
+<div id="msg" role="status" aria-live="polite"></div>
 <main id="view"></main>
 <p class="rule">Bothbowls only writes down what you tap. It never suggests a dose, a make-up dose, whether medicines can go together, or what is wrong with your dog. For any of that, call your vet.</p>
 <form data-signup data-ok="Thanks. We got your note.">
@@ -113,50 +132,57 @@ body *{visibility:hidden}
 <div class="row"><button class="fill" type="submit">Send</button></div>
 </form>
 </div>
-<div class="toast" id="toast" role="status" aria-live="polite"><span></span><button type="button">Undo</button></div>
 <dialog id="dlg" aria-labelledby="dt"></dialog>
 </div>
 <script>
 (function(){
-var KEY='bothbowls.v1',$=function(i){return document.getElementById(i)},root=$('bb');
-var S,view='log',dayOff=0,editing=null,toastT,lastId=null,saveBroken=false,seq=0;
+var KEY='bothbowls.v2',$=function(i){return document.getElementById(i)},root=$('bb');
+var S,view='log',dayOff=0,editing=null,saveBroken=false,seq=0,shownDay=null,flash='';
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function uid(){return Date.now().toString(36)+(seq++).toString(36)+Math.random().toString(36).slice(2,6)}
 function pad(n){return (n<10?'0':'')+n}
 function iso(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
-function parseDay(s){var m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');if(!m)return null;var y=+m[1],d=new Date(y,m[2]-1,+m[3],12);return d.getMonth()===m[2]-1&&d.getDate()===+m[3]?d:null}
+function parseDay(s){var m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');if(!m)return null;var y=+m[1],d=new Date(y,m[2]-1,+m[3],12);return y>=2000&&y<=2100&&d.getMonth()===m[2]-1&&d.getDate()===+m[3]?d:null}
 function addDays(d,n){return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n,12)}
+function at(date,t){return new Date(+date.slice(0,4),date.slice(5,7)-1,+date.slice(8),+t.slice(0,2),+t.slice(3)).getTime()}
 var MO='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' '),WD='Sun Mon Tue Wed Thu Fri Sat'.split(' ');
 function niceDay(d,year){return WD[d.getDay()]+', '+MO[d.getMonth()]+' '+d.getDate()+(year||d.getFullYear()!==new Date().getFullYear()?', '+d.getFullYear():'')}
 function t12(h,m){return ((h%12)||12)+':'+pad(m)+' '+(h<12?'AM':'PM')}
 function slotText(s){return t12(+s.slice(0,2),+s.slice(3))}
 function clock(ms){var d=new Date(ms);return t12(d.getHours(),d.getMinutes())}
+function shortClock(ms){return clock(ms).replace(' AM','a').replace(' PM','p')}
 function num(n){return String(Math.round(n*100)/100)}
 function okTime(t){return /^([01]\d|2[0-3]):[0-5]\d$/.test(t)}
+function norm(s){return s.trim().toLowerCase().replace(/\s+/g,' ')}
+var FOOD={with:'With food',without:'Without food',either:'With or without food'};
 
-function blank(){return {v:1,demo:false,people:['Person 1','Person 2'],me:0,dogs:[{id:'d1',name:'Dog 1',meds:[]},{id:'d2',name:'Dog 2',meds:[]}],log:[],notes:[]}}
+/* ---------- data ---------- */
+function blank(){return {v:2,demo:false,people:['Person 1','Person 2'],me:0,dogs:[{id:'d1',name:'Dog 1',meds:[]},{id:'d2',name:'Dog 2',meds:[]}],log:[],notes:[]}}
 function demo(){
- var now=new Date(),s=blank(),td=iso(now);s.demo=true;s.people=['Sam','Alex'];
- function med(id,name,amount,times,food,per,left){return {id:id,name:name,amount:amount,times:times,food:food,per:per,left:left,stamp:'demo',since:iso(addDays(now,-20))}}
+ var now=new Date(),s=blank();s.demo=true;s.people=['Sam','Alex'];
+ var from=addDays(now,-20);from.setHours(0,0,0,0);
+ function med(id,name,amount,times,food,per,left){return {id:id,name:name,amount:amount,food:food,per:per,count:{n:left,at:now.getTime()},removed:false,sched:[{set:from.getTime(),times:times}]}}
  s.dogs[0].name='Biscuit';s.dogs[0].meds=[med('m1','Morning tablet','1 tablet (demo label)',['07:30'],'with',1,9),med('m2','Joint chew','1 chew (demo label)',['07:30','19:30'],'either',1,22)];
  s.dogs[1].name='Moose';s.dogs[1].meds=[med('m3','Evening tablet','half a tablet (demo label)',['19:00'],'with',0.5,6),med('m4','Joint chew','1 chew (demo label)',['07:30'],'either',1,14)];
- for(var k=20;k>=0;k--){var day=addDays(now,-k);s.dogs.forEach(function(g){g.meds.forEach(function(m){m.times.forEach(function(t,i){
-  var at=new Date(day.getFullYear(),day.getMonth(),day.getDate(),+t.slice(0,2),+t.slice(3)+12).getTime();
-  if(k===0&&(at>now.getTime()||m.id==='m4'))return;
+ for(var k=20;k>=0;k--){var day=iso(addDays(now,-k));s.dogs.forEach(function(g){g.meds.forEach(function(m){m.sched[0].times.forEach(function(t,i){
+  var when=at(day,t)+12*6e4;
+  if(k===0&&(when>now.getTime()||m.id==='m4'))return;
+  if(m.id==='m2'&&k===3&&i===1)return;
   var skip=(m.id==='m2'&&k===6&&i===1)||(m.id==='m3'&&k===11);
-  s.log.push({id:uid(),dog:g.id,med:m.id,name:m.name,date:iso(day),slot:t,status:skip?'skipped':'given',by:(k+i)%2?'Alex':'Sam',at:at,used:0,stamp:''});
+  s.log.push({id:uid(),dog:g.id,med:m.id,name:m.name,date:day,slot:t,status:skip?'skipped':'given',by:(k+i)%2?'Alex':'Sam',at:when,used:skip?0:m.per});
  })})})}
  s.notes.push({id:uid(),dog:'d1',date:iso(addDays(now,-6)),text:'Ate little at dinner',by:'Alex'},{id:uid(),dog:'d2',date:iso(addDays(now,-2)),text:'Slow on the back steps',by:'Sam'});
  return s;
 }
 function str(x,n){return typeof x==='string'&&x.length<=n}
+function fin(x){return typeof x==='number'&&isFinite(x)}
 function validate(o){
- if(!o||o.v!==1||!Array.isArray(o.dogs)||o.dogs.length!==2||!Array.isArray(o.log)||!Array.isArray(o.notes)||!Array.isArray(o.people)||o.people.length!==2)return false;
+ if(!o||o.v!==2||!Array.isArray(o.dogs)||o.dogs.length!==2||!Array.isArray(o.log)||!Array.isArray(o.notes)||!Array.isArray(o.people)||o.people.length!==2)return false;
  if(!o.people.every(function(p){return str(p,30)&&p})||(o.me!==0&&o.me!==1))return false;
  var ids=/^[A-Za-z0-9]{1,40}$/;
- return o.dogs.every(function(g){return g&&ids.test(g.id)&&str(g.name,30)&&Array.isArray(g.meds)&&g.meds.length<=20&&g.meds.every(function(m){
-   return m&&ids.test(m.id)&&str(m.name,60)&&m.name&&str(m.amount,120)&&Array.isArray(m.times)&&m.times.length>=1&&m.times.length<=4&&m.times.every(okTime)&&['with','without','either'].indexOf(m.food)>=0&&typeof m.per==='number'&&m.per>0&&m.per<=20&&(m.left===null||(typeof m.left==='number'&&m.left>=0&&m.left<=10000))&&!!parseDay(m.since)&&str(m.stamp,60)})})
- &&o.log.every(function(e){return e&&ids.test(e.id)&&ids.test(e.dog)&&ids.test(e.med)&&str(e.name,60)&&!!parseDay(e.date)&&okTime(e.slot)&&(e.status==='given'||e.status==='skipped')&&str(e.by,30)&&typeof e.at==='number'&&isFinite(e.at)&&typeof e.used==='number'&&e.used>=0&&e.used<=20&&str(e.stamp,60)})
+ return o.dogs.every(function(g){return g&&ids.test(g.id)&&str(g.name,30)&&Array.isArray(g.meds)&&g.meds.length<=200&&g.meds.every(function(m){
+   return m&&ids.test(m.id)&&str(m.name,60)&&m.name&&str(m.amount,120)&&['with','without','either'].indexOf(m.food)>=0&&fin(m.per)&&m.per>0&&m.per<=20&&typeof m.removed==='boolean'&&(m.count===null||(m.count&&fin(m.count.n)&&m.count.n>=0&&m.count.n<=10000&&fin(m.count.at)))&&Array.isArray(m.sched)&&m.sched.length>=1&&m.sched.every(function(v){return v&&fin(v.set)&&Array.isArray(v.times)&&v.times.length<=4&&v.times.every(okTime)})&&(m.removed||m.sched[m.sched.length-1].times.length>=1)})})
+ &&o.log.every(function(e){return e&&ids.test(e.id)&&ids.test(e.dog)&&ids.test(e.med)&&str(e.name,60)&&!!parseDay(e.date)&&okTime(e.slot)&&(e.status==='given'||e.status==='skipped')&&str(e.by,30)&&fin(e.at)&&fin(e.used)&&e.used>=0&&e.used<=20})
  &&o.notes.every(function(n){return n&&ids.test(n.id)&&ids.test(n.dog)&&!!parseDay(n.date)&&str(n.text,300)&&str(n.by,30)});
 }
 function load(){
@@ -169,49 +195,92 @@ function load(){
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));saveBroken=false}catch(e){saveBroken=true}if(saveBroken)$('warn').textContent='This browser is not saving. Anything you log will be lost when you close the page. Turn off private browsing, then try again.'}
 function dogById(i){return S.dogs[0].id===i?S.dogs[0]:S.dogs[1]}
 function medById(g,i){return g.meds.filter(function(m){return m.id===i})[0]}
-function entries(mid,date,slot){return S.log.filter(function(e){return e.med===mid&&e.date===date&&e.slot===slot}).sort(function(a,b){return a.at-b.at})}
-
-function runout(m){
- if(m.left===null)return 'Not counting pills for this one.';
- var now=new Date(),td=iso(now),times=m.times.slice().sort(),open=times.filter(function(t){return !entries(m.id,td,t).length});
- var doses=Math.floor(m.left/m.per+1e-9),short,slot,k;
- if(doses<open.length){short=addDays(now,0);slot=open[doses]}
- else{k=doses-open.length;var days=1+Math.floor(k/times.length);if(days>3650)return num(m.left)+' left. Enough for more than 10 years on this schedule.';short=addDays(now,days);slot=times[k%times.length]}
- return num(m.left)+' left, '+num(m.per)+' each time. First time you will be short: '+(iso(short)===td?'today':niceDay(short))+' at '+slotText(slot)+'.';
+function active(g){return g.meds.filter(function(m){return !m.removed})}
+function curTimes(m){return m.sched[m.sched.length-1].times.slice().sort()}
+/* a removed medicine with the same name still counts as this medicine */
+function idsFor(g,m){return g.meds.filter(function(x){return x.id===m.id||(x.removed&&norm(x.name)===norm(m.name))}).map(function(x){return x.id})}
+function dayEntries(g,m,date){var ids=idsFor(g,m);return S.log.filter(function(e){return e.dog===g.id&&e.date===date&&ids.indexOf(e.med)>=0}).sort(function(a,b){return a.at-b.at})}
+/* times that were on the list on a day, under the schedule valid at that moment */
+function expected(m,date){
+ var out=[];m.sched.forEach(function(v,i){var next=m.sched[i+1];v.times.forEach(function(t){var T=at(date,t);if(T>=v.set&&(!next||T<next.set)&&out.indexOf(t)<0)out.push(t)})});
+ return out.sort();
 }
-function bowl(full){return '<svg viewBox="0 30 50 39" aria-hidden="true">'+(full?'<path d="M9 45C11 25 37 25 39 45Z"/>':'')+'<path fill-rule="evenodd" d="M2 46C2 40 12 36 25 36S48 40 48 46L45 58C44 64 35 67 25 67S6 64 5 58ZM8 45.5C8 49 15 52 25 52S42 49 42 45.5S35 40.5 25 40.5S8 42 8 45.5Z"/></svg>'}
-function viewDay(){return addDays(new Date(),dayOff)}
+function daySlots(m,date){
+ if(date===iso(new Date()))return curTimes(m);
+ var x=expected(m,date);
+ return x.length||at(date,'23:59')>=m.sched[0].set?x:m.sched[0].times.slice().sort();
+}
+/* given entries of that day that sit on no current time, e.g. logged before the times were changed */
+function orphans(g,m,date){var sl=daySlots(m,date);return dayEntries(g,m,date).filter(function(e){return sl.indexOf(e.slot)<0})}
+function leftNow(g,m){
+ if(!m.count)return null;
+ var ids=idsFor(g,m),n=m.count.n;
+ S.log.forEach(function(e){if(e.dog===g.id&&ids.indexOf(e.med)>=0&&e.status==='given'&&at(e.date,e.slot)>m.count.at&&e.at>=m.count.at)n-=e.used});
+ return Math.max(0,Math.round(n*100)/100);
+}
+/* only times still to come use up the pills that are in the bottle now */
+function shortAt(g,m){
+ var left=leftNow(g,m),now=Math.floor(Date.now()/6e4)*6e4,times=curTimes(m),day=new Date(),doses=Math.floor(left/m.per+1e-9);
+ if(!times.length)return null;
+ if(doses>3650*times.length)return 'far';
+ for(var i=0;i<20000;i++){
+  var date=iso(addDays(day,i)),es=dayEntries(g,m,date);
+  for(var j=0;j<times.length;j++){
+   var t=times[j];if(at(date,t)<now||es.some(function(e){return e.slot===t}))continue;
+   if(doses<1)return {date:date,slot:t};
+   doses--;
+  }
+ }
+ return 'far';
+}
+function runout(g,m){
+ if(!m.count)return 'Not counting pills for this one.';
+ var s=shortAt(g,m),head=num(leftNow(g,m))+' left, '+num(m.per)+' each time. ';
+ var tail=' Counted '+niceDay(new Date(m.count.at))+'.';
+ if(s==='far'||!s)return head+'Enough for more than 10 years on this schedule.'+tail;
+ return head+'First time you will be short: '+(s.date===iso(new Date())?'today':niceDay(parseDay(s.date)))+' at '+slotText(s.slot)+'.'+tail;
+}
 
+/* ---------- log view ---------- */
+function bowl(full){return '<svg viewBox="0 30 50 39" aria-hidden="true">'+(full?'<path d="M9 45C11 25 37 25 39 45Z"/>':'')+'<path fill-rule="evenodd" d="M2 46C2 40 12 36 25 36S48 40 48 46L45 58C44 64 35 67 25 67S6 64 5 58ZM8 45.5C8 49 15 52 25 52S42 49 42 45.5S35 40.5 25 40.5S8 42 8 45.5Z"/></svg>'}
+function viewDate(){return iso(addDays(new Date(),dayOff))}
+function when(e){return iso(new Date(e.at))===e.date?clock(e.at):clock(e.at)+' on '+niceDay(new Date(e.at))}
+function dayWord(){return dayOff?'yesterday':'today'}
+function saved(id){return flash===id?'<p class="miss"><b>Saved.</b> Tap Undo if that was a slip.</p>':''}
 function slotHtml(g,m,t,date){
- var es=entries(m.id,date,t),e=es[es.length-1],now=new Date(),cls='slot',st,acts,miss='';
- var due=parseDay(date);due.setHours(+t.slice(0,2),+t.slice(3),0,0);
+ var es=dayEntries(g,m,date).filter(function(e){return e.slot===t}),e=es[es.length-1],now=Date.now(),cls='slot',st,acts,miss='';
  var k='data-d="'+g.id+'" data-m="'+m.id+'" data-t="'+t+'"',nm=esc(m.name)+' for '+esc(g.name)+', '+slotText(t);
+ var orph=orphans(g,m,date).filter(function(x){return x.status==='given'});
  if(e){
   cls+=' '+e.status;
-  var when=iso(new Date(e.at))===date?clock(e.at):clock(e.at)+' on '+niceDay(new Date(e.at));
-  st=(e.status==='given'?'Given ':'Skipped, noted ')+when+' by '+esc(e.by);
+  st=(e.status==='given'?'Given ':'Skipped, noted ')+when(e)+' by '+esc(e.by);
   if(es.length>1)st+='<br>'+es.length+' entries for this time';
   if(e.status==='skipped')miss='Ask your vet what to do about a missed dose.';
   acts='<button class="s" data-a="given" '+k+' aria-label="Given: '+nm+'">Given</button><button class="s" data-a="undo" data-id="'+e.id+'" aria-label="Undo: '+nm+'">Undo</button>';
  }else{
-  if(now-due>36e5){cls+=' open';st='Nothing logged';miss='Ask the other person first. If it was missed: Ask your vet what to do about a missed dose.'}
+  var due=at(date,t),o=orph[orph.length-1];
+  if(o){cls+=' open';st='Check first';miss='Already given '+dayWord()+' at '+clock(o.at)+' by '+esc(o.by)+' (old time '+slotText(o.slot)+').'}
+  else if(expected(m,date).indexOf(t)<0&&due<now){st='Before this time was on the list'}
+  else if(now-due>36e5){cls+=' open';st='Nothing logged';miss='Ask the other person first. If it was missed: Ask your vet what to do about a missed dose.'}
   else if(now>=due){cls+=' open';st='Due now'}
   else st='Later today';
   acts='<button class="g fill" data-a="given" '+k+' aria-label="Given: '+nm+'">Given</button><button class="s" data-a="skipped" '+k+' aria-label="Skipped: '+nm+'">Skipped</button>';
  }
- return '<div class="'+cls+'"><span class="t">'+slotText(t)+'</span><span class="st">'+st+'</span><div class="acts">'+acts+'</div>'+(miss?'<p class="miss">'+miss+'</p>':'')+'</div>';
+ return '<div class="'+cls+'"><span class="t">'+slotText(t)+'</span><span class="st">'+st+'</span><div class="acts">'+acts+'</div>'+(miss?'<p class="miss">'+miss+'</p>':'')+(e?saved(e.id):'')+'</div>';
 }
-function openCount(g,date){var n=0;g.meds.forEach(function(m){m.times.forEach(function(t){if(!entries(m.id,date,t).length)n++})});return n}
-var FOOD={with:'With food',without:'Without food',either:'With or without food'};
+function orphanHtml(g,m,e){
+ return '<div class="slot '+e.status+'"><span class="t">'+slotText(e.slot)+'</span><span class="st">'+(e.status==='given'?'Given ':'Skipped, noted ')+when(e)+' by '+esc(e.by)+'</span><div class="acts"><button class="s" data-a="undo" data-id="'+e.id+'" aria-label="Undo: '+esc(m.name)+' for '+esc(g.name)+', old time '+slotText(e.slot)+'">Undo</button></div><p class="miss">Old time, no longer on the list.</p>'+saved(e.id)+'</div>';
+}
+function openCount(g,date){var n=0;active(g).forEach(function(m){var es=dayEntries(g,m,date),extra=orphans(g,m,date).length;var k=daySlots(m,date).filter(function(t){return !es.some(function(e){return e.slot===t})}).length;n+=Math.max(0,k-extra)});return n}
 function renderLog(){
- var date=iso(viewDay()),h='<div class="day noprint"><button data-a="day" data-o="0" aria-pressed="'+(dayOff===0)+'">Today</button><button data-a="day" data-o="-1" aria-pressed="'+(dayOff===-1)+'">Yesterday</button></div>';
- h+='<div class="jump">'+S.dogs.map(function(g,i){var n=openCount(g,date);return '<button data-a="jump" data-i="'+i+'">'+esc(g.name)+': '+(!g.meds.length?'no medicines':n?n+' not logged':'all logged')+'</button>'}).join('')+'</div><div class="pair">';
+ var date=viewDate(),h='<div class="day noprint"><button data-a="day" data-o="0" aria-pressed="'+(dayOff===0)+'">Today</button><button data-a="day" data-o="-1" aria-pressed="'+(dayOff===-1)+'">Yesterday</button></div>';
+ h+='<div class="jump">'+S.dogs.map(function(g,i){var n=openCount(g,date);return '<button data-a="jump" data-i="'+i+'">'+esc(g.name)+': '+(!active(g).length?'no medicines':n?n+' not logged':'all logged')+'</button>'}).join('')+'</div><div class="pair">';
  S.dogs.forEach(function(g,i){
-  var n=openCount(g,date);
-  h+='<section class="dog" id="dog'+i+'"><div class="dh">'+bowl(g.meds.length&&!n)+'<div><h2>'+esc(g.name)+'</h2><p>'+(!g.meds.length?'No medicines yet':n?n+(n===1?' time':' times')+' not logged'+(dayOff?' yesterday':' today'):'Everything '+(dayOff?'yesterday':'today')+' has an entry')+'</p></div></div>';
-  if(!g.meds.length)h+='<div class="med"><p>Add each medicine exactly as the vet label says.</p><button class="fill" data-a="addfor" data-d="'+g.id+'">Add a medicine</button></div>';
-  g.meds.forEach(function(m){
-   h+='<article class="med"><h3>'+esc(m.name)+'</h3><p class="lab">'+(m.amount?esc(m.amount)+'. ':'')+FOOD[m.food]+'.</p><p class="left">'+esc(runout(m))+'</p>'+m.times.slice().sort().map(function(t){return slotHtml(g,m,t,date)}).join('')+'</article>';
+  var n=openCount(g,date),meds=active(g);
+  h+='<section class="dog" id="dog'+i+'"><div class="dh">'+bowl(meds.length&&!n)+'<div><h2>'+esc(g.name)+'</h2><p>'+(!meds.length?'No medicines yet':n?n+(n===1?' time':' times')+' not logged '+dayWord():'Everything '+dayWord()+' has an entry')+'</p></div></div>';
+  if(!meds.length)h+='<div class="med"><p>Add each medicine exactly as the vet label says.</p><button class="fill" data-a="addfor" data-d="'+g.id+'">Add a medicine</button></div>';
+  meds.forEach(function(m){
+   h+='<article class="med"><h3>'+esc(m.name)+'</h3><p class="lab">'+(m.amount?esc(m.amount)+'. ':'')+FOOD[m.food]+'.</p><p class="left">'+esc(runout(g,m))+'</p>'+orphans(g,m,date).map(function(e){return orphanHtml(g,m,e)}).join('')+daySlots(m,date).map(function(t){return slotHtml(g,m,t,date)}).join('')+'</article>';
   });
   var ns=S.notes.filter(function(x){return x.dog===g.id&&x.date===date});
   h+='<form class="note" data-note="'+g.id+'" novalidate><label for="n'+g.id+'">Note about '+esc(g.name)+' for the vet</label>'+ns.map(function(x){return '<p>'+esc(x.text)+' <button type="button" class="plain" data-a="delnote" data-id="'+x.id+'">Remove</button></p>'}).join('')+
@@ -219,14 +288,16 @@ function renderLog(){
  });
  return h+'</div>';
 }
+
+/* ---------- medicines ---------- */
 function medForm(g,m){
- var x=m||{name:'',amount:'',times:['08:00'],food:'either',per:1,left:null};
+ var x=m?{name:m.name,amount:m.amount,times:curTimes(m),food:m.food,per:m.per,left:m.count?leftNow(g,m):''}:{name:'',amount:'',times:['08:00'],food:'either',per:1,left:''};
  return '<form class="edit" data-med="'+g.id+'" data-mid="'+(m?m.id:'')+'" novalidate><h3>'+(m?'Edit medicine':'New medicine for '+esc(g.name))+'</h3>'+
  '<label for="mn">Name on the label</label><input id="mn" name="name" maxlength="60" value="'+esc(x.name)+'">'+
  '<label for="ma">Amount, copied word for word from the label</label><input id="ma" name="amount" maxlength="120" value="'+esc(x.amount)+'">'+
  '<label>Times of day (up to 4)</label><div class="times">'+[0,1,2,3].map(function(i){return '<input type="time" name="t'+i+'" aria-label="Time '+(i+1)+'" value="'+(x.times[i]||'')+'">'}).join('')+'</div>'+
  '<label for="mf">Food</label><select id="mf" name="food">'+['with','without','either'].map(function(f){return '<option value="'+f+'"'+(x.food===f?' selected':'')+'>'+FOOD[f]+'</option>'}).join('')+'</select>'+
- '<div class="two"><div><label for="mp">Pills used each time, for counting</label><input id="mp" name="per" inputmode="decimal" value="'+x.per+'"></div><div><label for="ml">Pills left now (leave empty to skip counting)</label><input id="ml" name="left" inputmode="decimal" value="'+(x.left===null?'':x.left)+'"></div></div>'+
+ '<div class="two"><div><label for="mp">Pills used each time, for counting</label><input id="mp" name="per" inputmode="decimal" value="'+x.per+'"></div><div><label for="ml">Pills in the bottle right now (leave empty to skip counting)</label><input id="ml" name="left" inputmode="decimal" data-was="'+x.left+'" value="'+x.left+'"></div></div>'+
  '<p class="err" role="alert"></p><div class="row"><button class="fill" type="submit">Save medicine</button><button type="button" data-a="cancel">Cancel</button>'+(m?'<button type="button" class="plain" data-a="delmed" data-d="'+g.id+'" data-m="'+m.id+'">Remove this medicine</button>':'')+'</div></form>';
 }
 function renderMeds(){
@@ -235,90 +306,141 @@ function renderMeds(){
  '</div><p class="err" role="alert"></p><div class="row"><button type="submit">Save names</button></div></form><div class="pair" style="margin-top:20px">';
  S.dogs.forEach(function(g){
   h+='<section class="dog"><h2>'+esc(g.name)+'</h2>';
-  g.meds.forEach(function(m){
+  active(g).forEach(function(m){
    if(editing&&editing.m===m.id&&editing.d===g.id)h+=medForm(g,m);
-   else h+='<article class="med"><h3>'+esc(m.name)+'</h3><p class="lab">'+esc(m.amount)+(m.amount?'. ':'')+FOOD[m.food]+'. '+m.times.slice().sort().map(slotText).join(', ')+'.</p><p class="left">'+esc(runout(m))+'</p><button data-a="edit" data-d="'+g.id+'" data-m="'+m.id+'">Edit '+esc(m.name)+'</button></article>';
+   else h+='<article class="med"><h3>'+esc(m.name)+'</h3><p class="lab">'+esc(m.amount)+(m.amount?'. ':'')+FOOD[m.food]+'. '+curTimes(m).map(slotText).join(', ')+'.</p><p class="left">'+esc(runout(g,m))+'</p><button data-a="edit" data-d="'+g.id+'" data-m="'+m.id+'">Edit '+esc(m.name)+'</button></article>';
   });
   h+=editing&&editing.d===g.id&&!editing.m?medForm(g,null):'<div class="med"><button class="fill" data-a="addfor" data-d="'+g.id+'">Add a medicine</button></div>';
   h+='</section>';
  });
  return h+'</div>';
 }
-function renderSheet(){
- var now=new Date(),end=iso(now),startD=addDays(now,-29),start=iso(startD);
- var h='<div class="row noprint"><button class="fill" data-a="print">Print this sheet</button></div><div class="sheet"><h2>Medicine record, last 30 days</h2><p>'+niceDay(startD,true)+' to '+niceDay(now,true)+'. Written down by '+esc(S.people[0])+' and '+esc(S.people[1])+'.'+(S.demo?' <b>Demo data, not a real dog.</b>':'')+'</p>';
- S.dogs.forEach(function(g){
-  var log=S.log.filter(function(e){return e.dog===g.id&&e.date>=start&&e.date<=end});
-  var notes=S.notes.filter(function(e){return e.dog===g.id&&e.date>=start&&e.date<=end}).sort(function(a,b){return a.date<b.date?1:-1});
-  h+='<h2>'+esc(g.name)+'</h2>';
-  h+='<div class="scroll"><table><tr><th>Medicine on the list now</th><th>Given</th><th>Skipped</th><th>Times with no entry</th></tr>';
-  g.meds.forEach(function(m){
-   var from=m.since>start?m.since:start,none=0,d=parseDay(from);
-   while(iso(d)<end){m.times.forEach(function(t){if(!entries(m.id,iso(d),t).length)none++});d=addDays(d,1)}
-   var mine=log.filter(function(e){return e.med===m.id});
-   h+='<tr><td><b>'+esc(m.name)+'</b><br>'+esc(m.amount)+(m.amount?'. ':'')+FOOD[m.food]+'. '+m.times.slice().sort().map(slotText).join(', ')+'</td><td>'+mine.filter(function(e){return e.status==='given'}).length+'</td><td>'+mine.filter(function(e){return e.status==='skipped'}).length+'</td><td>'+none+(from>=end?' (counting starts '+niceDay(parseDay(from))+')':from>start?' (counted from '+niceDay(parseDay(from))+')':'')+'</td></tr>';
+
+/* ---------- vet sheet: one grid per dog, days down, times across ---------- */
+function sheetDog(g,days){
+ var today=iso(new Date()),now=Date.now(),cols=[],gaps=[];
+ g.meds.forEach(function(m){
+  var seen={};
+  days.forEach(function(d){expected(m,d).forEach(function(t){seen[t]=1})});
+  S.log.forEach(function(e){if(e.dog===g.id&&e.med===m.id&&days.indexOf(e.date)>=0)seen[e.slot]=1});
+  Object.keys(seen).sort().forEach(function(t){
+   var c=cols.filter(function(c){return norm(c.name)===norm(m.name)&&c.t===t})[0];
+   if(c)c.meds.push(m);else cols.push({name:m.name,t:t,meds:[m]});
   });
-  h+='</table></div><h3>Notes</h3>'+(notes.length?'<table>'+notes.map(function(n){return '<tr><td>'+niceDay(parseDay(n.date))+'</td><td>'+esc(n.text)+'</td><td>'+esc(n.by)+'</td></tr>'}).join('')+'</table>':'<p>No notes.</p>');
-  var sk=log.filter(function(e){return e.status==='skipped'}).length;
-  h+='<h3>Every entry ('+log.length+', '+sk+' skipped)</h3>'+(log.length?'<div class="scroll"><table><tr><th>Day</th><th>Time due</th><th>Medicine</th><th>What happened</th><th>Logged</th><th>By</th></tr>'+log.sort(function(a,b){return a.date===b.date?(a.slot<b.slot?1:-1):(a.date<b.date?1:-1)}).map(function(e){return '<tr><td>'+niceDay(parseDay(e.date))+'</td><td>'+slotText(e.slot)+'</td><td>'+esc(e.name)+'</td><td>'+(e.status==='given'?'Given':'<b>Skipped</b>')+'</td><td>'+clock(e.at)+(iso(new Date(e.at))!==e.date?' ('+niceDay(new Date(e.at))+')':'')+'</td><td>'+esc(e.by)+'</td></tr>'}).join('')+'</table></div>':'<p>Nothing logged in these 30 days.</p>');
  });
- return h+'</div>';
+ var tally=cols.map(function(){return {given:0,skipped:0,none:0}});
+ var rows=days.map(function(d){
+  /* an entry logged under an old time covers one unlogged time of the same medicine that day */
+  var spare={};
+  cols.forEach(function(c){var k=norm(c.name);if(k in spare)return;var exp=[];g.meds.forEach(function(m){if(norm(m.name)===k)exp=exp.concat(expected(m,d))});
+   spare[k]=S.log.filter(function(e){return e.dog===g.id&&e.date===d&&norm(e.name)===k&&exp.indexOf(e.slot)<0}).map(function(e){return e.slot})});
+  var cells=cols.map(function(c,i){
+   var ids=c.meds.map(function(m){return m.id});
+   var es=S.log.filter(function(e){return e.dog===g.id&&e.date===d&&e.slot===c.t&&ids.indexOf(e.med)>=0}).sort(function(a,b){return a.at-b.at});
+   if(es.length){es.forEach(function(e){tally[i][e.status]++});return es.map(function(e){return (e.status==='given'?'':'<b>SKIPPED</b> ')+shortClock(e.at)+(iso(new Date(e.at))!==d?' '+MO[new Date(e.at).getMonth()]+' '+new Date(e.at).getDate():'')+' '+esc(e.by)}).join(' + ')+(es.length>1?' <b>('+es.length+' entries)</b>':'')}
+   if(!c.meds.some(function(m){return expected(m,d).indexOf(c.t)>=0}))return '-';
+   var k=norm(c.name);
+   if(spare[k].length)return 'see '+slotText(spare[k].shift());
+   if(d===today)return at(d,c.t)>now?'later':'not yet';
+   tally[i].none++;gaps.push({d:d,text:c.name+' '+slotText(c.t)});return '<b>NO ENTRY</b>';
+  });
+  var dd=parseDay(d);
+  return '<tr><th>'+WD[dd.getDay()]+' '+MO[dd.getMonth()]+' '+dd.getDate()+'</th>'+cells.map(function(x){return '<td>'+x+'</td>'}).join('')+'</tr>';
+ });
+ var notes=S.notes.filter(function(n){return n.dog===g.id&&days.indexOf(n.date)>=0}).sort(function(a,b){return a.date<b.date?1:-1});
+ var h='<section class="page"><h2>'+esc(g.name)+'</h2><p class="meta">Medicine record, '+niceDay(parseDay(days[days.length-1]),true)+' to '+niceDay(parseDay(days[0]),true)+'. Written down by '+esc(S.people[0])+' and '+esc(S.people[1])+'.'+(S.demo?' <b>Demo data, not a real dog.</b>':'')+'</p>';
+ if(!cols.length)h+='<p>No medicines or entries in these 30 days.</p>';
+ else{
+  h+='<div class="scroll"><table class="grid"><thead><tr><th>Day</th>'+cols.map(function(c){return '<th>'+esc(c.name)+'<br>'+slotText(c.t)+'</th>'}).join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody><tfoot><tr><th>Given / skipped / no entry</th>'+tally.map(function(x){return '<td>'+x.given+' / '+x.skipped+' / '+x.none+'</td>'}).join('')+'</tr></tfoot></table></div>';
+  h+='<p class="meta">Each box shows when it was logged and by whom (a = AM, p = PM). - means that time was not on the list then. Today is never counted as no entry.</p>';
+  var by={};gaps.forEach(function(x){(by[x.d]=by[x.d]||[]).push(x.text)});
+  h+='<h3>Times with no entry</h3><p class="meta">'+(gaps.length?Object.keys(by).sort().reverse().map(function(d){return '<b>'+niceDay(parseDay(d))+':</b> '+esc(by[d].join(', '))}).join('; ')+'.':'None.')+'</p>';
+ }
+ h+='<h3>Notes</h3><p class="meta">'+(notes.length?notes.map(function(n){return '<b>'+niceDay(parseDay(n.date))+':</b> '+esc(n.text)+' ('+esc(n.by)+')'}).join('; '):'No notes.')+'</p>';
+ var on=active(g);
+ h+='<p class="meta">On the list now: '+(on.length?on.map(function(m){return esc(m.name)+', '+esc(m.amount)+', '+FOOD[m.food].toLowerCase()}).join('; '):'nothing')+'.</p></section>';
+ return h;
+}
+function renderSheet(){
+ var days=[];for(var i=0;i<30;i++)days.push(iso(addDays(new Date(),-i)));
+ return '<div class="row noprint"><button class="fill" data-a="print">Print this sheet</button></div><div class="sheet">'+S.dogs.map(function(g){return sheetDog(g,days)}).join('')+'</div>';
 }
 function renderData(){
  return '<div class="edit" style="max-width:560px"><h3>Backup</h3><p>The log lives in this browser on this device only. Clearing browser data erases it. Save a backup file now and then, or to move to another device.</p><div class="row"><button class="fill" data-a="export">Export backup file</button></div><label for="imp">Import a backup file (replaces what is here)</label><input id="imp" type="file" accept=".json,application/json"><p class="err" id="imperr" role="alert"></p><p id="impok" role="status"></p><div class="row"><button class="plain" data-a="erase">Erase everything on this device</button></div></div>';
 }
+
+/* ---------- screen, day change, writes ---------- */
+function say(msg){$('msg').textContent=msg}
 function render(){
- var now=new Date();$('today').textContent=niceDay(now,true);
+ var now=new Date(),today=iso(now);
+ if(shownDay&&shownDay!==today){dayOff=0;flash='';say('It is a new day. The screen now shows '+niceDay(now)+'.')}
+ shownDay=today;$('today').textContent=niceDay(now,true);
  if(now.getFullYear()<2000||now.getFullYear()>2100)$('warn').textContent='The date on this device is outside 2000 to 2100. Fix the clock before logging.';
  $('who').innerHTML='<span>I am</span>'+S.people.map(function(p,i){return '<button data-a="me" data-i="'+i+'" aria-pressed="'+(S.me===i)+'">'+esc(p)+'</button>'}).join('');
  $('demo').innerHTML=S.demo?'<div class="demo"><span>You are looking at two made-up dogs with made-up labels.</span><button data-a="clear">Clear demo data</button></div>':'';
  root.querySelectorAll('nav button').forEach(function(b){if(b.dataset.v===view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
  $('view').innerHTML=view==='log'?renderLog():view==='meds'?renderMeds():view==='sheet'?renderSheet():renderData();
 }
-function toast(msg,id){lastId=id;var t=$('toast');t.querySelector('span').textContent=msg;t.querySelector('button').style.display=id?'':'none';t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('on')},8000)}
+function notice(title,body){var d=$('dlg');if(d.open)d.close();d.innerHTML='<h2 id="dt">'+esc(title)+'</h2><p>'+esc(body)+'</p><div class="row"><button class="fill" data-x="no" autofocus>OK</button></div>';d.onclick=function(ev){if(ev.target.dataset.x)d.close()};d.showModal()}
+/* every write asks this first: if the day changed, nothing is written */
+function stale(keepForm){
+ var today=iso(new Date());if(shownDay===today)return false;
+ if(keepForm){shownDay=today;dayOff=0;$('today').textContent=niceDay(new Date(),true)}else{load();render()}
+ notice('It is a new day','Nothing was saved. The screen now shows '+niceDay(new Date())+'. Check it, then tap again.');
+ return true;
+}
 function ask(title,body,yes,fn){
  var d=$('dlg');d.innerHTML='<h2 id="dt">'+esc(title)+'</h2><p>'+esc(body)+'</p><div class="row"><button class="fill" data-x="no" autofocus>Cancel, change nothing</button><button data-x="yes">'+esc(yes)+'</button></div>';
  d.onclick=function(ev){var x=ev.target.dataset.x;if(!x)return;d.close();if(x==='yes')fn()};
  d.showModal();
 }
 function write(gid,mid,slot,status,date){
- load();var g=dogById(gid),m=medById(g,mid);if(!m){render();return}
- var used=0;if(status==='given'&&m.left!==null){used=Math.min(m.left,m.per);m.left=Math.round((m.left-used)*100)/100}
- var e={id:uid(),dog:gid,med:mid,name:m.name,date:date,slot:slot,status:status,by:S.people[S.me],at:Date.now(),used:used,stamp:m.stamp};
- S.log.push(e);save();render();
- toast(g.name+', '+m.name+': '+(status==='given'?'given':'skipped')+' by '+e.by,e.id);
+ if(stale())return;
+ load();var g=dogById(gid),m=medById(g,mid);if(!m||m.removed){render();return}
+ var ids=idsFor(g,m);
+ /* a new answer for a skipped time replaces the skip */
+ S.log=S.log.filter(function(e){return !(e.dog===gid&&e.date===date&&e.slot===slot&&e.status==='skipped'&&ids.indexOf(e.med)>=0)});
+ var e={id:uid(),dog:gid,med:mid,name:m.name,date:date,slot:slot,status:status,by:S.people[S.me],at:Date.now(),used:status==='given'?m.per:0};
+ S.log.push(e);save();flash=e.id;
+ say(g.name+', '+m.name+': '+(status==='given'?'given':'skipped')+', saved by '+e.by+'.'+(status==='given'&&m.count&&at(date,slot)<=m.count.at?' Pill count not changed: this time is before you counted.':''));
+ render();
 }
 function tap(gid,mid,slot,status){
- load();var date=iso(viewDay()),es=entries(mid,date,slot),g=dogById(gid),m=medById(g,mid);
- if(!m){render();return}
- if(!es.length){write(gid,mid,slot,status,date);return}
- var e=es[es.length-1],head=(e.status==='given'?'Already given at ':'Already marked skipped at ')+clock(e.at)+' by '+e.by;
- ask(head,g.name+', '+m.name+', '+slotText(slot)+'. '+(e.status==='given'?'Only add another entry if it really was given again. If you are worried about two doses, call your vet.':'Add a "given" entry only if it really was given after all.'),e.status==='given'?'It was given again, add it':'It was given, add it',function(){write(gid,mid,slot,status,date)});
+ if(stale())return;
+ load();var date=viewDate(),g=dogById(gid),m=medById(g,mid);
+ if(!m||m.removed){render();return}
+ var es=dayEntries(g,m,date).filter(function(e){return e.slot===slot}),go=function(){write(gid,mid,slot,status,date)};
+ var tail=' If you are worried about two doses, call your vet.',label=g.name+', '+m.name+', '+slotText(slot)+'. ';
+ var given=es.filter(function(e){return e.status==='given'}),g1=given[given.length-1];
+ if(status==='given'){
+  if(g1){ask('Already given at '+clock(g1.at)+' by '+g1.by,label+'Only add another entry if it really was given again.'+tail,'It was given again, add it',go);return}
+  var o=orphans(g,m,date).filter(function(e){return e.status==='given'}).pop();
+  if(o){ask('Already given '+dayWord()+' at '+clock(o.at)+' by '+o.by+' (old time '+slotText(o.slot)+')',label+'The time was changed after that entry. Only add another if it really was given again.'+tail,'It was given again, add it',go);return}
+  if(es.length){var s=es[es.length-1];ask('Marked skipped at '+clock(s.at)+' by '+s.by,label+'Change this entry to given?','Yes, it was given',go);return}
+ }else if(es.length){render();return}
+ go();
 }
 function undo(id){
- load();var i=S.log.map(function(e){return e.id}).indexOf(id);if(i<0){render();return}
- var e=S.log[i],m=medById(dogById(e.dog),e.med);
- if(m&&m.left!==null&&m.stamp===e.stamp)m.left=Math.round((m.left+e.used)*100)/100;
- S.log.splice(i,1);save();render();toast('Entry removed.',null);
+ if(stale())return;
+ load();S.log=S.log.filter(function(e){return e.id!==id});save();flash='';say('Entry removed.');render();
 }
-function addNote(gid,text){load();S.notes.push({id:uid(),dog:gid,date:iso(viewDay()),text:text,by:S.people[S.me]});save();render();toast('Note saved.',null)}
+function addNote(gid,text){if(stale())return;load();S.notes.push({id:uid(),dog:gid,date:viewDate(),text:text,by:S.people[S.me]});save();say('Note saved.');render()}
 
 root.addEventListener('click',function(ev){
  var b=ev.target.closest('button');if(!b||b.closest('dialog'))return;
- if(b.closest('#toast')){if(lastId)undo(lastId);return}
- if(b.dataset.v){view=b.dataset.v;editing=null;load();render();return}
+ if(b.dataset.v){view=b.dataset.v;editing=null;flash='';say('');load();render();return}
  var a=b.dataset.a,d=b.dataset;if(!a)return;
  if(a==='given'||a==='skipped')tap(d.d,d.m,d.t,a);
  else if(a==='undo')undo(d.id);
  else if(a==='me'){load();S.me=+d.i;save();render()}
- else if(a==='day'){dayOff=+d.o;load();render()}
+ else if(a==='day'){dayOff=+d.o;flash='';load();render()}
  else if(a==='jump')$('dog'+d.i).scrollIntoView({block:'start'});
  else if(a==='chip')addNote(d.d,b.textContent);
- else if(a==='delnote'){load();S.notes=S.notes.filter(function(n){return n.id!==d.id});save();render()}
+ else if(a==='delnote'){if(stale())return;load();S.notes=S.notes.filter(function(n){return n.id!==d.id});save();render()}
  else if(a==='addfor'){view='meds';editing={d:d.d,m:null};render();var f=$('mn');if(f)f.focus()}
  else if(a==='edit'){editing={d:d.d,m:d.m};render();$('mn').focus()}
  else if(a==='cancel'){editing=null;render()}
- else if(a==='delmed')ask('Remove this medicine?','Its past entries stay on the vet sheet.','Remove it',function(){load();var g=dogById(d.d);g.meds=g.meds.filter(function(m){return m.id!==d.m});editing=null;save();render()});
+ else if(a==='delmed')ask('Remove this medicine?','Its past entries stay on the vet sheet. If you add the same name again, today\'s entries come back with it.','Remove it',function(){if(stale())return;load();var m=medById(dogById(d.d),d.m);if(m){m.removed=true;m.sched.push({set:Date.now(),times:[]})}editing=null;save();render()});
  else if(a==='clear')ask('Clear demo data?','Both made-up dogs and their entries will be removed. You start with an empty log.','Clear it',function(){S=blank();view='meds';editing=null;save();render()});
  else if(a==='erase')ask('Erase everything?','All medicines, entries and notes on this device will be gone. Export a backup first if you want to keep them.','Erase it all',function(){S=blank();view='log';save();$('warn').textContent='';render()});
  else if(a==='print')window.print();
@@ -334,18 +456,28 @@ root.addEventListener('submit',function(ev){
   if(v.some(function(x){return !x})){err.textContent='All four names need something in them.';return}
   if(v[2].toLowerCase()===v[3].toLowerCase()){err.textContent='The two people need different names, or the log cannot show who did it.';return}
   if(v[0].toLowerCase()===v[1].toLowerCase()){err.textContent='The two dogs need different names.';return}
-  load();S.dogs[0].name=v[0];S.dogs[1].name=v[1];S.people=[v[2],v[3]];save();render();toast('Names saved.',null);return}
- var el=f.elements,name=el.name&&f.querySelector('[name=name]').value.trim(),amount=f.querySelector('[name=amount]').value.trim();
- var times=[],bad=false;[0,1,2,3].forEach(function(i){var x=f.querySelector('[name=t'+i+']');if(x.validity&&x.validity.badInput)bad=true;var v=x.value.slice(0,5);if(v){if(!okTime(v))bad=true;else if(times.indexOf(v)<0)times.push(v)}});
- var perS=f.querySelector('[name=per]').value.trim(),leftS=f.querySelector('[name=left]').value.trim(),re=/^\d+(\.\d{1,2})?$/;
+  if(stale(true))return;
+  load();S.dogs[0].name=v[0];S.dogs[1].name=v[1];S.people=[v[2],v[3]];save();say('Names saved.');render();return}
+ var q=function(n){return f.querySelector('[name='+n+']')},name=q('name').value.trim(),amount=q('amount').value.trim();
+ var times=[],bad=false;[0,1,2,3].forEach(function(i){var x=q('t'+i);if(x.validity&&x.validity.badInput)bad=true;var v=x.value.slice(0,5);if(v){if(!okTime(v))bad=true;else if(times.indexOf(v)<0)times.push(v)}});
+ var perS=q('per').value.trim(),leftS=q('left').value.trim(),was=q('left').dataset.was,re=/^\d+(\.\d{1,2})?$/;
  var per=re.test(perS)?+perS:NaN,left=leftS===''?null:(re.test(leftS)?+leftS:NaN);
- var msg=!name?'Write the name on the label.':!amount?'Copy the amount from the label.':bad?'One of the times is not complete.':!times.length?'Set at least one time of day.':!(per>0&&per<=20)?'Pills used each time must be a number above 0 and up to 20, for example 1 or 0.5.':(left!==null&&!(left>=0&&left<=10000))?'Pills left must be a number from 0 to 10000, or empty.':'';
+ var msg=!name?'Write the name on the label.':!amount?'Copy the amount from the label.':bad?'One of the times is not complete.':!times.length?'Set at least one time of day.':!(per>0&&per<=20)?'Pills used each time must be a number above 0 and up to 20, for example 1 or 0.5.':(left!==null&&!(left>=0&&left<=10000))?'Pills in the bottle must be a number from 0 to 10000, or empty.':'';
  if(msg){err.textContent=msg;return}
+ if(stale(true))return;
  load();var g=dogById(f.dataset.med),m=medById(g,f.dataset.mid);times.sort();
- if(!m){if(g.meds.length>=20){err.textContent='20 medicines is the most for one dog.';return}m={id:uid(),since:iso(addDays(new Date(),1)),stamp:uid(),times:[]};g.meds.push(m)}
- else{if(m.times.join()!==times.join())m.since=iso(addDays(new Date(),1));if(m.left!==left)m.stamp=uid()}
- m.name=name;m.amount=amount;m.times=times;m.food=f.querySelector('[name=food]').value;m.per=per;m.left=left;
- editing=null;save();render();toast('Medicine saved.',null);
+ if(active(g).some(function(x){return x!==m&&norm(x.name)===norm(name)})){err.textContent=g.name+' already has a medicine with that name. Edit that one instead.';return}
+ var fresh=!m;
+ if(!m){
+  if(active(g).length>=20){err.textContent='20 medicines is the most for one dog.';return}
+  m=g.meds.filter(function(x){return x.removed&&norm(x.name)===norm(name)}).pop();
+  if(m){m.removed=false;m.sched.push({set:Date.now(),times:times})}
+  else{m={id:uid(),removed:false,count:null,sched:[{set:Date.now(),times:times}]};g.meds.push(m)}
+ }else if(curTimes(m).join()!==times.join())m.sched.push({set:Date.now(),times:times});
+ if(left===null)m.count=null;
+ else if(fresh||leftS!==was||!m.count)m.count={n:left,at:Date.now()};
+ m.name=name;m.amount=amount;m.per=per;m.food=q('food').value;
+ editing=null;save();say('Medicine saved.');render();
 });
 root.addEventListener('change',function(ev){
  if(ev.target.id!=='imp')return;var file=ev.target.files[0];if(!file)return;
@@ -354,13 +486,23 @@ root.addEventListener('change',function(ev){
  var r=new FileReader();r.onload=function(){
   var o;try{o=JSON.parse(r.result)}catch(e){o=null}
   if(!validate(o)){err.textContent='That is not a Bothbowls backup file. Nothing was changed.';ev.target.value='';return}
-  ask('Replace the log on this device?','The backup has '+o.log.length+' entries for '+o.dogs[0].name+' and '+o.dogs[1].name+'. What is here now will be replaced.','Replace it',function(){S=o;save();render();$('impok').textContent='Backup imported.'});ev.target.value='';
+  ask('Replace the log on this device?','The backup has '+o.log.length+' entries for '+o.dogs[0].name+' and '+o.dogs[1].name+'. What is here now will be replaced.','Replace it',function(){if(stale())return;S=o;save();render();$('impok').textContent='Backup imported.'});ev.target.value='';
  };r.readAsText(file);
 });
 window.addEventListener('storage',function(e){if(e.key===KEY){load();if(!editing)render()}});
+/* keep the screen on the right day and the times current */
+function tick(){
+ var a=document.activeElement,typing=a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName),changed=shownDay!==iso(new Date());
+ if($('dlg').open&&!changed)return;
+ if(editing||typing){if(changed){dayOff=0;$('today').textContent=niceDay(new Date(),true);say('It is a new day: '+niceDay(new Date())+'.')}return}
+ if(changed){if($('dlg').open)$('dlg').close();load();render()}
+ else if(view==='log'){load();render()}
+}
+setInterval(tick,15000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)tick()});
+window.addEventListener('focus',tick);window.addEventListener('pageshow',tick);
 function fromHash(){if(location.hash==='#sheet'){view='sheet';editing=null}}
 window.addEventListener('hashchange',function(){fromHash();load();render()});
 fromHash();load();render();
-setInterval(function(){var a=document.activeElement;if(view==='log'&&!(a&&/INPUT|TEXTAREA/.test(a.tagName))&&!$('dlg').open){load();render()}},60000);
 })();
 </script>

@@ -11,7 +11,9 @@
 #bl .wrap{max-width:1120px;margin:0 auto;padding:0 22px}
 #bl .test{background:var(--h);color:#2E0F26;font-weight:700;font-size:15px;text-align:center;padding:8px 14px}
 #bl .btn{display:inline-flex;align-items:center;min-height:56px;padding:14px 30px;border-radius:12px;background:var(--a);color:var(--g);font:700 20px Karla,Verdana,sans-serif;text-decoration:none;border:2px solid var(--a)}
-#bl .btn:focus-visible,#bl a:focus-visible,#bl button:focus-visible,#bl input:focus-visible,#bl summary:focus-visible{outline:3px solid var(--h);outline-offset:3px}
+#bl .btn:focus-visible,#bl a:focus-visible,#bl button:focus-visible,#bl input:focus-visible,#bl textarea:focus-visible,#bl summary:focus-visible{outline:4px solid var(--a);outline-offset:3px}
+#bl .say .btn:focus-visible,#bl .top a:focus-visible{outline-color:#E8A04C}
+@media(max-width:760px){#bl .say .btn:focus-visible,#bl .top a:focus-visible{outline-color:var(--a)}}
 #bl .hero{position:relative;background:linear-gradient(90deg,var(--g) 50%,var(--a) 50%);padding:22px 0 0}
 #bl .top{display:flex;justify-content:space-between;align-items:center;max-width:1120px;margin:0 auto;padding:0 22px}
 #bl .top>svg{width:210px;height:auto}
@@ -111,12 +113,12 @@
 </ul></div>
 <div class="wrap"><p>This is an example with made-up dogs and people.</p></div></section>
 <section class="dark"><div class="wrap split">
-<div><h2>A second tap asks first</h2><p>If that time already has an entry, you see the time and the name before anything is added. Cancel is the easy button. Undo takes back a slip.</p><p>If nothing was logged, the screen says: "Ask your vet what to do about a missed dose." It will never work out a make-up dose.</p></div>
+<div><h2>A second tap asks first</h2><p>If that time already has an entry, or the medicine was given today before you changed its time, you see when and who before anything is added. Cancel is the easy button. Undo takes back a slip.</p><p>If nothing was logged, the screen says: "Ask your vet what to do about a missed dose." It will never work out a make-up dose.</p></div>
 <img src="/a/bothbowls/shot-warn.png" width="840" height="640" style="aspect-ratio:840/640" alt="Warning box: Already given at 7:42 AM by Sam">
 </div></section>
 <section><div class="wrap split">
-<div class="sheetimg"><img src="/a/bothbowls/shot-sheet.png" width="1024" height="1300" style="aspect-ratio:1024/1300" alt="Printable 30 day record with given and skipped counts and notes"></div>
-<div><h2>Take the last 30 days to the vet</h2><p>Print one sheet with every entry: given, skipped, times with no entry, and the notes you typed, such as "ate little".</p><p>It also counts pills. Type in how many are left and Bothbowls shows the first time you will be short, based on the times you entered. It is plain counting, so recount the bottle now and then.</p></div>
+<div class="sheetimg"><img src="/a/bothbowls/shot-sheet.png" width="1024" height="1300" style="aspect-ratio:1024/1300" alt="Printable 30 day grid for Biscuit: each time shows given, skipped or no entry"></div>
+<div><h2>Take the last 30 days to the vet</h2><p>Print a grid of the last 30 days: days down the side, medicine times across. Each box shows given with the time and name, skipped, or no entry. No-entry times are also listed by date, with your notes such as "ate little". With a list like the demo, each dog fits on one page.</p><p>It also counts pills. Type in how many are left and Bothbowls shows the first time you will be short, counting only times still to come. It is plain counting, so recount the bottle now and then.</p></div>
 </div></section>
 <section class="morning"><div class="wrap"><h2>What you might be using now</h2>
 <table><thead><tr><th></th><th>Good at</th><th>Where it slips</th></tr></thead><tbody>

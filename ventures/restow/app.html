@@ -256,9 +256,9 @@ V.load=function(){
 };
 V.used=function(){
   if(!S.parts.length)return noParts();
-  if(!van(ui.uVan))ui.uVan=S.vans[0].id;
+  var lost='';if(!van(ui.uVan)){if(ui.uVan&&(ui.job||Object.keys(ui.used).length))lost='<p role="status"><strong>The van you were filling in is no longer on this list, so those numbers were cleared.</strong></p>';ui.uVan=S.vans[0].id;ui.used={};ui.job='';ui.date=''}
   var lines=vanLines(ui.uVan),q=ui.q.toLowerCase();
-  var h='<div class="form two"><label>Van'+vanSelect('uVan',ui.uVan)+'</label><label>Date<input type="date" id="uDate" min="2000-01-01" max="2100-12-31" value="'+esc(ui.date||today())+'"><span class="err" id="eDate"></span></label><label class="wide">Job (address or name)<input id="uJob" maxlength="100" value="'+esc(ui.job)+'" placeholder="14 Cedar St, leaking shutoff"><span class="err" id="eJob"></span></label><label class="wide">Find a part<input id="uFind" type="search" value="'+esc(ui.q)+'" placeholder="elbow, 3/4, PEX"></label></div>';
+  var h=lost+'<div class="form two"><label>Van'+vanSelect('uVan',ui.uVan)+'</label><label>Date<input type="date" id="uDate" min="2000-01-01" max="2100-12-31" value="'+esc(ui.date||today())+'"><span class="err" id="eDate"></span></label><label class="wide">Job (address or name)<input id="uJob" maxlength="100" value="'+esc(ui.job)+'" placeholder="14 Cedar St, leaking shutoff"><span class="err" id="eJob"></span></label><label class="wide">Find a part<input id="uFind" type="search" value="'+esc(ui.q)+'" placeholder="elbow, 3/4, PEX"></label></div>';
   h+='<div class="strip"><h3>Tap what was used</h3></div><div class="shelf">';
   if(!lines.length)h+='<div class="useRow">This van has no parts. Add some under Parts.</div>';
   var last=null;

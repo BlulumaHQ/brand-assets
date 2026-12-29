@@ -224,7 +224,7 @@ function incomplete(buf){
     for(var q=8;q+8<=n;){if(str(q+4,4)==='IEND')return false;q+=12+v.getUint32(q)}
     return true;
   }
-  if(n>=12&&str(0,4)==='RIFF'&&str(8,4)==='WEBP')return v.getUint32(4,true)+8>n+1;
+  if(n>=12&&str(0,4)==='RIFF'&&str(8,4)==='WEBP')return v.getUint32(4,true)+8>n;
   return false;
 }
 
@@ -236,7 +236,7 @@ function decode(file){
       var W=im.naturalWidth,H=im.naturalHeight;
       if(!W||!H){URL.revokeObjectURL(url);return rej(new Error('empty'))}
       var k=Math.min(1,WORK/Math.max(W,H)),c=canvas(W*k,H*k),x=c.getContext('2d');
-      try{x.imageSmoothingQuality='high';x.drawImage(im,0,0,c.width,c.height);x.getImageData(0,0,1,1)}catch(e){URL.revokeObjectURL(url);return rej(e)}
+      try{x.imageSmoothingQuality='high';x.drawImage(im,0,0,c.width,c.height);var t=shrink(c,64),d=t.getContext('2d').getImageData(0,0,t.width,t.height).data,seen=false;for(var i=3;i<d.length;i+=4)if(d[i]){seen=true;break}if(!seen)throw new Error('blank')}catch(e){URL.revokeObjectURL(url);return rej(e)}
       URL.revokeObjectURL(url);res({c:c,W:W,H:H});
     };
     im.onerror=function(){URL.revokeObjectURL(url);rej(new Error('decode'))};

@@ -249,8 +249,8 @@ var workerStarted=false;
 function startWorker(){if(workerStarted)return;var url=URL.createObjectURL(new Blob([$('kf-worker').textContent],{type:'text/javascript'}));pj.GlobalWorkerOptions.workerSrc=url;pj.GlobalWorkerOptions.workerPort=new Worker(url);workerStarted=true}
 function openPdf(bytes,password){startWorker();return pj.getDocument({data:bytes.slice(),password:password,isEvalSupported:false,disableFontFace:false,useSystemFonts:false,stopAtErrors:false,verbosity:0}).promise}
 function makeCanvas(w,h){var c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);return c}
-function rotateCanvas(src,deg){if(!deg)return src;var q=deg%180!==0,c=makeCanvas(q?src.height:src.width,q?src.width:src.height),x=c.getContext('2d');x.translate(c.width/2,c.height/2);x.rotate(deg*Math.PI/180);x.drawImage(src,-src.width/2,-src.height/2);src.width=1;return c}
-function burn(c,boxes){var x=c.getContext('2d');x.fillStyle='#000';boxes.forEach(function(b){var l=Math.floor(b.x*c.width),t=Math.floor(b.y*c.height);x.fillRect(l,t,Math.ceil((b.x+b.w)*c.width)-l,Math.ceil((b.y+b.h)*c.height)-t)})}
+function rotateCanvas(src,deg){if(!deg)return src;var q=deg%180!==0,c=makeCanvas(q?src.height:src.width,q?src.width:src.height),x=c.getContext('2d');x.translate(c.width/2,c.height/2);x.rotate(deg*Math.PI/180);x.drawImage(src,-src.width/2,-src.height/2);x.setTransform(1,0,0,1,0,0);src.width=1;return c}
+function burn(c,boxes){var x=c.getContext('2d');x.save();x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.fillStyle='#000';boxes.forEach(function(b){var l=Math.floor(b.x*c.width),t=Math.floor(b.y*c.height);x.fillRect(l,t,Math.ceil((b.x+b.w)*c.width)-l,Math.ceil((b.y+b.h)*c.height)-t)});x.restore()}
 /* draws one page the way it will look; longSide in pixels */
 async function renderPage(p,longSide,withBoxes){
  var f=files[p.file],c;

@@ -11,7 +11,7 @@ How big should this jar's label be to wrap right, and which part can be seen fro
 - Jars are saved by name. Measure with a tape around, or type the diameter; straight height; space at top and bottom.
 - Styles: all the way round (with overlap), almost round (with gap), front panel only.
 - Inches (fractions such as 9 7/16) or mm. Switching units only changes what is shown.
-- Label width x height, in decimals and to the nearest 1/16 in. Height always rounds down. All-round width rounds up (never shorter than around plus overlap); gap and front widths round down.
+- One cut size, label width x height: to 1/16 in in inches mode, to 0.1 mm in mm mode. Sheet count, test strip, picture check and preview use it. Height always rounds down; all-round width rounds up (never shorter than around plus overlap); gap and front widths round down. The two unit modes can give different sheet counts.
 - How much of the label shows from straight on; a middle zone where the glass is turned 45 degrees or less; where the seam or gap is.
 - Labels per US Letter or A4 sheet, upright or sideways, with your margin and gap.
 - Your PNG, JPG or SVG wrapped on a turnable jar preview; shape and dpi check. The picture is not uploaded.

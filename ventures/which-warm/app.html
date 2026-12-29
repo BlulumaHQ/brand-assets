@@ -116,7 +116,7 @@ function val(el,depth){if(depth>30)throw'Settings are nested too deeply.';
 const sorted=m=>[...m.keys()].sort();
 const IDS=new Set(['CorrectionSyncID','CorrectionID','MaskSyncID','MaskID']);
 function J(v){if(v.t==='s')return JSON.stringify(v.c);if(v.t==='l')return v.k+'['+v.i.map(J).join(',')+']';return(v.t==='a'?'alt':'')+'{'+sorted(v.f).filter(k=>!IDS.has(k)).map(k=>JSON.stringify(k)+':'+J(v.f.get(k))).join(',')+'}'}
-function show(v){if(v.t==='s')return v.r;if(v.t==='l')return v.i.length?v.i.map(x=>x.t==='s'?'('+x.r+')':'['+show(x)+']').join(' '):'empty list';return v.f.size?sorted(v.f).map(k=>(v.t==='a'?k:k.replace(/^\{.*\}/,''))+': '+show(v.f.get(k))).join('; '):'empty'}
+function show(v){if(v.t==='s')return v.r;if(v.t==='l')return v.i.length?v.i.map(x=>x.t==='s'?'('+x.r+')':'['+show(x)+']').join(' '):'empty list';return v.f.size?sorted(v.f).map(k=>(v.t==='a'?k:k.replace(/^\{(.*)\}/,'$1 '))+': '+show(v.f.get(k))).join('; '):'empty'}
 const altText=v=>v?(v.t==='a'?show(v.f.get('x-default')||v.f.values().next().value||{t:'s',r:''}):v.t==='s'?v.r:''):'';
 function parse(text){
  if(/<!DOCTYPE|<!ENTITY/i.test(text))throw'Refused: it contains a DOCTYPE or ENTITY declaration.';
@@ -133,12 +133,15 @@ const sig=p=>JSON.stringify(Object.keys(p.s).sort().map(k=>[k,p.s[k][0]]));
 function diffKeys(a,b,max){const out=[];for(const k in a.s)if(!Object.hasOwn(b.s,k)||a.s[k][0]!==b.s[k][0]){out.push(k);if(out.length>max)return out}for(const k in b.s)if(!Object.hasOwn(a.s,k)){out.push(k);if(out.length>max)return out}return out.sort()}
 function analyse(list){const m=new Map();list.forEach((p,i)=>{const g=sig(p);if(!m.has(g))m.set(g,[]);m.get(g).push(i)});const groups=[...m.values()],near=[];
  for(let x=0;x<groups.length;x++)for(let y=x+1;y<groups.length;y++){if(isProfile(list[groups[x][0]])!==isProfile(list[groups[y][0]]))continue;const d=diffKeys(list[groups[x][0]],list[groups[y][0]],3);if(d.length<=3)near.push({a:groups[x][0],b:groups[y][0],d})}
- near.sort((p,q)=>p.d.length-q.d.length||p.a-q.a||p.b-q.b);return{groups,near}}
+ near.sort((p,q)=>p.d.length-q.d.length||p.a-q.a||p.b-q.b);const dup=groups.filter(g=>g.length>1),no=list.map(()=>null);dup.forEach((g,n)=>g.forEach(i=>no[i]=n+1));return{groups,near,dup,no}}
+const NEARMAX=200;
 function dec(c){if(c===undefined)return null;try{const s=JSON.parse(c);return typeof s==='string'&&NUM.test(s)?s:null}catch(e){return null}}
 function sub(b,a){const fl=s=>(s.split('.')[1]||'').length,n=Math.max(fl(a),fl(b));const big=s=>{const[i,f='']=s.split('.');return BigInt(i+f.padEnd(n,'0'))};let d=big(b)-big(a);const neg=d<0n;if(neg)d=-d;let t=d.toString().padStart(n+1,'0');if(n)t=t.slice(0,-n)+'.'+t.slice(-n);const r=num(t);return r==='0'?'0':(neg?'-':'+')+r}
 function delta(ea,eb){const a=dec(ea&&ea[0]),b=dec(eb&&eb[0]);return a===null||b===null?null:sub(b,a)}
-const N={Exposure2012:'Exposure',Exposure:'Exposure (old process)',Contrast2012:'Contrast',Highlights2012:'Highlights',Shadows2012:'Shadows',Whites2012:'Whites',Blacks2012:'Blacks',Clarity2012:'Clarity',Temperature:'Temperature',Tint:'Tint',IncrementalTemperature:'Temperature offset',IncrementalTint:'Tint offset',WhiteBalance:'White balance mode',ToneCurvePV2012:'Tone curve',ToneCurvePV2012Red:'Tone curve, red',ToneCurvePV2012Green:'Tone curve, green',ToneCurvePV2012Blue:'Tone curve, blue',ToneCurveName2012:'Tone curve name',Look:'Look',CameraProfile:'Camera profile',ProcessVersion:'Process version',MaskGroupBasedCorrections:'Masks',GradientBasedCorrections:'Linear gradients',CircularGradientBasedCorrections:'Radial gradients',PaintBasedCorrections:'Brush adjustments',RetouchAreas:'Spot removal',ConvertToGrayscale:'Black and white',Version:'Camera Raw version',PresetType:'Preset type'};
-const label=k=>Object.hasOwn(N,k)?N[k]:k.startsWith('{')?k.replace(/^\{(.*)\}/,'$1 '):k.replace(/2012$/,'').replace(/([a-z])([A-Z])/g,'$1 $2');
+const N={Exposure2012:'Exposure',Exposure:'Exposure (old process)',Contrast:'Contrast (old process)',Highlights:'Highlights (old process)',Shadows:'Shadows (old process)',Whites:'Whites (old process)',Blacks:'Blacks (old process)',Clarity:'Clarity (old process)',ToneCurve:'Tone curve (old process)',ToneCurveRed:'Tone curve, red (old process)',ToneCurveGreen:'Tone curve, green (old process)',ToneCurveBlue:'Tone curve, blue (old process)',ToneCurveName:'Tone curve name (old process)',Contrast2012:'Contrast',Highlights2012:'Highlights',Shadows2012:'Shadows',Whites2012:'Whites',Blacks2012:'Blacks',Clarity2012:'Clarity',Temperature:'Temperature',Tint:'Tint',IncrementalTemperature:'Temperature offset',IncrementalTint:'Tint offset',WhiteBalance:'White balance mode',ToneCurvePV2012:'Tone curve',ToneCurvePV2012Red:'Tone curve, red',ToneCurvePV2012Green:'Tone curve, green',ToneCurvePV2012Blue:'Tone curve, blue',ToneCurveName2012:'Tone curve name',Look:'Look',CameraProfile:'Camera profile',ProcessVersion:'Process version',MaskGroupBasedCorrections:'Masks',GradientBasedCorrections:'Linear gradients',CircularGradientBasedCorrections:'Radial gradients',PaintBasedCorrections:'Brush adjustments',RetouchAreas:'Spot removal',ConvertToGrayscale:'Black and white',Version:'Camera Raw version',PresetType:'Preset type'};
+// Two different crs names never show the same name: an unknown field that would look like a named one (or a 2012 one) carries its raw name.
+const taken=new Set(Object.values(N).map(v=>v.toLowerCase()));
+const label=k=>{if(Object.hasOwn(N,k))return N[k];if(k.startsWith('{'))return k.replace(/^\{(.*)\}/,'$1 ');const t=k.replace(/([a-z])([A-Z])/g,'$1 $2');return /^[a-z]/.test(k)||taken.has(t.toLowerCase())?t+' ('+k+')':t};
 const CATS=[['Exposure',/^(Exposure(2012)?|AutoExposure)$/],['White balance',/^(WhiteBalance|Temperature|Tint|IncrementalTemperature|IncrementalTint|AutoWhiteBalance)$/],['Tone',/^(Contrast(2012)?|Highlights2012|Shadows(2012)?|Whites2012|Blacks2012|Brightness|HighlightRecovery|FillLight|AutoTone|AutoContrast|AutoBrightness|AutoShadows)$/],['Presence and color',/^(Texture|Clarity(2012)?|Dehaze|Vibrance|Saturation)$/],['Tone curve',/^(ToneCurve.*|Parametric.*|CurveRefineSaturation)$/],['Color mixer and black & white',/^((Hue|Saturation|Luminance)Adjustment.*|GrayMixer.*|PointColors|ConvertToGrayscale)$/],['Color grading',/^(ColorGrade.*|SplitToning.*)$/],['Detail',/^(Sharpness|Sharpen.*|LuminanceSmoothing|LuminanceNoiseReduction.*|ColorNoiseReduction.*)$/],['Lens corrections',/^(LensProfile.*|LensManual.*|AutoLateralCA|Defringe.*|VignetteAmount|VignetteMidpoint)$/],['Transform',/^(Perspective.*|Upright.*)$/],['Crop',/^(Crop.*|HasCrop)$/],['Effects',/^(Grain.*|PostCropVignette.*)$/],['Calibration',/^(ShadowTint|(Red|Green|Blue)(Hue|Saturation))$/],['Masks and local edits',/^(MaskGroupBasedCorrections|GradientBasedCorrections|CircularGradientBasedCorrections|PaintBasedCorrections|RetouchAreas|RetouchInfo|RedEyeInfo)$/],['Profile and look',/^(CameraProfile|CameraProfileDigest|Look|ProcessVersion)$/],['File info (not a photo slider)',/^(PresetType|Version|HasSettings|Supports.*|Requires.*|CameraModelRestriction)$/]];
 const AUTO=[['AutoTone','Auto Tone',/^(Exposure(2012)?|Contrast(2012)?|Highlights2012|Shadows(2012)?|Whites2012|Blacks2012|Vibrance|Saturation|Brightness|HighlightRecovery|FillLight)$/],['AutoExposure','Auto Exposure',/^Exposure(2012)?$/],['AutoContrast','Auto Contrast',/^Contrast(2012)?$/],['AutoBrightness','Auto Brightness',/^Brightness$/],['AutoShadows','Auto Shadows',/^(Shadows(2012)?|Blacks2012)$/],['AutoGrayscaleMix','Auto black and white mix',/^GrayMixer/],['AutoWhiteBalance','Auto White Balance',/^(WhiteBalance|Temperature|Tint|IncrementalTemperature|IncrementalTint)$/]];
 const TWINS=['Exposure','Contrast','Shadows','Clarity','ToneCurve','ToneCurveRed','ToneCurveGreen','ToneCurveBlue','ToneCurveName'];
@@ -177,7 +180,11 @@ function touches(p){const cats={},other=[];for(const k of Object.keys(p.s).sort(
  const wb=on('AutoWhiteBalance')?{s:'may',why:'may be recalculated by Auto White Balance'}:{s:wbk.some(has)?'yes':'no',why:''};
  return{cats,other,exp,wb}}
 function cell(v){v=String(v);if(/^\s*[=+\-@]|^[\t\r]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'}
-return{parse,analyse,diffKeys,delta,touches,label,cell,sig,note,isProfile}})();
+const csvState=a=>a.s==='may'?a.why:a.s;
+function rows(L,A,keep,demo){return L.map((p,i)=>{const t=touches(p),n=A.no[i];return[n===null?'single':String(n),p.file,p.name,n===null?'':A.dup[n-1].filter(j=>j!==i).map(j=>L[j].file).join('; '),Object.hasOwn(keep,p.id)?'yes':'',csvState(t.exp),csvState(t.wb),[demo?'sample':'',isProfile(p)?'profile, not a regular preset':''].filter(x=>x).join('; ')]})}
+function csvText(L,A,keep,demo){return'\ufeff'+[['Group','File','Preset name','Same settings as','Keep','File writes exposure','File writes white balance','Note'],...rows(L,A,keep,demo)].map(x=>x.map(cell).join(',')).join('\r\n')+'\r\n'}
+function listText(L,A,keep,demo,date){const out=['Which Warm list, '+date+(demo?' (SAMPLE DATA)':''),'','Presets:'];rows(L,A,keep,demo).forEach(x=>out.push(`${x[0]==='single'?'single':'group '+x[0]} | ${x[1]} | keep: ${x[4]||'not ticked'} | file writes exposure: ${x[5]} | file writes white balance: ${x[6]}${x[7]?' | '+x[7]:''}`));out.push('','Same settings:');A.dup.forEach((g,n)=>out.push('Group '+(n+1)+': '+g.map(i=>L[i].file).join(' = ')));out.push('','Near pairs:');A.near.slice(0,NEARMAX).forEach(p=>out.push(L[p.a].file+' / '+L[p.b].file+': '+p.d.map(label).join(', ')));if(A.near.length>NEARMAX)out.push((A.near.length-NEARMAX)+' more near pairs are not listed. These are the closest '+NEARMAX+'.');return out.join('\n')+'\n'}
+return{csvText,listText,NEARMAX,parse,analyse,diffKeys,delta,touches,label,cell,sig,note,isProfile}})();
 /*ENGINE-END*/
 (()=>{
 const KEY='which-warm:v1',MAX=500,$=id=>document.getElementById(id);
@@ -236,17 +243,21 @@ async function addFiles(files){const got=[],bad=[];say('Reading '+files.length+'
   seen.add(k);let name=p.file,i=2;while(names.has(name))name=p.file+' ('+(i++)+')';names.add(name);
   cur.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),...p,file:name});added++}
  if(!added){say('Nothing new added.',bad);return}
- if(commit(()=>{st.files=cur;st.demo=false;selA=selB=''}))say('Added '+added+'.',bad)}
+ const go=()=>{if(commit(()=>{st.files=cur;st.keep=st.demo?{}:st.keep;st.demo=false;selA=selB=''}))say('Added '+added+'.',bad)},n=sampleTicks();
+ if(!n)return go();
+ say('Nothing loaded yet. Answer the question in the box.',bad);
+ let yes=false;await new Promise(done=>{ask(tickWords(n)+' Load your files?',()=>{yes=true;go()});$('dlg').addEventListener('close',()=>setTimeout(done),{once:true})});
+ if(!yes)say('Nothing loaded. Your sample ticks are still here.',bad)}
 const enqueue=files=>{busy=busy.then(()=>addFiles(files)).catch(()=>say('Those files could not be read.'))};
 const flagText=(a,name)=>a.s==='yes'?'File writes '+name.toLowerCase():name+' '+a.why;
 function flags(box,t){for(const [a,n] of [[t.exp,'Exposure'],[t.wb,'White balance']])if(a.s!=='no')box.append(el('span',flagText(a,n),'flag'));if(t.exp.s==='no'&&t.wb.s==='no')box.append(el('span','No exposure or white balance written in file','soft'))}
-const csvState=a=>a.s==='may'?a.why:a.s;
 const PROFILE='This is a profile, not a regular preset (PresetType Look).';
 const noted=(p,k)=>{const n=E.note(p,k);return p.s[k][1]+(n?' ('+n+')':'')};
 const openSet=new Set();
+const ignored=()=>el('p','Ignored when matching: the file name; at the top level of the file only, preset name, short and sort name, group, cluster, UUID, description, copyright, contact and dates; inside masks, the mask ID numbers (CorrectionSyncID, CorrectionID, MaskSyncID, MaskID). A name or UUID nested inside a Look or a mask is compared.','soft');
 function det(key,title){const d=el('details');d.dataset.k=key;d.open=openSet.has(key);d.append(el('summary',title));d.addEventListener('toggle',()=>d.open?openSet.add(key):openSet.delete(key));return d}
 function keepBox(p){const l=el('label',undefined,'check'),c=el('input');c.type='checkbox';c.checked=Object.hasOwn(st.keep,p.id);c.dataset.act='keep';c.dataset.id=p.id;l.append(c,el('span','Keep '+p.file));return l}
-function render(){const L=list(),A=analysed(L),T=L.map(E.touches),dup=A.groups.filter(g=>g.length>1);
+function render(){const L=list(),A=analysed(L),T=L.map(E.touches),dup=A.dup;
  $('warn').hidden=!unsaved;$('warn').textContent='This browser could not save your list. It stays only while this page is open. Download a backup to keep it.';
  $('merged').hidden=!merged;$('merged').textContent=merged;$('broken').hidden=broken===null;$('samplebar').hidden=!st.demo;$('undo').disabled=!hist.length;
  const S=$('summary');S.textContent='';
@@ -257,12 +268,13 @@ function render(){const L=list(),A=analysed(L),T=L.map(E.touches),dup=A.groups.f
   S.append(el('p',dup.length?'Same settings: '+dup[0].map(i=>L[i].file).join(' = ')+(dup.length>1?' (and '+(dup.length-1)+' more groups)':''):'No two have the same written settings.'));
   const c=(k,v)=>TP.filter(t=>t[k].s===v).length,me=c('exp','may'),mw=c('wb','may');
   S.append(el('p',c('exp','yes')+' write exposure. '+c('wb','yes')+' write white balance. '+A.near.length+' near pair'+(A.near.length===1?'':'s')+'.'));
+  if(A.near.length>E.NEARMAX)S.append(el('p','The text export names the closest '+E.NEARMAX+' near pairs. '+(A.near.length-E.NEARMAX)+' more are not listed.'));
   if(me||mw)S.append(el('p',[me?me+' more may change exposure':'',mw?mw+' more may change white balance':''].filter(x=>x).join(', ')+'. See each card for why.'))}
- const G=$('groups');G.textContent='';if(dup.length){G.append(el('h2','Same settings'),el('p','Ignored when matching: file name, preset name, short and sort name, group, cluster, UUID, description, copyright, contact, dates, and mask ID numbers (CorrectionSyncID, CorrectionID, MaskSyncID, MaskID).','soft'));
+ const G=$('groups');G.textContent='';if(dup.length){G.append(el('h2','Same settings'),ignored());
   dup.forEach((g,n)=>{const c=el('div',undefined,'card');c.append(el('h3','Group '+(n+1)+': '+g.length+' files. Tick what you want to keep.'));g.forEach(i=>c.append(keepBox(L[i])));G.append(c)})}
- const N=$('near');N.textContent='';if(L.length>1){N.append(el('h2','Near pairs (1 to 3 differences)'));if(!A.near.length)N.append(el('p','None.'));
+ const N=$('near');N.textContent='';if(L.length>1){N.append(el('h2','Near pairs (1 to 3 differences)'));if(!dup.length)N.append(ignored());if(!A.near.length)N.append(el('p','None.'));
   A.near.slice(0,100).forEach(p=>{const c=el('div',undefined,'card');c.append(el('p',L[p.a].file+' and '+L[p.b].file),el('p','Differs in: '+p.d.map(E.label).join(', '),'soft'));const b=el('button','Compare');b.type='button';b.dataset.pair=L[p.a].id+'|'+L[p.b].id;b.setAttribute('aria-label','Compare '+L[p.a].file+' and '+L[p.b].file);c.append(b);N.append(c)});
-  if(A.near.length>100)N.append(el('p','Showing 100 of '+A.near.length+'. The text export lists all.','soft'))}
+  if(A.near.length>100)N.append(el('p','Showing the closest 100 of '+A.near.length+'. '+(A.near.length>E.NEARMAX?'The text export lists the closest '+E.NEARMAX+'; '+(A.near.length-E.NEARMAX)+' more are not listed.':'The text export lists all.'),'soft'))}
  $('compare').hidden=L.length<2;
  if(L.length>1){const ids=L.map(p=>p.id);if(!ids.includes(selA)||!ids.includes(selB)){const p=A.near[0];selA=ids[p?p.a:0];selB=ids[p?p.b:1]}
   for(const [s,v] of [['selA',selA],['selB',selB]]){const x=$(s);x.textContent='';L.forEach(p=>x.append(new Option(p.file,p.id)));x.value=v}renderCmp()}
@@ -284,15 +296,16 @@ function renderCmp(){const L=list(),a=L.find(p=>p.id===selA),b=L.find(p=>p.id===
  if(same.length){const x=det('same','Same in both ('+same.length+')');same.forEach(k=>x.append(row(k)));C.append(x)}}
 function today(){const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())}
 function download(name,text,type){const a=el('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
-function rows(){const L=list(),A=analysed(L),g=[];A.groups.forEach((x,n)=>x.forEach(i=>g[i]=n));return{L,A,r:L.map((p,i)=>{const t=E.touches(p);return[g[i]+1,p.file,p.name,A.groups[g[i]].length>1?A.groups[g[i]].filter(j=>j!==i).map(j=>L[j].file).join('; '):'',Object.hasOwn(st.keep,p.id)?'yes':'',csvState(t.exp),csvState(t.wb),[st.demo?'sample':'',E.isProfile(p)?'profile, not a regular preset':''].filter(x=>x).join('; ')]})}}
+const sampleTicks=()=>st.demo?Object.keys(st.keep).length:0;
+const tickWords=n=>'You ticked Keep on '+n+' sample preset'+(n===1?'':'s')+'. The samples and '+(n===1?'that tick':'those ticks')+' will be removed. Undo brings them back.';
 const acts={
  undo(){if(!hist.length)return;if(stale()){external();return}const h=hist.pop();Object.assign(st,h);st.rev++;save();say('Undone.');render()},
- clearsample(){commit(()=>{st.demo=false;st.files=[];st.keep={}})},
+ clearsample(){const go=()=>commit(()=>{st.demo=false;st.files=[];st.keep={}}),n=sampleTicks();if(n)ask(tickWords(n)+' Clear the sample data?',go);else go()},
  keep(t){const id=t.dataset.id;if(!commit(()=>{if(t.checked)st.keep[id]=1;else delete st.keep[id]}))return;document.querySelector(`input[data-id="${id}"]`)?.focus({preventScroll:true})},
  remove(t){const id=t.dataset.id;if(commit(()=>{st.files=st.files.filter(p=>p.id!==id);delete st.keep[id]}))say('Removed from this list. The file on your computer is untouched. Use Undo to bring it back.')},
  clearall(){if(!list().length)return say('The list is already empty.');ask('Remove all '+list().length+' presets from this list? Your files are not touched. You can undo.',()=>commit(()=>{st.files=[];st.keep={};st.demo=false}))},
- csv(){const{r}=rows();download('which-warm-'+today()+'.csv','\ufeff'+[['Group','File','Preset name','Same settings as','Keep','File writes exposure','File writes white balance','Note'],...r].map(x=>x.map(E.cell).join(',')).join('\r\n')+'\r\n','text/csv')},
- txt(){const{L,A,r}=rows(),out=['Which Warm list, '+today()+(st.demo?' (SAMPLE DATA)':''),'','Presets:'];r.forEach(x=>out.push(`group ${x[0]} | ${x[1]} | keep: ${x[4]||'not ticked'} | file writes exposure: ${x[5]} | file writes white balance: ${x[6]}${x[7]?' | '+x[7]:''}`));out.push('','Same settings:');A.groups.filter(g=>g.length>1).forEach(g=>out.push(g.map(i=>L[i].file).join(' = ')));out.push('','Near pairs:');A.near.forEach(p=>out.push(L[p.a].file+' / '+L[p.b].file+': '+p.d.map(E.label).join(', ')));download('which-warm-'+today()+'.txt',out.join('\n')+'\n','text/plain')},
+ csv(){const L=list();download('which-warm-'+today()+'.csv',E.csvText(L,analysed(L),st.keep,st.demo),'text/csv')},
+ txt(){const L=list();download('which-warm-'+today()+'.txt',E.listText(L,analysed(L),st.keep,st.demo,today()),'text/plain')},
  backup(){download('which-warm-backup-'+today()+'.json',JSON.stringify({app:'which-warm',data:st}),'application/json')},
  dlbroken(){download('which-warm-broken-save.txt',broken,'text/plain')},
  discard(){ask('Discard the broken save? Download it first if you want a copy.',()=>{broken=null;st.rev++;save();render()})}};
@@ -308,7 +321,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-act],[data
 $('selA').onchange=e=>{selA=e.target.value;renderCmp()};$('selB').onchange=e=>{selB=e.target.value;renderCmp()};
 $('files').onchange=e=>{const f=[...e.target.files];e.target.value='';if(f.length)enqueue(f)};
 $('restore').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let d;try{if(f.size>20000000)throw 0;const j=JSON.parse(await f.text());if(j.app!=='which-warm'||!valid(j.data))throw 0;d=j.data}catch(x){return say('That is not a Which Warm backup, or it is damaged. Nothing changed. Choose a which-warm-backup .json file.')}
- ask(`Replace the ${list().length} presets on screen${st.demo?' (samples)':''} with ${d.demo?'the sample data':d.files.length+' presets'} from this backup? You can undo.`,()=>{if(commit(()=>{st.files=d.files;st.demo=d.demo;st.keep=d.keep;selA=selB=''}))say('Backup restored.')})};
+ ask(`Replace the ${list().length} presets on screen${st.demo?' (samples)':''} with ${d.demo?'the sample data':d.files.length+' presets'} from this backup? ${sampleTicks()?'Your Keep ticks on the samples go too. ':''}You can undo.`,()=>{if(commit(()=>{st.files=d.files;st.demo=d.demo;st.keep=d.keep;selA=selB=''}))say('Backup restored.')})};
 for(const n of ['dragover','drop'])window.addEventListener(n,e=>{if(![...(e.dataTransfer?.types||[])].includes('Files'))return;e.preventDefault();$('drop').classList.toggle('over',n==='dragover');if(n==='drop')enqueue([...e.dataTransfer.files])});
 window.addEventListener('dragleave',e=>{if(!e.relatedTarget)$('drop').classList.remove('over')});
 window.addEventListener('storage',e=>{if(e.key===KEY||e.key===null){if(unsaved)return;if(e.newValue===null){st={rev:0,files:[],demo:true,keep:{}}}external()}});

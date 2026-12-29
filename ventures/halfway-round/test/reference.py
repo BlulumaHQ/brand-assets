@@ -7,6 +7,16 @@ def fl(x): return math.floor(x)
 def near(u,st): return fl(F(u)/st+F(1,2))
 def down(u,st): return fl(F(u)/st)
 def ceil_(u,st): return math.ceil(F(u)/st-F(1,10**7))
+def cut(r,unit,style):
+    st=15875 if unit=='in' else 1000
+    return (ceil_ if style=='full' else down)(r['W'],st)*st, down(r['H'],st)*st
+def shown(u,unit):
+    if unit=='in': n=fl(F(u)*10000/IN+F(1,10**6)); return f'{n//10000}.{n%10000:04d} in'
+    n=fl(F(u)/1000+F(1,10**6)); return f'{n//10}.{n%10} mm'
+def typed(u,unit):
+    n=fl(F(u)*(F(10000,IN) if unit=='in' else F(1,100))+F(1,2)); d=10000 if unit=='in' else 100
+    t=f'{n//d}.{n%d:0{4 if unit=="in" else 2}d}'.rstrip('0').rstrip('.')
+    return f'{t} {unit}'
 def dec(u,unit,isH=False,how=None):
     st=254 if unit=='in' else 1000
     n=down(u,st) if isH or how=='down' else ceil_(u,st) if how=='up' else near(u,st)
@@ -21,7 +31,7 @@ def tapered(j):
     k=math.pi if j['mode']=='d' else 1
     v=[x*k for x in extra+[j['measure']]]
     return any(a-b>16000+1e-6 for a in v for b in v)
-def calc(j):
+def calc(j,unit):
     C=math.pi*j['measure'] if j['mode']=='d' else j['measure']
     H=j['height']-j['top']-j['bottom']; x=j['extra']
     if not (0.5*IN<=C<=60*IN) or not (0<j['height']<=40*IN) or H<=0: return None
@@ -34,30 +44,31 @@ def calc(j):
     else:
         if not 0<x<=C: return None
         W=x
+    xW,xH=W,H; W,H=cut(dict(W=W,H=H),unit,j['style'])
     D=C/math.pi
     look=D if W>=C/2 else D*math.sin(math.pi*W/C)
     zlook=D*math.sqrt(2)/2 if W>=C/4 else D*math.sin(math.pi*W/C)
-    return dict(C=C,H=H,W=W,D=D,look=look,front=C/2 if W>C/2 else W,zone=C/4 if W>C/4 else W,zlook=zlook)
+    return dict(xW=xW,xH=xH,C=C,H=H,W=W,D=D,look=look,front=C/2 if W>C/2 else W,zone=C/4 if W>C/4 else W,zlook=zlook)
 def place(space,size,gap):
     n=0;pos=0
     while pos+size<=space+0.001: n+=1; pos+=size+gap
     return n
 def screen(s,j):
-    r=calc(j)
-    if not r or tapered(j): return None
-    u=s['unit'];W=r['W'];H=r['H'];nh=down(H,15875)
-    how='up' if j['style']=='full' else 'down'; nw=(ceil_ if how=='up' else down)(W,15875)
-    out={'a-dec':dec(W,u,how=how)+' x '+dec(H,u,True),
-      'a-16':f'To the 1/16 in: {frac(nw)} x {frac(nh)} in'+(' (the width is under 1/16 in)' if nw==0 else '')+(' (the height is under 1/16 in)' if nh==0 else ''),
-      'a-see':f"Seen straight on: the middle {dec(r['front'],u)} of the label shows. It looks {dec(r['look'],u)} wide.",
-      'a-zone':f"Keep the name and key words in the middle {dec(r['zone'],u)} (looks {dec(r['zlook'],u)} wide). There the glass is turned 45 degrees or less from you."}
-    out['a-how']={'full':'Width rounds up, so it is never shorter than the distance around plus the overlap.','gap':'Width rounds down, so the gap is never smaller than you asked.','front':'Width rounds down, so it is never wider than you asked.'}[j['style']]+' Height rounds down, so it is never taller than the space.'
-    if j['style']=='full': out['a-seam']=f"Seam: middle of the back. The ends overlap {dec(j['extra'],u)}."
-    elif j['style']=='gap': out['a-seam']=f"Gap of {dec(j['extra'],u)} at the middle of the back."
+    r=calc(j,s['unit'])
+    if not r or tapered(j) or not (r['W'] and r['H']): return None
+    u=s['unit'];W=r['W'];H=r['H'];nh=down(r['xH'],15875)
+    how='up' if j['style']=='full' else 'down'; nw=(ceil_ if how=='up' else down)(r['xW'],15875)
+    out={'a-dec':shown(W,u)+' x '+shown(H,u),
+      'a-16':('To the 1/16 in: ' if u=='in' else 'For an inch ruler only: ')+f'{frac(nw)} x {frac(nh)} in'+(' (the width is under 1/16 in)' if nw==0 else '')+(' (the height is under 1/16 in)' if nh==0 else '')+('. Sheet count, strip and dpi use the mm size above; inches mode cuts to 1/16 in, so its count can differ.' if u=='mm' else ''),
+      'a-see':f"Seen straight on: the middle {shown(r['front'],u)} of the label shows. It looks {shown(r['look'],u)} wide.",
+      'a-zone':f"Keep the name and key words in the middle {shown(r['zone'],u)} (looks {shown(r['zlook'],u)} wide). There the glass is turned 45 degrees or less from you."}
+    out['a-how']={'full':'Width rounds up, so it is never shorter than the distance around plus the overlap.','gap':'Width rounds down, so the gap is never smaller than you asked.','front':'Width rounds down, so it is never wider than you asked.'}[j['style']]+' Height rounds down, so it is never taller than the space.'+f" Exact before rounding: {shown(r['xW'],u)} x {shown(r['xH'],u)}."
+    if j['style']=='full': out['a-seam']=f"Seam: middle of the back. The ends overlap {typed(j['extra'],u)}."
+    elif j['style']=='gap': out['a-seam']=f"Gap of {typed(j['extra'],u)} at the middle of the back."
     else: out['a-seam']=f"No seam. Each end is {fl(F(W)*180/F(r['C'])+F(1,2))} degrees round from the front."
     pw,ph=PAPER[s['paper']];m=s['margin'];g=s['space'];uw=pw-2*m;uh=ph-2*m
     up=place(uw,W,g)*place(uh,H,g);side=place(uw,H,g)*place(uh,W,g);best=max(up,side)
-    out['sheet']=(f"{best} labels per sheet, {'turned sideways' if side>up else 'upright'} (upright {up}, sideways {side}). Home printers may not print close to the edge." if best else 'This label does not fit on one sheet at this margin.')
+    out['sheet']=(f"{best} labels per sheet, {'turned sideways' if side>up else 'upright'} (upright {up}, sideways {side}), counted at {shown(W,u)} x {shown(H,u)}. Home printers may not print close to the edge." if best else 'This label does not fit on one sheet at this margin.')
     sm=max(m,5*MM);L=pw-2*sm
     if H>ph-2*sm-45*MM or L<=20*MM: out['stripnote']='No strip: the label is too tall for this paper, or the margin is too wide.';out['parts']=0
     else:
@@ -101,5 +112,5 @@ def imgtext(iw,ih,W,H,u,how):
     s=(F(iw,ih)/(F(W)/F(H))-1)*100
     lim=min(F(iw)*IN/F(W),F(ih)*IN/F(H)); d=fl(lim)
     lvl='sharp enough (300 or more).' if d>=300 else 'may print a little soft (under 300).' if d>=200 else 'likely blurry (under 200). Use a bigger picture.'
-    mt='Its shape matches the label.' if abs(s)<=2 else f"Shape does not match. Your picture is {rat(iw/ih)} times as wide as it is tall; the label is {rat(W/H)} times. To fill the label it would be stretched {'taller' if s>0 else 'wider'}. Make art {dec(W,u,how=how)} x {dec(H,u,True)}."
+    mt='Its shape matches the label.' if abs(s)<=2 else f"Shape does not match. Your picture is {rat(iw/ih)} times as wide as it is tall; the label is {rat(W/H)} times. To fill the label it would be stretched {'taller' if s>0 else 'wider'}. Make art {shown(W,u)} x {shown(H,u)}."
     return f'Picture: {iw} x {ih} pixels. {mt} {d} dpi at this size: {lvl}'

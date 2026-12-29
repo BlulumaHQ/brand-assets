@@ -28,7 +28,7 @@ with sync_playwright() as pw:
         for i,v in [('measure','240'),('height','60'),('top','3'),('bottom','3'),('extra','0')]: p.fill('#'+i,v)
         check(T(p,'a-dec')=='240.0 mm x 54.0 mm','mm 240 '+T(p,'a-dec'))
         check('9 1/2 x 2 1/8 in' in T(p,'a-16'),'1/16 up '+T(p,'a-16'))
-        A(p,'in'); p.fill('#measure','9.45'); check(T(p,'a-dec').startswith('9.450 in') and '9 1/2 x' in T(p,'a-16'),'9.45 '+T(p,'a-16'))
+        A(p,'in'); p.fill('#measure','9.45'); check(T(p,'a-dec').startswith('9.5000 in') and '9 1/2 x' in T(p,'a-16'),'9.45 '+T(p,'a-16'))
         check('never shorter' in T(p,'answer'),'full promise')
         p.select_option('#style','gap'); p.fill('#extra','0.25'); check('9 3/16 x' in T(p,'a-16') and 'gap is never smaller' in T(p,'answer'),'gap down '+T(p,'answer'))
         p.select_option('#style','front'); p.fill('#extra','3.05'); check('To the 1/16 in: 3 x' in T(p,'a-16') and 'never wider' in T(p,'answer'),'front down '+T(p,'answer'))

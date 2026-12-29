@@ -13,10 +13,12 @@
 - One shape only: straight sides. Not for tapered or curved jars (measure around at top and bottom of the label area; more than 1/16 in (1.6 mm) apart = does not fit).
 - Optional "around the top" and "around the bottom" (across, in diameter mode). If either is filled, compare every filled value among these two and the main measure as distances around; largest minus smallest > 16000 u (1.6 mm, so exactly 1/16 in passes) = no size. Neither filled = the written warning only. Text that cannot be read = no size.
 
-## Shown sizes
-- Height ALWAYS rounds down (to 1/16 in, to 0.001 in, to 0.1 mm), so the cut label is never taller than the space.
-- Width (same steps): all the way round rounds UP, so it is never shorter than around + overlap. Gap rounds DOWN, so the gap is never smaller than asked. Front panel rounds DOWN, so it is never wider than asked. "Make art" uses the same two numbers. Other lengths on screen (seen, zone, input read-back) round to nearest.
-- A height under 1/16 in shows 0 sixteenths and a message.
+## Cut size (one size for the whole page)
+- cut = the rounded size: inches mode to 1/16 in, mm mode to 0.1 mm. Width: all the way round rounds UP, gap and front round DOWN. Height always rounds DOWN.
+- The big size, sheet count, strip and print, dpi, shape check, "Make art", preview, seen/zone lengths and seam angle all use the cut size. The sheet line names it. The unrounded size appears only after "Exact before rounding:".
+- mm mode also shows the 1/16 in figures "for an inch ruler only" and says the page uses the mm size; the two units can give different counts.
+- Computed lengths on screen round down (in: 4 places, mm: 1 place), so a part is never shown larger than its whole. Typed lengths (read-back, overlap, gap) round to nearest (in: 4, mm: 2).
+- A cut size of 0 = too small: no count, strip, preview or dpi.
 
 ## Front view (flat jar seen from far away, label centred on the front)
 - half angle a = (min(W, C)/2) / r. Looks wide: 2r sin(min(a, 90 deg)). Label length on the front half: min(W, C/2).
@@ -27,7 +29,7 @@
 ## Sheet
 - Letter 215.9 x 279.4 mm, A4 210 x 297 mm. Same margin all sides, one gap between labels.
 - count(w,h) = floor((PW-2m+gap)/(w+gap)) * floor((PH-2m+gap)/(h+gap)), 0 for a direction that does not fit. Tolerance 0.001 u.
-- Upright = width across the page; sideways = turned 90 degrees. Take the larger; equal = upright. Uses the unrounded size.
+- Upright = width across the page; sideways = turned 90 degrees. Take the larger; equal = upright. Uses the cut size.
 
 ## Image
 - PNG/JPG: stretch = ((iw/ih) / (W/H) - 1) * 100 percent; |stretch| <= 2 = "shape matches".
@@ -46,7 +48,8 @@
 
 ## Saving
 - Keys halfway-round.v1 (settings, jars) and halfway-round.img.<jar id>. Image too big: say so, settings still save.
-- Damaged save: never overwritten until the user chooses "Start fresh"; it can be downloaded.
+- Damaged save = text that is not JSON, or any structure that fails the same check used for import (version other than 1, rev not a whole number >= 0, unknown unit or paper, jars not a list, a jar with missing or wrong-type fields). Never overwritten until "Start fresh", also when it appears while the page is open. "Start fresh" saves what is on screen; the damaged text stays downloadable (key halfway-round.damaged; if storage is full, only until reload).
+- A page margin that cannot be read: no strip, and the note says to fix it.
 - rev counter; a tab with an older rev reloads instead of saving. Undo keeps 40 steps; typing in one field until you leave it is one step. Pictures of deleted jars are removed at the next load.
 - Add, delete, clear sample, import-replace: the same button is ignored for 1200 ms after use Replace only needs 400 ms after the question appears; an earlier press says to press again.
 - This app has no dates in any rule.

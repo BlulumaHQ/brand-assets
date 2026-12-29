@@ -1,6 +1,6 @@
 """Independent reference (lxml, Decimal, flattened leaf sets) vs the engine inside app.html run in Chromium.
 Usage: python3 test/reference.py [pairs=3000] [seed]"""
-import sys, re, random, json, pathlib
+import sys, re, random, json, pathlib, csv, io
 from decimal import Decimal
 from lxml import etree
 from playwright.sync_api import sync_playwright
@@ -91,9 +91,10 @@ WB5 = 'WhiteBalance Temperature Tint IncrementalTemperature IncrementalTint'.spl
 AUTOS = {'AutoTone': ('Auto Tone', 'Exposure Exposure2012 Contrast Contrast2012 Highlights2012 Shadows Shadows2012 Whites2012 Blacks2012 Vibrance Saturation Brightness HighlightRecovery FillLight'),
  'AutoExposure': ('Auto Exposure', 'Exposure Exposure2012'), 'AutoContrast': ('Auto Contrast', 'Contrast Contrast2012'), 'AutoBrightness': ('Auto Brightness', 'Brightness'),
  'AutoShadows': ('Auto Shadows', 'Shadows Shadows2012 Blacks2012'), 'AutoWhiteBalance': ('Auto White Balance', ' '.join(WB5)), 'AutoGrayscaleMix': ('Auto black and white mix', 'GrayMixerRed GrayMixerBlue')}
-NAMES = {'Exposure': 'Exposure (old process)', 'Exposure2012': 'Exposure', 'Contrast2012': 'Contrast', 'Contrast': 'Contrast', 'Shadows2012': 'Shadows', 'Shadows': 'Shadows', 'Clarity2012': 'Clarity', 'Clarity': 'Clarity',
- 'ToneCurvePV2012': 'Tone curve', 'ToneCurve': 'Tone Curve', 'ToneCurveName2012': 'Tone curve name', 'ToneCurveName': 'Tone Curve Name', 'Temperature': 'Temperature', 'Tint': 'Tint', 'IncrementalTemperature': 'Temperature offset', 'IncrementalTint': 'Tint offset'}
+NAMES = {'Exposure': 'Exposure (old process)', 'Exposure2012': 'Exposure', 'Contrast2012': 'Contrast', 'Contrast': 'Contrast (old process)', 'Shadows2012': 'Shadows', 'Shadows': 'Shadows (old process)', 'Clarity2012': 'Clarity', 'Clarity': 'Clarity (old process)',
+ 'ToneCurvePV2012': 'Tone curve', 'ToneCurve': 'Tone curve (old process)', 'ToneCurveName2012': 'Tone curve name', 'ToneCurveName': 'Tone curve name (old process)', 'Temperature': 'Temperature', 'Tint': 'Tint', 'IncrementalTemperature': 'Temperature offset', 'IncrementalTint': 'Tint offset'}
 OLD = {'Exposure': 'Exposure2012', 'Contrast': 'Contrast2012', 'Shadows': 'Shadows2012', 'Clarity': 'Clarity2012', 'ToneCurve': 'ToneCurvePV2012', 'ToneCurveName': 'ToneCurveName2012'}
+for _c, _n in (('Red', 'red'), ('Green', 'green'), ('Blue', 'blue')): OLD['ToneCurve' + _c] = 'ToneCurvePV2012' + _c; NAMES['ToneCurve' + _c] = 'Tone curve, %s (old process)' % _n; NAMES['ToneCurvePV2012' + _c] = 'Tone curve, ' + _n
 PARTNER = dict(list(OLD.items()) + [(v, k) for k, v in OLD.items()])
 OFFSET = {'Temperature': 'IncrementalTemperature', 'Tint': 'IncrementalTint'}
 OFFSET.update({v: k for k, v in list(OFFSET.items())})
@@ -134,7 +135,7 @@ def note(p, k):
 def profile(p): return val(p, 'PresetType') == 'Look'
 # ---------- generator ----------
 NUMS = ['0', '1', '-1', '10', '-30', '0.5', '0.35', '5900', '6100', '12.25', '0.1', '100']
-KEYS = 'Exposure2012 Temperature Tint Contrast2012 Shadows2012 Highlights2012 Vibrance WhiteBalance AutoTone AutoExposure AutoWhiteBalance CropTop HasCrop LensProfileEnable GrainAmount Sharpness RedHue ProcessVersion Version SupportsAmount IncrementalTint Exposure FutureSlider99 MysteryMode ParametricDarks ColorGradeBlending HueAdjustmentRed PerspectiveScale CameraProfile AutoContrast AutoBrightness AutoShadows ConvertToGrayscale Saturation Vibrance SaturationAdjustmentRed GrayMixerRed Contrast Shadows Clarity Clarity2012 Blacks2012 Whites2012 IncrementalTemperature ToneCurveName2012 ToneCurveName LensProfileSetup VignetteAmount CropEnable CropLeft AutoGrayscaleMix'.split()
+KEYS = 'Highlights Whites Blacks ToneCurveRed Exposure2012 Temperature Tint Contrast2012 Shadows2012 Highlights2012 Vibrance WhiteBalance AutoTone AutoExposure AutoWhiteBalance CropTop HasCrop LensProfileEnable GrainAmount Sharpness RedHue ProcessVersion Version SupportsAmount IncrementalTint Exposure FutureSlider99 MysteryMode ParametricDarks ColorGradeBlending HueAdjustmentRed PerspectiveScale CameraProfile AutoContrast AutoBrightness AutoShadows ConvertToGrayscale Saturation Vibrance SaturationAdjustmentRed GrayMixerRed Contrast Shadows Clarity Clarity2012 Blacks2012 Whites2012 IncrementalTemperature ToneCurveName2012 ToneCurveName LensProfileSetup VignetteAmount CropEnable CropLeft AutoGrayscaleMix'.split()
 def spell(rng, v):
     if v in ('True', 'False'): return rng.choice([v, v.lower(), v.upper()])
     if not DEC.fullmatch(v): return v
@@ -208,6 +209,34 @@ def xml(rng, m):
     a, e = body(rng, d)
     extra = ' xmp:CreateDate="2026-0%d-01"' % rng.randint(1, 9) if rng.random() < .3 else ''
     return '<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="%s"><rdf:Description rdf:about="" xmlns:crs="%s" xmlns:xmp="%s"%s %s>%s</rdf:Description></rdf:RDF></x:xmpmeta>' % (R, C, XM, extra, a, e)
+# ---------- group numbers on screen and in both exports ----------
+def numbers(P):
+    """file index -> number of its set; only sets of 2+ files are numbered, in order of first file."""
+    seen, out, n = [], {}, 0
+    for i in range(len(P)):
+        if i in out: continue
+        same = [j for j in range(len(P)) if not diff(P[i], P[j])]
+        if len(same) > 1: n += 1
+        for j in same: out[j] = str(n) if len(same) > 1 else 'single'
+    return out
+def from_exports(csv_text, txt):
+    c = {row[1]: row[0] for row in list(csv.reader(io.StringIO(csv_text.lstrip('\ufeff'))))[1:]}
+    t = {m[2]: m[1] or 'single' for m in re.finditer(r'^(?:group (\d+)|single) \| (\S+) \|', txt, re.M)}
+    return c, t
+TEXTS = """sets=>sets.map(xs=>{const L=xs.map((x,i)=>({id:'i'+i,file:'f'+i+'.xmp',...E.parse(x)})),A=E.analyse(L);return[E.csvText(L,A,{},false),E.listText(L,A,{},false,'d'),A.near.length]})"""
+def group_check(pg, rng, total=3000):
+    bad = 0; groups = 0
+    for start in range(0, total, 200):
+        sets = []
+        for _ in range(200):
+            pool = [model(rng) for _ in range(rng.randint(1, 4))]
+            sets.append([xml(rng, rng.choice(pool)) for _ in range(rng.randint(1, 9))])
+        for xs, (c, t, near) in zip(sets, pg.evaluate(TEXTS, sets)):
+            want = {'f%d.xmp' % i: n for i, n in numbers([parse(x) for x in xs]).items()}
+            a, b = from_exports(c, t); groups += len(set(want.values()) - {'single'})
+            listed = t.split('Near pairs:\n')[1].count(' / ')
+            if a != want or b != want or listed != min(near, 200): bad += 1; print('GROUP', want, a, b) if bad < 3 else None
+    print('export batches=%d numbered_groups=%d mismatches=%d' % (total, groups, bad)); return bad
 # ---------- run ----------
 JS = '''([xs,U0])=>{const P=xs.map(E.parse),a=P[0],b=P[1],A=E.analyse(P),d=E.diffKeys(a,b,Infinity);
 const dl={};for(const k of d)dl[k]=E.delta(a.s[k],b.s[k]);
@@ -240,6 +269,17 @@ def ui(br, rng, batches=60):
         dup = [g for g in groups if len(g) > 1]
         ok = all(w in t for w in want) and pg.locator('#groups .card').count() == len(dup) and pg.locator('#near .card').count() == min(near, 100)
         if len(dup) > 1: ok = ok and '(and %d more groups)' % (len(dup) - 1) in t
+        screen = {}
+        for card in pg.locator('#groups .card').all():
+            no = re.match(r'Group (\d+)', card.locator('h3').text_content())[1]
+            for name in card.locator('label span').all_text_contents(): screen[name[5:]] = no
+        texts = []
+        for label in ('Download CSV', 'Download text'):
+            pg.wait_for_timeout(1150)
+            with pg.expect_download() as dl: pg.get_by_role('button', name=label).click()
+            texts.append(pathlib.Path(dl.value.path()).read_text(encoding='utf-8-sig'))
+        c_, t_ = from_exports(*texts); want_no = {'f%d.xmp' % j: v for j, v in numbers(P).items()}
+        ok = ok and c_ == want_no and t_ == want_no and screen == {k: v for k, v in want_no.items() if v != 'single'}
         a, b = rng.sample(range(len(xs)), 2)
         pg.select_option('#selA', label='f%d.xmp' % a); pg.select_option('#selB', label='f%d.xmp' % b)
         d = diff(P[a], P[b]); c = pg.locator('#cmp').text_content()
@@ -319,6 +359,7 @@ def main():
                 if bad <= 3: print('MISMATCH', i, wrong, [(exp[k], got[k]) for k in wrong][:2], xs)
         bad += ui(br, rng)
         bad += rows_check(br, rng, n)
+        pg.set_content('<script>%s;window.E=E</script>' % engine); bad += group_check(pg, rng, n)
         br.close()
     print('pairs=%d seed=%d mismatches=%d %s' % (n, seed, bad, stats))
     sys.exit(1 if bad else 0)

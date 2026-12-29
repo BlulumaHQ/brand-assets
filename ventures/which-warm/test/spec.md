@@ -25,6 +25,10 @@ Everything else is compared, including Version, ProcessVersion, PresetType, Supp
 - Near pair: two groups (first file of each) with 1, 2 or 3 differences. Exactly 3 is in, 4 is out, 0 is the same group.
 - Order: groups by first loaded file; pairs by difference count, then load order.
 
+- Group numbers are computed once, only for sets of two or more files; a single file is "single" in CSV and text.
+- The text export lists the closest 200 near pairs and says how many are not listed; the screen lists 100.
+- Display names: two different crs names never show the same name. Old-process names carry "(old process)"; an unknown name that would look like a named one carries its raw name.
+
 ## Side by side
 Value shown is the file's own text (trimmed); lists and structures are written out. Difference = B - A only when both are plain decimals (exact, "+" on positive). Absent: "not written in this file", plus ": <reason>" when a mode in the same file may change it. Present with a reason: "value (<reason>)". The page never claims the photo's own value is left alone: nothing was checked inside Lightroom.
 
@@ -51,6 +55,7 @@ Every compared field present goes into one category by its name, even if its val
 CorrectionSyncID, CorrectionID, MaskSyncID, MaskID (nested only) do not count for groups or differences; they are still shown. Mask names, digests and the Look UUID are compared.
 
 ## Files, saving, export
+- If Keep is ticked on a sample, loading files or clearing the samples asks first; Undo brings samples and ticks back.
 - Same file name and identical full contents (labels included) = skipped as already loaded. Same name, different contents = kept, shown as "name (2)".
 - Samples are never mixed with real files: the first real load or restore removes them.
 - Confirm box: Cancel and Yes work from 350 ms after it opens. A pointer click on Yes within 40 px of the click that opened it is ignored for 1200 ms.

@@ -25,10 +25,10 @@ with sync_playwright() as pw:
         p=c.new_page(); p.on('console',lambda m: errs.append(m.text) if m.type=='error' else None); p.on('pageerror',lambda e:errs.append(str(e))); p.goto(URL); return c,p
     c,p=new()
     # main flow
-    check(txt(p,'a-dec')=='9.688 in x 2.000 in','sample answer '+str(txt(p,'a-dec')))
+    check(txt(p,'a-dec')=='9.6875 in x 2.0000 in','sample answer '+str(txt(p,'a-dec')))
     act(p,'add'); check('Fill in' in txt(p,'answer'),'blank jar asks')
     for i,v in [('name','Honey 1lb'),('measure','9 7/16'),('height','3'),('top','0'),('bottom','1/4'),('extra','1/4')]: p.fill('#'+i,v)
-    check(txt(p,'a-dec')=='9.688 in x 2.750 in','typed answer')
+    check(txt(p,'a-dec')=='9.6875 in x 2.7500 in','typed answer')
     check('9.4375 in = 239.7 mm' in txt(p,'h-measure'),'read-as')
     s0=state(p)['jars'][1]
     for _ in range(5): p.wait_for_timeout(10); act(p,'mm'); check(p.input_value('#measure')=='239.71','mm shown'); act(p,'in')
@@ -102,7 +102,7 @@ with sync_playwright() as pw:
         C=rng.uniform(6,14); ht=rng.uniform(2,5); ov=.25; style=rng.choice(['full','front'])
         ex=ov if style=='full' else C*.6
         j=dict(id=f'p{case}',name='p',mode='c',measure=round(C*IN),height=round(ht*IN),top=0,bottom=0,style=style,extra=round(ex*IN))
-        W=j['measure']+j['extra'] if style=='full' else j['extra']
+        W=(-(-(j['measure']+j['extra'])//15875) if style=='full' else j['extra']//15875)*15875
         push(q,dict(v=1,rev=case*10+50,unit='in',paper='letter',margin=0,space=0,sel=j['id'],jars=[j]))
         iw=3000; ih=600; im=Image.new('RGB',(iw,ih),'white'); d=ImageDraw.Draw(im)
         step=W/8; lines=[k*step for k in range(-3,4)]
@@ -130,7 +130,7 @@ with sync_playwright() as pw:
         q.pdf(path=str(TMP/'s.pdf'),prefer_css_page_size=True,print_background=True)
         for f in TMP.glob('pg*'): f.unlink()
         subprocess.run(['pdftoppm','-r','508','-png',str(TMP/'s.pdf'),str(TMP/'pg')],check=True)
-        Wmm=(meas+.25)*25.4; Hmm=ht*25.4; m=6.35; pwmm=PAPER[paper][0]/MM
+        Wmm=(meas+.25)*25.4; Wmm=math.ceil(Wmm*10-1e-6)/10 if unit=='mm' else Wmm; Hmm=ht*25.4; Hmm=math.floor(Hmm*10+1e-6)/10 if unit=='mm' else Hmm; m=6.35; pwmm=PAPER[paper][0]/MM
         L=pwmm-2*m; exp=[Wmm] if Wmm<=L else [L, Wmm-(L-10)]
         rects=[];bars=[]
         for f in sorted(TMP.glob('pg*.png')):
@@ -175,7 +175,7 @@ with sync_playwright() as pw:
     for _ in range(3000):
         s,j=rand(rng); j.pop('wtop',None); j.pop('wbot',None)
         if not screen(s,j): continue
-        rev+=1; s['rev']=rev; W=calc(j)['W']
+        rev+=1; s['rev']=rev; W=calc(j,s['unit'])['xW']
         t=q.evaluate("""s=>{localStorage.setItem('halfway-round.v1',s);dispatchEvent(new StorageEvent('storage',{key:'halfway-round.v1'}));return document.getElementById('a-dec').textContent}""",json.dumps(s))
         v=float(t.split()[0])*(IN if s['unit']=='in' else MM)
         br+= (v<W-0.01) if j['style']=='full' else (v>W+0.01)
@@ -196,7 +196,7 @@ with sync_playwright() as pw:
         while not screen(s,j): s,j=rand(rng)
         rev+=1; s['rev']=rev; j['id']=s['sel']=f'i{k}'; push(q,s)
         iw,ih=rng.randint(50,3000),rng.randint(50,1200); Image.new('RGB',(iw,ih),'white').save(TMP/'r.png'); q.set_input_files('#file',str(TMP/'r.png')); q.wait_for_timeout(120)
-        r=calc(j); want=imgtext(iw,ih,r['W'],r['H'],s['unit'],'up' if j['style']=='full' else 'down')
+        r=calc(j,s['unit']); want=imgtext(iw,ih,r['W'],r['H'],s['unit'],'up' if j['style']=='full' else 'down')
         got=txt(q,'imginfo').split(' This picture is')[0]
         if got!=want: rw+=1; print(got,'|',want)
     check(rw==0,'random images'); print('random image cases 60 wrong',rw)

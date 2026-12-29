@@ -16,6 +16,8 @@ What is actually different between two .xmp presets, which are the same, and doe
 - Per preset: which areas the file contains, with "File writes exposure / white balance" flags or a "may" reason; unrecognised settings listed by raw name.
 - Attribute style and element style, "+10" and "10", "0.50" and "0.5" count as the same.
 - Export CSV and text with the user's own "keep" ticks. It deletes no files.
+- Old-process settings are named "(old process)". Only sets of two or more files get a group number (same on screen, CSV and text).
+- The text export lists the closest 200 near pairs and says how many are left out. Asks before removing Keep ticks made on sample presets.
 - Parsed settings saved in the browser; JSON backup and restore; Undo.
 - Refuses with a reason: .lrtemplate, .dng presets, .cube, photo sidecar .xmp, broken XML, DOCTYPE/ENTITY.
 

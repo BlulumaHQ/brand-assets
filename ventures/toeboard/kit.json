@@ -1,0 +1,52 @@
+{
+ "title": "Toeboard: toolbox talk sign-in for roofing crews",
+ "description": "A phone sign-in sheet for roofing crew leads. See who has not signed, carry open hazards to tomorrow and print the record. Free during early test.",
+ "kit": {
+  "what_zh": "屋頂工班長用手機開 5 分鐘開工安全會、收簽名、記危險的紀錄工具，一打開就看到誰還沒簽。",
+  "tagline": "See who hasn't signed yet.",
+  "category": "Software, Construction Company",
+  "bio": "Phone sign-in sheet for roofing toolbox talks. See who hasn't signed yet. Early test, free.",
+  "about": "Toeboard is a phone sign-in sheet for roofing crew leads. Record the talk, collect signatures, keep open hazards until they are done and print the sheet. It is a record-keeping tool, not safety training, and it does not show that OSHA, WorkSafeBC or any other rule has been met. Early test by Bluluma Design.\n\nToeboard 是給屋頂工班長用的手機簽到單：記下開工前講了什麼、收簽名、危險沒處理完就一直留著，需要時印出來。它只負責留紀錄，不是安全訓練，也不代表符合任何法規。目前是 Bluluma Design 的早期測試。",
+  "usernames": [
+   "toeboardapp",
+   "toeboardsignin",
+   "gettoeboard"
+  ],
+  "avatar": "avatar.png",
+  "cover": "cover.jpg",
+  "cover_check": "cover-check.jpg",
+  "name_check": "查名日期：2026-12-29。名稱：Toeboard（屋頂邊緣擋工具滑落的板子）。\n查過：WebSearch「Toeboard app roofing safety」「\"Toeboard\" app construction safety company」「\"Toeboard\" software OR app Google Play App Store」「\"Toeboard\" company roofing OR safety software」「\"ToeBoard\" facebook page app」「\"Toeboard\" LLC OR Inc OR Ltd technology construction startup」；比對 pcc_ventures.co_name 和 pcc_projects 名稱。\n看到最接近的：toe board 是建築業通用名詞（維基條目、安全欄杆廠商的 integrated toeboard 產品規格）；Tailboards（另一個工安類 app，名字部分相近）。以上搜尋結果中沒看到叫 Toeboard 的同類 app 或公司。\n限制：App Store、Google Play、Facebook 只靠網頁搜尋，沒有進站內逐一搜尋（未查）；網域未查。因為是通用名詞，商標保護力可能很弱。\n這是初步查名，不是商標律師檢索。\nLogo：概念為 6/12 斜屋面、邊緣的擋板、被擋住的一塊東西；wordmark 改了 T 的切角和第二個 O 的字腔。用 logo-design 圖庫依 roof、orange+square、red+negative-space 等條件搜尋，清單裡沒看到相近圖案（只看清單描述，沒有逐一開圖比對）。\n貼文 4 的事實來源（SiteDocs 公開評價，評論者提到登入靠 email，沒有 email 的工人難加入）：https://capterra.com/p/143579/SiteDocs/reviews/\n對手參考：https://www.workyard.com/product/toolbox-talks 、https://capterra.com/p/143579/SiteDocs/reviews/ 、https://safetyculture.com/app/toolbox-talk-software/ （最後一頁轉址後未讀到內容）\n題目只寫常識性的討論問題，沒有引用任何法規數字。\n擬真照片待補",
+  "posts": [
+   {
+    "img": "post-1.png",
+    "text": "Before anyone climbs, ask where the ladder is standing.\n\nFour questions for the talk beside the truck: where each ladder goes and what it sits on, who holds or ties it off, what is overhead, and how tools get up without filling anyone's hands.\n\nThey are discussion questions, so let the crew do the answering.\n\nWhich one does your crew skip most often?\n\nLink in the first comment.\n\n——\n\n有人爬上去之前，先問一句：梯子腳踩在什麼上面？\n\n卡車旁邊開工前可以問這四題：每支梯子放哪裡、下面是什麼地面，誰扶或誰固定，頭頂有沒有電線或樹枝，工具怎麼上去才不用手裡抓著東西爬。\n\n這些是拿來討論的問題，讓師傅們自己回答。\n\n你們最常漏掉哪一題？\n\n連結放在第一則留言。\n\n#roofing #toolboxtalk #roofingcrew #laddersafety",
+    "first_comment": "https://ventures.designpreview.dev/toeboard?utm_source=facebook&utm_medium=organic&utm_campaign=post-1"
+   },
+   {
+    "img": "post-2.png",
+    "text": "Frost on the deck changes the plan for the first hour.\n\nBefore anyone walks it, ask which parts are still shaded or frosted, what has to be true before someone steps on, and where the crew can work while it dries.\n\nSettle who makes the call to stop, too.\n\nOn your jobs, who makes that call?\n\nLink in the first comment.\n\n——\n\n屋面結霜的早上，第一個小時的安排就要改。\n\n上去走之前先問：哪幾塊還在陰影裡或還有霜，要到什麼狀況才能踩，等它乾的時候大家先做哪裡。\n\n誰有權喊停，也要先講好。\n\n你們工地是誰在喊停？\n\n連結放在第一則留言。\n\n#roofing #toolboxtalk #wintersafety #crewlead",
+    "first_comment": "https://ventures.designpreview.dev/toeboard?utm_source=facebook&utm_medium=organic&utm_campaign=post-2"
+   },
+   {
+    "img": "post-3.png",
+    "text": "A signature with no date and no address is hard to use later.\n\nA starting list for a toolbox talk sheet: date and job address, weather and roof surface, the topic and what you asked, hazards and who has each one, every name with a signature and time, and who was absent.\n\nYour regulator, safety lead or general contractor may ask for more, so check with them.\n\nWhat else is on yours?\n\nLink in the first comment.\n\n——\n\n只有簽名、沒有日期和地址的單子，之後很難用。\n\ntoolbox talk 的紀錄單可以先寫這些：日期和工地地址、天氣和屋面狀況、今天講什麼和問了什麼、看到哪些危險和誰處理、每個人的名字、簽名和時間，還有誰沒到。\n\n主管機關、安全負責人或總包可能要求更多，記得問清楚。\n\n你們的單子還多寫了什麼？\n\n連結放在第一則留言。\n\n#toolboxtalk #roofing #jobsite #construction",
+    "first_comment": "https://ventures.designpreview.dev/toeboard?utm_source=facebook&utm_medium=organic&utm_campaign=post-3"
+   },
+   {
+    "img": "post-4.png",
+    "text": "No email address should not keep someone off the sign-in sheet.\n\nWe are testing a tool called Toeboard. While reading public reviews of one safety app, we saw this complaint: workers without email are hard to include because logging in relies on it.\n\nSo in Toeboard the crew has no accounts. The lead types the names and each person signs on the lead's phone.\n\nHow does your crew sign in today?\n\nLink in the first comment.\n\n——\n\n沒有 email 的師傅，也應該簽得到名。\n\n我們正在測試一個叫 Toeboard 的小工具。翻某個安全軟體的公開評價時，看到有人抱怨：登入要靠 email，沒有 email 的工人很難加進去。\n\n所以 Toeboard 不用幫工班開帳號。班長把名字打進去，大家在班長手機上簽。\n\n你們現在怎麼簽到？\n\n連結放在第一則留言。\n\n#roofing #crewlead #toolboxtalk #construction",
+    "first_comment": "https://ventures.designpreview.dev/toeboard?utm_source=facebook&utm_medium=organic&utm_campaign=post-4"
+   },
+   {
+    "img": "post-5.png",
+    "text": "Six on site, five signed. The screen says who is left.\n\nThis is Toeboard with a made-up sample crew. Marco has not signed yet, so his name sits at the top with a button to sign. Lena is marked absent, and two hazards are still open.\n\nIt keeps records. It is not safety training.\n\nWould you want the missing name shown first, or the hazards?\n\nLink in the first comment.\n\n——\n\n現場六個人，簽了五個，畫面直接告訴你還差誰。\n\n圖裡是 Toeboard 的示範工班，人名都是虛構的。Marco 還沒簽，所以他的名字排在最上面，旁邊就是簽名按鈕。Lena 標成缺席，另外還有兩個危險沒處理完。\n\n它只負責留紀錄，不是安全訓練。\n\n你希望一打開先看到誰沒簽，還是先看到危險？\n\n連結放在第一則留言。\n\n#toeboard #roofing #toolboxtalk #signinsheet",
+    "first_comment": "https://ventures.designpreview.dev/toeboard?utm_source=facebook&utm_medium=organic&utm_campaign=post-5"
+   },
+   {
+    "img": "post-6.png",
+    "text": "Try your next toolbox talk on your phone.\n\nType the crew's names once, pick a topic, ask the questions and pass the phone round. Print the sheet if someone wants paper. Records stay in your phone's browser, so export a backup now and then.\n\nIt is an early test and free to use while we test.\n\nWhat would stop you from using it at the truck?\n\nLink in the first comment.\n\n——\n\n下一次開工前的 toolbox talk，可以直接用手機試。\n\n工班名字打一次，挑今天的題目，問完把手機傳一圈簽名。需要紙本就印出來。紀錄存在你手機的瀏覽器裡，記得偶爾匯出備份。\n\n現在是早期測試，測試期間免費用。\n\n站在卡車旁邊，什麼狀況會讓你不想用它？\n\n連結放在第一則留言。\n\n#roofing #toolboxtalk #crewlead #roofingcontractor",
+    "first_comment": "https://ventures.designpreview.dev/toeboard?utm_source=facebook&utm_medium=organic&utm_campaign=post-6"
+   }
+  ]
+ }
+}

@@ -1,9 +1,9 @@
 {
- "what_zh": "幫負責排練球接送的家長，公平分配哪一家開車，排出接送表和可以直接貼群組的訊息。",
+ "what_zh": "幫負責排練球接送的家長，把開車次數盡量排平均，排出接送表和可以直接貼群組的訊息。",
  "tagline": "Everybody takes a turn.",
  "category": "App page, Software, Sports & recreation",
- "bio": "A fair practice carpool roster for 3 to 5 families. Free while we test.",
- "about": "Curbturn is for the parent who organises the practice carpool. Enter each family's seats and days off; it assigns drivers for there and back and writes the group chat message. It does not check insurance, licences or child seats. Early test, free to use while we test.\n\nCurbturn 是給負責排練球接送的那位家長用的。填好各家的位子和不能開的日子，它會分好去程和回程由誰開，再寫好一則貼群組的訊息。保險、駕照和兒童座椅它不會查。目前早期測試，測試期間免費。",
+ "bio": "Practice carpool turns, as even as seats and days allow. Free while we test.",
+ "about": "Curbturn is for the parent who organises the practice carpool. Enter each family's seats and days off; it assigns drivers for there and back, as evenly as seats and days allow, and writes the group chat message. It does not check insurance, licences or child seats. Early test, free to use while we test.\n\nCurbturn 是給負責排練球接送的那位家長用的。填好各家的位子和不能開的日子，它會分好去程和回程由誰開（在座位和時間允許下盡量平均），再寫好一則貼群組的訊息。保險、駕照和兒童座椅它不會查。目前早期測試，測試期間免費。",
  "usernames": [
   "curbturn",
   "curbturnrides",
@@ -31,7 +31,7 @@
   },
   {
    "img": "post-4.png",
-   "text": "Our first test roster gave two families 8 drives each and the other two 2.\nWe're building Curbturn, a carpool roster, and testing it with made-up families. Six kids only fit in the two big cars, so the maths was right and it still looked unfair. Now the drive count says when a car is too small for some trips.\nIf your car is the small one, how would you want to make it up?\n\nLink in the first comment.\n\n我們第一次試排，兩家各開 8 趟，另外兩家只開 2 趟。\n我們在做 Curbturn，一個排接送表的工具，現在用虛構的家庭在測。6 個小孩只有那兩台大車坐得下，算起來沒錯，看起來就是不公平。所以現在次數旁邊會寫清楚，哪家的車有些趟次坐不下。\n如果你家是小車那個，你會想用什麼方式補？\n\n連結放在第一則留言。\n\n#carpool #buildinpublic #youthsports",
+   "text": "Our first test roster gave two families 8 drives each and the other two 2.\nWe're building Curbturn, a carpool roster, and testing it with made-up families. Six kids only fit in the two big cars, so the two smaller cars hardly drove. So we added a choice: share the driving, which can send two cars to a trip so turns come out more even, or use the fewest cars. With sharing on, the same test families get 6 drives each.\nIf your car is the small one, how would you want to make it up?\n\nLink in the first comment.\n\n我們第一次試排，兩家各開 8 趟，另外兩家只開 2 趟。\n我們在做 Curbturn，一個排接送表的工具，現在用虛構的家庭在測。6 個小孩只有那兩台大車坐得下，兩台小車幾乎沒開到。所以我們加了一個選項：可以選「分攤開車」，需要的話一趟派兩台，次數會比較平均；也可以選「車越少越好」。同一組測試家庭開分攤之後，每家都是 6 趟。\n如果你家是小車那個，你會想用什麼方式補？\n\n連結放在第一則留言。\n\n#carpool #buildinpublic #youthsports",
    "first_comment": "https://ventures.designpreview.dev/curbturn?utm_source=facebook&utm_medium=organic&utm_campaign=post-4"
   },
   {

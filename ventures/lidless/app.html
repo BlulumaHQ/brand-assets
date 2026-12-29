@@ -105,7 +105,7 @@ function money(n){return '$'+Number(n).toLocaleString('en-US',{minimumFractionDi
 /* ---------- data ---------- */
 function sample(){
  function it(o){var b={id:uid(),pattern:'',model:'',color:'',type:'mixing bowl',cap:null,unit:'qt',cond:[],lid:'never',lidNeed:'',paid:null,where:'',date:'',spot:'',photo:'',setId:'',setSize:'',sample:true};for(var k in o)b[k]=o[k];return b}
- var set={id:'s-sample',name:'Orchard Dot nesting bowls',sizes:['1 qt','1.5 qt','2.5 qt','4 qt'],sample:true};
+ var set={id:'s-sample',name:'Orchard Dot nesting bowls',type:'mixing bowl',sizes:['1 qt','1.5 qt','2.5 qt','4 qt'],sample:true};
  return {v:1,sets:[set],
  wants:[{id:uid(),text:'Blue Pennant mixing bowl',sample:true}],
  items:[
@@ -126,7 +126,7 @@ function clean(o){
  if(!o||typeof o!=='object'||!Array.isArray(o.items))return null;
  var out={v:1,items:[],sets:[],wants:[]},seen={};
  function id(v){v=/^[\w-]{1,40}$/.test(v||'')&&!seen[v]?v:uid();seen[v]=1;return v}
- (Array.isArray(o.sets)?o.sets:[]).forEach(function(s){if(!s||!str(s.name)||!Array.isArray(s.sizes))return;out.sets.push({id:id(s.id),name:str(s.name),sizes:s.sizes.map(function(x){return str(x,20)}).filter(Boolean).slice(0,12),sample:!!s.sample})});
+ (Array.isArray(o.sets)?o.sets:[]).forEach(function(s){if(!s||!str(s.name)||!Array.isArray(s.sizes))return;out.sets.push({id:id(s.id),name:str(s.name),type:TYPES.indexOf(s.type)>-1?s.type:'',sizes:s.sizes.map(function(x){return str(x,20)}).filter(Boolean).slice(0,12),sample:!!s.sample})});
  (Array.isArray(o.wants)?o.wants:[]).forEach(function(w){if(w&&str(w.text))out.wants.push({id:id(w.id),text:str(w.text),sample:!!w.sample})});
  o.items.forEach(function(i){
   if(!i||typeof i!=='object')return;
@@ -160,79 +160,89 @@ function copy(){return JSON.parse(JSON.stringify(S))}
 function toast(m){var t=$('#toast');t.firstChild.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){t.hidden=true},9000)}
 
 /* ---------- search ---------- */
-/* A false "No" sends someone home with a double, so every step here leans toward Yes or Maybe. */
-function low(t){var s=String(t==null?'':t).toLowerCase();return s.normalize?s.normalize('NFKD').replace(/[\u0300-\u036f]/g,''):s}
+/* Two ways to fail: a false "No" sends home a double, a false "Yes" leaves the missing piece in the store.
+   Yes needs a whole field, a whole word, the start of a longer word, or the exact size. Anything weaker is a Maybe. */
+function low(t){var s=String(t==null?'':t).toLowerCase().replace(/(\d),(\d{1,2})(?!\d)/g,'$1.$2').replace(/[\u2018\u2019]/g,"'");return s.normalize?s.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/⁄/g,'/'):s}
 function norm(t){
  var s=String(t==null?'':t).replace(/(\d)\s*([¼½¾⅓⅔⅛])/g,'$1 $2');
  var F={'¼':'1/4','½':'1/2','¾':'3/4','⅓':'1/3','⅔':'2/3','⅛':'1/8'};
- s=low(s.replace(/[¼½¾⅓⅔⅛]/g,function(c){return ' '+F[c]})).replace(/⁄/g,'/');
+ s=low(s.replace(/[¼½¾⅓⅔⅛]/g,function(c){return ' '+F[c]}));
  function r(n){return String(Math.round(n*1000)/1000)}
- return s.replace(/(\d+)(?:\s+|\s*-\s*|\s+and\s+)([1-9])\/([2348])(?!\d)/g,function(m,a,b,c){return +b<+c?r(+a+b/c):m})
+ return s.replace(/\bquarter[\s-]+(?=quart|cup|pint)/g,'0.25 ').replace(/\bhalf[\s-]+(?:a[\s-]+)?(?=quart|cup|pint)/g,'0.5 ')
+  .replace(/(^|[^\d.])([1-9])(1\/[2348]|3\/4)(?![\d\/])/g,'$1$2 $3')
+  .replace(/(\d+)(?:\s+|\s*-\s*|\s+and\s+)([1-9])\/([2348])(?!\d)/g,function(m,a,b,c){return +b<+c?r(+a+b/c):m})
   .replace(/(^|[^\d.\/])([1-9])\/([2348])(?![\d\/])/g,function(m,p,b,c){return +b<+c?p+r(b/c):m})
-  .replace(/(^|\s)\.(\d)/g,'$10.$2')
-  .replace(/(\d)\s*-?\s*(quarts?|qts?)(?![a-z])/g,'$1qt').replace(/(\d)\s*(cups?)(?![a-z])/g,'$1cup').replace(/(\d)\s*(ounces?|oz)(?![a-z])/g,'$1oz').replace(/(\d)\s*(liters?|litres?|l)(?![a-z])/g,'$1l')
+  .replace(/(^|[\s-])\.(\d)/g,'$10.$2')
+  .replace(/(\d)\s*-?\s*(?:fl\.?\s*)?(quarts?|qts?)(?![a-z])/g,'$1qt').replace(/(\d)\s*-?\s*(cups?)(?![a-z])/g,'$1cup').replace(/(\d)\s*-?\s*(?:fl\.?\s*)?(ounces?|oz)(?![a-z])/g,'$1oz')
+  .replace(/(\d)\s*-?\s*(liters?|litres?|l)(?![a-z])/g,'$1l').replace(/(\d)\s*-?\s*(pints?|pts?)(?![a-z])/g,'$1pt').replace(/(\d)\s*-?\s*(milliliters?|millilitres?|ml)(?![a-z])/g,'$1ml').replace(/(\d)\s*-?\s*(gallons?|gal)(?![a-z])/g,'$1gal')
   .replace(/\bfridge\b/g,'refrigerator').trim();
 }
-/* Letters and digits only. A dot between digits stays, so 2.5 never equals 25. */
+/* Letters and digits only. A dot or slash between digits stays, so 2.5 never equals 25. */
 function strip(s){return s.replace(/(\d)\.(?=\d)/g,'$1\u0001').replace(/(\d)\/(?=\d)/g,'$1\u0002').replace(/[^a-z0-9\u0001\u0002\u00c0-\u024f\u0370-\u1fff\u3040-\uffff]/g,'').replace(/\u0001/g,'.').replace(/\u0002/g,'/')}
 function forms(t){var a=strip(low(t)),b=strip(norm(t));if(!a&&!b)a=low(t).replace(/\s/g,'');return a===b||!b?[a]:[a,b]}
 function same(a,b){return forms(a).some(function(x){return x&&forms(b).indexOf(x)>-1})}
-/* needle inside hay, without cutting a number in half */
-function inside(hay,needle){
- if(!needle)return false;
- for(var p=hay.indexOf(needle);p>-1;p=hay.indexOf(needle,p+1)){
-  var before=hay.charAt(p-1),after=hay.charAt(p+needle.length);
-  if(/^\d/.test(needle)&&/[\d.]/.test(before))continue;
-  if(/\d$/.test(needle)&&/[\d.]/.test(after))continue;
-  return true;
- }
- return false;
-}
 function stem(w){return w.length>4&&/ies$/.test(w)?w.slice(0,-3)+'y':w.length>3&&/[^s]s$/.test(w)?w.slice(0,-1):w}
+function split(s){return norm(s).split(/[^a-z0-9.\u00c0-\uffff]+/).map(function(x){return x.replace(/^\.+|\.+$/g,'')}).filter(Boolean)}
 var STOP={the:1,a:1,an:1,with:1,in:1,of:1,and:1,do:1,i:1,have:1,my:1,one:1,size:1,number:1,no:1,lid:1,lids:1};
+var SHORTWORDS={pie:1,red:1,cup:1,pan:1,tan:1,set:1,jar:1,tub:1,new:1,old:1,big:1,box:1,tin:1,oil:1};
+var SIZE=/(^|[^a-z0-9.])(\d+(?:\.\d+)?)(qt|cup|oz|l|pt|ml|gal)(?![a-z0-9])/g;
+/* "gooseberry 2 1/2 qt" becomes the text "gooseberry" and the size 2.5 qt */
+function parse(q){var sizes=[];var rest=norm(q).replace(SIZE,function(m,p,v,u){sizes.push({cap:+v,unit:u});return p+' '});return {sizes:sizes,rest:rest.trim()}}
+function sizeOf(label){var p=parse(label);return p.sizes.length===1&&!strip(p.rest)?p.sizes[0]:null}
 function setOf(id){return S.sets.filter(function(s){return s.id===id})[0]}
-/* ident: fields that say which piece it is. other: notes about the purchase. */
+/* ident: what the piece is. whole: notes that only count when typed in full. */
+function chunks(t){return low(t).split(/[^a-z0-9.\/\u00c0-\uffff]+/).filter(Boolean)}
 function record(o){
- var ident=o.ident.filter(Boolean).map(String),other=(o.other||[]).filter(Boolean).map(String),words=[];
- ident.forEach(function(f){norm(f).split(/[^a-z0-9.\u00c0-\uffff]+/).forEach(function(w){w=w.replace(/^\.+|\.+$/g,'');if(w)words.push(w)})});
- var squashed=[];ident.forEach(function(f){squashed=squashed.concat(forms(f))});
- var loose=[];other.forEach(function(f){norm(f).split(/[^a-z0-9.]+/).forEach(function(w){if(w)loose.push(w)})});
- var all=[];ident.concat(other).forEach(function(f){all=all.concat(forms(f))});
- return {all:all,words:words,loose:loose,squashed:squashed,cap:o.cap||null,unit:o.unit||''};
+ var ident=o.ident.filter(Boolean).map(String),words=[],squashed=[],exact=[],loose=[];
+ ident.forEach(function(f){words=words.concat(split(f));squashed=squashed.concat(forms(f))});
+ ident.concat((o.whole||[]).filter(Boolean).map(String)).forEach(function(f){exact=exact.concat(forms(f))});
+ (o.whole||[]).filter(Boolean).forEach(function(f){loose=loose.concat(split(String(f)))});
+ var models=(o.models||[]).filter(Boolean),sq=[];models.forEach(function(m){sq=sq.concat(forms(m))});
+ var raw=[];ident.forEach(function(f){raw=raw.concat(chunks(f))});
+ return {raw:raw,words:words,squashed:squashed,exact:exact,loose:loose,models:sq,cap:o.cap||null,unit:o.unit||''};
 }
 var CACHE=new WeakMap();
 function itemRecord(i){
- var r=CACHE.get(i);if(!r){r=buildRecord(i);CACHE.set(i,r)}return r;
+ var r=CACHE.get(i);if(r)return r;
+ var set=setOf(i.setId),slot=i.setSize?sizeOf(i.setSize):null,cap=i.cap||(slot&&slot.cap),unit=i.cap?i.unit:slot&&slot.unit;
+ var cond=i.cond.map(function(c){return CONDS.filter(function(x){return x[0]===c})[0][1]});
+ r=record({cap:cap,unit:unit,models:[i.model],
+  ident:[i.pattern,i.model,i.color,i.type,set&&set.name,slot?'':i.setSize,title(i)].concat(cond),
+  whole:[LIDS[i.lid],i.where,i.spot,i.date,i.lidNeed]});
+ CACHE.set(i,r);return r;
 }
-function buildRecord(i){
- var set=setOf(i.setId),cap=i.cap!=null?String(i.cap):'',frac='';
- if(i.cap!=null){var whole=Math.floor(i.cap),part={0.25:'1/4',0.5:'1/2',0.75:'3/4'}[i.cap-whole];if(part)frac=(whole?whole+' ':'')+part}
- return record({cap:i.cap,unit:i.unit,
-  ident:[frac,frac&&frac+' '+i.unit,i.pattern,i.model,i.color,i.type,cap,cap&&cap+' '+i.unit,cap&&i.unit,set&&set.name,i.setSize,title(i)].concat(i.cond.map(function(c){return CONDS.filter(function(x){return x[0]===c})[0][1]})).concat([LIDS[i.lid]]),
-  other:[i.where,i.spot,i.date,i.lidNeed]});
-}
-function tokens(q,models){
- var t=norm(q).split(/[^a-z0-9.\u00c0-\uffff]+/).map(function(x){return x.replace(/^\.+|\.+$/g,'')}).filter(Boolean),out=[];
- /* "wb 2", "474 b" and "hs 7" are one bottom number */
+function tokens(text,models){
+ var t=split(text),out=[];
  for(var i=0;i<t.length;i++){
   var took=1;
-  for(var n=4;n>1;n--){var j=strip(t.slice(i,i+n).join(''));if(i+n<=t.length&&models[j]){out.push(j);took=n;break}}
-  if(took===1&&!STOP[t[i]])out.push(t[i]);
+  /* "wb 2", "474 b" and "hs 7" are one bottom number */
+  for(var n=4;n>1;n--){var j=strip(t.slice(i,i+n).join(''));if(i+n<=t.length&&models[j]){out.push({v:j,code:true});took=n;break}}
+  if(took===1){
+   var w=t[i],nx=t[i+1];
+   if(/^[a-z]{1,3}$/.test(w)&&!SHORTWORDS[w]&&nx&&/^\d+$/.test(nx)&&Object.keys(models).some(function(m){return m.indexOf(w)===0&&/\d/.test(m)})){out.push({v:w+nx,code:true});took=2}
+   else if(!STOP[w])out.push({v:w,code:/\d/.test(w)&&/[^\d.]/.test(w)});
+  }
   i+=took-1;
  }
  return out;
 }
+function runs(s){return s.match(/\d+(\.\d+)?/g)||[]}
+/* a sure hit for one word of the query */
 function hit(tok,h){
- var m=/^(\d+(?:\.\d+)?)(qt|cup|oz|l)?$/.exec(tok);
- if(m){
-  var v=parseFloat(m[1]);
-  if(m[2])return (h.cap===v&&h.unit===m[2])||h.squashed.some(function(f){return inside(f,tok)});
-  return h.cap===v||h.words.some(function(w){return (w.match(/\d+(\.\d+)?/g)||[]).indexOf(m[1])>-1});
- }
- var s=stem(tok);
- if(h.words.indexOf(tok)>-1)return true;
- if(s.length<3)return false;
- return h.squashed.some(function(f){return inside(f,s)||inside(f,tok)})||h.words.some(function(w){return stem(w)===s});
+ var v=tok.v;
+ if(tok.code){var c=strip(v);return h.models.some(function(m){return m===c||(m.indexOf(c)===0&&/\d$/.test(c)&&!/^[\d.]/.test(m.slice(c.length)))})||h.words.some(function(w){return strip(w)===c})}
+ if(/^\d+(\.\d+)?$/.test(v))return h.cap===+v||h.words.concat(h.models).some(function(w){return runs(w).indexOf(v)>-1});
+ var s=stem(v),bare=v.length>4?v.replace(/ed$/,''):v;
+ if(h.words.some(function(w){return w===v||stem(w)===s||w===bare}))return true;
+ if(v.length<5)return false;
+ return h.words.some(function(w){return w.indexOf(v)===0||w.indexOf(s)===0})||h.squashed.some(function(f){return f.indexOf(v)===0});
+}
+/* "pinkgooseberry": whole words run together. Never across numbers. */
+function glued(q,h){
+ if(/\d/.test(q)||q.length<6)return false;
+ var parts=h.squashed.concat(h.words).filter(function(f){return f.length>2&&!/\d/.test(f)}),ok={0:0};
+ for(var a=0;a<q.length;a++){if(ok[a]===undefined)continue;parts.forEach(function(f){if(q.substr(a,f.length)===f){var b=a+f.length;ok[b]=Math.max(ok[b]||0,ok[a]+1)}})}
+ return ok[q.length]>1;
 }
 /* at most one typo in a short word, two in a long one */
 function close(a,b){
@@ -241,65 +251,75 @@ function close(a,b){
  for(i=1;i<=a.length;i++){cur=[i];for(j=1;j<=b.length;j++)cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));prev=cur}
  return prev[b.length]<=max;
 }
-/* "cherryredorcharddot": whole stored values typed with no space between them */
-function glued(q,h){
- /* state: most pieces so far, kept apart by whether one of them is three characters or longer */
- var ok=[{0:0},{}];
- for(var a=0;a<q.length;a++)[0,1].forEach(function(l){if(ok[l][a]===undefined)return;h.all.forEach(function(f){if(f&&q.substr(a,f.length)===f){var b=a+f.length,n=l||f.length>2?1:0;ok[n][b]=Math.max(ok[n][b]||0,ok[l][a]+1)}})});
- return ok[1][q.length]>1;
-}
 function maybe(t,h){
- var m=t.filter(function(x){return hit(x,h)||h.loose.indexOf(x)>-1||h.words.some(function(w){return close(x,w)})});
- /* a single shared letter, like the K in K-99, is not worth a look */
- return m.some(function(x){return x.length>1})&&m.length*2>=t.length;
+ var m=t.filter(function(tok){var v=tok.v;return hit(tok,h)||(!tok.code&&!/\d/.test(v)&&(h.loose.indexOf(v)>-1||(v.length>2&&h.squashed.some(function(f){return f.indexOf(stem(v))>-1}))||h.words.some(function(w){return close(v,w)})))});
+ /* a single shared letter is not worth a look */
+ return m.some(function(x){return x.v.length>1})&&m.length*2>=t.length;
 }
-function sizeParts(sz){var p=/^(\d+(?:\.\d+)?)\s*(qt|cup|oz|l)?$/.exec(norm(sz));return p?{cap:+p[1],unit:p[2]||''}:{cap:null,unit:''}}
+function sizeFits(sizes,h){return sizes.every(function(z){return h.cap===z.cap&&h.unit===z.unit})}
+/* "yes", "maybe" or "" for one record */
+function judge(ask,h){
+ if(ask.whole.some(function(w){return w&&h.exact.indexOf(w)>-1}))return 'yes';
+ var t=ask.tokens,z=ask.sizes;
+ /* every word exactly as it is written on the piece */
+ if(ask.bits.length&&ask.bits.every(function(b){return h.raw.indexOf(b)>-1}))return 'yes';
+ if(!t.length&&!z.length)return '';
+ var words=(z.length?ask.rest:ask.whole).some(function(w){return w&&(h.exact.indexOf(w)>-1||h.words.indexOf(w)>-1||glued(w,h))})||t.every(function(x){return hit(x,h)});
+ if(!z.length)return words?'yes':maybe(t,h)?'maybe':'';
+ if(sizeFits(z,h))return words?'yes':maybe(t,h)?'maybe':'';
+ /* a different size is a No. A piece with no size written down is worth a look. */
+ if(h.cap==null&&(words||maybe(t,h)))return 'maybe';
+ return t.length&&words?'other':'';
+}
+function kindOf(s){var first=inSet(s)[0];return s.type||(first&&first.type)||'mixing bowl'}
 function inSet(s){return S.items.filter(function(i){return i.setId===s.id})}
-/* A slot is filled by a linked piece, or by an unlinked piece with the same pattern and size. */
+/* A slot is filled by a linked piece, or by an unlinked piece with the same pattern, kind and size. */
 function filler(s,sz){
- var linked=inSet(s),p=sizeParts(sz);
+ var linked=inSet(s),p=sizeOf(sz),kind=kindOf(s);
  return linked.filter(function(i){return i.setSize===sz})[0]||S.items.filter(function(i){
-  if(i.setId||!p.unit||i.cap!==p.cap||i.unit!==p.unit||!i.pattern)return false;
+  if(i.setId||!p||i.type!==kind||i.cap!==p.cap||i.unit!==p.unit||!i.pattern)return false;
   return linked.some(function(x){return same(x.pattern,i.pattern)})||same(i.pattern,s.name);
  })[0];
 }
 var LIDQ=/\b(missing|no|without|needs?|need a|lost)\s+(its\s+|a\s+|the\s+)?lids?\b|\blids?\s+(is\s+|are\s+)?(missing|needed|lost)\b/;
+function prepare(q,models){
+ var p=parse(q),t=tokens(p.rest,models);
+ var bits=chunks(q);
+ return {bits:p.sizes.length||bits.length<2||t.some(function(x){return x.code&&/[a-z]/.test(x.v)})?[]:bits,whole:sizeOf(q)?[]:forms(q),rest:p.sizes.length&&strip(p.rest)?forms(p.rest):[],tokens:t,sizes:p.sizes};
+}
 function search(q){
- var r={tokens:[],asked:false,lidQuery:false,found:[],near:[],wants:[],gaps:[]};
+ var r={asked:false,lidQuery:false,tokens:[],found:[],near:[],other:[],wants:[],gaps:[]};
  if(!q.trim())return r;r.asked=true;
- var whole=forms(q),recs=S.items.map(itemRecord),models={};
+ var recs=S.items.map(itemRecord),models={};
  S.items.forEach(function(i){if(i.model)forms(i.model).forEach(function(m){models[m]=1})});
- /* a price only counts as a sure match when typed with its $ sign; a bare number is a Maybe */
- var money_=/^\s*\$\s*(\d+(\.\d+)?)\s*$/.exec(q),bare=/^\s*(\d+(\.\d+)?)\s*$/.exec(q);
- var exact=S.items.filter(function(i,k){return (money_&&i.paid===+money_[1])||whole.some(function(w){return w&&recs[k].all.indexOf(w)>-1})});
- if(!exact.length&&LIDQ.test(norm(q))){
-  var rest=tokens(norm(q).replace(LIDQ,' '),models);
-  r.lidQuery=true;r.tokens=rest;
-  r.found=S.items.filter(function(i,k){return i.lid==='missing'&&rest.every(function(x){return hit(x,recs[k])})});
+ var ask=prepare(q,models);r.tokens=ask.tokens;
+ var typed=S.items.some(function(i,k){return ask.whole.some(function(w){return w&&recs[k].exact.indexOf(w)>-1})});
+ if(!typed&&LIDQ.test(norm(q))){
+  var want=prepare(norm(q).replace(LIDQ,' '),models);r.lidQuery=true;r.tokens=want.tokens.concat(want.sizes);
+  r.found=S.items.filter(function(i,k){return i.lid==='missing'&&(!r.tokens.length||judge(want,recs[k])==='yes')});
   return r;
  }
- var t=tokens(q,models);r.tokens=t;
+ /* a price only counts as a sure match when typed with its $ sign; a bare number is a Maybe */
+ var money_=/^\s*\$\s*(\d+(\.\d+)?)\s*$/.exec(q),bare=/^\s*(\d+(\.\d+)?)\s*$/.exec(q);
  S.items.forEach(function(i,k){
-  var h=recs[k];
-  var yes=exact.indexOf(i)>-1||whole.some(function(w){return w.length>=3&&h.squashed.some(function(f){return inside(f,w)})})||whole.some(function(w){return glued(w,h)})||(t.length>0&&t.every(function(x){return hit(x,h)}));
-  if(yes)r.found.push(i);else if(maybe(t,h)||(bare&&i.paid===+bare[1]))r.near.push(i);
+  var v=(money_&&i.paid===+money_[1])?'yes':judge(ask,recs[k]);
+  if(v==='yes')r.found.push(i);else if(v==='maybe'||(bare&&i.paid===+bare[1]))r.near.push(i);else if(v==='other')r.other.push(i);
  });
- S.wants.forEach(function(w){var h=record({ident:[w.text]});
-  if(same(w.text,q)||(t.length&&t.every(function(x){return hit(x,h)})))r.wants.push(w)});
+ S.wants.forEach(function(w){if(judge(ask,record({ident:[w.text],cap:(parse(w.text).sizes[0]||{}).cap,unit:(parse(w.text).sizes[0]||{}).unit}))==='yes')r.wants.push(w)});
  S.sets.forEach(function(s){var mine=inSet(s);s.sizes.forEach(function(sz){
   if(filler(s,sz))return;
-  var p=sizeParts(sz),ident=[s.name,sz];mine.forEach(function(i){ident.push(i.pattern,i.color,i.type)});
-  var h=record({ident:ident,cap:p.unit?p.cap:null,unit:p.unit});
-  if(same(s.name,q)||same(sz,q)||(t.length&&t.every(function(x){return hit(x,h)})))r.gaps.push({set:s,size:sz});
+  var p=sizeOf(sz),ident=[s.name,kindOf(s),p?'':sz];mine.forEach(function(i){ident.push(i.pattern,i.color)});
+  if(judge(ask,record({ident:ident,cap:p&&p.cap,unit:p&&p.unit}))==='yes'||(p&&!ask.tokens.length&&ask.sizes.length&&sizeFits(ask.sizes,p)))r.gaps.push({set:s,size:sz});
  })});
  return r;
 }
 /* What the form starts with when someone buys a size their set was missing. */
 function prefillGap(setId,size){
  var s=setOf(setId);if(!s)return null;
- var mine=inSet(s),p=sizeParts(size),first=mine[0]||{};
+ var mine=inSet(s),p=sizeOf(size),first=mine[0]||{};
  function shared(k){return mine.length&&mine.every(function(i){return same(i[k],first[k])})?first[k]:''}
- return {pattern:shared('pattern')||s.name,color:shared('color'),type:shared('type')||'mixing bowl',cap:p.unit?p.cap:null,unit:p.unit||'qt',setId:s.id,setSize:size};
+ var unit=p&&UNITS.indexOf(p.unit)>-1?p.unit:'';
+ return {pattern:shared('pattern')||s.name,color:shared('color'),type:kindOf(s),cap:unit?p.cap:null,unit:unit||'qt',setId:s.id,setSize:size};
 }
 function lidLine(list){
  var n=list.length,miss=list.filter(function(i){return i.lid==='missing'}).length,has=list.filter(function(i){return i.lid==='has'}).length;
@@ -380,6 +400,7 @@ function results(){
  }else{
   h+='<div class="answer" role="status"><span class="cap">No. Nothing on your shelves matches.</span><p>Lidless can only match what you typed in. Try the color or the size too.</p><div class="row"><button type="button" class="pri" data-act="bought">I bought it</button><button type="button" data-act="want">Keep looking for it</button></div></div>';
  }
+ if(!n&&!r.lidQuery&&r.other.length)h+='<p class="note">Same words, different size:</p>'+r.other.slice(0,6).map(function(i){return card(i,d)}).join('');
  box.innerHTML=h;
 }
 function askView(){
@@ -406,7 +427,7 @@ function setsView(){
   var miss=s.sizes.length-have;
   h+='<h2>'+esc(s.name)+'</h2><p><b>'+have+' of '+s.sizes.length+'.</b> '+(miss?'Still need: '+esc(s.sizes.filter(function(sz){return !filler(s,sz)}).join(', ')):'Complete.')+'</p><div class="slots">'+slots+'</div><button type="button" class="quiet" data-act="delset" data-id="'+s.id+'">Delete this set</button>';
  });
- h+='<h2>New set</h2><form id="setform" novalidate><label for="sn">Set name</label><input id="sn" type="text" maxlength="80"><label for="ss">Sizes, separated by commas</label><input id="ss" type="text" maxlength="200" placeholder="1 qt, 1.5 qt, 2.5 qt, 4 qt"><div id="seterr" class="err" role="alert" hidden></div><p><button class="pri" type="submit">Save set</button></p></form><p class="note">Then open a piece, choose Edit, and pick its set and size.</p>';
+ h+='<h2>New set</h2><form id="setform" novalidate><label for="sn">Set name</label><input id="sn" type="text" maxlength="80"><label for="sk">Kind of piece</label><select id="sk">'+TYPES.map(function(t){return opt(t,t,'mixing bowl')}).join('')+'</select><label for="ss">Sizes, separated by commas</label><input id="ss" type="text" maxlength="200" placeholder="1 qt, 1.5 qt, 2.5 qt, 4 qt"><div id="seterr" class="err" role="alert" hidden></div><p><button class="pri" type="submit">Save set</button></p></form><p class="note">Then open a piece, choose Edit, and pick its set and size.</p>';
  view.innerHTML=h;
 }
 function opt(v,l,c){return '<option value="'+esc(v)+'"'+(v===c?' selected':'')+'>'+esc(l)+'</option>'}
@@ -504,17 +525,22 @@ document.addEventListener('submit',function(e){
   if(date>today())return fail('That date is in the future. Pick today or earlier.','date');
   if(g('setId')&&!g('setSize'))return fail('Choose which size in the set this is, or pick "No set".','setSize');
   var lid=(f.querySelector('input[name=lid]:checked')||{}).value||'never';
+  var unit=g('unit'),slot=g('setId')?sizeOf(g('setSize')):null;
+  if(slot){
+   if(cap.v==null&&UNITS.indexOf(slot.unit)>-1){cap.v=slot.cap;unit=slot.unit}
+   else if(cap.v!=null&&(cap.v!==slot.cap||unit!==slot.unit))return fail('The capacity is '+cap.v+' '+unit+' but the set size is '+g('setSize')+'. Change one so they match.','setSize');
+  }
   var old=editing?S.items.filter(function(x){return x.id===editing})[0]:null;
-  var item={id:editing||uid(),pattern:g('pattern'),model:g('model'),color:g('color'),type:g('type'),cap:cap.v,unit:g('unit'),cond:Array.prototype.map.call(f.querySelectorAll('input[name=cond]:checked'),function(c){return c.value}),lid:lid,lidNeed:old?old.lidNeed:'',paid:paid.v,where:g('where'),date:date,spot:g('spot'),photo:formPhoto,setId:g('setId'),setSize:g('setId')?g('setSize'):'',sample:false};
+  var item={id:editing||uid(),pattern:g('pattern'),model:g('model'),color:g('color'),type:g('type'),cap:cap.v,unit:unit,cond:Array.prototype.map.call(f.querySelectorAll('input[name=cond]:checked'),function(c){return c.value}),lid:lid,lidNeed:old?old.lidNeed:'',paid:paid.v,where:g('where'),date:date,spot:g('spot'),photo:formPhoto,setId:g('setId'),setSize:g('setId')?g('setSize'):'',sample:false};
   var n=copy();if(editing)n.items=n.items.map(function(x){return x.id===editing?item:x});else n.items.push(item);
   var was=editing;
   if(commit(n,was?'Piece updated.':'Piece saved.')){editing=null;query=[item.pattern||item.model||item.color,item.setId?capText(item)||item.setSize:''].filter(Boolean).join(' ');show('ask');window.scrollTo(0,0)}
  }else if(f.id==='setform'){
   e.preventDefault();
-  var name=$('#sn').value.trim(),sz=$('#ss').value.split(',').map(function(x){return x.trim().slice(0,20)}).filter(function(x,i,a){return x&&a.indexOf(x)===i}),s=$('#seterr');
+  var name=$('#sn').value.trim(),sz=$('#ss').value.replace(/(\d),(\d{1,2})(?!\d)(?=\s*(qt|quart|cup|oz|l\b|liter|pt|pint))/gi,'$1.$2').split(',').map(function(x){return x.trim().slice(0,20)}).filter(function(x,i,a){return x&&a.indexOf(x)===i}),s=$('#seterr');
   if(!name){s.textContent='Give the set a name.';s.hidden=false;return}
   if(sz.length<2||sz.length>12){s.textContent='List between 2 and 12 different sizes, separated by commas.';s.hidden=false;return}
-  var n2=copy();n2.sets.push({id:uid(),name:name,sizes:sz,sample:false});if(commit(n2,'Set saved.'))show('sets');
+  var n2=copy();n2.sets.push({id:uid(),name:name,type:$('#sk').value,sizes:sz,sample:false});if(commit(n2,'Set saved.'))show('sets');
  }else if(f.id==='wantform'){
   e.preventDefault();var v=$('#wt').value.trim();if(!v){$('#wt').focus();return}
   var n3=copy();n3.wants.push({id:uid(),text:v,sample:false});if(commit(n3,'Added to still looking.'))show('more');

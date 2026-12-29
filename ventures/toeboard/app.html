@@ -415,7 +415,7 @@ function setKey(field,value){
   if(!confirm('This clears '+n+(n===1?' signature':' signatures')+' on this talk, because they were for the old date, address or topic. Continue?')){render();return}
   t.roster.forEach(function(r){if(r.status==='signed'){r.status='waiting';r.sig='';r.time=''}});
  }
- if(field==='site'&&norm(value)!==norm(t.site)&&!db.talks.some(function(x){return x!==t&&x.date===t.date&&norm(x.site)===norm(t.site)})){
+ if(field==='site'&&norm(value)&&norm(value)!==norm(t.site)&&!db.talks.some(function(x){return x!==t&&x.date===t.date&&norm(x.site)===norm(t.site)})){
   var mv=db.hazards.filter(function(h){return h.date===t.date&&sameSite(h,t)});
   if(mv.length&&confirm(mv.length+(mv.length===1?' hazard was':' hazards were')+' recorded today under "'+t.site+'". Fixing a typo? OK moves them to the new address. Cancel leaves them at the old one.'))mv.forEach(function(h){h.site=value})}
  t[field]=value;save();render();

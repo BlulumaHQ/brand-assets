@@ -1,127 +1,239 @@
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Grandstander:wght@800&family=Figtree:wght@400;600;800&display=swap');
-.l{--t:#C8371F;--i:#22252B;--m:#E8F0F4;--s:#C9D6DE;background:var(--m);color:var(--i);font:400 18px/1.55 'Figtree','Segoe UI',sans-serif}
-.l *{box-sizing:border-box}
-.l h1,.l h2,.l h3,.l .disp{font-family:'Grandstander','Trebuchet MS',sans-serif;font-weight:800;margin:0;line-height:1.08}
-.l .w{max-width:1360px;margin:0 auto;padding:0 18px}
-.l .beta{background:var(--i);color:#fff;text-align:center;padding:8px 14px;font-weight:600;font-size:16px}
-.l .top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:14px;padding-bottom:6px}
-.l .lg{height:38px;width:auto;display:block}
-.l a.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 20px;border-radius:10px;background:var(--t);color:#fff;font-weight:800;text-decoration:none;border:2px solid var(--t)}
-.l .top a.btn{background:#fff;color:var(--i);border-color:var(--i);font-size:16px}
-.l h1{font-size:clamp(40px,5.5vw,82px);margin:26px 0 18px;letter-spacing:-.01em}
-.l h1 em{font-style:normal;color:var(--t)}
-.l .lead{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:center;justify-content:space-between;margin-bottom:26px}
-.l .lead p{margin:0;max-width:720px;font-size:20px}
-.l .stripbox{background:#fff;border-top:2px solid var(--i);border-bottom:2px solid var(--i);padding:12px 0 16px}
-.l .strip{display:grid;grid-template-columns:52px repeat(7,minmax(0,1fr));gap:4px}
-.l .strip b{font-size:14px;align-self:center;overflow:hidden}
-.l .strip .dh{text-align:center}
-.l .strip .open{color:#a5260f}
-.l .cell{position:relative;height:104px;background:#f3f7f9;border-radius:6px;overflow:hidden}
-.l .cell i{position:absolute;left:2px;right:2px;top:var(--a);height:var(--w);border-radius:4px;font-style:normal;font-size:0}
-.l .cell i.c{background:repeating-linear-gradient(45deg,var(--s) 0 4px,#fff 4px 8px);border:1px solid #8da0ad}
-.l .cell i.s{background:var(--i);color:#fff}
-.l .cell i.o{border:2px dashed var(--t);color:#a5260f;background:#fff}
-.l .cell i.x{inset:0;height:auto;background:var(--s);font-size:13px;font-weight:600;padding:6px 4px}
-.l .key{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font-size:16px}
-.l .key span::before{content:'';display:inline-block;width:18px;height:14px;margin-right:6px;border-radius:3px;background:var(--i)}
-.l .key .k2::before{background:repeating-linear-gradient(45deg,var(--s) 0 3px,#fff 3px 6px);border:1px solid #8da0ad}
-.l .key .k3::before{background:#fff;border:2px dashed var(--t)}
-@media(min-width:800px){
- .l .lg{height:48px}
- .l .strip{grid-template-columns:90px repeat(7,minmax(0,1fr));gap:6px}
- .l .strip b{font-size:18px}
- .l .cell{height:64px}
- .l .cell i{top:6px;bottom:6px;height:auto;left:var(--a);right:auto;width:var(--w);font-size:12px;font-weight:600;overflow:hidden;white-space:nowrap}
- .l .cell i span{display:block;padding:15px 3px 0;text-align:center}
- .l .cell i span{padding:15px 0 0}
- .l .cell i.c span{font-size:0}
- .l .cell i.o span{padding-top:13px}
- .l .cell i.x{left:0;width:100%;top:0}
- .l .cell i.x span{padding:12px}
+@import url('https://fonts.googleapis.com/css2?family=Boldonse&family=Parkinsans:wght@400;600;800&display=swap');
+.z{--p:#FF5C8D;--g:#0E3B32;--k:#08291F;--w:#FBF8EF;--b:'Boldonse','Arial Narrow',Impact,sans-serif;background:var(--w) url(/a/offbell/site-paper.webp);color:var(--g);font:400 18px/1.55 'Parkinsans','Segoe UI',sans-serif;overflow-x:clip}
+.z *,.z *::before,.z *::after{box-sizing:border-box}.z img{display:block;max-width:100%}.z p{margin:0 0 14px}.z a{color:inherit}
+.z :focus-visible{outline:3px solid var(--k);outline-offset:3px;box-shadow:0 0 0 3px var(--w)}
+.z .beta{background:var(--g);color:var(--w);text-align:center;font-weight:600;font-size:16px;padding:8px 14px}
+.z .sh{filter:drop-shadow(0 2px 1px rgba(8,41,31,.4)) drop-shadow(3px 8px 7px rgba(8,41,31,.25))}
+.z .cut{display:block;width:max-content;max-width:100%}
+.z .cut>span{display:block;font:400 var(--f)/1.5 var(--b);padding:.16em .42em .24em;background:var(--w) url(/a/offbell/site-paper.webp);color:var(--g)}
+.z .cut.gr>span{background:var(--g) url(/a/offbell/site-green.webp);color:var(--w)}.z .cut.pk>span{background:var(--p) url(/a/offbell/site-pink.webp);color:var(--k)}
+.z h1,.z h2,.z h3{text-wrap:balance;margin:0;font-weight:400}
+.z .stp{position:absolute;width:62px;height:17px;background:url(/a/offbell/staple.webp) 0 0/100% 100%;z-index:3}
+.z .in{max-width:1320px;margin:0 auto;padding:0 20px}
+/* the button is a corner you can peel */
+.z .peel{position:relative;display:inline-flex;align-items:center;min-height:60px;padding:14px 58px 14px 24px;background:var(--g);color:#fff;font:800 19px/1.2 'Parkinsans',sans-serif;text-decoration:none;border:0;cursor:pointer;--c:26px;clip-path:polygon(0 0,100% 0,100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,0 100%);transition:--c .2s}
+.z .peel::after{content:'';position:absolute;right:0;bottom:0;width:26px;height:26px;background:linear-gradient(135deg,#a92c55 0,var(--p) 26%,#ff8fb0 50%);transition:width .2s,height .2s}
+.z .peel:hover::after,.z .peel:focus-visible::after{width:40px;height:40px}.z .peel:hover,.z .peel:focus-visible{--c:40px}
+.z .peel:focus-visible{outline:0;box-shadow:inset 0 0 0 3px var(--w),inset 0 0 0 6px var(--p)}
+/* cover */
+.z .cover{position:relative;background:var(--p) url(/a/offbell/site-pink.webp);color:var(--k);overflow:hidden;min-height:760px}
+.z .top{position:relative;z-index:4;display:flex;justify-content:space-between;align-items:center;gap:16px;padding-top:18px}
+.z .top a{min-height:44px;display:inline-flex;align-items:center;font-weight:800}
+.z .lg{height:54px;width:auto;display:block}
+.z .cup{height:auto;position:absolute;z-index:1;width:560px;max-width:none;right:7vw;top:20px;transform:rotate(8deg)}
+.z .ramp{position:absolute;left:0;bottom:-6px;width:100%;height:420px;background:url(/a/offbell/dots.webp) 0 100%/1080px 420px;opacity:.95}
+.z .cover .in{position:relative;z-index:3}
+.z h1{--f:clamp(27px,4.9vw,74px);margin-top:78px}
+.z h1 .cut+.cut{margin:-8px 0 0 26px}
+.z .lead{width:min(480px,100%);margin:26px 0 70px 6px}
+.z .lead>div{background:var(--w) url(/a/offbell/site-paper.webp);color:var(--g);padding:26px 28px 28px}
+.z .lead p{font-size:19px;margin-bottom:18px}
+.z .lead .peel{white-space:nowrap}
+/* comic */
+.z .comic{padding:84px 0 70px;position:relative}
+.z h2{--f:clamp(25px,3.5vw,50px)}
+.z .comic h2{margin-left:max(20px,calc((100vw - 1280px)/2));transform:rotate(-1deg)}
+.z .run{position:relative;margin-top:44px}
+.z .panels{list-style:none;margin:0;padding:0 1.4vw;display:grid;grid-template-columns:1.15fr 1.5fr 1fr;gap:16px}
+.z .panels li{position:relative;border:5px solid var(--g);background:var(--g)}
+.z .panels li:nth-child(1){transform:rotate(-.6deg)}.z .panels li:nth-child(2){transform:translateY(14px) rotate(.4deg)}.z .panels li:nth-child(3){transform:translateY(-8px) rotate(-.5deg)}
+.z .panels img{width:100%;height:420px;object-fit:cover}
+.z .panels .cap{position:absolute;left:-14px;bottom:-22px;background:var(--w);padding:9px 14px;font-weight:800;font-size:18px;line-height:1.3;white-space:nowrap}
+.z .panels li:nth-child(3) .cap{left:auto!important;right:-10px}
+.z .line{position:relative;height:120px;margin-top:62px;border-top:7px solid var(--g)}
+.z .line>div{position:absolute;top:-22px;padding-top:50px;white-space:nowrap;font-weight:600;transform:translateX(-50%);text-align:center;line-height:1.3}
+.z .line>div::before{content:'';position:absolute;left:50%;top:0;width:36px;height:36px;margin-left:-18px;border-radius:50%;background:var(--g)}
+.z .line b{display:block;font:400 clamp(26px,2.6vw,38px)/1.5 var(--b)}
+.z .line .no::before{background:var(--w);border:7px solid var(--g)}
+.z .line .yes::before{background:var(--p);border:7px solid var(--g)}
+.z .walk{position:absolute;top:-7px;left:16.6%;right:14%;height:7px;background:var(--p);transform-origin:0 50%}
+.z .say{max-width:660px;margin:26px 0 0 max(20px,calc((100vw - 1280px)/2));font-size:21px;padding-right:20px}
+/* board */
+.z .board{position:relative;background:var(--g) url(/a/offbell/site-green.webp);color:var(--w);padding:84px 0 96px}
+.z .board h2{transform:rotate(1deg)}
+.z .board .intro{max-width:600px;margin:22px 0 34px;font-size:19px}
+.z .bd{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:56px;align-items:start}
+.z .notes{display:grid;gap:22px}
+.z .note{position:relative;display:block;width:100%;text-align:left;border:0;padding:26px 24px 20px;background:var(--w) url(/a/offbell/site-paper.webp);color:var(--g);font:600 18px/1.35 'Parkinsans',sans-serif;cursor:pointer;min-height:44px}
+.z .nw:nth-child(1){transform:rotate(-2deg)}.z .nw:nth-child(2){transform:translateX(18px) rotate(1.4deg)}.z .nw:nth-child(3){transform:rotate(-.8deg)}
+.z .nw{position:relative;transition:transform .2s}
+.z .note b{display:block;font:400 29px/1.5 var(--b)}
+.z .note .who{display:inline-block;margin-top:8px;border-bottom:3px dashed currentColor;min-width:150px;font-weight:800}
+.z .note[aria-pressed=true]{background:var(--p) url(/a/offbell/site-pink.webp);color:var(--k)}
+.z .note:focus-visible,.z .slip button:focus-visible{outline:3px solid var(--k);outline-offset:-7px;box-shadow:none}
+.z .sheet{position:relative}
+.z .sheet h3{font:400 clamp(21px,2.2vw,30px)/1.5 var(--b)}
+.z .sheet h3+p{opacity:.95}
+.z .slips{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:18px 20px}
+.z .slip>div{background:#fff url(/a/offbell/site-paper.webp);color:var(--g);padding:16px 18px 18px;min-height:112px}
+.z .slip:nth-child(odd){transform:rotate(-.9deg)}.z .slip:nth-child(even){transform:rotate(.8deg)}
+.z .slip b{font-weight:800;font-size:21px;display:block}
+.z .slip.free>div{background:var(--p) url(/a/offbell/site-pink.webp);color:var(--k)}
+.z .slip span{display:block;line-height:1.4}
+.z .slip button{margin-top:10px;min-height:44px;padding:8px 16px;border:0;background:var(--k);color:#fff;font:800 16px/1.2 'Parkinsans',sans-serif;cursor:pointer}
+.z .src{margin:26px 0 0;font-size:16px}
+/* week */
+.z .week{padding:92px 0 100px;position:relative}
+.z .week .shot{position:relative;margin:34px 0 0 -2vw;width:min(1240px,98vw)}
+.z .week .shot img{width:100%;height:auto;transform:rotate(-1deg)}
+.z .steps{list-style:none;margin:44px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:40px;counter-reset:s}
+.z .steps li{position:relative;padding-left:84px;counter-increment:s}
+.z .steps li::before{content:counter(s);position:absolute;left:0;top:-6px;width:64px;height:78px;display:grid;place-items:center;background:var(--p) url(/a/offbell/site-pink.webp);color:var(--k);font:400 40px/1 var(--b);transform:rotate(-5deg);clip-path:polygon(4% 6%,92% 0,100% 94%,9% 100%)}
+.z .steps li:nth-child(2)::before{transform:rotate(4deg);background:var(--g);color:var(--w)}
+.z .steps b{display:block;font-size:22px;line-height:1.3}
+/* photocopied back page */
+.z .back{position:relative;background:#f1f1f0 url(/a/offbell/site-xerox.webp);color:#151515;padding:78px 0 90px;box-shadow:inset 0 26px 24px -22px #000,inset 22px 0 26px -20px rgba(0,0,0,.55)}
+.z .back h2{--f:clamp(27px,5vw,70px);font:400 var(--f)/1.4 var(--b)}
+.z .cols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:64px;margin-top:34px;align-items:start}
+.z .back details{border-top:3px solid #151515}.z .faq{border-bottom:3px solid #151515;transform:rotate(-.35deg)}
+.z .back summary{cursor:pointer;font-weight:800;font-size:20px;line-height:1.35;min-height:56px;padding:14px 44px 14px 0;list-style:none;position:relative}
+.z summary::-webkit-details-marker{display:none}
+.z .back summary:focus{outline:0;box-shadow:none}.z .back summary:focus-visible{outline:3px solid #151515;outline-offset:-5px;box-shadow:none;padding-left:14px}
+.z .back details p{padding-top:8px}
+.z .back summary::after{content:'';position:absolute;right:6px;top:19px;width:20px;height:20px;background:linear-gradient(#151515,#151515) 50%/100% 4px no-repeat,linear-gradient(#151515,#151515) 50%/4px 100% no-repeat}
+.z .back details[open] summary::after{background:linear-gradient(#151515,#151515) 50%/100% 4px no-repeat}
+.z .back details p{max-width:620px;padding-bottom:6px}
+.z .now h3{font-weight:800;font-size:25px;line-height:1.3;margin-bottom:14px}
+.z .now{transform:rotate(.5deg)}
+.z .now img{width:100%;height:auto;margin-bottom:22px;mix-blend-mode:multiply}
+.z .now dt{font-weight:800;font-size:19px}.z .now dd{margin:0 0 14px}
+.z .coupon{position:relative;border:3px dashed #151515;padding:34px 34px 30px;margin-top:56px;background:#fff}
+.z .coupon h3{margin-bottom:8px;font:400 clamp(23px,2.6vw,36px)/1.5 var(--b)}
+.z .coupon label{display:block;font-weight:800}
+.z .coupon input:not([type=checkbox]),.z .coupon textarea{display:block;width:100%;font:400 18px 'Parkinsans',sans-serif;min-height:48px;padding:10px 4px;border:0;border-bottom:3px solid #151515;background:none;color:#151515;border-radius:0}
+.z .coupon label.ck{display:flex;gap:12px;align-items:flex-start;font-weight:400;font-size:16px;margin:6px 0 18px}
+.z .coupon .ck input{width:24px;height:24px;flex:none;accent-color:#151515;margin:0}
+.z .coupon button{background:#151515;color:#fff;border:0;font:800 19px 'Parkinsans',sans-serif;min-height:52px;padding:10px 34px;cursor:pointer}
+.z .coupon :focus-visible{outline:3px solid #151515;box-shadow:0 0 0 6px var(--p)}
+/* tear-off tabs */
+.z footer{background:var(--p) url(/a/offbell/site-pink.webp);color:var(--k);overflow:hidden;position:relative}
+.z .ft{display:grid;grid-template-columns:auto 1fr;gap:24px 60px;align-items:center;padding-top:56px;padding-bottom:44px}
+.z .ft svg{width:250px;height:auto;display:block}
+.z .ft p{font:400 clamp(22px,3.2vw,44px)/1.5 var(--b);margin:0;max-width:760px}
+.z .tabs{display:flex;background:var(--g);border-top:0;height:216px}
+.z .tab{flex:1;min-width:48px;background:var(--w) url(/a/offbell/site-paper.webp);color:var(--g);border-left:2px dashed var(--g);writing-mode:vertical-rl;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;line-height:1.2;text-decoration:none;transform-origin:50% 0;transition:transform .25s;padding:12px 0}
+.z .tab svg{height:104px;width:auto;transform:none}
+.z a.tab{text-decoration:underline;text-underline-offset:5px;background:var(--p) url(/a/offbell/site-pink.webp);color:var(--k)}
+.z a.tab:hover,.z a.tab:focus-visible{transform:rotate(4deg) translateY(12px)}
+.z a.tab:focus-visible{outline-offset:-8px;box-shadow:none}
+.z .tab.gone{background:none;border-left-color:transparent}
+@media(max-width:1100px){.z .cup{right:-70px;top:84px;width:min(470px,52vw)}.z .cover{min-height:720px}.z .panels img{height:34vw}.z .bd{grid-template-columns:1fr;gap:40px}.z .notes{grid-template-columns:repeat(3,1fr);gap:16px}.z .nw:nth-child(2){transform:rotate(1.4deg)}.z .note{height:100%;padding:28px 18px 18px;font-size:17px}.z .note .who{min-width:0;width:100%}}
+@media(max-width:900px){.z h1{--f:6.4vw}.z h2{--f:4.7vw}.z .lead{width:400px}.z .steps{gap:26px}.z .steps li{padding:92px 0 0}.z .cols{grid-template-columns:1fr;gap:56px}.z .now{display:grid;grid-template-columns:1fr 1fr;gap:0 34px}.z .now h3{grid-column:1/-1;order:-1}.z .tab.m{display:none}.z .back{padding-top:64px}}
+@media(max-width:640px){
+ .z{font-size:17px}
+ .z .lg{height:36px}.z .top{padding-top:14px}.z .top a{white-space:nowrap;font-size:16px}
+ .z .cover{min-height:0}
+ .z .cup{width:318px;right:-44px;top:128px;transform:rotate(9deg)}
+ .z h1{--f:clamp(22px,7.1vw,58px);margin-top:34px}.z h1 .cut+.cut{margin:-6px 0 0 8px}
+ .z .lead{margin:252px 0 118px;width:100%}
+ .z .lead>div{padding:22px 20px 24px}.z .lead .peel{padding:14px 46px 14px 18px;font-size:18px}.z .lead p{font-size:18px}
+ .z .ramp{height:420px}
+ .z .comic{padding:60px 0 50px}
+ .z .comic h2,.z .say{margin-left:20px}
+ .z .run{margin:34px 0 0;padding-left:0}
+ .z .panels{grid-template-columns:1fr;gap:0;padding:0 16px 0 74px}
+ .z .panels li{margin-bottom:58px}.z .panels img{height:250px}.z .panels li:nth-child(3) img{height:330px}
+ .z .panels li:nth-child(1){transform:rotate(-1deg)}.z .panels li:nth-child(2){transform:rotate(.8deg)}.z .panels li:nth-child(3){transform:rotate(-.6deg)}
+ .z .line{position:absolute;left:33px;top:20px;bottom:70px;width:0;height:auto;margin:0;border:0;border-left:7px solid var(--g)}
+ .z .walk{left:-7px;right:auto;top:10%;bottom:16%;width:7px;height:auto;transform-origin:50% 0}
+ .z .line>div{left:-22px!important;top:var(--y);transform:none;padding:0;width:36px;height:36px}
+ .z .line>div::before{left:0;margin:0}
+ .z .line>div span{display:none}
+ .z .line b{position:absolute;left:-13px;top:40px;font-size:17px;background:var(--w);padding:0 3px;color:var(--g)}
+ .z .panels .cap{left:-10px;font-size:17px}
+ .z .say{font-size:19px;margin-top:0}
+ .z .board{padding:60px 0 66px}
+ .z .bd{grid-template-columns:1fr;gap:34px}
+ .z .notes{grid-template-columns:repeat(3,1fr);gap:8px;margin:0 -8px}
+ .z .nw:nth-child(2){transform:rotate(1.4deg)}
+ .z .note{padding:24px 10px 14px;font-size:14px;height:100%}.z .note b{font-size:19px}.z .note .who{min-width:0;width:100%}
+ .z .stp{width:46px;height:13px}
+ .z .week{padding:62px 0 66px}
+ .z .week .shot{margin-left:-6px;width:calc(100% + 12px)}
+ .z .steps{grid-template-columns:1fr;gap:34px}.z .steps li{padding:0 0 0 84px}.z .now{display:block}
+ .z h2{--f:clamp(25px,7.4vw,40px)}.z .slips{grid-template-columns:1fr}
+ .z .cols{grid-template-columns:1fr;gap:48px}
+ .z .coupon{padding:26px 20px;margin-top:44px}
+ .z .ft{grid-template-columns:1fr;gap:26px}.z .ft svg{width:200px}
+ .z .tab.m{display:none}.z .tabs{height:196px}
 }
-@media(min-width:800px) and (max-width:1199px){.l .cell i span{font-size:0}.l .cell i.x span{font-size:13px}}
-.l .band{padding:56px 0;border-bottom:2px solid var(--i)}
-.l .band.white{background:#fff}
-.l .tr{display:grid;gap:18px}
-@media(min-width:900px){.l .tr{grid-template-columns:300px minmax(0,1fr);gap:48px}}
-.l h2{font-size:clamp(28px,3.2vw,44px)}
-.l h3{font-size:22px;margin-bottom:6px}
-.l p{margin:0 0 14px}
-.l figure{margin:0}
-.l figure img{display:block;width:100%;height:auto;border:2px solid var(--i);border-radius:14px;background:#fff}
-.l figcaption{font-size:16px;margin-top:10px}
-.l .slot{display:grid;gap:4px 28px;padding:20px 0;border-top:2px solid var(--s)}
-.l .slot:first-child{border-top:0;padding-top:0}
-@media(min-width:700px){.l .slot{grid-template-columns:190px minmax(0,1fr)}}
-.l .time{font-family:'Grandstander',sans-serif;font-weight:800;font-size:24px;color:var(--t)}
-.l .slot p{margin:0;max-width:680px}
-.l details{border-top:2px solid var(--s);padding:6px 0}
-.l summary{cursor:pointer;font-weight:800;min-height:44px;padding:9px 0}
-.l details p{max-width:720px}
-.l input,.l textarea{font:400 17px 'Figtree',sans-serif;min-height:48px;padding:10px;border:2px solid #8da0ad;border-radius:8px;width:100%;max-width:460px;background:#fff;color:var(--i)}
-.l label{font-weight:600;display:block}
-.l label.ck{display:flex;gap:10px;align-items:flex-start;font-weight:400;max-width:560px}
-.l label.ck input{width:22px;min-height:22px;flex:none;accent-color:var(--t)}
-.l form button{font:800 18px 'Figtree',sans-serif;min-height:48px;padding:10px 24px;border-radius:10px;border:2px solid var(--i);background:var(--i);color:#fff;cursor:pointer}
-.l .foot{background:var(--i);color:#fff;padding-top:44px;overflow:hidden}
-.l .foot a{color:#fff;display:inline-flex;align-items:center;min-height:44px;margin-right:22px;font-weight:600}
-.l .foot p{max-width:640px}
-.l .foot .lg{width:100%;height:auto;margin-top:34px;margin-bottom:8px}
+@media(prefers-reduced-motion:no-preference){
+ @supports(animation-timeline:view()){.z .walk{animation:zw linear both;animation-timeline:view();animation-range:entry 60% cover 62%}}
+ .z .slip{animation:zs .28s both}.z .slip:nth-child(2n){animation-delay:.05s}.z .slip:nth-child(n+3){animation-delay:.09s}
+}
+@media(prefers-reduced-motion:reduce){.z *,.z *::after{transition:none!important;animation:none!important}}
+@keyframes zw{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@keyframes zs{from{opacity:0;translate:0 -14px}}
+@media(max-width:640px){@keyframes zw{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}}
 </style>
-<div class="l">
+<div class="z">
 <div class="beta">Early test. Free to use while we test.</div>
-<header class="w top"><a href="/offbell" aria-label="Offbell"><svg class="lg" role="img" aria-label="Offbell" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 483.8 137"><g transform="translate(-12.04 1.32) scale(0.6689)"><path fill="#C8371F" fill-rule="evenodd" d="M91 37.6a18 18 0 1 1 18 0V57.2C131.4 61.4 148 81 148 104v16l34 34v14H18v-14l34-34v-16c0-23 16.600-42.600 39-46.800ZM65 86h70v10H65ZM71 101h58l-8 49H79ZM86 140a4.500 4.500 0 1 0 9 0a4.500 4.500 0 1 0-9 0ZM95.500 131a4.500 4.500 0 1 0 9 0a4.500 4.500 0 1 0-9 0ZM105 140a4.500 4.500 0 1 0 9 0a4.500 4.500 0 1 0-9 0Z"/><circle fill="#C8371F" cx="100" cy="185" r="12"/></g><g fill="#22252B" transform="translate(142.00 105.87)"><path fill-rule="evenodd" d="M33.3 2.55Q22.6 2.55 15.83 -1.95Q9.05 -6.45 5.85 -14.22Q2.65 -22 2.65 -31.8Q2.65 -41.7 6.3 -49.43Q9.95 -57.15 16.78 -61.58Q23.6 -66 33.3 -66Q41.35 -66 47.15 -63.42Q52.95 -60.85 56.68 -56.23Q60.4 -51.6 62.2 -45.4Q64 -39.2 64 -32Q64 -25.25 62.23 -19.02Q60.45 -12.8 56.75 -7.95Q53.05 -3.1 47.23 -0.27Q41.4 2.55 33.3 2.55ZM18.5-52H48.5V-46H18.5ZM21.5-43H45.5L41.5-13.5H25.5Z"/><path d="M79.25 0.65Q79.1 -0.25 78.8 -2.48Q78.5 -4.7 78.08 -7.83Q77.65 -10.95 77.18 -14.57Q76.7 -18.2 76.3 -21.8Q75.45 -21.65 73.68 -21.15Q71.9 -20.65 70.35 -20.1Q69.55 -22.8 69.08 -27.05Q68.6 -31.3 68.6 -35.25Q69.05 -35.4 69.95 -35.65Q70.85 -35.9 71.88 -36.17Q72.9 -36.45 73.83 -36.65Q74.75 -36.85 75.2 -36.95Q74.9 -39 74.75 -41.05Q74.6 -43.1 74.6 -45.05Q74.6 -51 76.88 -56.2Q79.15 -61.4 83.83 -64.65Q88.5 -67.9 95.6 -67.9Q99.9 -67.9 102.9 -67.05Q105.9 -66.2 107.9 -64.95Q109.9 -63.7 111.1 -62.35Q112.3 -61 112.95 -60Q111.75 -57.8 110 -54.88Q108.25 -51.95 106.62 -49.4Q105 -46.85 104.25 -45.85Q103.65 -46.7 102.85 -47.53Q102.05 -48.35 101.15 -49.05Q100.25 -49.75 99.28 -50.17Q98.3 -50.6 97.25 -50.6Q95.25 -50.6 94 -49.7Q92.75 -48.8 92.18 -47.23Q91.6 -45.65 91.6 -43.7Q91.6 -42.75 91.7 -41.67Q91.8 -40.6 92.1 -39.5Q93.65 -39.55 96.03 -39.5Q98.4 -39.45 100.62 -39.38Q102.85 -39.3 103.9 -39.15Q104.25 -36.2 104.38 -32.18Q104.5 -28.15 104.5 -24.95Q104.05 -24.95 102.1 -24.88Q100.15 -24.8 97.85 -24.68Q95.55 -24.55 94.1 -24.45Q94.3 -23.1 94.75 -20.48Q95.2 -17.85 95.78 -14.7Q96.35 -11.55 96.9 -8.55Q97.45 -5.55 97.88 -3.28Q98.3 -1 98.45 -0.3Q96.25 0.05 92.83 0.25Q89.4 0.45 85.75 0.55Q82.1 0.65 79.25 0.65Z M124.05 0.65Q123.9 -0.25 123.6 -2.48Q123.3 -4.7 122.88 -7.83Q122.45 -10.95 121.97 -14.57Q121.5 -18.2 121.1 -21.8Q120.25 -21.65 118.47 -21.15Q116.7 -20.65 115.15 -20.1Q114.35 -22.8 113.88 -27.05Q113.4 -31.3 113.4 -35.25Q113.85 -35.4 114.75 -35.65Q115.65 -35.9 116.68 -36.17Q117.7 -36.45 118.62 -36.65Q119.55 -36.85 120 -36.95Q119.7 -39 119.55 -41.05Q119.4 -43.1 119.4 -45.05Q119.4 -51 121.68 -56.2Q123.95 -61.4 128.62 -64.65Q133.3 -67.9 140.4 -67.9Q144.7 -67.9 147.7 -67.05Q150.7 -66.2 152.7 -64.95Q154.7 -63.7 155.9 -62.35Q157.1 -61 157.75 -60Q156.55 -57.8 154.8 -54.88Q153.05 -51.95 151.43 -49.4Q149.8 -46.85 149.05 -45.85Q148.45 -46.7 147.65 -47.53Q146.85 -48.35 145.95 -49.05Q145.05 -49.75 144.07 -50.17Q143.1 -50.6 142.05 -50.6Q140.05 -50.6 138.8 -49.7Q137.55 -48.8 136.98 -47.23Q136.4 -45.65 136.4 -43.7Q136.4 -42.75 136.5 -41.67Q136.6 -40.6 136.9 -39.5Q138.45 -39.55 140.82 -39.5Q143.2 -39.45 145.43 -39.38Q147.65 -39.3 148.7 -39.15Q149.05 -36.2 149.18 -32.18Q149.3 -28.15 149.3 -24.95Q148.85 -24.95 146.9 -24.88Q144.95 -24.8 142.65 -24.68Q140.35 -24.55 138.9 -24.45Q139.1 -23.1 139.55 -20.48Q140 -17.85 140.57 -14.7Q141.15 -11.55 141.7 -8.55Q142.25 -5.55 142.68 -3.28Q143.1 -1 143.25 -0.3Q141.05 0.05 137.62 0.25Q134.2 0.45 130.55 0.55Q126.9 0.65 124.05 0.65Z M162.7 0.2Q162.55 -1.55 162.4 -5.63Q162.25 -9.7 162.05 -15.3Q161.85 -20.9 161.62 -27.33Q161.4 -33.75 161.25 -40.25Q161.1 -46.75 160.95 -52.55Q160.8 -58.35 160.73 -62.83Q160.65 -67.3 160.65 -69.55Q161.35 -69.7 165.95 -70.55Q170.55 -71.4 177.35 -72.45Q177.35 -69.4 177.43 -64.05Q177.5 -58.7 177.68 -52.15Q177.85 -45.6 178.25 -39.05Q179.5 -40.3 181.18 -41.53Q182.85 -42.75 184.9 -43.75Q186.95 -44.75 189.28 -45.35Q191.6 -45.95 194 -45.95Q199.75 -45.95 204.15 -43.33Q208.55 -40.7 211.03 -35.45Q213.5 -30.2 213.5 -22.25Q213.5 -12 208.1 -6.03Q202.7 -0.05 193.65 -0.05Q190.15 -0.05 187.35 -1.05Q184.55 -2.05 182.68 -3.38Q180.8 -4.7 180.05 -5.7Q180.1 -4.75 180.18 -3.27Q180.25 -1.8 180.32 -0.57Q180.4 0.65 180.4 0.95Q175.5 1 170.85 0.82Q166.2 0.65 162.7 0.2ZM179.55 -17.9Q180.35 -17.45 181.78 -16.88Q183.2 -16.3 184.95 -15.9Q186.7 -15.5 188.55 -15.5Q193.3 -15.5 195.43 -17.55Q197.55 -19.6 197.55 -23.6Q197.55 -25.8 196.83 -27.62Q196.1 -29.45 194.58 -30.55Q193.05 -31.65 190.5 -31.65Q187.4 -31.65 185.15 -30.65Q182.9 -29.65 181.43 -28.3Q179.95 -26.95 179.1 -25.85Q179.1 -25.45 179.15 -24.68Q179.2 -23.9 179.25 -22.9Q179.3 -21.9 179.35 -20.88Q179.4 -19.85 179.45 -19.08Q179.5 -18.3 179.55 -17.9Z M269.8 -8.25Q268.35 -6.45 266.18 -4.83Q264 -3.2 261.08 -2.03Q258.15 -0.85 254.43 -0.15Q250.7 0.55 246.1 0.55Q238.55 0.55 232.62 -2.3Q226.7 -5.15 223.38 -10.75Q220.05 -16.35 220.05 -24.75Q220.05 -33.35 223.45 -39.75Q226.85 -46.15 233.05 -49.68Q239.25 -53.2 247.55 -53.2Q258.05 -53.2 264.15 -47.53Q270.25 -41.85 270.4 -31.65Q270.4 -29.7 270.28 -28.2Q270.15 -26.7 269.8 -24.95Q269.05 -25 266.48 -25.05Q263.9 -25.1 260.7 -25.15Q257.5 -25.2 254.75 -25.25Q252 -25.3 250.9 -25.3Q246.85 -25.3 243.15 -24.95Q239.45 -24.6 237.15 -24.2Q237.15 -23.45 237.25 -22.7Q237.35 -21.95 237.6 -21.3Q238.2 -19.55 239.6 -18.35Q241 -17.15 243 -16.53Q245 -15.9 247.25 -15.9Q249.1 -15.9 250.73 -16.28Q252.35 -16.65 253.85 -17.4Q255.35 -18.15 256.7 -19.15Q258.05 -20.15 259.4 -21.4Q259.7 -21.15 261.05 -19.8Q262.4 -18.45 264.12 -16.45Q265.85 -14.45 267.43 -12.28Q269 -10.1 269.8 -8.25ZM237.85 -34.4Q239.7 -34.75 242.48 -35Q245.25 -35.25 248.95 -35.25Q251 -35.25 252.7 -35.17Q254.4 -35.1 255.1 -35.05Q255.1 -35.9 254.8 -36.95Q254.4 -38.45 253.32 -39.7Q252.25 -40.95 250.65 -41.73Q249.05 -42.5 246.9 -42.5Q244.05 -42.5 242.08 -41.25Q240.1 -40 239.05 -38.12Q238 -36.25 237.85 -34.4Z M306.05 -2.05Q304.55 -0.65 300.43 0.73Q296.3 2.1 291.45 2.1Q285.2 2.1 281.92 -0.73Q278.65 -3.55 277.48 -8.7Q276.3 -13.85 276.3 -20.85Q276.3 -26.65 276.4 -32.27Q276.5 -37.9 276.68 -43.25Q276.85 -48.6 277.05 -53.58Q277.25 -58.55 277.5 -63.05Q277.75 -67.55 278 -71.45Q282 -71.75 285.35 -71.75Q287.5 -71.75 289.62 -71.65Q291.75 -71.55 294.3 -71.3Q294.05 -66.65 293.73 -61.28Q293.4 -55.9 293.1 -50.43Q292.8 -44.95 292.55 -39.92Q292.3 -34.9 292.15 -30.95Q292 -27 292 -24.75Q292 -21.75 292.27 -19.2Q292.55 -16.65 293.43 -15.13Q294.3 -13.6 296.05 -13.6Q297.7 -13.6 298.75 -14.28Q299.8 -14.95 300.45 -16.05Q300.8 -15.35 301.62 -13.35Q302.45 -11.35 303.4 -8.93Q304.35 -6.5 305.1 -4.55Q305.85 -2.6 306.05 -2.05Z M338.3 -2.05Q336.8 -0.65 332.68 0.73Q328.55 2.1 323.7 2.1Q317.45 2.1 314.17 -0.73Q310.9 -3.55 309.73 -8.7Q308.55 -13.85 308.55 -20.85Q308.55 -26.65 308.65 -32.27Q308.75 -37.9 308.93 -43.25Q309.1 -48.6 309.3 -53.58Q309.5 -58.55 309.75 -63.05Q310 -67.55 310.25 -71.45Q314.25 -71.75 317.6 -71.75Q319.75 -71.75 321.88 -71.65Q324 -71.55 326.55 -71.3Q326.3 -66.65 325.98 -61.28Q325.65 -55.9 325.35 -50.43Q325.05 -44.95 324.8 -39.92Q324.55 -34.9 324.4 -30.95Q324.25 -27 324.25 -24.75Q324.25 -21.75 324.52 -19.2Q324.8 -16.65 325.68 -15.13Q326.55 -13.6 328.3 -13.6Q329.95 -13.6 331 -14.28Q332.05 -14.95 332.7 -16.05Q333.05 -15.35 333.88 -13.35Q334.7 -11.35 335.65 -8.93Q336.6 -6.5 337.35 -4.55Q338.1 -2.6 338.3 -2.05Z"/><path d="M100-39.5H122V-24.6H100Z"/></g></svg></a><a class="btn" href="/offbell/app">Open the schedule</a></header>
+<div class="cover"><div class="ramp" aria-hidden="true"></div>
+<img class="cup sh" src="/a/offbell/cut-hero.webp" width="1286" height="2490" alt="">
+<header class="in top"><a href="/offbell" aria-label="Offbell"><svg class="lg" xmlns="http://www.w3.org/2000/svg" viewBox="0 -144 606 144" role="img" aria-label="Offbell"><path fill="#08291F" fill-rule="evenodd" d="M0,-51c0,-31.48 25.52,-57 57,-57c31.48,0 57,25.52 57,57v5c0,14.36 -11.64,26 -26,26h-62c-14.36,0 -26,-11.64 -26,-26zM57,-88c-13.81,0 -25,11.19 -25,25c0,13.81 11.19,25 25,25c13.81,0 25,-11.19 25,-25c0,-13.81 -11.19,-25 -25,-25z"/><path fill="#08291F" fill-rule="evenodd" d="M5.99,-12h102.02c3.31,0 5.99,2.68 5.99,5.99c0,3.31 -2.68,6.01 -5.99,6.01h-102.02c-3.31,0 -5.99,-2.68 -5.99,-5.99c0,-3.31 2.68,-6.01 5.99,-6.01z"/><path fill="#08291F" fill-rule="evenodd" d="M45,-127c0,-6.63 5.37,-12 12,-12c6.63,0 12,5.37 12,12c0,6.63 -5.37,12 -12,12c-6.63,0 -12,-5.37 -12,-12z"/><path fill="#08291F" fill-rule="evenodd" d="M133,-3.5v-67c0,-2.1 -1.4,-3.5 -3.5,-3.5h-5c-2.1,0 -3.5,-1.4 -3.5,-3.5v-21c0,-2.1 1.4,-3.5 3.5,-3.5h5c2.1,0 3.5,-1.4 3.5,-3.5v-7.5c0,-17.12 13.88,-31 31,-31h23.5c2.1,0 3.5,1.4 3.5,3.5v24c0,2.1 -1.4,3.5 -3.5,3.5h-17c-2.1,0 -3.5,1.4 -3.5,3.5v4c0,2.1 1.4,3.5 3.5,3.5h17c2.1,0 3.5,1.4 3.5,3.5v21c0,2.1 -1.4,3.5 -3.5,3.5h-17c-2.1,0 -3.5,1.4 -3.5,3.5v67c0,2.1 -1.4,3.5 -3.5,3.5h-27c-2.1,0 -3.5,-1.4 -3.5,-3.5z"/><path fill="#08291F" fill-rule="evenodd" d="M210,-3.5v-67c0,-2.1 -1.4,-3.5 -3.5,-3.5h-5c-2.1,0 -3.5,-1.4 -3.5,-3.5v-21c0,-2.1 1.4,-3.5 3.5,-3.5h5c2.1,0 3.5,-1.4 3.5,-3.5v-7.5c0,-17.12 13.88,-31 31,-31h23.5c2.1,0 3.5,1.4 3.5,3.5v24c0,2.1 -1.4,3.5 -3.5,3.5h-17c-2.1,0 -3.5,1.4 -3.5,3.5v4c0,2.1 1.4,3.5 3.5,3.5h17c2.1,0 3.5,1.4 3.5,3.5v21c0,2.1 -1.4,3.5 -3.5,3.5h-17c-2.1,0 -3.5,1.4 -3.5,3.5v67c0,2.1 -1.4,3.5 -3.5,3.5h-27c-2.1,0 -3.5,-1.4 -3.5,-3.5z"/><g transform="translate(286 -162)"><path fill="#08291F" fill-rule="evenodd" d="M3.5,18h27c2.1,0 3.5,1.4 3.5,3.5v37.83c0,2.1 1.3,2.97 3.24,2.19c6.16,-2.27 12.81,-3.52 19.76,-3.52c31.48,0 57,25.52 57,57v21c0,14.36 -11.64,26 -26,26h-84.5c-2.1,0 -3.5,-1.4 -3.5,-3.5v-137c0,-2.1 1.4,-3.5 3.5,-3.5zM59,90c-13.81,0 -25,11.19 -25,25c0,13.81 11.19,25 25,25c13.81,0 25,-11.19 25,-25c0,-13.81 -11.19,-25 -25,-25z"/><path fill="#08291F" fill-rule="evenodd" d="M122,115c0,-31.48 25.52,-57 57,-57c31.48,0 57,25.52 57,57v11.5c0,2.1 -1.4,3.5 -3.5,3.5h-73.6c-3.26,0 -5.9,2.64 -5.9,5.9c0,3.26 2.64,6.1 5.9,6.1h73.6c2.1,0 3.5,1.4 3.5,3.5v13c0,2.1 -1.4,3.5 -3.5,3.5h-84.5c-14.36,0 -26,-11.64 -26,-26zM179,88c-13.18,0 -24.06,9.8 -25.77,22.51c-0.14,2.09 1.17,3.49 3.27,3.49h45c2.1,0 3.41,-1.4 3.27,-3.49c-1.71,-12.71 -12.59,-22.51 -25.77,-22.51z"/><path fill="#08291F" fill-rule="evenodd" d="M247.5,18h27c2.1,0 3.5,1.4 3.5,3.5v137c0,2.1 -1.4,3.5 -3.5,3.5h-27c-2.1,0 -3.5,-1.4 -3.5,-3.5v-137c0,-2.1 1.4,-3.5 3.5,-3.5z"/><path fill="#08291F" fill-rule="evenodd" d="M289.5,18h27c2.1,0 3.5,1.4 3.5,3.5v137c0,2.1 -1.4,3.5 -3.5,3.5h-27c-2.1,0 -3.5,-1.4 -3.5,-3.5v-137c0,-2.1 1.4,-3.5 3.5,-3.5z"/></g></svg></a><a href="/offbell/app">Open the schedule</a></header>
+<div class="in">
+<h1><span class="cut sh " style="transform:rotate(-1.8deg)"><span style="clip-path:polygon(0.88% 1.76%,29.87% 1.01%,58.05% 1.47%,99.44% 2.14%,97.88% 24.86%,99.02% 55.24%,98.78% 97.91%,63.11% 99.32%,34.00% 98.11%,0.38% 98.20%,2.12% 63.75%,1.62% 42.27%)">Who can still work</span></span> <span class="cut sh gr" style="transform:rotate(1.2deg)"><span style="clip-path:polygon(2.12% 1.19%,31.07% 1.04%,57.11% 0.08%,99.13% 1.11%,99.25% 35.50%,99.75% 72.73%,98.55% 99.94%,75.61% 99.72%,27.10% 98.51%,1.22% 98.10%,0.83% 60.95%,0.64% 29.43%)">Tuesday lunch?</span></span></h1>
+<div class="lead sh"><div style="clip-path:polygon(0.80% 1.13%,21.57% 0.58%,46.28% 0.16%,72.68% 1.42%,99.36% 1.12%,99.14% 23.38%,99.13% 42.57%,99.96% 72.46%,98.46% 98.67%,75.58% 99.54%,50.52% 98.46%,28.22% 98.39%,1.50% 99.70%,0.15% 78.85%,1.13% 51.56%,0.68% 27.80%)"><p>New semester, new class times. Offbell is a weekly shift schedule for owners of small cafés and bubble tea shops with student staff. It shows which shifts are still empty, and says why each person can or can't take them.</p><a class="peel" href="/offbell/app">Try it with a sample week</a></div></div>
+</div></div>
 <main>
-<div class="w">
-<h1>New semester, new class times. <em>Who can still work Tuesday lunch?</em></h1>
-<div class="lead"><p>Offbell is a weekly shift schedule for owners of small cafés and bubble tea shops with student staff. It knows everyone's class times, shows which shifts are still empty, and says why each person can or can't take them.</p><a class="btn" href="/offbell/app">Try it with a sample week</a></div>
-</div>
-<div class="stripbox"><div class="w"><div class="strip" role="img" aria-label="Example week. Priya, Leo and Sam have shifts placed between their classes, and three shifts are still open on Tuesday, Wednesday and Thursday."><b></b><b class="dh">Mon</b><b class="dh">Tue</b><b class="dh">Wed</b><b class="dh">Thu</b><b class="dh">Fri</b><b class="dh">Sat</b><b class="dh">Sun</b><b class="nm">Priya</b><div class="cell"><i class="s" style="--a:3.3%;--w:26.7%"><span>open</span></i></div><div class="cell"><i class="c" style="--a:40.0%;--w:18.9%"><span>class</span></i></div><div class="cell"><i class="s" style="--a:30.0%;--w:26.7%"><span>bar</span></i></div><div class="cell"><i class="c" style="--a:13.3%;--w:18.9%"><span>class</span></i></div><div class="cell"><i class="c" style="--a:20.0%;--w:12.2%"><span>class</span></i></div><div class="cell"></div><div class="cell"></div><b class="nm">Leo</b><div class="cell"><i class="c" style="--a:20.0%;--w:18.9%"><span>class</span></i><i class="s" style="--a:60.0%;--w:33.3%"><span>close</span></i></div><div class="cell"><i class="c" style="--a:20.0%;--w:25.6%"><span>class</span></i><i class="s" style="--a:60.0%;--w:33.3%"><span>close</span></i></div><div class="cell"></div><div class="cell"><i class="x"><span>Exam</span></i></div><div class="cell"><i class="c" style="--a:40.0%;--w:18.9%"><span>class</span></i><i class="s" style="--a:60.0%;--w:33.3%"><span>close</span></i></div><div class="cell"></div><div class="cell"></div><b class="nm">Sam</b><div class="cell"><i class="c" style="--a:13.3%;--w:8.9%"><span>class</span></i><i class="s" style="--a:30.0%;--w:26.7%"><span>bar</span></i></div><div class="cell"><i class="c" style="--a:53.3%;--w:18.9%"><span>class</span></i><i class="s" style="--a:3.3%;--w:26.7%"><span>open</span></i></div><div class="cell"></div><div class="cell"><i class="c" style="--a:40.0%;--w:18.9%"><span>class</span></i><i class="s" style="--a:3.3%;--w:26.7%"><span>open</span></i></div><div class="cell"></div><div class="cell"><i class="s" style="--a:60.0%;--w:33.3%"><span>close</span></i></div><div class="cell"></div><b class="nm open">Open</b><div class="cell"></div><div class="cell"><i class="o" style="--a:30.0%;--w:26.7%"><span>empty</span></i></div><div class="cell"><i class="o" style="--a:60.0%;--w:33.3%"><span>empty</span></i></div><div class="cell"><i class="o" style="--a:30.0%;--w:26.7%"><span>empty</span></i></div><div class="cell"></div><div class="cell"></div><div class="cell"></div></div><div class="key"><span>Shift</span><span class="k2">Class</span><span class="k3">Shift that still needs someone</span><em>Part of the sample week: three of six students. Each box covers 7am to 10pm.</em></div></div></div>
+<section class="comic" aria-labelledby="c1"><h2 id="c1"><span class="cut sh pk" style="transform:rotate(0deg)"><span style="clip-path:polygon(0.07% 2.13%,23.90% 2.19%,72.27% 0.57%,98.86% 0.88%,98.26% 28.19%,99.44% 69.89%,98.80% 98.49%,68.12% 99.73%,38.84% 98.92%,2.03% 98.19%,0.62% 66.50%,0.50% 27.89%)">She is free at 2:50. Is she?</span></span></h2>
+<div class="run"><ol class="panels">
+<li><img src="/a/offbell/site-class.webp" width="840" height="700" loading="lazy" alt="Halftone picture from behind: a student with a ponytail packs her bag as class ends."><span class="cap">Class is out.</span></li>
+<li><img src="/a/offbell/site-bus.webp" width="980" height="700" loading="lazy" alt="Halftone picture: the same student stands on a bus, looking out of the window."><span class="cap">20 minutes on the way.</span></li>
+<li><img src="/a/offbell/site-run.webp" width="700" height="700" loading="lazy" alt="Halftone picture from behind: she walks up to the shop door, bag on her back."><span class="cap">Now she's here.</span></li></ol>
+<div class="line"><i class="walk"></i><div style="left:16.6%;--y:2%"><b>2:50</b><span>class ends</span></div><div class="no" style="left:51%;--y:42%"><b>3:00</b><span>shift starts, nobody there</span></div><div class="yes" style="left:86%;--y:82%"><b>3:10</b><span>free from here</span></div></div></div>
+<p class="say">The shift starts at 3, so on paper it works. Campus is 20 minutes away, so in the shop it doesn't. Offbell counts the travel time for each person.</p></section>
 
-<section class="band"><div class="w tr"><div><h2>Every empty shift comes with its reasons</h2><p>You see who is free, with the hours they already have. For everyone else you see the reason in plain words, such as a class that ends too late to get to the shop.</p><p>One tap puts someone on. “Fill what you can” takes the hardest shift first and gives it to the free person with the most hours left.</p></div>
-<figure><picture><source media="(max-width:700px)" srcset="/a/offbell/shot-open-phone.webp"><img src="/a/offbell/shot-open.webp" alt="Offbell screen listing three open shifts. For Tuesday 11:30am to 3:30pm, Jay is free and five others are not, each with a reason such as class until 12:20pm."></picture><figcaption>Screen from the app with sample data.</figcaption></figure></div></section>
+<section class="board" aria-labelledby="b1"><div class="in"><h2 id="b1"><span class="cut sh " style="transform:rotate(0deg)"><span style="clip-path:polygon(0.29% 0.94%,37.04% 0.99%,57.99% 1.47%,99.33% 1.28%,98.34% 24.60%,99.36% 54.35%,97.95% 99.81%,72.19% 99.59%,39.04% 98.76%,2.10% 97.91%,1.68% 73.82%,0.22% 37.49%)">Three shifts, nobody on them</span></span></h2>
+<p class="intro">Tap a note. You see who is free, with the hours they already have. For everyone else you see the reason.</p>
+<div class="bd"><div class="notes" id="nts" role="group" aria-label="Shifts that still need someone"></div><div class="sheet" id="sht" aria-live="polite"></div></div>
+<p class="src">Names, shifts and reasons come from the sample week in the app.</p></div></section>
 
-<section class="band white"><div class="w tr"><h2>Where the old schedule breaks</h2><div>
-<div class="slot"><span class="time">Week one</span><p>Timetables change and last term's schedule no longer fits. So you ask everyone for new times and piece the answers together from the group chat.</p></div>
-<div class="slot"><span class="time">Class till 2:50</span><p>The shift starts at 3, so on paper it works. Campus is 20 minutes away, so in the shop it doesn't. Offbell counts the travel time for each person.</p></div>
-<div class="slot"><span class="time">Close, then open</span><p>Someone finishes at 9pm and is down to open at 7:30. You set how many hours of rest you want, and Offbell flags anything shorter.</p></div>
-<div class="slot"><span class="time">Exam week</span><p>Add the exam date to that person and they drop out of the free list for that day.</p></div>
-</div></div></section>
+<section class="week" aria-labelledby="w1"><div class="in"><h2 id="w1"><span class="cut sh pk" style="transform:rotate(-1deg)"><span style="clip-path:polygon(0.40% 1.25%,32.62% 0.62%,56.80% 1.71%,98.64% 0.41%,98.48% 31.34%,98.19% 67.35%,97.91% 98.50%,60.52% 98.91%,41.46% 97.97%,0.59% 99.68%,1.19% 77.38%,0.78% 28.48%)">Dots are class. Solid is work.</span></span></h2>
+<div class="shot sh"><i class="stp" style="left:48%;top:3%;transform:rotate(-5deg)"></i><a href="/a/offbell/site-week.webp" aria-label="Open the timetable picture full size"><picture><source media="(max-width:700px)" srcset="/a/offbell/week-torn.webp" width="1074" height="1450"><img src="/a/offbell/site-week.webp" width="1992" height="880" loading="lazy" alt="Offbell timetable with students in rows and seven days across. Dotted class blocks and solid shift blocks do not overlap."></picture></a></div>
+<ol class="steps"><li><b>Type the shifts</b>The ones your shop runs each week, and how many people each one needs: bar, till, open or close.</li><li><b>Add the people</b>Class times, minutes from campus, exam dates, the most hours they want, and what they can do.</li><li><b>Fill and send</b>Press “Fill what you can”, sort out what is left, then copy the week into your chat or print it for the wall.</li></ol></div></section>
 
-<section class="band"><div class="w tr"><div><h2>Shifts around classes, on one screen</h2><p>One row per person. Striped boxes are classes, solid boxes are shifts. You can check the whole week before you send it.</p></div>
-<figure><a href="/a/offbell/shot-week.webp" aria-label="Open the timetable picture full size"><picture><source media="(max-width:700px)" srcset="/a/offbell/shot-week-phone.webp"><img src="/a/offbell/shot-week.webp" alt="Offbell timetable for six students across seven days, with striped class blocks and solid shift blocks that do not overlap."></picture></a><figcaption>Screen from the app with sample data. Tap the picture to see it full size.</figcaption></figure></div></section>
-
-<section class="band white"><div class="w tr"><h2>How it differs from what you use now</h2><div>
-<div class="slot"><span class="time">A spreadsheet</span><p>It holds names in boxes and will happily put someone on during their lab. You do the checking in your head.</p></div>
-<div class="slot"><span class="time">The group chat</span><p>Good for telling people the plan, hard for working it out. Offbell writes each person's shifts as plain text so you can paste it straight in.</p></div>
-<div class="slot"><span class="time">Team scheduling apps</span><p>They often do much more, such as clocking in, staff accounts and payroll links, and many let staff mark times they can't work. If you need those, use one. Offbell does the weekly fit around class times, with travel time and a written reason, and nobody has to sign up.</p></div>
-</div></div></section>
-
-<section class="band"><div class="w tr"><h2>First week, three steps</h2><div>
-<div class="slot"><span class="time">Shifts</span><p>Type the shifts your shop runs each week and how many people each one needs: bar, till, open or close.</p></div>
-<div class="slot"><span class="time">People</span><p>For each person add class times, minutes from campus, the most hours they want, and what they can do.</p></div>
-<div class="slot"><span class="time">Fill and send</span><p>Press “Fill what you can”, sort out what is left, then copy the week into your chat or print it for the wall.</p></div>
-</div></div></section>
-
-<section class="band white"><div class="w tr"><h2>Questions owners ask</h2><div>
-<details><summary>Do my staff need an account or an app?</summary><p>No. You type in their class times and send them the week as text.</p></details>
+<section class="back" id="back" aria-labelledby="k1"><div class="in"><h2 id="k1">Questions owners ask</h2>
+<div class="cols"><div><div class="faq">
+<details open><summary>Do my staff need an account or an app?</summary><p>No. You type in their class times and send them the week as text.</p></details>
 <details><summary>Can staff send their class times in themselves?</summary><p>Not yet. Ask for a photo of each timetable and type it in once a semester.</p></details>
+<details><summary>Who closed last night, and who opens tomorrow?</summary><p>Someone finishes at 9pm and is down to open at 7:30. You set how many hours of rest you want, and Offbell flags anything shorter.</p></details>
 <details><summary>Where is my data?</summary><p>In the browser on the device you use. It is not uploaded, and it does not sync between devices. Export a backup file to move it or keep a copy. Your schedule is not sent to us. Only what you type into an email or feedback form is.</p></details>
 <details><summary>What if a class changes in the middle of term?</summary><p>Edit that person. Any shift that now clashes shows up in a list at the top of the week.</p></details>
 <details><summary>What can it not do?</summary><p>Shifts past midnight, classes that only meet every other week, and days off for part of a day. It has no time clock and no payroll.</p></details>
 <details><summary>Does it check labour law?</summary><p>No. It uses the maximum hours and rest hours you type in. Check your local labour rules for breaks, rest and young workers.</p></details>
-</div></div></section>
-
-<section class="band"><div class="w tr"><h2>Tell us about your shop</h2><div>
-<p>Leave your email if you want news while we test. A line about how you make the schedule now helps us a lot.</p>
+</div><div class="coupon"><div><h3>Tell us about your shop</h3><p>Leave your email if you want news while we test. A line about how you make the schedule now helps us a lot.</p></div>
 <form data-signup data-ok="Thank you. You are on the list.">
 <p><label for="em">Email</label><input id="em" type="email" name="email" required autocomplete="email"></p>
-<p><label for="nt">How do you schedule now? (optional)</label><textarea id="nt" name="note" rows="3" maxlength="900"></textarea></p>
+<p><label for="nt">How do you schedule now? (optional)</label><textarea id="nt" name="note" rows="2" maxlength="900"></textarea></p>
 <label class="ck"><input type="checkbox" name="consent" value="1" required><span>I agree to receive email updates about this project from Bluluma Design. I can unsubscribe at any time.</span></label>
 <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px">
-<p style="margin-top:14px"><button>Send</button></p><p data-msg role="status"></p></form></div></div></section>
+<button>Send</button><p data-msg role="status"></p></form></div></div><div class="now"><img src="/a/offbell/site-copy.webp" width="900" height="620" loading="lazy" alt=""><h3>What you probably use now</h3><dl>
+<dt>A spreadsheet</dt><dd>It holds names in boxes and will happily put someone on during their lab.</dd>
+<dt>The group chat</dt><dd>Good for telling people the plan, hard for working it out. Offbell writes the week as plain text so you can paste it straight in.</dd>
+<dt>Team scheduling apps</dt><dd>They often do much more, such as clocking in, staff accounts and payroll links. If you need those, use one. Offbell does the weekly fit around class times, and nobody has to sign up.</dd></dl></div></div>
+
+</div></section>
 </main>
-<footer class="foot"><div class="w"><p>A shift schedule for shops where the staff also have class.</p><a href="/offbell/app">Open the schedule</a><a href="/privacy">Privacy</a><svg class="lg" aria-hidden="true" viewBox="0 0 483.8 137"><g transform="translate(-12.04 1.32) scale(0.6689)"><path fill="#fff" fill-rule="evenodd" d="M91 37.6a18 18 0 1 1 18 0V57.2C131.4 61.4 148 81 148 104v16l34 34v14H18v-14l34-34v-16c0-23 16.600-42.600 39-46.800ZM65 86h70v10H65ZM71 101h58l-8 49H79ZM86 140a4.500 4.500 0 1 0 9 0a4.500 4.500 0 1 0-9 0ZM95.500 131a4.500 4.500 0 1 0 9 0a4.500 4.500 0 1 0-9 0ZM105 140a4.500 4.500 0 1 0 9 0a4.500 4.500 0 1 0-9 0Z"/><circle fill="#fff" cx="100" cy="185" r="12"/></g><g fill="#fff" transform="translate(142.00 105.87)"><path fill-rule="evenodd" d="M33.3 2.55Q22.6 2.55 15.83 -1.95Q9.05 -6.45 5.85 -14.22Q2.65 -22 2.65 -31.8Q2.65 -41.7 6.3 -49.43Q9.95 -57.15 16.78 -61.58Q23.6 -66 33.3 -66Q41.35 -66 47.15 -63.42Q52.95 -60.85 56.68 -56.23Q60.4 -51.6 62.2 -45.4Q64 -39.2 64 -32Q64 -25.25 62.23 -19.02Q60.45 -12.8 56.75 -7.95Q53.05 -3.1 47.23 -0.27Q41.4 2.55 33.3 2.55ZM18.5-52H48.5V-46H18.5ZM21.5-43H45.5L41.5-13.5H25.5Z"/><path d="M79.25 0.65Q79.1 -0.25 78.8 -2.48Q78.5 -4.7 78.08 -7.83Q77.65 -10.95 77.18 -14.57Q76.7 -18.2 76.3 -21.8Q75.45 -21.65 73.68 -21.15Q71.9 -20.65 70.35 -20.1Q69.55 -22.8 69.08 -27.05Q68.6 -31.3 68.6 -35.25Q69.05 -35.4 69.95 -35.65Q70.85 -35.9 71.88 -36.17Q72.9 -36.45 73.83 -36.65Q74.75 -36.85 75.2 -36.95Q74.9 -39 74.75 -41.05Q74.6 -43.1 74.6 -45.05Q74.6 -51 76.88 -56.2Q79.15 -61.4 83.83 -64.65Q88.5 -67.9 95.6 -67.9Q99.9 -67.9 102.9 -67.05Q105.9 -66.2 107.9 -64.95Q109.9 -63.7 111.1 -62.35Q112.3 -61 112.95 -60Q111.75 -57.8 110 -54.88Q108.25 -51.95 106.62 -49.4Q105 -46.85 104.25 -45.85Q103.65 -46.7 102.85 -47.53Q102.05 -48.35 101.15 -49.05Q100.25 -49.75 99.28 -50.17Q98.3 -50.6 97.25 -50.6Q95.25 -50.6 94 -49.7Q92.75 -48.8 92.18 -47.23Q91.6 -45.65 91.6 -43.7Q91.6 -42.75 91.7 -41.67Q91.8 -40.6 92.1 -39.5Q93.65 -39.55 96.03 -39.5Q98.4 -39.45 100.62 -39.38Q102.85 -39.3 103.9 -39.15Q104.25 -36.2 104.38 -32.18Q104.5 -28.15 104.5 -24.95Q104.05 -24.95 102.1 -24.88Q100.15 -24.8 97.85 -24.68Q95.55 -24.55 94.1 -24.45Q94.3 -23.1 94.75 -20.48Q95.2 -17.85 95.78 -14.7Q96.35 -11.55 96.9 -8.55Q97.45 -5.55 97.88 -3.28Q98.3 -1 98.45 -0.3Q96.25 0.05 92.83 0.25Q89.4 0.45 85.75 0.55Q82.1 0.65 79.25 0.65Z M124.05 0.65Q123.9 -0.25 123.6 -2.48Q123.3 -4.7 122.88 -7.83Q122.45 -10.95 121.97 -14.57Q121.5 -18.2 121.1 -21.8Q120.25 -21.65 118.47 -21.15Q116.7 -20.65 115.15 -20.1Q114.35 -22.8 113.88 -27.05Q113.4 -31.3 113.4 -35.25Q113.85 -35.4 114.75 -35.65Q115.65 -35.9 116.68 -36.17Q117.7 -36.45 118.62 -36.65Q119.55 -36.85 120 -36.95Q119.7 -39 119.55 -41.05Q119.4 -43.1 119.4 -45.05Q119.4 -51 121.68 -56.2Q123.95 -61.4 128.62 -64.65Q133.3 -67.9 140.4 -67.9Q144.7 -67.9 147.7 -67.05Q150.7 -66.2 152.7 -64.95Q154.7 -63.7 155.9 -62.35Q157.1 -61 157.75 -60Q156.55 -57.8 154.8 -54.88Q153.05 -51.95 151.43 -49.4Q149.8 -46.85 149.05 -45.85Q148.45 -46.7 147.65 -47.53Q146.85 -48.35 145.95 -49.05Q145.05 -49.75 144.07 -50.17Q143.1 -50.6 142.05 -50.6Q140.05 -50.6 138.8 -49.7Q137.55 -48.8 136.98 -47.23Q136.4 -45.65 136.4 -43.7Q136.4 -42.75 136.5 -41.67Q136.6 -40.6 136.9 -39.5Q138.45 -39.55 140.82 -39.5Q143.2 -39.45 145.43 -39.38Q147.65 -39.3 148.7 -39.15Q149.05 -36.2 149.18 -32.18Q149.3 -28.15 149.3 -24.95Q148.85 -24.95 146.9 -24.88Q144.95 -24.8 142.65 -24.68Q140.35 -24.55 138.9 -24.45Q139.1 -23.1 139.55 -20.48Q140 -17.85 140.57 -14.7Q141.15 -11.55 141.7 -8.55Q142.25 -5.55 142.68 -3.28Q143.1 -1 143.25 -0.3Q141.05 0.05 137.62 0.25Q134.2 0.45 130.55 0.55Q126.9 0.65 124.05 0.65Z M162.7 0.2Q162.55 -1.55 162.4 -5.63Q162.25 -9.7 162.05 -15.3Q161.85 -20.9 161.62 -27.33Q161.4 -33.75 161.25 -40.25Q161.1 -46.75 160.95 -52.55Q160.8 -58.35 160.73 -62.83Q160.65 -67.3 160.65 -69.55Q161.35 -69.7 165.95 -70.55Q170.55 -71.4 177.35 -72.45Q177.35 -69.4 177.43 -64.05Q177.5 -58.7 177.68 -52.15Q177.85 -45.6 178.25 -39.05Q179.5 -40.3 181.18 -41.53Q182.85 -42.75 184.9 -43.75Q186.95 -44.75 189.28 -45.35Q191.6 -45.95 194 -45.95Q199.75 -45.95 204.15 -43.33Q208.55 -40.7 211.03 -35.45Q213.5 -30.2 213.5 -22.25Q213.5 -12 208.1 -6.03Q202.7 -0.05 193.65 -0.05Q190.15 -0.05 187.35 -1.05Q184.55 -2.05 182.68 -3.38Q180.8 -4.7 180.05 -5.7Q180.1 -4.75 180.18 -3.27Q180.25 -1.8 180.32 -0.57Q180.4 0.65 180.4 0.95Q175.5 1 170.85 0.82Q166.2 0.65 162.7 0.2ZM179.55 -17.9Q180.35 -17.45 181.78 -16.88Q183.2 -16.3 184.95 -15.9Q186.7 -15.5 188.55 -15.5Q193.3 -15.5 195.43 -17.55Q197.55 -19.6 197.55 -23.6Q197.55 -25.8 196.83 -27.62Q196.1 -29.45 194.58 -30.55Q193.05 -31.65 190.5 -31.65Q187.4 -31.65 185.15 -30.65Q182.9 -29.65 181.43 -28.3Q179.95 -26.95 179.1 -25.85Q179.1 -25.45 179.15 -24.68Q179.2 -23.9 179.25 -22.9Q179.3 -21.9 179.35 -20.88Q179.4 -19.85 179.45 -19.08Q179.5 -18.3 179.55 -17.9Z M269.8 -8.25Q268.35 -6.45 266.18 -4.83Q264 -3.2 261.08 -2.03Q258.15 -0.85 254.43 -0.15Q250.7 0.55 246.1 0.55Q238.55 0.55 232.62 -2.3Q226.7 -5.15 223.38 -10.75Q220.05 -16.35 220.05 -24.75Q220.05 -33.35 223.45 -39.75Q226.85 -46.15 233.05 -49.68Q239.25 -53.2 247.55 -53.2Q258.05 -53.2 264.15 -47.53Q270.25 -41.85 270.4 -31.65Q270.4 -29.7 270.28 -28.2Q270.15 -26.7 269.8 -24.95Q269.05 -25 266.48 -25.05Q263.9 -25.1 260.7 -25.15Q257.5 -25.2 254.75 -25.25Q252 -25.3 250.9 -25.3Q246.85 -25.3 243.15 -24.95Q239.45 -24.6 237.15 -24.2Q237.15 -23.45 237.25 -22.7Q237.35 -21.95 237.6 -21.3Q238.2 -19.55 239.6 -18.35Q241 -17.15 243 -16.53Q245 -15.9 247.25 -15.9Q249.1 -15.9 250.73 -16.28Q252.35 -16.65 253.85 -17.4Q255.35 -18.15 256.7 -19.15Q258.05 -20.15 259.4 -21.4Q259.7 -21.15 261.05 -19.8Q262.4 -18.45 264.12 -16.45Q265.85 -14.45 267.43 -12.28Q269 -10.1 269.8 -8.25ZM237.85 -34.4Q239.7 -34.75 242.48 -35Q245.25 -35.25 248.95 -35.25Q251 -35.25 252.7 -35.17Q254.4 -35.1 255.1 -35.05Q255.1 -35.9 254.8 -36.95Q254.4 -38.45 253.32 -39.7Q252.25 -40.95 250.65 -41.73Q249.05 -42.5 246.9 -42.5Q244.05 -42.5 242.08 -41.25Q240.1 -40 239.05 -38.12Q238 -36.25 237.85 -34.4Z M306.05 -2.05Q304.55 -0.65 300.43 0.73Q296.3 2.1 291.45 2.1Q285.2 2.1 281.92 -0.73Q278.65 -3.55 277.48 -8.7Q276.3 -13.85 276.3 -20.85Q276.3 -26.65 276.4 -32.27Q276.5 -37.9 276.68 -43.25Q276.85 -48.6 277.05 -53.58Q277.25 -58.55 277.5 -63.05Q277.75 -67.55 278 -71.45Q282 -71.75 285.35 -71.75Q287.5 -71.75 289.62 -71.65Q291.75 -71.55 294.3 -71.3Q294.05 -66.65 293.73 -61.28Q293.4 -55.9 293.1 -50.43Q292.8 -44.95 292.55 -39.92Q292.3 -34.9 292.15 -30.95Q292 -27 292 -24.75Q292 -21.75 292.27 -19.2Q292.55 -16.65 293.43 -15.13Q294.3 -13.6 296.05 -13.6Q297.7 -13.6 298.75 -14.28Q299.8 -14.95 300.45 -16.05Q300.8 -15.35 301.62 -13.35Q302.45 -11.35 303.4 -8.93Q304.35 -6.5 305.1 -4.55Q305.85 -2.6 306.05 -2.05Z M338.3 -2.05Q336.8 -0.65 332.68 0.73Q328.55 2.1 323.7 2.1Q317.45 2.1 314.17 -0.73Q310.9 -3.55 309.73 -8.7Q308.55 -13.85 308.55 -20.85Q308.55 -26.65 308.65 -32.27Q308.75 -37.9 308.93 -43.25Q309.1 -48.6 309.3 -53.58Q309.5 -58.55 309.75 -63.05Q310 -67.55 310.25 -71.45Q314.25 -71.75 317.6 -71.75Q319.75 -71.75 321.88 -71.65Q324 -71.55 326.55 -71.3Q326.3 -66.65 325.98 -61.28Q325.65 -55.9 325.35 -50.43Q325.05 -44.95 324.8 -39.92Q324.55 -34.9 324.4 -30.95Q324.25 -27 324.25 -24.75Q324.25 -21.75 324.52 -19.2Q324.8 -16.65 325.68 -15.13Q326.55 -13.6 328.3 -13.6Q329.95 -13.6 331 -14.28Q332.05 -14.95 332.7 -16.05Q333.05 -15.35 333.88 -13.35Q334.7 -11.35 335.65 -8.93Q336.6 -6.5 337.35 -4.55Q338.1 -2.6 338.3 -2.05Z"/><path d="M100-39.5H122V-24.6H100Z"/></g></svg></div></footer>
+<footer><div class="in ft"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -144 320 306" role="img" aria-label="Offbell"><path fill="#0E3B32" fill-rule="evenodd" d="M0,-51c0,-31.48 25.52,-57 57,-57c31.48,0 57,25.52 57,57v5c0,14.36 -11.64,26 -26,26h-62c-14.36,0 -26,-11.64 -26,-26zM57,-88c-13.81,0 -25,11.19 -25,25c0,13.81 11.19,25 25,25c13.81,0 25,-11.19 25,-25c0,-13.81 -11.19,-25 -25,-25z"/><path fill="#0E3B32" fill-rule="evenodd" d="M5.99,-12h102.02c3.31,0 5.99,2.68 5.99,5.99c0,3.31 -2.68,6.01 -5.99,6.01h-102.02c-3.31,0 -5.99,-2.68 -5.99,-5.99c0,-3.31 2.68,-6.01 5.99,-6.01z"/><path fill="#0E3B32" fill-rule="evenodd" d="M45,-127c0,-6.63 5.37,-12 12,-12c6.63,0 12,5.37 12,12c0,6.63 -5.37,12 -12,12c-6.63,0 -12,-5.37 -12,-12z"/><path fill="#0E3B32" fill-rule="evenodd" d="M133,-3.5v-67c0,-2.1 -1.4,-3.5 -3.5,-3.5h-5c-2.1,0 -3.5,-1.4 -3.5,-3.5v-21c0,-2.1 1.4,-3.5 3.5,-3.5h5c2.1,0 3.5,-1.4 3.5,-3.5v-7.5c0,-17.12 13.88,-31 31,-31h23.5c2.1,0 3.5,1.4 3.5,3.5v24c0,2.1 -1.4,3.5 -3.5,3.5h-17c-2.1,0 -3.5,1.4 -3.5,3.5v4c0,2.1 1.4,3.5 3.5,3.5h17c2.1,0 3.5,1.4 3.5,3.5v21c0,2.1 -1.4,3.5 -3.5,3.5h-17c-2.1,0 -3.5,1.4 -3.5,3.5v67c0,2.1 -1.4,3.5 -3.5,3.5h-27c-2.1,0 -3.5,-1.4 -3.5,-3.5z"/><path fill="#0E3B32" fill-rule="evenodd" d="M210,-3.5v-67c0,-2.1 -1.4,-3.5 -3.5,-3.5h-5c-2.1,0 -3.5,-1.4 -3.5,-3.5v-21c0,-2.1 1.4,-3.5 3.5,-3.5h5c2.1,0 3.5,-1.4 3.5,-3.5v-7.5c0,-17.12 13.88,-31 31,-31h23.5c2.1,0 3.5,1.4 3.5,3.5v24c0,2.1 -1.4,3.5 -3.5,3.5h-17c-2.1,0 -3.5,1.4 -3.5,3.5v4c0,2.1 1.4,3.5 3.5,3.5h17c2.1,0 3.5,1.4 3.5,3.5v21c0,2.1 -1.4,3.5 -3.5,3.5h-17c-2.1,0 -3.5,1.4 -3.5,3.5v67c0,2.1 -1.4,3.5 -3.5,3.5h-27c-2.1,0 -3.5,-1.4 -3.5,-3.5z"/><path fill="#0E3B32" fill-rule="evenodd" d="M3.5,18h27c2.1,0 3.5,1.4 3.5,3.5v37.83c0,2.1 1.3,2.97 3.24,2.19c6.16,-2.27 12.81,-3.52 19.76,-3.52c31.48,0 57,25.52 57,57v21c0,14.36 -11.64,26 -26,26h-84.5c-2.1,0 -3.5,-1.4 -3.5,-3.5v-137c0,-2.1 1.4,-3.5 3.5,-3.5zM59,90c-13.81,0 -25,11.19 -25,25c0,13.81 11.19,25 25,25c13.81,0 25,-11.19 25,-25c0,-13.81 -11.19,-25 -25,-25z"/><path fill="#0E3B32" fill-rule="evenodd" d="M122,115c0,-31.48 25.52,-57 57,-57c31.48,0 57,25.52 57,57v11.5c0,2.1 -1.4,3.5 -3.5,3.5h-73.6c-3.26,0 -5.9,2.64 -5.9,5.9c0,3.26 2.64,6.1 5.9,6.1h73.6c2.1,0 3.5,1.4 3.5,3.5v13c0,2.1 -1.4,3.5 -3.5,3.5h-84.5c-14.36,0 -26,-11.64 -26,-26zM179,88c-13.18,0 -24.06,9.8 -25.77,22.51c-0.14,2.09 1.17,3.49 3.27,3.49h45c2.1,0 3.41,-1.4 3.27,-3.49c-1.71,-12.71 -12.59,-22.51 -25.77,-22.51z"/><path fill="#0E3B32" fill-rule="evenodd" d="M247.5,18h27c2.1,0 3.5,1.4 3.5,3.5v137c0,2.1 -1.4,3.5 -3.5,3.5h-27c-2.1,0 -3.5,-1.4 -3.5,-3.5v-137c0,-2.1 1.4,-3.5 3.5,-3.5z"/><path fill="#0E3B32" fill-rule="evenodd" d="M289.5,18h27c2.1,0 3.5,1.4 3.5,3.5v137c0,2.1 -1.4,3.5 -3.5,3.5h-27c-2.1,0 -3.5,-1.4 -3.5,-3.5v-137c0,-2.1 1.4,-3.5 3.5,-3.5z"/></svg><p>Shifts that fit around class.</p></div><nav class="tabs" aria-label="Footer"><span class="tab m" aria-hidden="true">free while we test</span><span class="tab m" aria-hidden="true">free while we test</span><a class="tab" href="/offbell/app">Open the schedule</a><span class="tab " aria-hidden="true">free while we test</span><span class="tab m" aria-hidden="true">free while we test</span><span class="tab gone" aria-hidden="true"></span><a class="tab" href="#back">Questions</a><span class="tab m" aria-hidden="true">free while we test</span><span class="tab m" aria-hidden="true">free while we test</span><span class="tab " aria-hidden="true">free while we test</span><a class="tab" href="/privacy">Privacy</a><span class="tab m" aria-hidden="true">free while we test</span><span class="tab m" aria-hidden="true">free while we test</span></nav></footer>
 </div>
+<script>
+(function(){
+/* same sample week as the app: base hours, and why each person is not free */
+var H={Jay:[6,18],Sam:[17,24],Leo:[15,20]},
+N=[{d:'Tuesday',s:'Tue',t:'11:30am to 3:30pm',r:'bar',h:4,free:['Jay'],no:[['Mia','Class until 12:20pm, needs 20 min to get here (free from 12:40pm)'],['Priya','Class starts at 1pm, has to leave by 12:30pm'],['Leo','Class until 1:50pm, needs 10 min to get here (free from 2pm)'],['Ana','Not set up for bar'],['Sam','Class starts at 3pm, has to leave by 2:15pm']]},
+{d:'Wednesday',s:'Wed',t:'4pm to 9pm',r:'close',h:5,free:['Jay','Sam','Leo'],no:[['Mia','Not set up for close'],['Priya','Not set up for close'],['Ana','Class until 5:50pm, needs 25 min to get here (free from 6:15pm). Would be 19 h, max is 18 h']]},
+{d:'Thursday',s:'Thu',t:'11:30am to 3:30pm',r:'bar',h:4,free:[],no:[['Mia','Class until 12:20pm, needs 20 min to get here (free from 12:40pm)'],['Jay','Class starts at 2pm, has to leave by 1:45pm'],['Priya','Class until 11:50am, needs 30 min to get here (free from 12:20pm)'],['Leo','Exam on Thursday'],['Ana','Not set up for bar'],['Sam','Class starts at 1pm, has to leave by 12:15pm']]}],
+on=0,put=[null,null,null],a=document.getElementById('nts'),b=document.getElementById('sht'),P=['polygon(2.09% 1.36%,38.69% 0.88%,53.66% 1.36%,99.26% 1.95%,98.19% 32.68%,99.81% 55.75%,98.22% 99.46%,62.93% 99.94%,35.20% 99.88%,0.13% 97.99%,1.63% 65.04%,1.26% 42.13%)', 'polygon(1.84% 0.71%,23.42% 1.91%,65.97% 1.43%,98.97% 2.12%,98.72% 33.26%,98.36% 70.67%,98.09% 98.20%,64.66% 98.44%,34.45% 99.91%,1.20% 98.02%,1.69% 65.48%,1.19% 30.63%)', 'polygon(0.55% 1.16%,31.59% 1.54%,61.19% 0.00%,98.42% 0.53%,99.60% 32.16%,98.28% 57.37%,98.10% 98.84%,72.36% 98.41%,27.10% 97.81%,1.20% 99.18%,1.42% 61.58%,1.10% 44.82%)', 'polygon(1.22% 0.78%,39.66% 0.18%,64.09% 0.75%,99.45% 2.11%,98.25% 26.61%,99.80% 70.98%,99.89% 99.43%,72.28% 98.94%,28.62% 97.86%,0.56% 98.99%,2.12% 70.37%,0.39% 45.95%)', 'polygon(2.03% 1.22%,37.95% 0.92%,60.53% 0.76%,98.28% 0.46%,98.30% 36.64%,98.39% 61.77%,98.83% 99.54%,71.27% 99.80%,43.57% 97.97%,0.57% 98.09%,1.75% 67.93%,1.06% 43.62%)', 'polygon(0.32% 1.70%,30.70% 1.92%,68.48% 1.40%,98.38% 0.04%,99.07% 29.86%,99.22% 63.19%,98.96% 98.66%,60.05% 99.50%,43.63% 98.98%,0.38% 99.00%,0.23% 74.52%,0.20% 44.53%)', 'polygon(0.01% 1.65%,38.30% 0.32%,60.65% 2.16%,98.09% 1.92%,98.91% 34.40%,98.33% 60.19%,99.81% 99.05%,64.09% 99.61%,29.13% 97.83%,0.75% 99.57%,1.38% 69.49%,2.16% 41.85%)', 'polygon(0.44% 1.85%,27.21% 0.03%,63.92% 0.56%,99.04% 0.82%,98.45% 37.15%,99.79% 58.10%,98.01% 99.66%,68.36% 98.36%,34.81% 98.54%,1.35% 99.56%,1.03% 71.02%,1.22% 36.27%)'];
+a.innerHTML=N.map(function(n,i){return '<div class="nw sh"><i class="stp" style="left:42%;top:7px;transform:rotate('+[-6,4,80][i]+'deg)"></i><button class="note" type="button" data-i="'+i+'" style="clip-path:'+P[i]+'"><b>'+n.s+'</b>'+n.t+', '+n.r+'<br><span class="who"></span></button></div>'}).join('');
+function used(p){return H[p][0]+N.reduce(function(s,n,i){return s+(put[i]===p?n.h:0)},0)}
+function draw(){var n=N[on];
+[].forEach.call(a.querySelectorAll('.note'),function(x,i){x.setAttribute('aria-pressed',i===on);x.querySelector('.who').textContent=put[i]||'empty'});
+var c=n.free.length,h=put[on]?put[on]+' has '+n.d+'.':c?c+(c===1?' person is':' people are')+' free on '+n.d+'.':'Nobody is free on '+n.d+'.';
+b.innerHTML='<h3>'+h+'</h3>'+(c?'':'<p>Six students, six reasons. Now you know who to ask to swap.</p>')+'<ul class="slips">'+n.free.map(function(p,i){var me=put[on]===p;return '<li class="slip free sh"><div style="clip-path:'+P[i]+'"><b>'+p+'</b><span>'+(me?'On it. ':'Free. ')+used(p)+' of '+H[p][1]+' h '+(me?'with this shift':'so far')+'</span><button type="button" data-p="'+p+'">'+(me?'Take '+p+' off':'Put '+p+' on')+'</button></div></li>'}).join('')+n.no.map(function(p,i){return '<li class="slip sh"><div style="clip-path:'+P[(i+3)%8]+'"><b>'+p[0]+'</b><span>'+p[1]+'</span></div></li>'}).join('')+'</ul>'}
+a.addEventListener('click',function(e){var x=e.target.closest('.note');if(x){on=+x.dataset.i;draw()}});
+b.addEventListener('click',function(e){var x=e.target.closest('button');if(!x)return;var p=x.dataset.p;put[on]=put[on]===p?null:p;draw();var f=b.querySelector('[data-p="'+p+'"]');if(f)f.focus()});
+draw();
+})();
+</script>

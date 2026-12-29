@@ -1,0 +1,154 @@
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Rethink+Sans:wght@400;600;700&family=Rufina:wght@400;700&display=swap');
+:root{--bg:#FFFBFA;--ink:#241016;--red:#D4144F;--soft:#FBEAEE;--line:#E3CBD1;--mute:#6B4F57}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 'Rethink Sans','Trebuchet MS',sans-serif}
+.test{background:var(--ink);color:#fff;text-align:center;font-size:14px;padding:7px 12px}
+.w{max-width:1080px;margin:0 auto;padding:0 22px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 0;border-bottom:1px solid var(--ink)}
+header .logo svg{height:44px;width:auto;display:block}
+header .logo{display:block;min-height:44px}
+header a.go{font-weight:600;color:var(--ink);min-height:44px;display:flex;align-items:center;white-space:nowrap}
+h1,h2,h3{font-family:'Rufina',Georgia,serif;line-height:1.1;margin:0}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+p{margin:0 0 14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:12px 26px;background:var(--red);color:#fff;font:600 17px 'Rethink Sans','Trebuchet MS',sans-serif;text-decoration:none;border:0;border-radius:2px;cursor:pointer}
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center;padding:42px 0 56px}
+h1{font-size:clamp(40px,6.4vw,76px);letter-spacing:-.01em;margin-bottom:20px}
+h1 em{font-style:normal;color:var(--red)}
+.hero p{font-size:20px;max-width:30em}
+.hero .small{font-size:15px;color:var(--mute);margin-top:12px}
+.shot{display:block;width:100%;height:auto;border:1px solid var(--ink)}
+.hero figure{margin:0 auto;max-width:340px}
+.hero .crop{height:560px;overflow:hidden;border:1px solid var(--ink)}
+.hero .crop img{display:block;width:100%;height:auto}
+figcaption{font-size:14px;color:var(--mute);padding-top:8px;text-align:center}
+.course{border-top:1px solid var(--ink);padding:52px 0 60px}
+.course>.title{text-align:center;max-width:680px;margin:0 auto 34px}
+.course>.title span{display:block;font-family:'Rufina',Georgia,serif;color:var(--red);font-size:19px;margin-bottom:6px}
+h2{font-size:clamp(30px,4.4vw,46px)}
+.rows{max-width:820px;margin:0 auto;padding:0;list-style:none}
+.rows li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:28px;padding:18px 0;border-bottom:1px solid var(--line)}
+.rows h3{font-size:22px}
+.rows p{margin:0;text-align:right}
+.split{display:grid;grid-template-columns:1fr 340px;gap:56px;align-items:start;max-width:960px;margin:0 auto}
+.split .rows li{grid-template-columns:44px minmax(0,1fr);gap:8px}
+.split .rows p{text-align:left;margin-top:4px}
+.num{font-family:'Rufina',Georgia,serif;font-size:30px;color:var(--red);line-height:1}
+.pink{background:var(--soft)}
+table{width:100%;max-width:820px;margin:0 auto;border-collapse:collapse}
+th,td{text-align:left;vertical-align:top;padding:14px 10px 14px 0;border-bottom:1px solid var(--line)}
+th{font-family:'Rufina',Georgia,serif;font-size:19px;font-weight:700}
+td:last-child,th:last-child{text-align:right;padding-right:0;padding-left:10px}
+.faq{max-width:720px;margin:0 auto}
+details{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:16px;font-family:'Rufina',Georgia,serif;font-size:20px;line-height:1.3;padding:10px 0;list-style:none}
+summary::after{content:'+';color:var(--red);font-size:26px}
+details[open] summary::after{content:'–'}
+details p{padding-bottom:6px}
+form{max-width:520px;margin:0 auto}
+label{display:block;font-weight:600;font-size:15px;margin:14px 0 4px}
+input:not([type=checkbox]),textarea{width:100%;min-height:48px;padding:10px 12px;font:inherit;border:1px solid #9A7F87;border-radius:2px;background:#fff;color:var(--ink)}
+.ck{display:flex;gap:10px;align-items:flex-start;font-weight:400;min-height:44px}
+.ck input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--red)}
+.hp{position:absolute;left:-9999px}
+footer{border-top:1px solid var(--ink);padding:20px 0;font-size:14px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px}
+footer a{color:var(--ink);display:inline-block;min-height:44px;line-height:44px}
+footer span{line-height:44px}
+@media(max-width:820px){
+.hero{grid-template-columns:1fr;gap:26px;padding:24px 0 40px}
+.hero p{font-size:18px;margin-bottom:12px}
+h1{margin-bottom:12px}
+.hero .crop{height:460px}
+.split{grid-template-columns:1fr}
+.split>figure{max-width:340px;margin:0 auto}
+.rows li{grid-template-columns:1fr;gap:4px}
+.rows p{text-align:left}
+}
+@media(max-width:520px){th,td{font-size:15px;display:block;border:0;padding:4px 0}td:last-child,th:last-child{text-align:left;padding-left:0}tr{display:block;border-bottom:1px solid var(--line);padding:10px 0}thead{display:none}td::before{content:attr(data-h);display:block;font-weight:700;font-size:13px;color:var(--mute)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+<div class="test">Early test. Free to use while we test.</div>
+<div class="w">
+<header><span class="logo"><svg role="img" aria-label="Supperslip" xmlns="http://www.w3.org/2000/svg" viewBox="-13.4 -13.4 710.9 160.3"><g transform="scale(0.7106) translate(-6 -6)"><path fill="#D4144F" fill-rule="evenodd" d="M193.80 93.85L193.55 90.79L193.20 87.73L192.74 84.69L192.19 81.66L191.54 78.65L190.80 75.67L189.95 72.71L189.01 69.78L187.98 66.89L186.84 64.03L185.62 61.21L184.31 58.42L182.90 55.69L181.41 53.00L179.83 50.36L178.16 47.78L176.41 45.25L174.58 42.78L172.66 40.37L170.67 38.02L168.61 35.74L166.47 33.53L164.26 31.39L161.98 29.33L159.63 27.34L157.22 25.42L154.75 23.59L152.22 21.84L149.64 20.17L147.00 18.59L144.31 17.10L141.58 15.69L138.79 14.38L135.97 13.16L133.11 12.02L130.22 10.99L127.29 10.05L124.33 9.20L121.35 8.46L118.34 7.81L115.31 7.26L112.27 6.80L109.21 6.45L106.15 6.20L103.08 6.05L100.00 6.00L96.92 6.05L93.85 6.20L90.79 6.45L87.73 6.80L84.69 7.26L81.66 7.81L78.65 8.46L75.67 9.20L72.71 10.05L69.78 10.99L66.89 12.02L64.03 13.16L61.21 14.38L58.42 15.69L55.69 17.10L53.00 18.59L50.36 20.17L47.78 21.84L45.25 23.59L42.78 25.42L40.37 27.34L38.02 29.33L35.74 31.39L33.53 33.53L31.39 35.74L29.33 38.02L27.34 40.37L25.42 42.78L23.59 45.25L21.84 47.78L20.17 50.36L18.59 53.00L17.10 55.69L15.69 58.42L14.38 61.21L13.16 64.03L12.02 66.89L10.99 69.78L10.05 72.71L9.20 75.67L8.46 78.65L7.81 81.66L7.26 84.69L6.80 87.73L6.45 90.79L6.20 93.85L6.05 96.92L6.00 100.00L6.05 103.08L6.20 106.15L6.45 109.21L6.80 112.27L7.26 115.31L7.81 118.34L8.46 121.35L9.20 124.33L10.05 127.29L10.99 130.22L12.02 133.11L13.16 135.97L14.38 138.79L15.69 141.58L17.10 144.31L18.59 147.00L20.17 149.64L21.84 152.22L23.59 154.75L25.42 157.22L27.34 159.63L29.33 161.98L31.39 164.26L33.53 166.47L35.74 168.61L38.02 170.67L40.37 172.66L42.78 174.58L45.25 176.41L47.78 178.16L50.36 179.83L53.00 181.41L55.69 182.90L58.42 184.31L61.21 185.62L64.03 186.84L66.89 187.98L69.78 189.01L72.71 189.95L75.67 190.80L78.65 191.54L81.66 192.19L84.69 192.74L87.73 193.20L90.79 193.55L93.85 193.80L96.92 193.95L100.00 194.00L103.08 193.95L106.15 193.80L109.21 193.55L112.27 193.20L115.31 192.74L118.34 192.19L121.35 191.54L124.33 190.80L127.29 189.95L130.22 189.01L133.11 187.98L135.97 186.84L138.79 185.62L141.58 184.31L144.31 182.90L147.00 181.41L149.64 179.83L152.22 178.16L154.75 176.41L157.22 174.58L159.63 172.66L161.98 170.67L164.26 168.61L166.47 166.47L168.61 164.26L170.67 161.98L172.66 159.63L174.58 157.22L176.41 154.75L178.16 152.22L179.83 149.64L181.41 147.00L182.90 144.31L184.31 141.58L185.62 138.79L186.84 135.97L187.98 133.11L189.01 130.22L189.95 127.29L190.80 124.33L191.54 121.35L192.19 118.34L192.74 115.31L193.20 112.27L193.55 109.21L193.80 106.15L193.95 103.08L194.00 100.00L193.95 96.92ZM181.96 102.68L181.82 105.36L181.61 108.04L181.30 110.70L180.90 113.36L180.42 116.00L179.86 118.62L179.21 121.22L178.47 123.80L177.65 126.36L176.74 128.88L175.76 131.38L174.69 133.84L173.54 136.27L172.32 138.65L171.01 141.00L169.63 143.30L168.18 145.56L166.65 147.76L165.05 149.92L163.39 152.02L161.65 154.07L159.85 156.05L157.98 157.98L156.05 159.85L154.07 161.65L152.02 163.39L149.92 165.05L147.76 166.65L145.56 168.18L143.30 169.63L141.00 171.01L138.65 172.32L136.27 173.54L133.84 174.69L131.38 175.76L128.88 176.74L126.36 177.65L123.80 178.47L121.22 179.21L118.62 179.86L116.00 180.42L113.36 180.90L110.70 181.30L108.04 181.61L105.36 181.82L102.68 181.96L100.00 182.00L97.32 181.96L94.64 181.82L91.96 181.61L89.30 181.30L86.64 180.90L84.00 180.42L81.38 179.86L78.78 179.21L76.20 178.47L73.64 177.65L71.12 176.74L68.62 175.76L66.16 174.69L63.73 173.54L61.35 172.32L59.00 171.01L56.70 169.63L54.44 168.18L52.24 166.65L50.08 165.05L47.98 163.39L45.93 161.65L43.95 159.85L42.02 157.98L40.15 156.05L38.35 154.07L36.61 152.02L34.95 149.92L33.35 147.76L31.82 145.56L30.37 143.30L28.99 141.00L27.68 138.65L26.46 136.27L25.31 133.84L24.24 131.38L23.26 128.88L22.35 126.36L21.53 123.80L20.79 121.22L20.14 118.62L19.58 116.00L19.10 113.36L18.70 110.70L18.39 108.04L18.18 105.36L18.04 102.68L18.00 100.00L18.04 97.32L18.18 94.64L18.39 91.96L18.70 89.30L19.10 86.64L19.58 84.00L20.14 81.38L20.79 78.78L21.53 76.20L22.35 73.64L23.26 71.12L24.24 68.62L25.31 66.16L26.46 63.73L27.68 61.35L28.99 59.00L30.37 56.70L31.82 54.44L33.35 52.24L34.95 50.08L36.61 47.98L38.35 45.93L40.15 43.95L42.02 42.02L43.95 40.15L45.93 38.35L47.98 36.61L50.08 34.95L52.24 33.35L54.44 31.82L56.70 30.37L59.00 28.99L61.35 27.68L63.73 26.46L66.16 25.31L68.62 24.24L71.12 23.26L73.64 22.35L76.20 21.53L78.78 20.79L81.38 20.14L84.00 19.58L86.64 19.10L89.30 18.70L91.96 18.39L94.64 18.18L97.32 18.04L100.00 18.00L102.68 18.04L105.36 18.18L108.04 18.39L110.70 18.70L113.36 19.10L116.00 19.58L118.62 20.14L121.22 20.79L123.80 21.53L126.36 22.35L128.88 23.26L131.38 24.24L133.84 25.31L136.27 26.46L138.65 27.68L141.00 28.99L143.30 30.37L145.56 31.82L147.76 33.35L149.92 34.95L152.02 36.61L154.07 38.35L156.05 40.15L157.98 42.02L159.85 43.95L161.65 45.93L163.39 47.98L165.05 50.08L166.65 52.24L168.18 54.44L169.63 56.70L171.01 59.00L172.32 61.35L173.54 63.73L174.69 66.16L175.76 68.62L176.74 71.12L177.65 73.64L178.47 76.20L179.21 78.78L179.86 81.38L180.42 84.00L180.90 86.64L181.30 89.30L181.61 91.96L181.82 94.64L181.96 97.32L182.00 100.00ZM175.96 97.51L175.84 95.03L175.63 92.55L175.35 90.08L174.98 87.62L174.54 85.17L174.01 82.74L173.41 80.33L172.73 77.94L171.97 75.57L171.13 73.23L170.21 70.92L169.23 68.63L168.16 66.39L167.03 64.17L165.82 62.00L164.54 59.87L163.19 57.78L161.78 55.73L160.29 53.73L158.75 51.79L157.14 49.89L155.47 48.05L153.74 46.26L151.95 44.53L150.11 42.86L148.21 41.25L146.27 39.71L144.27 38.22L142.22 36.81L140.13 35.46L138.00 34.18L135.83 32.97L133.61 31.84L131.37 30.77L129.08 29.79L126.77 28.87L124.43 28.03L122.06 27.27L119.67 26.59L117.26 25.99L114.83 25.46L112.38 25.02L109.92 24.65L107.45 24.37L104.97 24.16L102.49 24.04L100.00 24.00L97.51 24.04L95.03 24.16L92.55 24.37L90.08 24.65L87.62 25.02L85.17 25.46L82.74 25.99L80.33 26.59L77.94 27.27L75.57 28.03L73.23 28.87L70.92 29.79L68.63 30.77L66.39 31.84L64.17 32.97L62.00 34.18L59.87 35.46L57.78 36.81L55.73 38.22L53.73 39.71L51.79 41.25L49.89 42.86L48.05 44.53L46.26 46.26L44.53 48.05L42.86 49.89L41.25 51.79L39.71 53.73L38.22 55.73L36.81 57.78L35.46 59.87L34.18 62.00L32.97 64.17L31.84 66.39L30.77 68.63L29.79 70.92L28.87 73.23L28.03 75.57L27.27 77.94L26.59 80.33L25.99 82.74L25.46 85.17L25.02 87.62L24.65 90.08L24.37 92.55L24.16 95.03L24.04 97.51L24.00 100.00L24.04 102.49L24.16 104.97L24.37 107.45L24.65 109.92L25.02 112.38L25.46 114.83L25.99 117.26L26.59 119.67L27.27 122.06L28.03 124.43L28.87 126.77L29.79 129.08L30.77 131.37L31.84 133.61L32.97 135.83L34.18 138.00L35.46 140.13L36.81 142.22L38.22 144.27L39.71 146.27L41.25 148.21L42.86 150.11L44.53 151.95L46.26 153.74L48.05 155.47L49.89 157.14L51.79 158.75L53.73 160.29L55.73 161.78L57.78 163.19L59.87 164.54L62.00 165.82L64.17 167.03L66.39 168.16L68.63 169.23L70.92 170.21L73.23 171.13L75.57 171.97L77.94 172.73L80.33 173.41L82.74 174.01L85.17 174.54L87.62 174.98L90.08 175.35L92.55 175.63L95.03 175.84L97.51 175.96L100.00 176.00L102.49 175.96L104.97 175.84L107.45 175.63L109.92 175.35L112.38 174.98L114.83 174.54L117.26 174.01L119.67 173.41L122.06 172.73L124.43 171.97L126.77 171.13L129.08 170.21L131.37 169.23L133.61 168.16L135.83 167.03L138.00 165.82L140.13 164.54L142.22 163.19L144.27 161.78L146.27 160.29L148.21 158.75L150.11 157.14L151.95 155.47L153.74 153.74L155.47 151.95L157.14 150.11L158.75 148.21L160.29 146.27L161.78 144.27L163.19 142.22L164.54 140.13L165.82 138.00L167.03 135.83L168.16 133.61L169.23 131.37L170.21 129.08L171.13 126.77L171.97 124.43L172.73 122.06L173.41 119.67L174.01 117.26L174.54 114.83L174.98 112.38L175.35 109.92L175.63 107.45L175.84 104.97L175.96 102.49L176.00 100.00ZM146.59 64.59L146.90 65.00L147.10 65.48L147.17 66.00L147.10 66.52L146.90 67.00L146.59 67.41L146.17 67.73L145.69 67.93L145.17 68.00L95.19 68.00L94.67 67.93L94.19 67.73L93.78 67.41L69.78 43.41L69.46 43.00L69.26 42.52L69.19 42.00L69.26 41.48L69.46 41.00L69.78 40.59L70.19 40.27L70.67 40.07L71.19 40.00L121.17 40.00L121.69 40.07L122.17 40.27L122.59 40.59ZM139.41 119.41L139.73 119.83L139.93 120.31L140.00 120.83L140.00 155.17L139.93 155.69L139.73 156.17L139.41 156.59L139.00 156.90L138.52 157.10L138.00 157.17L137.48 157.10L137.00 156.90L136.59 156.59L60.59 80.59L60.27 80.17L60.07 79.69L60.00 79.17L60.00 44.83L60.07 44.31L60.27 43.83L60.59 43.41L61.00 43.10L61.48 42.90L62.00 42.83L62.52 42.90L63.00 43.10L63.41 43.41ZM104.81 132.00L105.33 132.07L105.81 132.27L106.22 132.59L130.22 156.59L130.54 157.00L130.74 157.48L130.81 158.00L130.74 158.52L130.54 159.00L130.22 159.41L129.81 159.73L129.33 159.93L128.81 160.00L78.83 160.00L78.31 159.93L77.83 159.73L77.41 159.41L53.41 135.41L53.10 135.00L52.90 134.52L52.83 134.00L52.90 133.48L53.10 133.00L53.41 132.59L53.83 132.27L54.31 132.07L54.83 132.00Z"/></g><path fill="#241016" fill-rule="nonzero" transform="translate(173.68 100.20)" d="M7.6 -3.4Q3.4 -6.1 3.4 -10.3Q3.4 -16.1 12.6 -17.5Q14.2 -8.2 19.4 -4.6Q24 -1.4 29.15 -1.4Q34.3 -1.4 38.05 -4.55Q41.8 -7.7 41.8 -14.9Q41.8 -20.3 37.95 -23.45Q34.1 -26.6 28.2 -29Q22.3 -31.4 20.2 -32.35Q18.1 -33.3 14.85 -35.2Q11.6 -37.1 10 -38.8Q6 -43.4 6 -49.4Q6 -58.8 13 -63.6Q20 -68.4 32.5 -68.4Q39.6 -68.4 49 -66.8V-52H45.7L41.7 -63.8Q36.7 -65.4 31.55 -65.4Q26.4 -65.4 22.6 -62.15Q18.8 -58.9 18.8 -52.5Q18.8 -45.2 25.4 -41.6Q28.7 -39.9 33.2 -38.2Q37.7 -36.5 39.7 -35.65Q41.7 -34.8 45 -32.95Q48.3 -31.1 49.9 -29.3Q51.5 -27.5 52.8 -24.55Q54.1 -21.6 54.1 -18.1Q54.1 -9.6 46.9 -4.2Q39.7 1.2 27.25 1.2Q14.8 1.2 7.6 -3.4ZM77.8 -13.9Q77.8 -8 79.25 -5.3Q80.7 -2.6 85.1 -2.6Q89.5 -2.6 93.8 -8.1Q98.1 -13.6 98.1 -17.6V-45.6L90.2 -46V-48.3L110.9 -49.6V-3.2L119 -2.8V-0.5L98.5 0.7L99 -9.3H98Q92.2 1 81.2 1Q65.2 1 65.2 -14.4Q65.2 -29.8 66.3 -45.6L58.9 -46V-48.3L78.8 -49.4Q77.8 -26.8 77.8 -13.9ZM157.8 -49.9Q166.6 -49.9 172.55 -44.15Q178.5 -38.4 178.5 -25.95Q178.5 -13.5 171.55 -6.15Q164.6 1.2 151.6 1.2Q145.8 1.2 141.7 -1.5V22.1L148.6 22.7V25H122.8V22.7L128.9 22.1V-45.3L120.2 -45.8V-48.1L141.4 -49.4L141.1 -41Q146.6 -49.9 157.8 -49.9ZM141.7 -34.5V-5.1Q145.7 -1.8 150.8 -1.8Q155.9 -1.8 158.6 -4.05Q161.3 -6.3 162.5 -10.4Q164.6 -17.1 164.6 -27.8Q164.6 -46.8 154.8 -46.8Q149.6 -46.8 145.65 -42.6Q141.7 -38.4 141.7 -34.5ZM220.4 -49.9Q229.2 -49.9 235.15 -44.15Q241.1 -38.4 241.1 -25.95Q241.1 -13.5 234.15 -6.15Q227.2 1.2 214.2 1.2Q208.4 1.2 204.3 -1.5V22.1L211.2 22.7V25H185.4V22.7L191.5 22.1V-45.3L182.8 -45.8V-48.1L204 -49.4L203.7 -41Q209.2 -49.9 220.4 -49.9ZM204.3 -34.5V-5.1Q208.3 -1.8 213.4 -1.8Q218.5 -1.8 221.2 -4.05Q223.9 -6.3 225.1 -10.4Q227.2 -17.1 227.2 -27.8Q227.2 -46.8 217.4 -46.8Q212.2 -46.8 208.25 -42.6Q204.3 -38.4 204.3 -34.5ZM147 22.2H187V25H147ZM282.4 -34.9Q282.4 -47.1 273.9 -47.1Q265 -47.1 263.1 -31.5H282.2Q282.4 -33.5 282.4 -34.9ZM273 1.1Q262.3 1.1 255.65 -5.9Q249 -12.9 249 -24.4Q249 -35.9 255.95 -42.9Q262.9 -49.9 273.6 -49.9Q284.3 -49.9 289.6 -45.35Q294.9 -40.8 294.9 -32.7Q294.9 -30.4 294.5 -27.9H262.8V-24.4Q262.8 -13.2 265.6 -7.45Q268.4 -1.7 274.05 -1.7Q279.7 -1.7 284.35 -4.05Q289 -6.4 291.6 -10.7Q293.8 -10 293.8 -8.6Q293.8 -6.1 289.1 -2.8Q286.8 -1.2 282.55 -0.05Q278.3 1.1 273 1.1ZM341.4 -45.1Q341.4 -41 338.4 -39.2Q336.4 -40.8 332.45 -40.8Q328.5 -40.8 324.6 -38.35Q320.7 -35.9 320.7 -33V-2.9L329.7 -2.3V0H301.8V-2.3L308.4 -2.8V-45.5L300.3 -45.9V-48.2L320.7 -49.3L320.1 -37H320.5Q322.2 -42.4 326.75 -46.2Q331.3 -50 335.05 -50Q338.8 -50 340.1 -48.15Q341.4 -46.3 341.4 -45.1ZM364.5 -1.4Q368 -1.4 370.3 -3.65Q372.6 -5.9 372.6 -11Q372.6 -15.1 369.2 -17.2Q366.6 -18.8 362.55 -20.35Q358.5 -21.9 356.35 -23Q354.2 -24.1 351.6 -25.9Q346.5 -29.5 346.5 -35.7Q346.5 -41.9 351.65 -45.9Q356.8 -49.9 366.7 -49.9Q372.9 -49.9 377.2 -47.25Q381.5 -44.6 381.5 -40.6Q381.5 -36.6 378.1 -34.8Q376.5 -34 374.9 -34L371.3 -35.1Q371.9 -38.2 371.9 -40.75Q371.9 -43.3 370.3 -45.35Q368.7 -47.4 365.5 -47.4Q357.7 -47.4 357.7 -38Q357.7 -33.7 361 -31.6Q363.5 -29.9 367.4 -28.55Q371.3 -27.2 373.55 -26.2Q375.8 -25.2 378.4 -23.4Q383.6 -20 383.6 -13.35Q383.6 -6.7 378.1 -2.8Q372.6 1.1 363.6 1.1Q353.6 1.1 348.8 -2.2Q346 -4.2 346 -7.1Q346 -10 347.95 -11.8Q349.9 -13.6 353.4 -13.7Q354.1 -1.4 364.5 -1.4ZM415 0H389.2V-2.3L395.7 -2.9V-71.8L387.1 -72.1V-74.5L408.5 -76.8V-2.9L415 -2.3ZM446.1 0H420.3V-2.3L426.8 -2.9V-45.5L418.2 -46V-48.1L439.6 -49.4V-2.9L446.1 -2.3ZM440.3 -66.25Q440.3 -63.2 438.15 -61Q436 -58.8 432.8 -58.8Q429.6 -58.8 427.45 -60.95Q425.3 -63.1 425.3 -66.25Q425.3 -69.4 427.5 -71.65Q429.7 -73.9 432.8 -73.9Q435.9 -73.9 438.1 -71.6Q440.3 -69.3 440.3 -66.25ZM485.8 -49.9Q494.6 -49.9 500.55 -44.15Q506.5 -38.4 506.5 -25.95Q506.5 -13.5 499.55 -6.15Q492.6 1.2 479.6 1.2Q473.8 1.2 469.7 -1.5V22.1L476.6 22.7V25H450.8V22.7L456.9 22.1V-45.3L448.2 -45.8V-48.1L469.4 -49.4L469.1 -41Q474.6 -49.9 485.8 -49.9ZM469.7 -34.5V-5.1Q473.7 -1.8 478.8 -1.8Q483.9 -1.8 486.6 -4.05Q489.3 -6.3 490.5 -10.4Q492.6 -17.1 492.6 -27.8Q492.6 -46.8 482.8 -46.8Q477.6 -46.8 473.65 -42.6Q469.7 -38.4 469.7 -34.5Z"/></svg></span><a class="go" href="/supperslip/app">Write a menu</a></header>
+<section class="hero">
+<div>
+<h1>Tonight’s menu, <em>one QR code.</em></h1>
+<p>For supper club and pop-up hosts who cook a different dinner every time. Type the courses, tick the allergens, print a tent card. Your guests scan it and read the menu on their own phones.</p>
+<a class="btn" href="/supperslip/app">Write tonight’s menu</a>
+<p class="small">No account. Up to 12 courses. Made for tables of 8 to 40.</p>
+</div>
+<figure><div class="crop"><img src="/a/supperslip/shot-guest.webp" width="780" height="1520" alt="Guest view on a phone: an example dinner called Table Nine with its date, host note, allergen notice and first course"></div><figcaption>What a guest sees after scanning. The dinner is an example.</figcaption></figure>
+</section>
+
+<section class="course">
+<div class="title"><span>First course</span><h2>Dinner is at seven and the fish changed at four</h2></div>
+<ul class="rows">
+<li><h3>The printed menu is already wrong</h3><p>Fix the dish on your phone, make a new code, print one sheet.</p></li>
+<li><h3>Every guest asks what has nuts in it</h3><p>They tap “Tree nuts” and see which dishes you listed it for.</p></li>
+<li><h3>A menu website is more than one night needs</h3><p>There is nothing to set up, host or delete afterwards.</p></li>
+<li><h3>Someone wants to remember the wine</h3><p>Each course has a line for the drink you poured with it.</p></li>
+</ul>
+</section>
+
+<section class="course">
+<div class="title"><span>Second course</span><h2>From your notes to the table</h2></div>
+<div class="split">
+<ul class="rows">
+<li><span class="num">1</span><div><h3>Type the courses</h3><p>Dish, short description, drink, and the allergens in it. A dinner name, the date and your name go on top.</p></div></li>
+<li><span class="num">2</span><div><h3>Check each dish</h3><p>You tick “I checked this dish” on every course. Edit a course and its tick comes off, so you look again.</p></div></li>
+<li><span class="num">3</span><div><h3>Print the code</h3><p>A folding tent card or a full menu page, US Letter or A4. You can also download the code as a picture or copy the link into your guest chat.</p></div></li>
+</ul>
+<figure style="margin:0"><img class="shot" src="/a/supperslip/shot-editor.webp" width="1040" height="1600" loading="lazy" alt="Menu editor showing course 1 with dish name, description, drink pairing and allergen checkboxes"><figcaption>The editor, filled with the example dinner.</figcaption></figure>
+</div>
+</section>
+
+<section class="course pink">
+<div class="title"><span>Third course</span><h2>Allergens, in your words</h2></div>
+<div class="split">
+<div>
+<p>Guests can mark the dishes that list milk, eggs, fish, crustacean shellfish, tree nuts, peanuts, wheat, soybeans or sesame. These are the nine major allergens the FDA names. Mustard and sulphites are there too because Health Canada lists them, and an “Also contains” line takes anything else.</p>
+<p>A course with nothing ticked says <b>“Host has not listed allergens.”</b></p>
+<p>Supperslip does not check your recipes. Guests are told that you filled it in, that a missing label does not mean a dish is free of something, that the kitchen may have cross-contact, and that anyone with an allergy should ask you directly.</p>
+</div>
+<figure style="margin:0"><img class="shot" src="/a/supperslip/shot-filter.webp" width="780" height="1520" loading="lazy" alt="Guest view with Milk selected and the dishes that list milk highlighted"><figcaption>A guest has tapped “Milk”.</figcaption></figure>
+</div>
+</section>
+
+<section class="course">
+<div class="title"><span>Fourth course</span><h2>Where it differs from a hosted menu page</h2><p>Many QR menu services are built for restaurants: you make an account and the code points to a page they host.</p></div>
+<table>
+<thead><tr><th></th><th>Hosted menu page</th><th>Supperslip</th></tr></thead>
+<tbody>
+<tr><th>Where the menu lives</th><td data-h="Hosted menu page">On the service’s server</td><td data-h="Supperslip">Inside the code and link themselves</td></tr>
+<tr><th>Changing a dish</th><td data-h="Hosted menu page">Usually updates without reprinting</td><td data-h="Supperslip">Make a new code and print again</td></tr>
+<tr><th>Room for text</th><td data-h="Hosted menu page">Long menus and photos</td><td data-h="Supperslip">Up to 12 short courses, no photos</td></tr>
+<tr><th>Account</th><td data-h="Hosted menu page">Usually needed</td><td data-h="Supperslip">None</td></tr>
+</tbody>
+</table>
+</section>
+
+<section class="course">
+<div class="title"><span>Dessert</span><h2>Questions hosts ask</h2></div>
+<div class="faq">
+<details><summary>Do my guests need an app?</summary><p>No. The phone camera reads the code and opens the menu in the browser. They do need a connection to load the Supperslip page.</p></details>
+<details><summary>Can I change the menu after printing?</summary><p>The printed code keeps the old menu. Edit, make a new code, and print again. If you cook a new menu each night, you were printing anyway.</p></details>
+<details><summary>Who can read my menu?</summary><p>Anyone who has the code or the link. The menu sits after the # in the link, which browsers do not send to the server. Leave out anything private, such as your home address.</p></details>
+<details><summary>Why does it say my menu is too long?</summary><p>A code holding a lot of text gets so dense that phone cameras struggle. Supperslip stops before that and names the longest description so you can trim it.</p></details>
+<details><summary>Where is my menu saved?</summary><p>In the browser on the device you typed it on. Download a backup file to keep it or move it to another device.</p></details>
+</div>
+</section>
+
+<section class="course">
+<div class="title"><span>Coffee</span><h2>Cooking soon? Tell us how it went</h2><p>Leave your email and we will write when Supperslip changes. Add a line about your dinner if you like.</p></div>
+<form data-signup data-ok="Thank you. You are on the list.">
+<label for="em">Email</label><input id="em" name="email" type="email" required autocomplete="email">
+<label for="nt">Your dinners <span style="font-weight:400">(optional)</span></label><textarea id="nt" name="note" rows="3"></textarea>
+<label class="ck"><input type="checkbox" name="consent" value="1" required><span>I agree to receive email updates about this project from Bluluma Design. I can unsubscribe at any time.</span></label>
+<input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+<button class="btn" style="width:100%;margin-top:10px">Send me updates</button>
+</form>
+</section>
+<footer><span>Supperslip, a Bluluma Design test project. © 2026</span><a href="/supperslip/app">Write tonight’s menu</a></footer>
+</div>

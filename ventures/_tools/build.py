@@ -8,12 +8,12 @@ Cover text must carry data-t="eyebrow|headline|sub|tag". Post text is every visi
 import sys, re, io, json, pathlib
 from PIL import Image, ImageDraw
 from playwright.sync_api import sync_playwright
-d=pathlib.Path(sys.argv[1]).resolve(); err=[]; warn=[]
+d=pathlib.Path(sys.argv[1]).resolve(); err=[]; warn=[]; APP='--app' in sys.argv  # --app: check only app.html
 def need(n):
     p=d/n
     if not p.exists(): err.append(f'missing {n}')
     return p.exists()
-for n in ('favicon.svg','logo.svg','logo-white.svg','avatar.svg'):
+for n in (() if APP else ('favicon.svg','logo.svg','logo-white.svg','avatar.svg')):
     if need(n):
         s=(d/n).read_text()
         if re.search(r'<text|<image|<foreignObject|@import|https?://(?!www\.w3\.org)',s): err.append(f'{n}: must be pure paths (no <text>, <image> or links)')
@@ -22,7 +22,7 @@ full=(d/'brand.html').exists()
 if full:
     for n in ('logo-stacked.svg','logo-mono.svg'):
         if need(n) and re.search(r'<text|<image|<foreignObject',(d/n).read_text()): err.append(f'{n}: must be pure paths')
-else: warn.append('no brand.html: full logo set and brand sheet are still missing')
+elif not APP: warn.append('no brand.html: full logo set and brand sheet are still missing')
 RECTS='''sel=>{const o=[];const w=document.createTreeWalker(document.body,4);let n;while(n=w.nextNode()){if(!n.textContent.trim())continue;const e=n.parentElement;if(['SCRIPT','STYLE'].includes(e.tagName))continue;const c=getComputedStyle(e);if(c.visibility=='hidden'||c.display=='none')continue;const r=document.createRange();r.selectNodeContents(n);const t=e.closest('[data-t]');for(const b of r.getClientRects()){if(b.width<1)continue;o.push({x:b.left,y:b.top,r:b.right,b:b.bottom,f:parseFloat(c.fontSize),t:t?t.dataset.t:null,s:n.textContent.trim().slice(0,40),shot:!!e.closest('[data-screen]')})}}return o}'''
 def hit(a,z): return a['x']<z[2] and a['r']>z[0] and a['y']<z[3] and a['b']>z[1]
 with sync_playwright() as p:
@@ -44,7 +44,7 @@ with sync_playwright() as p:
         for u in bad: err.append(f'{html}: could not load {u[-80:]}')
         raw=pg.screenshot(); im=Image.open(io.BytesIO(raw)).convert('RGB'); im.save(d/out,quality=92) if jpg else im.save(d/out)
         r=pg.evaluate(RECTS); pg.close(); return im,r
-    if need('cover.html'):
+    if not APP and need('cover.html'):
         im,rs=shot('cover.html','cover.jpg',1640,924,True)
         AV=(490,580,1240,924); ZN={'menu button':(100,240,190,340),'top right buttons':(1070,240,1500,340),'profile picture':AV}
         kinds={r['t'] for r in rs}
@@ -61,7 +61,7 @@ with sync_playwright() as p:
         W=Image.new('RGB',(1000,1100),'#eef1f5'); dk=im.crop((0,150,1640,774)).resize((1000,380)); W.paste(dk,(0,0))
         m=im.crop((57,0,1583,924)); g=ImageDraw.Draw(m,'RGBA'); g.ellipse((433,550,1183,1300),fill=(255,255,255,235)); g.rectangle((43,240,133,340),fill=(0,0,0,130)); g.rectangle((1013,240,1443,340),fill=(0,0,0,130)); W.paste(m.resize((1000,605)),(0,420)); W.save(d/'cover-check.jpg',quality=88)
     posts=sorted(d.glob('post-[0-9]*.html'),key=lambda q:int(re.search(r'\d+',q.stem)[0]))
-    if len(posts)<6: err.append(f'only {len(posts)} posts, need 6')
+    if not APP and len(posts)<7: err.append(f'only {len(posts)} posts, need 7')
     for q in posts:
         im,rs=shot(q.name,q.stem+'.png',1080,1350)
         for r in rs:
@@ -71,7 +71,7 @@ with sync_playwright() as p:
     if full: shot('brand.html','brand.png',1600,1200)
     if (d/'og.html').exists(): shot('og.html','og.png',1200,630)
     ck=d/'_check'; ck.mkdir(exist_ok=True)
-    for n in ('index.html','app.html'):
+    for n in (('app.html',) if APP else ('index.html','app.html')):
         if not need(n): continue
         h=(d/n).read_text()
         for t,pat in {'emoji':r'[\U0001F300-\U0001FAFF]','lorem ipsum':r'(?i)lorem ipsum','TODO':r'TODO|FIXME','builder name':r'(?i)lovable','remote script':r'<script[^>]+src='}.items():

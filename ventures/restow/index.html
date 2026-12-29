@@ -1,0 +1,137 @@
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Alumni+Sans:wght@800&family=Hind:wght@400;500;600;700&display=swap');
+:root{--p:#5B2A86;--w:#F3F3F6;--ink:#1F1B2A;--g:#DEDCE6;--mut:#55506A}
+*{box-sizing:border-box}
+body{background:var(--w)}
+.ri{font:17px/1.55 Hind,system-ui,sans-serif;color:var(--ink)}
+.ri h1,.ri h2,.ri h3{font-family:'Alumni Sans','Arial Narrow',sans-serif;font-weight:800;line-height:1.02;margin:0}
+.ri p{margin:0 0 12px}
+.test{background:var(--ink);color:#fff;text-align:center;padding:8px 12px;font-size:16px;margin:0}
+.wrap{max-width:1200px;margin:0 auto;padding:0 18px}
+.head{display:flex;justify-content:space-between;align-items:center;padding:14px 0}
+.head img{height:40px;width:auto;display:block}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:8px 22px;background:var(--p);color:#fff;border:2px solid var(--p);border-radius:4px;font:700 18px Hind,system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.head .btn{min-height:44px;padding:4px 14px;font-size:16px}
+.hero{display:grid;gap:26px;padding:14px 0 40px}
+.ri h1{font-size:clamp(52px,13vw,104px);text-wrap:balance}
+.lede{font-size:20px;max-width:30em;margin-top:14px!important}
+.under{color:var(--mut);font-size:16px;margin-top:10px!important}
+figure{margin:0}
+.van{background:#fff;border:4px solid var(--ink);border-radius:56px 12px 8px 8px;padding:20px 12px 10px;position:relative}
+.deck{border-bottom:6px solid var(--ink);padding:8px 0 0}
+.deck p{font-weight:700;font-size:16px;margin:0 0 4px 4px}
+.deck ul{list-style:none;margin:0;padding:0;display:flex;gap:6px;align-items:stretch}
+.bin{flex:1;min-width:0;background:linear-gradient(to top,var(--g) var(--f),#fff var(--f));border:2px solid #8C87A0;border-bottom:0;padding:6px 6px 4px;clip-path:polygon(0 12px,18% 12px,28% 0,100% 0,100% 100%,0 100%);display:flex;flex-direction:column;justify-content:flex-end;min-height:104px;text-align:center;overflow-wrap:anywhere}
+.bin b{font:800 34px/1 'Alumni Sans','Arial Narrow',sans-serif}
+.bin span{font-size:16px;line-height:1.2;font-weight:600}
+.bin small{font-size:16px;line-height:1.3}
+.bin.low{background:linear-gradient(to top,#3F1C60 var(--f),var(--p) var(--f));border-color:var(--p);color:#fff}
+figcaption{font-size:16px;color:var(--mut);margin-top:10px}
+@media(min-width:900px){.hero{grid-template-columns:5fr 6fr;align-items:start;gap:44px}.hero>div{padding-top:36px}.bin{min-height:86px}.deck{padding-top:4px}}
+.label{display:flex;gap:14px;align-items:center;background:var(--g);border-left:14px solid var(--p);padding:10px 16px}
+.label h2{font-size:clamp(34px,6vw,54px)}
+.row{display:grid;gap:22px;padding:24px 0 52px}
+@media(min-width:860px){.row{grid-template-columns:1fr 1fr;gap:48px;align-items:start}}
+.ri h3{font-size:34px;margin-bottom:6px}
+.shot{display:block;width:100%;max-width:340px;height:auto;border:3px solid var(--ink);border-radius:4px;margin:0 auto}
+.steps{list-style:none;margin:0;padding:0}
+.steps li{border-top:3px solid var(--ink);padding:14px 0 6px}
+.cmp{width:100%;border-collapse:collapse;background:#fff}
+.cmp th,.cmp td{text-align:left;vertical-align:top;padding:12px;border:2px solid var(--g)}
+.cmp tr:last-child{background:#EFE8F6}
+@media(max-width:640px){.cmp thead{display:none}.cmp tr,.cmp th,.cmp td{display:block;width:100%}.cmp tr{margin-bottom:12px}.cmp th{border-bottom:0}.cmp td:before{display:block;font-weight:700;content:"Good at"}.cmp td+td:before{content:"Where it hurts"}}
+details{background:#fff;border:2px solid var(--g);margin-bottom:8px}
+summary{min-height:52px;padding:13px 16px;font-weight:700;cursor:pointer}
+details p{padding:0 16px}
+.sign{display:grid;gap:12px;max-width:560px}
+.sign input:not([type=checkbox]),.sign textarea{width:100%;font:inherit;min-height:48px;border:2px solid #8C87A0;border-radius:4px;padding:8px 12px;background:#fff}
+.sign input[type=checkbox]{width:24px;height:24px;flex:none;accent-color:var(--p)}
+.sign label{font-weight:600}
+.sign button{justify-self:start}
+.foot{background:var(--p);color:#fff;border-radius:22px;margin:0 14px 18px;padding:34px 24px;display:grid;gap:18px}
+.foot img{height:54px;width:auto;justify-self:start}
+.foot h2{font-size:clamp(38px,7vw,68px)}
+.foot a{color:#fff;font-weight:600;display:inline-flex;min-height:44px;align-items:center}
+.foot .btn{background:#fff;color:var(--p);border-color:#fff;justify-self:start}
+.foot nav{display:flex;gap:22px;flex-wrap:wrap}
+@media(min-width:860px){.foot{max-width:1164px;margin-left:auto;margin-right:auto;grid-template-columns:2fr 1fr;padding:48px}}
+</style>
+<div class="ri">
+<p class="test">Early test. Free to use while we test.</p>
+<div class="wrap">
+<header class="head"><a href="/restow"><img src="/a/restow/logo.svg" alt="Restow"></a><a class="btn" href="/restow/app">Open the tool</a></header>
+<section class="hero">
+  <div>
+    <h1>Know what to load before the van leaves</h1>
+    <p class="lede">For plumbing shops with 1 to 5 vans. Tap what each job used, and Restow writes tomorrow’s load list, shelf by shelf, plus what to buy.</p>
+    <p><a class="btn" href="/restow/app">Open the free tool</a></p>
+    <p class="under">No account. It opens with a sample shop you can clear.</p>
+  </div>
+  <figure aria-label="Shelves of a sample van. Short bins are purple and show how many to add.">
+    <div class="van"><div class="deck"><p>Shelf 1</p><ul><li class="bin low" style="--f:30%"><b>+14</b><span>90° elbow ½ in copper</span><small>6 of 20</small></li><li class="bin low" style="--f:30%"><b>+7</b><span>Coupling ¾ in copper</span><small>3 of 10</small></li></ul></div><div class="deck"><p>Shelf 2</p><ul><li class="bin low" style="--f:40%"><b>+12</b><span>Crimp coupling ½ in PEX</span><small>8 of 20</small></li><li class="bin low" style="--f:50%"><b>+1</b><span>Crimp rings ½ in</span><small>1 of 2 box</small></li></ul></div><div class="deck"><p>Shelf 3</p><ul><li class="bin" style="--f:100%"><b>full</b><span>P-trap 1½ in PVC</span><small>4 of 4</small></li><li class="bin low" style="--f:83%"><b>+1</b><span>Wax ring</span><small>5 of 6</small></li><li class="bin low" style="--f:0%"><b>+3</b><span>Wye 2 in PVC</span><small>0 of 3</small></li></ul></div><div class="deck"><p>Shelf 4</p><ul><li class="bin low" style="--f:33%"><b>+4</b><span>Ball valve ½ in brass</span><small>2 of 6</small></li><li class="bin" style="--f:100%"><b>full</b><span>Angle stop brass</span><small>8 of 8</small></li></ul></div><div class="deck"><p>Floor tube</p><ul><li class="bin low" style="--f:62%"><b>+37.5</b><span>Red PEX pipe ¾ in</span><small>62.5 of 100 ft</small></li></ul></div></div>
+    <figcaption>Van 1 in the made-up sample shop. Purple bins are short, and the big number is how many to add.</figcaption>
+  </figure>
+</section>
+
+<div class="label"><h2>The part you find out about too late</h2></div>
+<section class="row">
+  <div><p>You are under the customer’s sink, you reach for a ½ in coupling, and the bin is empty. Now somebody drives to the supply house while the customer waits.</p>
+  <p>You may know what a van should carry. The hard part is keeping up with what came out of it today. That sits in a tech’s head, on a receipt, or on a list that nobody updated.</p></div>
+  <div><p>Restow keeps one number for every bin: how many should be there. After a job, someone taps what was used. The difference is your load list.</p>
+  <p>It takes from your shop shelf first. When the shelf runs short, the rest goes on a Buy list with the supplier and SKU you entered.</p></div>
+</section>
+
+<div class="label"><h2>The list you get</h2></div>
+<section class="row">
+  <img class="shot" src="/a/restow/shot-list.webp" width="780" height="1688" alt="Restow load list for Van 1: 37.5 ft of red PEX, 14 copper elbows, 4 copper couplings with 3 to buy, grouped by shelf">
+  <ol class="steps">
+    <li><h3>Set the levels once</h3><p>Add each part with size, material, unit, shelf and how many the van should carry. Copper, PEX, PVC and brass; each, feet or boxes.</p></li>
+    <li><h3>Tap what the job used</h3><p>Pick the van, type the address, press plus. Restow stops you if the list says the van never had that many.</p></li>
+    <li><h3>Load in shelf order</h3><p>Press “Loaded” and the van goes up while the shop shelf goes down. Print the list or copy it into a text.</p></li>
+    <li><h3>Count when it drifts</h3><p>Type what is really in the bin. Restow shows what is missing before it changes anything.</p></li>
+  </ol>
+</section>
+
+<div class="label"><h2>Next to what you use now</h2></div>
+<section class="row" style="grid-template-columns:1fr">
+  <table class="cmp">
+    <thead><tr><th>What you use</th><th>Good at</th><th>Where it hurts for van stock</th></tr></thead>
+    <tbody>
+      <tr><th>Memory, a whiteboard, texts</th><td>Nothing to set up.</td><td>Nobody can say what Van 2 is short of without opening the doors.</td></tr>
+      <tr><th>A spreadsheet</th><td>Free and flexible.</td><td>You write the formulas, and typing into cells on a phone at a job is slow.</td></tr>
+      <tr><th>General inventory apps</th><td>Barcodes, photos, several users.</td><td>Built for many kinds of business. Plans and item limits vary, so check before you load your list in.</td></tr>
+      <tr><th>Field service software</th><td>Scheduling, invoices and more.</td><td>A much bigger system to move your shop into. Inventory may need a higher plan or a quote.</td></tr>
+      <tr><th>Restow</th><td>Tomorrow’s load list by van and shelf, in the browser.</td><td>No barcode scanning, and phones do not sync with each other yet.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<div class="label"><h2>Questions</h2></div>
+<section class="row" style="grid-template-columns:1fr">
+  <div>
+  <details><summary>Can my techs each use their own phone?</summary><p>Not as one shared list yet. The list lives in one browser on one device. Today that works best when one person, often the owner, keeps it and techs tell them what they used.</p></details>
+  <details><summary>What happens if I lose the phone?</summary><p>The list goes with it unless you saved a backup. Under More, press Export backup and keep the file somewhere else. You can import it on another device.</p></details>
+  <details><summary>Do I have to scan barcodes?</summary><p>No. You add parts by name and size, and tap plus or type a number.</p></details>
+  <details><summary>Can it go below zero?</summary><p>No. If you enter more than the list shows, nothing is saved and you are told why. Fix the number with a count, then log the job.</p></details>
+  <details><summary>Does it order parts for me?</summary><p>No. It writes a Buy list with your supplier names and SKUs. You order the way you already do.</p></details>
+  <details><summary>What does it cost?</summary><p>It is free to use while we test.</p></details>
+  </div>
+</section>
+
+<div class="label"><h2>Tell us how your vans are set up</h2></div>
+<section class="row" style="grid-template-columns:1fr">
+  <form data-signup data-ok="Thank you. You are on the list." class="sign">
+    <label>Email<input type="email" name="email" required autocomplete="email"></label>
+    <label>How many vans, and how do you track parts today? (optional)<textarea name="note" rows="3" maxlength="1000"></textarea></label>
+    <label style="display:flex;gap:10px;font-weight:400"><input type="checkbox" name="consent" value="1" required><span>I agree to receive email updates about this project from Bluluma Design. I can unsubscribe at any time.</span></label>
+    <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+    <button class="btn" type="submit">Send</button>
+    <p data-msg role="status"></p>
+  </form>
+</section>
+</div>
+<footer class="foot">
+  <div><h2>Stock the vans tonight</h2><p>Try it with the sample shop, then put your own bins in.</p><a class="btn" href="/restow/app">Open the free tool</a></div>
+  <div><img src="/a/restow/logo-white.svg" alt="Restow"><p>Van stock keeper for small plumbing shops.</p><nav><a href="/restow/app">Tool</a><a href="/privacy">Privacy</a></nav></div>
+</footer>
+</div>

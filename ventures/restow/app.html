@@ -1,0 +1,478 @@
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Alumni+Sans:wght@800&family=Hind:wght@400;500;600;700&display=swap');
+:root{--p:#5B2A86;--w:#F3F3F6;--ink:#1F1B2A;--g:#DEDCE6;--c:#fff;--mut:#55506A;--bad:#9B1C1C}
+*{box-sizing:border-box}
+body{background:var(--w);padding-bottom:74px}
+.rs{font:16px/1.45 Hind,system-ui,sans-serif;color:var(--ink);max-width:1080px;margin:0 auto;padding:0 14px 30px}
+.rs h1,.rs h2,.rs h3{font-family:'Alumni Sans','Arial Narrow',sans-serif;font-weight:800;line-height:1.05;margin:0}
+.rs h1{font-size:38px}.rs h2{font-size:32px}.rs h3{font-size:25px}
+.top{display:flex;align-items:center;justify-content:space-between;padding:12px 0;gap:10px}
+.top a{display:flex;align-items:center}
+.top img{height:38px;width:auto;display:block}
+.top .local{font-size:16px;color:var(--mut);text-align:right}
+@media(min-width:700px){.top img{height:46px}}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;border:2px solid var(--ink);background:var(--c);border-radius:4px;padding:6px 14px;font-weight:600;cursor:pointer}
+button.pri{background:var(--p);border-color:var(--p);color:#fff}
+button.quiet{border-color:var(--g)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--p);outline-offset:2px}
+input,select,textarea{min-height:44px;border:2px solid #8C87A0;border-radius:4px;padding:6px 10px;background:var(--c);width:100%;min-width:0}
+input[type=checkbox]{width:24px;height:24px;min-height:0;accent-color:var(--p)}
+label{font-weight:600;display:block}
+.note{color:var(--mut)}
+.sample{background:var(--ink);color:#fff;padding:10px 14px;border-radius:4px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.sample button{margin-left:auto;background:transparent;color:#fff;border-color:#fff}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--ink);display:flex;justify-content:center;z-index:5;padding:6px 4px calc(6px + env(safe-area-inset-bottom));font-family:Hind,system-ui,sans-serif}
+nav.tabs button{flex:1;max-width:150px;background:transparent;border:0;color:#fff;border-radius:4px;padding:6px 2px;min-height:52px;font-size:16px}
+nav.tabs button[aria-current=page]{background:var(--p)}
+.strip{display:flex;justify-content:space-between;align-items:baseline;gap:10px;background:var(--g);border-left:10px solid var(--p);padding:6px 10px;margin:18px 0 0}
+.strip span{font-weight:600}
+.shelf{background:var(--c);border:2px solid var(--g);border-top:0;margin:0}
+.shelfname{font-weight:700;padding:6px 10px;border-top:2px solid var(--g);background:#FAFAFC}
+.row{display:grid;grid-template-columns:minmax(64px,auto) minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-top:1px solid var(--g)}
+.qty{font:800 36px/1 'Alumni Sans','Arial Narrow',sans-serif;color:var(--p);text-align:center}
+.qty small{display:block;font:600 16px/1.2 Hind,sans-serif;color:var(--mut)}
+.pname{font-weight:600;overflow-wrap:anywhere}
+.meta{color:var(--mut);overflow-wrap:anywhere}
+.buy{color:var(--bad);font-weight:600}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.summary{display:flex;flex-wrap:wrap;gap:6px 22px;margin:4px 0 6px}
+.summary b{font:800 34px/1 'Alumni Sans',sans-serif;color:var(--p);margin-right:6px}
+.form{background:var(--c);border:2px solid var(--g);padding:14px;display:grid;gap:12px;margin-top:10px}
+@media(min-width:700px){.form.two{grid-template-columns:1fr 1fr}.form .wide{grid-column:1/-1}}
+.err{color:var(--bad);font-weight:600;display:block;margin-top:2px}
+.err:empty{display:none}
+.useRow{display:grid;grid-template-columns:1fr auto;gap:6px 10px;padding:8px 10px;border-top:1px solid var(--g);align-items:center}
+.step{display:flex;gap:4px;align-items:center}
+.step button{width:44px;padding:0;font-size:22px}
+.step input{width:78px;text-align:center}
+.useRow .err{grid-column:1/-1}
+.sticky{position:sticky;bottom:66px;background:var(--w);padding:8px 0;z-index:3}
+.sticky button{width:100%}
+.toast{position:fixed;left:10px;right:10px;bottom:76px;background:var(--ink);color:#fff;border-radius:4px;padding:10px 14px;display:flex;gap:12px;align-items:center;justify-content:space-between;z-index:8;font:16px/1.4 Hind,system-ui,sans-serif;max-width:560px;margin:0 auto}
+.toast[hidden]{display:none}
+.toast button{background:transparent;color:#fff;border-color:#fff;flex:none}
+dialog{border:3px solid var(--ink);border-radius:6px;max-width:440px;width:calc(100% - 28px);padding:18px;font:16px/1.45 Hind,system-ui,sans-serif}
+dialog::backdrop{background:rgba(31,27,42,.65)}
+.empty{background:var(--c);border:2px dashed #8C87A0;padding:22px 16px;margin-top:14px}
+textarea.out{min-height:200px;font:15px/1.4 ui-monospace,monospace}
+#print{display:none}
+@media print{body{padding:0;background:#fff}.rs>*:not(#print),nav.tabs,.toast,footer{display:none!important}#print{display:block;white-space:pre-wrap;font:12pt/1.5 ui-monospace,monospace;color:#000}}
+</style>
+<div class="rs">
+<header class="top"><a href="/restow"><img src="/a/restow/logo.svg" alt="Restow"></a><div class="local">Saved on this device only</div></header>
+<h1 id="title">Load before tomorrow</h1>
+<div id="warn" role="alert"></div>
+<div id="banner"></div>
+<main id="view"></main>
+<section id="more" hidden>
+  <div class="strip"><h3>Backup</h3></div>
+  <div class="form"><p style="margin:0">Your stock list lives in this browser on this device. Clearing browser data erases it, so save a backup file now and then.</p>
+    <div class="actions" style="margin:0"><button type="button" class="pri" id="export">Export backup</button><label style="margin:0"><span class="note">Import a backup file</span><input type="file" id="import" accept=".json,application/json"></label></div>
+    <span class="err" id="importErr" role="alert"></span></div>
+  <div class="strip"><h3>Start over</h3></div>
+  <div class="form"><div class="actions" style="margin:0"><button type="button" id="wipe">Erase everything</button><button type="button" id="resample">Put the sample shop back</button></div></div>
+  <div class="strip"><h3>Tell us what is missing</h3></div>
+  <form data-signup data-ok="Thank you. We got your note." class="form">
+    <label>Your email<input type="email" name="email" required autocomplete="email"></label>
+    <label>What should Restow do that it does not?<textarea name="note" maxlength="1000" rows="3"></textarea></label>
+    <label style="display:flex;gap:10px;font-weight:400"><input type="checkbox" name="consent" value="1" required><span>I agree to receive email updates about this project from Bluluma Design. I can unsubscribe at any time.</span></label>
+    <input type="text" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+    <button class="pri" type="submit">Send</button><p data-msg role="status" style="margin:0"></p>
+  </form>
+  <p><a href="/restow">About Restow</a> · <a href="/privacy">Privacy</a></p>
+</section>
+<pre id="print"></pre>
+</div>
+<nav class="tabs" aria-label="Sections">
+<button type="button" data-tab="load">Load</button><button type="button" data-tab="used">Used</button><button type="button" data-tab="move">Move</button><button type="button" data-tab="count">Count</button><button type="button" data-tab="parts">Parts</button><button type="button" data-tab="more">More</button>
+</nav>
+<div class="toast" id="toast" hidden role="status"><span></span><button type="button" id="undo">Undo</button></div>
+<dialog id="dlg"><p id="dlgText" style="margin-top:0"></p><div class="actions" style="margin-bottom:0"><button type="button" class="pri" id="dlgYes">Yes</button><button type="button" id="dlgNo">Cancel</button></div></dialog>
+<script>
+(function(){
+"use strict";
+var KEY='restow:data:v1',MAX=100000,MATS=['Copper','PEX','PVC','Brass','Other'],UNITS=['each','ft','box'];
+var $=function(s){return document.querySelector(s)},view=$('#view');
+var S,tab='load',undoState=null,toastT,ui={van:null,countLoc:null,job:'',date:'',used:{},counts:{},edit:null,q:'',logAll:false};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function r2(n){return Math.round(n*100)/100}
+function uid(){return 'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function today(){return ymd(new Date())}
+function daysAgo(n){var d=new Date();d.setDate(d.getDate()-n);return ymd(d)}
+
+/* ---------- sample shop ---------- */
+function sample(){
+  var parts=[],stock=[];
+  function P(id,name,size,mat,unit,sup,sku,cost,shop,shopShelf,v1,v2){
+    parts.push({id:id,name:name,size:size,material:mat,unit:unit,supplier:sup,sku:sku,cost:cost,shopQty:shop,shopShelf:shopShelf});
+    [[v1,'v1'],[v2,'v2']].forEach(function(a){var v=a[0];if(v)stock.push({vanId:a[1],partId:id,shelf:v[0],should:v[1],onHand:v[2]})});
+  }
+  var A='Sample Supply Co.',B='Example Pipe & Fitting';
+  P('p1','90° elbow','1/2 in','Copper','each',A,'SAMPLE-CU90-12',1.1,40,'Shop A1',['Shelf 1',20,6],['Shelf 1',15,13]);
+  P('p2','Coupling','3/4 in','Copper','each',A,'SAMPLE-CUC-34',1.6,4,'Shop A2',['Shelf 1',10,3],['Shelf 1',8,8]);
+  P('p3','Crimp coupling','1/2 in','PEX','each',B,'SAMPLE-PXC-12',0.9,30,'Shop B1',['Shelf 2',20,8],['Shelf 2',20,20]);
+  P('p4','Pipe, red','3/4 in','PEX','ft',B,'SAMPLE-PXR-34',0.75,200,'Shop rack',['Floor tube',100,62.5],['Floor tube',100,100]);
+  P('p5','Crimp rings','1/2 in','PEX','box',B,'SAMPLE-RING-12',18,0,'Shop B2',['Shelf 2',2,1],['Shelf 2',2,0]);
+  P('p6','Trap, P-type','1-1/2 in','PVC','each',A,'SAMPLE-PTRAP-15',4.25,5,'Shop C1',['Shelf 3',4,4],['Shelf 3',4,1]);
+  P('p7','Wye','2 in','PVC','each',A,'SAMPLE-WYE-2',5.4,1,'Shop C2',['Shelf 3',3,0],null);
+  P('p8','Ball valve','1/2 in','Brass','each',A,'SAMPLE-BV-12',9.8,3,'Shop D1',['Shelf 4',6,2],['Shelf 4',4,4]);
+  P('p9','Angle stop','1/2 x 3/8 in','Brass','each',B,'SAMPLE-STOP-38',7.5,12,'Shop D2',['Shelf 4',8,8],['Shelf 4',8,5]);
+  P('p10','Wax ring','3-4 in','Other','each',A,'SAMPLE-WAX',2.3,9,'Shop E1',['Shelf 3',6,5],['Shelf 3',6,6]);
+  return {v:1,sample:true,vans:[{id:'v1',name:'Van 1'},{id:'v2',name:'Van 2'}],parts:parts,stock:stock,log:[
+    {id:'l1',date:daysAgo(0),type:'Used',where:'Van 1',job:'Sample job: water heater swap',text:'2 × Ball valve 1/2 in Brass, 6 × 90° elbow 1/2 in Copper'},
+    {id:'l2',date:daysAgo(1),type:'Used',where:'Van 2',job:'Sample job: kitchen sink drain',text:'3 × Trap, P-type 1-1/2 in PVC'}]};
+}
+function blank(){return {v:1,sample:false,vans:[{id:'v1',name:'Van 1'}],parts:[],stock:[],log:[]}}
+
+/* ---------- storage and checks ---------- */
+function okNum(n){return typeof n==='number'&&isFinite(n)&&n>=0&&n<=MAX}
+function okStr(s,m){return typeof s==='string'&&s.length<=m}
+function validate(d){
+  if(!d||d.v!==1||!Array.isArray(d.vans)||!Array.isArray(d.parts)||!Array.isArray(d.stock)||!Array.isArray(d.log))return 'This is not a Restow backup.';
+  if(!d.vans.length||d.vans.length>20||d.parts.length>2000||d.stock.length>20000||d.log.length>5000)return 'The file is empty of vans or far too large.';
+  var vans={},parts={},seen={};
+  for(var i=0;i<d.vans.length;i++){var v=d.vans[i];if(!v||!okStr(v.id,40)||!okStr(v.name,40)||vans['$'+v.id])return 'A van in this file is broken.';vans['$'+v.id]=1}
+  for(i=0;i<d.parts.length;i++){var p=d.parts[i];if(!p||!okStr(p.id,40)||parts['$'+p.id]||!okStr(p.name,80)||!p.name.trim()||!okStr(p.size,30)||MATS.indexOf(p.material)<0||UNITS.indexOf(p.unit)<0||!okStr(p.supplier,80)||!okStr(p.sku,60)||!okStr(p.shopShelf,30)||!okNum(p.cost)||!okNum(p.shopQty)||(p.unit!=='ft'&&p.shopQty%1))return 'A part in this file is broken (check names, units and quantities).';parts['$'+p.id]=p}
+  for(i=0;i<d.stock.length;i++){var s=d.stock[i],q=s&&parts['$'+s.partId],k=s&&s.vanId+'|'+s.partId;if(!q||!vans['$'+s.vanId]||seen['$'+k]||!okStr(s.shelf,30)||!okNum(s.should)||!okNum(s.onHand)||(q.unit!=='ft'&&(s.onHand%1||s.should%1)))return 'A van quantity in this file is broken.';seen['$'+k]=1}
+  for(i=0;i<d.log.length;i++){var l=d.log[i];if(!l||!okStr(l.date,10)||!okStr(l.type,20)||!okStr(l.where,100)||!okStr(l.job,100)||!okStr(l.text,4000))return 'The history in this file is broken.'}
+  return '';
+}
+function load(){
+  var raw=null;
+  try{raw=localStorage.getItem(KEY)}catch(e){warn('This browser is blocking storage. Changes will be lost when you close the page.')}
+  if(raw){try{var d=JSON.parse(raw);if(!validate(d))return d}catch(e){}
+    try{localStorage.setItem('restow:broken',raw)}catch(e){}
+    warn('The saved list could not be read, so the sample shop is showing. Import your last backup under More.');}
+  return sample();
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){warn('Could not save on this device. Export a backup now (under More).')}}
+function warn(m){$('#warn').innerHTML='<p class="err">'+esc(m)+'</p>'}
+function commit(msg,fn){
+  var before=JSON.stringify(S);fn();if(S.log.length>500)S.log.length=500;save();undoState=before;
+  $('#toast span').textContent=msg;$('#toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){$('#toast').hidden=true},9000);render();
+}
+$('#undo').onclick=function(){if(!undoState)return;S=JSON.parse(undoState);undoState=null;save();$('#toast').hidden=true;render()};
+function ask(text,yes,fn){$('#dlgText').textContent=text;$('#dlgYes').textContent=yes;var d=$('#dlg');d.showModal();$('#dlgYes').onclick=function(){d.close();fn()};$('#dlgNo').onclick=function(){d.close()}}
+
+/* ---------- model ---------- */
+function part(id){return S.parts.filter(function(p){return p.id===id})[0]}
+function van(id){return S.vans.filter(function(v){return v.id===id})[0]}
+function line(v,p){return S.stock.filter(function(s){return s.vanId===v&&s.partId===p})[0]}
+function label(p){return (p.name+(p.size?' '+p.size:'')+' '+(p.material==='Other'?'':p.material)).trim()}
+function fq(n,u){return r2(n)+(u==='ft'?' ft':u==='box'?(n===1?' box':' boxes'):'')}
+function vanLines(v){return S.stock.filter(function(s){return s.vanId===v}).sort(function(a,b){return a.shelf.localeCompare(b.shelf,undefined,{numeric:true})||label(part(a.partId)).localeCompare(label(part(b.partId)))})}
+/* Shop stock is shared: vans are served in the order listed, never more than the shelf holds. */
+function plan(){
+  var left={},buy={};S.parts.forEach(function(p){left[p.id]=p.shopQty});
+  var vans=S.vans.map(function(v){
+    var rows=[];
+    vanLines(v.id).forEach(function(s){
+      var need=r2(s.should-s.onHand);if(need<=0)return;
+      var take=r2(Math.min(need,left[s.partId]));left[s.partId]=r2(left[s.partId]-take);
+      var short=r2(need-take);if(short>0)buy[s.partId]=r2((buy[s.partId]||0)+short);
+      rows.push({s:s,p:part(s.partId),need:need,take:take,short:short});
+    });
+    return {van:v,rows:rows};
+  });
+  var list=Object.keys(buy).map(function(id){return {p:part(id),qty:buy[id]}}).sort(function(a,b){return a.p.supplier.localeCompare(b.p.supplier)||label(a.p).localeCompare(label(b.p))});
+  return {vans:vans,buy:list};
+}
+function listText(){
+  var pl=plan(),o=['Restow list, '+today()+(S.sample?' (SAMPLE DATA)':'')];
+  pl.vans.forEach(function(g){
+    o.push('','LOAD '+g.van.name.toUpperCase());var any=false;
+    g.rows.forEach(function(r){if(r.take>0){any=true;o.push('[ ] '+fq(r.take,r.p.unit)+'  '+label(r.p)+'  >  '+(r.s.shelf||'no shelf')+(r.p.shopShelf?'  (from '+r.p.shopShelf+')':''))}});
+    if(!any)o.push('Nothing to take from the shop.');
+  });
+  o.push('','BUY');
+  if(!pl.buy.length)o.push('Nothing to buy.');
+  pl.buy.forEach(function(b){o.push('[ ] '+fq(b.qty,b.p.unit)+'  '+label(b.p)+'  |  '+(b.p.supplier||'no supplier')+'  |  SKU '+(b.p.sku||'none'))});
+  return o.join('\n');
+}
+
+/* ---------- input checks ---------- */
+function num(str,unit,opt){
+  str=String(str).trim();opt=opt||{};
+  if(str==='')return opt.blank!==undefined?{v:opt.blank}:{e:'Enter a number.'};
+  if(!/^-?(\d+(\.\d+)?|\.\d+)$/.test(str))return {e:'Use digits only, like 4 or 12.5.'};
+  var n=Number(str);
+  if(n<0)return {e:'Cannot be below 0.'};
+  if(opt.min&&n<=0)return {e:'Must be more than 0.'};
+  if(n>MAX)return {e:'That is too large. The most is 100,000.'};
+  if(unit&&unit!=='ft'&&n%1)return {e:'Whole numbers only for "'+unit+'". Fractions are for ft.'};
+  if(r2(n)!==n)return {e:'Two decimal places at most.'};
+  return {v:n};
+}
+function dateErr(s){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(s))return 'Pick a full date.';
+  var y=+s.slice(0,4),d=new Date(y,+s.slice(5,7)-1,+s.slice(8));
+  if(y<2000||y>2100)return 'The year must be from 2000 to 2100.';
+  if(ymd(d)!==s)return 'That date does not exist.';
+  if(s>today())return 'That date has not happened yet.';
+  return '';
+}
+
+/* ---------- views ---------- */
+function vanSelect(id,val,withShop){return '<select id="'+id+'">'+(withShop?'<option value="shop"'+(val==='shop'?' selected':'')+'>Shop shelf</option>':'')+S.vans.map(function(v){return '<option value="'+esc(v.id)+'"'+(v.id===val?' selected':'')+'>'+esc(v.name)+'</option>'}).join('')+'</select>'}
+function noParts(){return '<div class="empty"><h3>No parts yet</h3><p>Add the parts each van should carry. After that this screen tells you what to load.</p><button type="button" class="pri" data-go="parts">Add your first part</button></div>'}
+var V={};
+V.load=function(){
+  if(!S.parts.length)return noParts();
+  var pl=plan(),nLoad=0,nBuy=pl.buy.length;pl.vans.forEach(function(g){g.rows.forEach(function(r){if(r.take>0)nLoad++})});
+  var h='<div class="summary"><span><b>'+nLoad+'</b>'+(nLoad===1?'line':'lines')+' to take from the shop</span><span><b>'+nBuy+'</b>'+(nBuy===1?'part':'parts')+' to buy</span></div>';
+  pl.vans.forEach(function(g){
+    var takes=g.rows.filter(function(r){return r.take>0});
+    h+='<div class="strip"><h2>'+esc(g.van.name)+'</h2><span>'+(g.rows.length?g.rows.length+' short':'full')+'</span></div><div class="shelf">';
+    if(!g.rows.length)h+='<div class="row" style="grid-template-columns:1fr">Every bin is at its level. Nothing to load.</div>';
+    var last=null;
+    g.rows.forEach(function(r){
+      if(r.s.shelf!==last){last=r.s.shelf;h+='<div class="shelfname">'+esc(last||'No shelf set')+'</div>'}
+      h+='<div class="row"><div class="qty">'+(r.take>0?r.take:0)+'<small>'+esc(r.p.unit)+'</small></div><div><div class="pname">'+esc(label(r.p))+'</div><div class="meta">on van '+r.s.onHand+' of '+r.s.should+(r.take>0&&r.p.shopShelf?' · from '+esc(r.p.shopShelf):'')+'</div>'+(r.short>0?'<div class="buy">Shop is short, buy '+esc(fq(r.short,r.p.unit))+'</div>':'')+'</div>'+
+      (r.take>0?'<button type="button" data-loaded="'+esc(g.van.id)+'|'+esc(r.p.id)+'" aria-label="Loaded '+esc(label(r.p))+'">Loaded</button>':'<span></span>')+'</div>';
+    });
+    h+='</div>';
+    if(takes.length>1)h+='<div class="actions"><button type="button" class="pri" data-loadall="'+esc(g.van.id)+'">Mark all of '+esc(g.van.name)+' loaded</button></div>';
+  });
+  h+='<div class="strip"><h2>Buy</h2><span>shop is short</span></div><div class="shelf">';
+  if(!pl.buy.length)h+='<div class="row" style="grid-template-columns:1fr">The shop shelf covers everything.</div>';
+  var cost=0,unpriced=false;
+  pl.buy.forEach(function(b){
+    if(b.p.cost)cost+=b.p.cost*b.qty;else unpriced=true;
+    h+='<div class="row"><div class="qty">'+b.qty+'<small>'+esc(b.p.unit)+'</small></div><div><div class="pname">'+esc(label(b.p))+'</div><div class="meta">'+esc(b.p.supplier||'No supplier set')+' · SKU '+esc(b.p.sku||'none')+'</div></div><button type="button" data-bought="'+esc(b.p.id)+'" aria-label="Bought '+esc(label(b.p))+'">Bought</button></div>';
+  });
+  h+='</div>';
+  if(cost)h+='<p>At your unit costs this buy is about <strong>$'+cost.toFixed(2)+'</strong> before tax'+(unpriced?', not counting parts with no cost entered':'')+'.</p>';
+  h+='<p class="note">Vans are served from the shop shelf in the order listed. “Bought” puts that quantity on the shop shelf.</p><div class="actions"><button type="button" id="copy">Copy as text</button><button type="button" id="printBtn">Print the list</button></div><div id="copyOut" role="status"></div>';
+  h+='<div class="strip"><h3>Use log</h3></div><div class="shelf">';
+  if(!S.log.length)h+='<div class="row" style="grid-template-columns:1fr">Nothing logged yet.</div>';
+  S.log.slice(0,ui.logAll?500:6).forEach(function(l){h+='<div class="row" style="grid-template-columns:1fr"><div><div class="pname">'+esc(l.job||l.type)+'</div><div class="meta">'+esc(l.date)+' · '+esc(l.where)+' · '+esc(l.type)+'</div><div>'+esc(l.text)+'</div></div></div>'});
+  h+='</div>';
+  if(S.log.length>6)h+='<div class="actions"><button type="button" id="logAll">'+(ui.logAll?'Show fewer':'Show all '+S.log.length)+'</button></div>';
+  return h;
+};
+V.used=function(){
+  if(!S.parts.length)return noParts();
+  if(!van(ui.van))ui.van=S.vans[0].id;
+  var lines=vanLines(ui.van),q=ui.q.toLowerCase();
+  var h='<div class="form two"><label>Van'+vanSelect('uVan',ui.van)+'</label><label>Date<input type="date" id="uDate" min="2000-01-01" max="2100-12-31" value="'+esc(ui.date||today())+'"><span class="err" id="eDate"></span></label><label class="wide">Job (address or name)<input id="uJob" maxlength="100" value="'+esc(ui.job)+'" placeholder="14 Cedar St, leaking shutoff"><span class="err" id="eJob"></span></label><label class="wide">Find a part<input id="uFind" type="search" value="'+esc(ui.q)+'" placeholder="elbow, 3/4, PEX"></label></div>';
+  h+='<div class="strip"><h3>Tap what was used</h3></div><div class="shelf">';
+  if(!lines.length)h+='<div class="useRow">This van has no parts. Add some under Parts.</div>';
+  var last=null;
+  lines.forEach(function(s){
+    var p=part(s.partId),hide=q&&(label(p)+' '+s.shelf+' '+p.sku).toLowerCase().indexOf(q)<0&&!ui.used[p.id];
+    if(!hide&&s.shelf!==last){last=s.shelf;h+='<div class="shelfname">'+esc(last||'No shelf set')+'</div>'}
+    h+='<div class="useRow"'+(hide?' hidden':'')+'><div><div class="pname">'+esc(label(p))+'</div><div class="meta">'+esc(fq(s.onHand,p.unit))+' on van</div></div><div class="step"><button type="button" data-step="-1" data-id="'+esc(p.id)+'" aria-label="Less '+esc(label(p))+'">−</button><input inputmode="decimal" data-used="'+esc(p.id)+'" value="'+esc(ui.used[p.id]||'')+'" placeholder="0" aria-label="Used '+esc(label(p))+'"><button type="button" data-step="1" data-id="'+esc(p.id)+'" aria-label="More '+esc(label(p))+'">+</button></div><span class="err" data-err="'+esc(p.id)+'"></span></div>';
+  });
+  return h+'</div><div class="sticky"><span class="err" id="eUse" role="alert"></span><button type="button" class="pri" id="saveUse">Save this job</button></div>';
+};
+V.move=function(){
+  if(!S.parts.length)return noParts();
+  var from=ui.from&&(ui.from==='shop'||van(ui.from))?ui.from:'shop',to=ui.to&&(ui.to==='shop'||van(ui.to))?ui.to:S.vans[0].id,pid=part(ui.pid)?ui.pid:S.parts[0].id;
+  ui.from=from;ui.to=to;ui.pid=pid;
+  var p=part(pid),have=from==='shop'?p.shopQty:(line(from,pid)||{onHand:0}).onHand;
+  return '<div class="form two"><label class="wide">Part<select id="mPart">'+S.parts.slice().sort(function(a,b){return label(a).localeCompare(label(b))}).map(function(x){return '<option value="'+esc(x.id)+'"'+(x.id===pid?' selected':'')+'>'+esc(label(x))+'</option>'}).join('')+'</select></label><label>From'+vanSelect('mFrom',from,true)+'</label><label>To'+vanSelect('mTo',to,true)+'</label><label class="wide">How many ('+esc(p.unit)+')<input id="mQty" inputmode="decimal"><span class="note">'+esc(fq(have,p.unit))+' available to move</span><span class="err" id="eMove" role="alert"></span></label><button type="button" class="pri wide" id="doMove">Move it</button></div>';
+};
+V.count=function(){
+  if(!S.parts.length)return noParts();
+  var loc=ui.countLoc&&(ui.countLoc==='shop'||van(ui.countLoc))?ui.countLoc:S.vans[0].id;ui.countLoc=loc;
+  var rows=loc==='shop'?S.parts.map(function(p){return {p:p,shelf:p.shopShelf,have:p.shopQty}}).sort(function(a,b){return a.shelf.localeCompare(b.shelf,undefined,{numeric:true})}):vanLines(loc).map(function(s){return {p:part(s.partId),shelf:s.shelf,have:s.onHand}});
+  var h='<div class="form"><label>Counting'+vanSelect('cLoc',loc,true)+'</label><p class="note" style="margin:0">Type what is really in the bin. Leave a box empty if you did not count it.</p></div><div class="shelf">',last=null;
+  rows.forEach(function(r){
+    if(r.shelf!==last){last=r.shelf;h+='<div class="shelfname">'+esc(last||'No shelf set')+'</div>'}
+    h+='<div class="useRow"><div><div class="pname">'+esc(label(r.p))+'</div><div class="meta">list says '+esc(fq(r.have,r.p.unit))+' <strong data-diff="'+esc(r.p.id)+'"></strong></div></div><div class="step"><input inputmode="decimal" data-count="'+esc(r.p.id)+'" data-have="'+r.have+'" value="'+esc(ui.counts[r.p.id]||'')+'" aria-label="Counted '+esc(label(r.p))+'"></div><span class="err" data-err="'+esc(r.p.id)+'"></span></div>';
+  });
+  return h+'</div><div class="sticky"><span class="err" id="eCount" role="alert"></span><p id="cSum" role="status" style="margin:0 0 6px"></p><button type="button" class="pri" id="saveCount">Update the list to my count</button></div>';
+};
+function field(id,lab,val,extra,cls){return '<label'+(cls?' class="'+cls+'"':'')+'>'+lab+'<input id="'+id+'" value="'+esc(val)+'" '+(extra||'')+'><span class="err" id="e_'+id+'"></span></label>'}
+function opts(a,v){return a.map(function(x){return '<option'+(x===v?' selected':'')+'>'+x+'</option>'}).join('')}
+V.parts=function(){
+  if(!van(ui.van))ui.van=S.vans[0].id;
+  var h='';
+  if(ui.edit!==null){
+    var p=ui.edit?part(ui.edit):null,s=p?line(ui.van,p.id):null;p=p||{name:'',size:'',material:'Copper',unit:'each',supplier:'',sku:'',cost:'',shopQty:'',shopShelf:''};
+    h+='<div class="strip"><h2>'+(ui.edit?'Edit part':'New part')+'</h2><span>'+esc(van(ui.van).name)+'</span></div><form class="form two" id="pForm" novalidate>'+
+      field('name','Part name',p.name,'maxlength="80"')+field('size','Size',p.size,'maxlength="30" placeholder="1/2 in, 3/4 in"')+
+      '<label>Material<select id="material">'+opts(MATS,p.material)+'</select></label><label>Unit<select id="unit">'+opts(UNITS,p.unit)+'</select><span class="err" id="e_unit"></span></label>'+
+      field('shelf','Shelf or bin on this van',s?s.shelf:'','maxlength="30" placeholder="Shelf 2"')+field('should','Should carry on this van',s?s.should:'','inputmode="decimal"')+
+      field('onHand','On this van now',s?s.onHand:'','inputmode="decimal"')+field('shopQty','On the shop shelf now',p.shopQty,'inputmode="decimal"')+
+      field('shopShelf','Shop shelf',p.shopShelf,'maxlength="30"')+field('supplier','Supplier',p.supplier,'maxlength="80"')+
+      field('sku','SKU',p.sku,'maxlength="60"')+field('cost','Unit cost ($)',p.cost||'','inputmode="decimal"')+
+      '<div class="actions wide" style="margin:0"><button type="submit" class="pri">Save part</button><button type="button" id="cancelEdit">Cancel</button>'+(ui.edit?'<button type="button" id="delPart">Delete part</button>':'')+'</div><span class="err wide" id="eForm" role="alert"></span></form>';
+    return h;
+  }
+  h+='<div class="form two"><label>Van'+vanSelect('pVan',ui.van)+'</label><label>Van name<input id="vName" maxlength="40" value="'+esc(van(ui.van).name)+'"><span class="err" id="eVan"></span></label><div class="actions wide" style="margin:0"><button type="button" id="renameVan">Rename van</button><button type="button" id="addVan">Add a van</button>'+(S.vans.length>1?'<button type="button" id="delVan">Remove this van</button>':'')+'</div></div><div class="actions"><button type="button" class="pri" id="newPart">Add a part</button></div>';
+  if(!S.parts.length)return h+noParts().replace(/<button.*<\/button>/,'');
+  h+='<div class="strip"><h2>On '+esc(van(ui.van).name)+'</h2><span>should carry</span></div><div class="shelf">';
+  var last=null;
+  vanLines(ui.van).forEach(function(s){var p=part(s.partId);if(s.shelf!==last){last=s.shelf;h+='<div class="shelfname">'+esc(last||'No shelf set')+'</div>'}h+='<div class="row"><div class="qty">'+s.should+'<small>'+esc(p.unit)+'</small></div><div><div class="pname">'+esc(label(p))+'</div><div class="meta">has '+s.onHand+' · shop '+p.shopQty+'</div></div><button type="button" data-edit="'+esc(p.id)+'" aria-label="Edit '+esc(label(p))+'">Edit</button></div>'});
+  h+='</div>';
+  var other=S.parts.filter(function(p){return !line(ui.van,p.id)});
+  if(other.length){h+='<div class="strip"><h3>Not carried on this van</h3></div><div class="shelf">';other.forEach(function(p){h+='<div class="row" style="grid-template-columns:1fr auto"><div><div class="pname">'+esc(label(p))+'</div><div class="meta">shop '+p.shopQty+'</div></div><button type="button" data-edit="'+esc(p.id)+'">Add to van</button></div>'});h+='</div>'}
+  return h;
+};
+
+var TITLES={load:'Load before tomorrow',used:'What did the job use?',move:'Move parts',count:'Count the bins',parts:'Parts and levels',more:'Backup and help'};
+function render(){
+  $('#title').textContent=TITLES[tab];
+  $('#banner').innerHTML=S.sample?'<div class="sample"><span>Sample shop. Numbers and suppliers are made up.</span><button type="button" id="clearSample">Clear sample data</button></div>':'';
+  view.innerHTML=tab==='more'?'':V[tab]();$('#more').hidden=tab!=='more';
+  document.querySelectorAll('nav.tabs button').forEach(function(b){if(b.dataset.tab===tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  $('#print').textContent=listText();
+  if(tab==='count')countDiffs();
+}
+function go(t){tab=t;ui.edit=null;ui.used={};ui.counts={};ui.job='';ui.date='';ui.q='';render();scrollTo(0,0)}
+
+/* ---------- actions ---------- */
+function logIt(type,where,job,text,date){S.log.unshift({id:uid(),date:date||today(),type:type,where:where,job:job,text:text.length>4000?text.slice(0,3997)+'...':text})}
+function doLoad(vanId,ids){
+  var g=plan().vans.filter(function(x){return x.van.id===vanId})[0],rows=g.rows.filter(function(r){return r.take>0&&(!ids||ids.indexOf(r.p.id)>=0)});
+  if(!rows.length)return;
+  commit('Loaded onto '+g.van.name+'.',function(){rows.forEach(function(r){r.s.onHand=r2(r.s.onHand+r.take);r.p.shopQty=r2(r.p.shopQty-r.take)});logIt('Loaded',g.van.name,'',rows.map(function(r){return fq(r.take,r.p.unit)+' × '+label(r.p)}).join(', '))});
+}
+function countDiffs(){
+  var n=0,d=0,bad=0;
+  view.querySelectorAll('[data-count]').forEach(function(i){
+    var p=part(i.dataset.count),out=view.querySelector('[data-diff="'+CSS.escape(p.id)+'"]'),er=view.querySelector('[data-err="'+CSS.escape(p.id)+'"]');out.textContent='';er.textContent='';
+    if(i.value.trim()==='')return;var x=num(i.value,p.unit);if(x.e){er.textContent=x.e;bad++;return}
+    n++;var diff=r2(x.v-Number(i.dataset.have));if(diff){d++;out.textContent=diff<0?'· '+(-diff)+' missing':'· '+diff+' extra';out.style.color=diff<0?'#9B1C1C':'#5B2A86'}else out.textContent='· matches';
+  });
+  $('#cSum')&&($('#cSum').textContent=n?n+' counted, '+d+(d===1?' differs':' differ')+' from the list.':'');
+  return bad;
+}
+view.addEventListener('input',function(e){
+  var t=e.target;
+  if(t.dataset.used!==undefined){ui.used[t.dataset.used]=t.value;view.querySelector('[data-err="'+CSS.escape(t.dataset.used)+'"]').textContent='';$('#eUse').textContent=''}
+  if(t.dataset.count!==undefined){ui.counts[t.dataset.count]=t.value;$('#eCount').textContent='';countDiffs()}
+  if(t.id==='uJob'){ui.job=t.value;$('#eJob').textContent='';$('#eUse').textContent=''}
+  if(t.id==='uDate'){ui.date=t.value;$('#eDate').textContent=t.value?dateErr(t.value):'';$('#eUse').textContent=''}
+  if(t.id==='mQty')$('#eMove').textContent='';
+  if(t.id==='uFind'){ui.q=t.value;var pos=t.selectionStart;render();var f=$('#uFind');f.focus();try{f.setSelectionRange(pos,pos)}catch(x){}}
+  var er=t.id&&$('#e_'+t.id);if(er){er.textContent='';$('#eForm').textContent=''}
+});
+view.addEventListener('change',function(e){
+  var t=e.target;
+  if(t.id==='uVan'){ui.van=t.value;ui.used={};render()}
+  if(t.id==='pVan'){ui.van=t.value;render()}
+  if(t.id==='cLoc'){ui.countLoc=t.value;ui.counts={};render()}
+  if(t.id==='mPart'){ui.pid=t.value;render()}
+  if(t.id==='mFrom'){ui.from=t.value;render()}
+  if(t.id==='mTo'){ui.to=t.value;render()}
+});
+view.addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;var d=b.dataset;
+  if(d.go){go(d.go);if(d.go==='parts'){ui.edit='';render()}return}
+  if(d.loaded){var a=d.loaded.split('|');doLoad(a[0],[a[1]])}
+  if(d.loadall){var g=van(d.loadall);ask('Mark every line for '+g.name+' as loaded? Your shop shelf goes down by the same amounts.','Mark loaded',function(){doLoad(d.loadall)})}
+  if(d.bought){var item=plan().buy.filter(function(x){return x.p.id===d.bought})[0];if(item)ask('Put '+fq(item.qty,item.p.unit)+' of '+label(item.p)+' on the shop shelf?','Yes, bought',function(){
+    if(item.p.shopQty+item.qty>MAX){warn('The shop shelf cannot hold more than 100,000.');return}
+    commit('Added to the shop shelf.',function(){var p=part(d.bought);p.shopQty=r2(p.shopQty+item.qty);logIt('Bought','Shop shelf','',fq(item.qty,p.unit)+' × '+label(p))})})}
+  if(b.id==='copy'){var txt=listText(),out=$('#copyOut');var fallback=function(){out.innerHTML='<p>Select all of this and copy it.</p><textarea class="out" readonly></textarea>';out.querySelector('textarea').value=txt;out.querySelector('textarea').select()};
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(function(){out.innerHTML='<p><strong>Copied.</strong> Paste it into a text message or a note.</p>'},fallback);else fallback()}
+  if(b.id==='printBtn'){$('#print').textContent=listText();print()}
+  if(b.id==='logAll'){ui.logAll=!ui.logAll;render()}
+  if(d.step){var p=part(d.id),s=line(ui.van,d.id),inp=view.querySelector('[data-used="'+CSS.escape(d.id)+'"]'),er=view.querySelector('[data-err="'+CSS.escape(d.id)+'"]');
+    var cur=Number(inp.value)||0,next=r2(cur+Number(d.step));er.textContent='';
+    if(next>s.onHand){if(s.onHand>cur)next=s.onHand;else{er.textContent='The list shows only '+fq(s.onHand,p.unit)+' on this van. If there were more, fix it under Count first.';return}}
+    if(next<0)next=0;inp.value=next||'';ui.used[d.id]=inp.value;$('#eUse').textContent=''}
+  if(b.id==='saveUse')saveUse();
+  if(b.id==='doMove')doMove();
+  if(b.id==='saveCount')saveCount();
+  if(d.edit!==undefined){ui.edit=d.edit;render();scrollTo(0,0)}
+  if(b.id==='newPart'){ui.edit='';render()}
+  if(b.id==='cancelEdit'){ui.edit=null;render()}
+  if(b.id==='delPart'){var x=part(ui.edit);ask('Delete "'+label(x)+'" from every van and the shop?','Delete',function(){var id=x.id;ui.edit=null;commit('Part deleted.',function(){S.parts=S.parts.filter(function(p){return p.id!==id});S.stock=S.stock.filter(function(s){return s.partId!==id})})})}
+  if(b.id==='renameVan'||b.id==='addVan'){var name=$('#vName').value.trim(),adding=b.id==='addVan';
+    if(adding&&name===van(ui.van).name){var i=S.vans.length+1;while(S.vans.some(function(v){return v.name==='Van '+i}))i++;name='Van '+i}
+    if(!name){$('#eVan').textContent='Give the van a name.';return}
+    if(S.vans.some(function(v){return v.name.toLowerCase()===name.toLowerCase()&&(adding||v.id!==ui.van)})){$('#eVan').textContent='Another van already has that name.';return}
+    if(adding&&S.vans.length>=20){$('#eVan').textContent='20 vans is the most.';return}
+    commit(adding?name+' added.':'Van renamed.',function(){if(adding){var id=uid();S.vans.push({id:id,name:name});ui.van=id}else van(ui.van).name=name})}
+  if(b.id==='delVan'){var v=van(ui.van);ask('Remove '+v.name+'? Its stock numbers are deleted. The parts stay in your list.','Remove van',function(){commit(v.name+' removed.',function(){S.vans=S.vans.filter(function(z){return z.id!==v.id});S.stock=S.stock.filter(function(s){return s.vanId!==v.id});ui.van=S.vans[0].id})})}
+});
+function saveUse(){
+  var date=$('#uDate').value,job=$('#uJob').value.trim(),bad=false,items=[];
+  var de=dateErr(date);$('#eDate').textContent=de;if(de)bad=true;
+  if(!job){$('#eJob').textContent='Say which job, so you can find it later.';bad=true}
+  vanLines(ui.van).forEach(function(s){
+    var p=part(s.partId),i=view.querySelector('[data-used="'+CSS.escape(p.id)+'"]'),er=view.querySelector('[data-err="'+CSS.escape(p.id)+'"]');er.textContent='';
+    if(i.value.trim()==='')return;var x=num(i.value,p.unit);
+    if(x.e){er.textContent=x.e;bad=true;i.closest('.useRow').hidden=false;return}
+    if(x.v>s.onHand){er.textContent='The list shows only '+fq(s.onHand,p.unit)+' on this van. If there were more, fix it under Count first.';bad=true;i.closest('.useRow').hidden=false;return}
+    if(x.v>0)items.push({s:s,p:p,q:x.v});
+  });
+  if(bad){$('#eUse').textContent='Nothing was saved. Fix the red lines.';return}
+  if(!items.length){$('#eUse').textContent='Tap + on at least one part.';return}
+  var v=van(ui.van);ui.used={};ui.job='';ui.date='';ui.q='';tab='load';
+  commit('Saved. Load list updated.',function(){items.forEach(function(it){it.s.onHand=r2(it.s.onHand-it.q)});logIt('Used',v.name,job,items.map(function(it){return fq(it.q,it.p.unit)+' × '+label(it.p)}).join(', '),date)});scrollTo(0,0);
+}
+function doMove(){
+  var p=part(ui.pid),from=ui.from,to=ui.to,er=$('#eMove'),x=num($('#mQty').value,p.unit,{min:true});
+  if(from===to){er.textContent='Pick two different places.';return}
+  if(x.e){er.textContent=x.e;return}
+  var src=from==='shop'?null:line(from,p.id),have=from==='shop'?p.shopQty:(src?src.onHand:0);
+  if(x.v>have){er.textContent='Only '+fq(have,p.unit)+' there. Nothing was moved.';return}
+  var dst=to==='shop'?null:line(to,p.id),there=to==='shop'?p.shopQty:(dst?dst.onHand:0);
+  if(there+x.v>MAX){er.textContent='That would go over 100,000 at the other end.';return}
+  var nf=from==='shop'?'Shop shelf':van(from).name,nt=to==='shop'?'Shop shelf':van(to).name;
+  commit('Moved '+fq(x.v,p.unit)+' to '+nt+'.',function(){
+    if(from==='shop')p.shopQty=r2(p.shopQty-x.v);else src.onHand=r2(src.onHand-x.v);
+    if(to==='shop')p.shopQty=r2(p.shopQty+x.v);else{if(!dst){dst={vanId:to,partId:p.id,shelf:'',should:0,onHand:0};S.stock.push(dst)}dst.onHand=r2(dst.onHand+x.v)}
+    logIt('Moved',nf+' to '+nt,'',fq(x.v,p.unit)+' × '+label(p));
+  });
+}
+function saveCount(){
+  if(countDiffs()){$('#eCount').textContent='Nothing was changed. Fix the red lines.';return}
+  var loc=ui.countLoc,changes=[],n=0;
+  view.querySelectorAll('[data-count]').forEach(function(i){if(i.value.trim()==='')return;n++;var v=Number(i.value),have=Number(i.dataset.have);if(v!==have)changes.push({id:i.dataset.count,v:v,have:have})});
+  if(!n){$('#eCount').textContent='Type at least one count.';return}
+  if(!changes.length){$('#eCount').textContent='Everything you counted matches. Nothing to change.';return}
+  var name=loc==='shop'?'Shop shelf':van(loc).name;
+  ask(changes.length+(changes.length===1?' number':' numbers')+' on '+name+' will change to your count.','Update',function(){
+    ui.counts={};
+    commit('Counts saved.',function(){changes.forEach(function(c){if(loc==='shop')part(c.id).shopQty=c.v;else line(loc,c.id).onHand=c.v});logIt('Count',name,'',changes.map(function(c){return label(part(c.id))+': '+c.have+' to '+c.v}).join(', '))});
+  });
+}
+view.addEventListener('submit',function(e){
+  if(e.target.id!=='pForm')return;e.preventDefault();
+  var g=function(id){return $('#'+id).value.trim()},unit=g('unit'),bad=false;
+  function err(id,m){$('#e_'+id).textContent=m;bad=true}
+  ['name','should','onHand','shopQty','cost','unit'].forEach(function(id){$('#e_'+id).textContent=''});
+  if(!g('name'))err('name','Enter the part name.');
+  var vals={},had=ui.edit?line(ui.van,ui.edit):null;['should','onHand','shopQty','cost'].forEach(function(id){var keep=id==='shopQty'?!!ui.edit:(id!=='cost'&&!!had);var x=num(g(id),id==='cost'?null:unit,keep?{}:{blank:0});if(x.e)err(id,x.e);else vals[id]=x.v});
+  var old=ui.edit?part(ui.edit):null;
+  if(old&&unit!=='ft'&&S.stock.some(function(s){return s.partId===old.id&&s.vanId!==ui.van&&(s.onHand%1||s.should%1)}))err('unit','Another van holds a fraction of this part. Fix that before changing the unit.');
+  var dupe=S.parts.some(function(p){return p!==old&&[p.name,p.size,p.material].join('|').toLowerCase()===[g('name'),g('size'),g('material')].join('|').toLowerCase()});
+  if(dupe)err('name','You already have this name, size and material.');
+  if(bad){$('#eForm').textContent='Not saved. Fix the red lines.';return}
+  var id=old?old.id:uid(),g_={};['name','size','material','supplier','sku','shopShelf','shelf'].forEach(function(k){g_[k]=g(k)});ui.edit=null;
+  var shopBefore=old?old.shopQty:0;
+  commit('Part saved.',function(){
+    var p=old;if(!p){p={id:id};S.parts.push(p)}
+    p.name=g_.name;p.size=g_.size;p.material=g_.material;p.unit=unit;p.supplier=g_.supplier;p.sku=g_.sku;p.shopShelf=g_.shopShelf;p.cost=vals.cost;p.shopQty=vals.shopQty;
+    var s=line(ui.van,id),ch=[];
+    if(had&&had.onHand!==vals.onHand)ch.push('on van '+had.onHand+' to '+vals.onHand);
+    if(old&&shopBefore!==vals.shopQty)ch.push('shop '+shopBefore+' to '+vals.shopQty);
+    if(ch.length)logIt('Edited',van(ui.van).name,'',label(p)+': '+ch.join(', '));
+    if(!s){s={vanId:ui.van,partId:id};S.stock.push(s)}s.shelf=g_.shelf;s.should=vals.should;s.onHand=vals.onHand;
+  });
+},false);
+document.querySelectorAll('nav.tabs button').forEach(function(b){b.onclick=function(){go(b.dataset.tab)}});
+$('#banner').addEventListener('click',function(e){if(e.target.id==='clearSample')ask('Remove the sample shop and start with your own parts?','Clear sample',function(){ui.van=null;S=blank();save();undoState=null;$('#toast').hidden=true;go('parts')})});
+$('#export').onclick=function(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download='restow-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},2000)};
+$('#import').onchange=function(){
+  var f=this.files[0],input=this,er=$('#importErr');er.textContent='';if(!f)return;
+  if(f.size>3e6){er.textContent='That file is too large to be a Restow backup.';input.value='';return}
+  var rd=new FileReader();rd.onload=function(){
+    var d,m;try{d=JSON.parse(rd.result);m=validate(d)}catch(x){m='That file is not a Restow backup.'}
+    input.value='';if(m){er.textContent=m+' Nothing was changed.';return}
+    ask('Replace the list on this device with the one in the file ('+d.parts.length+' parts, '+d.vans.length+' vans)?','Replace',function(){ui.van=null;tab='load';commit('Backup imported.',function(){S=d})});
+  };rd.readAsText(f);
+};
+$('#wipe').onclick=function(){ask('Erase every van, part and log on this device? Export a backup first if you may want them back.','Erase',function(){ui.van=null;tab='parts';commit('Everything erased.',function(){S=blank()})})};
+$('#resample').onclick=function(){ask('Replace your list with the sample shop?','Replace',function(){ui.van=null;tab='load';commit('Sample shop loaded.',function(){S=sample()})})};
+window.addEventListener('storage',function(e){if(e.key===KEY){S=load();undoState=null;$('#toast').hidden=true;render()}});
+S=load();render();
+})();
+</script>

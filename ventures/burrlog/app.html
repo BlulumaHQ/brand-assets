@@ -1,0 +1,358 @@
+<style>@import url('https://fonts.googleapis.com/css2?family=Gabarito:wght@500;700;800&family=Gantari:wght@400;500;700&display=swap');
+:root{--por:#F1F4F3;--cob:#1D46C2;--ink:#14203B;--line:#C9D2D6;--mut:#4A556E;--red:#B3261E;--amb:#8A5300;--ok:#1D46C2;--white:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--por);color:var(--ink);font:16px/1.45 Gantari,'Segoe UI',Arial,sans-serif}
+h1,h2,h3,.disp{font-family:Gabarito,'Trebuchet MS',Arial,sans-serif;line-height:1.08;margin:0}
+a{color:var(--cob)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;border:2px solid var(--ink);background:transparent;border-radius:8px;padding:8px 16px;font-weight:700;cursor:pointer}
+button.pri{background:var(--cob);border-color:var(--cob);color:#fff}
+button.quiet{border-color:var(--line);font-weight:500}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #E6A100;outline-offset:2px}
+input,select,textarea{min-height:44px;border:1.5px solid #8592A6;border-radius:6px;background:#fff;padding:8px 10px;width:100%}
+input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--cob)}
+label{display:block;font-size:14px;font-weight:500;color:var(--mut)}
+label input,label select{margin-top:4px;color:var(--ink);font-size:16px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+header.top{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:14px 0;border-bottom:2px solid var(--ink)}
+header.top a.logo{display:block;width:150px;flex:none}
+header.top a.logo svg{display:block;width:100%;height:auto}
+.tag{font-size:13px;font-weight:700;border:1.5px solid var(--cob);color:var(--cob);border-radius:99px;padding:3px 10px;white-space:nowrap}
+.topr{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+#notice{background:#FFF3D6;border-bottom:2px solid var(--amb);padding:10px 16px;display:none}
+.front{display:grid;grid-template-columns:minmax(0,1fr) 370px;border-bottom:2px solid var(--ink)}
+.stagecol{padding:18px 18px 10px 0;min-width:0}
+.stage{position:relative;width:100%;max-width:900px;margin:0 auto}
+.stage>svg{display:block;width:100%;height:auto}
+.hot{position:absolute;width:52px;height:52px;min-height:0;margin:-26px 0 0 -26px;padding:0;border:0;border-radius:50%;background:conic-gradient(var(--c) calc(var(--f)*1turn),#D7DEE4 0);display:grid;place-items:center;box-shadow:0 0 0 2px var(--ink)}
+.hot i{width:38px;height:38px;border-radius:50%;background:#fff;display:grid;place-items:center;font:800 15px/1 Gabarito,Arial,sans-serif;font-style:normal;color:var(--ink)}
+.hot.over{background:var(--red)}.hot.over i{background:var(--red);color:#fff;box-shadow:inset 0 0 0 2px #fff}
+.hot.today{background:var(--amb)}.hot.today i{background:#FFE7AE}
+.hot.sel{box-shadow:0 0 0 3px #fff,0 0 0 7px var(--ink);z-index:2}
+.hot span{position:absolute;top:56px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:13px;font-weight:700;background:#fff;border:1px solid var(--line);border-radius:4px;padding:1px 6px;pointer-events:none;line-height:1.35}
+.legend{font-size:13px;color:var(--mut);margin:14px 0 0;text-align:center}
+.side{border-left:2px solid var(--ink);padding:20px 0 20px 22px;min-width:0}
+.side h1{font-size:34px;font-weight:800;margin-bottom:4px}
+.side .sub{color:var(--mut);margin:0 0 14px}
+#detail h2{font-size:22px;margin:0 0 10px}
+.task{border-top:1.5px solid var(--line);padding:12px 0}
+.task h3{font-size:18px}
+.meter{height:12px;border-radius:99px;background:#D7DEE4;overflow:hidden;margin:8px 0 6px}
+.meter b{display:block;height:100%;background:var(--cob)}
+.over .meter b{background:var(--red)}.today .meter b{background:var(--amb)}
+.st{font-weight:700}.over .st{color:var(--red)}.today .st,.soon .st{color:var(--amb)}
+.small{font-size:13px;color:var(--mut);margin:4px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;color:var(--cob);font-size:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.err{color:var(--red);font-weight:700;font-size:14px;margin:6px 0}
+nav.tabs{display:flex;gap:0;border-bottom:2px solid var(--ink);overflow-x:auto}
+nav.tabs button{border:0;border-radius:0;border-bottom:4px solid transparent;font-family:Gabarito,Arial,sans-serif;font-size:17px;white-space:nowrap}
+nav.tabs button[aria-selected=true]{border-bottom-color:var(--cob);color:var(--cob)}
+.panel{padding:20px 0 30px}
+.panel h2{font-size:24px;margin-bottom:10px}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;border-top:1.5px solid var(--line);padding:10px 0}
+.list li>div{min-width:0;overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 8px 8px 0;border-bottom:1.5px solid var(--line);vertical-align:middle}
+th{font-size:13px;color:var(--mut)}
+td input{min-width:88px}
+.scroll{overflow-x:auto}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}
+fieldset{border:0;border-top:2px solid var(--ink);padding:12px 0;margin:14px 0 0}
+legend{font:700 18px Gabarito,Arial,sans-serif;padding:0 8px 0 0}
+#toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:10px;padding:8px 10px 8px 16px;display:none;gap:14px;align-items:center;z-index:9;width:max-content;max-width:calc(100vw - 24px)}
+#toast button{border-color:#fff;color:#fff}
+.feedback{max-width:520px}
+.grate{height:26px;margin-top:10px;background:repeating-linear-gradient(90deg,var(--ink) 0 6px,transparent 6px 16px);border-radius:4px}
+.foot{padding:10px 0 22px;font-size:14px;color:var(--mut)}
+#wall{display:none}
+.hp{position:absolute;left:-9999px}
+@media(max-width:900px){.front{grid-template-columns:1fr}.side{border-left:0;border-top:2px solid var(--ink);padding:16px 0}.stagecol{padding:12px 0 8px}.stage{margin:0 -12px;width:auto;max-width:none}.hot{width:44px;height:44px;margin:-22px 0 0 -22px;background:none!important;box-shadow:none!important}.hot:before{content:"";position:absolute;inset:6px;border-radius:50%;background:conic-gradient(var(--c,#1D46C2) calc(var(--f)*1turn),#D7DEE4 0);box-shadow:0 0 0 1.5px var(--ink)}.hot.over:before{background:#B3261E}.hot.today:before{background:#8A5300}.hot.sel:before{box-shadow:0 0 0 2px #fff,0 0 0 4.5px var(--ink)}.hot i{position:relative;width:26px;height:26px;font-size:12px;letter-spacing:-.2px}.hot.over i{box-shadow:none}.hot span{display:none}.side h1{font-size:28px}.cols{grid-template-columns:1fr}.hide-s{display:none}header.top a.logo{width:120px}}
+@media(max-width:600px){table.parts thead{display:none}table.parts,table.parts tbody,table.parts tr,table.parts td{display:block;width:100%}table.parts tr{border-top:2px solid var(--ink);padding:10px 0}table.parts td{border:0;padding:3px 0}table.parts td[data-l]:not([data-l=""]):before{content:attr(data-l);display:block;font-size:13px;color:var(--mut)}table.parts td[data-l=""]{display:none}}
+@media print{@page{margin:12mm}body{background:#fff}body *{visibility:hidden}#app,#toast,#notice{display:none!important}#wall{display:block;position:absolute;left:0;top:0;width:100%}#wall,#wall *{visibility:visible}#wall table{font-size:13px}#wall th,#wall td{border:1px solid #555;padding:6px}#wall td.box{width:52px}}
+</style>
+<div id="app">
+<div id="notice" role="alert"></div>
+<div class="wrap">
+<header class="top"><a class="logo" href="/burrlog" aria-label="Burrlog home"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="-8 -8 354 141"><g fill="#1D46C2" transform="translate(-12 0)"><path d="M12 7C12 2.5 16 0 22 0S32 2.5 32 7L29 31Q28.6 34 25.5 34H18.5Q15.4 34 15 31Z"/><path d="M17.5 33H26.5V45H30V72H14V45H17.5Z"/><path fill-rule="evenodd" d="M46 40A32 32 0 1 1 46 104A32 32 0 1 1 46 40ZM46 56A16 16 0 1 0 46 88A16 16 0 1 0 46 56Z"/></g><g fill="#14203B" transform="translate(71 102.7)"><path d="M21.7 1.3Q16.3 1.3 12.85 -0.3Q9.4 -1.9 7.5 -4.65Q5.6 -7.4 4.85 -11.05Q4.1 -14.7 4.1 -18.9V-49H20.3V-20.7Q20.3 -17 21.75 -15.75Q23.2 -14.5 25.5 -14.5Q27.3 -14.5 29.05 -15.1Q30.8 -15.7 32.55 -16.9Q34.3 -18.1 36 -20L39.4 -12H34.4V-49H50.7V0H38.7L35.4 -10.1L41.3 -9.4Q38.9 -6.7 35.8 -4.25Q32.7 -1.8 29.15 -0.25Q25.6 1.3 21.7 1.3Z M71.8 -49 76 -35.3V0H59.8V-49ZM72.2 -25.8 69.6 -26.9V-39.7L70.6 -40.8Q71.8 -42.6 74.15 -44.8Q76.5 -47 79.55 -48.65Q82.6 -50.3 85.9 -50.3Q87.5 -50.3 88.8 -50.05Q90.1 -49.8 90.8 -49.3V-34.5H87.5Q81.3 -34.5 77.45 -32.45Q73.6 -30.4 72.2 -25.8Z M108.8 -49 113 -35.3V0H96.8V-49ZM109.2 -25.8 106.6 -26.9V-39.7L107.6 -40.8Q108.8 -42.6 111.15 -44.8Q113.5 -47 116.55 -48.65Q119.6 -50.3 122.9 -50.3Q124.5 -50.3 125.8 -50.05Q127.1 -49.8 127.8 -49.3V-34.5H124.5Q118.3 -34.5 114.45 -32.45Q110.6 -30.4 109.2 -25.8Z M131.6 -68.1H152.1L149.9 -52V-21.1Q149.9 -17.3 151.15 -16.25Q152.4 -15.2 154.6 -15.2V0.1Q153.7 0.3 152.05 0.4Q150.4 0.5 149.1 0.5Q145.1 0.5 141.6 -1.05Q138.1 -2.6 135.95 -6.1Q133.8 -9.6 133.8 -15.4V-52Z M238.6 20.1Q234.7 20.1 230.55 18.9Q226.4 17.7 222.85 14.95Q219.3 12.2 217.1 7.5L216.2 5.7L227.7 0Q230.1 3.7 232.55 5.3Q235 6.9 238.8 6.9Q242.9 6.9 245.55 4.25Q248.2 1.6 248.2 -3.7V-17.8H249.2V-35.7H248.2L252.4 -49H264.4V-7.3Q264.4 1.4 261.4 7.5Q258.4 13.6 252.65 16.85Q246.9 20.1 238.6 20.1ZM236.4 -2.5Q229.9 -2.5 224.8 -5.55Q219.7 -8.6 216.8 -14Q213.9 -19.4 213.9 -26.3Q213.9 -33.2 216.75 -38.65Q219.6 -44.1 224.6 -47.2Q229.6 -50.3 236.1 -50.3Q242.1 -50.3 246.6 -47.25Q251.1 -44.2 253.65 -38.85Q256.2 -33.5 256.2 -26.3Q256.2 -18.8 253.75 -13.45Q251.3 -8.1 246.85 -5.3Q242.4 -2.5 236.4 -2.5ZM239.7 -16.7Q243.7 -16.7 246.35 -19.45Q249 -22.2 249 -26.3Q249 -30.6 246.35 -33.35Q243.7 -36.1 239.7 -36.1Q235.6 -36.1 232.95 -33.35Q230.3 -30.6 230.3 -26.3Q230.3 -22.2 232.95 -19.45Q235.6 -16.7 239.7 -16.7Z"/><path fill-rule="evenodd" d="M184.2 -50.3A25.8 25.8 0 1 1 184.2 1.3000000000000007A25.8 25.8 0 1 1 184.2 -50.3ZM184.2 -35.5A11 11 0 1 0 184.2 -13.5A11 11 0 1 0 184.2 -35.5Z"/></g></svg></a>
+<div class="topr"><span class="tag" id="sampletag">Sample data</span><button class="quiet" id="clear">Clear sample data</button></div></header>
+<main>
+<section class="front">
+<div class="stagecol"><div class="stage" id="stage">
+<svg viewBox="0 0 1000 640" role="img" aria-label="Front view of a two-group espresso machine with two grinders and a water filter">
+<rect x="0" y="520" width="1000" height="14" fill="#14203B"/>
+<path d="M205 590H250V548H300" fill="none" stroke="#14203B" stroke-width="10"/>
+<g stroke="#14203B" stroke-width="4"><rect x="140" y="540" width="70" height="20" rx="4" fill="#14203B"/><rect x="146" y="560" width="58" height="74" rx="14" fill="#FFFFFF"/><rect x="146" y="588" width="58" height="22" fill="#1D46C2"/></g>
+<g stroke="#14203B" stroke-width="4" stroke-linejoin="round">
+<path fill="#FFFFFF" d="M42 60H158L132 180H68Z"/><path fill="#14203B" d="M36 46H164V62H36Z"/>
+<path fill="#8A5A34" stroke="none" d="M58 118H142L130 176H70Z"/>
+<rect x="60" y="180" width="80" height="34" fill="#14203B"/>
+<path fill="#1D46C2" d="M42 214H158V500H42Z"/>
+<rect x="72" y="300" width="56" height="78" rx="10" fill="#14203B"/><path fill="#F1F4F3" d="M86 378H114L108 398H92Z"/>
+<rect x="30" y="500" width="140" height="20" rx="4" fill="#14203B"/></g>
+<rect x="50" y="430" width="100" height="30" rx="4" fill="#F1F4F3"/><text id="g1name" x="100" y="450" text-anchor="middle" font-family="Gantari,Arial" font-size="14" font-weight="700" fill="#14203B">Grinder</text><g stroke="#14203B" stroke-width="4" stroke-linejoin="round">
+<path fill="#FFFFFF" d="M842 60H958L932 180H868Z"/><path fill="#14203B" d="M836 46H964V62H836Z"/>
+<path fill="#8A5A34" stroke="none" d="M858 118H942L930 176H870Z"/>
+<rect x="860" y="180" width="80" height="34" fill="#14203B"/>
+<path fill="#1D46C2" d="M842 214H958V500H842Z"/>
+<rect x="872" y="300" width="56" height="78" rx="10" fill="#14203B"/><path fill="#F1F4F3" d="M886 378H914L908 398H892Z"/>
+<rect x="830" y="500" width="140" height="20" rx="4" fill="#14203B"/></g>
+<rect x="850" y="430" width="100" height="30" rx="4" fill="#F1F4F3"/><text id="g2name" x="900" y="450" text-anchor="middle" font-family="Gantari,Arial" font-size="14" font-weight="700" fill="#14203B">Grinder</text>
+<g stroke="#14203B" stroke-width="4" stroke-linejoin="round">
+<path fill="none" d="M262 130V112H738V130"/>
+<rect x="222" y="130" width="556" height="30" rx="6" fill="#FFFFFF"/>
+<rect x="214" y="160" width="572" height="300" rx="22" fill="#1D46C2"/>
+<rect x="276" y="176" width="448" height="86" rx="12" fill="#F1F4F3"/>
+<rect x="276" y="262" width="448" height="186" fill="#FFFFFF"/>
+<rect x="240" y="448" width="520" height="44" rx="8" fill="#F1F4F3"/>
+<path fill="#14203B" d="M250 492H290V520H250ZM710 492H750V520H710Z"/></g>
+<g stroke="#14203B" stroke-width="7" stroke-linecap="round"><path d="M268 456V480"/><path d="M290 456V480"/><path d="M312 456V480"/><path d="M334 456V480"/><path d="M356 456V480"/><path d="M378 456V480"/><path d="M400 456V480"/><path d="M422 456V480"/><path d="M444 456V480"/><path d="M466 456V480"/><path d="M488 456V480"/><path d="M510 456V480"/><path d="M532 456V480"/><path d="M554 456V480"/><path d="M576 456V480"/><path d="M598 456V480"/><path d="M620 456V480"/><path d="M642 456V480"/><path d="M664 456V480"/><path d="M686 456V480"/><path d="M708 456V480"/><path d="M730 456V480"/></g>
+<g fill="#FFFFFF" stroke="#14203B" stroke-width="4"><circle cx="500" cy="170" r="44"/></g>
+<path d="M500 170L474 150" stroke="#14203B" stroke-width="4" stroke-linecap="round"/>
+<g fill="#14203B"><circle cx="312" cy="205" r="9"/><circle cx="342" cy="205" r="9"/><circle cx="372" cy="205" r="9"/><circle cx="628" cy="205" r="9"/><circle cx="658" cy="205" r="9"/><circle cx="688" cy="205" r="9"/></g>
+<g stroke="#14203B" stroke-width="4" stroke-linejoin="round">
+<path fill="#FFFFFF" d="M308 262H412V292H308Z"/><path fill="#F1F4F3" d="M298 292H422V316H298Z"/>
+<path fill="#14203B" d="M312 316H408V326H312Z"/>
+<path fill="#FFFFFF" d="M308 326H412L400 360H320Z"/>
+<path fill="#14203B" d="M346 360H374L377 448Q360 462 343 448Z"/></g><g stroke="#14203B" stroke-width="4" stroke-linejoin="round">
+<path fill="#FFFFFF" d="M588 262H692V292H588Z"/><path fill="#F1F4F3" d="M578 292H702V316H578Z"/>
+<path fill="#14203B" d="M592 316H688V326H592Z"/>
+<path fill="#FFFFFF" d="M588 326H692L680 360H600Z"/>
+<path fill="#14203B" d="M626 360H654L657 448Q640 462 623 448Z"/></g>
+<g fill="none" stroke="#14203B" stroke-linecap="round"><path stroke-width="14" d="M225 270Q255 272 255 310V418"/><path stroke="#FFFFFF" stroke-width="6" d="M225 270Q255 272 255 310V418"/><path stroke-width="18" d="M255 418V432"/></g><g fill="none" stroke="#14203B" stroke-linecap="round"><path stroke-width="14" d="M775 270Q745 272 745 310V418"/><path stroke="#FFFFFF" stroke-width="6" d="M775 270Q745 272 745 310V418"/><path stroke-width="18" d="M745 418V432"/></g>
+</svg>
+<div id="hots"></div></div>
+<p class="legend">Tap a ring. The number is days left, and the ring shows how much is left.</p></div>
+<div class="side"><h1 id="headline">Your machine</h1><p class="sub" id="subline"></p><div id="detail" aria-live="polite"></div></div>
+</section>
+<nav class="tabs" role="tablist" aria-label="Sections">
+<button role="tab" data-tab="week">This week</button><button role="tab" data-tab="parts">All parts</button><button role="tab" data-tab="log">Repair log</button><button role="tab" data-tab="spares">Spares</button><button role="tab" data-tab="setup">Setup and backup</button></nav>
+<section class="panel" id="panel"></section>
+<section class="panel feedback" style="border-top:2px solid var(--ink)"><h2>Tell us what's missing</h2>
+<p class="small">We are testing Burrlog. Which part of your setup is not on the drawing?</p>
+<form data-signup data-ok="Thanks. We read every note.">
+<label>Your email<input type="email" name="email" required autocomplete="email"></label>
+<label style="margin-top:8px">Note<textarea name="note" rows="3"></textarea></label>
+<label class="row" style="margin:10px 0"><input type="checkbox" name="consent" value="1" required><span style="flex:1">I agree to receive email updates about this project from Bluluma Design. I can unsubscribe at any time.</span></label>
+<input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+<button type="submit">Send note</button><p data-msg class="small" role="status"></p></form></section>
+</main>
+<div class="grate" aria-hidden="true"></div>
+<div class="foot">Burrlog keeps your records in this browser on this device only. Your machine's manual overrides every interval here.</div>
+</div></div>
+<div id="wall"></div>
+<div id="toast" role="status"><span id="toasttext"></span><button id="undo">Undo</button></div>
+<script>
+(function(){
+'use strict';
+var KEY='burrlog.v1';
+var SRC={
+ merlo:['Merlo commercial cleaning guide: chemical backflush at the end of each day','https://cdn.shopify.com/s/files/1/0039/9530/4045/files/2015-Commercial-Cleaning-Guide.pdf'],
+ cafiza:['Urnex Cafiza training guide: portafilter soak is a daily task','https://cdn.shopify.com/s/files/1/0229/9465/files/Cafiza_Powder_-_training_guide.pdf'],
+ scg:['Seattle Coffee Gear maintenance schedule','https://www.seattlecoffeegear.com/blogs/learning-center/espresso-machine-maintenance-schedule'],
+ lm:['La Marzocco Linea Classic S 6-month service checklist','https://lamarzoccousa.com/wp-content/uploads/2024/06/6_month_linea_classic_s_pm-check-list.pdf'],
+ claris:['Everpure Claris manual: replace after 6 months, 12 at the latest. Litres depend on water hardness','https://www.webstaurantstore.com/documents/pdf/claris_manual.pdf'],
+ mazzer:['Mazzer figure for Super Jolly flat burrs. Other grinders differ a lot','https://www.mazzer.com/en/?p=19539'],
+ you:['No maker figure found. This is your own setting',null]};
+/* id, zone, name, days, limit, unit, source, spare label, technician */
+var PARTS=[
+ ['backflush','backflush','Backflush with detergent',1,null,null,'merlo'],
+ ['gasket','gasket','Replace group gaskets',180,null,null,'lm','Group gaskets'],
+ ['screen','screen','Replace shower screens',180,null,null,'lm','Shower screens'],
+ ['screensoak','screen','Soak shower screens',30,null,null,'scg'],
+ ['pf','pf','Soak portafilters and baskets',1,null,null,'cafiza'],
+ ['tip','tip','Soak steam wand tips',30,null,null,'scg','Steam tip seals'],
+ ['filter','filter','Replace water filter',180,4000,'water','claris','Filter cartridges'],
+ ['burrsA','ga','Replace burrs, grinder 1',null,400,'kgA','mazzer','Burr set, grinder 1'],
+ ['cleanA','ga','Clean grinder 1',7,null,null,'you'],
+ ['burrsB','gb','Replace burrs, grinder 2',null,400,'kgB','mazzer','Burr set, grinder 2'],
+ ['cleanB','gb','Clean grinder 2',14,null,null,'you'],
+ ['tray','tray','Wash drip tray and drain',7,null,null,'scg'],
+ ['tech','tech','Technician service',180,null,null,'lm',null,true]
+].map(function(a){return{id:a[0],zone:a[1],name:a[2],days:a[3],limit:a[4],unit:a[5],src:a[6],spare:a[7]||null,tech:!!a[8]}});
+var ZONES={gasket:['Group gasket',36,46.9],screen:['Shower screen',64,46.9],backflush:['Backflush',50,46.9],pf:['Portafilters',36,67.2],tip:['Steam tips',74.5,67.2],filter:['Water filter',9,92.2],ga:['Grinder 1',10,39],gb:['Grinder 2',90,39],tray:['Drip tray',50,73.4],tech:['Boiler: call a tech',50,26.6]};
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function pad(n){return (n<10?'0':'')+n}
+function parseD(s){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');if(!m)return null;var y=+m[1],mo=+m[2],d=+m[3],x=new Date(y,mo-1,d);if(y<2000||y>2100||x.getFullYear()!==y||x.getMonth()!==mo-1||x.getDate()!==d)return null;return x}
+function fmtISO(x){return x.getFullYear()+'-'+pad(x.getMonth()+1)+'-'+pad(x.getDate())}
+function today(){var n=new Date();return fmtISO(n)}
+function addDays(s,n){var x=parseD(s);return fmtISO(new Date(x.getFullYear(),x.getMonth(),x.getDate()+n))}
+function diff(a,b){var x=parseD(a)||new Date(a.slice(0,4),a.slice(5,7)-1,a.slice(8)),y=parseD(b)||new Date(b.slice(0,4),b.slice(5,7)-1,b.slice(8));return Math.round((Date.UTC(y.getFullYear(),y.getMonth(),y.getDate())-Date.UTC(x.getFullYear(),x.getMonth(),x.getDate()))/864e5)}
+var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+function nice(s){var p=s.split('-'),x=new Date(+p[0],p[1]-1,+p[2]);return DOW[x.getDay()]+' '+MON[x.getMonth()]+' '+x.getDate()+(x.getFullYear()!==new Date().getFullYear()?', '+x.getFullYear():'')}
+function money(n){return n==null?'':'$'+Number(n).toLocaleString('en-US',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2})}
+
+function blank(){var p={};PARTS.forEach(function(d){p[d.id]={base:null,days:d.days,limit:d.limit,spare:0}});
+ return{v:1,sample:false,settings:{openDays:6,water:0.12,filterUnit:'L',who:'',g1:{name:'Espresso',drinks:0,grams:18},g2:{name:'Decaf',drinks:0,grams:18}},parts:p,log:[]}}
+function sample(){var s=blank(),t=today();s.sample=true;s.settings.g1.drinks=160;s.settings.g2.drinks=20;s.settings.who='Maya';
+ var ago={backflush:1,gasket:139,screen:139,screensoak:33,pf:1,tip:26,filter:120,burrsA:150,cleanA:7,burrsB:300,cleanB:3,tray:9,tech:150};
+ var sp={gasket:2,screen:0,filter:1,burrsA:1,burrsB:0,tip:3};
+ for(var k in ago)s.parts[k].base=addDays(t,-ago[k]);for(k in sp)s.parts[k].spare=sp[k];
+ [['gasket',139,24,'Maya','Both groups'],['screen',139,32,'Maya','Both groups'],['filter',120,118,'Sam','New cartridge, flushed'],['screensoak',33,null,'Sam',''],['tech',150,285,'Tech visit','Pressure and safety check'],['cleanB',3,null,'Maya','']].forEach(function(e,i){s.log.push({id:'s'+i,part:e[0],date:addDays(t,-e[1]),cost:e[2],who:e[3],note:e[4],spare:false})});
+ return s}
+
+function num(v,min,max){return typeof v==='number'&&isFinite(v)&&v>=min&&v<=max}
+function clean(o){ /* returns a safe copy or throws */
+ if(!o||o.v!==1||!o.settings||!o.parts||!Array.isArray(o.log)||o.log.length>20000)throw new Error('not a Burrlog backup');
+ var s=blank(),a=o.settings;s.sample=o.sample===true;
+ if(num(a.openDays,1,7))s.settings.openDays=a.openDays;if(num(a.water,0,2))s.settings.water=a.water;
+ s.settings.filterUnit=a.filterUnit==='cups'?'cups':'L';s.settings.who=String(a.who||'').slice(0,40);
+ ['g1','g2'].forEach(function(g){var x=a[g]||{};if(typeof x.name==='string'&&x.name.trim())s.settings[g].name=x.name.slice(0,40);if(num(x.drinks,0,2000))s.settings[g].drinks=x.drinks;if(num(x.grams,0,40))s.settings[g].grams=x.grams});
+ PARTS.forEach(function(d){var x=o.parts[d.id];if(!x)return;var p=s.parts[d.id];p.base=parseD(x.base)?x.base:null;
+  p.days=x.days===null?null:(num(x.days,1,3650)?Math.round(x.days):d.days);p.limit=x.limit===null?null:(num(x.limit,1,10000000)?x.limit:d.limit);p.spare=num(x.spare,0,999)?Math.round(x.spare):0});
+ o.log.forEach(function(e,i){if(!e||!s.parts[e.part]||!parseD(e.date))throw new Error('log entry '+(i+1)+' has a bad part or date');
+  s.log.push({id:String(e.id||('i'+i)).replace(/[^\w-]/g,'').slice(0,30)||('i'+i),part:e.part,date:e.date,cost:num(e.cost,0,1000000)?e.cost:null,who:String(e.who||'').slice(0,40),note:String(e.note||'').slice(0,200),spare:e.spare===true})});
+ return s}
+
+var state,warn='';
+function load(){var raw=null;try{raw=localStorage.getItem(KEY)}catch(e){warn='This browser is blocking storage, so changes will be lost when you close the page.'}
+ if(!raw)return sample();
+ try{return clean(JSON.parse(raw))}catch(e){try{localStorage.setItem(KEY+'.bad',raw)}catch(_){}warn='Your saved data could not be read. We kept a copy and loaded sample data. Import a backup to restore.';return sample()}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){warn='Could not save. Export a backup now.';showWarn()}}
+function showWarn(){var n=$('notice');n.textContent=warn;n.style.display=warn?'block':'none'}
+
+/* ---- the calculation ---- */
+function drinks(){return state.settings.g1.drinks+state.settings.g2.drinks}
+function rate(d){ /* use per calendar day, averaged over open days */
+ var s=state.settings,f=s.openDays/7;
+ if(d.unit==='water')return s.filterUnit==='cups'?drinks()*f:drinks()*s.water*f;
+ if(d.unit==='kgA')return s.g1.drinks*s.g1.grams/1000*f;
+ if(d.unit==='kgB')return s.g2.drinks*s.g2.grams/1000*f;
+ return 0}
+function unitName(d){return d.unit==='water'?(state.settings.filterUnit==='cups'?'cups':'L'):'kg'}
+function lastDone(id){var b=state.parts[id].base;state.log.forEach(function(e){if(e.part===id&&(!b||e.date>b))b=e.date});return b}
+function calc(d,now){
+ var p=state.parts[d.id],last=lastDone(d.id),r={d:d,last:last,due:null,by:null,left:null,frac:0,status:'none',use:null};
+ if(!last)return r;
+ var byDays=p.days?addDays(last,p.days):null,byUse=null,q=rate(d);
+ if(p.limit&&q>0){var n=Math.ceil(p.limit/q-1e-9);if(n<=36500)byUse=addDays(last,n)}
+ if(d.unit&&p.limit)r.use={used:q*Math.max(0,diff(last,now)),limit:p.limit,perDay:q,due:byUse};
+ if(byUse&&(!byDays||byUse<byDays)){r.due=byUse;r.by='use'}else if(byDays){r.due=byDays;r.by='days'}
+ if(!r.due)return r;
+ r.left=diff(now,r.due);var total=diff(last,r.due);r.frac=Math.max(0,Math.min(1,total?r.left/total:0));
+ r.status=r.left<0?'over':r.left===0?'today':(r.left<=7&&r.frac<=0.34)?'soon':'ok';
+ return r}
+function all(){var t=today();return PARTS.filter(visible).map(function(d){return calc(d,t)})}
+function visible(){return true}
+var RANK={over:0,today:1,soon:2,ok:3,none:4};
+function sortKey(a,b){var x=a.left===null?1e9:a.left,y=b.left===null?1e9:b.left;return x-y}
+function words(r){if(r.status==='none')return r.last?'No estimate yet':'Not started';if(r.left<0)return 'Overdue by '+(-r.left)+(r.left===-1?' day':' days');if(r.left===0)return 'Due today';if(r.left===1)return 'Due tomorrow';return r.left+' days left'}
+function short(r){return r.status==='none'?'?':r.left<0?String(Math.max(r.left,-99)):r.left===0?'now':r.left>999?'999+':String(r.left)}
+
+var sel=null,tab='week',undoState=null,toastTimer,formErr={};
+function renderStage(rs){
+ var h='';Object.keys(ZONES).forEach(function(z){var list=rs.filter(function(r){return r.d.zone===z}).sort(function(a,b){return RANK[a.status]-RANK[b.status]||sortKey(a,b)});var w=list[0];if(!w)return;var Z=ZONES[z];
+  var c=w.status==='soon'?'var(--amb)':'var(--cob)';
+  h+='<button type="button" class="hot '+w.status+(sel===z?' sel':'')+'" data-zone="'+z+'" style="left:'+Z[1]+'%;top:'+Z[2]+'%;--f:'+w.frac+';--c:'+c+'" aria-pressed="'+(sel===z)+'" aria-label="'+Z[0]+': '+words(w)+'"><i>'+short(w)+'</i><span>'+Z[0]+'</span></button>'});
+ $('hots').innerHTML=h;
+ $('g1name').textContent=state.settings.g1.name.slice(0,11);$('g2name').textContent=state.settings.g2.name.slice(0,11)}
+function renderHead(rs){
+ var o=rs.filter(function(r){return r.status==='over'}).length,t=rs.filter(function(r){return r.status==='today'}).length,n=rs.filter(function(r){return r.status==='none'}).length;
+ var h=o?o+(o===1?' job is overdue':' jobs are overdue'):t?t+(t===1?' job is due today':' jobs are due today'):n===rs.length?'Start your machine log':'Nothing is overdue';
+ $('headline').textContent=h;
+ $('subline').textContent=n===rs.length?'Tap a ring, then press Done today for anything you just did.':(o&&t?t+' more due today. ':'')+(n?n+' not started yet. ':'')+nice(today())+'.'}
+function taskHTML(r){
+ var d=r.d,p=state.parts[d.id],src=SRC[d.src],h='<div class="task '+r.status+'" data-part="'+d.id+'"><h3>'+esc(d.name)+'</h3><div class="meter" aria-hidden="true"><b style="width:'+Math.round(r.frac*100)+'%"></b></div><p style="margin:0"><span class="st">'+words(r)+'</span>'+(r.due?' · '+nice(r.due):'')+'</p>';
+ if(r.use){var u=unitName(d);h+='<p class="small">About '+Math.round(r.use.used).toLocaleString('en-US')+' of '+Math.round(r.use.limit).toLocaleString('en-US')+' '+u+' used (estimate). '+(r.use.perDay>0?'Around '+(Math.round(r.use.perDay*10)/10)+' '+u+' a day.':'Add your daily drinks in Setup.')+(r.by?' The '+(r.by==='use'?'usage':'calendar')+' limit comes first.':'')+'</p>'}
+ h+='<p class="small">'+(r.last?'Last done '+nice(r.last)+'. ':'')+'Every '+[p.days?(p.days===1?'day':p.days+' days'):null,(d.unit&&p.limit)?p.limit.toLocaleString('en-US')+' '+unitName(d):null].filter(Boolean).join(' or ')+((!p.days&&!(d.unit&&p.limit))?'(no interval set)':'')+'.</p>';
+ var changed=p.days!==d.days||p.limit!==d.limit||(d.unit==='water');
+ h+='<p class="small">'+(d.src==='you'?src[0]+'.':(changed&&d.unit!=='water'?'Your own setting. Default came from: ':'Default from: ')+'<a href="'+src[1]+'" target="_blank" rel="noopener">'+esc(src[0])+'</a>.'+(d.unit==='water'?' The litre figure is your own setting.':''))+' Your machine\'s manual wins.</p>';
+ if(d.tech)h+='<p class="small" style="color:var(--ink);font-weight:700">Boiler, pressure and electrical faults: find a tech. Do not open the machine yourself.</p>';
+ h+='<div class="row"><button type="button" class="pri" data-done="'+d.id+'">Done today</button></div>';
+ h+='<details'+(formErr[d.id]?' open':'')+'><summary>Add cost, who, note or an earlier date</summary><div class="grid2"><label>Date<input type="date" id="f-date-'+d.id+'" value="'+today()+'" min="2000-01-01" max="'+today()+'"></label><label>Cost ($)<input type="number" id="f-cost-'+d.id+'" min="0" max="1000000" step="0.01" inputmode="decimal"></label><label>Who<input id="f-who-'+d.id+'" maxlength="40" value="'+esc(state.settings.who)+'"></label><label>Note<input id="f-note-'+d.id+'" maxlength="200"></label></div>'+(d.spare?'<label class="row" style="margin-top:8px"><input type="checkbox" id="f-spare-'+d.id+'" '+(p.spare>0?(d.id==='tip'?'':'checked'):'disabled')+'> <span>Took one from spares ('+p.spare+' on the shelf)</span></label>':'')+'<div class="row" style="margin-top:8px"><button type="button" data-save="'+d.id+'">Save entry</button></div></details>';
+ if(formErr[d.id])h+='<p class="err" role="alert">'+esc(formErr[d.id])+'</p>';
+ return h+'</div>'}
+function renderDetail(rs){var list=rs.filter(function(r){return r.d.zone===sel}).sort(sortKey);
+ var title=sel==='ga'?state.settings.g1.name+' grinder':sel==='gb'?state.settings.g2.name+' grinder':ZONES[sel][0];
+ $('detail').innerHTML='<h2>'+esc(title)+'</h2>'+list.map(taskHTML).join('')}
+
+function renderPanel(rs){
+ document.querySelectorAll('nav.tabs button').forEach(function(b){b.setAttribute('aria-selected',b.dataset.tab===tab)});
+ var P=$('panel'),h='',s=state.settings;
+ if(tab==='week'){var w=rs.filter(function(r){return r.left!==null&&r.left<=7}).sort(sortKey);
+  h='<div class="row" style="justify-content:space-between"><h2>This week</h2><div class="row"><button type="button" id="print">Print wall list</button><button type="button" id="ics">Add to calendar (.ics)</button></div></div>';
+  h+=w.length?'<ul class="list">'+w.map(function(r){return '<li class="'+r.status+'"><div><b>'+esc(r.d.name)+'</b><br><span class="st">'+words(r)+'</span> · '+nice(r.due)+'</div><button type="button" data-done="'+r.d.id+'">Done today</button></li>'}).join('')+'</ul>':'<p>Nothing is due in the next 7 days.</p>';
+  var n=rs.filter(function(r){return !r.last});if(n.length)h+='<p class="small">'+n.length+' jobs have no last-done date yet. Set them under All parts.</p>';
+ }else if(tab==='parts'){
+  h='<h2>All parts and intervals</h2><p class="small">Change any interval to match your manual. Leave a box empty to turn that limit off. Where both are set, the earlier date wins.</p><div class="scroll"><table class="parts"><thead><tr><th>Job</th><th>Next due</th><th>Every (days)</th><th>Or after</th><th>Last done</th></tr></thead><tbody>'+rs.map(function(r){var d=r.d,p=state.parts[d.id];return '<tr class="'+r.status+'"><td style="min-width:190px"><b>'+esc(d.name)+'</b></td><td style="min-width:120px"><span class="st">'+words(r)+'</span></td><td data-l="Every (days)"><input type="number" min="1" max="3650" step="1" aria-label="Days for '+esc(d.name)+'" data-int="days" data-id="'+d.id+'" value="'+(p.days==null?'':p.days)+'"></td><td data-l="'+(d.unit?'Or after':'')+'">'+(d.unit?'<div class="row" style="flex-wrap:nowrap"><input type="number" min="1" max="10000000" aria-label="Usage limit for '+esc(d.name)+'" data-int="limit" data-id="'+d.id+'" value="'+(p.limit==null?'':p.limit)+'">'+unitName(d)+'</div>':'')+'</td><td data-l="Last done"><input type="date" min="2000-01-01" max="'+today()+'" aria-label="Last done, '+esc(d.name)+'" data-int="base" data-id="'+d.id+'" value="'+(r.last||'')+'"></td></tr>'}).join('')+'</tbody></table></div><p class="err" id="parterr" role="alert">'+esc(formErr.parts||'')+'</p>';
+ }else if(tab==='log'){var L=state.log.slice().sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:0}),y=today().slice(0,4),tot=0;L.forEach(function(e){if(e.date.slice(0,4)===y&&e.cost)tot+=e.cost});
+  h='<h2>Repair log</h2><p>Spent in '+y+': <b>'+money(Math.round(tot*100)/100)+'</b></p>'+(L.length?'<ul class="list">'+L.map(function(e){var d=PARTS.filter(function(p){return p.id===e.part})[0];return '<li><div><b>'+esc(d.name)+'</b><br>'+nice(e.date)+(e.cost!=null?' · '+money(e.cost):'')+(e.who?' · '+esc(e.who):'')+(e.note?'<br><span class="small">'+esc(e.note)+'</span>':'')+'</div><button type="button" class="quiet" data-del="'+esc(e.id)+'">Delete</button></li>'}).join('')+'</ul>':'<p>No entries yet. Press Done today on any job and it lands here.</p>');
+ }else if(tab==='spares'){
+  h='<h2>Spares on the shelf</h2><ul class="list">'+PARTS.filter(function(d){return d.spare}).map(function(d){var n=state.parts[d.id].spare;return '<li class="'+(n?'':'over')+'"><div><b>'+esc(d.spare)+'</b><br><span class="st">'+(n?n+' in stock':'None left. Order before the next change.')+'</span></div><div class="row"><button type="button" data-sp="'+d.id+'" data-n="-1" aria-label="One less '+esc(d.spare)+'"'+(n?'':' disabled')+'>−</button><button type="button" data-sp="'+d.id+'" data-n="1" aria-label="One more '+esc(d.spare)+'">+</button></div></li>'}).join('')+'</ul>';
+ }else{
+  function g(k,n){var x=s[k];return '<fieldset><legend>Grinder '+n+'</legend><div class="cols"><label>Name<input data-set="'+k+'.name" maxlength="40" value="'+esc(x.name)+'"></label><label>Drinks a day through it<input type="number" data-set="'+k+'.drinks" min="0" max="2000" value="'+x.drinks+'"></label><label>Grams of coffee per drink<input type="number" data-set="'+k+'.grams" min="0" max="40" step="0.1" value="'+x.grams+'"></label></div></fieldset>'}
+  h='<h2>Your numbers</h2><p class="small">Burrlog turns daily drinks into litres and kilos, then into a date. It is an estimate, so a busy season will move it. Count the grams you actually grind, waste included.</p><p class="err" id="seterr" role="alert">'+esc(formErr.setup||'')+'</p>'+g('g1',1)+g('g2',2)+'<fieldset><legend>Cafe and water</legend><div class="cols"><label>Days open a week<input type="number" data-set="openDays" min="1" max="7" step="1" value="'+s.openDays+'"></label><label>Count the filter in<select data-set="filterUnit"><option value="L"'+(s.filterUnit==='L'?' selected':'')+'>litres</option><option value="cups"'+(s.filterUnit==='cups'?' selected':'')+'>cups</option></select></label><label>Litres through the filter per drink<input type="number" data-set="water" min="0" max="2" step="0.01" value="'+s.water+'"></label></div><p class="small">The litres per drink figure is your own setting. It should include flushing and rinsing. If you switch to cups, change the filter limit too.</p></fieldset>';
+  h+='<fieldset><legend>Backup</legend><p class="small">Your records live only in this browser. Export a file now and then.</p><div class="row"><button type="button" id="export">Export backup</button><label class="row" style="margin:0"><span>Import a backup</span><input type="file" id="import" accept="application/json,.json" style="max-width:260px"></label></div><p class="err" id="imperr" role="alert">'+esc(formErr.imp||'')+'</p><div class="row"><button type="button" class="quiet" id="restore">Restore sample data</button><button type="button" class="quiet" id="wipe">Erase everything</button></div></fieldset>';
+ }
+ P.innerHTML=h}
+function renderWall(rs){var t=today();
+ $('wall').innerHTML='<h2 style="font-size:24px">Espresso station maintenance</h2><p>Printed '+nice(t)+'. Initial a box when the job is done, then log it in Burrlog. Your machine\'s manual wins over this sheet.</p><table style="width:100%;border-collapse:collapse"><thead><tr><th>Job</th><th>Every</th><th>Next due</th><th>Done</th><th>Done</th><th>Done</th><th>Done</th></tr></thead><tbody>'+rs.slice().sort(sortKey).map(function(r){var d=r.d,p=state.parts[d.id];return '<tr><td>'+esc(d.name)+(d.tech?' (find a tech)':'')+'</td><td>'+[p.days?(p.days===1?'1 day':p.days+' days'):null,(d.unit&&p.limit)?p.limit+' '+unitName(d):null].filter(Boolean).join(' / ')+'</td><td>'+(r.due?nice(r.due):'not set')+'</td><td class="box"></td><td class="box"></td><td class="box"></td><td class="box"></td></tr>'}).join('')+'</tbody></table>'}
+function render(){var rs=all();
+ if(!sel){var w=rs.slice().sort(function(a,b){return RANK[a.status]-RANK[b.status]||sortKey(a,b)})[0];sel=w.d.zone}
+ $('sampletag').style.display=$('clear').style.display=state.sample?'':'none';
+ renderStage(rs);renderHead(rs);renderDetail(rs);renderPanel(rs);renderWall(rs);showWarn()}
+
+function toast(msg,undo){undoState=undo||null;$('toasttext').textContent=msg;$('undo').style.display=undo?'':'none';$('toast').style.display='flex';clearTimeout(toastTimer);toastTimer=setTimeout(function(){$('toast').style.display='none'},8000)}
+function snapshot(){return JSON.stringify(state)}
+function change(msg,fn){var before=snapshot();fn();save();render();toast(msg,before)}
+function logDone(id,useForm){
+ var d=PARTS.filter(function(p){return p.id===id})[0],date=today(),cost=null,who=state.settings.who,note='',take=!!d.spare&&id!=='tip'&&state.parts[id].spare>0;
+ var fd=$('f-date-'+id);
+ if(fd&&d.zone===sel){var c=$('f-cost-'+id);
+  date=fd.value;who=$('f-who-'+id).value.trim();note=$('f-note-'+id).value.trim();
+  var bad='';if(!parseD(date))bad='Pick a real date between 2000 and today.';else if(date>today())bad='That date is in the future. Log it on the day you do it.';
+  if(c.validity.badInput||(c.value!==''&&!(+c.value>=0&&+c.value<=1000000)))bad='Cost must be a number from 0 to 1,000,000.';else if(c.value!=='')cost=Math.round(+c.value*100)/100;
+  if(bad){formErr={};formErr[id]=bad;render();return}
+  var sp=$('f-spare-'+id);if(sp)take=sp.checked}
+ formErr={};
+ var earlier=lastDone(id)&&date<lastDone(id);
+ change(d.name+': logged'+(earlier?' (a newer entry still counts)':''),function(){state.log.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),part:id,date:date,cost:cost,who:who,note:note,spare:take});if(take)state.parts[id].spare--;state.settings.who=who})}
+function ics(){
+ var t=today(),now=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z',out=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Burrlog//Maintenance//EN','CALSCALE:GREGORIAN'],n=0;
+ function tx(s){return s.replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n')}
+ all().forEach(function(r){if(!r.due||diff(r.last,r.due)<=1)return;var day=r.due<t?t:r.due;n++;
+  out.push('BEGIN:VEVENT','UID:'+r.d.id+'-'+r.due+'@burrlog','DTSTAMP:'+now,'DTSTART;VALUE=DATE:'+day.replace(/-/g,''),'DTEND;VALUE=DATE:'+addDays(day,1).replace(/-/g,''),'SUMMARY:'+tx((r.due<t?'Overdue: ':'')+r.d.name),'DESCRIPTION:'+tx('Due '+r.due+'. Check your machine manual.'),'END:VEVENT')});
+ out.push('END:VCALENDAR');return{text:out.join('\r\n')+'\r\n',count:n}}
+function download(name,type,text){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},2000)}
+document.addEventListener('click',function(ev){
+ var b=ev.target.closest('button');if(!b)return;var x=b.dataset;
+ if(x.zone){sel=x.zone;formErr={};render();if(window.innerWidth<=900)$('detail').scrollIntoView({block:'nearest',behavior:'smooth'})}
+ else if(x.tab){tab=x.tab;formErr={};render()}
+ else if(x.done){logDone(x.done)}
+ else if(x.save){logDone(x.save,true)}
+ else if(x.del){change('Entry deleted',function(){var i=state.log.findIndex(function(e){return e.id===x.del}),e=state.log[i];if(e){if(e.spare)state.parts[e.part].spare++;state.log.splice(i,1)}})}
+ else if(x.sp){var p=state.parts[x.sp];p.spare=Math.max(0,Math.min(999,p.spare+ +x.n));save();render()}
+ else if(b.id==='undo'&&undoState){state=clean(JSON.parse(undoState));save();formErr={};render();toast('Undone')}
+ else if(b.id==='clear'){if(confirm('Remove the sample cafe and start your own log?')){change('Sample data cleared. Start with Setup.',function(){state=blank()});tab='setup';sel='gasket';render()}}
+ else if(b.id==='restore'){if(state.sample||confirm('Replace what is here with sample data?')){sel=null;change('Sample data restored',function(){state=sample()})}}
+ else if(b.id==='wipe'){if(confirm('Erase every record on this device? Export a backup first if you might want it.')){change('Everything erased',function(){state=blank()})}}
+ else if(b.id==='print'){window.print()}
+ else if(b.id==='ics'){var c=ics();if(!c.count){toast('No dated jobs to export yet');return}download('burrlog-maintenance.ics','text/calendar',c.text);toast(c.count+' dates saved. Daily jobs are left out.')}
+ else if(b.id==='export'){download('burrlog-backup-'+today()+'.json','application/json',JSON.stringify(state,null,1));toast('Backup downloaded')}
+});
+document.addEventListener('change',function(ev){
+ var el=ev.target,x=el.dataset;
+ if(el.id==='import'){var f=el.files[0];if(!f)return;if(f.size>3e6){formErr={imp:'That file is too large to be a Burrlog backup.'};render();return}
+  var rd=new FileReader();rd.onload=function(){try{var s=clean(JSON.parse(rd.result));formErr={};sel=null;change('Backup imported',function(){state=s})}catch(e){formErr={imp:'Import stopped, nothing changed. The file is '+(e instanceof SyntaxError?'not readable JSON.':e.message+'.')};render()}};rd.readAsText(f);return}
+ if(x.int){var p=state.parts[x.id],v=el.value;formErr={};
+  if(x.int==='base'){if(v&&(!parseD(v)||v>today())){formErr={parts:'Last done must be a real date from 2000 up to today.'};render();return}
+   var newer=state.log.some(function(e){return e.part===x.id&&(!v||e.date>v)});
+   if(newer){formErr={parts:'The repair log has a newer entry for this job. Delete that entry first.'};render();return}p.base=v||null}
+  else{var max=x.int==='days'?3650:10000000;if(el.validity.badInput||(v!==''&&!(+v>=1&&+v<=max))){formErr={parts:'Use a number from 1 to '+max.toLocaleString('en-US')+', or leave it empty.'};render();return}p[x.int]=v===''?null:(x.int==='days'?Math.round(+v):+v)}
+  save();render()}
+ if(x.set){var k=x.set.split('.'),o=state.settings,key=k[0];if(k[1]){o=o[k[0]];key=k[1]}var val=el.value;formErr={};
+  if(el.type==='number'){var mn=+el.min,mx=+el.max;if(val===''||!(+val>=mn&&+val<=mx)){formErr={setup:'Use a number from '+mn+' to '+mx.toLocaleString('en-US')+'. Nothing was changed.'};render();return}val=+val;if(key==='openDays')val=Math.round(val)}
+  else if(key==='name'){val=val.trim();if(!val){formErr={setup:'Give the grinder a name.'};render();return}}
+  if(key==='filterUnit'&&val!==o[key]){var fp=state.parts.filter;if(fp.limit){var w=state.settings.water||0.12;fp.limit=Math.max(1,Math.round(val==='cups'?fp.limit/w:fp.limit*w))}}
+  o[key]=val;save();
+  /* keep focus while tabbing through the form */
+  var next=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.set:null;render();if(next){var n=document.querySelector('[data-set="'+next+'"]');if(n)n.focus()}}
+});
+document.addEventListener('visibilitychange',function(){if(!document.hidden)render()});
+state=load();render();
+window.__burrlog={calc:calc,rate:rate,all:all,ics:ics,parts:PARTS,get state(){return state},set:function(s){state=clean(s);sel=null;render()}};
+})();
+</script>

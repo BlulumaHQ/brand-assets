@@ -1,183 +1,221 @@
-<style>@import url('https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&display=swap');
-:root{--m:#F0DDB0;--m2:#FAF0D5;--ink:#161A2B;--g:#0A7D3E}
+<style>@import url('https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&family=Saira+Condensed:wght@500;600;800&display=swap');
+@font-face{font-family:"Saira Fallback";src:local("Arial Bold"),local("Arial-BoldMT"),local("Helvetica-Bold"),local("Roboto Bold"),local("Roboto-Bold"),local("Liberation Sans Bold"),local("LiberationSans-Bold");size-adjust:66%;ascent-override:172%;descent-override:67%}
+:root{--black:#0E1018;--ink:#161A2B;--bone:#F2F1EC;--g:#0A7D3E;--gl:#2FC574;--t:"Saira Condensed","Saira Fallback","Arial Narrow","Helvetica Neue Condensed",Impact,sans-serif;--b:"Public Sans","Helvetica Neue",Arial,sans-serif;--x:clamp(18px,3.4vw,56px)}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--m);color:var(--ink);font:400 19px/1.5 "Familjen Grotesk","Trebuchet MS",sans-serif}
-a{color:var(--ink)}
-:focus-visible{outline:3px solid var(--ink);outline-offset:4px;box-shadow:0 0 0 4px #fff}
-.w{max-width:1180px;margin:0 auto;padding:0 20px}
-.strip{background:var(--ink);color:var(--m);text-align:center;font-size:15px;font-weight:600;padding:8px 12px}
-header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:5px 0}
-header .logo{display:block;line-height:0;min-height:44px}
-header .logo svg{height:70px;width:auto;margin-left:-13px}
-header a.open{font-weight:600;min-height:44px;display:flex;align-items:center;white-space:nowrap}
-.card{position:relative;background:var(--m2);border:3px solid var(--ink);border-radius:8px;padding:34px 44px 38px;clip-path:polygon(0 0,calc(100% - 70px) 0,100% 70px,100% 100%,0 100%);border-top-right-radius:0}
-.cut{position:absolute;top:-2px;right:-2px;width:74px;height:74px;background:linear-gradient(45deg,transparent 47.6%,var(--ink) 47.8% 52%,transparent 52.2%)}
-h1{font-size:clamp(34px,6.2vw,76px);line-height:1.02;letter-spacing:-.035em;margin:0 0 14px;max-width:15em;font-weight:700;text-wrap:balance}
-.lead{max-width:36em;margin:0 0 22px;font-size:clamp(17px,2vw,22px)}
-.try{font-weight:600;margin:20px 0 10px;font-size:17px}
-.sizes{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
-.sizes span{font-size:16px;font-weight:600;margin-right:4px}
-button{font:600 17px "Familjen Grotesk","Trebuchet MS",sans-serif;min-height:46px;padding:8px 16px;border:2px solid var(--ink);background:transparent;color:var(--ink);border-radius:30px;cursor:pointer}
-.sizes button[aria-pressed=true]{background:var(--ink);color:var(--m)}
-.play{display:grid;grid-template-columns:1fr auto;gap:30px;align-items:center}
-.holes{display:grid;grid-template-columns:repeat(5,minmax(0,84px));gap:12px}
-.holes.n20{grid-template-columns:repeat(10,minmax(0,54px));gap:8px}
-.holes button{aspect-ratio:1;width:100%;min-height:0;padding:0;border-radius:50%;background:var(--g);border:3px solid var(--g);color:#fff;font-size:18px}
-.holes.n20 button{font-size:14px}
-.holes button.done{background:var(--m);border-color:var(--ink);box-shadow:inset 0 5px 8px rgba(22,26,43,.4);color:transparent}
-.count{text-align:right;line-height:.85;min-width:200px}
-.count b{display:block;font-size:clamp(90px,13vw,170px);letter-spacing:-.06em;font-weight:700}
-.count span{font-weight:600}
-.say{font-weight:700;font-size:22px;margin:16px 0 18px;min-height:1.5em}
-.say.hot{color:#8F1F10}
-.main{display:inline-flex;align-items:center;justify-content:center;background:var(--g);color:#fff;font-weight:700;font-size:21px;min-height:58px;padding:12px 30px;border-radius:4px;text-decoration:none}
-.under{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
-.under small{font-size:16px}
-.tear{height:30px;margin:52px 0 40px;background:radial-gradient(circle,var(--ink) 5px,transparent 6px) 0 50%/24px 14px repeat-x}
-h2{font-size:clamp(30px,4.6vw,56px);line-height:1.05;letter-spacing:-.03em;margin:0 0 24px;max-width:17em}
-.stubs{border-top:3px solid var(--ink)}
-.stub{display:grid;grid-template-columns:170px 1fr 1fr;gap:28px;padding:28px 0;border-bottom:2px dashed var(--ink);align-items:baseline}
-.stub .when{font-weight:600;font-size:17px}
-.stub h3{font-size:clamp(23px,2.6vw,32px);line-height:1.12;margin:0;letter-spacing:-.02em}
-.stub p{margin:0}
-.shots>*{min-width:0}
-.shots{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:56px;align-items:start}
-figure{margin:0}
-figure img{width:100%;height:auto;display:block;border:3px solid var(--ink);border-radius:6px}
-figcaption{padding-top:12px;font-weight:600}
-.rules{list-style:none;padding:0;margin:34px 0 0}
-.rules li{padding:12px 0 12px 38px;border-top:2px solid var(--ink);position:relative}
-.rules li:before{content:"";position:absolute;left:2px;top:17px;width:18px;height:18px;border-radius:50%;background:var(--g)}
-.tbl{width:100%;border-collapse:collapse;text-align:left;font-size:18px}
-.tbl th,.tbl td{padding:16px 14px;border-bottom:2px solid var(--ink);vertical-align:top}
-.tbl thead th{font-size:20px}
-.tbl tr>*:last-child{background:var(--m2)}
-.fine{font-size:16px;margin-top:14px;max-width:46em}
-details{border-bottom:2px dashed var(--ink)}
-summary{cursor:pointer;font-weight:600;font-size:23px;padding:18px 0;min-height:56px;line-height:1.25}
-details p{margin:0 0 20px;max-width:40em}
-.join{display:grid;grid-template-columns:1fr 1fr;gap:40px;background:var(--ink);color:var(--m);padding:44px;border-radius:8px 46px 8px 8px}
-.join h2{margin-bottom:12px}
-.join label{display:block;font-weight:600;margin-bottom:4px}
-.join input[type=email],.join textarea{width:100%;font:400 18px "Familjen Grotesk","Trebuchet MS",sans-serif;min-height:48px;padding:8px 12px;border:2px solid var(--m);border-radius:3px;background:var(--m2);color:var(--ink);margin-bottom:14px}
-.join .check{display:flex;gap:12px;font-weight:400;font-size:16px;margin:0 0 16px}
-.join .check input{width:24px;height:24px;flex:none;accent-color:var(--g)}
-.join button{background:var(--m);color:var(--ink);border-color:var(--m);border-radius:4px;font-size:19px;min-height:52px;padding:8px 26px}
-.join :focus-visible{outline-color:#fff;box-shadow:0 0 0 4px var(--g)}
+main,footer{overflow-x:clip}
+body{margin:0;background:var(--black);color:var(--bone);font:400 18px/1.55 var(--b)}
+a{color:inherit}
+img{display:block;max-width:100%}
+:focus-visible{outline:3px solid var(--gl);outline-offset:4px}
+.bone :focus-visible,.pass :focus-visible{outline-color:var(--g)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+h1,h2,h3{font-family:var(--t);font-weight:800;text-transform:uppercase;margin:0;letter-spacing:-.005em}
+h2{font-size:clamp(46px,7.4vw,116px);line-height:.86;text-wrap:balance}
+.strip{background:var(--bone);color:var(--ink);font:600 17px/1.2 var(--t);padding:9px var(--x)}
+.hero{position:relative;overflow:hidden;min-height:clamp(700px,calc(100svh - 38px),940px);display:grid;grid-template-columns:auto minmax(220px,1fr) minmax(0,500px);column-gap:clamp(24px,3.4vw,60px);align-items:end;padding:0 var(--x) var(--x)}
+.hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:40% 60%}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0E1018cc 0,#0E101880 34%,#0E101800 62%),linear-gradient(0deg,#0E1018d9 0,#0E101800 46%)}
+.go,h1{position:relative}
+.hero>*{z-index:1}.hero>img{z-index:0}.hero:after{z-index:0}
+header{position:absolute;top:0;right:0;left:0;display:flex;justify-content:space-between;align-items:center;gap:26px;padding:20px var(--x)}
+header .logo{display:flex;align-items:center;min-height:44px}
+header .logo svg{width:190px;margin-left:-3px;height:auto}
+header .open{font:600 20px/1 var(--t);min-height:46px;padding:0 18px;display:inline-flex;align-items:center;background:var(--black);color:var(--bone);text-decoration:none;border-radius:3px}
+header .open:hover{background:var(--g)}
+h1{writing-mode:vertical-rl;transform:rotate(180deg);font-size:min(12.6vw,calc((100svh - 150px)/4.75),172px);line-height:.84;white-space:nowrap;margin-left:-.06em}
+.lead{font:600 clamp(23px,2vw,29px)/1.14 var(--t);margin:0 0 22px;max-width:14em}
+.main{display:inline-flex;align-items:center;justify-content:center;background:var(--gl);color:var(--black);font:800 24px/1 var(--t);text-transform:uppercase;min-height:60px;padding:12px 26px;border-radius:3px;text-decoration:none}
+.main:hover{background:var(--bone)}
+.say2{font-size:16px;margin:14px 0 0}
+.pass{position:relative;color:var(--ink);background:var(--bone) url(/a/lastfew/web-paper.webp) center/cover;padding:22px 24px 24px;transform:rotate(-1.3deg);box-shadow:0 2px 0 #c9c7be,0 20px 34px -10px #000c}
+.ptop{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:start}
+.try{font:600 21px/1.15 var(--t);margin:0 0 12px;max-width:13em}
+.sizes{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.sizes span{font:600 18px var(--t);margin-right:4px}
+.sizes button{font:800 21px/1 var(--t);min-width:46px;min-height:44px;border:2px solid var(--ink);background:transparent;color:var(--ink);border-radius:3px;cursor:pointer}
+.sizes button[aria-pressed=true]{background:var(--ink);color:var(--bone)}
+.count{text-align:right;line-height:1}
+.count b{display:block;font:800 158px/.74 var(--t);color:var(--g);padding-top:8px;min-width:.9em}
+.count span{font:600 19px/1 var(--t);display:block;margin-top:16px}
+.holes{display:grid;grid-template-columns:repeat(5,1fr);gap:10px 0;border-top:3px solid var(--ink);margin-top:18px;padding-top:18px;justify-items:center}
+.holes.n20{grid-template-columns:repeat(7,1fr);gap:6px 0}
+.holes button{width:62px;height:62px;padding:0;border-radius:50%;border:2.5px solid var(--ink);background:transparent;color:var(--ink);font:800 25px/1 var(--t);cursor:pointer}
+.holes.n20 button{width:46px;height:46px;font-size:19px}
+.holes button:hover{background:#161A2B1a}
+.holes button.done{color:transparent;border-color:transparent;background:radial-gradient(circle at 58% 66%,#262a38 0,var(--black) 62%);box-shadow:inset 3px 5px 5px #000,0 1px 0 1px #fff}
+.say{font:600 21px/1.2 var(--t);margin:18px 0 0;min-height:1.2em}
+.say.hot{color:#086432;font-weight:800}
+.pains{padding:clamp(70px,9vw,140px) 0 0}
+.pains h2{padding:0 var(--x);margin-bottom:clamp(34px,5vw,70px);max-width:9.4em}
+.band{display:grid;grid-template-columns:29fr 19fr 41fr;gap:0 10px}
+.band figure{margin:0;display:grid;grid-template-rows:subgrid;grid-row:span 2}
+.band img{width:100%;height:clamp(380px,42vw,640px);object-fit:cover}
+.band figcaption{padding:22px 22px 0 var(--x)}
+.band figure+figure figcaption{padding-left:4px}
+.band h3{font-size:clamp(29px,2.7vw,42px);line-height:.95;margin:4px 0 12px;text-wrap:balance}
+.band span{font:600 19px var(--t);color:var(--gl)}
+.band p{margin:0;max-width:25em;font-size:17px}
+.prod{padding:clamp(90px,11vw,170px) var(--x) clamp(70px,8vw,120px)}
+.one{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:0 clamp(24px,5vw,90px);align-items:start}
+.num{font:800 clamp(300px,74vw,1180px)/.72 var(--t);color:var(--gl);margin:0 0 0 -.05em;letter-spacing:-.04em}
+.cap{font:600 clamp(24px,2.3vw,34px)/1.12 var(--t);max-width:17em;margin:clamp(24px,3vw,44px) 0 0}
+.prod figure{margin:0}
+.prod figure img{width:100%;height:auto}
+.prod figcaption{font-size:16px;padding-top:12px;max-width:30em}
+.two{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:0 clamp(24px,6vw,110px);align-items:end;margin-top:clamp(60px,8vw,120px)}
+.two h2{margin-bottom:22px}
+.rules{list-style:none;margin:34px 0 0;padding:0;max-width:44em}
+.rules li{padding:15px 0;border-top:1px solid #f2f1ec59}
+.bone{background:var(--bone);color:var(--ink)}
+.vs{padding:clamp(60px,7vw,110px) var(--x)}
+.vs h2.q{font:600 clamp(24px,2.3vw,34px)/1.1 var(--t);text-transform:none;margin-bottom:26px}
+.vs .g{display:grid;grid-template-columns:1fr 1fr;column-gap:clamp(20px,5vw,90px)}
+.vs .word{font:800 clamp(92px,23.5vw,390px)/.74 var(--t);text-transform:uppercase;letter-spacing:-.02em;margin:0 0 .13em -.03em}
+.vs .r .word{color:var(--g)}
+.vs h3{font-size:clamp(24px,2.2vw,32px);border-top:10px solid var(--ink);padding:16px 0 4px;line-height:1}
+.vs .r h3{border-color:var(--g)}
+.vs .g>div{display:grid;grid-row:span 8;grid-template-rows:subgrid}
+.vs dl{margin:0;grid-row:span 6;display:grid;grid-template-rows:subgrid}
+.vs dt{font-weight:700;margin-top:18px}
+.vs dd{margin:3px 0 0;padding-bottom:18px;border-bottom:1px solid #161a2b4d}
+.vs dd span{display:block}.vs dd span+span{margin-top:8px}
+.fine{font-size:16px;margin:34px 0 0;max-width:50em}
+.faq{padding:clamp(40px,5vw,80px) var(--x) clamp(70px,9vw,140px);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:34px clamp(24px,5vw,90px);align-items:start}
+.faq h2{font-size:clamp(46px,6vw,92px)}
+details{border-top:2px solid var(--ink)}
+details:last-child{border-bottom:2px solid var(--ink)}
+summary{cursor:pointer;font:600 clamp(23px,2vw,28px)/1.15 var(--t);padding:17px 44px 17px 0;min-height:60px;list-style:none;position:relative}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"";position:absolute;right:4px;top:22px;width:20px;height:20px;border-radius:50%;border:3px solid var(--ink)}
+details[open] summary:after{background:var(--g);border-color:var(--g)}
+summary:hover{color:var(--g)}
+details p{margin:0 0 22px;max-width:40em}
+.join{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,520px);gap:40px clamp(24px,6vw,110px);padding:clamp(60px,8vw,120px) var(--x);background:var(--black) url(/a/lastfew/web-hand.webp) 0 100%/auto 540px no-repeat;min-height:900px;isolation:isolate}
+.join:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,var(--black) calc(100% - 540px),#0E101800 calc(100% - 330px)),linear-gradient(90deg,#0E101800 520px,var(--black) 780px);z-index:-1}
+.join h2{margin-bottom:20px}
+.join p{max-width:27em;margin:0}
+.join form{align-self:start}
+.join label{display:block;font-weight:600;margin-bottom:6px}
+.join input[type=email],.join textarea{width:100%;font:400 18px var(--b);min-height:52px;padding:10px 14px;border:0;border-radius:2px;background:var(--bone);color:var(--ink);margin-bottom:18px;display:block}
+.join .check{display:flex;gap:12px;font-weight:400;font-size:16px;margin:0 0 20px}
+.join .check input{width:26px;height:26px;flex:none;accent-color:var(--g);margin:0}
+.join button{border:0;cursor:pointer}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .hp input{height:44px}
-footer{margin-top:60px;overflow:hidden}
-footer .big svg{display:block;width:100%;height:auto}
-footer .row{display:flex;flex-wrap:wrap;gap:8px 28px;padding:18px 0 34px;border-top:3px solid var(--ink);font-size:16px;align-items:center}
-footer .row a{min-height:44px;display:inline-flex;align-items:center}
-@media(min-width:1100px){.holes:not(.n20){grid-template-columns:repeat(5,104px);gap:16px}.holes.n20{grid-template-columns:repeat(10,68px);gap:10px}.count{margin-right:30px}}
+footer{padding-top:clamp(50px,7vw,100px)}
+.fbars{--h:calc((100vw - 2*var(--x))*.2034);position:relative;height:var(--h);background:linear-gradient(var(--g) 0 24.61%,transparent 24.61% 37.69%,var(--g) 37.69% 62.31%,transparent 62.31% 75.39%,var(--g) 75.39%)}
+.fbars svg{position:absolute;left:var(--x);top:0;height:100%;width:auto;display:block}
+.row{display:flex;flex-wrap:wrap;gap:6px 34px;padding:26px var(--x) 40px;font-size:16px;align-items:center}
+.row a{min-height:44px;display:inline-flex;align-items:center;font-weight:600;text-underline-offset:4px}
+@media(max-width:1080px) and (min-width:761px){.hero{grid-template-columns:auto minmax(0,1fr);row-gap:26px;padding-top:90px}.hero h1{grid-row:span 2}.pass{max-width:480px}.band{grid-template-columns:29fr 21fr 34fr}}
 @media(max-width:760px){
 body{font-size:17px}
-header .logo svg{height:57px;margin-left:-10px}
-.w{padding:0 14px}
-.card{padding:18px 16px 22px}
-.cut,.card{--c:44px}
-.card{clip-path:polygon(0 0,calc(100% - 44px) 0,100% 44px,100% 100%,0 100%)}
-.cut{width:48px;height:48px}
-.play{grid-template-columns:1fr;gap:8px}
-.count{order:-1;text-align:left;display:flex;align-items:flex-end;gap:12px;min-width:0}
-.count b{font-size:76px}
-.holes{gap:8px;grid-template-columns:repeat(5,minmax(0,62px))}
-.holes.n20{gap:5px;grid-template-columns:repeat(5,minmax(0,44px))}
-h1{margin-bottom:8px}
-.lead{margin-bottom:12px}
-.under{gap:8px}
-.under small{font-size:14px}
-.try{margin:14px 0 8px}
-.sizes{margin-bottom:8px}
-.say{font-size:18px;margin:10px 0 12px}
+.hero{display:block;min-height:0;padding:0 var(--x) 34px}
+.hero>img{height:470px;object-position:30% 50%}
+.hero:after{background:linear-gradient(180deg,#0E1018a6 0,#0E101800 90px,#0E101800 190px,#0E1018 470px)}
+header{position:relative;justify-content:space-between;padding:12px 0}
+header .logo svg{width:142px}
+h1{writing-mode:horizontal-tb;transform:none;font-size:min(20.6vw,112px);line-height:.83;padding-top:128px;position:relative}
+.lead{margin:18px 0 16px;font-size:23px}
 .main{width:100%}
-.stub{grid-template-columns:1fr;gap:8px;padding:22px 0}
-.shots,.join{grid-template-columns:minmax(0,1fr);gap:30px}
-.join{padding:26px 18px}
-.tbl,.tbl tbody,.tbl tr,.tbl td,.tbl th{display:block}
-.tbl thead{position:absolute;left:-9999px}
-.tbl tbody th{padding:20px 0 6px;border:0;font-size:23px}
-.tbl td{padding:8px 10px;border-bottom:1px solid var(--ink)}
-.tbl td:before{content:attr(data-h);display:block;font-weight:700;font-size:15px}
+.say2{margin:10px 0 26px}
+.pass{padding:18px 16px 20px;transform:rotate(-.8deg)}
+.count b{font-size:124px}
+.sizes span{flex-basis:100%}
+.holes button{width:54px;height:54px}
+.holes.n20{grid-template-columns:repeat(5,1fr)}
+.holes.n20 button{width:46px;height:46px}
+.band{grid-template-columns:1fr;gap:10px}
+.band figure{display:block}
+.band img{height:300px}
+.band figure:nth-child(2) img{height:340px;object-position:50% 8%}
+.band figure:nth-child(3) img{height:360px;object-position:50% 25%}
+.band figcaption,.band figure+figure figcaption{padding:16px var(--x) 34px}
+.one,.two{grid-template-columns:minmax(0,1fr)}
+.num{font-size:104vw;margin-left:-.04em}
+.cap{margin:26px 0 30px}
+.join{background-size:auto 420px;background-position:0 100%;background-repeat:no-repeat;padding-bottom:300px;min-height:0}
+.join:before{background:linear-gradient(180deg,#0E1018 0,#0E1018 calc(100% - 420px),#0E101800 calc(100% - 200px))}
+.two .txt{order:-1;margin-bottom:34px}
+.vs .g{column-gap:16px}
+.vs dd{font-size:16px}
+.faq,.join{grid-template-columns:minmax(0,1fr)}
+.fbars{background-size:100% 100%}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-@media(prefers-reduced-motion:no-preference){.holes button.pop{animation:pop .4s ease-out}@keyframes pop{40%{transform:scale(.82)}}}
+@media(prefers-reduced-motion:no-preference){.holes button.pop{animation:pop .3s ease-out}@keyframes pop{0%{transform:scale(1)}35%{transform:scale(.8)}}}
 </style>
 <div class="strip">Early test. Free to use while we test.</div>
-<div class="w">
-<header><a class="logo" href="/lastfew" aria-label="Lastfew home"><svg role="img" aria-label="Lastfew" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 498 156"><g transform="translate(28 28) scale(1.0)"><path fill="#0A7D3E" d="M10 0H76L100 24V90Q100 100 90 100H10Q0 100 0 90V10Q0 0 10 0ZM12 23a11 11 0 1 0 22 0a11 11 0 1 0 -22 0ZM12 50a11 11 0 1 0 22 0a11 11 0 1 0 -22 0ZM12 77a11 11 0 1 0 22 0a11 11 0 1 0 -22 0ZM39 77a11 11 0 1 0 22 0a11 11 0 1 0 -22 0ZM66 77a11 11 0 1 0 22 0a11 11 0 1 0 -22 0ZM44.5 77a5.5 5.5 0 1 1 11.0 0a5.5 5.5 0 1 1 -11.0 0ZM71.5 77a5.5 5.5 0 1 1 11.0 0a5.5 5.5 0 1 1 -11.0 0Z"/></g><g transform="translate(152.0 107.0)"><path fill="#161A2B" d="M10.25 0Q7.92 -2.67 6.96 -6.04Q6 -9.42 6 -14.92V-66.67H19.5V-16.33Q19.5 -10 20.92 -6.46Q22.33 -2.92 24.67 -0.5V0Z M47.33 1Q40.33 1 35.83 -2.38Q31.33 -5.75 29.17 -11.67Q27 -17.58 27 -25.08Q27 -32.83 29.21 -38.67Q31.42 -44.5 35.92 -47.75Q40.42 -51 47.25 -51Q52.5 -51 55.88 -48.96Q59.25 -46.92 61 -43.5H63V-50H75.5V0H63V-6.5H61Q59.25 -3.33 55.92 -1.17Q52.58 1 47.33 1ZM39.0 -25a12.5 12.5 0 1 0 25.0 0a12.5 12.5 0 1 0 -25.0 0Z M104.5 1.25Q96.17 1.25 91.21 -1.38Q86.25 -4 83.96 -8Q81.67 -12 81.33 -16H94.17Q94.58 -13.83 95.96 -12.04Q97.33 -10.25 99.62 -9.25Q101.92 -8.25 105.17 -8.25Q109.17 -8.25 110.92 -9.62Q112.67 -11 112.67 -13.17Q112.67 -15.17 111.04 -16.54Q109.42 -17.92 105.75 -19.08L99.75 -21.08Q95.42 -22.58 91.75 -24.38Q88.08 -26.17 85.88 -29Q83.67 -31.83 83.67 -36.33Q83.67 -43 88.75 -47.12Q93.83 -51.25 103.17 -51.25Q109.92 -51.25 114.21 -49.17Q118.5 -47.08 120.67 -43.62Q122.83 -40.17 123.17 -36H110.83Q110.42 -39 108.33 -40.62Q106.25 -42.25 102.67 -42.25Q99.42 -42.25 97.79 -41Q96.17 -39.75 96.17 -37.58Q96.17 -35.42 97.92 -34Q99.67 -32.58 103.25 -31.42L109.25 -29.5Q113.58 -28.17 117.21 -26.38Q120.83 -24.58 123 -21.71Q125.17 -18.83 125.17 -14.25Q125.17 -7.25 119.87 -3Q114.58 1.25 104.5 1.25Z M138.67 0Q136.75 -2.25 135.62 -5.42Q134.5 -8.58 134.5 -14.92V-40.5H127.67V-50H134.67V-62.5H147.92V-50H156V-40.5H147.92V-16.33Q147.92 -9.75 149.42 -6.25Q150.92 -2.75 153 -0.5V0Z M166 0V-40.5H159V-50H166V-53Q166 -57.33 167.54 -60.42Q169.08 -63.5 172.71 -65.17Q176.33 -66.83 182.58 -66.83Q185 -66.83 187.33 -66.58V-57.42Q186.08 -57.67 184.42 -57.67Q181.58 -57.67 180.38 -56.46Q179.17 -55.25 179.17 -52.5V-50H187.33V-40.5H179.17V0Z M214.92 1.25Q203.08 1.25 196.88 -5.83Q190.67 -12.92 190.67 -25.08Q190.67 -33.25 193.46 -39.08Q196.25 -44.92 201.62 -48.08Q207 -51.25 214.75 -51.25Q225.92 -51.25 231.87 -44.5Q237.83 -37.75 237.83 -24.67V-21.83H203.83Q204.25 -15.5 207.12 -11.88Q210 -8.25 214.92 -8.25Q218.83 -8.25 221.21 -10.58Q223.58 -12.92 224.33 -16H237.17Q236.42 -11.42 233.83 -7.5Q231.25 -3.58 226.58 -1.17Q221.92 1.25 214.92 1.25ZM203.83 -30.33H224.67Q224.33 -36 221.83 -39.12Q219.33 -42.25 214.67 -42.25Q210.08 -42.25 207.29 -39.29Q204.5 -36.33 203.83 -30.33Z M249.08 0 241.5 -49.92V-50H254L259.92 -10H261.92L268.83 -50H290.33L297.25 -10H299.25L305.17 -50H316.83V-49.92L309.25 0H287.25L280.17 -40.25H278.17L271.08 0Z M154 -50H168V-40.5H154Z"/></g></svg></a><a class="open" href="/lastfew/app">Open the app</a></header>
 <main>
-<section class="card" aria-label="Try a session card">
-<span class="cut" aria-hidden="true"></span>
-<h1>See which clients are on their last few sessions</h1>
-<p class="lead">For independent trainers who sell 5, 10 and 20 session packs.</p>
-<div class="under"><a class="main" href="/lastfew/app">Track your own clients</a><small>No account. Your list stays on your device.</small></div>
-<p class="try">Try the card: tap a hole each time a session is done.</p>
-<div class="sizes" role="group" aria-label="Pack size"><span>Pack of</span><button type="button" data-size="5" aria-pressed="false">5</button><button type="button" data-size="10" aria-pressed="true">10</button><button type="button" data-size="20" aria-pressed="false">20</button></div>
-<div class="play">
+<section class="hero" aria-label="Lastfew">
+<img src="/a/lastfew/web-hero.webp" width="1600" height="952" alt="A garage gym early in the morning, lights still off" fetchpriority="high">
+<header><a class="logo" href="/lastfew" aria-label="Lastfew home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-6.0 -75.6 350.3 82.4" role="img" aria-label="Lastfew"><path fill="#FFFFFF" d="M0 -68.8H16.5V-16.93H35V0H0Z"/><path fill="#FFFFFF" d="M70.3 0 68.2 -12.8H54.4L52.3 0H36.5L49.8 -68.8H73.1L86.4 0ZM61.6 -54.2H60.9L56.5 -26.1H66Z"/><path fill="#FFFFFF" d="M93.3 -1V-13.6Q102.4 -12.9 107.2 -12.9Q110.5 -12.9 112.1 -13.15Q113.7 -13.4 114.4 -14.3Q115.1 -15 115.3 -16.2Q115.5 -17.4 115.5 -19.7Q115.5 -23 115.15 -24.4Q114.8 -25.8 113.6 -26.45Q112.4 -27.1 109.5 -27.6L100.8 -29.2Q95.8 -30 93.9 -34.85Q92 -39.7 92 -48.5Q92 -57.3 94.6 -61.9Q97.2 -66.5 101.6 -68.05Q106 -69.6 112.8 -69.6Q120.4 -69.6 129 -67.8V-55.2Q123.9 -55.9 116.8 -55.9Q113.4 -55.9 111.8 -55.7Q110.2 -55.5 109.4 -54.8Q108.6 -54.2 108.3 -52.9Q108 -51.6 108 -49.1Q108 -46.4 108.25 -45.2Q108.5 -44 109.35 -43.45Q110.2 -42.9 112.2 -42.5L120.4 -41Q123.8 -40.3 126.15 -38.85Q128.5 -37.4 129.9 -33.7Q131.5 -29.5 131.5 -22Q131.5 -12.1 129.05 -7.15Q126.6 -2.2 122.5 -0.7Q118.4 0.8 111.7 0.8Q107 0.8 102 0.3Q97 -0.2 93.3 -1Z"/><path fill="#FFFFFF" d="M148.3 0V-54.7H135.8V-68.8H176.7V-54.7H164.3V0Z"/><path fill="#FFFFFF" d="M182.5 -68.8H216.5V-51.87H199V-42.87H214.5V-25.93H199V0H182.5Z"/><path fill="#FFFFFF" d="M307.3 0 301.4 -44.9H300.7L294.9 0H273L263.9 -68.8H280L284.6 -16.8H285.4L292.1 -68.8H310.6L317.5 -16.8H318.3L322.5 -68.8H338.3L329.1 0Z"/><path fill="#2FC574" d="M225.9 -68.8H258.1Q260.5 -68.8 260.5 -66.4V-54.27Q260.5 -51.87 258.1 -51.87H225.9Q223.5 -51.87 223.5 -54.27V-66.4Q223.5 -68.8 225.9 -68.8Z"/><path fill="#2FC574" d="M225.9 -42.87H258.1Q260.5 -42.87 260.5 -40.47V-28.33Q260.5 -25.93 258.1 -25.93H225.9Q223.5 -25.93 223.5 -28.33V-40.47Q223.5 -42.87 225.9 -42.87Z"/><path fill="#2FC574" d="M225.9 -16.93H258.1Q260.5 -16.93 260.5 -14.53V-2.4Q260.5 0 258.1 0H225.9Q223.5 0 223.5 -2.4V-14.53Q223.5 -16.93 225.9 -16.93Z"/></svg></a><a class="open" href="/lastfew/app">Open the app</a></header>
+<h1>See who<br>is on their<br>last few</h1>
+<div class="go"><p class="lead">For independent trainers who sell 5, 10 and 20 session packs.</p><a class="main" href="/lastfew/app">Track your own clients</a><p class="say2">No account. Your list stays on your device.</p></div>
+<div class="pass" role="group" aria-label="Try a session card">
+<div class="ptop"><div><p class="try">Tap a hole each time a session is done.</p>
+<div class="sizes" role="group" aria-label="Pack size"><span>Pack of</span><button type="button" data-size="5" aria-pressed="false">5</button><button type="button" data-size="10" aria-pressed="true">10</button><button type="button" data-size="20" aria-pressed="false">20</button></div></div>
+<div class="count" aria-hidden="true"><b id="num">3</b><span id="unit">sessions left</span></div></div>
 <div class="holes" id="holes"></div>
-<div class="count" aria-hidden="true"><b id="num">3</b><span id="unit">sessions left</span></div>
-</div>
 <p class="say" id="say" role="status">3 left. Getting close.</p>
-
-</section>
-
-<div class="tear" aria-hidden="true"></div>
-<section>
-<h2>The count lives in your head until someone asks</h2>
-<div class="stubs">
-<div class="stub"><span class="when">After a session</span><h3>Did you write that one down?</h3><p>The next client is already waiting. The tick for this one has to happen in a second or it happens from memory tonight.</p></div>
-<div class="stub"><span class="when">After a late cancel</span><h3>Did that one come off the pack?</h3><p>You counted one and let another go. A month later both look like a gap in the calendar.</p></div>
-<div class="stub"><span class="when">At the end of a pack</span><h3>Who should hear about renewal this week?</h3><p>A card or a spreadsheet tab per client will not line people up for you. You open each one to find out who is nearly done or about to expire.</p></div>
 </div>
 </section>
 
-<div class="tear" aria-hidden="true"></div>
-<section class="shots">
-<figure><img src="/a/lastfew/app-list.webp" width="800" height="1670" alt="Lastfew app with example clients: Priya's pack expires in 6 days and Marcus has 1 session left"><figcaption>People to talk to sit at the top. The names are made-up examples.</figcaption></figure>
-<div>
-<h2>One tap after the session</h2>
+<section class="pains">
+<h2>The count lives in your head until someone asks</h2>
+<div class="band">
+<figure><img src="/a/lastfew/web-strip-1.webp" width="900" height="989" loading="lazy" alt="A squat rack post covered in old scraps of tape"><figcaption><span>After a session</span><h3>Did you write that one down?</h3><p>The next client is already waiting. The tick for this one has to happen in a second or it happens from memory tonight.</p></figcaption></figure>
+<figure><img src="/a/lastfew/web-strip-2.webp" width="900" height="1604" loading="lazy" alt="An empty bench with a towel left on it"><figcaption><span>After a late cancel</span><h3>Did that one come off the pack?</h3><p>You counted one and let another go. A month later both look like a gap in the calendar.</p></figcaption></figure>
+<figure><img src="/a/lastfew/web-strip-3.webp" width="900" height="945" loading="lazy" alt="A trainer sitting on a box, going through a stack of paper cards"><figcaption><span>At the end of a pack</span><h3>Who should hear about renewal this week?</h3><p>A card or a spreadsheet tab per client will not line people up for you. You open each one to find out who is nearly done or about to expire.</p></figcaption></figure>
+</div>
+</section>
+
+<section class="prod">
+<div class="one">
+<div><p class="num" aria-hidden="true">2</p><p class="cap">A client goes to the top with 2 or fewer sessions left, or a pack ending within 14 days.</p></div>
+<figure><img src="/a/lastfew/app-list.webp" width="780" height="2105" loading="lazy" alt="Lastfew app with example clients: Priya's pack expires in 6 days and Marcus has 1 session left"><figcaption>People to talk to sit at the top. The names are made-up examples.</figcaption></figure>
+</div>
+<div class="two">
+<figure><img src="/a/lastfew/app-text.webp" width="716" height="752" loading="lazy" alt="A ready text for an example client listing 8 sessions used, 2 left and the dates"><figcaption>Copy the dates and the count, then paste them into your own text to the client. Lastfew does not send anything.</figcaption></figure>
+<div class="txt"><h2>One tap after the session</h2>
 <p>Punch the card and the number drops. If it was the wrong client, undo the last punch.</p>
 <ul class="rules">
 <li>Late cancels are recorded two ways: counted against the pack, or not counted.</li>
-<li>A client goes to the top with 2 or fewer sessions left, or a pack ending within 14 days.</li>
 <li>Future dates are refused. A second punch on the same day, or one after expiry, asks you first.</li>
 <li>Renew early and nothing is lost. Sessions on the older pack are used first, until it expires.</li>
 <li>Mark a pack paid or still owing, with an amount if you want.</li>
-</ul>
-<figure style="margin-top:30px"><img src="/a/lastfew/app-text.webp" width="672" height="640" alt="A ready text for an example client listing 8 sessions used, 2 left and the dates"><figcaption>Copy the dates and the count, then paste them into your own text to the client. Lastfew does not send anything.</figcaption></figure>
+</ul></div>
 </div>
 </section>
 
-<div class="tear" aria-hidden="true"></div>
-<section>
-<h2>Next to what you use now</h2>
-<table class="tbl">
-<thead><tr><th scope="col"><span class="hp">Question</span></th><th scope="col">Paper punch card</th><th scope="col">Your own spreadsheet</th><th scope="col">Lastfew</th></tr></thead>
-<tbody>
-<tr><th scope="row">Who is nearly out?</th><td data-h="Paper punch card">Look through every card.</td><td data-h="Your own spreadsheet">Works if you build the formulas and sorting.</td><td data-h="Lastfew">Listed first when you open it.</td></tr>
-<tr><th scope="row">Which dates were used?</th><td data-h="Paper punch card">Only if you write them in the holes.</td><td data-h="Your own spreadsheet">One cell per session, typed by you.</td><td data-h="Lastfew">Every punch keeps its date and type.</td></tr>
-<tr><th scope="row">Telling the client</th><td data-h="Paper punch card">Show the card or send a photo.</td><td data-h="Your own spreadsheet">Write the message yourself.</td><td data-h="Lastfew">Copy a ready text and send it your way.</td></tr>
-</tbody>
-</table>
+<div class="bone">
+<section class="vs">
+<h2 class="q">Next to what you use now</h2>
+<div class="g">
+<div><p class="word" aria-hidden="true">Last</p><h3>Paper card or spreadsheet</h3><dl>
+<dt>Who is nearly out?</dt><dd><span>Card: look through every one.</span><span>Spreadsheet: works if you build the formulas and sorting.</span></dd>
+<dt>Which dates were used?</dt><dd><span>Card: only if you write them in the holes.</span><span>Spreadsheet: one cell per session, typed by you.</span></dd>
+<dt>Telling the client</dt><dd><span>Card: show it or send a photo.</span><span>Spreadsheet: write the message yourself.</span></dd></dl></div>
+<div class="r"><p class="word" aria-hidden="true">Few</p><h3>Lastfew</h3><dl>
+<dt>Who is nearly out?</dt><dd>Listed first when you open it.</dd>
+<dt>Which dates were used?</dt><dd>Every punch keeps its date and type.</dd>
+<dt>Telling the client</dt><dd>Copy a ready text and send it your way.</dd></dl></div>
+</div>
 <p class="fine">Coaching and booking apps can also count sessions, usually alongside scheduling, payments or programs, and many charge monthly. Choose one of those if clients need to book or pay online. Lastfew does not do booking, payments, reminders or syncing between devices.</p>
 </section>
-
-<div class="tear" aria-hidden="true"></div>
-<section>
+<section class="faq">
 <h2>Questions trainers would ask</h2>
-<details><summary>Where is my client list kept?</summary><p>In the browser on the device you use. It is not uploaded to us. Clearing the browser or losing the phone loses the list, so download a backup file now and then. You can restore that file on another device.</p></details>
+<div><details><summary>Where is my client list kept?</summary><p>In the browser on the device you use. It is not uploaded to us. Clearing the browser or losing the phone loses the list, so download a backup file now and then. You can restore that file on another device.</p></details>
 <details><summary>Do my clients need an app or a login?</summary><p>No. Only you use Lastfew. When a client asks where they stand, you copy the text and send it from your own phone or email.</p></details>
 <details><summary>Can I add sessions that happened before today?</summary><p>Yes. Pick an earlier date, as long as it is on or after the day the pack started. Dates in the future are not accepted.</p></details>
 <details><summary>Does an expired pack mean the sessions are gone?</summary><p>Lastfew does not decide that. It tells you the date has passed and how many are unused. Rules on expiry and refunds differ by state and province, so follow your client agreement and check your local rules.</p></details>
 <details><summary>What if a client renews before the pack is finished?</summary><p>Add the new pack. The count shows both together and uses the older one first. Once the older pack passes its expiry date, its unused sessions are no longer counted, and the card says so.</p></details>
 <details><summary>What does it cost?</summary><p>It is free to use while we test.</p></details>
-<details><summary>Can I record injuries or weight?</summary><p>No. There is no place for health details, and we ask you not to type them into the name field.</p></details>
+<details><summary>Can I record injuries or weight?</summary><p>No. There is no place for health details, and we ask you not to type them into the name field.</p></details></div>
 </section>
+</div>
 
-<div class="tear" aria-hidden="true"></div>
 <section class="join" id="join">
 <div><h2>Tell us how you count now</h2><p>Leave your email to hear about changes. A line about your paper card, spreadsheet or app helps us decide what to fix first.</p></div>
 <form data-signup data-ok="Thanks. You are on the list.">
@@ -185,15 +223,14 @@ h1{margin-bottom:8px}
 <label for="nt">How do you track packs today? (optional)</label><textarea id="nt" name="note" rows="3"></textarea>
 <label class="check"><input type="checkbox" name="consent" value="1" required><span>I agree to receive email updates about this project from Bluluma Design. I can unsubscribe at any time.</span></label>
 <div class="hp" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>
-<button type="submit">Send me updates</button>
+<button type="submit" class="main">Send me updates</button>
 </form>
 </section>
 </main>
 <footer>
-<div class="big" aria-hidden="true"><svg viewBox="2 -70 316.0 74" aria-hidden="true"><defs><mask id="pm" maskUnits="userSpaceOnUse" x="0" y="-80" width="328.0" height="100"><rect x="0" y="-80" width="328.0" height="100" fill="#fff"/><circle cx="13.0" cy="-25" r="4.6" fill="#000"/><circle cx="35.5" cy="-25" r="4.6" fill="#000"/><circle cx="57.9" cy="-25" r="4.6" fill="#000"/><circle cx="80.4" cy="-25" r="4.6" fill="#000"/><circle cx="102.8" cy="-25" r="4.6" fill="#000"/><circle cx="125.3" cy="-25" r="4.6" fill="#000"/><circle cx="147.8" cy="-25" r="4.6" fill="#000"/><circle cx="170.2" cy="-25" r="4.6" fill="#000"/><circle cx="192.7" cy="-25" r="4.6" fill="#000"/><circle cx="215.2" cy="-25" r="4.6" fill="#000"/><circle cx="237.6" cy="-25" r="4.6" fill="#000"/><circle cx="260.1" cy="-25" r="4.6" fill="#000"/><circle cx="282.5" cy="-25" r="4.6" fill="#000"/><circle cx="305.0" cy="-25" r="4.6" fill="#000"/></mask></defs><path mask="url(#pm)" fill="#161A2B" d="M10.25 0Q7.92 -2.67 6.96 -6.04Q6 -9.42 6 -14.92V-66.67H19.5V-16.33Q19.5 -10 20.92 -6.46Q22.33 -2.92 24.67 -0.5V0Z M47.33 1Q40.33 1 35.83 -2.38Q31.33 -5.75 29.17 -11.67Q27 -17.58 27 -25.08Q27 -32.83 29.21 -38.67Q31.42 -44.5 35.92 -47.75Q40.42 -51 47.25 -51Q52.5 -51 55.88 -48.96Q59.25 -46.92 61 -43.5H63V-50H75.5V0H63V-6.5H61Q59.25 -3.33 55.92 -1.17Q52.58 1 47.33 1ZM39.0 -25a12.5 12.5 0 1 0 25.0 0a12.5 12.5 0 1 0 -25.0 0Z M104.5 1.25Q96.17 1.25 91.21 -1.38Q86.25 -4 83.96 -8Q81.67 -12 81.33 -16H94.17Q94.58 -13.83 95.96 -12.04Q97.33 -10.25 99.62 -9.25Q101.92 -8.25 105.17 -8.25Q109.17 -8.25 110.92 -9.62Q112.67 -11 112.67 -13.17Q112.67 -15.17 111.04 -16.54Q109.42 -17.92 105.75 -19.08L99.75 -21.08Q95.42 -22.58 91.75 -24.38Q88.08 -26.17 85.88 -29Q83.67 -31.83 83.67 -36.33Q83.67 -43 88.75 -47.12Q93.83 -51.25 103.17 -51.25Q109.92 -51.25 114.21 -49.17Q118.5 -47.08 120.67 -43.62Q122.83 -40.17 123.17 -36H110.83Q110.42 -39 108.33 -40.62Q106.25 -42.25 102.67 -42.25Q99.42 -42.25 97.79 -41Q96.17 -39.75 96.17 -37.58Q96.17 -35.42 97.92 -34Q99.67 -32.58 103.25 -31.42L109.25 -29.5Q113.58 -28.17 117.21 -26.38Q120.83 -24.58 123 -21.71Q125.17 -18.83 125.17 -14.25Q125.17 -7.25 119.87 -3Q114.58 1.25 104.5 1.25Z M138.67 0Q136.75 -2.25 135.62 -5.42Q134.5 -8.58 134.5 -14.92V-40.5H127.67V-50H134.67V-62.5H147.92V-50H156V-40.5H147.92V-16.33Q147.92 -9.75 149.42 -6.25Q150.92 -2.75 153 -0.5V0Z M166 0V-40.5H159V-50H166V-53Q166 -57.33 167.54 -60.42Q169.08 -63.5 172.71 -65.17Q176.33 -66.83 182.58 -66.83Q185 -66.83 187.33 -66.58V-57.42Q186.08 -57.67 184.42 -57.67Q181.58 -57.67 180.38 -56.46Q179.17 -55.25 179.17 -52.5V-50H187.33V-40.5H179.17V0Z M214.92 1.25Q203.08 1.25 196.88 -5.83Q190.67 -12.92 190.67 -25.08Q190.67 -33.25 193.46 -39.08Q196.25 -44.92 201.62 -48.08Q207 -51.25 214.75 -51.25Q225.92 -51.25 231.87 -44.5Q237.83 -37.75 237.83 -24.67V-21.83H203.83Q204.25 -15.5 207.12 -11.88Q210 -8.25 214.92 -8.25Q218.83 -8.25 221.21 -10.58Q223.58 -12.92 224.33 -16H237.17Q236.42 -11.42 233.83 -7.5Q231.25 -3.58 226.58 -1.17Q221.92 1.25 214.92 1.25ZM203.83 -30.33H224.67Q224.33 -36 221.83 -39.12Q219.33 -42.25 214.67 -42.25Q210.08 -42.25 207.29 -39.29Q204.5 -36.33 203.83 -30.33Z M249.08 0 241.5 -49.92V-50H254L259.92 -10H261.92L268.83 -50H290.33L297.25 -10H299.25L305.17 -50H316.83V-49.92L309.25 0H287.25L280.17 -40.25H278.17L271.08 0Z M154 -50H168V-40.5H154Z"/></svg></div>
-<div class="row"><a href="/lastfew/app">Open the app</a><a href="#join">Send us a note</a><span>A record-keeping tool for session packs. No fitness or legal advice.</span></div>
+<div class="fbars"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -68.8 338.3 68.8" aria-hidden="true"><path fill="#FFFFFF" d="M0 -68.8H16.5V-16.93H35V0H0Z"/><path fill="#FFFFFF" d="M70.3 0 68.2 -12.8H54.4L52.3 0H36.5L49.8 -68.8H73.1L86.4 0ZM61.6 -54.2H60.9L56.5 -26.1H66Z"/><path fill="#FFFFFF" d="M93.3 -1V-13.6Q102.4 -12.9 107.2 -12.9Q110.5 -12.9 112.1 -13.15Q113.7 -13.4 114.4 -14.3Q115.1 -15 115.3 -16.2Q115.5 -17.4 115.5 -19.7Q115.5 -23 115.15 -24.4Q114.8 -25.8 113.6 -26.45Q112.4 -27.1 109.5 -27.6L100.8 -29.2Q95.8 -30 93.9 -34.85Q92 -39.7 92 -48.5Q92 -57.3 94.6 -61.9Q97.2 -66.5 101.6 -68.05Q106 -69.6 112.8 -69.6Q120.4 -69.6 129 -67.8V-55.2Q123.9 -55.9 116.8 -55.9Q113.4 -55.9 111.8 -55.7Q110.2 -55.5 109.4 -54.8Q108.6 -54.2 108.3 -52.9Q108 -51.6 108 -49.1Q108 -46.4 108.25 -45.2Q108.5 -44 109.35 -43.45Q110.2 -42.9 112.2 -42.5L120.4 -41Q123.8 -40.3 126.15 -38.85Q128.5 -37.4 129.9 -33.7Q131.5 -29.5 131.5 -22Q131.5 -12.1 129.05 -7.15Q126.6 -2.2 122.5 -0.7Q118.4 0.8 111.7 0.8Q107 0.8 102 0.3Q97 -0.2 93.3 -1Z"/><path fill="#FFFFFF" d="M148.3 0V-54.7H135.8V-68.8H176.7V-54.7H164.3V0Z"/><path fill="#FFFFFF" d="M182.5 -68.8H216.5V-51.87H199V-42.87H214.5V-25.93H199V0H182.5Z"/><path fill="#FFFFFF" d="M307.3 0 301.4 -44.9H300.7L294.9 0H273L263.9 -68.8H280L284.6 -16.8H285.4L292.1 -68.8H310.6L317.5 -16.8H318.3L322.5 -68.8H338.3L329.1 0Z"/><path fill="#FFFFFF" d="M225.9 -68.8H258.1Q260.5 -68.8 260.5 -66.4V-54.27Q260.5 -51.87 258.1 -51.87H225.9Q223.5 -51.87 223.5 -54.27V-66.4Q223.5 -68.8 225.9 -68.8Z"/><path fill="#FFFFFF" d="M225.9 -42.87H258.1Q260.5 -42.87 260.5 -40.47V-28.33Q260.5 -25.93 258.1 -25.93H225.9Q223.5 -25.93 223.5 -28.33V-40.47Q223.5 -42.87 225.9 -42.87Z"/><path fill="#FFFFFF" d="M225.9 -16.93H258.1Q260.5 -16.93 260.5 -14.53V-2.4Q260.5 0 258.1 0H225.9Q223.5 0 223.5 -2.4V-14.53Q223.5 -16.93 225.9 -16.93Z"/></svg></div>
+<div class="row"><a href="/lastfew/app">Open the app</a><a href="#join">Send us a note</a><span>Lastfew is an early test by Bluluma Design.</span><span>A record-keeping tool for session packs. No fitness or legal advice.</span></div>
 </footer>
-</div>
 <script>
 (function(){
 var size=10,done=7,box=document.getElementById('holes');

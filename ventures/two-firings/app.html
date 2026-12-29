@@ -1,0 +1,459 @@
+<style>
+:root{--bg:#f6f7f7;--card:#fff;--ink:#171a1c;--mute:#4b5358;--line:#ccd2d5;--accent:#1f4e79;--warn:#8a2f12;--warn-bg:#fdefe8;--note-bg:#eaf1f8;--focus:#b45309}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:16px 16px 130px;overflow-wrap:anywhere}
+h1{font-size:28px;margin:0}h2{font-size:21px;margin:0 0 8px}h3{font-size:17px;margin:0 0 4px}
+p{margin:6px 0}.mute{color:var(--mute);font-size:14px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;min-width:44px;padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer}
+button.pri{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+button.bad{color:var(--warn)}
+button:disabled{opacity:.55;cursor:default}
+input,textarea{min-height:44px;width:100%;min-width:0;padding:8px 10px;border:1px solid #808b91;border-radius:8px;background:#fff}
+input[type=checkbox]{width:24px;height:24px;min-height:24px;margin:0;flex:none}
+input[aria-invalid=true]{border-color:var(--warn);border-width:2px}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+label{display:block;font-weight:600;font-size:14px}
+label.check{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:400;cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
+.warn{background:var(--warn-bg);border-color:#d9a38d}.note{background:var(--note-bg)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end}
+.days{display:flex;flex-wrap:wrap;gap:0 14px}
+.err{color:var(--warn);font-weight:600;font-size:14px;margin:4px 0 0}
+#answer{border:2px solid var(--accent)}
+#headline{font-size:22px;font-weight:700;line-height:1.25;margin:0 0 8px}
+.res,.item{border-top:1px solid var(--line);padding:8px 0}
+.late .status{color:var(--warn);font-weight:700}.status{font-weight:700}
+.load,.day{border-top:1px solid var(--line);padding:6px 0;break-inside:avoid}
+.load ul,.day ul{margin:2px 0;padding-left:20px}
+#undo{position:fixed;left:8px;right:8px;bottom:8px;max-width:640px;margin:0 auto;background:var(--ink);color:#fff;border-radius:10px;padding:8px 12px;display:flex;gap:10px;align-items:center;justify-content:space-between;z-index:5}
+#undo button{color:var(--ink)}
+.hp{position:absolute;left:-9999px}
+.printonly{display:none}
+@media print{
+ body{background:#fff;font-size:9pt;line-height:1.3}
+ .wrap{max-width:none;padding:0}
+ #banners,#editor,#settings,#loadcard,#rules,#datacard,#feedback,#undo,.noprint,header .mute{display:none!important}
+ .printonly{display:block}
+ h1{font-size:15pt}h2{font-size:11pt;margin:4px 0}h3{font-size:9.5pt;margin:0}p{margin:1px 0}.mute{font-size:8pt}
+ #headline{font-size:11pt}
+ .card{border:0;padding:0;margin:6px 0}
+ .res,.day{padding:2px 0;break-inside:avoid}
+ .res h3,.res p{display:inline}.res .make{display:none}.res h3::after{content:": "}
+ #result,#week{column-count:2;column-gap:14px}
+ #headline{column-span:all}
+ #answer h2{display:none}
+ .day ul{padding-left:14px}
+}
+</style>
+<div class="wrap">
+<header>
+ <h1>Two Firings</h1>
+ <p>For a one-kiln potter filling shop orders: when to start throwing, what goes in each kiln load, and which order will be late.</p>
+ <p class="mute">Dates only. No firing temperatures, firing programs or safety advice. It follows one fixed rule (below); it is not the only or the best way to plan, and it cannot promise a delivery.</p>
+</header>
+<div id="banners">
+ <div id="savewarn" class="card warn" role="alert" hidden></div>
+ <div id="sample" class="card note" hidden><p><strong>Sample data.</strong> <span id="sampletext"></span></p><button type="button" id="clearsample">Clear sample data</button></div>
+</div>
+<section id="answer" class="card" aria-live="polite">
+ <h2>Answer</h2>
+ <div id="result"></div>
+ <div class="row noprint"><button type="button" id="print" class="pri">Print week plan</button></div>
+</section>
+<section id="weekcard" class="card">
+ <h2>Week plan</h2>
+ <div class="row noprint"><button type="button" id="prevweek">Earlier week</button><button type="button" id="nextweek">Later week</button></div>
+ <p class="mute noprint">The plan starts from today. As work gets done, update the "Already" numbers on each order (and the dry date for thrown pieces), or it will plan those pieces again.</p>
+ <div id="week"></div>
+ <p class="printonly">Dates only, by one fixed rule. No firing or safety advice. Not a delivery promise.</p>
+</section>
+<section id="editor" class="card">
+ <h2>Orders</h2>
+ <div id="orders"></div>
+ <p><button type="button" id="addorder">Add order</button> <span id="addnote" class="mute"></span></p>
+</section>
+<section id="settings" class="card">
+ <h2>Your workshop</h2>
+ <div id="confirmbox" class="card warn" hidden><p>These are still the example workshop numbers. Nothing is scheduled for your own orders until you change them or confirm them.</p><button type="button" id="confirmset">These are my numbers</button></div>
+ <div id="setform"></div>
+</section>
+<section id="loadcard" class="card">
+ <h2>Kiln loads</h2>
+ <div id="loads"></div>
+</section>
+<section id="rules" class="card">
+ <h2>How it schedules</h2>
+ <p>Orders go by due date, earliest first (same date: list order). It plans forward from today, one day at a time.</p>
+ <p>Throwing, glazing, loading the kiln and packing happen only on your work days. Drying and firing count every day. A kiln can be unloaded on any day and loaded again that day if it is a work day.</p>
+ <p>One kiln does both firings, one load at a time. A load goes in when a full one is waiting, or when all the remaining pieces of the most urgent order for that firing are waiting. If both firings are ready, the more urgent order wins; a tie goes to the glaze firing.</p>
+ <p>Glazed pieces can be loaded from the next day. Packing has no daily limit.</p>
+ <p>Extra for loss rounds up for each order: 10% on 18 pieces means throw 20. The spares are planned through both firings.</p>
+ <p>"Start throwing by" is found by trying each work day in turn as the first throwing day, by this same rule.</p>
+ <p>Not counted: piece size or shelf space (a load is a number of pieces), trimming and handles as separate steps, clay or glaze supply, delivery travel, sick days and holidays.</p>
+</section>
+<section id="datacard" class="card">
+ <h2>Your data</h2>
+ <p>Saved only in this browser on this device. No account. Download a backup if you want to keep it.</p>
+ <div class="row"><button type="button" id="export">Download backup</button><button type="button" id="import">Restore from backup</button><input type="file" id="file" accept=".json,application/json" hidden></div>
+ <p id="iomsg" role="status"></p>
+</section>
+<form id="feedback" class="card" data-signup data-ok="Thanks. We read every note.">
+ <h2>Tell us what is missing</h2>
+ <p><label for="fb-email">Email</label><input id="fb-email" type="email" name="email" required maxlength="120" autocomplete="email"></p>
+ <p><label for="fb-note">Note</label><textarea id="fb-note" name="note" rows="3" maxlength="1000"></textarea></p>
+ <label class="check"><input type="checkbox" name="consent" value="1" required><span>I agree to receive email updates about this project from Bluluma Design. I can unsubscribe at any time.</span></label>
+ <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+ <button type="submit">Send</button>
+</form>
+<div id="undo" hidden><span id="undomsg"></span><button type="button" id="undobtn">Undo</button></div>
+</div>
+<script>
+(function(){
+'use strict';
+var KEY='two-firings.v1',MAXO=12,HORIZON=3650;
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+
+/* dates: whole day numbers */
+function dn(y,m,d){var x=new Date(0);x.setUTCFullYear(y,m,d);return Math.round(x.getTime()/864e5)}
+function iso(n){var x=new Date(n*864e5);return x.getUTCFullYear()+'-'+('0'+(x.getUTCMonth()+1)).slice(-2)+'-'+('0'+x.getUTCDate()).slice(-2)}
+function parseDate(s){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s);if(!m)return null;var y=+m[1];if(y<2000||y>2100)return null;var n=dn(y,m[2]-1,+m[3]);return iso(n)===s?n:null}
+function today(){var d=new Date();return dn(d.getFullYear(),d.getMonth(),d.getDate())}
+var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+function wd(n){return((n+4)%7+7)%7}
+function nice(n){var x=new Date(n*864e5);return WD[wd(n)]+' '+MON[x.getUTCMonth()]+' '+x.getUTCDate()+', '+x.getUTCFullYear()}
+function plural(n,w){return n+' '+w+(n===1?'':'s')}
+
+/* ---------- schedule (test/spec.md) ---------- */
+function prep(o,s,i){
+ var make=Math.floor((o.qty*(100+s.loss)+99)/100),done=Math.min(o.done,make),bisq=Math.min(o.bisqued,make-done),thr=Math.min(o.thrown,make-done-bisq);
+ return{i:i,o:o,due:parseDate(o.due),make:make,done:done,bisq:bisq,thr:thr,left:make-done-bisq-thr};
+}
+function readyFrom(U,s){if(!s.pack)return U;var t=U-1,n=0;while(n<s.pack){t++;if(s.days.indexOf(wd(t))>=0)n++}return t}
+/* list: prepared orders in priority order */
+function simulate(list,s,now,startFrom,log){
+ var free=now,k=s.kfree?parseDate(s.kfree):null;if(k!==null&&k>free)free=k;
+ var work=[0,0,0,0,0,0,0];s.days.forEach(function(d){work[d]=1});
+ var st=list.map(function(p){return{left:p.left,wet:p.thr?[[p.o.dryby?Math.max(now,parseDate(p.o.dryby)):now+s.dry,p.thr]]:[],wetN:p.thr,dry:0,bis:0,fresh:0,gl:0,fin:0,U:null}});
+ var load=null,open=st.length,loads=[],days={};
+ function note(t,kind,i,n){if(!log)return;(days[t]=days[t]||[]).push([kind,list[i].i,n])}
+ function finish(x,p,t){if(x.U===null&&x.fin===p.make){x.U=t;open--}}
+ for(var t=now;t<now+HORIZON&&open>0;t++){
+  if(load&&load.out===t){load.c.forEach(function(c){var x=st[c[0]];if(load.kind==='bisque')x.bis+=c[1];else{x.fin+=c[1];finish(x,list[c[0]],t)}});load=null}
+  st.forEach(function(x,i){
+   x.wet=x.wet.filter(function(w){if(w[0]>t)return true;x.dry+=w[1];x.wetN-=w[1];return false});
+   x.gl+=x.fresh;x.fresh=0;
+   if(t===free){x.bis+=list[i].bisq;x.fin+=list[i].done;finish(x,list[i],t)}
+  });
+  if(!work[wd(t)])continue;
+  if(t>=startFrom){var cap=s.perDay;for(var i=0;i<st.length&&cap;i++){var n=Math.min(cap,st[i].left);if(n){st[i].left-=n;st[i].wet.push([t+s.dry,n]);st[i].wetN+=n;cap-=n;note(t,'throw',i,n)}}}
+  var g=s.gpd;for(var j=0;j<st.length&&g;j++){var m=Math.min(g,st[j].bis);if(m){st[j].bis-=m;st[j].fresh+=m;g-=m;note(t,'glaze',j,m)}}
+  if(t<free||load)continue;
+  var best=null;
+  ['glaze','bisque'].forEach(function(kind){
+   var size=kind==='bisque'?s.bcap:s.gcap,total=0,urgent=null,all=false;
+   st.forEach(function(x,i){
+    var have=kind==='bisque'?x.dry:x.gl;total+=have;
+    /* pieces that have not had this firing; already-done pieces not yet released never need it */
+    var p=list[i],need=kind==='bisque'?x.left+x.wetN+x.dry:p.make-x.fin-(t<free?p.done:0);
+    if(urgent===null&&need>0){urgent=i;all=have===need}
+   });
+   if(!total||!(total>=size||all))return;
+   var room=size,c=[];
+   st.forEach(function(x,i){var have=kind==='bisque'?x.dry:x.gl,n=Math.min(room,have);if(n){c.push([i,n]);room-=n}});
+   if(!best||c[0][0]<best.c[0][0])best={kind:kind,c:c};
+  });
+  if(best){
+   best.c.forEach(function(c){var x=st[c[0]];if(best.kind==='bisque')x.dry-=c[1];else x.gl-=c[1]});
+   best.out=t+(best.kind==='bisque'?s.bdays:s.gdays);load=best;
+   if(log)loads.push({date:t,out:best.out,kind:best.kind,c:best.c.map(function(c){return[list[c[0]].i,c[1]]})});
+  }
+ }
+ return{ready:st.map(function(x){return x.U===null?null:readyFrom(x.U,s)}),loads:loads,days:days};
+}
+function lateOf(p,r){return r===null?null:r-p.due}
+function onTime(p,r){return r!==null&&r<=p.due}
+function latestStart(list,s,now){
+ var base=simulate(list,s,now,now,false),set=[];
+ list.forEach(function(p,i){if(onTime(p,base.ready[i]))set.push(i)});
+ if(!set.some(function(i){return list[i].left>0}))return null;
+ var last=null;
+ for(var S=now;S<now+HORIZON;S++){
+  if(s.days.indexOf(wd(S))<0)continue;
+  var r=simulate(list,s,now,S,false).ready;
+  if(!set.every(function(i){return onTime(list[i],r[i])}))break;
+  last=S;
+ }
+ return last;
+}
+function compute(s,orders,now){
+ var list=orders.map(function(o,i){return prep(o,s,i)}).sort(function(a,b){return a.due-b.due||a.i-b.i});
+ var run=simulate(list,s,now,now,true),res=[];
+ list.forEach(function(p,i){res[p.i]={make:p.make,left:p.left,done:p.done,bisq:p.bisq,thr:p.thr,due:p.due,ready:run.ready[i],late:lateOf(p,run.ready[i]),alone:latestStart([p],s,now),aloneReady:simulate([p],s,now,now,false).ready[0]}});
+ return{orders:res,loads:run.loads,days:run.days,start:latestStart(list,s,now),priority:list.map(function(p){return p.i})};
+}
+
+/* ---------- data ---------- */
+var SF=[['perDay','Pieces you throw per work day',1,500],['dry','Days to dry before bisque',1,60],['bcap','Pieces in one bisque load',1,2000],['bdays','Bisque: days from loading to unloading',1,30],['gpd','Pieces you glaze per work day',1,500],['gcap','Pieces in one glaze load',1,2000],['gdays','Glaze firing: days from loading to unloading',1,30],['pack','Packing work days per order',0,30],['loss','Extra for loss, %',0,50]];
+var OF=[['shop','Shop','text'],['item','Item','text'],['qty','Pieces ordered','num',1,2000],['due','Delivery date','date'],['thrown','Already thrown, not bisqued','opt',0,3000],['dryby','Those are dry on (blank = as if thrown today)','date'],['bisqued','Already bisqued, not glaze fired','opt',0,3000],['done','Already finished (glaze fired)','opt',0,3000]];
+var SAMPLES=[['Juniper Goods (sample)','Mugs',36,32],['Harbor Pantry (sample)','Small bowls',48,44],['Fern and Co (sample)','Planters',20,24]];
+var data,memOnly=false,warnText='',undo=null,drafts={},lastAction=-1e9,seq=0,weekNo=0;
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)+(seq++)}
+function sampleSet(){return{perDay:12,days:[1,2,3,4,5],dry:5,bcap:60,bdays:3,gpd:30,gcap:40,gdays:3,pack:1,loss:10,kfree:'',sample:true}}
+function blankSet(){var s={days:[],kfree:'',sample:false};SF.forEach(function(f){s[f[0]]=null});return s}
+function sampleOrder(n){var x=SAMPLES[n];return{id:'sample'+n,shop:x[0],item:x[1],qty:x[2],due:iso(today()+x[3]),thrown:0,dryby:'',bisqued:0,done:0,sample:n}}
+function fresh(){return{app:'two-firings',version:1,set:sampleSet(),orders:[sampleOrder(0),sampleOrder(1),sampleOrder(2)]}}
+function isInt(v,a,b){return Number.isInteger(v)&&v>=a&&v<=b}
+function keys(o,want){return!!o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).sort().join()===want.split(',').sort().join()}
+function valid(d){
+ if(!keys(d,'app,version,set,orders')||d.app!=='two-firings'||d.version!==1||!Array.isArray(d.orders)||d.orders.length>MAXO+3)return false;
+ var s=d.set;
+ if(!keys(s,'days,kfree,sample,'+SF.map(function(f){return f[0]}).join()))return false;
+ if(!SF.every(function(f){return s[f[0]]===null||isInt(s[f[0]],f[2],f[3])}))return false;
+ if(!Array.isArray(s.days)||!s.days.every(function(x,i){return isInt(x,0,6)&&(i===0||x>s.days[i-1])}))return false;
+ if(typeof s.sample!=='boolean'||!(s.kfree===''||(typeof s.kfree==='string'&&parseDate(s.kfree)!==null)))return false;
+ var seen={},own=0;
+ var ok=d.orders.every(function(o){
+  var smp=o&&o.sample!==undefined;
+  if(!keys(o,'id,shop,item,qty,due,thrown,dryby,bisqued,done'+(smp?',sample':''))||(smp&&!isInt(o.sample,0,2)))return false;
+  if(typeof o.id!=='string'||!/^[a-z0-9]{1,40}$/.test(o.id)||seen[o.id])return false;seen[o.id]=1;if(!smp)own++;
+  if(typeof o.shop!=='string'||!o.shop.trim()||o.shop.length>60||typeof o.item!=='string'||o.item.length>60)return false;
+  if(!(o.qty===null||isInt(o.qty,1,2000))||!(o.due===''||(typeof o.due==='string'&&parseDate(o.due)!==null)))return false;
+  if(!(o.dryby===''||(typeof o.dryby==='string'&&parseDate(o.dryby)!==null)))return false;
+  return isInt(o.thrown,0,3000)&&isInt(o.bisqued,0,3000)&&isInt(o.done,0,3000);
+ });
+ return ok&&own<=MAXO;
+}
+function refreshSample(d){d.orders.forEach(function(o,i){if(o.sample!==undefined)d.orders[i]=sampleOrder(o.sample)});return d}
+function load(){
+ var raw=null;
+ try{raw=localStorage.getItem(KEY)}catch(e){memOnly=true;warnText='This browser is blocking storage, so what you type will be lost when you close the page. Download a backup before you leave.';data=data||fresh();return}
+ if(raw===null){data=fresh();return}
+ var d=null;try{d=JSON.parse(raw)}catch(e){}
+ if(d&&valid(d)){data=refreshSample(d);return}
+ try{localStorage.setItem(KEY+'.unreadable',raw)}catch(e){}
+ warnText='The saved data in this browser could not be read. A copy was set aside and you are seeing the sample.';
+ data=fresh();
+}
+function save(){
+ try{localStorage.setItem(KEY,JSON.stringify(data));if(memOnly){memOnly=false;warnText=''}}
+ catch(e){memOnly=true;warnText='NOT SAVED. This browser would not store your change (storage full or blocked). Download a backup now.'}
+}
+/* every change starts from what is on disk, so an old tab cannot overwrite a newer one */
+function mutate(fn){if(!memOnly)load();if(fn(data)===false)return false;save();return true}
+function order(d,id){return d.orders.filter(function(o){return o.id===id})[0]}
+function ownOrders(d){return d.orders.filter(function(o){return o.sample===undefined})}
+function dropImportUndo(){if(undo&&undo.kind==='import')undo=null}
+function mine(o){if(o.sample!==undefined){o.shop=o.shop.replace(/ \(sample\)$/,'');delete o.sample}}
+/* which orders are scheduled, and why not */
+function plan(d){
+ var own=ownOrders(d).length>0,s=d.set;
+ if(own&&s.sample)return{why:'Check your workshop numbers below, then change them or press "These are my numbers".'};
+ if(!s.days.length||SF.some(function(f){return s[f[0]]===null}))return{why:'Fill in every number under "Your workshop" and tick at least one work day.'};
+ var pool=own?ownOrders(d):d.orders,t=today();
+ var far=pool.filter(function(o){return o.due&&parseDate(o.due)>t+1100})[0];
+ if(far)return{why:'"'+far.shop+'" has a delivery date more than three years away. Change that date.'};
+ var ready=pool.filter(function(o){return o.qty!==null&&o.due!==''});
+ if(!ready.length)return{why:pool.length?'Give an order a number of pieces and a delivery date.':'No orders yet. Press "Add order".'};
+ return{list:ready,skipped:pool.filter(function(o){return ready.indexOf(o)<0})};
+}
+
+/* ---------- rendering ---------- */
+function label(list,i){
+ var o=list[i],key=(o.shop+'|'+o.item).toLowerCase(),same=list.filter(function(x){return(x.shop+'|'+x.item).toLowerCase()===key}).length>1;
+ return o.shop+(o.item?', '+o.item:'')+(same?' (#'+(i+1)+')':'');
+}
+function statusText(r){
+ if(r.ready===null)return'Not finished within 10 years';
+ if(r.late>0)return'Late by '+plural(r.late,'day');
+ return r.late===0?'On time, ready on the delivery day':'On time, '+plural(-r.late,'day')+' early';
+}
+function aloneText(r,now){
+ if(!r.left)return'Nothing left to throw.';
+ if(r.alone!==null)return'With only this order in the workshop, start throwing by '+nice(r.alone)+'.';
+ return r.aloneReady===null?'Even on its own it is not finished within 10 years.':'Even on its own, starting today, it is '+plural(r.aloneReady-r.due,'day')+' late.';
+}
+function headline(list,R,now){
+ var late=[],left=false;
+ R.priority.forEach(function(i){var r=R.orders[i];if(r.ready===null||r.late>0)late.push(label(list,i)+(r.ready===null?' (not within 10 years)':' by '+plural(r.late,'day')));else if(r.left)left=true});
+ var n=list.length,start=R.start===null?'':'start throwing no later than '+nice(R.start)+(R.start===now?' (today)':'');
+ if(!late.length)return(n===1?'This order is on time.':'All '+n+' orders are on time.')+(start?' To keep it that way, '+start+'.':' Nothing is left to throw.');
+ var h=late.length+' of '+plural(n,'order')+' will be late: '+late.join('; ')+'.';
+ if(start)h+=' For the rest to stay on time, '+start+'.';
+ return h;
+}
+function renderResult(){
+ var P=plan(data),now=today(),bad=Object.keys(drafts).length>0;
+ $('result').style.minHeight='';
+ var stop=bad?'Fix the marked field to see a schedule.':P.why||null;
+ $('print').disabled=!!stop;$('prevweek').disabled=$('nextweek').disabled=!!stop;
+ if(stop){$('result').innerHTML='<p id="headline">'+esc(stop)+'</p>';$('week').innerHTML=$('loads').innerHTML='<p>No schedule to show yet.</p>';return}
+ var list=P.list,R=compute(data.set,list,now),h='<p id="headline">'+esc(headline(list,R,now))+'</p>';
+ h+='<p class="mute">Planned from '+nice(now)+', in delivery date order.</p>';
+ if(P.skipped.length)h+='<p class="err">Not scheduled (needs pieces and a delivery date): '+esc(P.skipped.map(function(o){return o.shop}).join('; '))+'.</p>';
+ R.priority.forEach(function(i){
+  var r=R.orders[i],o=list[i];
+  h+='<div class="res'+(r.ready===null||r.late>0?' late':'')+'" data-id="'+o.id+'"><h3>'+esc(label(list,i))+'</h3><p><span class="status">'+esc(statusText(r))+'</span>. <span class="dates">'+esc('Due '+nice(r.due)+(r.ready===null?'':'; ready '+nice(r.ready))+'.')+'</span></p>';
+  h+='<p class="mute make">'+esc(o.qty+' ordered, '+r.make+' planned with spares, '+r.left+' still to throw.')+(r.done+r.bisq+r.thr<o.done+o.bisqued+o.thrown?' You entered more finished or started pieces than are planned; the extra is ignored.':'')+(r.due<now?' The delivery date has passed.':'')+'</p><p class="alone noprint">'+esc(aloneText(r,now))+'</p></div>';
+ });
+ $('result').innerHTML=h;
+ renderWeek(list,R,now);
+ var L=R.loads.map(function(l,k){return'<div class="load"><strong>Load '+(k+1)+': '+(l.kind==='bisque'?'Bisque':'Glaze')+'</strong>, '+nice(l.date)+', unload '+nice(l.out)+' ('+plural(l.c.reduce(function(a,c){return a+c[1]},0),'piece')+')<ul>'+l.c.map(function(c){return'<li>'+esc(label(list,c[0]))+': '+c[1]+'</li>'}).join('')+'</ul></div>'});
+ $('loads').innerHTML=L.length?L.slice(0,100).join('')+(L.length>100?'<p>First 100 of '+L.length+' loads shown.</p>':''):'<p>No more kiln loads are needed.</p>';
+}
+function renderWeek(list,R,now){
+ var from=now+7*weekNo,h='<p><strong>'+esc(nice(from)+' to '+nice(from+6))+'</strong></p>';
+ for(var t=from;t<from+7;t++){
+  var it=[];
+  R.loads.forEach(function(l,k){if(l.out===t)it.push('Unload load '+(k+1)+' ('+l.kind+')')});
+  var tasks={throw:[],glaze:[]};
+  (R.days[t]||[]).forEach(function(x){tasks[x[0]].push(x[2]+' for '+label(list,x[1]))});
+  if(tasks.throw.length)it.push('Throw '+tasks.throw.join('; '));
+  if(tasks.glaze.length)it.push('Glaze '+tasks.glaze.join('; '));
+  R.loads.forEach(function(l,k){if(l.date===t)it.push('Load '+(k+1)+' ('+l.kind+'): '+l.c.map(function(c){return c[1]+' for '+label(list,c[0])}).join('; '))});
+  R.orders.forEach(function(r,i){if(r.ready===t)it.push('Packed and ready: '+label(list,i));if(r.due===t)it.push('Delivery date: '+label(list,i))});
+  if(!it.length)it.push(data.set.days.indexOf(wd(t))<0?'Not a work day':'Nothing scheduled');
+  h+='<div class="day"><h3>'+nice(t)+'</h3><ul>'+it.map(function(x){return'<li>'+esc(x)+'</li>'}).join('')+'</ul></div>';
+ }
+ $('week').innerHTML=h;$('prevweek').disabled=weekNo===0;$('nextweek').disabled=weekNo>=103;
+}
+function val(obj,f){var v=obj[f];return v===null?'':String(v)}
+function input(oid,f,title,type,v){
+ var id='f-'+(oid||'set')+'-'+f,k=(oid||'')+'.'+f,bad=drafts[k];
+ return'<div><label for="'+id+'">'+esc(title)+'</label><input id="'+id+'" type="'+(type==='date'?'date':'text')+'" inputmode="'+(type==='text'?'text':'numeric')+'" data-o="'+(oid||'')+'" data-f="'+f+'"'+(type==='date'?' min="2000-01-01" max="2100-12-31"':' maxlength="'+(type==='text'?60:8)+'"')+' value="'+esc(bad?bad.raw:v)+'"'+(bad?' aria-invalid="true"':'')+' autocomplete="off"><p class="err" id="'+id+'-e">'+(bad?esc(bad.err+' Not saved.'):'')+'</p></div>';
+}
+function renderForms(){
+ $('orders').innerHTML=data.orders.map(function(o){
+  return'<div class="item" data-id="'+o.id+'"><p class="mute tag"></p><div class="grid">'+OF.map(function(f){return input(o.id,f[0],f[1],f[2],val(o,f[0]))}).join('')+'</div><button type="button" class="bad" data-del="'+o.id+'">Delete order</button></div>';
+ }).join('')||'<p>No orders yet.</p>';
+ var s=data.set;
+ $('setform').innerHTML='<p><strong>Work days</strong></p><div class="days">'+[1,2,3,4,5,6,0].map(function(d){return'<label class="check"><input type="checkbox" data-day="'+d+'"'+(s.days.indexOf(d)>=0?' checked':'')+'> '+WD[d]+'</label>'}).join('')+'</div><div class="grid">'+SF.map(function(f){return input('',f[0],f[1],'num',val(s,f[0]))}).join('')+input('','kfree','Kiln free from (blank = today)','date',s.kfree)+'</div><p class="mute">If something is firing now, set the date it comes out and count those pieces as done for that firing. Pieces you enter as already bisqued or finished are used from that date.</p>';
+}
+function renderChrome(){
+ var own=ownOrders(data).length,smp=data.orders.length-own;
+ $('sample').hidden=!(smp||data.set.sample);
+ $('sampletext').textContent=smp?(own?'Example orders are not counted now that you have your own.':'Made-up orders and workshop numbers so you can look around.'):'The workshop numbers are still examples.';
+ data.orders.forEach(function(o){var el=document.querySelector('.item[data-id="'+o.id+'"] .tag');if(el)el.textContent=o.sample===undefined?'':own?'Example order, not counted':'Example order';var i=$('f-'+o.id+'-shop');if(i&&i!==document.activeElement&&!drafts[o.id+'.shop'])i.value=o.shop});
+ $('confirmbox').hidden=!(own&&data.set.sample);
+ $('savewarn').hidden=!warnText;$('savewarn').textContent=warnText;
+ $('addorder').disabled=own>=MAXO;$('addnote').textContent=own>=MAXO?'12 orders is the most.':'';
+ $('undo').hidden=!undo;if(undo)$('undomsg').textContent=undo.msg;
+}
+function refresh(){renderChrome();renderResult()}
+function render(){
+ Object.keys(drafts).forEach(function(k){var o=k.split('.')[0];if(o&&!order(data,o))delete drafts[k]});
+ painting=true;renderForms();painting=false;refresh();
+}
+
+/* ---------- events ---------- */
+var painting=false,down=false,pending=false;
+/* wait until a press that caused a field to be left has been delivered, so the page does not move under it */
+function later(){if(down)pending=true;else refresh()}
+document.addEventListener('pointerdown',function(){down=true},true);
+function up(){down=false;setTimeout(function(){if(pending){pending=false;refresh()}},0)}
+document.addEventListener('pointerup',up,true);document.addEventListener('pointercancel',up,true);
+function parseField(oid,f,raw){
+ var s=String(raw).trim();
+ if(f==='shop')return!s?{err:'Type a shop name.'}:s.length>60?{err:'Keep it under 60 characters.'}:{v:s};
+ if(f==='item')return s.length>60?{err:'Keep it under 60 characters.'}:{v:s};
+ if(f==='due'||f==='kfree'||f==='dryby'){
+  if(!s)return{v:''};var n=parseDate(s),t=today();
+  if(n===null)return{err:'Enter a real date with a year from 2000 to 2100.'};
+  if(f==='due'&&n<t)return{err:'That date has passed. Enter today or later.'};
+  if(n>t+730)return{err:'Enter a date within the next two years.'};
+  return{v:s};
+ }
+ var d=(oid?OF:SF).filter(function(x){return x[0]===f})[0],lo=oid?d[3]:d[2],hi=oid?d[4]:d[3];
+ if(!s){if(!oid||f==='qty')return{v:null};return{v:0}}
+ if(!/^\d{1,6}$/.test(s)||+s<lo||+s>hi)return{err:'Enter a whole number from '+lo+' to '+hi+'.'};
+ return{v:+s};
+}
+document.addEventListener('input',function(e){
+ var el=e.target;if(!el.dataset||!el.dataset.f)return;
+ el.dataset.dirty='1';
+ var res=parseField(el.dataset.o,el.dataset.f,el.value),msg=$(el.id+'-e'),key=el.dataset.o+'.'+el.dataset.f;
+ if(res.err){drafts[key]={raw:el.value,err:res.err};el.setAttribute('aria-invalid','true');msg.textContent=res.err+' Not saved.'}
+ else{delete drafts[key];el.removeAttribute('aria-invalid');msg.textContent=''}
+ /* the old answer is no longer about what is on screen */
+ var r=$('result');r.style.minHeight=r.offsetHeight+'px';
+ r.innerHTML='<p id="headline">'+(res.err?'Fix the marked field to see a schedule.':'Press Enter or leave the field to update the schedule.')+'</p>';
+ $('week').innerHTML=$('loads').innerHTML='<p>Updating after you finish typing.</p>';$('print').disabled=true;
+});
+function commit(el){
+ if(painting||!el.dataset||!el.dataset.f||!el.dataset.dirty)return;
+ delete el.dataset.dirty;
+ var oid=el.dataset.o,f=el.dataset.f,res=parseField(oid,f,el.value);
+ if(res.err){later();return}
+ var gone=false;
+ mutate(function(d){
+  var o=oid?order(d,oid):d.set;if(!o){gone=true;return false}
+  if(oid)mine(o);else o.sample=false;
+  o[f]=res.v;dropImportUndo();
+ });
+ if(gone){warnText='That order was removed in another tab, so the change was not kept.';drafts={};render();return}
+ weekNo=0;later();
+}
+document.addEventListener('focusout',function(e){commit(e.target)});
+document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.f)commit(e.target)});
+document.addEventListener('change',function(e){
+ var el=e.target;
+ if(el.dataset&&el.dataset.day!==undefined){var n=+el.dataset.day,on=el.checked;mutate(function(d){var a=d.set.days.filter(function(x){return x!==n});if(on)a.push(n);d.set.days=a.sort();d.set.sample=false;dropImportUndo()});weekNo=0;later()}
+ else if(el.id==='file'){doImport(el.files[0]);el.value=''}
+});
+function guard(){var n=Date.now();if(Math.abs(n-lastAction)<350)return false;lastAction=n;return true}
+function freeName(d){var used=d.orders.map(function(o){return o.shop.toLowerCase()});if(undo&&undo.items)undo.items.forEach(function(x){used.push(x.o.shop.toLowerCase())});var n=ownOrders(d).length+1;while(used.indexOf('shop '+n)>=0)n++;return'Shop '+n}
+document.addEventListener('click',function(e){
+ var b=e.target.closest('button');if(!b||b.disabled||b.type==='submit')return;
+ if(b.id==='prevweek'){weekNo=Math.max(0,weekNo-1);renderResult();return}
+ if(b.id==='nextweek'){weekNo=Math.min(103,weekNo+1);renderResult();return}
+ if(b.id==='print'){window.print();return}
+ if(b.id==='import'){$('file').click();return}
+ if(b.id==='export'){var blob=new Blob([JSON.stringify(data,null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='two-firings-backup-'+iso(today())+'.json';document.body.appendChild(a);a.click();a.remove();$('iomsg').textContent='Backup downloaded.';return}
+ if(!guard())return;
+ if(b.id==='addorder'){var id=uid();mutate(function(d){if(ownOrders(d).length>=MAXO)return false;d.orders.push({id:id,shop:freeName(d),item:'',qty:null,due:'',thrown:0,dryby:'',bisqued:0,done:0});dropImportUndo()});weekNo=0;render();var i=$('f-'+id+'-shop');if(i){i.focus();i.select()}}
+ else if(b.dataset.del){var oid=b.dataset.del;mutate(function(d){var i=d.orders.map(function(o){return o.id}).indexOf(oid);if(i<0)return false;var o=d.orders.splice(i,1)[0];undo={kind:'orders',items:[{o:o,i:i}],msg:'Deleted the order for "'+o.shop+'".'}});drafts={};weekNo=0;render()}
+ else if(b.id==='clearsample'){mutate(function(d){var gone=[],set=null;d.orders.forEach(function(o,i){if(o.sample!==undefined)gone.push({o:o,i:i})});d.orders=ownOrders(d);if(d.set.sample){set=d.set;d.set=blankSet()}if(!gone.length&&!set)return false;undo={kind:'orders',items:gone,set:set,msg:set?'Cleared the example orders and workshop numbers.':'Cleared the example orders. Your workshop numbers were kept.'}});drafts={};weekNo=0;render()}
+ else if(b.id==='confirmset'){mutate(function(d){d.set.sample=false;dropImportUndo()});refresh()}
+ else if(b.id==='undobtn')doUndo();
+});
+function doUndo(){
+ var U=undo;if(!U)return;undo=null;var problem='';
+ mutate(function(d){
+  if(U.kind==='import'){d.set=U.before.set;d.orders=U.before.orders;return}
+  U.items.forEach(function(it){
+   if(order(d,it.o.id))return;
+   if(it.o.sample===undefined&&ownOrders(d).length>=MAXO){problem='There is no room: 12 orders is the most.';return}
+   d.orders.splice(Math.min(it.i,d.orders.length),0,it.o.sample!==undefined?sampleOrder(it.o.sample):it.o);
+  });
+  /* settings come back only if nothing was typed into the cleared ones */
+  if(U.set&&JSON.stringify(d.set)===JSON.stringify(blankSet()))d.set=U.set;
+ });
+ drafts={};weekNo=0;render();
+ if(problem)$('iomsg').textContent=problem;
+}
+function doImport(file){
+ if(!file)return;var m=$('iomsg');
+ var no=function(){m.textContent='That file is not a complete Two Firings backup. Nothing was changed.'};
+ if(file.size>200000){no();return}
+ file.text().then(function(t){
+  var d=null;try{d=JSON.parse(t)}catch(e){}
+  if(!d||!valid(d)){no();return}
+  mutate(function(){undo={kind:'import',before:JSON.parse(JSON.stringify(data)),msg:'Backup restored.'};data=refreshSample(d)});
+  drafts={};weekNo=0;render();m.textContent='Backup restored.';
+ },no);
+}
+window.addEventListener('storage',function(e){if(e.key===KEY||e.key===null){if(undo&&undo.kind==='import')undo=null;memOnly=false;load();drafts={};render()}});
+var day=today();
+function tick(){if(today()!==day){day=today();weekNo=0;if(!memOnly)load();else refreshSample(data);if(document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.dirty)refresh();else render()}}
+setInterval(tick,20000);document.addEventListener('visibilitychange',tick);window.addEventListener('focus',tick);
+window.TF={compute:function(s,orders,now){var R=compute(s,orders,parseDate(now));var D=function(n){return n===null?null:iso(n)};
+ return{start:D(R.start),orders:R.orders.map(function(r){return{make:r.make,left:r.left,ready:D(r.ready),late:r.late,alone:D(r.alone),aloneReady:D(r.aloneReady)}}),
+ loads:R.loads.map(function(l){return{date:iso(l.date),out:iso(l.out),kind:l.kind,c:l.c}}),
+ days:Object.keys(R.days).sort(function(a,b){return a-b}).map(function(t){return[iso(+t),R.days[t]]})}},data:function(){return data},tick:tick};
+load();render();
+})();
+</script>

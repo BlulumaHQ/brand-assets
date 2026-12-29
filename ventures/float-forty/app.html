@@ -1,0 +1,490 @@
+<style>
+:root{--bg:#f6f7f7;--card:#fff;--ink:#171a1c;--mute:#4b5358;--line:#ccd2d5;--accent:#1f4e79;--warn:#8a2f12;--warn-bg:#fdefe8;--note-bg:#eaf1f8;--focus:#b45309}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:16px 16px 120px;overflow-wrap:anywhere}
+h1{font-size:28px;margin:0}h2{font-size:21px;margin:0 0 8px}h3{font-size:17px;margin:14px 0 6px}
+p{margin:6px 0}.mute{color:var(--mute);font-size:14px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;min-width:44px;padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer;max-width:100%;overflow-wrap:anywhere}
+button.pri{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+button.bad{color:var(--warn)}
+button:disabled{opacity:.55;cursor:default}
+input,select,textarea{min-height:44px;width:100%;min-width:0;padding:8px 10px;border:1px solid #808b91;border-radius:8px;background:#fff}
+input[type=checkbox],input[type=radio]{width:24px;height:24px;min-height:24px;margin:0;flex:none}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+label{display:block;font-weight:600;font-size:14px}
+label.check{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:400;cursor:pointer}
+summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+.row>.grow{flex:1 1 160px;min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
+.warn{background:var(--warn-bg);border-color:#d9a38d}.note{background:var(--note-bg)}
+.err{color:var(--warn);font-weight:600;font-size:14px;margin:4px 0 0}
+#items{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:8px}
+#items button{min-height:64px;padding:6px;line-height:1.25}
+#items small{display:block;color:var(--mute)}
+#quick{margin:8px 0}
+#running{position:sticky;bottom:0;background:var(--ink);color:#fff;border-radius:8px;padding:10px 12px;margin-top:8px;font-weight:700;display:flex;justify-content:space-between;gap:8px;z-index:3}
+.line{display:flex;gap:8px;align-items:center;border-top:1px solid var(--line);padding:6px 0}
+.line>span{flex:1;min-width:0}
+.big{font-size:26px;font-weight:700;margin:6px 0}
+dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;margin:8px 0}
+dt{color:var(--mute)}dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.status{font-size:20px;font-weight:700}
+.denoms{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px}
+ul{margin:4px 0;padding-left:20px}
+.shift{border-top:2px solid var(--ink);margin-top:14px;padding-top:4px}
+#undo{position:fixed;left:8px;right:8px;bottom:8px;max-width:640px;margin:0 auto;background:var(--ink);color:#fff;border-radius:10px;padding:8px 12px;display:flex;gap:10px;align-items:center;justify-content:space-between;z-index:5}
+#undo button{color:var(--ink)}
+.hp{position:absolute;left:-9999px}
+@media print{
+ body{background:#fff;font-size:10pt}
+ .wrap{max-width:none;padding:0}
+ .wrap>*:not(header):not(#reports),header p,#reports .noprint,.noprint{display:none!important}
+ .card{border:0;padding:0}
+}
+</style>
+<div class="wrap">
+<header>
+ <h1>Float Forty</h1>
+ <p>For parent volunteers on a snack stand shift with one cash box: tap the items, see the change, count the box at handover.</p>
+ <p class="mute">Records cash and "other payment" only. It does not take or process cards or any payment, and it does no tax. Saved only on this device.</p>
+</header>
+<div id="savewarn" class="card warn" role="alert" hidden></div>
+<div id="sample" class="card note" hidden><p><strong>Sample data.</strong> A made-up menu and a made-up closed shift. Starting your own shift removes the sample shift.</p><button type="button" id="clearsample">Clear sample data</button></div>
+<p id="msg" class="card note" role="status" hidden></p>
+
+<section id="shiftcard" class="card"></section>
+
+<section id="sell" class="card">
+ <h2>Tap to add</h2>
+ <div id="items"></div>
+ <div id="running" hidden></div>
+</section>
+
+<section id="ordercard" class="card">
+ <h2>This order</h2>
+ <div id="order"></div>
+ <p class="big" id="total"></p>
+ <div id="pay">
+  <label for="received">Cash received, $</label>
+  <input id="received" type="text" inputmode="decimal" maxlength="12" autocomplete="off">
+  <div class="row" id="quick"></div>
+  <p class="big" id="change" aria-live="polite"></p>
+  <p id="pieces"></p>
+  <div class="row"><button type="button" id="paycash" class="pri">Complete cash sale</button><button type="button" id="payother">Record as other payment</button><button type="button" id="clearorder" class="bad">Clear order</button></div>
+  <p class="mute">"Other payment" only notes that money was taken some other way. Nothing is charged here.</p>
+ </div>
+ <div id="done" class="card note" role="status" hidden></div>
+ <div id="last"></div>
+</section>
+
+<section id="reports" class="card">
+ <h2>Shift and day report</h2>
+ <div class="row noprint"><div class="grow"><label for="day">Day</label><input id="day" type="date" min="2000-01-01" max="2100-12-31"></div><button type="button" id="copy" class="pri">Copy text</button><button type="button" id="print">Print</button></div>
+ <p id="copymsg" class="mute noprint" role="status"></p>
+ <textarea id="copytext" class="noprint" rows="10" readonly hidden aria-label="Report text"></textarea>
+ <div id="report"></div>
+</section>
+
+<section id="menucard" class="card">
+ <h2>Menu and settings</h2>
+ <div class="row"><div class="grow"><label for="country">Money</label><select id="country"><option value="US">US dollars</option><option value="CA">Canadian dollars</option></select></div></div>
+ <label class="check"><input type="checkbox" id="round"><span>Round cash totals to the nearest 5 cents (1-2 down, 3-4 up, 6-7 down, 8-9 up). Cash only, on the whole sale. Canada has no penny.</span></label>
+ <p class="mute">Changing the country does not convert prices or past sales.</p>
+ <details><summary>Edit the menu (up to 24 items)</summary>
+  <div id="menu"></div>
+  <h3>Add an item</h3>
+  <div class="row"><div class="grow"><label for="newname">Name</label><input id="newname" maxlength="30" autocomplete="off"></div><div class="grow"><label for="newprice">Price, $</label><input id="newprice" inputmode="decimal" maxlength="10" autocomplete="off"></div><button type="button" id="additem">Add item</button></div>
+  <p class="err" id="adderr"></p>
+ </details>
+</section>
+
+<section id="datacard" class="card">
+ <h2>Your data</h2>
+ <p>Saved only in this browser on this device. No account, no sync between phones. Download a backup to keep or move it.</p>
+ <div class="row"><button type="button" id="export">Download backup</button><button type="button" id="import">Restore from backup</button><button type="button" id="wipe" class="bad">Delete closed shifts</button><input type="file" id="file" accept=".json,application/json" hidden></div>
+ <p id="iomsg" role="status"></p>
+</section>
+<form id="feedback" class="card" data-signup data-ok="Thanks. We read every note.">
+ <h2>Tell us what is missing</h2>
+ <p><label for="fb-email">Email</label><input id="fb-email" type="email" name="email" required maxlength="120" autocomplete="email"></p>
+ <p><label for="fb-note">Note</label><textarea id="fb-note" name="note" rows="3" maxlength="1000"></textarea></p>
+ <label class="check"><input type="checkbox" name="consent" value="1" required><span>I agree to receive email updates about this project from Bluluma Design. I can unsubscribe at any time.</span></label>
+ <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+ <button type="submit">Send</button>
+</form>
+<div id="undo" hidden><span id="undomsg"></span><button type="button" id="undobtn">Undo</button></div>
+</div>
+<script>
+(function(){
+'use strict';
+var KEY='float-forty.v1',ORDERKEY='float-forty.order',MAXI=24,MAXS=300,MAXSALE=5000,MAXM=100,MAXAMT=9999999;
+var DEN={US:[10000,5000,2000,1000,500,100,25,10,5,1],CA:[10000,5000,2000,1000,500,200,100,25,10,5]};
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+function two(n){return('0'+n).slice(-2)}
+function dayOf(t){var d=new Date(t);return d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate())}
+function today(){return dayOf(Date.now())}
+function when(t){var d=new Date(t),h=d.getHours();return MON[d.getMonth()]+' '+d.getDate()+' '+(h%12||12)+':'+two(d.getMinutes())+(h<12?' AM':' PM')}
+function parseDay(s){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s);if(!m||+m[1]<2000||+m[1]>2100)return null;var d=new Date(+m[1],m[2]-1,+m[3],12);return dayOf(d.getTime())===s?d:null}
+function longDay(s){var d=parseDay(s);return WD[d.getDay()]+' '+MON[d.getMonth()]+' '+d.getDate()+', '+d.getFullYear()}
+function money(c){var a=Math.abs(c);return(c<0?'-':'')+'$'+String(Math.floor(a/100)).replace(/\B(?=(\d{3})+$)/g,',')+'.'+two(a%100)}
+function plain(c){return Math.floor(c/100)+'.'+two(c%100)}
+function parseMoney(s){s=String(s).trim().replace(/^\$\s*/,'');if(!/^(\d{1,3}(,\d{3})+|\d+)(\.\d{1,2})?$/.test(s))return null;var p=s.replace(/,/g,'').split('.');var v=Number(p[0])*100+Number(((p[1]||'')+'00').slice(0,2));return v<=MAXAMT?v:null}
+function r5(c){return Math.floor((c+2)/5)*5}
+function piece(v){return v>=100?'$'+v/100:v+'\u00a2'}
+function pieces(c,country){var out=[];DEN[country].forEach(function(v){var n=Math.floor(c/v);if(n){out.push([v,n]);c-=n*v}});return{list:out,left:c}}
+
+/* ---------- data ---------- */
+var data,memOnly=false,warnText='',undo=null,order={},seq=0,lastKey='',lastAct=0,lastDone=0,picked=null,day=today();
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)+(seq++)}
+var SAMPLE_MENU=[['Hot dog',300],['Nachos',400],['Pretzel',250],['Popcorn',200],['Candy bar',150],['Chips',100],['Water',100],['Sports drink',200],['Hot chocolate',175],['Freeze pop',50]];
+function sampleShift(){
+ var now=Date.now(),m=new Date(now);m.setHours(0,0,0,0);var t0=Math.max(m.getTime(),now-90*6e4),step=Math.floor((now-t0)/5);
+ function sale(n,lines,method,rec){var total=0,L=lines.map(function(l){var it=SAMPLE_MENU[l[0]];total+=it[1]*l[1];return{name:it[0],price:it[1],qty:l[1]}});return{id:'ss'+n,t:t0+step*n,lines:L,method:method,total:total,due:total,received:method==='cash'?rec:0,voided:null}}
+ return{id:'sshift',sample:true,who:'Sam (sample)',start:t0,opening:10000,end:now,kept:'',counted:11050,first:null,moves:[],
+  sales:[sale(1,[[0,2],[6,1]],'cash',1000),sale(2,[[1,1],[7,2]],'other',0),sale(3,[[3,2],[4,1]],'cash',600)]};
+}
+function fresh(){return{app:'float-forty',version:1,country:'US',round:false,items:SAMPLE_MENU.map(function(x,i){return{id:'s'+i,name:x[0],price:x[1],sample:true}}),shifts:[sampleShift()]}}
+function isInt(v,a,b){return Number.isInteger(v)&&v>=a&&v<=b}
+function str(v,a,b){return typeof v==='string'&&v.length<=b&&v.trim().length>=a}
+function time(v){return isInt(v,9e11,4.2e12)&&parseDay(dayOf(v))!==null}
+function keys(o,want,opt){if(!o||typeof o!=='object'||Array.isArray(o))return false;var k=Object.keys(o).filter(function(x){return x!==opt});return k.sort().join()===want.split(',').sort().join()&&(opt===undefined||o[opt]===undefined||o[opt]===true)}
+function idok(v,seen){if(typeof v!=='string'||!/^[a-z0-9]{1,40}$/.test(v)||seen[v])return false;return seen[v]=true}
+function valid(d){
+ if(!keys(d,'app,version,country,round,items,shifts')||d.app!=='float-forty'||d.version!==1||!DEN.hasOwnProperty(d.country)||typeof d.round!=='boolean'||!Array.isArray(d.items)||d.items.length>MAXI||!Array.isArray(d.shifts)||d.shifts.length>MAXS)return false;
+ var ids={},names={},sids={},open=0,nsale=0;
+ if(!d.items.every(function(i){if(!keys(i,'id,name,price','sample')||!idok(i.id,ids)||!str(i.name,1,30)||!isInt(i.price,1,99999))return false;var n='n:'+i.name.toLowerCase();if(names[n])return false;return names[n]=true}))return false;
+ var ok=d.shifts.every(function(s){
+  if(!keys(s,'id,who,start,opening,end,kept,counted,first,moves,sales','sample')||!idok(s.id,sids)||!str(s.who,0,30)||!time(s.start)||!isInt(s.opening,0,MAXAMT)||typeof s.kept!=='string'||s.kept.length>10)return false;
+  if(s.end===null){open++;if(s.counted!==null||s.first!==null||s.sample)return false}else if(!time(s.end)||!isInt(s.counted,0,1e8)||!(s.first===null||isInt(s.first,0,1e8)))return false;
+  if(!Array.isArray(s.moves)||s.moves.length>MAXM||!Array.isArray(s.sales))return false;
+  nsale+=s.sales.length;var seen={};
+  return s.moves.every(function(m){return keys(m,'id,t,dir,amount,reason')&&idok(m.id,seen)&&time(m.t)&&(m.dir==='in'||m.dir==='out')&&isInt(m.amount,1,MAXAMT)&&str(m.reason,1,60)})&&
+   s.sales.every(function(x){
+    if(!keys(x,'id,t,lines,method,total,due,received,voided')||!idok(x.id,seen)||!time(x.t)||!Array.isArray(x.lines)||!x.lines.length||x.lines.length>60||!(x.voided===null||time(x.voided)))return false;
+    var sum=0;if(!x.lines.every(function(l){if(!keys(l,'name,price,qty')||!str(l.name,1,30)||!isInt(l.price,1,99999)||!isInt(l.qty,1,99))return false;sum+=l.price*l.qty;return true}))return false;
+    if(x.total!==sum)return false;
+    if(x.method==='cash')return(x.due===sum||x.due===r5(sum))&&isInt(x.received,x.due,1e9);
+    return x.method==='other'&&x.due===sum&&x.received===0;
+   });
+ });
+ return ok&&open<=1&&nsale<=MAXSALE;
+}
+function refresh(d){d.shifts.forEach(function(s,i){if(s.sample&&s.id==='sshift')d.shifts[i]=sampleShift()});return d}
+function load(){
+ var raw=null;
+ try{raw=localStorage.getItem(KEY)}catch(e){memOnly=true;warnText='NOT SAVED. This browser is blocking storage, so what you enter will be lost when you close the page. Download a backup before you leave.';data=data||fresh();return}
+ if(raw===null){data=fresh();return}
+ var d=null;try{d=JSON.parse(raw)}catch(e){}
+ if(d&&valid(d)){data=refresh(d);return}
+ try{localStorage.setItem(KEY+'.unreadable',raw);localStorage.removeItem(KEY)}catch(e){}
+ warnText='The saved data in this browser could not be read. A copy was set aside and you are seeing the sample.';
+ data=fresh();
+}
+function save(){
+ try{localStorage.setItem(KEY,JSON.stringify(data));if(memOnly){memOnly=false;warnText=''}}
+ catch(e){memOnly=true;warnText='NOT SAVED. This browser would not store your change (storage full or blocked). Download a backup now.'}
+}
+/* every change starts from what is on disk, so an old tab cannot overwrite a newer one */
+function change(fn){
+ if(!memOnly)load();
+ var err=fn(data);
+ if(!err){save();if(undo&&undo.kind==='import'&&!undo.fresh)undo=null;if(undo)undo.fresh=false}
+ return err||null;
+}
+function openShift(d){return d.shifts.filter(function(s){return s.end===null})[0]}
+function shiftById(d,id){return d.shifts.filter(function(s){return s.id===id})[0]}
+function saveOrder(){try{sessionStorage.setItem(ORDERKEY,JSON.stringify(order))}catch(e){}}
+function loadOrder(){try{var o=JSON.parse(sessionStorage.getItem(ORDERKEY));if(o&&typeof o==='object')Object.keys(o).forEach(function(k){if(isInt(o[k],1,99))order[k]=o[k]})}catch(e){}}
+function orderLines(d){return d.items.filter(function(i){return order[i.id]}).map(function(i){return{id:i.id,name:i.name,price:i.price,qty:order[i.id]}})}
+function orderTotal(d){return orderLines(d).reduce(function(a,l){return a+l.price*l.qty},0)}
+function stale(s){return s&&dayOf(s.start)!==today()&&s.kept!==today()}
+
+/* ---------- actions ---------- */
+var act={
+ add:function(id,n){var it=data.items.filter(function(i){return i.id===id})[0];if(!it)return'That item is no longer on the menu.';var q=(order[id]||0)+n;if(q>99)return'99 of one item is the most per order.';if(q<1)delete order[id];else order[id]=q;saveOrder();return null},
+ complete:function(method,received){
+  var shown=orderTotal(data),shownRound=data.round,os=openShift(data),sid=os&&os.id,res=null;
+  if(!orderLines(data).length)return{err:'The order is empty.'};
+  var err=change(function(d){
+   var s=openShift(d);
+   if(!s)return'Start a shift first (at the top). The order is kept.';
+   if(s.id!==sid||orderTotal(d)!==shown||d.round!==shownRound)return'Something changed in another tab. Check the order and total, then try again.';
+   if(stale(s))return'This shift was started on an earlier day. Close it, or press "Keep using it today" at the top.';
+   if(d.shifts.reduce(function(a,x){return a+x.sales.length},0)>=MAXSALE)return'5,000 sales is the most. Download a backup, then delete closed shifts.';
+   var total=shown,due=method==='cash'&&d.round?r5(total):total;
+   if(method==='cash'){
+    if(received===null)return'Enter the cash received.';
+    if(d.country==='CA'&&received%5)return'Canada has no penny: cash received must end in 0 or 5 cents.';
+    if(received<due)return'Not enough: '+money(due-received)+' more is needed.';
+   }
+   var lines=orderLines(d).map(function(l){return{name:l.name,price:l.price,qty:l.qty}});
+   d.items.forEach(function(i){if(order[i.id])delete i.sample});
+   var x={id:uid(),t:Date.now(),lines:lines,method:method,total:total,due:due,received:method==='cash'?received:0,voided:null};
+   s.sales.push(x);res={sale:x,country:d.country};
+  });
+  if(err)return{err:err};
+  order={};saveOrder();return res;
+ },
+ start:function(who,opening){return change(function(d){
+  if(openShift(d))return'A shift is already open.';
+  d.shifts=d.shifts.filter(function(s){return!s.sample});
+  if(d.shifts.length>=MAXS)return'300 shifts is the most. Download a backup, then delete closed shifts.';
+  d.shifts.push({id:uid(),who:who,start:Date.now(),opening:opening,end:null,kept:'',counted:null,first:null,moves:[],sales:[]});
+ })},
+ keep:function(){return change(function(d){var s=openShift(d);if(!s)return'No shift is open.';s.kept=today()})},
+ move:function(sid,dir,amount,reason){return change(function(d){var s=shiftById(d,sid);if(!s||s.end!==null)return'That shift is no longer open.';if(s.moves.length>=MAXM)return'100 entries is the most for one shift.';s.moves.push({id:uid(),t:Date.now(),dir:dir,amount:amount,reason:reason})})},
+ close:function(sid,counted){return change(function(d){var s=shiftById(d,sid);if(!s||s.end!==null)return'That shift was already closed.';s.end=Date.now();s.counted=counted})},
+ recount:function(sid,counted){return change(function(d){var s=shiftById(d,sid);if(!s||s.end===null||s.sample)return'That shift cannot be recounted.';if(s.first===null)s.first=s.counted;s.counted=counted})},
+ voidSale:function(sid,id){return change(function(d){var s=shiftById(d,sid);if(!s||s.sample)return'That sale cannot be voided.';var x=s.sales.filter(function(y){return y.id===id})[0];if(!x||x.voided!==null)return'That sale is already voided.';x.voided=Date.now()})},
+ addItem:function(name,price){return change(function(d){if(d.items.length>=MAXI)return'24 items is the most.';if(d.items.some(function(i){return i.name.toLowerCase()===name.toLowerCase()}))return'There is already an item with that name.';d.items.push({id:uid(),name:name,price:price})})},
+ editItem:function(id,name,price){return change(function(d){var it=d.items.filter(function(i){return i.id===id})[0];if(!it)return'That item was removed in another tab.';if(d.items.some(function(i){return i.id!==id&&i.name.toLowerCase()===name.toLowerCase()}))return'There is already an item with that name.';it.name=name;it.price=price;delete it.sample})},
+ delItem:function(id){return change(function(d){var n=d.items.map(function(i){return i.id}).indexOf(id);if(n<0)return'Already removed.';var it=d.items.splice(n,1)[0];delete order[id];saveOrder();undo={kind:'item',item:it,i:n,msg:'Removed "'+it.name+'" from the menu.'}})},
+ clearSample:function(){return change(function(d){var items=d.items.filter(function(i){return i.sample}),sh=d.shifts.filter(function(s){return s.sample});if(!items.length&&!sh.length)return'No sample data left.';items.forEach(function(i){delete order[i.id]});saveOrder();d.items=d.items.filter(function(i){return!i.sample});d.shifts=d.shifts.filter(function(s){return!s.sample});undo={kind:'sample',items:items,shifts:sh,msg:'Sample data cleared.'}})},
+ wipe:function(){return change(function(d){var gone=d.shifts.filter(function(s){return s.end!==null});if(!gone.length)return'There are no closed shifts.';d.shifts=d.shifts.filter(function(s){return s.end===null});undo={kind:'shifts',shifts:gone,msg:'Deleted '+gone.length+' closed shift'+(gone.length>1?'s':'')+'.'}})},
+ setCountry:function(c){return change(function(d){d.country=c;d.round=c==='CA'})},
+ setRound:function(v){return change(function(d){d.round=v})}
+};
+function doUndo(){
+ var U=undo;if(!U)return null;undo=null;
+ return change(function(d){
+  if(U.kind==='import'){d.country=U.before.country;d.round=U.before.round;d.items=U.before.items;d.shifts=U.before.shifts;return}
+  var real=d.shifts.some(function(s){return!s.sample}),skipped=false;
+  (U.items||(U.item?[U.item]:[])).forEach(function(it){if(d.items.length>=MAXI||d.items.some(function(i){return i.id===it.id||i.name.toLowerCase()===it.name.toLowerCase()})){skipped=true;return}if(U.i!==undefined)d.items.splice(Math.min(U.i,d.items.length),0,it);else d.items.push(it)});
+  (U.shifts||[]).forEach(function(s){if(shiftById(d,s.id))return;if((s.sample&&real)||d.shifts.length>=MAXS){skipped=true;return}d.shifts.push(s.sample?sampleShift():s)});
+  d.shifts.sort(function(a,b){return a.start-b.start});
+  if(skipped)setTimeout(function(){say('Some things were not brought back: a newer item or shift took their place.')},0);
+ });
+}
+
+/* ---------- reports (test/spec.md) ---------- */
+function sum(sales){
+ var live=sales.filter(function(x){return x.voided===null}).sort(function(a,b){return a.t-b.t}),r={n:live.length,nc:0,no:0,cash:0,other:0,rounding:0,sold:[]},map=new Map();
+ live.forEach(function(x){
+  if(x.method==='cash'){r.nc++;r.cash+=x.due;r.rounding+=x.due-x.total}else{r.no++;r.other+=x.total}
+  x.lines.forEach(function(l){var k=l.name.toLowerCase(),g=map.get(k);if(!g){g={key:k,name:l.name,qty:0,amt:0};map.set(k,g);r.sold.push(g)}g.qty+=l.qty;g.amt+=l.qty*l.price});
+ });
+ r.sold.sort(function(a,b){return b.qty-a.qty||(a.key<b.key?-1:a.key>b.key?1:0)});
+ return r;
+}
+function shiftSum(s){
+ var r=sum(s.sales);r.added=0;r.taken=0;
+ s.moves.forEach(function(m){if(m.dir==='in')r.added+=m.amount;else r.taken+=m.amount});
+ r.expected=s.opening+r.cash+r.added-r.taken;
+ r.status=s.end===null?'Not counted yet':s.counted===r.expected?'Matches':s.counted<r.expected?'Short '+money(r.expected-s.counted):'Over '+money(s.counted-r.expected);
+ return r;
+}
+function report(d,D){
+ var shifts=d.shifts.filter(function(s){return dayOf(s.start)===D||s.sales.some(function(x){return dayOf(x.t)===D})}).sort(function(a,b){return a.start-b.start});
+ var sales=[];d.shifts.forEach(function(s){s.sales.forEach(function(x){if(dayOf(x.t)===D)sales.push(x)})});
+ var t=sum(sales);t.voids=sales.filter(function(x){return x.voided!==null}).length;
+ return{day:D,total:t,shifts:shifts};
+}
+function soldLines(sold){return sold.length?sold.map(function(g){return'- '+g.name+' x '+g.qty+' ('+money(g.amt)+')'}):['- nothing']}
+function head(t){return t.n+(t.n===1?' sale':' sales')+', cash '+money(t.cash)+', other payment '+money(t.other)+', voided '+t.voids}
+function signed(c){return(c>0?'+':'')+money(c)}
+function shiftTitle(s){return(s.who.trim()||'no name')+', '+when(s.start)+' to '+(s.end===null?'now (open)':when(s.end))}
+function moveLine(m){return'Money '+m.dir+': '+money(m.amount)+', '+m.reason}
+function voidLine(x){return'Voided: '+money(x.due)+' '+x.method+', '+when(x.t)}
+function text(d,D){
+ var R=report(d,D),L=['Float Forty: '+longDay(D)];
+ if(R.shifts.some(function(s){return s.sample}))L.push('Sample data (made up)');
+ L.push('Day total: '+head(R.total));
+ if(R.total.rounding)L.push('Cash rounding: '+signed(R.total.rounding));
+ L.push('Sold:');L=L.concat(soldLines(R.total.sold));
+ R.shifts.forEach(function(s){
+  var r=shiftSum(s);
+  L.push('','Shift: '+shiftTitle(s),'Opening cash '+money(s.opening),'Cash sales '+money(r.cash)+' ('+r.nc+')','Other payment '+money(r.other)+' ('+r.no+')','Money added '+money(r.added),'Money taken out '+money(r.taken),'Should be in the box '+money(r.expected));
+  if(s.end!==null)L.push('Counted '+money(s.counted));
+  L.push(r.status);
+  if(s.first!==null)L.push('First count was '+money(s.first));
+  L.push('Sold:');L=L.concat(soldLines(r.sold));
+  s.moves.forEach(function(m){L.push(moveLine(m))});
+  s.sales.forEach(function(x){if(x.voided!==null)L.push(voidLine(x))});
+ });
+ return L.join('\n');
+}
+
+/* ---------- screen ---------- */
+var sig={},openBox={};
+function part(name,key,fn){var k=JSON.stringify(key);if(sig[name]!==k){sig[name]=k;fn()}}
+function say(t){$('msg').textContent=t||'';$('msg').hidden=!t;if(t)$('msg').scrollIntoView({block:'nearest'})}
+function dl(rows){return'<dl>'+rows.map(function(r){return'<dt>'+r[0]+'</dt><dd class="'+r[2]+'">'+r[1]+'</dd>'}).join('')+'</dl>'}
+function field(id,label,mode,max,val){return'<div class="grow"><label for="'+id+'">'+label+'</label><input id="'+id+'" inputmode="'+mode+'" maxlength="'+max+'" autocomplete="off" value="'+esc(val||'')+'"></div>'}
+function countForm(p,country){
+ return'<label class="check"><input type="radio" name="'+p+'mode" value="den" checked><span>Count each bill and coin</span></label><label class="check"><input type="radio" name="'+p+'mode" value="tot"><span>Type one total</span></label>'+
+ '<div class="denoms" data-den="'+p+'">'+DEN[country].map(function(v){return'<div><label for="'+p+v+'">'+piece(v)+' count</label><input id="'+p+v+'" data-v="'+v+'" inputmode="numeric" maxlength="4" autocomplete="off"></div>'}).join('')+'</div>'+
+ '<div data-tot="'+p+'" hidden><label for="'+p+'total">Total in the box, $</label><input id="'+p+'total" inputmode="decimal" maxlength="12" autocomplete="off"></div><p class="status" id="'+p+'sum"></p><p class="err" id="'+p+'err"></p>';
+}
+function counted(p){
+ var tot=document.querySelector('input[name="'+p+'mode"]:checked').value==='tot';
+ if(tot){var v=parseMoney($(p+'total').value);return v===null?{err:'Enter the total, $0 to $99,999.99.'}:{v:v}}
+ var s=0,any=false,bad=false;document.querySelectorAll('[data-den="'+p+'"] input').forEach(function(i){var x=i.value.trim();if(!x)return;any=true;if(!/^\d{1,4}$/.test(x))bad=true;else s+=x*i.dataset.v});
+ return bad?{err:'Use whole numbers from 0 to 9999.'}:!any?{err:'Enter the counts (0 if the box is empty).'}:s>1e8?{err:'That is over $1,000,000. Check the counts.'}:{v:s}
+}
+function countLive(p){var tot=document.querySelector('input[name="'+p+'mode"]:checked').value==='tot';document.querySelector('[data-den="'+p+'"]').hidden=tot;document.querySelector('[data-tot="'+p+'"]').hidden=!tot;var c=counted(p);$(p+'sum').textContent=c.err?'':'Counted '+money(c.v);$(p+'err').textContent=''}
+
+function renderShift(){
+ var s=openShift(data),real=data.shifts.filter(function(x){return!x.sample&&x.end!==null}).sort(function(a,b){return a.end-b.end}),last=real[real.length-1];
+ var r=s&&shiftSum(s);
+ part('shift',[s?[s.id,s.who,s.start]:null,data.country,last&&[last.id,last.counted],!!stale(s)],function(){
+  var h;
+  if(!s)h='<h2>No shift open</h2><p>Count the box, then start your shift.</p><div class="row">'+field('who','Your name (optional)','text',30)+field('opening','Cash in the box to start, $','decimal',12,last?plain(last.counted):'')+'<button type="button" id="start" class="pri">Start shift</button></div>'+(last?'<p class="mute">Filled in with the last count, '+money(last.counted)+'. Count again and change it if it differs.</p>':'')+'<p class="err" id="starterr"></p>';
+  else{
+   h='<h2>Shift open: '+esc(s.who.trim()||'no name')+'</h2><p class="mute">Started '+when(s.start)+'</p>';
+   if(stale(s))h+='<div class="card warn" id="stale"><p><strong>This shift was started on an earlier day ('+longDay(dayOf(s.start))+') and is still open.</strong> Count the box and close it below before a new day. If it is the same shift running past midnight, keep using it.</p><button type="button" id="keep">Keep using it today</button></div>';
+   h+='<p>Should be in the box now: <strong id="nowbox"></strong></p>'+
+   '<details id="movebox"><summary>Money put in or taken out</summary><div class="row"><div class="grow"><label for="mdir">Direction</label><select id="mdir"><option value="out">Taken out</option><option value="in">Put in</option></select></div>'+field('mamt','Amount, $','decimal',12)+field('mwhy','Reason','text',60)+'<button type="button" id="addmove">Record it</button></div><p class="err" id="merr"></p></details>'+
+   '<details id="closebox"><summary>Count the box and close this shift</summary>'+countForm('c',data.country)+'<button type="button" id="close" class="pri">Close shift</button></details>';
+  }
+  $('shiftcard').innerHTML=h;
+ });
+ if(s)$('nowbox').textContent=money(r.expected);
+}
+function renderSell(){
+ part('items',[data.items],function(){$('items').innerHTML=data.items.length?data.items.map(function(i){return'<button type="button" data-add="'+i.id+'">'+esc(i.name)+'<small>'+money(i.price)+(i.sample?' \u00b7 sample':'')+'</small></button>'}).join(''):'<p>No items. Add them under "Menu and settings".</p>'});
+ var lines=orderLines(data),total=orderTotal(data),n=lines.reduce(function(a,l){return a+l.qty},0),due=data.round?r5(total):total;
+ $('order').innerHTML=lines.length?lines.map(function(l){return'<div class="line"><span>'+esc(l.name)+' x '+l.qty+' = '+money(l.price*l.qty)+'</span><button type="button" data-less="'+l.id+'" aria-label="One less '+esc(l.name)+'">&minus;1</button></div>'}).join(''):'<p class="mute">Nothing yet. Tap an item above.</p>';
+ $('total').textContent=lines.length?'Total '+money(total)+(due!==total?' \u00b7 cash '+money(due):''):'';
+ $('running').hidden=!lines.length;$('running').innerHTML='<span>'+n+(n===1?' item':' items')+'</span><span>Total '+money(total)+'</span>';
+ var q=[500,1000,2000,5000,10000];
+ part('quick',[data.country],function(){$('quick').innerHTML='<button type="button" data-q="exact">Exact</button>'+q.map(function(v){return'<button type="button" data-q="'+v+'">$'+v/100+'</button>'}).join('')});
+ changeLine();
+ var os=openShift(data),ls=os&&os.sales.filter(function(x){return x.voided===null}).pop();
+ $('last').innerHTML=ls?'<p class="mute">Last sale: '+when(ls.t)+', '+money(ls.due)+' '+ls.method+'</p><button type="button" id="voidlast" class="bad" data-s="'+os.id+'" data-void="'+ls.id+'">Void last sale</button>':'';
+}
+function changeLine(){
+ var total=orderTotal(data),due=data.round?r5(total):total,raw=$('received').value,v=parseMoney(raw),c=$('change'),p=$('pieces');
+ c.textContent='';p.textContent='';c.className='big';
+ if(!orderLines(data).length||!raw.trim())return;
+ c.className='big err';
+ if(v===null){c.textContent='Enter an amount like 20 or 20.00, up to $99,999.99.';return}
+ if(data.country==='CA'&&v%5){c.textContent='Canada has no penny: end in 0 or 5 cents.';return}
+ if(v<due){c.textContent='Not enough: '+money(due-v)+' more.';return}
+ c.className='big';c.textContent='Change '+money(v-due);
+ p.textContent=piecesText(v-due,data.country);
+}
+function piecesText(c,country){var P=pieces(c,country),t=P.list.map(function(x){return x[1]+' \u00d7 '+piece(x[0])}).join(', ');if(P.left)t+=(t?'. ':'')+P.left+'\u00a2 cannot be given in coins.';return t}
+function renderReport(){
+ var D=picked||today();
+ if(document.activeElement!==$('day')&&$('day').value!==D&&picked!=='bad')$('day').value=D;
+ var bad=picked==='bad';$('copy').disabled=$('print').disabled=bad;
+ if(bad){sig.report=null;$('report').innerHTML='<p class="err">Enter a date with a year from 2000 to 2100.</p>';return}
+ part('report',[D,data.shifts],function(){
+  var R=report(data,D),t=R.total,sold=function(a){return'<ul class="sold">'+soldLines(a).map(function(x){return'<li>'+esc(x.slice(2))+'</li>'}).join('')+'</ul>'};
+  var h='<h3>'+longDay(D)+(R.shifts.some(function(s){return s.sample})?' (sample data, made up)':'')+'</h3><p class="daytotal">Day total: '+head(t)+'</p>'+(t.rounding?'<p>Cash rounding: '+signed(t.rounding)+'</p>':'')+'<p>Sold that day:</p>'+sold(t.sold);
+  R.shifts.forEach(function(s){
+   var r=shiftSum(s);
+   h+='<div class="shift" data-sid="'+s.id+'"><h3>'+esc(shiftTitle(s))+'</h3>'+dl([['Opening cash',money(s.opening),'r-open'],['Cash sales ('+r.nc+')',money(r.cash),'r-cash'],['Other payment ('+r.no+')',money(r.other),'r-other'],['Money added',money(r.added),'r-in'],['Money taken out',money(r.taken),'r-out'],['Should be in the box',money(r.expected),'r-exp']].concat(s.end!==null?[['Counted',money(s.counted),'r-count']]:[]))+'<p class="status">'+r.status+'</p>'+(s.first!==null?'<p>First count was '+money(s.first)+'</p>':'');
+   var i=data.shifts.filter(function(x){return!x.sample&&x.end!==null&&x.end<=s.start&&x.id!==s.id}).sort(function(a,b){return a.end-b.end}).pop();
+   if(i&&!s.sample&&i.counted!==s.opening)h+='<p class="err">Started with '+money(s.opening)+'; the shift before counted '+money(i.counted)+'.</p>';
+   h+='<p>Sold this shift:</p>'+sold(r.sold)+s.moves.map(function(m){return'<p>'+esc(moveLine(m))+'</p>'}).join('')+s.sales.filter(function(x){return x.voided!==null}).map(function(x){return'<p>'+voidLine(x)+'</p>'}).join('');
+   if(s.sample)h+='<p class="mute noprint">Sample shift: look only.</p>';
+   else{
+    h+='<details class="noprint" data-k="l'+s.id+'"'+(openBox['l'+s.id]?' open':'')+'><summary>Sales, newest first ('+s.sales.length+')</summary>'+s.sales.slice().reverse().map(function(x){return'<div class="line"><span>'+when(x.t)+' \u00b7 '+money(x.due)+' '+x.method+' \u00b7 '+esc(x.lines.map(function(l){return l.qty+' '+l.name}).join(', '))+(x.voided!==null?' \u00b7 <strong>VOID</strong>':'')+'</span>'+(x.voided===null?'<button type="button" class="bad" data-void="'+x.id+'" data-s="'+s.id+'">Void</button>':'')+'</div>'}).join('')+'</details>';
+    if(s.end!==null)h+='<details class="noprint" data-recount="'+s.id+'"><summary>Fix the count</summary><div></div></details>';
+   }
+   h+='</div>';
+  });
+  if(!R.shifts.length)h+='<p>No shift on this day.</p>';
+  $('report').innerHTML=h;
+ });
+}
+function renderMenu(){
+ $('country').value=data.country;$('round').checked=data.round;
+ part('menu',[data.items],function(){$('menu').innerHTML=data.items.map(function(i){return'<div class="row line" data-item="'+i.id+'">'+field('n'+i.id,'Name','text',30,i.name)+field('p'+i.id,'Price, $','decimal',10,plain(i.price))+'<button type="button" data-save="'+i.id+'">Save</button><button type="button" class="bad" data-del="'+i.id+'">Remove</button><p class="err"></p></div>'}).join('')});
+ $('additem').disabled=data.items.length>=MAXI;
+}
+function render(){
+ Object.keys(order).forEach(function(k){if(!data.items.some(function(i){return i.id===k}))delete order[k]});
+ $('savewarn').hidden=!warnText;$('savewarn').textContent=warnText;
+ $('sample').hidden=!(data.shifts.some(function(s){return s.sample})||data.items.some(function(i){return i.sample}));
+ renderShift();renderSell();renderReport();renderMenu();
+ $('undo').hidden=!undo;if(undo)$('undomsg').textContent=undo.msg;
+}
+
+/* ---------- events ---------- */
+/* a double press on the same button counts once; a different button reacts at once */
+function guard(k){var n=Date.now();if(k===lastKey&&n-lastAct<600)return false;lastKey=k;lastAct=n;return true}
+function hideDone(){$('done').hidden=true}
+function pay(method){
+ if(Date.now()-lastDone<600)return;
+ if(!orderLines(data).length)return;
+ var rec=method==='cash'?parseMoney($('received').value):0;
+ var res=act.complete(method,rec);
+ if(res.err){render();say(res.err);return}
+ lastDone=Date.now();var x=res.sale;$('received').value='';say('');
+ $('done').innerHTML=x.method==='cash'?'<p class="big">Sale recorded. Change '+money(x.received-x.due)+'</p><p>'+esc(piecesText(x.received-x.due,res.country))+'</p><p class="mute">Cash '+money(x.received)+' for '+money(x.due)+'</p>':'<p class="big">Sale recorded: '+money(x.total)+' other payment</p><p class="mute">No cash added to the box. Nothing was charged by this page.</p>';
+ $('done').hidden=false;render();$('done').scrollIntoView({block:'nearest'});
+}
+function after(err){render();say(err||'')}
+document.addEventListener('click',function(e){
+ var b=e.target.closest('button');if(!b||b.disabled||b.type==='submit')return;
+ var ds=b.dataset,err;
+ if(ds.add){if(Date.now()-lastDone<350)return;hideDone();err=act.add(ds.add,1);render();say(err||'')}
+ else if(ds.less){act.add(ds.less,-1);render()}
+ else if(ds.q){var t=orderTotal(data);if(!t)return;$('received').value=plain(ds.q==='exact'?(data.round?r5(t):t):+ds.q);changeLine()}
+ else if(b.id==='paycash')pay('cash');
+ else if(b.id==='payother')pay('other');
+ else if(b.id==='clearorder'){order={};saveOrder();$('received').value='';say('');render()}
+ else if(b.id==='start'){if(!guard(b.id||JSON.stringify(b.dataset)))return;var who=$('who').value.trim(),o=parseMoney($('opening').value);if(o===null){$('starterr').textContent='Enter the cash in the box, $0 to $99,999.99.';return}after(act.start(who,o))}
+ else if(b.id==='keep'){if(!guard(b.id||JSON.stringify(b.dataset)))return;after(act.keep())}
+ else if(b.id==='addmove'){if(!guard(b.id||JSON.stringify(b.dataset)))return;var amt=parseMoney($('mamt').value),why=$('mwhy').value.trim();if(!amt){$('merr').textContent='Enter an amount from $0.01 to $99,999.99.';return}if(!why){$('merr').textContent='Type a reason.';return}var s=openShift(data);err=act.move(s.id,$('mdir').value,amt,why);if(!err){$('mamt').value='';$('mwhy').value='';$('merr').textContent=''}after(err||'Recorded.')}
+ else if(b.id==='close'){if(!guard(b.id||JSON.stringify(b.dataset)))return;var c=counted('c');if(c.err){$('cerr').textContent=c.err;return}var sh=openShift(data),exp=shiftSum(sh).expected;if(!confirm('Close this shift? Counted '+money(c.v)+', should be '+money(exp)+'. A closed shift takes no more sales. You can fix the count later.'))return;err=act.close(sh.id,c.v);picked=dayOf(sh.start)===today()?null:dayOf(sh.start);var st=shiftById(data,sh.id);after(err||'Shift closed. '+shiftSum(st).status+'. Counted '+money(st.counted)+', should be '+money(shiftSum(st).expected)+'.')}
+ else if(ds.recount){if(!guard(b.id||JSON.stringify(b.dataset)))return;var rc=counted('r');if(rc.err){$('rerr').textContent=rc.err;return}after(act.recount(ds.recount,rc.v)||'Count updated.')}
+ else if(ds.void){if(!guard(b.id||JSON.stringify(b.dataset)))return;var vs=shiftById(data,ds.s),x=vs.sales.filter(function(y){return y.id===ds.void})[0];if(!confirm('Void this '+x.method+' sale of '+money(x.due)+'? It stays on record marked VOID, leaves all totals'+(vs.end!==null?', changes what this closed shift should have had':'')+', and cannot be un-voided.'+(x.method==='cash'?' If you hand cash back, hand back '+money(x.due)+'.':'')))return;hideDone();after(act.voidSale(ds.s,ds.void))}
+ else if(b.id==='additem'){if(!guard(b.id||JSON.stringify(b.dataset)))return;var n=$('newname').value.trim(),p=parseMoney($('newprice').value);err=!n?'Type a name.':!(p>=1&&p<=99999)?'Enter a price from $0.01 to $999.99.':act.addItem(n,p);$('adderr').textContent=err||'';if(!err){$('newname').value='';$('newprice').value=''}render()}
+ else if(ds.save){if(!guard(b.id||JSON.stringify(b.dataset)))return;var row=b.closest('[data-item]'),nm=$('n'+ds.save).value.trim(),pr=parseMoney($('p'+ds.save).value);err=!nm?'Type a name.':!(pr>=1&&pr<=99999)?'Enter a price from $0.01 to $999.99.':act.editItem(ds.save,nm,pr);if(err)row.querySelector('.err').textContent=err+' Not saved.';else{sig.menu=null;render();say('Saved. Completed sales keep their old price.')}}
+ else if(ds.del){if(!guard(b.id||JSON.stringify(b.dataset)))return;after(act.delItem(ds.del))}
+ else if(b.id==='clearsample'){if(!guard(b.id||JSON.stringify(b.dataset)))return;hideDone();after(act.clearSample())}
+ else if(b.id==='wipe'){if(!guard(b.id||JSON.stringify(b.dataset)))return;var cn=data.shifts.filter(function(s){return s.end!==null}).length;if(!cn){$('iomsg').textContent='There are no closed shifts.';return}if(!confirm('Delete '+cn+' closed shift'+(cn>1?'s':'')+' with all their sales, counts and money entries? The menu and any open shift stay.'))return;after(act.wipe())}
+ else if(b.id==='undobtn'){if(!guard(b.id||JSON.stringify(b.dataset)))return;after(doUndo())}
+ else if(b.id==='copy'){var tx=text(data,picked||today()),box=$('copytext'),msg=$('copymsg');var fail=function(){box.value=tx;box.hidden=false;box.select();msg.textContent='Could not copy automatically. The text is selected below.'};try{navigator.clipboard.writeText(tx).then(function(){box.value=tx;box.hidden=true;msg.textContent='Report copied.'},fail)}catch(x2){fail()}}
+ else if(b.id==='print')window.print();
+ else if(b.id==='export'){if(!memOnly)load();var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}));a.download='float-forty-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();$('iomsg').textContent='Backup downloaded.'}
+ else if(b.id==='import')$('file').click();
+});
+document.addEventListener('input',function(e){
+ var el=e.target;
+ if(el.id==='received'){hideDone();say('');changeLine()}
+ else if(el.closest&&el.closest('#closebox'))countLive('c');
+ else if(el.closest&&el.closest('[data-recount]'))countLive('r');
+ else if(el.id==='day'){picked=el.value===today()?null:parseDay(el.value)?el.value:'bad';$('copytext').hidden=true;$('copymsg').textContent='';renderReport()}
+});
+document.addEventListener('keydown',function(e){var el=e.target;if(e.key!=='Enter'||!el.closest)return;var row=el.closest('[data-item]');if(row){e.preventDefault();row.querySelector('[data-save]').click()}else if(el.id==='newprice')$('additem').click()});
+document.addEventListener('toggle',function(e){
+ var el=e.target;if(el.dataset.k)openBox[el.dataset.k]=el.open;
+ if(el.dataset.recount){
+  if(el.open){document.querySelectorAll('[data-recount]').forEach(function(o){if(o!==el){o.open=false;o.lastElementChild.innerHTML=''}});el.lastElementChild.innerHTML=countForm('r',data.country)+'<button type="button" data-recount="'+el.dataset.recount+'">Save new count</button>'}
+  else el.lastElementChild.innerHTML='';
+ }
+},true);
+document.addEventListener('change',function(e){
+ var el=e.target;
+ if(el.id==='country'){$('received').value='';hideDone();after(act.setCountry(el.value))}
+ else if(el.id==='round'){hideDone();after(act.setRound(el.checked))}
+ else if(el.id==='file'){doImport(el.files[0]);el.value=''}
+});
+function doImport(file){
+ if(!file)return;var m=$('iomsg'),no=function(){m.textContent='That file is not a complete Float Forty backup. Nothing was changed.'};
+ if(file.size>4e6){no();return}
+ file.text().then(function(t){
+  var d=null;try{d=JSON.parse(t)}catch(e){}
+  if(!d||!valid(d)){no();return}
+  if(!confirm('Replace the menu, shifts and settings on this device with the backup? You can undo until you make another change.'))return;
+  if(!memOnly)load();var before=JSON.parse(JSON.stringify(data));
+  data=refresh(d);save();undo={kind:'import',before:before,msg:'Backup restored.'};order={};saveOrder();$('received').value='';picked=null;sig={};hideDone();render();m.textContent='Backup restored.';
+ },no);
+}
+window.addEventListener('storage',function(e){if(e.key===KEY||e.key===null){if(undo&&undo.kind==='import')undo=null;memOnly=false;load();render()}});
+function tick(){if(today()!==day){day=today();if(!memOnly)load();else refresh(data);hideDone();render()}}
+setInterval(tick,20000);document.addEventListener('visibilitychange',tick);window.addEventListener('focus',tick);
+window.FF={act:act,data:function(){return data},order:function(){return order},text:function(D){return text(data,D)},render:render,tick:tick,pieces:pieces,r5:r5,undo:doUndo};
+load();loadOrder();render();
+})();
+</script>

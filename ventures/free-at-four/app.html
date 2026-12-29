@@ -1,0 +1,431 @@
+<style>
+:root{--bg:#f6f7f7;--card:#fff;--ink:#171a1c;--mute:#4b5358;--line:#ccd2d5;--accent:#1f4e79;--warn:#8a2f12;--warn-bg:#fdefe8;--note-bg:#eaf1f8;--focus:#b45309}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:16px 16px 130px;overflow-wrap:anywhere}
+h1{font-size:28px;margin:0}h2{font-size:21px;margin:0 0 8px}h3{font-size:17px;margin:0 0 4px}
+p{margin:6px 0}.mute{color:var(--mute);font-size:14px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;min-width:44px;padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer}
+button.pri,button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+button.bad{color:var(--warn)}
+input,select,textarea{min-height:44px;width:100%;min-width:0;padding:8px 10px;border:1px solid #808b91;border-radius:8px;background:#fff}
+input[type=checkbox]{width:24px;height:24px;min-height:24px;margin:0;flex:none}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+label{display:block;font-weight:600;font-size:14px}
+label.check{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:400;cursor:pointer;font-size:16px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+.row>.grow{flex:1 1 180px;min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
+.item{border-top:1px solid var(--line);padding:10px 0}
+.warn{background:var(--warn-bg);border-color:#d9a38d}.note{background:var(--note-bg)}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px;font-size:13px;color:var(--mute);font-weight:400}
+.err{color:var(--warn);font-weight:600}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.days button{min-width:0;padding:4px 0;font-size:13px;line-height:1.2}
+.slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:8px}
+.slots button{min-width:0;padding:4px 0;font-size:14px}
+summary{min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600}
+summary::before{content:'+'}details[open]>summary::before{content:'-'}
+.item>.row,.opt>.row{margin-top:8px}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;min-height:1px}
+#undo{position:fixed;left:8px;right:8px;bottom:8px;max-width:600px;margin:auto;background:#171a1c;color:#fff;border-radius:10px;padding:8px 12px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+#undo button{color:#171a1c}
+#printarea{display:none}
+@media print{
+ body{background:#fff}.wrap{display:none}#printarea{display:block;font-size:12pt;overflow-wrap:anywhere}
+ #printarea section{break-after:page}#printarea section:last-child{break-after:auto}
+ #printarea .pl{border-bottom:1px solid #999;padding:6px 0;break-inside:avoid}
+}
+</style>
+<div class="wrap">
+<header>
+<h1>Free at Four</h1>
+<p>For the coordinator of a library or community centre homework program: see which of your tutors can take a new student, and when.</p>
+<p class="mute">Not a public matching service. Free. It does not run background checks or screen anyone. Your data stays on this device only.</p>
+</header>
+<p id="warn" class="card warn" role="alert" hidden></p>
+<div id="samplebar" class="card note" hidden>
+<p>You are looking at made-up sample people. Anything you edit or schedule is kept when you clear, together with the others linked to it by lessons. Sample tutors are never offered to students you add.</p>
+<button type="button" id="clearsample">Clear sample data</button>
+</div>
+<p id="msg" class="card note" role="status" hidden></p>
+<div id="confirm" class="card warn" role="alertdialog" aria-labelledby="confirmtext" hidden><p id="confirmtext"></p>
+<div class="row"><button type="button" class="pri" id="yes">Yes, do it</button><button type="button" id="no">Keep as it is</button></div></div>
+
+<form id="editor" class="card" hidden novalidate></form>
+
+<section class="card"><h2>Waiting students</h2>
+<button type="button" class="pri" id="addstudent">Add student</button>
+<p class="mute">Every tutor who can is listed, most spots left first, then by name. Nobody is assigned until you press Schedule.</p>
+<div id="waiting"></div></section>
+
+<section class="card"><h2>Weekly schedule</h2>
+<p class="mute">Repeats every week. Holidays and one-off changes are not handled.</p>
+<div id="lessons"></div>
+<div class="row"><button type="button" id="printweek">Print week</button><button type="button" id="printtutors">Print one sheet per tutor</button></div>
+<textarea id="copybox" rows="4" readonly aria-label="Message text" hidden></textarea></section>
+
+<section class="card"><h2>Tutors</h2>
+<button type="button" class="pri" id="addtutor">Add tutor</button>
+<div id="tutors"></div></section>
+
+<section class="card"><h2>Backup</h2>
+<p class="mute">There is no account and no sync. Download a backup to keep a copy or move to another device. A backup contains the names and codes you typed.</p>
+<div class="row"><button type="button" id="export">Download backup</button><button type="button" id="import">Restore from backup</button><input type="file" id="file" accept=".json,application/json" hidden></div>
+</section>
+<form id="feedback" class="card" data-signup data-ok="Thanks. We read every note.">
+ <h2>Tell us what is missing</h2>
+ <p><label for="fb-email">Email</label><input id="fb-email" type="email" name="email" required maxlength="120" autocomplete="email"></p>
+ <p><label for="fb-note">Note</label><textarea id="fb-note" name="note" rows="3" maxlength="1000"></textarea></p>
+ <label class="check"><input type="checkbox" name="consent" value="1" required><span>I agree to receive email updates about this project from Bluluma Design. I can unsubscribe at any time.</span></label>
+ <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+ <button type="submit">Send</button>
+</form>
+<div id="undo" hidden><span id="undomsg"></span><button type="button" id="undobtn">Undo</button></div>
+</div>
+<div id="printarea"></div>
+<script>
+(function(){
+'use strict';
+var KEY='free-at-four.v1',N=26,CELLS=182,MAXT=12,MAXS=60;
+var DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+var SUBJECTS=['Reading','Writing','Math','Algebra','Geometry','Science','Biology','Chemistry','Physics','Social studies','French','Spanish','English learner','Coding','Study skills'];
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function clock(slot){var m=480+30*slot,h=Math.floor(m/60);return(h%12||12)+':'+(m%60?'30':'00')+' '+(h<12?'AM':'PM')}
+function gr(n){return n===0?'K':String(n)}
+function range(lo,hi){return lo===hi?'grade '+gr(lo):'grades '+gr(lo)+'–'+gr(hi)}
+function byId(a,id){return a.filter(function(x){return x.id===id})[0]}
+function low(s){return s.toLowerCase()}
+function cmp(a,b){return a<b?-1:a>b?1:0}
+function byName(a,b){return cmp(low(a.name),low(b.name))}
+function span(cell,k){return DAYS[Math.floor(cell/N)]+' '+clock(cell%N)+'–'+clock(cell%N+k)}
+
+/* ---------- matching ---------- */
+function runs(set){var out=[];for(var d=0;d<7;d++){var s=0;while(s<N){if(set[d*N+s]){var e=s;while(e<N&&set[d*N+e])e++;out.push({d:d,s:s,len:e-s});s=e}else s++}}return out}
+function longest(set){return runs(set).reduce(function(m,r){return Math.max(m,r.len)},0)}
+function booked(data,tid){var used={},count=0;data.lessons.forEach(function(l){if(l.tutor!==tid)return;count++;var k=byId(data.students,l.student).minutes/30;for(var i=0;i<k;i++)used[l.cell+i]=true});return{used:used,count:count}}
+function analyze(data,st){
+ var k=st.minutes/30,m=st.minutes,g=st.grade,sub=st.subject,mine={};st.avail.forEach(function(c){mine[c]=true});
+ var pool=data.tutors.filter(function(t){return st.sample||!t.sample}).sort(byName);
+ var rows=pool.map(function(t){
+  var b=booked(data,t.id),shared={},free={};
+  t.avail.forEach(function(c){if(mine[c]){shared[c]=true;if(!b.used[c])free[c]=true}});
+  var rule=t.subjects.filter(function(r){return r.s===sub})[0],sl=longest(shared),fl=longest(free),left=t.cap-b.count;
+  var stage=!rule?1:(g<rule.lo||g>rule.hi)?2:sl<k?3:fl<k?4:left<=0?5:6;
+  return{t:t,rule:rule,sl:sl,fl:fl,free:free,count:b.count,left:left,stage:stage};
+ });
+ var opts=rows.filter(function(r){return r.stage===6}).sort(function(a,b){return b.left-a.left||byName(a.t,b.t)});
+ if(opts.length)return{status:opts.length+(opts.length>1?' tutors':' tutor')+' can take this lesson',reason:null,checks:[],options:opts.map(function(r){
+  var w=runs(r.free).filter(function(x){return x.len>=k}),starts=[];
+  w.forEach(function(x){for(var s=x.s;s+k<=x.s+x.len;s++)starts.push(x.d*N+s)});
+  return{tutor:r.t.id,name:r.t.name,line:r.t.name+' · '+r.left+' of '+r.t.cap+(r.t.cap===1?' spot':' spots')+' left',windows:w.map(function(x){return DAYS[x.d]+' '+clock(x.s)+'–'+clock(x.s+x.len)}).join(', '),starts:starts};
+ })};
+ var reason;
+ if(!pool.length)reason=data.tutors.length?'No tutors of your own yet. Sample tutors are not offered to students you added.':'No tutors yet.';
+ else{
+  var top=Math.max.apply(null,rows.map(function(r){return r.stage})),at=rows.filter(function(r){return r.stage===top});
+  if(top===1)reason='Nobody teaches '+sub+'.';
+  else if(top===2){
+   var dist=function(r){return g<r.rule.lo?r.rule.lo-g:g-r.rule.hi},near=Math.min.apply(null,at.map(dist));
+   reason=sub+' is taught, but not for grade '+gr(g)+'. Closest: '+at.filter(function(r){return dist(r)===near}).map(function(r){return r.t.name+' teaches '+range(r.rule.lo,r.rule.hi)+' ('+near+(near===1?' grade':' grades')+' away)'}).join('; ')+'.';
+  }else if(top===3||top===4){
+   var key=top===3?'sl':'fl',best=Math.max.apply(null,at.map(function(r){return r[key]})),x=30*best;
+   reason=(top===3?'No shared time of '+m+' minutes.':'Shared time is already booked with other students.')+' Closest: '+at.filter(function(r){return r[key]===best}).map(function(r){return r.t.name+(top===3?' shares at most '+x+' min in a row':' has at most '+x+' min free in a row')+', '+(m-x)+' min short'}).join('; ')+'.';
+  }else reason='Tutors with a free time are full. Closest: '+at.map(function(r){return r.t.name+' has '+r.count+' of '+r.t.cap+(r.t.cap===1?' student':' students')+', one spot short'}).join('; ')+'.';
+ }
+ var checks=rows.map(function(r){
+  if(!r.rule)return r.t.name+': does not teach '+sub;
+  var bad=[];
+  if(g<r.rule.lo||g>r.rule.hi)bad.push('teaches '+sub+' for '+range(r.rule.lo,r.rule.hi)+' only');
+  if(r.sl<k)bad.push('longest shared time '+30*r.sl+' min');else if(r.fl<k)bad.push('shared time is booked (longest free '+30*r.fl+' min)');
+  if(r.left<=0)bad.push('full ('+r.count+' of '+r.t.cap+')');
+  return r.t.name+': '+bad.join('; ');
+ });
+ return{status:'No tutor can take this lesson yet.',options:[],reason:reason,checks:checks};
+}
+/* why an existing lesson no longer fits its two records; '' when it does */
+function broken(t,s,cell){
+ var k=s.minutes/30,r=t.subjects.filter(function(x){return x.s===s.subject})[0];
+ if(!r)return'subject not taught';
+ if(s.grade<r.lo||s.grade>r.hi)return'grade not taught';
+ if(cell%N+k>N)return'runs past 9:00 PM';
+ for(var i=0;i<k;i++)if(t.avail.indexOf(cell+i)<0||s.avail.indexOf(cell+i)<0)return'time no longer available';
+ return'';
+}
+
+/* ---------- storage ---------- */
+var data,memOnly=false,warnText='',undo=null,edit=null,pending=null,lastAction=0,seq=0,choice={};
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)+(seq++)}
+function sample(){
+ function av(list){var o=[];list.forEach(function(x){for(var s=x[1];s<x[2];s++)o.push(x[0]*N+s)});return o.sort(function(a,b){return a-b})}
+ function T(id,name,subs,a,cap){return{id:id,sample:true,name:name,subjects:subs.map(function(x){return{s:x[0],lo:x[1],hi:x[2]}}),avail:av(a),cap:cap}}
+ function S(id,code,sub,g,min,a){return{id:id,sample:true,code:code,subject:sub,grade:g,minutes:min,avail:av(a)}}
+ return{app:'free-at-four',version:1,
+  tutors:[T('t1','Maya R.',[['Math',3,8],['Algebra',7,10]],[[0,15,19],[2,15,19]],3),T('t2','Devon K.',[['Reading',0,5],['Writing',2,8]],[[1,16,20],[3,16,20]],2),T('t3','Priya S.',[['Math',0,5],['Science',3,7]],[[0,16,18],[4,14,18]],1)],
+  students:[S('s1','AB','Math',5,60,[[0,16,20],[4,15,18]]),S('s2','K7','Reading',2,30,[[1,15,19]]),S('s3','JM','Algebra',9,60,[[2,17,21]]),S('s4','RT','French',6,60,[[3,16,19]])],
+  lessons:[{id:'l1',student:'s2',tutor:'t2',cell:1*N+16}]};
+}
+function fresh(){return sample()}
+function isInt(v,a,b){return Number.isInteger(v)&&v>=a&&v<=b}
+function keys(o,want){return o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).sort().join()===want.split(',').sort().join()}
+function okAvail(a){return Array.isArray(a)&&a.length>0&&a.every(function(c,i){return isInt(c,0,CELLS-1)&&(!i||c>a[i-1])})}
+var CODE=/^[\p{L}\p{N}.\-]{1,8}$/u;
+function valid(d){
+ if(!keys(d,'app,version,tutors,students,lessons')||d.app!=='free-at-four'||d.version!==1||!Array.isArray(d.tutors)||!Array.isArray(d.students)||!Array.isArray(d.lessons)||d.tutors.length>MAXT||d.students.length>MAXS)return false;
+ var ids={},names={},codes={};
+ function rec(x,base){if(!x||!keys(x,base+(x.sample!==undefined?',sample':''))||(x.sample!==undefined&&x.sample!==true)||typeof x.id!=='string'||!/^[a-z0-9]{1,40}$/.test(x.id)||ids[x.id])return false;ids[x.id]=1;return true}
+ if(!d.tutors.every(function(t){
+  if(!rec(t,'id,name,subjects,avail,cap')||typeof t.name!=='string'||!t.name.trim()||t.name!==t.name.trim()||t.name.length>40||names['$'+low(t.name)]||!okAvail(t.avail)||!isInt(t.cap,1,20)||!Array.isArray(t.subjects)||!t.subjects.length)return false;
+  names['$'+low(t.name)]=1;var seen={};
+  return t.subjects.every(function(r){if(!keys(r,'s,lo,hi')||SUBJECTS.indexOf(r.s)<0||seen[r.s]||!isInt(r.lo,0,12)||!isInt(r.hi,r.lo,12))return false;seen[r.s]=1;return true});
+ }))return false;
+ if(!d.students.every(function(s){
+  if(!rec(s,'id,code,subject,grade,minutes,avail')||typeof s.code!=='string'||!CODE.test(s.code)||codes['$'+low(s.code)]||SUBJECTS.indexOf(s.subject)<0||!isInt(s.grade,0,12)||[30,60,90].indexOf(s.minutes)<0||!okAvail(s.avail))return false;
+  codes['$'+low(s.code)]=1;return true;
+ }))return false;
+ var has={},used={},count={};
+ return d.lessons.every(function(l){
+  if(!keys(l,'id,student,tutor,cell')||typeof l.id!=='string'||!/^[a-z0-9]{1,40}$/.test(l.id)||ids[l.id]||!isInt(l.cell,0,CELLS-1))return false;ids[l.id]=1;
+  var t=byId(d.tutors,l.tutor),s=byId(d.students,l.student);
+  if(!t||!s||has[s.id]||!!t.sample!==!!s.sample||broken(t,s,l.cell))return false;has[s.id]=1;
+  for(var i=0;i<s.minutes/30;i++){var key=t.id+':'+(l.cell+i);if(used[key])return false;used[key]=1}
+  count[t.id]=(count[t.id]||0)+1;return count[t.id]<=t.cap;
+ });
+}
+function load(){
+ var raw=null;
+ try{raw=localStorage.getItem(KEY)}catch(e){memOnly=true;warnText='This browser is blocking storage, so what you type will be lost when you close the page. Download a backup before you leave.';data=data||fresh();return}
+ if(raw===null){data=fresh();return}
+ var d=null;try{d=JSON.parse(raw)}catch(e){}
+ if(d&&valid(d)){data=d;return}
+ try{localStorage.setItem(KEY+'.unreadable',raw)}catch(e){}
+ warnText='The saved data in this browser could not be read. A copy was set aside and you are seeing the sample.';
+ data=fresh();
+}
+function save(){
+ try{localStorage.setItem(KEY,JSON.stringify(data));if(memOnly){memOnly=false;warnText=''}}
+ catch(e){memOnly=true;warnText='NOT SAVED. This browser would not store your change (storage full or blocked). Download a backup now.'}
+}
+/* every change starts from what is on disk, so an old tab cannot overwrite a newer one; fn returns false to abort */
+function mutate(fn){
+ if(!memOnly)load();
+ var before=JSON.stringify(data);
+ if(fn(data)===false){data=JSON.parse(before);return false}
+ undo=null;save();return true;
+}
+/* drop the sample mark from these records and everything linked to them by lessons */
+function keep(d,ids){
+ var todo=ids.slice(),seen={};
+ while(todo.length){var id=todo.pop();if(seen[id])continue;seen[id]=1;
+  var r=byId(d.tutors,id)||byId(d.students,id);if(r)delete r.sample;
+  d.lessons.forEach(function(l){if(l.tutor===id)todo.push(l.student);if(l.student===id)todo.push(l.tutor)});
+ }
+}
+function guard(){var n=Date.now();if(n-lastAction<350)return false;lastAction=n;return true}
+function say(t){var m=$('msg');m.textContent=t;m.hidden=!t}
+
+/* ---------- screen ---------- */
+function tag(x){return x.sample?' <span class="tag">sample</span>':''}
+function lessonsSorted(d){return d.lessons.map(function(l){var s=byId(d.students,l.student);return{l:l,s:s,t:byId(d.tutors,l.tutor),k:s.minutes/30}}).sort(function(a,b){return a.l.cell-b.l.cell||byName(a.t,b.t)})}
+function message(x){return'Weekly tutoring: '+span(x.l.cell,x.k)+', '+x.s.subject+' (grade '+gr(x.s.grade)+'). Tutor: '+x.t.name+'. Student: '+x.s.code+'.'}
+function render(){
+ $('warn').textContent=warnText;$('warn').hidden=!warnText;
+ $('samplebar').hidden=!data.tutors.concat(data.students).some(function(x){return x.sample});
+ var has={};data.lessons.forEach(function(l){has[l.student]=true});
+ var wait=data.students.filter(function(s){return!has[s.id]});
+ $('waiting').innerHTML=wait.map(function(s){
+  var a=analyze(data,s);
+  return'<div class="item" data-student="'+s.id+'"><h3>'+esc(s.code)+' · '+s.subject+' · grade '+gr(s.grade)+' · '+s.minutes+' min a week'+tag(s)+'</h3><p class="status">'+a.status+'</p>'+
+  a.options.map(function(o){var key=s.id+'|'+o.tutor,id='st-'+s.id+'-'+o.tutor;
+   return'<div class="opt"><p class="line"><strong>'+esc(o.line)+'</strong></p><p class="windows">'+o.windows+'</p><div class="row"><div class="grow"><label for="'+id+'">Lesson time</label><select id="'+id+'" data-key="'+key+'">'+o.starts.map(function(c){return'<option value="'+c+'"'+(choice[key]===c?' selected':'')+'>'+span(c,s.minutes/30)+'</option>'}).join('')+'</select></div><button type="button" class="pri" data-book="'+key+'">Schedule</button></div></div>'}).join('')+
+  (a.reason?'<p class="reason err">'+esc(a.reason)+'</p>'+(a.checks.length?'<details data-d="'+s.id+'"><summary>Check every tutor</summary><ul>'+a.checks.map(function(c){return'<li>'+esc(c)+'</li>'}).join('')+'</ul></details>':''):'')+
+  '<div class="row"><button type="button" data-edits="'+s.id+'">Edit</button><button type="button" class="bad" data-dels="'+s.id+'">Remove</button></div></div>';
+ }).join('')||'<p>No one is waiting.</p>';
+ $('lessons').innerHTML=lessonsSorted(data).map(function(x){return'<div class="item lesson"><h3>'+span(x.l.cell,x.k)+'</h3><p>'+esc(x.t.name)+' with '+esc(x.s.code)+' · '+x.s.subject+' · grade '+gr(x.s.grade)+tag(x.s)+'</p><div class="row"><button type="button" data-copy="'+x.l.id+'">Copy message</button><button type="button" data-edits="'+x.s.id+'">Edit student</button><button type="button" class="bad" data-cancel="'+x.l.id+'">Cancel lesson</button></div></div>'}).join('')||'<p>No lessons scheduled.</p>';
+ $('tutors').innerHTML=data.tutors.slice().sort(byName).map(function(t){var n=booked(data,t.id).count;
+  return'<div class="item tutor"><h3>'+esc(t.name)+tag(t)+'</h3><p>'+t.subjects.map(function(r){return r.s+' ('+range(r.lo,r.hi)+')'}).join(', ')+'</p><p class="load">'+n+' of '+t.cap+(t.cap===1?' student':' students')+' · '+t.avail.length/2+' hours a week available</p><div class="row"><button type="button" data-editt="'+t.id+'">Edit</button><button type="button" class="bad" data-delt="'+t.id+'">Remove</button></div></div>'}).join('')||'<p>No tutors yet.</p>';
+ $('undo').hidden=!undo;if(undo)$('undomsg').textContent=undo.msg;
+}
+
+/* ---------- editor (nothing is stored until Save) ---------- */
+function opts(list,sel){return list.map(function(x){return'<option value="'+x[0]+'"'+(x[0]===sel?' selected':'')+'>'+x[1]+'</option>'}).join('')}
+var GRADES=[];for(var i=0;i<=12;i++)GRADES.push([i,gr(i)]);
+function openEditor(kind,id){
+ var rec=id?byId(kind==='tutor'?data.tutors:data.students,id):null;
+ if(!id&&(kind==='tutor'?data.tutors.length>=MAXT:data.students.length>=MAXS)){say((kind==='tutor'?'12 tutors':'60 students')+' is the most, sample ones included.');return}
+ var d=rec?JSON.parse(JSON.stringify(rec)):kind==='tutor'?{name:'',subjects:[{s:'Math',lo:0,hi:12}],avail:[],cap:2}:{code:'',subject:'Math',grade:5,minutes:60,avail:[]};
+ if(kind==='tutor')d.cap=String(d.cap);
+ edit={kind:kind,id:id||null,snap:rec?JSON.stringify(rec):null,d:d,day:d.avail.length?Math.floor(d.avail[0]/N):0};
+ pending=null;$('confirm').hidden=true;say('');drawEditor();$('editor').scrollIntoView();
+}
+function closeEditor(){edit=null;$('editor').hidden=true;$('editor').innerHTML=''}
+function drawEditor(){
+ var d=edit.d,t=edit.kind==='tutor',h='<h2>'+(edit.id?'Edit ':'Add ')+edit.kind+'</h2>';
+ if(t){
+  h+='<p><label for="e-name">Tutor name</label><input id="e-name" data-k="name" maxlength="40" autocomplete="off" value="'+esc(d.name)+'"></p><p><label for="e-cap">Most students this tutor takes (lessons are one to one), 1 to 20</label><input id="e-cap" data-k="cap" inputmode="numeric" value="'+esc(d.cap)+'"></p><h3>Subjects and grades</h3><p class="mute">Subjects match exactly: Math does not include Algebra.</p>'+
+  d.subjects.map(function(r,i){return'<div class="row item"><div class="grow"><label for="e-s'+i+'">Subject</label><select id="e-s'+i+'" data-r="'+i+'" data-k="s">'+opts(SUBJECTS.map(function(s){return[s,s]}),r.s)+'</select></div><div><label for="e-lo'+i+'">From grade</label><select id="e-lo'+i+'" data-r="'+i+'" data-k="lo">'+opts(GRADES,r.lo)+'</select></div><div><label for="e-hi'+i+'">To grade</label><select id="e-hi'+i+'" data-r="'+i+'" data-k="hi">'+opts(GRADES,r.hi)+'</select></div>'+(d.subjects.length>1?'<button type="button" class="bad" data-delsub="'+i+'">Remove subject</button>':'')+'</div>'}).join('')+'<button type="button" id="addsub">Add subject</button>';
+ }else{
+  h+='<p class="warn card">Use initials or a made-up code only. Do not enter a full name, a school, or anything about health.</p><p><label for="e-code">Student initials or code (up to 8, no spaces)</label><input id="e-code" data-k="code" maxlength="8" autocomplete="off" value="'+esc(d.code)+'"></p><div class="row"><div class="grow"><label for="e-subject">Subject</label><select id="e-subject" data-k="subject">'+opts(SUBJECTS.map(function(s){return[s,s]}),d.subject)+'</select></div><div><label for="e-grade">Grade</label><select id="e-grade" data-k="grade">'+opts(GRADES,d.grade)+'</select></div><div class="grow"><label for="e-min">Once a week for</label><select id="e-min" data-k="minutes">'+opts([[30,'30 minutes'],[60,'60 minutes'],[90,'90 minutes']],d.minutes)+'</select></div></div>';
+ }
+ h+='<h3>Free every week</h3><p class="mute">Pick a day, then tap each half hour that works. A button shows when the half hour starts.</p><div class="days">'+DAYS.map(function(n,i){var c=d.avail.filter(function(x){return Math.floor(x/N)===i}).length;return'<button type="button" data-day="'+i+'" aria-pressed="'+(i===edit.day)+'">'+n+'<br>'+(c/2)+'h</button>'}).join('')+'</div><div class="slots">';
+ for(var s=0;s<N;s++){var c=edit.day*N+s;h+='<button type="button" data-cell="'+c+'" aria-pressed="'+(d.avail.indexOf(c)>=0)+'" aria-label="'+DAYS[edit.day]+' '+clock(s)+'">'+clock(s)+'</button>'}
+ h+='</div><p id="e-err" class="err" role="alert"></p><div class="row"><button type="submit" class="pri">Save</button><button type="button" id="closeed">Close without saving</button></div>';
+ $('editor').innerHTML=h;$('editor').hidden=false;
+}
+function draftRecord(){
+ var d=edit.d,err=function(m){$('e-err').textContent=m;return null};
+ var avail=d.avail.slice().sort(function(a,b){return a-b});
+ if(edit.kind==='tutor'){
+  var name=d.name.trim();
+  if(!name)return err('Enter the tutor\'s name.');
+  if(data.tutors.some(function(t){return t.id!==edit.id&&low(t.name)===low(name)}))return err('There is already a tutor called '+name+'. '+(data.tutors.some(function(t){return t.sample&&low(t.name)===low(name)})?'That one is a sample: use Clear sample data first.':'Add an initial to tell them apart.'));
+  var cap=String(d.cap).trim();
+  if(!/^\d{1,3}$/.test(cap)||+cap<1||+cap>20)return err('Most students must be a whole number from 1 to 20.');
+  var seen={};
+  for(var i=0;i<d.subjects.length;i++){var r=d.subjects[i];if(seen[r.s])return err(r.s+' is listed twice.');seen[r.s]=1;if(r.lo>r.hi)return err(r.s+': the "from" grade is above the "to" grade.')}
+  if(!avail.length)return err('Tap at least one half hour when this tutor is free.');
+  return{name:name,subjects:d.subjects.map(function(r){return{s:r.s,lo:r.lo,hi:r.hi}}),avail:avail,cap:+cap};
+ }
+ var code=d.code.trim();
+ if(!CODE.test(code))return err('Use 1 to 8 letters, digits, dots or hyphens, with no spaces.');
+ if(data.students.some(function(s){return s.id!==edit.id&&low(s.code)===low(code)}))return err('There is already a student with the code '+code+'.'+(data.students.some(function(s){return s.sample&&low(s.code)===low(code)})?' That one is a sample: use Clear sample data first.':''));
+ if(!avail.length)return err('Tap at least one half hour when this student is free.');
+ return{code:code,subject:d.subject,grade:d.grade,minutes:d.minutes,avail:avail};
+}
+/* lessons that the edited record would break (including overlaps after a longer lesson) */
+function wouldCancel(d,kind,id,rec){
+ var out=[],used={};
+ lessonsSorted(d).forEach(function(x){
+  if((kind==='tutor'?x.t.id:x.s.id)!==id)return;
+  var t=kind==='tutor'?rec:x.t,s=kind==='student'?rec:x.s,why=broken(t,s,x.l.cell);
+  if(!why)for(var i=0;i<s.minutes/30;i++){
+   var c=x.l.cell+i;
+   if(used[c])why='would overlap another lesson';
+   if(kind==='student'&&d.lessons.some(function(o){return o.tutor===x.t.id&&o.id!==x.l.id&&c>=o.cell&&c<o.cell+byId(d.students,o.student).minutes/30}))why='would overlap another lesson';
+  }
+  if(why)out.push({id:x.l.id,text:x.t.name+' with '+x.s.code+', '+span(x.l.cell,x.k)+' ('+why+')'});
+  else for(var j=0;j<s.minutes/30;j++)used[x.l.cell+j]=1;
+ });
+ return out;
+}
+function ask(text,run){pending=run;$('confirmtext').textContent=text;$('confirm').hidden=false;$('confirm').scrollIntoView({block:'center'})}
+function submit(okText){
+ if(!memOnly){load()}
+ var rec=draftRecord();if(!rec){render();return}
+ var kind=edit.kind,id=edit.id,list=function(d){return kind==='tutor'?d.tutors:d.students};
+ if(id){
+  var now=byId(list(data),id);
+  if(!now){$('e-err').textContent='This '+kind+' was removed in another tab. Nothing was saved.';render();return}
+  if(JSON.stringify(now)!==edit.snap){$('e-err').textContent='This '+kind+' was changed in another tab. Close this form and open it again. Nothing was saved.';render();return}
+ }else if(list(data).length>=(kind==='tutor'?MAXT:MAXS)){$('e-err').textContent='The list is full.';return}
+ var cancel=id?wouldCancel(data,kind,id,rec):[];
+ if(kind==='tutor'&&id){var left=booked(data,id).count-cancel.length;if(rec.cap<left){$('e-err').textContent='This tutor has '+left+' lessons that stay. Cancel a lesson first, or keep the number at '+left+' or more.';return}}
+ var text=cancel.length?'Saving will cancel '+cancel.length+(cancel.length>1?' lessons':' lesson')+': '+cancel.map(function(c){return c.text}).join('; ')+'. Those students go back to the waiting list. Nobody is reassigned.':'';
+ if(text&&text!==okText){ask(text,function(){if(edit)submit(text)});return}
+ mutate(function(d){
+  var rid=id||uid();
+  if(id){keep(d,[id]);var a=list(d),i=a.indexOf(byId(a,id));d.lessons=d.lessons.filter(function(l){return!cancel.some(function(c){return c.id===l.id})});a[i]=Object.assign({id:id},rec)}
+  else list(d).push(Object.assign({id:rid},rec));
+ });
+ closeEditor();say('Saved.');render();
+}
+
+/* ---------- actions ---------- */
+function book(key,cell){
+ var p=key.split('|'),ok=mutate(function(d){
+  var s=byId(d.students,p[0]);if(!s||d.lessons.some(function(l){return l.student===s.id}))return false;
+  var o=analyze(d,s).options.filter(function(o){return o.tutor===p[1]})[0];
+  if(!o||o.starts.indexOf(cell)<0)return false;
+  d.lessons.push({id:uid(),student:s.id,tutor:p[1],cell:cell});keep(d,[s.id,p[1]]);
+ });
+ say(ok?'Lesson added to the weekly schedule.':'That time is no longer possible (something changed). Nothing was scheduled.');render();
+}
+function remove(kind,id,okText){
+ if(!memOnly)load();
+ var a=kind==='tutor'?data.tutors:data.students,r=byId(a,id);
+ if(!r){say('Already removed.');render();return}
+ var ls=lessonsSorted(data).filter(function(x){return(kind==='tutor'?x.t.id:x.s.id)===id});
+ var label=kind==='tutor'?r.name:r.code;
+ var text='Remove '+kind+' '+label+'? '+(!ls.length?'No lessons are affected.':kind==='tutor'?ls.length+(ls.length>1?' lessons will be cancelled and these students go':' lesson will be cancelled and this student goes')+' back to the waiting list: '+ls.map(function(x){return x.s.code+' ('+span(x.l.cell,x.k)+')'}).join(', ')+'. Nobody is reassigned.':'This cancels the lesson with '+ls[0].t.name+', '+span(ls[0].l.cell,ls[0].k)+'.');
+ if(text!==okText){ask(text,function(){remove(kind,id,text)});return}
+ var before;
+ mutate(function(d){
+  before=JSON.stringify(d);
+  d.lessons=d.lessons.filter(function(l){return(kind==='tutor'?l.tutor:l.student)!==id});
+  var x=kind==='tutor'?'tutors':'students';d[x]=d[x].filter(function(y){return y.id!==id});
+ });
+ if(edit&&edit.id===id)closeEditor();
+ undo={before:before,after:JSON.stringify(data),msg:'Removed '+label+'.'};say('');render();
+}
+function doUndo(){
+ var U=undo;if(!U)return;undo=null;
+ if(!memOnly)load();
+ if(JSON.stringify(data)!==U.after){say('Cannot undo: something changed since. Nothing was undone.');render();return}
+ data=JSON.parse(U.before);save();say('Undone.');render();
+}
+function copy(text){
+ var box=$('copybox'),fail=function(){box.value=text;box.hidden=false;box.select();say('Could not copy automatically. The text is selected in the box under the schedule.')};
+ try{navigator.clipboard.writeText(text).then(function(){box.value=text;say('Message copied: '+text)},fail)}catch(e){fail()}
+}
+function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function printSheets(perTutor){
+ if(!memOnly){load();render()}
+ var all=lessonsSorted(data),note='<p>Repeats every week. Printed '+today()+'. Free at Four.</p>';
+ function line(x){return'<div class="pl"><strong>'+span(x.l.cell,x.k)+'</strong><br>'+esc(x.t.name)+' with '+esc(x.s.code)+' · '+x.s.subject+' · grade '+gr(x.s.grade)+(x.s.sample?' (sample)':'')+'</div>'}
+ $('printarea').innerHTML=perTutor?(data.tutors.slice().sort(byName).map(function(t){var mine=all.filter(function(x){return x.t.id===t.id});return'<section><h2>'+esc(t.name)+(t.sample?' (sample)':'')+': weekly lessons</h2>'+note+(mine.map(line).join('')||'<p>No lessons scheduled.</p>')+'</section>'}).join('')||'<p>No tutors yet.</p>'):'<section><h2>Weekly tutoring schedule</h2>'+note+(all.map(line).join('')||'<p>No lessons scheduled.</p>')+'</section>';
+ window.print();
+}
+document.addEventListener('submit',function(e){if(e.target.id==='editor'){e.preventDefault();if(edit&&guard())submit()}});
+document.addEventListener('input',function(e){
+ var el=e.target,k=el.dataset&&el.dataset.k;if(!edit||!k)return;
+ var v=['lo','hi','grade','minutes'].indexOf(k)>=0?+el.value:el.value;
+ if(el.dataset.r!==undefined)edit.d.subjects[+el.dataset.r][k]=v;else edit.d[k]=v;
+ $('e-err').textContent='';pending=null;$('confirm').hidden=true;
+});
+document.addEventListener('change',function(e){
+ var el=e.target;
+ if(el.dataset.key)choice[el.dataset.key]=+el.value;
+ else if(el.id==='file'){doImport(el.files[0]);el.value=''}
+});
+document.addEventListener('click',function(e){
+ var b=e.target.closest('button');if(!b)return;var x=b.dataset;
+ if(x.cell!==undefined){var c=+x.cell,i=edit.d.avail.indexOf(c);if(i<0)edit.d.avail.push(c);else edit.d.avail.splice(i,1);redraw('[data-cell="'+c+'"]')}
+ else if(x.day!==undefined){edit.day=+x.day;redraw('[data-day="'+x.day+'"]')}
+ else if(b.id==='addsub'){var used=edit.d.subjects.map(function(r){return r.s}),n=SUBJECTS.filter(function(s){return used.indexOf(s)<0})[0];if(n){edit.d.subjects.push({s:n,lo:0,hi:12});redraw('#addsub')}}
+ else if(x.delsub!==undefined){edit.d.subjects.splice(+x.delsub,1);redraw('#addsub')}
+ else if(b.id==='closeed'){closeEditor();pending=null;$('confirm').hidden=true}
+ else if(b.id==='addtutor'||b.id==='addstudent'){if(!memOnly)load();openEditor(b.id==='addtutor'?'tutor':'student')}
+ else if(x.editt||x.edits){if(!memOnly){load();render()}var id=x.editt||x.edits,kind=x.editt?'tutor':'student';if(byId(kind==='tutor'?data.tutors:data.students,id))openEditor(kind,id)}
+ else if(x.delt||x.dels){remove(x.delt?'tutor':'student',x.delt||x.dels)}
+ else if(b.id==='yes'){if(!guard())return;var run=pending;pending=null;$('confirm').hidden=true;if(run)run()}
+ else if(b.id==='no'){pending=null;$('confirm').hidden=true}
+ else if(x.book){if(!guard())return;var sel=b.parentNode.querySelector('select');book(x.book,+sel.value)}
+ else if(x.cancel){if(!guard())return;var before;var done=mutate(function(d){var l=byId(d.lessons,x.cancel);if(!l)return false;keep(d,[l.student,l.tutor]);before=JSON.stringify(d);d.lessons=d.lessons.filter(function(y){return y.id!==l.id})});if(done){undo={before:before,after:JSON.stringify(data),msg:'Lesson cancelled.'};say('The student is back on the waiting list.')}render()}
+ else if(x.copy){if(!memOnly){load();render()}var l=lessonsSorted(data).filter(function(y){return y.l.id===x.copy})[0];if(l)copy(message(l))}
+ else if(b.id==='clearsample'){if(!guard())return;var prev;if(mutate(function(d){prev=JSON.stringify(d);var gone={};d.tutors.concat(d.students).forEach(function(r){if(r.sample)gone[r.id]=1});d.tutors=d.tutors.filter(function(r){return!gone[r.id]});d.students=d.students.filter(function(r){return!gone[r.id]});d.lessons=d.lessons.filter(function(l){return!gone[l.tutor]&&!gone[l.student]})})){if(edit&&edit.id&&!byId(data.tutors.concat(data.students),edit.id))closeEditor();undo={before:prev,after:JSON.stringify(data),msg:'Sample data cleared.'}}say('');render()}
+ else if(b.id==='undobtn'){if(!guard())return;doUndo()}
+ else if(b.id==='printweek')printSheets(false);
+ else if(b.id==='printtutors')printSheets(true);
+ else if(b.id==='export'){if(!memOnly)load();var blob=new Blob([JSON.stringify(data,null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='free-at-four-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();say('Backup downloaded.')}
+ else if(b.id==='import')$('file').click();
+});
+function redraw(focus){drawEditor();var f=$('editor').querySelector(focus);if(f)f.focus({preventScroll:true});pending=null;$('confirm').hidden=true}
+function doImport(file){
+ if(!file)return;
+ var no=function(){say('That file is not a complete Free at Four backup. Nothing was changed.')};
+ if(file.size>500000){no();return}
+ file.text().then(function(t){
+  var d=null;try{d=JSON.parse(t)}catch(e){}
+  if(!d||!valid(d)){no();return}
+  var before;mutate(function(){before=JSON.stringify(data);data=d});
+  closeEditor();undo={before:before,after:JSON.stringify(data),msg:'Backup restored.'};say('Backup restored.');render();
+ },no);
+}
+window.addEventListener('storage',function(e){if(e.key===KEY||e.key===null){undo=null;memOnly=false;load();render();if(pending){pending=null;$('confirm').hidden=true;say('Something changed in another tab, so that question was closed. Nothing was changed by it.')}}});
+window.FF={analyze:analyze,valid:valid,data:function(){return data},show:function(d){data=d;render()}};
+load();render();
+})();
+</script>

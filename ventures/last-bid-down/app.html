@@ -1,0 +1,553 @@
+<style>
+:root{--bg:#f6f7f7;--card:#fff;--ink:#171a1c;--mute:#4b5358;--line:#ccd2d5;--accent:#1f4e79;--warn:#8a2f12;--warn-bg:#fdefe8;--note-bg:#eaf1f8;--focus:#b45309}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:16px 16px 140px;overflow-wrap:anywhere}
+h1{font-size:28px;margin:0}h2{font-size:21px;margin:0 0 8px}h3{font-size:17px;margin:0 0 6px}
+p{margin:6px 0}ul{padding-left:20px;margin:6px 0}.mute{color:var(--mute);font-size:14px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;min-width:44px;padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer}
+button.pri{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+button.bad{color:var(--warn)}
+input,select,textarea{min-height:44px;width:100%;min-width:0;padding:8px 10px;border:1px solid #808b91;border-radius:8px;background:#fff}
+input[type=checkbox]{width:24px;height:24px;min-height:24px;margin:0;flex:none}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+label{display:block;font-weight:600;font-size:14px}
+label.check{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:400;cursor:pointer}
+summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin:6px 0}
+.row>div{flex:1 1 130px;min-width:0}
+.line{display:grid;grid-template-columns:52px minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:end;margin:6px 0}
+.line>span{padding-bottom:10px;font-size:14px;color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
+.warn{background:var(--warn-bg);border-color:#d9a38d}.note{background:var(--note-bg)}
+.err{color:var(--warn);font-weight:600;font-size:14px;margin:4px 0}
+.entry{border-top:1px solid var(--line);padding:8px 0}
+.money{font-variant-numeric:tabular-nums}
+.tot{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;margin:8px 0}
+.tot dt{color:var(--mute)}.tot dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.slip{border:1px solid var(--ink);border-radius:8px;padding:12px;margin:10px 0}
+.slip .li{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:4px 0}
+.slip .li span:first-child{min-width:0}.slip .li span:last-child{white-space:nowrap}
+#undo{position:fixed;left:8px;right:8px;bottom:8px;max-width:640px;margin:0 auto;background:var(--ink);color:#fff;border-radius:10px;padding:8px 12px;display:flex;gap:10px;align-items:center;justify-content:space-between;z-index:5}
+#undo button{color:var(--ink)}
+.hp{position:absolute;left:-9999px}
+@media print{
+ body{background:#fff;font-size:11pt}
+ .wrap{max-width:none;padding:0}
+ .noprint,button,#banners,#undo,#feedback,#datacard,#itemcard,#biddercard,#entrycard,form{display:none!important}
+ .card{border:0;padding:0}
+ .slip{break-inside:avoid}
+ body.p-slips .wrap>*:not(#checkout){display:none!important}
+ body.p-slips #checkout>*:not(#slips){display:none!important}
+ body.p-one .slip{break-after:page}
+ body.p-one .slip:last-child{break-after:auto}
+}
+</style>
+<div class="wrap">
+<header>
+ <h1>Last Bid Down</h1>
+ <p>For volunteers running the checkout table at a school or community silent auction with paper bid sheets: type the last lines of each sheet, see who won and what each bidder number owes.</p>
+ <p class="mute">It only does the adding up. It does not take payments and gives no tax or receipt advice. No phone numbers or addresses.</p>
+</header>
+<div id="banners">
+ <div id="savewarn" class="card warn" role="alert" hidden></div>
+ <div id="sample" class="card note" hidden><p><strong>Sample data.</strong> Made-up items, numbers and bids so you can look around. Adding your own item or number removes the sample you have not touched.</p><button type="button" id="clearsample">Clear sample data</button></div>
+ <p id="msg" class="card note" role="status" hidden></p>
+</div>
+<section class="card" id="summary" aria-live="polite"></section>
+
+<section class="card" id="itemcard">
+ <h2>1. Items</h2>
+ <form id="itemform" novalidate>
+  <div class="row"><div><label for="i-num">Item number</label><input id="i-num" autocomplete="off" maxlength="12"></div>
+  <div style="flex-basis:240px"><label for="i-name">Item name</label><input id="i-name" autocomplete="off" maxlength="80"></div></div>
+  <div class="row"><div><label for="i-start">Starting bid, $</label><input id="i-start" inputmode="decimal" autocomplete="off" maxlength="14"></div>
+  <div><label for="i-inc">Minimum raise, $</label><input id="i-inc" inputmode="decimal" autocomplete="off" maxlength="14"></div></div>
+  <p class="err" id="itemerr" role="alert"></p>
+  <div class="row"><button type="submit" class="pri" id="itemsave">Add item</button><button type="button" id="itemcancel" hidden>Cancel edit</button></div>
+ </form>
+ <details id="pastebox"><summary>Paste many items</summary>
+  <p class="mute">One item per line: number, name, starting bid, minimum raise. Copy four spreadsheet columns, or separate with semicolons or commas. If a name or amount has a comma in it, use tabs or semicolons.</p>
+  <label for="paste">Items to paste</label><textarea id="paste" rows="6" placeholder="1, Garden basket, 20, 5"></textarea>
+  <div id="pasteerr" class="err" role="alert"></div>
+  <button type="button" id="pasteadd">Add these items</button>
+ </details>
+ <details id="itemsbox"><summary id="itemssum">All items</summary><div id="items"></div></details>
+</section>
+
+<section class="card" id="biddercard">
+ <h2>2. Bidder numbers</h2>
+ <form id="bidderform" novalidate>
+  <div class="row"><div><label for="b-num">Number, or a range like 1-60</label><input id="b-num" autocomplete="off" maxlength="11"></div>
+  <div><label for="b-name">Name (optional)</label><input id="b-name" autocomplete="off" maxlength="60"></div></div>
+  <p class="err" id="biderr" role="alert"></p>
+  <div class="row"><button type="submit" id="bidsave">Add number</button><button type="button" id="bidcancel" hidden>Cancel rename</button></div>
+ </form>
+ <details id="biddersbox"><summary id="biddersum">All numbers</summary><div id="bidders"></div></details>
+</section>
+
+<section class="card" id="entrycard">
+ <h2>3. Type the bid sheets</h2>
+ <div id="entry"></div>
+</section>
+
+<section class="card" id="checkfirst"></section>
+<section class="card" id="results"></section>
+<section class="card" id="checkout"></section>
+
+<section class="card" id="rules">
+ <h2>How it decides</h2>
+ <p>Each sheet is read from top to bottom, in the order you type it. A line is skipped, with the reason shown, if:</p>
+ <ul><li>the bidder number is not on your list;</li><li>it is below the starting bid;</li><li>it is the same amount as the counting line above (the first one written wins);</li><li>it is lower than the counting line above;</li><li>it raises that line by less than the minimum raise.</li></ul>
+ <p>A skipped line does not set the bar for the lines after it. The highest counting line wins. Every item with a skipped line is listed under "Check first" so a person can look at the paper. Marking it checked does not change the winner.</p>
+ <p>Only the lines you type are checked, up to the last 5. Anything written above them is not looked at. If your committee decides to count a short raise, edit that item's minimum raise.</p>
+ <p class="noprint mute">Arithmetic only: no payments taken, no tax or receipt advice.</p>
+</section>
+
+<section class="card" id="datacard">
+ <h2>Your data</h2>
+ <p>Saved only in this browser on this device. No account. Download a backup after closing and after checkout.</p>
+ <div class="row"><button type="button" id="export">Download backup</button><button type="button" id="import">Restore from backup</button><input type="file" id="file" accept=".json,application/json" hidden></div>
+ <p id="iomsg" role="status"></p>
+</section>
+<form id="feedback" class="card" data-signup data-ok="Thanks. We read every note.">
+ <h2>Tell us what is missing</h2>
+ <p><label for="fb-email">Email</label><input id="fb-email" type="email" name="email" required maxlength="120" autocomplete="email"></p>
+ <p><label for="fb-note">Note</label><textarea id="fb-note" name="note" rows="3" maxlength="1000"></textarea></p>
+ <label class="check"><input type="checkbox" name="consent" value="1" required><span>I agree to receive email updates about this project from Bluluma Design. I can unsubscribe at any time.</span></label>
+ <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+ <button type="submit">Send</button>
+</form>
+<div id="undo" hidden><span id="undomsg"></span><button type="button" id="undobtn">Undo</button></div>
+</div>
+<script>
+(function(){
+'use strict';
+var KEY='last-bid-down.v1',MAXI=150,MAXB=500,MAXP=2000,MAXL=5,AMAX=1e8,PMAX=2e10;
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function money(c){var s=c<0?'-':'',a=Math.abs(c),d=Math.floor(a/100),r=a%100;return s+'$'+String(d).replace(/\B(?=(\d{3})+$)/g,',')+'.'+('0'+r).slice(-2)}
+function plain(c){var r=c%100;return String(Math.floor(c/100))+(r?'.'+('0'+r).slice(-2):'')}
+function parseMoney(s,max){
+ s=String(s).trim().replace(/^\$\s*/,'');
+ if(!/^([1-9]\d{0,2}(,\d{3})+|0|[1-9]\d*)(\.\d{1,2})?$/.test(s)&&!/^\.\d{1,2}$/.test(s))return null;
+ var p=s.replace(/,/g,'').split('.');var v=Number(p[0]||0)*100+Number(((p[1]||'')+'00').slice(0,2));return v<=max?v:null;
+}
+function parseNum(s){s=String(s).trim().replace(/^#\s*/,'');if(!/^\d{1,4}$/.test(s)||+s<1)return null;return +s}
+function itemNum(s){s=String(s).trim().replace(/^#\s*/,'').toUpperCase();if(!/^[A-Z0-9-]{1,8}$/.test(s))return null;if(/^\d+$/.test(s))s=s.replace(/^0+(?=\d)/,'');return s}
+function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function realDate(s){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s);if(!m||+m[1]<2000||+m[1]>2100)return false;var x=new Date(Date.UTC(+m[1],m[2]-1,+m[3]));return x.toISOString().slice(0,10)===s}
+var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function nice(s){var p=s.split('-');return MON[p[1]-1]+' '+(+p[2])+', '+p[0]}
+var seq=0;function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)+(seq++)}
+function plural(n,w){return n+' '+w+(n===1?'':'s')}
+
+/* ---------- calculation (test/spec.md) ---------- */
+function judge(it,known){
+ var cur=null,win=null;
+ var lines=it.bids.map(function(b){
+  var r='';
+  if(!known[b.no])r='unknown';
+  else if(b.amt<it.start)r='low';
+  else if(cur!==null&&b.amt===cur)r='tie';
+  else if(cur!==null&&b.amt<cur)r='lower';
+  else if(cur!==null&&b.amt-cur<it.inc)r='raise';
+  var out={no:b.no,amt:b.amt,why:r,gap:cur===null?0:b.amt-cur};
+  if(!r){cur=b.amt;win=b}
+  return out;
+ });
+ var state=!it.entered?'untyped':!it.bids.length?'nobids':win?'won':'none';
+ var flag=lines.some(function(l){return l.why});
+ var fp=JSON.stringify([it.start,it.inc,it.bids.map(function(b){return[b.no,b.amt,known[b.no]?1:0]})]);
+ return{id:it.id,state:state,lines:lines,win:win?{no:win.no,amt:win.amt}:null,check:flag,ok:flag&&it.checked===fp,fp:fp};
+}
+function compute(d){
+ var known={};d.bidders.forEach(function(b){known[b.no]=true});
+ var items=d.items.map(function(it){return judge(it,known)});
+ var T={won:0,received:0,cash:0,check:0,other:0,still:0,back:0};
+ var people=d.bidders.slice().sort(function(a,b){return a.no-b.no}).map(function(b){
+  var p={no:b.no,name:b.name,won:[],owed:0,paid:0,pays:[]};
+  items.forEach(function(r,i){if(r.win&&r.win.no===b.no){p.won.push({i:i,amt:r.win.amt});p.owed+=r.win.amt}});
+  d.payments.forEach(function(x){if(x.no===b.no){p.pays.push(x);p.paid+=x.amt;T.received+=x.amt;T[x.method]+=x.amt}});
+  p.balance=p.owed-p.paid;
+  p.status=p.balance>0?(p.paid>0?'part':'unpaid'):p.balance<0?'over':(p.owed===0&&p.paid===0?'nothing':'paid');
+  T.won+=p.owed;if(p.balance>0)T.still+=p.balance;else T.back-=p.balance;
+  return p;
+ });
+ return{items:items,people:people,totals:T};
+}
+
+/* ---------- storage ---------- */
+var data,memOnly=false,warnText='',undo=null,sel=null,drafts={},edit=null,rename=null,pay=null,lastClick={};
+function sampleData(){
+ function it(id,num,name,start,inc,entered,bids){return{id:id,num:num,name:name,start:start,inc:inc,entered:entered,bids:bids.map(function(b){return{no:b[0],amt:b[1]}}),checked:'',sample:true}}
+ return{app:'last-bid-down',version:1,
+  items:[it('s1','S1','Garden basket',2000,500,true,[[901,2000],[902,2500],[903,2700]]),it('s2','S2','Movie night pack',3000,500,true,[[902,3000],[901,4000]]),it('s3','S3','Framed art print',5000,1000,true,[]),it('s4','S4','Pottery class for two',2500,500,false,[])],
+  bidders:[{no:901,name:'Sample Ana',sample:true},{no:902,name:'Sample Ben',sample:true},{no:903,name:'',sample:true}],
+  payments:[{id:'sp1',no:901,amt:4000,method:'cash',date:today(),due:4000,sample:true}]};
+}
+function keys(o,want){return!!o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).sort().join()===want.split(',').sort().join()}
+function int(v,a,b){return Number.isInteger(v)&&v>=a&&v<=b}
+function str(v,max,blank){return typeof v==='string'&&v.length<=max&&(blank||v.trim().length>0)}
+function valid(d){
+ if(!keys(d,'app,version,items,bidders,payments')||d.app!=='last-bid-down'||d.version!==1)return false;
+ if(!Array.isArray(d.items)||!Array.isArray(d.bidders)||!Array.isArray(d.payments)||d.items.length>MAXI||d.bidders.length>MAXB||d.payments.length>MAXP)return false;
+ var ids={},nums={},bn={},pid={};
+ return d.bidders.every(function(b){if(!keys(b,'no,name,sample')||!int(b.no,1,9999)||bn[b.no]||!str(b.name,40,true)||typeof b.sample!=='boolean')return false;bn[b.no]=1;return true})
+ &&d.items.every(function(i){
+  if(!keys(i,'id,num,name,start,inc,entered,bids,checked,sample')||typeof i.id!=='string'||!/^[a-z0-9]{1,40}$/.test(i.id)||ids['$'+i.id])return false;
+  if(typeof i.num!=='string'||itemNum(i.num)!==i.num||nums['$'+i.num]||!str(i.name,60)||!int(i.start,0,AMAX)||!int(i.inc,0,AMAX))return false;
+  ids['$'+i.id]=1;nums['$'+i.num]=1;
+  if(typeof i.entered!=='boolean'||typeof i.sample!=='boolean'||!str(i.checked,600,true)||!Array.isArray(i.bids)||i.bids.length>MAXL||(!i.entered&&i.bids.length))return false;
+  return i.bids.every(function(b){return keys(b,'no,amt')&&int(b.no,1,9999)&&int(b.amt,1,AMAX)});
+ })
+ &&d.payments.every(function(p){if(!keys(p,'id,no,amt,method,date,due,sample')||typeof p.id!=='string'||!/^[a-z0-9]{1,40}$/.test(p.id)||pid['$'+p.id])return false;pid['$'+p.id]=1;
+  return !!bn[p.no]&&int(p.no,1,9999)&&int(p.amt,-PMAX,PMAX)&&p.amt!==0&&['cash','check','other'].indexOf(p.method)>=0&&typeof p.date==='string'&&realDate(p.date)&&int(p.due,0,PMAX)&&typeof p.sample==='boolean'});
+}
+function fresh(){return sampleData()}
+function follow(d){d.payments.forEach(function(p){if(p.sample)p.date=today()});return d}
+function load(){
+ var raw=null;
+ try{raw=localStorage.getItem(KEY)}catch(e){memOnly=true;warnText='This browser is blocking storage, so what you type will be lost when you close the page. Download a backup before you leave.';data=data||fresh();return}
+ if(raw===null){data=fresh();return}
+ var d=null;try{d=JSON.parse(raw)}catch(e){}
+ if(d&&valid(d)){data=follow(d);return}
+ try{localStorage.setItem(KEY+'.unreadable',raw)}catch(e){}
+ warnText='The saved data in this browser could not be read. A copy was set aside and you are seeing the sample.';
+ data=fresh();
+}
+function save(){
+ try{localStorage.setItem(KEY,JSON.stringify(data));if(memOnly){memOnly=false;warnText=''}}
+ catch(e){memOnly=true;warnText='NOT SAVED. This browser would not store your change (storage full or blocked). Download a backup now.'}
+}
+/* every change starts from what is on disk, so an old tab cannot overwrite a newer one.
+   fn returns a string to refuse; undoMsg offers Undo, any other change drops the old Undo */
+function mutate(fn,undoMsg){
+ if(!memOnly)load();
+ var before=JSON.stringify(data),copy=JSON.parse(before),extra={};
+ var err=fn(copy,extra);
+ if(err){render();return err}
+ data=extra.replace||copy;save();
+ var m=extra.msg||undoMsg;
+ undo=m?{before:before,after:JSON.stringify(data),msg:m}:null;
+ return'';
+}
+function item(d,id){return d.items.filter(function(i){return i.id===id})[0]}
+function bidder(d,no){return d.bidders.filter(function(b){return b.no===no})[0]}
+/* sample records become the user's own once used, together with what they depend on */
+function ownBidder(d,no){var b=bidder(d,no);if(b)b.sample=false}
+function ownItem(d,it){it.sample=false;it.bids.forEach(function(b){ownBidder(d,b.no)})}
+function dropSample(d){
+ var n=d.items.length+d.bidders.length+d.payments.length;
+ d.items=d.items.filter(function(i){return!i.sample});
+ d.items.forEach(function(i){i.bids.forEach(function(b){ownBidder(d,b.no)})});
+ d.payments=d.payments.filter(function(p){return!p.sample});
+ d.payments.forEach(function(p){ownBidder(d,p.no)});
+ d.bidders=d.bidders.filter(function(b){return!b.sample});
+ return n-(d.items.length+d.bidders.length+d.payments.length);
+}
+function say(t){$('msg').textContent=t;$('msg').hidden=!t}
+
+/* ---------- rendering ---------- */
+function reason(l,it){
+ return l.why==='unknown'?'number #'+l.no+' is not on your list':l.why==='low'?'below the '+money(it.start)+' starting bid':l.why==='tie'?'same amount as a line above; the first one written wins':l.why==='lower'?'lower than a line above that counts':'raises by only '+money(l.gap)+'; the minimum is '+money(it.inc);
+}
+function who(no){var b=bidder(data,no);return'#'+no+(b&&b.name?' '+b.name:'')}
+function stateText(r){return r.state==='untyped'?'Not typed in yet':r.state==='nobids'?'No bids on the sheet':r.state==='none'?'No line counts':'Winner '+who(r.win.no)+' · '+money(r.win.amt)}
+function lineList(it,r){return r.lines.length?'<ul>'+r.lines.map(function(l,k){return'<li>Line '+(k+1)+': #'+l.no+', '+money(l.amt)+': '+(l.why?'<strong>skipped</strong>, '+esc(reason(l,it)):'counts')+'</li>'}).join('')+'</ul>':''}
+function untypedCount(){return data.items.filter(function(i){return!i.entered}).length}
+function unsavedCount(){return Object.keys(drafts).length}
+function caveats(R){
+ var c=[],u=untypedCount(),k=R.items.filter(function(r){return r.check&&!r.ok}).length;
+ if(u)c.push(plural(u,'sheet')+' not typed in yet');
+ if(unsavedCount())c.push(plural(unsavedCount(),'sheet')+' typed but not saved');
+ if(k)c.push(plural(k,'item')+' to check first');
+ return c;
+}
+function renderSummary(R){
+ var T=R.totals,c=caveats(R),w=R.items.filter(function(r){return r.win}).length;
+ $('summary').innerHTML='<h2>Tonight</h2><p id="status">'+(!data.items.length?'No items yet.':c.length?'<strong>Not final:</strong> '+esc(c.join('; '))+'.':'<strong>All sheets typed in; nothing left to check.</strong>')+'</p><dl class="tot"><dt>Items with a winner</dt><dd id="t-winners">'+w+' of '+data.items.length+'</dd><dt>Winning bids total</dt><dd id="t-won">'+money(T.won)+'</dd><dt>Payments recorded (less money given back)</dt><dd id="t-received">'+money(T.received)+'</dd><dt>Cash</dt><dd id="t-cash">'+money(T.cash)+'</dd><dt>Check</dt><dd id="t-check">'+money(T.check)+'</dd><dt>Other</dt><dd id="t-other">'+money(T.other)+'</dd><dt>Still to collect</dt><dd id="t-still">'+money(T.still)+'</dd><dt>Paid over, to give back</dt><dd id="t-back">'+money(T.back)+'</dd></dl>';
+}
+function renderLists(R){
+ $('itemssum').textContent='All items ('+data.items.length+')';
+ $('items').innerHTML=data.items.map(function(i){return'<div class="entry"><strong>'+esc(i.num)+'. '+esc(i.name)+'</strong><p class="mute">Starts at '+money(i.start)+', minimum raise '+money(i.inc)+'</p><div class="row"><button type="button" data-edit="'+i.id+'">Edit</button><button type="button" class="bad" data-delitem="'+i.id+'">Delete</button></div></div>'}).join('')||'<p>No items yet.</p>';
+ $('biddersum').textContent='All numbers ('+data.bidders.length+')';
+ $('bidders').innerHTML=R.people.map(function(p){return'<div class="entry"><strong>#'+p.no+'</strong> '+esc(p.name)+'<div class="row"><button type="button" data-rename="'+p.no+'">Rename</button><button type="button" class="bad" data-delbid="'+p.no+'">Delete</button></div></div>'}).join('')||'<p>No numbers yet.</p>';
+}
+function sheetRows(i){var rows=i.bids.map(function(b){return[String(b.no),plain(b.amt)]});while(rows.length<MAXL)rows.push(['','']);return rows}
+function sheetBase(i){return JSON.stringify([i.entered,i.bids])}
+function renderEntry(R){
+ var box=$('entry');
+ if(!data.items.length){box.innerHTML='<p>Add items first.</p>';return}
+ if(!sel||!item(data,sel))sel=(data.items.filter(function(i){return!i.entered})[0]||data.items[0]).id;
+ var i=item(data,sel),n=data.items.indexOf(i),r=R.items[n],d=drafts[sel],rows=d?d.rows:sheetRows(i);
+ box.innerHTML='<label for="itemsel">Item</label><select id="itemsel">'+data.items.map(function(x){return'<option value="'+x.id+'"'+(x.id===sel?' selected':'')+'>'+esc(x.num+'. '+x.name+(drafts[x.id]?' (not saved)':x.entered?' (typed)':''))+'</option>'}).join('')+'</select><p><strong>'+esc(i.num+'. '+i.name)+'</strong><br><span class="mute">Starts at '+money(i.start)+', minimum raise '+money(i.inc)+'. Type the last 1 to 5 lines, top line first. Enter moves on; Enter on an empty number after your lines saves and opens the next item.</span></p>'+
+ rows.map(function(v,k){return'<div class="line"><span>Line '+(k+1)+'</span><div><label for="n'+k+'">Bidder #</label><input id="n'+k+'" data-r="'+k+'" data-c="0" inputmode="numeric" autocomplete="off" maxlength="6" value="'+esc(v[0])+'"></div><div><label for="a'+k+'">Amount $</label><input id="a'+k+'" data-r="'+k+'" data-c="1" inputmode="decimal" autocomplete="off" maxlength="14" value="'+esc(v[1])+'"></div></div>'}).join('')+
+ '<p class="err" id="sheeterr" role="alert">'+esc(d&&d.err||'')+'</p><div class="row"><button type="button" class="pri" id="savesheet">Save sheet and next</button>'+(d?'<button type="button" id="dropdraft">Discard typing</button>':'')+'</div><p class="mute">Leave every line empty and save if nobody bid.</p><div id="sheetresult"><p><strong>Saved:</strong> '+esc(stateText(r))+'</p>'+lineList(i,r)+'</div>';
+}
+function renderCheck(R){
+ var h='';
+ data.items.forEach(function(i,n){var r=R.items[n];if(!r.check)return;
+  var unk=[];r.lines.forEach(function(l){if(l.why==='unknown'&&unk.indexOf(l.no)<0)unk.push(l.no)});
+  h+='<div class="entry chk" data-id="'+i.id+'"><strong>'+esc(i.num+'. '+i.name)+'</strong><p>'+esc(stateText(r))+(r.state==='none'?'. If the paper has earlier lines, look at them.':'')+'</p>'+lineList(i,r)+'<div class="row">'+(r.ok?'<span>Marked as checked.</span>':'<button type="button" data-ok="'+i.id+'">I checked the sheet</button>')+'<button type="button" data-open="'+i.id+'">Fix typing</button>'+unk.map(function(no){return'<button type="button" data-addno="'+no+'">Add #'+no+' to the list</button>'}).join('')+'</div></div>';
+ });
+ $('checkfirst').innerHTML='<h2>Check first</h2>'+(h||'<p>Nothing to check among the typed sheets.</p>');
+}
+function renderResults(R){
+ var won='',none='',un='';
+ data.items.forEach(function(i,n){var r=R.items[n],t=esc(i.num+'. '+i.name);
+  if(r.win)won+='<div class="entry winrow"><strong>'+t+'</strong><p class="money">'+esc(stateText(r))+(r.check&&!r.ok?' · check first':'')+'</p></div>';
+  else if(r.state==='untyped')un+='<li>'+t+'</li>';
+  else none+='<li>'+t+': '+esc(stateText(r))+'</li>';
+ });
+ $('results').innerHTML='<h2>Winners</h2>'+(won||'<p>No winners yet.</p>')+'<h3>No winner</h3>'+(none?'<ul id="nowin">'+none+'</ul>':'<p>None.</p>')+(un?'<h3>Not typed in yet</h3><ul id="untyped">'+un+'</ul>':'')+'<button type="button" id="printwin">Print winners</button>';
+}
+var METHOD={cash:'Cash',check:'Check',other:'Other'};
+function statusText(p){return p.status==='unpaid'?'Not paid. Owes '+money(p.balance):p.status==='part'?'Paid '+money(p.paid)+', still owes '+money(p.balance):p.status==='paid'?'Paid in full':p.status==='over'?'Paid '+money(-p.balance)+' more than the total. Give back the difference or check the sheets.':'Nothing to pay'}
+function renderCheckout(R){
+ var slips='',still='',back='';
+ R.people.forEach(function(p){
+  if(p.status==='nothing'&&!p.pays.length)return;
+  var title='#'+p.no+(p.name?' '+p.name:'');
+  if(p.balance>0)still+='<li>'+esc(title)+': '+money(p.balance)+(p.status==='part'?' left (part paid)':'')+'</li>';
+  if(p.balance<0)back+='<li>'+esc(title)+': '+money(-p.balance)+'</li>';
+  var h='<div class="slip" data-no="'+p.no+'"><h3>'+esc(title)+'</h3>';
+  h+=p.won.map(function(w){var i=data.items[w.i],r=R.items[w.i];return'<div class="li"><span>'+esc(i.num+'. '+i.name)+(r.check&&!r.ok?' (check first)':'')+'</span><span class="money">'+money(w.amt)+'</span></div>'}).join('')||'<p>No winning items now.</p>';
+  h+='<div class="li"><span><strong>Total</strong></span><span class="money owed"><strong>'+money(p.owed)+'</strong></span></div>';
+  p.pays.forEach(function(x){h+='<div class="li pay"><span>'+(x.amt<0?'Given back':'Paid')+' '+nice(x.date)+', '+METHOD[x.method]+(x.due!==p.owed?' (total was '+money(x.due)+' then)':'')+' <button type="button" class="bad noprint" data-delpay="'+x.id+'">Remove</button></span><span class="money">'+money(Math.abs(x.amt))+'</span></div>'});
+  h+='<p class="st"><strong>'+esc(statusText(p))+'</strong></p>';
+  if(untypedCount()||unsavedCount())h+='<p>Not final: some sheets are not in yet.</p>';
+  h+='<p class="mute">Bid totals only. Not a tax receipt.</p>';
+  if(pay&&pay.no===p.no){
+   h+='<div class="noprint payform"><div class="row"><div><label for="p-amt">This payment, $</label><input id="p-amt" inputmode="decimal" autocomplete="off" maxlength="16" value="'+esc(pay.amt)+'"></div><div><label for="p-method">Method</label><select id="p-method">'+['cash','check','other'].map(function(m){return'<option value="'+m+'"'+(pay.method===m?' selected':'')+'>'+METHOD[m]+'</option>'}).join('')+'</select></div><div><label for="p-date">Date</label><input id="p-date" type="date" min="2000-01-01" max="'+today()+'" value="'+esc(pay.dated?pay.date:today())+'"></div></div><p class="err" role="alert">'+esc(pay.err||'')+'</p><div class="row"><button type="button" class="pri" id="paysave">'+(pay.back?'Save money given back':'Save payment')+'</button><button type="button" id="paycancel">Cancel</button></div></div>';
+  }else if(p.balance!==0)h+='<button type="button" class="noprint" data-pay="'+p.no+'">'+(p.balance>0?'Mark paid':'Record money given back')+'</button>';
+  slips+=h+'</div>';
+ });
+ $('checkout').innerHTML='<h2>Checkout</h2><div class="noprint"><h3>Still to pay</h3>'+(still?'<ul id="stilllist">'+still+'</ul>':'<p>Nobody on the slips below owes money.</p>')+(back?'<h3>To give back</h3><ul id="backlist">'+back+'</ul>':'')+'<div class="row"><button type="button" id="printone">Print slips, one per page</button><button type="button" id="printmany">Print slips, several per page</button></div></div><div id="slips">'+(slips||'<p>No slips yet.</p>')+'</div>';
+}
+function render(){
+ var R=compute(data);
+ if(pay&&!bidder(data,pay.no))pay=null;
+ Object.keys(drafts).forEach(function(k){if(!item(data,k))delete drafts[k]});
+ renderSummary(R);renderLists(R);renderEntry(R);renderCheck(R);renderResults(R);renderCheckout(R);
+ $('sample').hidden=!data.items.concat(data.bidders,data.payments).some(function(x){return x.sample});
+ $('savewarn').hidden=!warnText;$('savewarn').textContent=warnText;
+ $('undo').hidden=!undo;if(undo)$('undomsg').textContent=undo.msg;
+}
+
+/* ---------- forms ---------- */
+function resetItem(){edit=null;$('itemform').reset();$('itemerr').textContent='';$('itemsave').textContent='Add item';$('itemcancel').hidden=true}
+function resetBid(){rename=null;$('bidderform').reset();$('biderr').textContent='';$('b-num').readOnly=false;$('bidsave').textContent='Add number';$('bidcancel').hidden=true}
+function checkItem(num,name,start,inc){
+ var n=itemNum(num),s=parseMoney(start,AMAX),r=parseMoney(inc,AMAX);name=String(name).trim();
+ if(n===null)return{err:'Item number: 1 to 8 letters, digits or dashes.'};
+ if(!name||name.length>60)return{err:'Item name: 1 to 60 characters.'};
+ if(s===null)return{err:'Starting bid: $0 to $1,000,000, at most 2 decimals.'};
+ if(r===null)return{err:'Minimum raise: $0 to $1,000,000, at most 2 decimals.'};
+ return{v:{num:n,name:name,start:s,inc:r}};
+}
+function newItem(v){return{id:uid(),num:v.num,name:v.name,start:v.start,inc:v.inc,entered:false,bids:[],checked:'',sample:false}}
+function removedNote(extra){return function(n){if(n)extra.msg='Your list started, sample removed. Undo takes back both.'}}
+function submitItem(){
+ var c=checkItem($('i-num').value,$('i-name').value,$('i-start').value,$('i-inc').value);
+ if(c.err){$('itemerr').textContent=c.err;return}
+ var v=c.v,e=edit;
+ var err=mutate(function(d,x){
+  if(!e)removedNote(x)(dropSample(d));
+  if(d.items.some(function(i){return i.num===v.num&&(!e||i.id!==e.id)}))return'Item number '+v.num+' is already used.';
+  if(e){var it=item(d,e.id);if(!it)return'That item was deleted in another tab.';if(JSON.stringify([it.num,it.name,it.start,it.inc])!==e.base)return'That item was changed in another tab. Cancel and edit it again.';it.num=v.num;it.name=v.name;it.start=v.start;it.inc=v.inc;ownItem(d,it)}
+  else{if(d.items.length>=MAXI)return MAXI+' items is the most.';d.items.push(newItem(v))}
+ });
+ if(err){$('itemerr').textContent=err;return}
+ resetItem();render();say((e?'Saved item ':'Added item ')+v.num+'.');if(!e)$('i-num').focus();
+}
+function doPaste(){
+ var lines=$('paste').value.split(/\r?\n/),bad=[],add=[],seen={};
+ var err=mutate(function(d,x){
+  var removed=dropSample(d);bad=[];add=[];seen={};
+  d.items.forEach(function(i){seen['$'+i.num]='already in your list'});
+  lines.forEach(function(line,k){
+   if(!line.trim())return;
+   var p=line.indexOf('\t')>=0?line.split('\t'):line.indexOf(';')>=0?line.split(';'):line.split(',');
+   var at='Line '+(k+1)+': ';
+   if(p.length!==4){bad.push(at+'needs 4 parts (number, name, starting bid, minimum raise), found '+p.length+'.');return}
+   var c=checkItem(p[0],p[1],p[2],p[3]);
+   if(c.err){bad.push(at+c.err);return}
+   if(seen['$'+c.v.num]){bad.push(at+'item number '+c.v.num+' is '+seen['$'+c.v.num]+'.');return}
+   seen['$'+c.v.num]='used twice in what you pasted';add.push(newItem(c.v));
+  });
+  if(bad.length)return'bad';
+  if(!add.length)return'Nothing to add. Paste at least one line.';
+  if(d.items.length+add.length>MAXI)return'That would be more than '+MAXI+' items.';
+  d.items=d.items.concat(add);removedNote(x)(removed);
+ });
+ if(err){$('pasteerr').innerHTML=bad.length?'<p>Nothing was added. Fix these lines:</p><ul>'+bad.map(function(b){return'<li>'+esc(b)+'</li>'}).join('')+'</ul>':esc(err);return}
+ $('paste').value='';$('pasteerr').textContent='';render();say('Added '+plural(add.length,'item')+'.');
+}
+function submitBidder(){
+ var raw=$('b-num').value.trim(),name=$('b-name').value.trim(),fail=function(t){$('biderr').textContent=t};
+ if(name.length>40)return fail('Keep the name to 40 characters.');
+ if(rename){var r=rename,er=mutate(function(d){var b=bidder(d,r.no);if(!b)return'That number was deleted in another tab.';if(b.name!==r.base)return'That name was changed in another tab. Cancel and try again.';b.name=name;b.sample=false});if(er)return fail(er);resetBid();render();say('Saved #'+r.no+'.');return}
+ var m=/^(\d{1,4})\s*-\s*(\d{1,4})$/.exec(raw),a,z;
+ if(m){a=parseNum(m[1]);z=parseNum(m[2])}else a=z=parseNum(raw);
+ if(a===null||z===null||z<a)return fail('Enter a number from 1 to 9999, or a range like 1-60.');
+ if(z>a&&name)return fail('A range cannot take one name. Leave the name empty.');
+ if(z-a>=MAXB)return fail(MAXB+' numbers is the most.');
+ var added=0;
+ var err=mutate(function(d,x){
+  var removed=dropSample(d);added=0;
+  for(var n=a;n<=z;n++)if(!bidder(d,n)){d.bidders.push({no:n,name:name,sample:false});added++}
+  if(!added)return z>a?'All of those numbers are already on the list.':'#'+a+' is already on the list.';
+  if(d.bidders.length>MAXB)return MAXB+' numbers is the most.';
+  removedNote(x)(removed);
+ });
+ if(err)return fail(err);
+ resetBid();render();say('Added '+plural(added,'number')+'.');$('b-num').focus();
+}
+function typeSheet(el){
+ var i=item(data,sel);if(!i)return;
+ var d=drafts[sel]||{rows:sheetRows(i),base:sheetBase(i)};
+ d.rows[+el.dataset.r][+el.dataset.c]=el.value;d.err='';drafts[sel]=d;
+ if(d.base===sheetBase(i)&&JSON.stringify(d.rows)===JSON.stringify(sheetRows(i)))delete drafts[sel];
+ $('sheeterr').textContent='';renderSummary(compute(data));
+}
+function saveSheet(){
+ var id=sel,i=item(data,id);if(!i)return;
+ var d=drafts[id]||{rows:sheetRows(i),base:sheetBase(i)},bids=[],problem='';
+ d.rows.forEach(function(v,k){
+  if(problem||(!v[0].trim()&&!v[1].trim()))return;
+  var no=parseNum(v[0]),amt=parseMoney(v[1],AMAX);
+  if(no===null)problem='Line '+(k+1)+': bidder number must be 1 to 9999.';
+  else if(amt===null||amt<1)problem='Line '+(k+1)+': amount must be from $0.01 to $1,000,000.';
+  else bids.push({no:no,amt:amt});
+ });
+ if(problem){d.err=problem+' Nothing saved.';drafts[id]=d;render();return}
+ var replaced=i.entered&&JSON.stringify(i.bids)!==JSON.stringify(bids);
+ var err=mutate(function(x){var it=item(x,id);if(!it)return'This item was deleted in another tab.';if(sheetBase(it)!==d.base)return'This sheet was changed in another tab. Press "Discard typing" to see the saved lines.';it.entered=true;it.bids=bids;ownItem(x,it)},replaced?'Replaced the lines for item '+i.num+'.':'');
+ if(err){d.err=err;drafts[id]=d;render();return}
+ delete drafts[id];
+ var n=data.items.map(function(x){return x.id}).indexOf(id),next=data.items.slice(n+1).concat(data.items.slice(0,n)).filter(function(x){return!x.entered})[0]||data.items[n+1];
+ sel=next?next.id:id;render();say('Saved item '+i.num+': '+stateText(compute(data).items[n])+'.');
+ if($('n0')){$('n0').focus();$('n0').select()}
+}
+function savePay(){
+ var P=pay;if(!P)return;
+ var amt=parseMoney($('p-amt').value,PMAX),date=$('p-date').value;
+ var fail=function(t){P.err=t;render()};
+ if(amt===null||amt<1)return fail('Enter the amount of this payment, above $0.');
+ if(!realDate(date))return fail('Enter a real date with a year from 2000 to 2100.');
+ if(date>today())return fail('The date cannot be in the future.');
+ var err=mutate(function(d){
+  var R=compute(d),p=R.people.filter(function(x){return x.no===P.no})[0];
+  if(!p)return'That number was deleted.';
+  if(p.balance!==P.balance)return'The amount due changed since you opened this. Press Cancel and look again.';
+  if(d.payments.length>=MAXP)return'Too many payment records.';
+  d.payments.push({id:uid(),no:P.no,amt:P.back?-amt:amt,method:$('p-method').value,date:date,due:p.owed,sample:false});
+  ownBidder(d,P.no);p.won.forEach(function(w){ownItem(d,d.items[w.i])});
+ });
+ if(err)return fail(err);
+ pay=null;render();say((P.back?'Recorded '+money(amt)+' given back to #':'Recorded '+money(amt)+' from #')+P.no+'.');
+}
+function doPrint(cls){
+ document.body.classList.add.apply(document.body.classList,cls.split(' '));
+ window.print();
+}
+window.addEventListener('afterprint',function(){document.body.classList.remove('p-slips','p-one')});
+
+/* ---------- events ---------- */
+function guard(k){var n=Date.now();if(n-(lastClick[k]||0)<350)return false;lastClick[k]=n;return true}
+document.addEventListener('submit',function(e){
+ if(e.target.id==='itemform'){e.preventDefault();if(guard('item'))submitItem()}
+ else if(e.target.id==='bidderform'){e.preventDefault();if(guard('bidder'))submitBidder()}
+});
+document.addEventListener('input',function(e){
+ var el=e.target;
+ if(el.dataset.r!==undefined)typeSheet(el);
+ else if(pay&&el.id==='p-amt')pay.amt=el.value;
+ else if(pay&&el.id==='p-date'){pay.date=el.value;pay.dated=true}
+ else if(el.id==='i-num'||el.id==='i-name'||el.id==='i-start'||el.id==='i-inc')$('itemerr').textContent='';
+ else if(el.id==='b-num'||el.id==='b-name')$('biderr').textContent='';
+ else if(el.id==='paste')$('pasteerr').textContent='';
+});
+document.addEventListener('keydown',function(e){
+ var el=e.target;if(e.key!=='Enter'||el.dataset.r===undefined)return;
+ e.preventDefault();if(e.repeat)return;
+ var k=+el.dataset.r,c=+el.dataset.c;
+ if(c===0){if(el.value.trim()||$('a'+k).value.trim()){$('a'+k).focus();return}
+  /* an all-empty sheet means "no bids": that takes the button, so a stray Enter cannot record it */
+  var any=[].some.call(document.querySelectorAll('[data-r]'),function(x){return x.value.trim()});
+  if(any){if(guard('sheet'))saveSheet()}else $('sheeterr').textContent='Nothing typed. If nobody bid, press "Save sheet and next".'}
+ else if(k<MAXL-1)$('n'+(k+1)).focus();
+ else if(guard('sheet'))saveSheet();
+});
+document.addEventListener('change',function(e){
+ var el=e.target;
+ if(el.id==='itemsel'){sel=el.value;render()}
+ else if(pay&&el.id==='p-method')pay.method=el.value;
+ else if(el.id==='file'){doImport(el.files[0]);el.value=''}
+});
+document.addEventListener('click',function(e){
+ var b=e.target.closest('button');if(!b||b.type==='submit')return;
+ var ds=b.dataset,key=b.id||Object.keys(ds).map(function(k){return k+ds[k]}).join();
+ if(!guard(key==='savesheet'?'sheet':key))return;
+ say('');
+ if(b.id==='savesheet')saveSheet();
+ else if(b.id==='dropdraft'){delete drafts[sel];if(!memOnly)load();render()}
+ else if(b.id==='itemcancel'){resetItem()}
+ else if(b.id==='bidcancel'){resetBid()}
+ else if(b.id==='pasteadd')doPaste();
+ else if(ds.edit){var i=item(data,ds.edit);if(!i)return;edit={id:i.id,base:JSON.stringify([i.num,i.name,i.start,i.inc])};$('i-num').value=i.num;$('i-name').value=i.name;$('i-start').value=plain(i.start);$('i-inc').value=plain(i.inc);$('itemsave').textContent='Save item';$('itemcancel').hidden=false;$('itemerr').textContent='';$('i-name').focus()}
+ else if(ds.delitem){var it=item(data,ds.delitem);if(!it)return;
+  if(!confirm('Delete item '+it.num+' "'+it.name+'"? Its typed lines go with it. Payments already recorded stay with the bidder numbers.'))return;
+  mutate(function(d){if(!item(d,ds.delitem))return'gone';d.items=d.items.filter(function(x){return x.id!==ds.delitem})},'Deleted item '+it.num+' and its lines.');
+  delete drafts[ds.delitem];if(edit&&edit.id===ds.delitem)resetItem();render()}
+ else if(ds.rename){var br=bidder(data,+ds.rename);if(!br)return;rename={no:br.no,base:br.name};$('b-num').value=br.no;$('b-num').readOnly=true;$('b-name').value=br.name;$('bidsave').textContent='Save name';$('bidcancel').hidden=false;$('b-name').focus()}
+ else if(ds.delbid){var no=+ds.delbid;
+  if(data.payments.some(function(p){return p.no===no})){say('#'+no+' has a payment record. Remove it on their slip first, so the money is not lost track of.');return}
+  var n=0;data.items.forEach(function(x){x.bids.forEach(function(l){if(l.no===no)n++})});
+  if(!confirm('Delete bidder #'+no+'? '+plural(n,'typed line')+' with this number will stay on the sheets but be skipped as not on your list.'))return;
+  var er=mutate(function(d){if(d.payments.some(function(p){return p.no===no}))return'#'+no+' now has a payment record.';d.bidders=d.bidders.filter(function(x){return x.no!==no})},'Deleted #'+no+'.');
+  if(rename&&rename.no===no)resetBid();render();say(er)}
+ else if(ds.addno){var an=+ds.addno;mutate(function(d){if(bidder(d,an))return'x';if(d.bidders.length>=MAXB)return'x';d.bidders.push({no:an,name:'',sample:false})},'Added #'+an+' to the list.');render()}
+ else if(ds.ok){var id=ds.ok,shownFp=null;compute(data).items.forEach(function(r){if(r.id===id)shownFp=r.fp});
+  var oe=mutate(function(d){var it=item(d,id);if(!it)return'That item was deleted.';var r=compute(d).items[d.items.indexOf(it)];if(r.fp!==shownFp)return'The sheet changed. Look again.';it.checked=r.fp;ownItem(d,it)});render();say(oe)}
+ else if(ds.open){sel=ds.open;render();$('entrycard').scrollIntoView();$('n0').focus()}
+ else if(ds.pay){var pn=+ds.pay;if(!memOnly)load();var p=compute(data).people.filter(function(x){return x.no===pn})[0];if(!p||!p.balance){pay=null;render();return}
+  pay={no:pn,amt:plain(Math.abs(p.balance)),balance:p.balance,back:p.balance<0,method:'cash',dated:false};render();$('p-amt').focus()}
+ else if(b.id==='paycancel'){pay=null;render()}
+ else if(b.id==='paysave')savePay();
+ else if(ds.delpay){var px=data.payments.filter(function(x){return x.id===ds.delpay})[0];if(!px)return;
+  if(!confirm('Remove the record of '+money(Math.abs(px.amt))+(px.amt<0?' given back to #':' from #')+px.no+'? This changes only this list, not any money.'))return;
+  mutate(function(d){d.payments=d.payments.filter(function(x){return x.id!==px.id})},'Removed a payment record for #'+px.no+'.');render()}
+ else if(b.id==='clearsample'){mutate(function(d){if(!dropSample(d))return'x'},'Sample data cleared.');drafts={};pay=null;resetItem();resetBid();render()}
+ else if(b.id==='printone')doPrint('p-slips p-one');
+ else if(b.id==='printmany')doPrint('p-slips');
+ else if(b.id==='printwin')window.print();
+ else if(b.id==='undobtn'){var U=undo;if(!U)return;undo=null;if(!memOnly)load();
+  if(JSON.stringify(data)!==U.after){render();say('Something changed after that, so nothing was undone.');return}
+  data=follow(JSON.parse(U.before));save();drafts={};pay=null;resetItem();resetBid();render();say('Undone.')}
+ else if(b.id==='export'){if(!memOnly)load();var blob=new Blob([JSON.stringify(data,null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='last-bid-down-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();$('iomsg').textContent='Backup downloaded.'+(unsavedCount()?' Typing that is not saved is not in it.':'')}
+ else if(b.id==='import')$('file').click();
+});
+function doImport(file){
+ if(!file)return;var m=$('iomsg');
+ var no=function(){m.textContent='That file is not a complete Last Bid Down backup. Nothing was changed.'};
+ if(file.size>1500000){no();return}
+ file.text().then(function(t){
+  var d=null;try{d=JSON.parse(t)}catch(e){}
+  if(!d||!valid(d)){no();return}
+  mutate(function(cur,x){x.replace=follow(d)},'Backup restored. Undo brings back what was here before.');
+  drafts={};pay=null;sel=null;resetItem();resetBid();render();m.textContent='Backup restored.';
+ },no);
+}
+window.addEventListener('storage',function(e){if(e.key===KEY||e.key===null){memOnly=false;load();render()}});
+window.addEventListener('beforeunload',function(e){if(unsavedCount()){e.preventDefault();e.returnValue=''}});
+var day=today();
+function tick(){if(today()!==day){day=today();if(!memOnly)load();else follow(data);render()}}
+setInterval(tick,20000);document.addEventListener('visibilitychange',tick);window.addEventListener('focus',tick);
+window.LBD={compute:compute,data:function(){return data},tick:tick};
+load();render();
+})();
+</script>

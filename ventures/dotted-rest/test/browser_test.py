@@ -70,7 +70,7 @@ def review_tests(b):
     pg = new(b, T0); send_fam(pg, "Rivera"); due = stored(pg)["bills"][-1]["snap"]["due"]; ok(len(stored(pg)["bills"]) == 2, "sample Jan bill sent")
     ok("Studio closed" in fam(pg, "Rivera").text_content(), "sent sample keeps its day off"); add(pg, "Zed", "Zed family", "50", "2027-01-06", 3); send_fam(pg, "Zed family"); zed_ok(pg, "after sending sample")
     click(pg, "#clearSample"); confirm(pg); s = stored(pg)
-    ok([f["name"] for f in s["families"]] == ["Rivera (sample)", "Zed family"] and s["off"][0]["only"] == ["ss1", "ss2"] and not pg.is_visible("#sampleBar"), "used sample family and its day off kept, limited")
+    ok([f["name"] for f in s["families"]] == ["Rivera", "Zed family"] and s["off"][0]["only"] == ["ss1", "ss2"] and not pg.is_visible("#sampleBar"), "used sample family and its day off kept, limited")
     ok(fam(pg, "Zed family").locator("[data-due]").inner_text() == "$200.00" and "Changed since" not in fam(pg, "Rivera").inner_text() and s["bills"][1]["snap"]["due"] == due, "clear changes no amount")
     tab(pg, "off"); ok("Never to students you add" in pg.inner_text("#offList"), "scope shown"); pg.context.close()
 
@@ -85,7 +85,7 @@ def review_tests(b):
         else:
             tab(pg, "off"); click(pg, "[data-act=delOff]"); tab(pg, "month")
         wait(pg); pg.click("#nextM"); click(pg, "[data-act=statement]"); t = pg.inner_text("#stmt")
-        want = {"credit": "was credited", "off": "was a day off"}[how] + " on the May 2027 bill, now charged: $40.00"
+        want = {"credit": "was credited", "off": "was a day off"}[how] + " on the May 2027 bill, now to be charged: $40.00"
         ok(want in t and "not on an earlier bill" not in t, f"label {how}: {t}"); pg.context.close()
 
     # 3 moving onto a day off: warned, billed, and said so; listed in the month moved into
@@ -93,10 +93,10 @@ def review_tests(b):
     pg = new(b, "2027-03-02T12:00:00", st); click(pg, "button[data-k='s1|2027-03-08|t1']"); wait(pg); pg.fill("#lTo", "2027-03-10"); pg.click("#lf .primary"); wait(pg)
     ok("marked closed" in pg.inner_text("#lf") and "still be charged" in pg.inner_text("#lf") and stored(pg) is not None and stored(pg)["marks"] == [], "warn before saving")
     wait(pg); pg.click("#lf .primary"); ok(len(stored(pg)["marks"]) == 1 and pg.inner_text("[data-due]") == "$200.00", "still billed")
-    ok("studio marked closed that day, still charged" in pg.inner_text("#families"), "card says so")
-    click(pg, "[data-act=statement]"); ok("still charged" in pg.inner_text("#stmt"), "statement says so"); esc(pg)
+    ok("studio marked closed that day, still to be charged" in pg.inner_text("#families"), "card says so")
+    click(pg, "[data-act=statement]"); ok("still to be charged" in pg.inner_text("#stmt"), "statement says so"); esc(pg)
     click(pg, "button[data-k='s1|2027-03-15|t1']"); wait(pg); pg.fill("#lTo", "2027-04-06"); pg.click("#lf .primary"); wait(pg)
-    wait(pg); pg.click("#nextM"); t = pg.inner_text("#families"); ok("Moved into this month" in t and "billed in March 2027" in t and pg.inner_text("[data-due]") == "$360.00", "moved-in listed, not counted twice: " + pg.inner_text("[data-due]"))
+    wait(pg); pg.click("#nextM"); t = pg.inner_text("#families"); ok("Moved into this month" in t and "will be on the March 2027 bill" in t and "billed in" not in t and pg.inner_text("[data-due]") == "$360.00", "moved-in listed, not counted twice: " + pg.inner_text("[data-due]"))
     # 4 days off wording and extra lesson warning
     tab(pg, "off"); ok("Weekly lessons on these dates are not billed" in pg.inner_text("#tab-off"), "wording"); tab(pg, "month")
     click(pg, "[data-act=extra]"); wait(pg); pg.fill("#xD", "2027-04-07"); pg.fill("#xP", "30"); pg.click("#xf .primary")
@@ -282,7 +282,7 @@ with sync_playwright() as p:
                     R.send(st, f["id"], month, today, g.id("b"))
                     bl = st["bills"][-1]; bl.update(mode="advance", studio="", cur="$")
                     for e in bl["snap"]["entries"]:
-                        e.setdefault("time", ""); e.setdefault("off", ""); e.setdefault("si", 0); e.setdefault("closed", "")
+                        e.setdefault("si", 0)
                     for q in bl["snap"]["pays"]: q["note"] = ""
                     bl["snap"]["name"] = f["name"]
             for _ in range(3): T.edit(g, st, m0, cur)
@@ -295,7 +295,10 @@ with sync_playwright() as p:
             status, s = R.view(st, f["id"], view_m)
             card = pg.locator(f"#families article[data-fam='{f['id']}']")
             if s is None:
-                ok(card.locator("[data-due]").count() == 0, "no amount"); continue
+                ok(card.locator("[data-due]").count() == 0, "no amount")
+                ok(card.locator("button[data-moved]").all_inner_texts() == [R.moved_line(st, f["id"], e, money) for e in R.moved_into(st, f["id"], view_m)], f"moved rows {n} no amount")
+                if status == "skipped": ok(card.locator("p.mute").first.inner_text() == R.skipped_text(st, f["id"], view_m), "skipped words")
+                continue
             total += max(s["due"], 0); credit += max(-s["due"], 0); count += s["count"]
             want = {"lessons": s["lessons"], "credits": -s["credits"], "prev": s["prev"], "paid": -s["paid"], "due": abs(s["due"])}
             if s["adj"]: want["adjust"] = s["adjust"]
@@ -305,6 +308,17 @@ with sync_playwright() as p:
             if s["adj"]:
                 amounts = [cents(x) for x in card.locator("table.sum tr:not([data-row]) td:last-child").all_inner_texts()]
                 ok(amounts == [a["delta"] for a in s["adj"]], "adjustment rows")
+            moved = R.moved_into(st, f["id"], view_m)
+            got_moved = card.locator("button[data-moved]").all_inner_texts()
+            ok(got_moved == [R.moved_line(st, f["id"], e, money) for e in moved], f"moved rows {n} {got_moved}")
+            words = card.locator(("details[data-d$='-sent'] .lesson" if status == "sent" else ".lesson:not([data-moved])") + " span .mute").all_text_contents()
+            ok(sorted(words) == sorted(R.kind_text(e, status == "sent") for e in s["entries"]), f"lesson words {n} {words}")
+            if status == "sent":
+                live = card.locator("details[data-d$='-live'] .lesson span .mute").all_text_contents()
+                if live:
+                    fam_ = [x for x in st["families"] if x["id"] == f["id"]][0]
+                    now = R.month_lessons(st, fam_, view_m)
+                    ok(sorted(live) == sorted(R.kind_text(e, R.on_sent_bill(st, f["id"], e["k"])[0] > 0) for e in now), f"live words {n} {live}")
             head = card.locator("tr[data-row=lessons] td").first.inner_text()
             ok(int(head.split(":")[1].split()[0]) == s["count"], "count")
             sel = "details[data-d$='-sent'] .lesson" if status == "sent" else ".lesson"

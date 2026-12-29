@@ -10,17 +10,19 @@ This month, how many lessons does each family owe for after days off and credits
 - Keeps students, families (one bill per family), weekly times, every week or every other week, first and last lesson date, rate per lesson, and rate changes from a date.
 - Studio days off (one date or a range). Weekly lessons on them are not billed and show as "no lesson". A lesson you move onto a day off, or an extra lesson you add on one, is still billed; the app warns before saving.
 - Per lesson: absent with credit, absent without credit, cancelled by teacher, moved to another date; extra lessons with their own price.
-- A moved lesson is billed: it stays on the bill for the month it was scheduled in, at the same price, even if it moves to another month or onto a day off. The month it moves into lists it as "billed in <month>".
+- Moving a lesson does not change its price: it counts in the month it was scheduled in, even if it moves to another month or onto a day off. The month it moves into lists it with its real state: "will be on the <month> bill" (or "the next bill") before it is on a sent bill, "billed in <month>" once a sent bill holds the charge, "credit given" or "not charged" if you marked it so.
 - Month view per family: every date, lessons counted, rate, credits, changes to earlier lessons, previous balance, payments, amount due or credit carried forward.
 - Calls out months with 5 of a weekday ("Ava: 5 Mondays in this month"), and 3 dates for every-other-week students.
 - "Mark as sent" freezes the bill. Later changes show as a change line on the next bill that says what happened (for example "was credited on the May 2027 bill, now charged"). The latest bill can be un-sent on purpose.
 - Partial payments and overpayments; refunds or corrections as negative payments.
+- Draft bills and statements do not say a lesson has been billed or charged; that wording appears once it is on a sent bill.
+- With the app open in two tabs, a tab showing old data refuses to save over newer data and says so. (Tested in Chromium, two tabs of one browser profile.)
 - Bill in advance or at month end (a studio setting; it changes the default month and wording, not the arithmetic).
 - Plain-text statement per family to copy, printable statements, CSV export of the month, student import by pasting spreadsheet rows with a preview and row errors.
 - JSON backup and import (checked first, asks before replacing, can be undone). Undo.
 - Data stays in the browser on this device. The app sends nothing to families.
 - Currency symbol setting. No tax calculation.
-- Sample data is kept apart from yours: its day off never applies to students you add, and sample families are left out of your totals and exports once you have your own.
+- Sample data is kept apart from yours: its day off never applies to students you add, and untouched sample families (labelled "sample") are left out of your totals and exports once you have your own. A sample family you use (send a bill, mark or move a lesson, record a payment, edit it) becomes an ordinary family: no label, counted in the totals.
 
 ## Name and name check (2026-12-29)
 **Dotted Rest** (first candidate). Slug `dotted-rest`.
@@ -75,5 +77,6 @@ Before quoting any competitor review publicly, re-open the page and compare word
 - Up to 200 students, 200 families, 7 weekly times per student, 30 rate entries per student.
 - Per-lesson price only: no flat monthly tuition, packages, late fees, discounts or tax.
 - One bill per family per month; bills are sent forward in time (a skipped month's lessons go on the next bill).
-- A moved lesson is always billed under its scheduled month. To not charge it, mark it as cancelled by you or absent with credit.
-- You cannot add your own students to a sample family.
+- A moved lesson always counts in its scheduled month. To not charge it, mark it as cancelled by you or absent with credit.
+- You cannot add your own students to an untouched sample family.
+- A sample family you have used keeps its earlier sample bill and sample payment in its history.

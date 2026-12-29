@@ -92,6 +92,14 @@ daysToOpening = opening - today in calendar days.
 Ticks are stored per performance number. A preset tick's id is `p|<prop>|<unit>|<place>`, a move tick `m|<move key>`, a reset tick `r|<prop>|<unit>|<from>><to>`.
 "ticked x of y" counts only ids that exist on the current sheet, from the current performance's ticks.
 
+## Removed data (after any change or restore)
+Listed first and never cut short: names taken off moves, ticked boxes that left a sheet (every performance), cleared returned marks, and on restore also
+finished-performance marks and shows missing from the file. The list stays, and grows, until OK is pressed; an item leaves it when it is back.
+
+## Several tabs
+Every save raises `rev` in the stored data. Before any write (and on storage, focus and visibility events) the stored text is compared with what this screen was built from.
+If it differs the new data is loaded, Undo is dropped, and the pressed action is not applied. Typed boxes are saved only if the other tab did not change them.
+
 ## Change report (after adding, moving or deleting a scene, or an intermission change)
 Pair moves as above (after carrying names). added = after moves with no partner; removed = before moves with no partner;
 retimed = paired moves whose a label, b label or inter differ. dropped = removed moves that had a person.

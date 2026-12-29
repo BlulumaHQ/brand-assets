@@ -43,6 +43,7 @@ label.check{display:flex;align-items:center;min-height:44px;font-weight:400;font
 .lesson span{min-width:0}
 .lesson b{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
 .lesson.rest{background:var(--bg)}
+.lesson[data-moved] b{white-space:normal;text-align:right;max-width:45%;flex:none}
 .list>div{border-top:1px solid var(--line);padding:10px 0;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}
 .list>div>span{min-width:0;flex:1 1 220px}
 .big{font-size:20px;font-weight:700}
@@ -222,6 +223,31 @@ function movedIn(st,famId,month){
   return out.sort(function(p,q){return cmp(p.to,q.to)||cmp(p.k,q.k)});
 }
 function cmp(a,b){return a<b?-1:a>b?1:0}
+/* What each kind of lesson costs and what it is called. Totals and every status text read this one table. */
+var KIND={lesson:{fee:1,back:0,words:'lesson'},extra:{fee:1,back:0,words:'extra lesson'},off:{fee:0,back:0,words:'no lesson, day off'},teacher:{fee:0,back:0,words:'cancelled by teacher, not charged'},credit:{fee:1,back:1,words:'absent, credit'},nocredit:{fee:1,back:0,words:'absent, no credit'}};
+function fee(kind,price){var k=KIND[kind];return {charge:k.fee*price,credit:k.back*price}}
+/* Is the money for this lesson really on a sent bill? Only then may a text say billed or charged. */
+function onBill(st,famId,k){var h=history(famBills(st,famId))[k];return !!h&&h.d>0}
+/* The state of one lesson as it is now: a short tag and, if needed, what still happens to money already sent. */
+function lessonState(st,famId,e,cur){
+  var bills=famBills(st,famId),h=history(bills)[e.k],sent=h?h.d:0,net=e.charge-e.credit,m=e.date.slice(0,7),tag,detail='';
+  var latest=bills.length?bills[bills.length-1].month:'';
+  if(!net){
+    tag=e.kind==='credit'?'credit given':e.kind==='lesson'||e.kind==='nocredit'||e.kind==='extra'?'no charge':'not charged';
+    if(sent)detail=money(sent,cur)+' was on the '+monthName(h.on)+' bill; it comes off the next bill';
+  }else if(sent){
+    tag='billed in '+monthName(h.on);
+    if(sent!==net)detail='now '+money(net,cur)+'; the difference goes on the next bill';
+  }else tag=latest&&m<=latest?'will be on the next bill':'will be on the '+monthName(m)+' bill';
+  return {tag:tag,detail:detail,net:net};
+}
+/* a month that was passed over: say where its lessons went only as far as sent bills show it */
+function skippedText(st,famId,month){
+  var fam=find(st.families,famId),billed=history(famBills(st,famId)),went=false,waits=false,seen={};
+  lessons(st,famId,month,month).forEach(function(e){seen[e.k]=1;var d=billed[e.k]?billed[e.k].d:0;if(d>0)went=true;if(e.charge-e.credit!==d)waits=true});
+  Object.keys(billed).forEach(function(k){var h=billed[k];if(h.date.slice(0,7)===month&&!seen[k]&&h.d)waits=went=true});
+  return 'No bill was sent for this month.'+(went?' Its lessons went on a later bill.':'')+(waits?' What is not on a bill yet will be on the next bill.':'');
+}
 /* every lesson and extra of a family whose billing month is from..to */
 function lessons(st,famId,from,to){
   var out=[];if(from>to)return out;
@@ -231,8 +257,8 @@ function lessons(st,famId,from,to){
     if(s.fam!==famId)return;
     s.slots.forEach(function(sl){
       slotDates(s,sl,a,b).forEach(function(d){
-        var k=s.id+'|'+d+'|'+sl.id,m=marks[k]||{status:'',to:''},actual=m.to||d,price=rateOn(s,d),o=m.to?null:offFor(st,s.id,d),shut=m.to?offFor(st,s.id,actual):null,kind,charge=price,credit=0;
-        if(o){kind='off';charge=0}else if(m.status==='teacher'){kind='teacher';charge=0}else if(m.status==='credit'){kind='credit';credit=price}else if(m.status==='nocredit')kind='nocredit';else kind='lesson';
+        var k=s.id+'|'+d+'|'+sl.id,m=marks[k]||{status:'',to:''},actual=m.to||d,price=rateOn(s,d),o=m.to?null:offFor(st,s.id,d),shut=m.to?offFor(st,s.id,actual):null,kind,charge,credit;
+        kind=o?'off':m.status||'lesson';var f=fee(kind,price);charge=f.charge;credit=f.credit;
         out.push({k:k,sid:s.id,si:si,name:s.name,date:d,to:m.to||'',time:sl.time,kind:kind,charge:charge,credit:credit,off:o?o.name:'',closed:shut?shut.name:''});
       });
     });
@@ -248,7 +274,7 @@ function famBills(st,famId){return st.bills.filter(function(b){return b.fam===fa
 /* for every lesson that was on a sent bill: total billed, what the latest bill said about it, and that bill's month */
 function history(bills){
   var m={};
-  function put(k,d,kind,month,x){if(!m[k])m[k]={d:0};var h=m[k];h.d+=d;h.kind=kind;h.month=month;h.sid=x.sid;h.name=x.name;h.date=x.date}
+  function put(k,d,kind,month,x){if(!m[k])m[k]={d:0};var h=m[k];if(h.d<=0&&h.d+d>0)h.on=month;h.d+=d;h.kind=kind;h.month=month;h.sid=x.sid;h.name=x.name;h.date=x.date}
   bills.forEach(function(b){
     b.snap.entries.forEach(function(e){put(e.k,e.charge-e.credit,e.kind,b.month,e)});
     b.snap.adj.forEach(function(a){put(a.k,a.delta,a.kind,b.month,a)});
@@ -313,10 +339,20 @@ function canSend(st,famId,month,today){
   return '';
 }
 function find(a,id){for(var i=0;i<a.length;i++)if(a[i].id===id)return a[i];return null}
-function adopt(st,famId){var f=find(st.families,famId);if(!f)return;delete f.sample;st.students.forEach(function(s){if(s.fam===famId)delete s.sample})}
+function unlabel(list,item){
+  var base=item.name.replace(/ \(sample\)$/,''),name=base,n=1;
+  if(base===item.name)return;
+  while(list.some(function(x){return x!==item&&x.name.trim().toLowerCase()===name.toLowerCase()}))name=base+' '+(++n);
+  item.name=name;
+}
+function adopt(st,famId){
+  var f=find(st.families,famId);if(!f)return;
+  if(f.sample||f.demo){delete f.sample;delete f.demo;unlabel(st.families,f)}
+  st.students.forEach(function(s){if(s.fam===famId)delete s.sample});
+}
 function send(st,famId,month,today,billId){
   var why=canSend(st,famId,month,today);if(why)throw new Error(why);
-  var snap=view(st,famId,month).snap;adopt(st,famId);
+  adopt(st,famId);var snap=view(st,famId,month).snap;
   st.bills.push({id:billId,fam:famId,month:month,sentOn:today,mode:st.settings.mode,studio:st.settings.studio,cur:st.settings.cur,snap:JSON.parse(JSON.stringify(snap))});
   return st;
 }
@@ -356,6 +392,7 @@ function removeFamily(st,id){
 function clearSample(st){
   var gone={},sids={};
   st.families=st.families.filter(function(f){if(f.sample){gone[f.id]=1;return false}return true});
+  st.families.forEach(function(f){adopt(st,f.id)});
   st.students=st.students.filter(function(s){if(gone[s.fam]){sids[s.id]=1;return false}delete s.sample;return true});
   st.marks=st.marks.filter(function(x){return !sids[x.sid]});
   st.extras=st.extras.filter(function(x){return !sids[x.sid]});
@@ -364,13 +401,13 @@ function clearSample(st){
   var kept=st.students.map(function(s){return s.id});
   st.off=st.off.filter(function(o){
     if(!o.sample)return true;
-    o.only=(o.only||[]).filter(function(x){return kept.indexOf(x)>=0});delete o.sample;
+    o.only=(o.only||[]).filter(function(x){return kept.indexOf(x)>=0});delete o.sample;unlabel(st.off,o);
     return o.only.length>0;
   });
   return st;
 }
 /* families whose amounts count: once you have your own, sample families are left out of totals and exports */
-function counted(st){var own=st.families.some(function(f){return !f.demo});return st.families.filter(function(f){return !own||!f.demo})}
+function counted(st){var own=st.families.some(function(f){return !f.sample});return st.families.filter(function(f){return !own||!f.sample})}
 function empty(){return {v:1,settings:{cur:'$',mode:'advance',studio:''},families:[],students:[],off:[],marks:[],extras:[],pays:[],bills:[]}}
 function validate(st){
   var bad='';
@@ -425,17 +462,16 @@ function validate(st){
   }catch(e){bad='This data could not be read.'}
   return bad;
 }
-function whyText(a,cur){
+function whyText(a,cur,sent){
   if(!a.was)return 'not on an earlier bill';
   function paid(k){return k==='lesson'||k==='nocredit'||k==='extra'}
   var was=paid(a.was)?'was charged '+money(a.wasNet,cur):{credit:'was credited',off:'was a day off',teacher:'was cancelled',removed:'was removed from the schedule'}[a.was];
-  var now=paid(a.kind)?(paid(a.was)?'now '+money(a.net,cur):'now charged'):{credit:'now credited (absent)',off:'now a day off',teacher:'now cancelled by teacher',removed:'now off the schedule'}[a.kind];
+  var now=paid(a.kind)?(paid(a.was)?'now '+money(a.net,cur):sent?'now charged':'now to be charged'):{credit:'now credited (absent)',off:'now a day off',teacher:'now cancelled by teacher',removed:'now off the schedule'}[a.kind];
   return was+' on the '+monthName(a.wasMonth)+' bill, '+now;
 }
-var KIND={lesson:'lesson',extra:'extra lesson',off:'no lesson, day off',teacher:'cancelled by teacher, not charged',credit:'absent, credit',nocredit:'absent, no credit'};
-function kindText(e){
-  var t=e.kind==='off'?'no lesson ('+e.off+')':KIND[e.kind];
-  if(e.to){t+=', moved to '+fmtDate(e.to);if(e.closed)t+=' (studio marked closed that day'+(e.kind==='lesson'||e.kind==='nocredit'?', still charged':'')+')'}
+function kindText(e,sent){
+  var t=e.kind==='off'?'no lesson ('+e.off+')':KIND[e.kind].words;
+  if(e.to){t+=', moved to '+fmtDate(e.to);if(e.closed)t+=' (studio marked closed that day'+(e.charge-e.credit>0?', '+(sent?'still charged':'still to be charged'):'')+')'}
   return t;
 }
 function statement(o){
@@ -448,19 +484,19 @@ function statement(o){
   order.sort(function(a,b){return (a.si||0)-(b.si||0)});
   order.forEach(function(f){
     L.push('');L.push(f.name);
-    by[f.sid].forEach(function(e){L.push('  '+fmtDate(e.date)+(e.time?' '+e.time:'')+'  '+kindText(e)+(e.kind==='off'||e.kind==='teacher'?'':'  '+m(e.charge))+(e.credit?'  credit -'+m(e.credit):''))});
+    by[f.sid].forEach(function(e){L.push('  '+fmtDate(e.date)+(e.time?' '+e.time:'')+'  '+kindText(e,!o.draft)+(e.kind==='off'||e.kind==='teacher'?'':'  '+m(e.charge))+(e.credit?'  credit -'+m(e.credit):''))});
   });
   L.push('');
   L.push('Lessons counted: '+s.count+(rateGroups(s)?' ('+rateGroups(s,c)+')':''));
   L.push('Lessons total: '+m(s.lessons));
   L.push('Credits: '+m(-s.credits));
-  if(s.adj.length){L.push('Changes to earlier lessons: '+m(s.adjust));s.adj.forEach(function(a){L.push('  '+fmtDate(a.date)+' '+a.name+', '+whyText(a,c)+': '+m(a.delta))})}
+  if(s.adj.length){L.push('Changes to earlier lessons: '+m(s.adjust));s.adj.forEach(function(a){L.push('  '+fmtDate(a.date)+' '+a.name+', '+whyText(a,c,!o.draft)+': '+m(a.delta))})}
   L.push('Previous balance: '+m(s.prev));
   L.push('Payments received: '+m(-s.paid));
   s.pays.forEach(function(p){L.push('  '+fmtDate(p.date)+': '+m(p.cents)+(p.note?' ('+p.note+')':''))});
   L.push(s.due<0?'Nothing due. Credit carried forward: '+m(-s.due):'Amount due: '+m(s.due));
   L.push('');
-  L.push(o.mode==='advance'?'Billed in advance. Any change to a lesson after this bill appears on the next one.':'Billed for the month\'s lessons. Any change after this bill appears on the next one.');
+  L.push(o.mode==='advance'?(o.draft?'Billing is in advance.':'Billed in advance.')+' Any change to a lesson after this bill appears on the next one.':(o.draft?'Billing is for the month\'s lessons.':'Billed for the month\'s lessons.')+' Any change after this bill appears on the next one.');
   return L.join('\n');
 }
 function rateGroups(s,c){
@@ -486,8 +522,8 @@ function csv(st,month){
   counted(st).forEach(function(f){
     var v=view(st,f.id,month);if(!v.snap)return;var s=v.snap;
     function row(type,name,date,detail,c){rows.push([csvCell(s.name),month,v.status,type,csvCell(name),date,csvCell(detail),amt(c)])}
-    s.entries.forEach(function(e){row('Lesson',e.name,e.date,kindText(e),e.charge);if(e.credit)row('Credit',e.name,e.date,'absent, credit',-e.credit)});
-    s.adj.forEach(function(a){row('Change',a.name,a.date,whyText(a,v.bill?v.bill.cur:st.settings.cur),a.delta)});
+    s.entries.forEach(function(e){row('Lesson',e.name,e.date,kindText(e,!!v.bill),e.charge);if(e.credit)row('Credit',e.name,e.date,'absent, credit',-e.credit)});
+    s.adj.forEach(function(a){row('Change',a.name,a.date,whyText(a,v.bill?v.bill.cur:st.settings.cur,!!v.bill),a.delta)});
     row('Previous balance','','','',s.prev);
     s.pays.forEach(function(p){row('Payment','',p.date,p.note,-p.cents)});
     row('Amount due','','','',s.due);
@@ -547,7 +583,7 @@ function importStudents(st,text,startMonth,newId){
     if(e.length){res.errors.push('Row '+n+': check '+e.join('; ')+'.');return}
     var f=ns.families.filter(function(x){return x.name.trim().toLowerCase()===fam.toLowerCase()})[0];
     if(!f){f={id:newId(),name:fam,start:startMonth,opening:0};ns.families.push(f);res.families.push(f)}
-    if(f.demo){res.errors.push('Row '+n+': '+f.name+' is a sample family. Use a different family name.');return}
+    if(f.sample){res.errors.push('Row '+n+': '+f.name+' is a sample family. Use a different family name.');return}
     var key=f.id+'|'+name.toLowerCase(),s=made[key];
     if(!s){
       if(ns.students.some(function(x){return x.fam===f.id&&x.name.trim().toLowerCase()===name.toLowerCase()})){res.errors.push('Row '+n+': '+name+' is already in family '+f.name+'.');return}
@@ -563,7 +599,7 @@ function importStudents(st,text,startMonth,newId){
   }
   return res;
 }
-return {KEY:KEY,MAXJSON:MAXJSON,DAYS:DAYS,whyText:whyText,offFor:offFor,unscope:unscope,movedIn:movedIn,counted:counted,pad:pad,dn:dn,ds:ds,isDate:isDate,isMonth:isMonth,wday:wday,addMonth:addMonth,monthEnd:monthEnd,monthName:monthName,fmtDate:fmtDate,money:money,parseMoney:parseMoney,rateOn:rateOn,lessons:lessons,view:view,pending:pending,balanceNow:balanceNow,famBills:famBills,find:find,adopt:adopt,canSend:canSend,send:send,unsend:unsend,setMark:setMark,payOnBill:payOnBill,removePay:removePay,billLists:billLists,removeStudent:removeStudent,removeFamily:removeFamily,clearSample:clearSample,empty:empty,validate:validate,statement:statement,kindText:kindText,rateGroups:rateGroups,callouts:callouts,csv:csv,csvCell:csvCell,importStudents:importStudents,anyDate:anyDate};
+return {lessonState:lessonState,onBill:onBill,skippedText:skippedText,KEY:KEY,MAXJSON:MAXJSON,DAYS:DAYS,whyText:whyText,offFor:offFor,unscope:unscope,movedIn:movedIn,counted:counted,pad:pad,dn:dn,ds:ds,isDate:isDate,isMonth:isMonth,wday:wday,addMonth:addMonth,monthEnd:monthEnd,monthName:monthName,fmtDate:fmtDate,money:money,parseMoney:parseMoney,rateOn:rateOn,lessons:lessons,view:view,pending:pending,balanceNow:balanceNow,famBills:famBills,find:find,adopt:adopt,canSend:canSend,send:send,unsend:unsend,setMark:setMark,payOnBill:payOnBill,removePay:removePay,billLists:billLists,removeStudent:removeStudent,removeFamily:removeFamily,clearSample:clearSample,empty:empty,validate:validate,statement:statement,kindText:kindText,rateGroups:rateGroups,callouts:callouts,csv:csv,csvCell:csvCell,importStudents:importStudents,anyDate:anyDate};
 })();
 /*ENGINE-END*/
 
@@ -582,29 +618,43 @@ function sample(){
   st.students=[stu('ss1','sf1','Mia',1,'16:00',30,3500),stu('ss2','sf1','Leo',3,'17:00',45,4800),stu('ss3','sf2','Ada',4,'15:30',60,6000,2)];
   var d=E.dn(cm+'-15');while(E.wday(E.ds(d))!==3)d++;
   st.off=[{id:'so1',name:'Studio closed (sample)',from:E.ds(d),to:E.ds(d),sample:true,only:['ss1','ss2','ss3']}];
-  var v=E.view(st,'sf1',pm),due=v.snap.due;
+  var v=E.view(st,'sf1',pm),due=v.snap.due,label=st.families[0].name;
   st.pays=[{id:'sp1',fam:'sf1',date:pm+'-03',cents:due,note:'e-transfer',}];
   E.send(st,'sf1',pm,pm+'-03','sb1');
   var les=E.lessons(st,'sf1',pm,pm).filter(function(e){return e.sid==='ss1'&&e.kind==='lesson'});
   var p=les[les.length-1].k.split('|');
   E.setMark(st,p[0],p[2],p[1],'credit','');
-  st.families[0].sample=true;st.students[0].sample=true;st.students[1].sample=true;
+  st.families[0].name=st.bills[0].snap.name=label;
+  st.families[0].sample=st.families[0].demo=true;st.students[0].sample=true;st.students[1].sample=true;
   return st;
 }
 function hasSample(){return state.families.some(function(f){return f.sample})||state.off.some(function(o){return o.sample})}
-var stored=false;
+var stored=false,seen=null; /* seen = the exact saved text this tab is showing: its revision */
 function load(){
   var raw=null;corrupt=null;
   try{raw=localStorage.getItem(E.KEY)}catch(e){saveWarn('This browser is not letting the page read its storage. Changes may be lost when you close it.')}
+  seen=raw;
   if(raw===null){stored=false;state=sample();return}
   var d=null;try{d=JSON.parse(raw)}catch(e){}
   if(!d||E.validate(d)){corrupt=raw;state=E.empty();return}
   stored=true;state=d;
 }
+function behind(){try{return localStorage.getItem(E.KEY)!==seen}catch(e){return false}}
+/* another tab saved: show its data. What is typed stays on screen; an open form can no longer save. */
+function takeOther(){
+  history_=[];load();
+  if(dlg.open&&!dlg.dataset.stale){
+    dlg.dataset.stale='1';
+    [].forEach.call(dlg.querySelectorAll('button:not([data-close])'),function(x){x.disabled=true});
+    dlg.querySelector('.head').insertAdjacentHTML('afterend','<p class="banner" role="alert">Your data was changed in another tab. Nothing typed here has been saved. Copy what you need, close this, then open it again.</p>');
+  }
+  render();
+}
+var LATE='Not saved: your data was changed in another tab. This tab now shows the new data. Check it, then try again.';
 function saveWarn(m){$('saveWarn').textContent=m;$('saveWarn').hidden=!m}
 function save(){
   if(corrupt!==null)return;
-  try{localStorage.setItem(E.KEY,JSON.stringify(state));stored=true;saveWarn('')}
+  try{var text=JSON.stringify(state);localStorage.setItem(E.KEY,text);seen=text;stored=true;saveWarn('')}
   catch(e){saveWarn('Saving failed (storage full or blocked). Your latest changes are only on screen. Export a backup now.')}
 }
 var shield=-1e9,lastClick=-1e9,undoAt=-1e9,undoPos='';
@@ -626,6 +676,7 @@ function say(t){$('msg').textContent=t;bar()}
 function pendingTotals(st){var m={};st.families.forEach(function(f){m[f.id]=E.pending(st,f.id).total});return m}
 /* every data change goes through here */
 function commit(label,fn){
+  if(behind()){takeOther();say(LATE);return LATE}
   refreshDate();
   var ns;
   try{ns=fn(clone(state))}catch(e){say(e.message);return e.message}
@@ -656,41 +707,43 @@ function defMonth(){
 }
 function curMonth(){return month||defMonth()}
 
-function entryBtn(e,cur,live){
+function entryBtn(e,cur,live,sent){
   var amt=e.kind==='off'||e.kind==='teacher'?'rest':e.credit?M(e.charge,cur)+' \u2212 '+M(e.credit,cur):M(e.charge,cur);
-  var inner='<span>'+esc(E.fmtDate(e.date))+(e.time?' '+e.time:'')+'<br><span class="mute">'+esc(E.kindText(e))+'</span></span><b>'+amt+'</b>';
+  var inner='<span>'+esc(E.fmtDate(e.date))+(e.time?' '+e.time:'')+'<br><span class="mute">'+esc(E.kindText(e,sent))+'</span></span><b>'+amt+'</b>';
   var rest=(e.kind==='off'||e.kind==='teacher')?' rest':'';
   return live?'<button type="button" class="lesson'+rest+'" data-act="lesson" data-k="'+esc(e.k)+'">'+inner+'</button>':'<div class="lesson'+rest+'">'+inner+'</div>';
 }
-function entriesHtml(list,cur,live){
+function entriesHtml(list,cur,live,sent){
   var by={},order=[];
   list.forEach(function(e){if(!by[e.sid]){by[e.sid]=[];order.push(e)}by[e.sid].push(e)});
   order.sort(function(a,b){return (a.si||0)-(b.si||0)});
-  return order.map(function(f){return '<h4>'+esc(f.name)+'</h4>'+by[f.sid].map(function(e){return entryBtn(e,cur,live)}).join('')}).join('')||'<p class="mute">No lessons this month.</p>';
+  return order.map(function(f){return '<h4>'+esc(f.name)+'</h4>'+by[f.sid].map(function(e){return entryBtn(e,cur,live,sent?sent(e):false)}).join('')}).join('')||'<p class="mute">No lessons this month.</p>';
 }
 function tr(a,b,cls,key){return '<tr'+(cls?' class="'+cls+'"':'')+(key?' data-row="'+key+'"':'')+'><td>'+a+'</td><td>'+b+'</td></tr>'}
-function sumHtml(s,cur){
+function sumHtml(s,cur,sent){
   var g=E.rateGroups(s,cur);
   var h='<table class="sum">'+tr('Lessons counted: '+s.count+(g?' <span class="mute">('+esc(g)+')</span>':''),M(s.lessons,cur),'','lessons')+tr('Credits',M(-s.credits,cur),'','credits');
-  if(s.adj.length){h+=tr('Changes to earlier lessons',M(s.adjust,cur),'','adjust');s.adj.forEach(function(a){h+=tr('<span class="mute">'+esc(E.fmtDate(a.date))+' '+esc(a.name)+': '+esc(E.whyText(a,cur))+'</span>','<span class="mute">'+M(a.delta,cur)+'</span>')})}
+  if(s.adj.length){h+=tr('Changes to earlier lessons',M(s.adjust,cur),'','adjust');s.adj.forEach(function(a){h+=tr('<span class="mute">'+esc(E.fmtDate(a.date))+' '+esc(a.name)+': '+esc(E.whyText(a,cur,sent))+'</span>','<span class="mute">'+M(a.delta,cur)+'</span>')})}
   h+=tr('Previous balance',M(s.prev,cur),'','prev')+tr('Payments',M(-s.paid,cur),'','paid');
   h+=tr(s.due<0?'Credit carried forward':'Amount due',M(Math.abs(s.due),cur),'total','due');
   return h+'</table>';
 }
 function movedHtml(f,m){
   var list=E.movedIn(state,f.id,m);if(!list.length)return '';
-  return '<h4>Moved into this month (not counted here)</h4>'+list.map(function(e){return '<button type="button" class="lesson rest" data-act="lesson" data-moved data-k="'+esc(e.k)+'"><span>'+esc(E.fmtDate(e.to)+' '+e.name)+'<br><span class="mute">moved from '+esc(E.fmtDate(e.date))+(e.closed?' (studio marked closed that day)':'')+'</span></span><b>billed in '+esc(E.monthName(e.date.slice(0,7)))+'</b></button>'}).join('');
+  return '<h4>Moved into this month (not counted here)</h4>'+list.map(function(e){
+    var s=E.lessonState(state,f.id,e,state.settings.cur);
+    return '<button type="button" class="lesson rest" data-act="lesson" data-moved data-k="'+esc(e.k)+'"><span>'+esc(E.fmtDate(e.to)+' '+e.name)+'<br><span class="mute">moved from '+esc(E.fmtDate(e.date))+(e.kind==='lesson'?'':', '+esc(E.kindText(e).split(',')[0]+(e.kind==='nocredit'?', no credit':'')))+(e.closed?' (studio marked closed that day)':'')+(s.detail?'<br>'+esc(s.detail):'')+'</span></span><b>'+esc(s.tag)+'</b></button>'}).join('');
 }
 function familyCard(f,m,notes){
   var v=E.view(state,f.id,m),cur=v.bill?v.bill.cur:state.settings.cur;
   var h='<article class="card" data-fam="'+f.id+'"><div class="head"><h3>'+esc(f.name)+(f.sample?' <span class="chip">sample</span>':'')+'</h3>';
   if(v.status==='before')return h+'</div><p class="mute">Billing for this family starts in '+E.monthName(f.start)+'.</p>'+movedHtml(f,m)+'</article>';
-  if(v.status==='skipped')return h+'</div><p class="mute">No bill was sent for this month. Its lessons went on a later bill.</p>'+liveDetails(f,m,cur,'skip')+movedHtml(f,m)+'</article>';
+  if(v.status==='skipped')return h+'</div><p class="mute">'+esc(E.skippedText(state,f.id,m))+'</p>'+liveDetails(f,m,cur,'skip')+movedHtml(f,m)+'</article>';
   var s=v.snap;
   h+='<span class="due" data-due>'+M(s.due,cur)+'</span></div>';
   h+='<p><span class="chip">'+(v.status==='sent'?'Sent '+esc(E.fmtDate(v.bill.sentOn))+': this bill is frozen':'Draft, not sent')+'</span></p>';
   notes.filter(function(n){return n.fam===f.id}).forEach(function(n){h+='<p class="banner">'+esc(n.text)+'</p>'});
-  h+=sumHtml(s,cur);
+  h+=sumHtml(s,cur,v.status==='sent');
   if(v.status==='sent'){
     var bills=E.famBills(state,f.id),latest=bills[bills.length-1].id===v.bill.id;
     if(latest){
@@ -699,7 +752,7 @@ function familyCard(f,m,notes){
       h+='<p data-row="since">Paid since sending: '+M(since,state.settings.cur)+'. Balance now: <b>'+M(E.balanceNow(state,f.id),state.settings.cur)+'</b></p>';
       if(p.adj.length)h+='<p class="banner" data-row="pending">Changed since sending: '+p.adj.length+' lesson'+(p.adj.length>1?'s':'')+', '+M(p.total,state.settings.cur)+'. It will be on the next bill.</p>';
     }
-    h+='<details data-d="'+f.id+'-sent"><summary>Lessons as sent</summary>'+entriesHtml(s.entries,cur,false)+'</details>'+liveDetails(f,m,state.settings.cur,'live');
+    h+='<details data-d="'+f.id+'-sent"><summary>Lessons as sent</summary>'+entriesHtml(s.entries,cur,false,function(){return true})+'</details>'+liveDetails(f,m,state.settings.cur,'live');
   }else h+=entriesHtml(s.entries,cur,true);
   h+=movedHtml(f,m)+'<div class="row" style="margin-top:10px">';
   if(v.status==='draft')h+='<button type="button" class="primary" data-act="send">Mark as sent</button>';
@@ -709,7 +762,7 @@ function familyCard(f,m,notes){
 }
 function liveDetails(f,m,cur,tag){
   var list=E.lessons(state,f.id,m>f.start?m:f.start,m);
-  return '<details data-d="'+f.id+'-'+tag+'"><summary>Lessons as they are now (tap to change)</summary>'+entriesHtml(list,cur,true)+'</details>';
+  return '<details data-d="'+f.id+'-'+tag+'"><summary>Lessons as they are now (tap to change)</summary>'+entriesHtml(list,cur,true,function(e){return E.onBill(state,f.id,e.k)})+'</details>';
 }
 function renderMonth(){
   var m=curMonth(),cur=state.settings.cur,open={};
@@ -733,7 +786,7 @@ function renderStudents(){
   var cur=state.settings.cur;
   $('studentList').innerHTML=state.families.map(function(f){
     var list=state.students.filter(function(s){return s.fam===f.id});
-    return '<div class="card list" data-fam="'+f.id+'"><div><span><h3>'+esc(f.name)+(f.sample?' <span class="chip">sample</span>':'')+'</h3><span class="mute">Balance on sent bills and payments: <span data-bal>'+M(E.balanceNow(state,f.id),cur)+'</span> \u00b7 billed from '+E.monthName(f.start)+'</span></span><button type="button" data-act="editFam">Edit family</button></div>'+
+    return '<div class="card list" data-fam="'+f.id+'"><div><span><h3>'+esc(f.name)+(f.sample?' <span class="chip">sample</span>':'')+'</h3><span class="mute">Balance on sent bills and payments: <span data-bal>'+M(E.balanceNow(state,f.id),cur)+'</span> \u00b7 billing starts '+E.monthName(f.start)+'</span></span><button type="button" data-act="editFam">Edit family</button></div>'+
     list.map(function(s){
       var rates=s.rates.slice().sort(function(a,b){return a.from<b.from?-1:1}).map(function(r){return E.money(r.cents,cur)+(r.from?' from '+E.fmtDate(r.from):'')}).join(', then ');
       return '<div data-sid="'+s.id+'"><span><b>'+esc(s.name)+'</b><br><span class="mute">'+s.slots.map(function(sl){return esc(slotText(s,sl))}).join('; ')+'<br>'+esc(rates)+' per lesson \u00b7 first '+E.fmtDate(s.first)+(s.last?' \u00b7 last '+E.fmtDate(s.last):'')+'</span></span><span class="row"><button type="button" data-act="editStu">Edit</button><button type="button" class="danger" data-act="delStu">Delete</button></span></div>'}).join('')+
@@ -749,12 +802,12 @@ function renderPay(){
   if(E.find(state.families,v))sel.value=v;
   $('payList').innerHTML=state.pays.slice().sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:0}).map(function(p){var on=E.payOnBill(state,p.id);return '<div data-pay="'+p.id+'"><span><b>'+esc(E.find(state.families,p.fam).name)+'</b> '+M(p.cents,cur)+'<br><span class="mute">'+E.fmtDate(p.date)+(p.note?' \u00b7 '+esc(p.note):'')+(on?' \u00b7 on a sent bill':'')+'</span></span><button type="button" class="danger" data-act="delPay"'+(on?' disabled':'')+'>Remove</button></div>'}).join('')||'<p>No payments yet.</p>';
 }
-var setDirty=false;
+var setDirty={};
 function render(){
   $('corrupt').hidden=corrupt===null;
   $('sampleBar').hidden=!hasSample();
   renderMonth();renderStudents();renderOff();renderPay();
-  if(!setDirty){$('setStudio').value=state.settings.studio;$('setCur').value=state.settings.cur;$('setMode').value=state.settings.mode}
+  [['setStudio','studio'],['setCur','cur'],['setMode','mode']].forEach(function(x){if(!setDirty[x[0]])$(x[0]).value=state.settings[x[1]]});
   var u=history_[history_.length-1];
   $('undo').hidden=!u;if(u)$('undo').textContent='Undo '+u.label;bar();
 }
@@ -762,6 +815,7 @@ function render(){
 /* dialogs */
 var dlg=$('dlg');
 function openDlg(title,body){
+  delete dlg.dataset.stale;
   dlg.innerHTML='<div class="head"><h2 id="dlgTitle" style="margin:0">'+title+'</h2><button type="button" data-close>Close</button></div>'+body;
   if(!dlg.open)dlg.showModal();armed();
 }
@@ -775,7 +829,7 @@ function clearErrs(root){[].forEach.call(root.querySelectorAll('.err'),function(
 document.addEventListener('input',function(e){
   var t=e.target;if(t.id){var el=document.querySelector('.err[data-for="'+t.id+'"]');if(el){el.textContent='';t.removeAttribute('aria-invalid')}}
   if(t.id==='imp'){pendingImport=null;$('impGo').hidden=true;$('impOut').textContent=''}
-  if(t.id==='setStudio'||t.id==='setCur'||t.id==='setMode')setDirty=true;
+  if(t.id==='setStudio'||t.id==='setCur'||t.id==='setMode')setDirty[t.id]=true;
 });
 function confirmDlg(title,text,yes,fn){
   openDlg(esc(title),'<p>'+esc(text)+'</p><div class="row"><button type="button" class="danger" id="yes">'+esc(yes)+'</button><button type="button" data-close>Cancel</button></div>');
@@ -800,9 +854,11 @@ function lessonDlg(famId,k){
   var m=state.marks.filter(function(y){return y.sid===p[0]&&y.date===p[1]&&y.slot===p[2]})[0]||{status:'',to:''};
   var off=E.offFor(state,p[0],p[1]),shut=m.to?E.offFor(state,p[0],m.to):null;
   var opts=[['','Lesson as planned (charged)'],['credit','Student absent, give credit'],['nocredit','Student absent, no credit (charged)'],['teacher','I cancelled (not charged)']];
-  openDlg(esc(stu.name)+', '+E.fmtDate(p[1]),(off&&!m.to?'<p class="banner">This date is a day off ('+esc(off.name)+'), so it is not billed. If you move it to another date, it is taught and billed.</p>':'')+(shut?'<p class="banner">Moved to '+esc(E.fmtDate(m.to))+', when the studio is marked closed ('+esc(shut.name)+'). A moved lesson is still billed.</p>':'')+
+  var now=E.lessons(state,famId,p[1].slice(0,7),p[1].slice(0,7)).filter(function(e){return e.k===k})[0],ls=now?E.lessonState(state,famId,now,state.settings.cur):null;
+  var told=ls?'This lesson: '+ls.tag+(ls.detail?'. '+ls.detail:'')+'.':'';
+  openDlg(esc(stu.name)+', '+E.fmtDate(p[1]),(off&&!m.to?'<p class="banner">This date is a day off ('+esc(off.name)+'). '+esc(told)+' If you move it to another date, it is taught and charged.</p>':'')+(shut?'<p class="banner">Moved to '+esc(E.fmtDate(m.to))+', when the studio is marked closed ('+esc(shut.name)+'). '+esc(told)+'</p>':'')+
     '<form id="lf"><fieldset><legend>What happened</legend>'+opts.map(function(o){return '<label class="check"><input type="radio" name="st" value="'+o[0]+'"'+(m.status===o[0]?' checked':'')+'>'+o[1]+'</label>'}).join('')+'</fieldset>'+
-    '<label for="lTo">Moved to another date (optional)</label><input id="lTo" type="date" min="2000-01-01" max="2100-12-31" value="'+esc(m.to)+'"><span class="err" data-for="lTo"></span><p class="mute">A moved lesson stays on the bill for '+E.monthName(p[1].slice(0,7))+', at the same price.</p><p><button class="primary">Save lesson</button></p><span class="err" data-for="lf"></span></form>');
+    '<label for="lTo">Moved to another date (optional)</label><input id="lTo" type="date" min="2000-01-01" max="2100-12-31" value="'+esc(m.to)+'"><span class="err" data-for="lTo"></span><p class="mute">Moving never changes the price: a moved lesson counts in '+E.monthName(p[1].slice(0,7))+', the month it was scheduled in.'+(m.to&&!shut?' '+esc(told):'')+'</p><p><button class="primary">Save lesson</button></p><span class="err" data-for="lf"></span></form>');
   var btn=$('lf').querySelector('.primary'),asked='';
   $('lf').oninput=function(){asked='';btn.textContent='Save lesson';fieldErr(dlg,'lf','')};
   $('lf').onsubmit=function(ev){
@@ -850,8 +906,8 @@ function studentDlg(sid){
   var base=s?s.rates.filter(function(r){return !r.from})[0]:null;
   var others=s?s.rates.filter(function(r){return r.from}):[];
   var locked=s&&E.billLists(state,s.id);
-  var famOpts='<option value="">New family</option>'+state.families.filter(function(f){return !f.demo||(s&&s.fam===f.id)}).map(function(f){return '<option value="'+f.id+'"'+(s&&s.fam===f.id?' selected':'')+'>'+esc(f.name)+'</option>'}).join('');
-  openDlg(s?'Edit student':'Add student','<form id="sf" novalidate><div class="fields"><div><label for="sName">Student name</label><input id="sName" maxlength="60" value="'+esc(s?s.name:'')+'"><span class="err" data-for="sName"></span></div><div><label for="sFam">Family (gets one bill)</label><select id="sFam"'+(locked?' disabled':'')+'>'+famOpts+'</select></div><div id="nfWrap"><label for="sNew">New family name</label><input id="sNew" maxlength="60"><span class="err" data-for="sNew"></span><span class="mute">Billed from '+E.monthName(defMonth())+' (change under Edit family).</span></div></div>'+
+  var famOpts='<option value="">New family</option>'+state.families.filter(function(f){return !f.sample||(s&&s.fam===f.id)}).map(function(f){return '<option value="'+f.id+'"'+(s&&s.fam===f.id?' selected':'')+'>'+esc(f.name)+'</option>'}).join('');
+  openDlg(s?'Edit student':'Add student','<form id="sf" novalidate><div class="fields"><div><label for="sName">Student name</label><input id="sName" maxlength="60" value="'+esc(s?s.name:'')+'"><span class="err" data-for="sName"></span></div><div><label for="sFam">Family (gets one bill)</label><select id="sFam"'+(locked?' disabled':'')+'>'+famOpts+'</select></div><div id="nfWrap"><label for="sNew">New family name</label><input id="sNew" maxlength="60"><span class="err" data-for="sNew"></span><span class="mute">Billing starts '+E.monthName(defMonth())+' (change under Edit family).</span></div></div>'+
     '<div class="fields"><div><label for="sFirst">First lesson date</label><input id="sFirst" type="date" value="'+esc(s?s.first:today)+'"><span class="err" data-for="sFirst"></span></div><div><label for="sLast">Last lesson date (optional)</label><input id="sLast" type="date" value="'+esc(s?s.last:'')+'"><span class="err" data-for="sLast"></span></div><div><label for="sEvery">How often</label><select id="sEvery"><option value="1">Every week</option><option value="2"'+(s&&s.every===2?' selected':'')+'>Every other week</option></select></div><div><label for="sRate">Rate per lesson'+(others.length?' (first rate)':'')+'</label><input id="sRate" inputmode="decimal" value="'+(base?plain(base.cents):'')+'"><span class="err" data-for="sRate"></span></div></div>'+
     '<div id="rates">'+others.map(function(r){return rateRow({from:r.from,text:plain(r.cents)},n++)}).join('')+'</div><p><button type="button" id="addRate">Change the rate from a date</button></p>'+
     '<div id="slots">'+(s?s.slots:[{id:newId(),wd:E.wday(today),time:'',len:30,from:'',until:''}]).map(function(t){return slotRow(t,n++)}).join('')+'</div><p><button type="button" id="addSlot">Add another weekly time</button></p>'+
@@ -901,7 +957,7 @@ function familyDlg(id){
     if(!E.isMonth(start)){fieldErr(dlg,'fStart','Enter a month like 2027-01.');ok=false}
     if(o.err){fieldErr(dlg,'fOpen',o.err);ok=false}
     if(!ok||!guard())return;
-    var err=commit('edited family',function(st){E.adopt(st,id);E.unscope(st,st.students.filter(function(y){return y.fam===id}).map(function(y){return y.id}));var x=E.find(st.families,id);delete x.demo;x.name=name;if(!locked){x.start=start;x.opening=o.cents}return st});
+    var was=f.name;var err=commit('edited family',function(st){E.adopt(st,id);E.unscope(st,st.students.filter(function(y){return y.fam===id}).map(function(y){return y.id}));var x=E.find(st.families,id);if(name!==was)x.name=name;if(!locked){x.start=start;x.opening=o.cents}return st});
     if(err)fieldErr(dlg,'ff',err);else closeDlg();
   };
 }
@@ -1016,7 +1072,8 @@ $('saveSet').onclick=function(){
   if(!cur){fieldErr($('tab-set'),'setCur','Enter a symbol, like $.');return}
   if(!guard())return;
   var g={cur:cur,mode:$('setMode').value,studio:$('setStudio').value.trim()};
-  setDirty=false;commit('saved settings',function(st){st.settings=g;return st});
+  var had=setDirty;setDirty={};
+  if(commit('saved settings',function(st){st.settings=g;return st})){setDirty=had;render()}
 };
 $('impPreview').onclick=function(){
   refreshDate();
@@ -1036,6 +1093,7 @@ $('clearSample').onclick=function(){
   confirmDlg('Clear sample data?','Only untouched sample families and the sample day off are removed.','Clear sample data',function(){commit('cleared sample data',function(st){return E.clearSample(st)})});
 };
 $('undo').onclick=function(){
+  if(behind()){takeOther();say(LATE);return}
   if(!history_.length||!guard())return;
   var h=history_.pop();state=h.state;save();render();say('Undone: '+h.label+'.');
 };
@@ -1053,19 +1111,19 @@ $('impFile').onchange=function(){
     if(!d||d.app!=='dotted-rest')return fail('That is not a Dotted Rest backup.');
     var bad=E.validate(d.data);if(bad)return fail(bad);
     input.value='';
-    confirmDlg('Replace your data?','The backup has '+d.data.students.length+' student(s), '+d.data.bills.length+' sent bill(s) and '+d.data.pays.length+' payment(s). It replaces everything here. You can undo this until you close the page.','Replace',function(){setDirty=false;commit('imported backup',function(){return clone(d.data)})});
+    confirmDlg('Replace your data?','The backup has '+d.data.students.length+' student(s), '+d.data.bills.length+' sent bill(s) and '+d.data.pays.length+' payment(s). It replaces everything here. You can undo this until you close the page.','Replace',function(){setDirty={};commit('imported backup',function(){return clone(d.data)})});
   };
   r.readAsText(f);
 };
 $('rawDl').onclick=function(){download('dotted-rest-unreadable.txt',corrupt||'','text/plain')};
 $('rawReset').onclick=function(){
   if(!guard())return;
-  confirmDlg('Start fresh?','The unreadable data is removed from this device. Download it first if you may need it.','Start fresh',function(){corrupt=null;state=E.empty();save();render()});
+  confirmDlg('Start fresh?','The unreadable data is removed from this device. Download it first if you may need it.','Start fresh',function(){if(behind()){takeOther();say(LATE);return}corrupt=null;state=E.empty();save();render()});
 };
 window.addEventListener('focus',tick);
 document.addEventListener('visibilitychange',tick);
 setInterval(tick,30000);
-window.addEventListener('storage',function(e){if(e.key===E.KEY||e.key===null){history_=[];load();closeDlg();render();say('Updated from another tab.')}});
+window.addEventListener('storage',function(e){if((e.key===E.KEY||e.key===null)&&behind()){takeOther();say('Updated from another tab.')}});
 load();
 $('payDate').value=today;
 render();

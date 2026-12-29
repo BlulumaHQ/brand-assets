@@ -20,7 +20,9 @@ Before each scene, is every prop on the side of the stage where the actor needs 
 - If ticks are left from an earlier date, it asks whether to finish that performance first.
 - Ticks belong to one performance. Finishing a performance locks them, takes one performance of consumables off stock and starts the next with empty boxes.
 - To buy = per performance x (performances left + rehearsals left, if you choose to count them) minus on hand, never below 0.
-- Moving, adding or deleting a scene keeps entries on their scene and lists which moves, names and problems changed. A name stays with a move of the same prop and direction; if it has to come off, the app says so and offers Undo. If a change would lose the intermission, it moves to the previous scene (removed only when no scene is left before it) and the app says so.
+- Moving, adding or deleting a scene keeps entries on their scene and lists which moves and problems changed. A name stays with a move of the same prop and direction.
+- When a change (scenes, entries, props, show settings or a restore) takes a name off a move or a tick off a sheet, the app lists all of them first, with prop, move and person, until you press OK. Other changes are under a heading that gives their total.
+- With two tabs open, the app loads the latest saved data before writing. A button pressed on an outdated screen does nothing and says so; typed text that would replace a newer value is not saved and is shown back to you. If a change would lose the intermission, it moves to the previous scene (removed only when no scene is left before it) and the app says so.
 - Data stays in the browser on one device. Backup download and restore. No account.
 
 ## Name and name check
@@ -70,6 +72,7 @@ This is a first-pass name search, not a trademark lawyer's search.
 
 ## Limits
 - One device, one browser. Clearing browser data erases it; keep backups.
+- Two tabs: meant for one person switching between them. Two writes within a few milliseconds of each other are not protected against. Undo is withdrawn once another tab saves.
 - Per show: 60 scenes, 150 props, 2000 scene entries, 500 performances. 10 shows.
 - A move is between consecutive scenes that use an item. It does not model where on stage, travel time, or what happens inside a scene.
 - Items of a prop with quantity above 1 are tracked one by one (#1, #2).

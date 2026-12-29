@@ -7,8 +7,8 @@ import reference as R
 
 HERE = pathlib.Path(__file__).resolve().parent
 ENGINE = (HERE.parent / "app.html").read_text().split("/*ENGINE-START*/")[1].split("/*ENGINE-END*/")[0]
-N = int(sys.argv[1]) if len(sys.argv) > 1 else 2000
-SEED = int(sys.argv[2]) if len(sys.argv) > 2 else 1
+N = int(sys.argv[1]) if len(sys.argv) > 1 and sys.argv[1].isdigit() else 2000
+SEED = int(sys.argv[2]) if len(sys.argv) > 2 and sys.argv[2].isdigit() else 1
 checks = 0
 fails = []
 
@@ -120,6 +120,8 @@ window.q=function(st,month){
   var out={fam:{},valid:E.validate(st),csv:E.csv(st,month),call:E.callouts(st,month)};
   st.families.forEach(function(f){var v=E.view(st,f.id,month);
     out.fam[f.id]={status:v.status,snap:v.snap||null,pending:E.pending(st,f.id).adj,balance:E.balanceNow(st,f.id),
+      moved:E.movedIn(st,f.id,month).map(function(e){return E.lessonState(st,f.id,e,'$')}),
+      skipped:v.status==='skipped'?E.skippedText(st,f.id,month):'',
       text:v.snap?E.statement({month:month,snap:v.snap,cur:'$',studio:'',mode:st.settings.mode,draft:v.status==='draft'}):''}});
   return out};
 window.doSend=function(st,f,m,today,id){try{return E.send(st,f,m,today,id)}catch(e){return null}};
@@ -147,6 +149,8 @@ def check_view(page, st, m, label):
         g = got["fam"][f["id"]]
         status, s = R.view(st, f["id"], m)
         eq(g["status"], status, label + " status " + f["id"])
+        eq([(x["tag"], x["detail"]) for x in g["moved"]], [R.moved_tag(st, f["id"], e, money) for e in R.moved_into(st, f["id"], m)], label + " moved-in texts")
+        eq(g["skipped"], R.skipped_text(st, f["id"], m) if status == "skipped" else "", label + " skipped text")
         eq(g["balance"], R.balance_now(st, f["id"]), label + " balance")
         eq([(a["k"], a["delta"], a["was"], a["kind"], a["wasMonth"]) for a in g["pending"]], [(a["k"], a["delta"], a["was"], a["kind"], a["wasMonth"]) for a in R.pending(st, f["id"])], label + " pending")
         if s is None:
@@ -168,8 +172,14 @@ def check_view(page, st, m, label):
         for e in s["entries"]:
             if e["kind"] not in ("off", "teacher"): want[e["charge"]] = want.get(e["charge"], 0) + 1
         eq(sorted((int(a.replace(",", "").replace(".", "")), int(n)) for n, a in groups), sorted(want.items()), "rate groups")
+        sent = status == "sent"
         for a in s["adj"]:
-            eq(any(l.endswith(f"{a['name']}, {R.why_text(a, money)}: {money(a['delta'])}") for l in g["text"].split("\n  ") ) or f"{a['name']}, {R.why_text(a, money)}: {money(a['delta'])}" in g["text"], True, "change wording " + R.why_text(a, money))
+            eq(f"  {R.nice_date(a['date'])} {a['name']}, {R.why_text(a, money, sent)}: {money(a['delta'])}" in text, True, "change wording " + R.why_text(a, money, sent))
+        # every lesson line, word for word (a sent snapshot keeps the words of the day it was sent)
+        for e in s["entries"]:
+            eq(R.statement_line(e, sent, money) in text, True, f"lesson line {status} {R.statement_line(e, sent, money)!r}")
+        eq([r[6] for r in mine if r[3] == "Lesson"], [R.kind_text(e, sent) for e in s["entries"]], label + " csv detail")
+        eq([r[6].lstrip("'") for r in mine if r[3] == "Change"], [R.why_text(a, money, sent) for a in s["adj"]], label + " csv change text")
         lines = [l for l in text if re.match(r"  \w{3} \d", l)]
         eq(len(lines), len(s["entries"]) + len(s["adj"]) + len(s["pays"]), "statement detail lines")
     return got

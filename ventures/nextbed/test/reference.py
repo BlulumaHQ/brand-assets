@@ -133,12 +133,12 @@ class Garden:
     def new_person(self, name, contact, note, joined, accepts):
         n = self.tick()
         p = {"name": name, "added": n, "joined": joined, "accepts": accepts, "status": "waiting", "hold": None,
-             "moved": None, "move_no": 0, "plot": None, "fee": 0, "paid": None, "req": 0, "hours": [], "renewed": 0}
+             "moved": None, "move_no": 0, "plot": None, "fee": 0, "amount": 0, "paid": None, "req": 0, "hours": [], "renewed": 0}
         self.people.append(p)
         return p
 
     def seat(self, person, plot):
-        person.update(status="gardener", plot=plot, hold=None, fee=self.fee, paid=None, req=self.req, renewed=self.season)
+        person.update(status="gardener", plot=plot, hold=None, fee=self.fee, amount=0, paid=None, req=self.req, renewed=self.season)
 
     # ---- events
     def apply(self, e, today_s):
@@ -246,23 +246,30 @@ class Garden:
             txt(e["note"], 0, 300)
             fee = cents(e["fee"])
             req = quarter(e["hours"], 0, 4000)
+            amount = cents(e["paid"])
             paid = None
             if str(e["paidOn"]).strip():
                 past(e["paidOn"], today)
                 paid = e["paidOn"]
-            was, was_fee = p["paid"], p["fee"]
-            p.update(name=name, fee=fee, req=req, paid=paid)
+            was, was_amount = p["paid"], p["amount"]
+            need(amount == 0 or paid)
+            need(not (amount == 0 and paid and paid != was))
+            p.update(name=name, fee=fee, req=req, paid=paid, amount=amount)
             self.note("edited", p["plot"], p)
-            if paid and (paid != was or fee != was_fee):
-                self.note("paid", p["plot"], p, [fee, paid])
-            elif was and not paid:
-                self.note("unpaid", p["plot"], p, [was_fee, was])
+            if (amount, paid) != (was_amount, was):
+                if amount:
+                    self.note("paid", p["plot"], p, [amount, paid, fee])
+                elif was:
+                    self.note("unpaid", p["plot"], p, [was_amount, was, None])
         elif t == "markPaid":
             p = self.person(e["person"], "gardener")
-            need(not p["paid"] and p["fee"] > 0)
+            need(p["fee"] > p["amount"])
+            amount = cents(e["amount"])
+            need(amount > 0 and p["amount"] + amount <= 10_000_000)
             past(e["paidOn"], today)
-            p["paid"] = e["paidOn"]
-            self.note("paid", p["plot"], p, [p["fee"], p["paid"]])
+            p["amount"] += amount
+            p["paid"] = max(p["paid"] or "", e["paidOn"])
+            self.note("paid", p["plot"], p, [p["amount"], e["paidOn"], p["fee"]])
         elif t == "logHours":
             p = self.person(e["person"], "gardener")
             past(e["date"], today)
@@ -281,7 +288,7 @@ class Garden:
             self.season += 1
             for p in self.people:
                 if p["status"] == "gardener":
-                    p.update(paid=None, fee=self.fee, req=self.req)
+                    p.update(paid=None, amount=0, fee=self.fee, req=self.req)
             self.note("new_season")
         elif t == "settings":
             txt(e["gardenName"], 0, 80)
@@ -294,6 +301,19 @@ class Garden:
             self.fee, self.req = fee, req
         else:
             raise No()
+
+    def preview(self):
+        """Numbers the new-season box must show (spec: New season)."""
+        g = [p for p in self.people if p["status"] == "gardener"]
+        counted = lambda p, year: sum(q for y, q in p["hours"] if y == year)
+        owed = [p["fee"] - p["amount"] for p in g if p["fee"] > p["amount"]]
+        paid = [p["amount"] for p in g if p["amount"] > 0]
+        over = [p["amount"] - p["fee"] for p in g if p["amount"] > p["fee"]]
+        now = [counted(p, self.season) for p in g if counted(p, self.season)]
+        return {"gardeners": len(g), "unpaid": sum(owed), "unpaidN": len(owed), "paid": sum(paid), "paidN": len(paid),
+                "over": sum(over), "overN": len(over), "feeDiffN": sum(p["fee"] != self.fee for p in g),
+                "reqDiffN": sum(p["req"] != self.req for p in g), "hoursQ": sum(now), "hoursN": len(now),
+                "nextQ": sum(counted(p, self.season + 1) for p in g), "fee": self.fee, "reqQ": self.req, "after": len(g) * self.fee}
 
     # ---- everything the screen shows
     def view(self, today_s):
@@ -313,7 +333,7 @@ class Garden:
         for p in sorted((p for p in self.people if p["status"] == "gardener"), key=lambda p: p["added"]):
             logged = sum(q for s, q in p["hours"] if s == self.season)
             gard.append([p["name"], p["plot"]["label"], p["fee"], p["paid"], p["req"], logged, max(0, p["req"] - logged),
-                         0 if p["paid"] else p["fee"], p["renewed"] >= self.season])
+                         max(0, p["fee"] - p["amount"]), p["renewed"] >= self.season, p["amount"], max(0, p["amount"] - p["fee"])])
         states = [x[2] for x in plots]
         def entry(h):
             x = h["extra"]
@@ -336,7 +356,9 @@ class Garden:
             "gardeners": gard,
             "totals": [states.count("open"), states.count("offer"), states.count("gardened"), len(line),
                        sum(p["hold"] is not None for p in line), sum(today > date(o["by"]) for o in live),
-                       sum(not g[8] for g in gard), sum(g[7] > 0 for g in gard), sum(g[7] for g in gard), sum(g[6] > 0 for g in gard)],
+                       sum(not g[8] for g in gard), sum(g[7] > 0 for g in gard), sum(g[7] for g in gard), sum(g[6] > 0 for g in gard),
+                       sum(g[10] > 0 for g in gard), sum(g[10] for g in gard)],
+            "preview": self.preview(),
             "plotHistory": [[entry(h) for h in self.history if h["plot"] is p] for p in self.plots],
             "personHistory": [[p["name"], [entry(h) for h in self.history
                                            if h["person"] is p or (h["kind"] == "offered" and p["added"] in h["extra"]["ids"])]]
@@ -364,3 +386,18 @@ class Model:
         if len(self.stack) > 30:
             self.stack.pop(0)
         return True
+
+def from_legacy(old):
+    """A garden built from data saved without an amount paid (spec: Upgrading older data). Gardeners and their plots only."""
+    g = Garden("%d-01-01" % old["settings"]["season"])
+    g.fee, g.req = old["settings"]["fee"], old["settings"]["reqQ"]
+    plots = {}
+    for p in old["plots"]:
+        plots[p["id"]] = {"label": p["label"], "size": p["size"], "since": p["openSince"], "added": p["n"], "retired": p["retired"]}
+        g.plots.append(plots[p["id"]])
+    for p in old["people"]:
+        g.people.append({"name": p["name"], "added": p["n"], "joined": p["joined"], "accepts": p["accepts"], "status": p["status"],
+                         "hold": None, "moved": None, "move_no": 0, "plot": plots[p["plotId"]], "fee": p["fee"],
+                         "amount": p["fee"] if p["paidOn"] else 0, "paid": p["paidOn"], "req": p["reqQ"], "hours": [],
+                         "renewed": p["renewedSeason"]})
+    return g

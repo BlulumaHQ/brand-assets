@@ -14,11 +14,13 @@ A plot is empty: who is next on the waitlist, have they been asked, and when doe
 - From the day after the reply-by date the offer shows as lapsed; the coordinator confirms "no answer".
 - Accepted makes them the gardener. Declined / no answer: keep place or go to the end (two separate settings).
 - Hold with a reason (keeps their place). History per plot and per person, including why someone was passed over at the time of an offer.
-- Gardeners: season fee owed/paid with date, work hours required vs logged in quarter hours, "not renewed yet" list, start a new season, give up a plot. A fee marked paid is recorded in history with its amount and date.
-- Sample data is all or nothing: the first change asks "Start my own garden" (empty, no sample settings) or "Keep trying with samples" (labelled a trial).
+- Gardeners: season fee, the amount actually paid and the date of the latest payment; shows owed, partly paid, paid or overpaid, with totals. Changing a fee never changes what was recorded as paid. Payments are recorded in history with amount and date. Work hours required vs logged in quarter hours, "not renewed yet" list, give up a plot.
+- Start a new season: a confirm box first says how many gardeners are reset, the unpaid and paid totals, overpayments, hours, and how many have a different fee or required hours that will be replaced. It can be closed without changes, and undone.
+- Sample data is all or nothing: the first change asks "Start my own garden" (empty; only settings fields you typed in yourself are kept) or "Keep trying with samples" (labelled a trial).
 - A reply-by date already past needs an extra tick to record.
 - Public waitlist with position numbers and initials only, printable (repeating table header). CSV export of the waitlist. JSON backup and restore. Undo.
 - Data is saved only in this browser on this device. No account, no server.
+- With two tabs open, a tab holding older data does not save over the newer data; it reloads and says so.
 
 ## Name and name check (2026-12-29)
 Name: Nextbed (first candidate). Slug: nextbed.
@@ -60,6 +62,9 @@ Different: says in words who is next for each empty plot and who was passed over
 
 ## Limits
 - One device, one browser; two coordinators cannot share live data.
+- Starting a new season does not carry unpaid or overpaid amounts forward. Money is recorded by hand; the app takes no payments.
+- Undo is lost on reload and when another tab changes the data.
+- Data from before amounts were recorded: a fee marked paid is read as the fee stored with that record.
 - One plot per gardener record; a second plot or a returning former gardener needs a new entry.
 - Someone who declined or did not answer for a plot is never offered that same plot again (only Undo reverses it).
 - You cannot offer out of order; to skip someone, put them on hold with a reason.

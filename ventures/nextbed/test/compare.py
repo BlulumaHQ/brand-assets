@@ -1,7 +1,7 @@
 """Random gardens driven through random event sequences; app logic vs reference after every event.
 python3 compare.py [scenarios] [seed]"""
 import json, random, subprocess, sys, pathlib, datetime as dt, collections
-from reference import Model, SIZES
+from reference import Model, SIZES, from_legacy
 HERE = pathlib.Path(__file__).parent
 NAMES = ["Ana", "Bo Li", "Cy-Ann Fox", "Di", "Eve Marie de la Cruz", "Fay", "Gus O'Hara", "Hal", "Ida Noor", "Jo", "Kim", "Lu Van Dyke", "Mo", "Ned", "Oz", "Pia", "Quin", "Rae", "Sol", "Tam", "Ulf", "Vi", "Wen", "Xi"]
 LABELS = ["1", "2", "3", "10", "A", "a", "B7", "north bed"]
@@ -61,10 +61,12 @@ def gen(rng, model, today, used):
     elif t == "giveUp": e.update(person=who("gardener"))
     elif t == "editGardener":
         p = who("gardener")
-        e.update(person=p, name=p, contact="", note="", fee=money(), hours=hours(), paidOn=rng.choice(["", some_date()]))
+        cur = next((x for x in g.people if x["name"] == p), None)
+        e.update(person=p, name=p, contact="", note="", fee=money(), hours=hours(),
+                 paid=rng.choice(["0", "0", money(), money()]), paidOn=rng.choice(["", some_date(), some_date(), (cur or {}).get("paid") or ""]))
     elif t == "logHours": e.update(person=who("gardener"), date=some_date(), hours=hours())
     elif t == "renew": e.update(person=who("gardener"))
-    elif t == "markPaid": e.update(person=who("gardener"), paidOn=some_date())
+    elif t == "markPaid": e.update(person=who("gardener"), paidOn=some_date(), amount=rng.choice(["35", "10", "12.5", "40", money()]))
     elif t == "settings":
         e.update(gardenName="G", replyDays=rng.choice(["1", "7", "14", "60", "61", "0", "", "x"]), onDecline=rng.choice(["keep", "end"]),
                  onNoReply=rng.choice(["keep", "end"]), fee=money(), hours=hours())
@@ -81,6 +83,35 @@ def scenario(seed):
         steps.append([e, iso(today)])
         want.append({"ok": ok, "view": json.loads(json.dumps(m.g.view(iso(today))))})
     return {"start": iso(start), "steps": steps}, want
+
+def legacy(seed):
+    """Random data as the previous version saved it (paid date only)."""
+    rng, n = random.Random(seed), 0
+    season = rng.randint(2025, 2028)
+    money = lambda: rng.choice([0, 0, 1, 3550, 4000, 5000, 10_000_000, rng.randint(0, 100000)])
+    s = {"app": "nextbed", "v": 1, "n": 0, "sample": False, "trying": False,
+         "settings": {"gardenName": "G", "replyDays": 7, "onDecline": "keep", "onNoReply": "keep", "fee": money(), "reqQ": rng.randint(0, 40), "season": season},
+         "plots": [], "people": [], "offers": [], "history": []}
+    for i in range(rng.randint(0, 12)):
+        n += 1; pid = "L%d" % n
+        s["plots"].append({"id": pid, "n": n, "label": str(i), "size": "full", "openSince": "2025-01-01", "retired": False})
+        n += 1
+        s["people"].append({"id": "P%d" % n, "n": n, "name": "G%d" % i, "contact": "", "note": "", "joined": "2025-01-01", "accepts": ["full"],
+                            "status": "gardener", "hold": None, "movedOn": None, "moveN": 0, "plotId": pid, "since": "2025-01-01", "fee": money(),
+                            "paidOn": rng.choice([None, "2026-03-01"]), "reqQ": rng.randint(0, 40), "hours": [], "renewedSeason": rng.choice([season, season - 1])})
+    s["n"] = n
+    return s
+
+def run_legacy(count, base):
+    olds = [legacy(base + i) for i in range(count)]
+    got = json.loads(subprocess.run(["node", str(HERE / "harness.js")], input=json.dumps([{"legacy": o, "today": "2026-12-29"} for o in olds]), capture_output=True, text=True, check=True).stdout)
+    fails = []
+    for i, (o, r) in enumerate(zip(olds, got)):
+        want = json.loads(json.dumps(from_legacy(o).view("2026-12-29")))
+        bad = [k for k in ("gardeners", "totals", "preview", "plots") if want[k] != r["view"][k]]
+        if bad or not r["stable"] or not r["kept"]:
+            fails.append((base + i, bad, r["stable"], r["kept"]))
+    return fails
 
 def run(seeds):
     pairs = [scenario(s) for s in seeds]
@@ -109,6 +140,9 @@ if __name__ == "__main__":
     for i in range(0, n, 50):
         a, b, c = run(range(base + i, base + min(n, i + 50)))
         total += a; fails += b; stats += c
+    old = run_legacy(n, base)
+    print("older-data upgrade cases", n, "failed", len(old), old[:3])
+    fails += old
     print("scenarios", n, "events compared", total, "scenarios failed", len(fails))
     for f in fails[:3]: print(f)
     print(dict(sorted(stats.items())))

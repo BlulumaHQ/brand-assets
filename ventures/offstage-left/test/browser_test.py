@@ -129,10 +129,10 @@ with sync_playwright() as p:
         d = ref.diff(sh, after)
         after["assign"] = ref.carry(sh, after)["assign"]
         want = len(notes) + sum(len(d[k]) for k in ("added", "removed", "retimed", "flagsNew", "flagsGone"))
-        items = pg.locator("#report li").count()
-        more = pg.locator("#report").text_content()
-        x = re.search(r"And (\d+) more", more)
-        check("change report count", items + (int(x[1]) if x else 0) == want, (n, want, items, more))
+        items = pg.locator("#report details li").count()
+        check("change report count", items == want, (n, want, items, pg.locator("#report").text_content()))
+        removed = pg.locator("#report .lost h3:text-matches('^Names') + ul li").count()
+        check("every dropped name is listed", removed == len(d["dropped"]), (n, len(d["dropped"]), removed))
         got = stored(pg)["shows"][0]
         check("tracks follow ids after change", ref.compute(got)["moves"] == ref.compute(after)["moves"], n)
         pg.context.close()

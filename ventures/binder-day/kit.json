@@ -1,0 +1,209 @@
+{
+ "what_zh": "小型托育中心園長用：看誰的哪張證件在下次檢查前會過期，最晚哪天要開始重辦。只照自己填的日期提醒，不判斷法規。",
+ "tagline": "Know what runs out first.",
+ "tagline_zh": "哪張先到期，先知道。",
+ "category": "Software",
+ "bio": "See which staff papers run out before your next inspection. Early test, free.",
+ "about": "Binder Day is for directors of small child care centers with about 4 to 20 staff. Type when each paper runs out and how many weeks a new one takes. It counts back to the last day to start and shows which papers will not be good on your next inspection day. It works only with the dates you type. It does not know the rules where you are and never says you comply, so please check with your own licensing office. Early test, free to use while we test. No account; your dates stay in your browser.\n\nBinder Day 是給小型托育中心園長用的，大約 4 到 20 位員工。填好每張證件哪天到期、重辦要幾週，它會往前推，算出最晚哪天要開始，也會列出下次檢查日有哪幾張不能用。它只照你填的日期算，不懂各地法規，也不會說你合不合格，規定請查自己的主管機關。目前早期測試，測試期間免費，不用註冊，資料只存在你的瀏覽器。",
+ "usernames": [
+  "binderday",
+  "binderdayapp",
+  "getbinderday"
+ ],
+ "avatar": "avatar.png",
+ "cover": "cover.jpg",
+ "cover_check": "cover-check.jpg",
+ "posts": [
+  {
+   "img": "post-1.png",
+   "text": "New logo. It's a binder clip, the kind holding half the paper in your office. The two wire loops turned out to be rabbit ears, so we left them alone and didn't draw a face.\nThe n in the name bends the same way as the ears.\nBinder Day is our early test for child care directors: whose staff papers run out before the next inspection, and the last day to start renewing. The pictures are mockups.\nWhat did you see first, the clip or the rabbit? And does anything look off to you?\n\nLink in the first comment.\n\n新 logo 出來了。它就是一個長尾夾，你辦公室夾文件的那種。兩個鋼絲環剛好長得像兔子耳朵，我們就停在這裡，沒有再畫臉。\n名字裡的 n 也跟耳朵彎得一樣。\nBinder Day 還在早期測試，是給托育中心園長用的：看誰的證件會在下次檢查前過期，最晚哪天要開始重辦。圖是模擬的概念圖。\n你第一眼看到夾子還是兔子？有沒有哪裡怪怪的？\n\n連結放在第一則留言。\n\n#newlogo #childcaredirector #preschooldirector #托育",
+   "first_comment": "https://ventures.designpreview.dev/binder-day?utm_source=facebook&utm_medium=organic&utm_campaign=post-1",
+   "ai_photo": true
+  },
+  {
+   "img": "post-2.png",
+   "text": "We broke our own Save button by trying to make it careful.\nWhile testing, we typed a wrong date and the page stopped us. Good. We fixed it and pressed Save again right away, and nothing happened. A guard against double taps thought the second press was a slip and threw it out.\nNow it only counts as a double tap when nothing in the form has changed.\nWhich program at work makes you press Save twice, just in case?\n\nLink in the first comment.\n\n我們想讓「儲存」小心一點，結果把它弄壞了。\n測試的時候故意打錯日期，頁面有擋下來，很好。馬上改對再按一次儲存，卻沒反應。原來是防連點的機制以為第二下是手滑，直接吃掉了。\n現在改成：表格內容完全一樣，才算連點。\n你工作上用的哪個系統，會讓你不放心，儲存都要按兩次？\n\n連結放在第一則留言。\n\n#childcaredirector #buildinpublic #preschoollife #托育中心",
+   "first_comment": "https://ventures.designpreview.dev/binder-day?utm_source=facebook&utm_medium=organic&utm_campaign=post-2",
+   "ai_photo": true
+  },
+  {
+   "img": "post-3.png",
+   "text": "The date on the certificate is not the day to start.\nSay a paper runs out March 14, 2027 and a new one takes 4 weeks. Count back 28 days and you land on February 14, a Sunday. So the real last day is Friday, February 12.\nYou can do this with any calendar. Write the start day next to the expiry date and the binder gets a lot calmer.\nThe 4 weeks is only an example. How long does the slowest one take where you are?\n\nLink in the first comment.\n\n證件上印的日期，不是你該動手的日期。\n假設某張證 2027 年 3 月 14 日到期，重辦要 4 週。往前數 28 天是 2 月 14 日，星期天。所以最晚要在 2 月 12 日星期五開始。\n這個拿月曆就能算。把「最晚開始日」寫在到期日旁邊，翻文件夾時心裡會踏實很多。\n4 週只是舉例。你那邊最慢的一張要等多久？\n\n連結放在第一則留言。\n\n#childcaredirector #daycareowner #preschooldirector #幼兒園",
+   "first_comment": "https://ventures.designpreview.dev/binder-day?utm_source=facebook&utm_medium=organic&utm_campaign=post-3",
+   "ai_photo": false
+  },
+  {
+   "img": "post-4.png",
+   "text": "January 31 plus one month. What day is that?\nFebruary has no 31st, so somebody has to decide. Our tool uses the last day of the month: February 28, or 29 in a leap year. Another spreadsheet may land somewhere in March.\nThe safe habit: the day a new certificate arrives, copy the expiry date printed on it. If your sheet says something else, go with the paper.\nHas a date in your files ever been off by a day or two?\n\nLink in the first comment.\n\n1 月 31 日再加一個月，是哪一天？\n二月沒有 31 號，所以一定要有人先講好。我們的工具用當月最後一天：2 月 28 日，閏年是 29 日。換一張試算表，可能就跑到三月去了。\n比較保險的做法：拿到新證當天，就把上面印的到期日抄下來。跟自動算的不一樣，就用紙上那個。\n你的檔案裡，有沒有哪個日期曾經差了一兩天？\n\n連結放在第一則留言。\n\n#childcaredirector #officetips #daycareowner #托育",
+   "first_comment": "https://ventures.designpreview.dev/binder-day?utm_source=facebook&utm_medium=organic&utm_campaign=post-4",
+   "ai_photo": true
+  },
+  {
+   "img": "post-5.png",
+   "text": "Two provinces, two papers, two different clocks.\nIn British Columbia, a first aid certificate for child care staff runs out at most 3 years after it was issued. In Ontario, people working with children need a new vulnerable sector check by every fifth anniversary.\nSo a list you copied from a friend in another province can be wrong for you. Rules differ by place and they change. Please check with your own licensing office.\nWhich paper has the shortest clock where you are?\n\nLink in the first comment.\n\n兩個省、兩種證件、兩種算法。\nBC 省托育人員的急救證，從發證日算起最長 3 年到期。Ontario 省接觸孩子的人員，每滿 5 年就要有新的 vulnerable sector check（弱勢群體工作查核）。\n所以從別省朋友那邊抄來的清單，放到你這裡可能就不對。各地不同，也會改，請查自己的主管機關。\n你那邊效期最短的是哪一張？\n\n連結放在第一則留言。\n\n#childcaredirector #ontariochildcare #bcchildcare #幼教",
+   "first_comment": "https://ventures.designpreview.dev/binder-day?utm_source=facebook&utm_medium=organic&utm_campaign=post-5",
+   "ai_photo": false
+  },
+  {
+   "img": "post-6.png",
+   "text": "Five papers will not be good on inspection day. That's the first thing the page tells you.\nThis is the real screen with a made-up center. Seven people, inspection in 24 days. Two would arrive too late even if started today, and one is being renewed but won't be back in time.\nIt only knows the dates and weeks you type. It doesn't know the rules and it never says you comply.\nWould you want the number first, or the name?\n\nLink in the first comment.\n\n檢查那天有五張證件不能用。打開頁面，第一句就先講這個。\n這是真的畫面，中心和人都是虛構的：七位員工，24 天後檢查。有兩張就算今天開始辦也來不及，還有一張正在辦，但趕不上。\n它只認得你自己填的日期和週數，不懂法規，也不會說你合不合格。\n打開的時候，你想先看到幾張，還是先看到是誰？\n\n連結放在第一則留言。\n\n#childcaredirector #preschooldirector #daycareowner #托育中心",
+   "first_comment": "https://ventures.designpreview.dev/binder-day?utm_source=facebook&utm_medium=organic&utm_campaign=post-6",
+   "ai_photo": false
+  },
+  {
+   "img": "post-7.png",
+   "text": "The pegs are empty, and that's on purpose.\nIf you run a child care center with 4 to 20 staff, please try Binder Day with your own names. Put in three people and their papers and see if the start dates make sense to you.\nIt's an early test and free to use while we test. No account. Dates stay in this one browser, so export a backup. It won't send reminders, and please don't type ID numbers.\nWhat's the first thing you'd miss?\n\nLink in the first comment.\n\n掛鉤是空的，故意留給你的。\n如果你的托育中心有 4 到 20 位員工，想請你用自己的名單試試看 Binder Day。先填三個人和他們的證件，看看算出來的開始日合不合理。\n目前是早期測試，測試期間免費，不用註冊。資料只存在這台的這個瀏覽器，記得匯出備份。它不會自動寄提醒，也請不要打身分證號。\n用了之後，你第一個覺得少了什麼？\n\n連結放在第一則留言。\n\n#childcaredirector #daycareowner #earlychildhoodeducation #幼兒園",
+   "first_comment": "https://ventures.designpreview.dev/binder-day?utm_source=facebook&utm_medium=organic&utm_campaign=post-7",
+   "ai_photo": true
+  }
+ ],
+ "logo_story": "夾文件的長尾夾，兩個鐵絲環剛好是兔子耳朵。字裡的 n 跟耳朵彎成同一個形狀，不另外畫臉。",
+ "style_zh": "不織布剪貼：知更鳥藍的不織布板，剪刀剪的燕麥色布片用長尾夾掛在棉繩上，看得到毛纖維和縫線。只有「現在就要動手」的那片是磚粉色，而且翹起一角。標題和日期也是剪出來的布字，不用蠟筆、積木和彩虹。",
+ "logos": [
+  {
+   "label": "主要 logo",
+   "file": "logo.svg"
+  },
+  {
+   "label": "直排",
+   "file": "logo-stacked.svg"
+  },
+  {
+   "label": "加 tagline",
+   "file": "logo-tagline.svg"
+  },
+  {
+   "label": "單色",
+   "file": "logo-mono.svg"
+  },
+  {
+   "label": "深色底",
+   "file": "logo-white.svg",
+   "bg": "#1F3B40"
+  },
+  {
+   "label": "深色底直排",
+   "file": "logo-stacked-white.svg",
+   "bg": "#1F3B40"
+  },
+  {
+   "label": "藍色底用單色",
+   "file": "logo-mono.svg",
+   "bg": "#6CC5C1"
+  }
+ ],
+ "brand": "brand.png",
+ "wall": "wall.jpg",
+ "logo_review": {
+  "result": "pass",
+  "date": "2026-12-29",
+  "final": "r4-c2",
+  "order": [
+   "點子",
+   "簡單",
+   "工藝",
+   "好記",
+   "小尺寸",
+   "圖字關係"
+  ],
+  "rounds": [
+   {
+    "round": "第 1 輪",
+    "candidate": "r1-c1 兔子長尾夾",
+    "scores": {
+     "評審一": [
+      8,
+      7,
+      7,
+      7.5,
+      6.5,
+      7.5
+     ],
+     "評審二": [
+      7.5,
+      6.5,
+      7,
+      7.5,
+      5.5,
+      7.5
+     ]
+    },
+    "avg": 7.08
+   },
+   {
+    "round": "第 2 輪",
+    "candidate": "r2-c2 名字在夾子上",
+    "scores": {
+     "評審一": [
+      8,
+      7,
+      7,
+      8,
+      6.5,
+      9
+     ],
+     "評審二": [
+      7.5,
+      7,
+      7,
+      7.5,
+      6,
+      8.5
+     ]
+    },
+    "avg": 7.42
+   },
+   {
+    "round": "第 3 輪",
+    "candidate": "r3-c3 單色兔子夾",
+    "scores": {
+     "評審一": [
+      6.5,
+      7.5,
+      7,
+      7,
+      7,
+      7.5
+     ],
+     "評審二": [
+      6.5,
+      7.5,
+      7,
+      7,
+      7,
+      7.5
+     ]
+    },
+    "avg": 7.08,
+    "note": "點子不到 7"
+   },
+   {
+    "round": "第 4 輪",
+    "candidate": "r4-c2 兩色長尾夾",
+    "scores": {
+     "評審一": [
+      7.5,
+      7.5,
+      7,
+      7.5,
+      7,
+      7
+     ],
+     "評審二": [
+      7.5,
+      7.5,
+      7.5,
+      7.5,
+      7,
+      7.5
+     ]
+    },
+    "avg": 7.33
+   }
+  ],
+  "benchmark_avg": 6.47,
+  "saw": "兩位都不用提示就說出：長尾夾的兩個鐵絲環是兔子耳朵",
+  "weak": "沒有臉，兔子只靠耳朵認；夾身也可能看成袋子"
+ },
+ "name_check": "2026-12-29 初步查名，不是商標律師檢索。Papers Due 因為跟期限提醒 app PaperDue 太像，不用。用網頁搜尋查 Binder Day、BinderDay 加托育、合規、app、Facebook，沒看到同名產品；有幾個名字含 Binder 的 app。未查：App Store、Google Play、Facebook 站內搜尋，商標資料庫，網域。\n撞款（新 logo）：logo-design 圖庫沒有長尾夾兔子；網路搜尋只看到標題，沒看到同款 logo，市面有兔子造型的迴紋針商品（Midori D-Clips）。未查：以圖搜圖、商標圖形檢索。\n貼文 5 的來源：BC https://www.bclaws.gov.bc.ca/civix/document/id/crbc/crbc/332_2007 （Schedule C）；Ontario https://www.ontario.ca/laws/regulation/150137 （s.62）。發文前請打開原文核對一次。\n有 AI 照片的貼文：第 1、2、4、7 篇（第 3、5、6 篇的布紋和夾子也來自 AI 圖）；作品牆是概念圖；封面和網站有 AI 照片。封面和 7 篇貼文發佈時都要開 AI 標示"
+}

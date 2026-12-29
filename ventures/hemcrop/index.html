@@ -1,0 +1,118 @@
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cabin:wght@400;600;700&family=Chonburi&display=swap');
+:root{--o:#4F5A1E;--l:#E8E1EF;--w:#F8F6F2;--i:#24231C}
+*{box-sizing:border-box}
+body{background:var(--w);color:var(--i);font:17px/1.55 Cabin,'Segoe UI',sans-serif}
+.in{max-width:1240px;margin:0 auto;padding:0 20px}
+h1,h2,h3{font-family:Chonburi,Georgia,serif;font-weight:400;line-height:1.18;margin:0}
+h2{font-size:clamp(26px,4vw,40px);margin-bottom:14px}
+h3{font-size:20px;margin-bottom:4px}
+a{color:var(--i)}
+.test{background:var(--i);color:var(--w);text-align:center;padding:7px 12px;font-size:16px}
+header{display:flex;justify-content:space-between;align-items:center;padding-top:14px;padding-bottom:14px}
+header img{height:38px;width:auto;display:block}
+@media(min-width:800px){header img{height:48px}}
+header a{display:inline-block;padding:8px 0}
+.rail{height:10px;background:var(--i)}
+.hang{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.f{margin:0;text-align:center;min-width:0}
+.f:before{content:"";display:block;width:2px;height:22px;background:var(--i);margin:0 auto}
+.f:nth-child(even):before{height:44px}
+.f div{border:3px solid var(--o);background:#e6e0d5;overflow:hidden}
+.f:nth-child(1) div{border-color:var(--i);aspect-ratio:2/3}
+.f:nth-child(2) div{aspect-ratio:1}
+.f:nth-child(3) div{aspect-ratio:3/4}
+.f:nth-child(4) div{aspect-ratio:1}
+.f img{width:100%;height:100%;object-fit:cover;display:block}
+.f:nth-child(4) img{object-fit:contain}
+.f figcaption{font-size:16px;line-height:1.25;padding-top:7px;overflow-wrap:anywhere}
+.f:nth-child(1){flex:0 1 230px}.f:nth-child(2){flex:0 1 310px}.f:nth-child(3){flex:0 1 270px}.f:nth-child(4){flex:0 1 310px}
+.note{font-size:16px;margin:10px 0 0;color:#55534a}
+.hero{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:18px 40px;padding-top:22px;padding-bottom:44px}
+h1{font-size:clamp(29px,4.6vw,56px);max-width:15em}
+.hero p{margin:12px 0 0;max-width:36em}
+.btn{display:inline-block;background:var(--o);color:#fff;text-decoration:none;font-weight:700;font-size:19px;padding:14px 26px;border-radius:3px}
+.sec{border-top:4px solid var(--i);padding:0 0 56px}
+.sec>.in:before{content:"";display:block;width:2px;height:34px;background:var(--i);margin-left:28px}
+.kick{display:inline-block;background:var(--l);font-weight:700;padding:5px 14px;margin-bottom:18px}
+.shot img{width:100%;height:auto;display:block;border:3px solid var(--i)}
+.two{display:grid;grid-template-columns:minmax(0,1fr);gap:22px 48px}
+.two>*{min-width:0}
+@media(min-width:860px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.two p{margin:0 0 12px}
+.sw img{width:100%;height:auto;display:block;border:3px solid var(--o);aspect-ratio:4/3;object-fit:cover}
+.sw{margin:0}
+.list{margin:0;padding:0;list-style:none}
+.list li{border-bottom:1px solid #b9b5a8;padding:14px 0;display:grid;gap:4px 28px}
+@media(min-width:860px){.list li{grid-template-columns:260px 1fr}}
+.list strong{font-family:Chonburi,Georgia,serif;font-weight:400;font-size:19px}
+details{border-bottom:1px solid #b9b5a8;max-width:820px}
+summary{cursor:pointer;font-weight:700;padding:14px 0;min-height:44px}
+details p{margin:0 0 14px}
+form{display:grid;gap:8px;max-width:520px}
+input,textarea{font:16px Cabin,sans-serif;padding:10px;border:2px solid #6d6b5e;border-radius:3px;background:#fff;color:var(--i);min-height:44px;width:100%}
+.chk{display:flex;gap:10px;align-items:flex-start}.chk input{width:22px;height:22px;min-height:0;flex:0 0 22px}
+button{font:700 17px Cabin,sans-serif;min-height:48px;background:var(--o);color:#fff;border:0;border-radius:3px;cursor:pointer}
+.hp{position:absolute;left:-9999px}
+.end{background:var(--o);color:#fff;padding:56px 0 48px}
+.end h2{font-size:clamp(32px,6vw,68px);max-width:14em;margin-bottom:22px}
+.end .btn{background:var(--l);color:var(--i)}
+.links{display:flex;flex-wrap:wrap;gap:0 24px;padding-top:6px;padding-bottom:6px;font-size:16px}
+.links a{padding:10px 0}
+</style>
+<div class="test">Early test. Free to use while we test.</div>
+<header class="in"><img src="/a/hemcrop/logo.svg" alt="Hemcrop" width="190" height="48"><a href="/hemcrop/app">Open the tool</a></header>
+<main>
+<div class="rail" aria-hidden="true"></div>
+<div class="in">
+<div class="hang">
+<figure class="f"><div><img src="/a/hemcrop/shot-coat.webp" alt="Drawing of a long rust coat on a hanger, the whole photo"></div><figcaption>Your photo</figcaption></figure>
+<figure class="f"><div><img src="/a/hemcrop/shot-coat.webp" alt="The same coat cropped square, with the collar and hem cut off"></div><figcaption>Square crop</figcaption></figure>
+<figure class="f"><div><img src="/a/hemcrop/shot-coat.webp" alt="The same coat cropped to a 3 by 4 portrait shape"></div><figcaption>3:4 crop</figcaption></figure>
+<figure class="f"><div><img src="/a/hemcrop/shot-coat.webp" alt="The whole coat fitted inside a square with padding at the sides"></div><figcaption>Fit whole piece</figcaption></figure>
+</div>
+<p class="note">A sample drawing in four frame shapes.</p>
+<div class="hero">
+<div><h1>Keep the collar and hem in your listing photos</h1><p>For people who resell vintage and second-hand clothes on eBay, Poshmark, Depop and Etsy. Drop one item’s photos once and get a folder for each shop.</p></div>
+<a class="btn" href="/hemcrop/app">Try it with a sample coat</a>
+</div>
+</div>
+<section class="sec"><div class="in"><span class="kick">The real screen</span>
+<h2>You see what gets cut before you post</h2>
+<p>This is the tool with its sample coat. The faded, striped areas would be cut off. Drag the frame, or keep the whole piece and pad the sides.</p>
+<figure class="shot" style="margin:0"><picture><source media="(max-width:700px)" srcset="/a/hemcrop/shot-phone.webp" width="780" height="744"><img src="/a/hemcrop/shot-app.webp" alt="Hemcrop tool showing one coat photo in four shop frames, eBay, Etsy, Poshmark and Depop, with the cut-off parts faded" width="1280" height="715" loading="lazy"></picture></figure>
+</div></section>
+<section class="sec"><div class="in"><span class="kick">The problem</span>
+<div class="two"><div>
+<h2>One photo, several different shapes</h2>
+<p>Poshmark moved listing photos to a 3:4 portrait shape in March 2026. eBay says square or widescreen photos look best. A long coat that fits one frame loses its collar or hem in another, and a wide sweater loses its cuffs.</p>
+<p>Phone photos can also carry the GPS position where they were taken, which for anyone who shoots at home is their home. Hemcrop reads each file, tells you when a position is really in it, and writes new copies without it.</p>
+</div>
+<figure class="sw"><img src="/a/hemcrop/shot-sweater.webp" alt="Drawing of a wide teal striped sweater laid flat" loading="lazy"><figcaption class="note">Sample drawing. Its sleeves are what a tall crop removes.</figcaption></figure>
+</div></div></section>
+<section class="sec"><div class="in"><span class="kick">Next to what you use now</span>
+<h2>Where Hemcrop fits in</h2>
+<ul class="list">
+<li><strong>Cropping inside each shop</strong><span>Works, one shop and one photo at a time. Hemcrop shows the four shapes side by side and saves your crop for each.</span></li>
+<li><strong>Paid crosslisting tools</strong><span>They copy whole listings between shops, and some resize photos on upload. If you need inventory and delisting, use one. Hemcrop only does the photos.</span></li>
+<li><strong>Free one-shop resizers</strong><span>They usually resize for one shop, often cropping from the centre. Hemcrop lets you move the crop and builds every folder from one drop.</span></li>
+<li><strong>Your phone’s photo editor</strong><span>Fine for light and colour, so keep using it first. Then let Hemcrop handle shapes, sizes, file order and file names.</span></li>
+</ul>
+</div></section>
+<section class="sec"><div class="in"><span class="kick">Questions</span>
+<h2>Before you try it</h2>
+<details><summary>Are my photos uploaded?</summary><p>No. The work happens in your browser. Hemcrop does not save your photos either; close the page and they are gone from it. It keeps your settings and item names in this browser.</p></details>
+<details><summary>Where do the sizes come from?</summary><p>From each company’s own help or blog pages, checked December 2026. Some shops do not publish a pixel size or file limit; the tool says so, picks a cautious number and lets you change it.</p></details>
+<details><summary>Will padding get my eBay listing in trouble?</summary><p>eBay’s picture policy bans added borders, and padding may count as one. The tool warns you on the eBay frame and starts every shop on a plain crop.</p></details>
+<details><summary>Does it work with iPhone HEIC photos?</summary><p>Only where the browser can open them, which means Safari. In other browsers Hemcrop tells you to share the photo as JPG.</p></details>
+<details><summary>Does it post the listing for me?</summary><p>No. You download a zip of folders and upload the photos yourself. eBay, Etsy, Poshmark and Depop are not affiliated with Hemcrop.</p></details>
+</div></section>
+<section class="sec" id="signup"><div class="in"><span class="kick">Stay in the loop</span>
+<h2>Hear when it changes</h2>
+<form data-signup data-ok="Thank you. You are on the list."><label for="e">Email</label><input id="e" type="email" name="email" required autocomplete="email"><label for="n">Which shops do you list on? (optional)</label><textarea id="n" name="note" rows="2"></textarea><label class="chk"><input type="checkbox" name="consent" value="1" required><span>I agree to receive email updates about this project from Bluluma Design. I can unsubscribe at any time.</span></label><input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><button type="submit">Sign up</button><p data-msg role="status"></p></form>
+</div></section>
+</main>
+<footer>
+<div class="end"><div class="in"><h2>Try it on the next thing you list</h2><a class="btn" href="/hemcrop/app">Open Hemcrop</a></div></div>
+<nav class="in links" aria-label="Footer"><a href="/hemcrop/app">The tool</a><a href="/hemcrop/app#numbers">Shop sizes and sources</a><a href="#signup">Updates</a><a href="/privacy">Privacy</a></nav>
+</footer>

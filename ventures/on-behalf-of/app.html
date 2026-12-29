@@ -96,7 +96,7 @@ form[data-signup]{max-width:460px}
    <li>Other accounts not started.</li>
    <li>Accounts waiting on us with no follow-up date.</li>
   </ol>
-  <p class="mute">Ties keep the order you added them. An account with a later follow-up date is listed further down until that day. Closed accounts are never in the call list. Logging a call as No change and leaving the date blank keeps the date you had.</p>
+  <p class="mute">Ties keep the order you added them. An account with a later follow-up date is listed further down until that day. Closed accounts are never in the call list. Logging No answer or No change with the date left blank keeps the date you had.</p>
  </details>
 </section>
 <section>
@@ -163,7 +163,7 @@ form[data-signup]{max-width:460px}
   <fieldset><legend>Documents you have now sent</legend><div id="kSent"></div>
    <label for="kSentOther">Other documents you sent, one per line</label><textarea id="kSentOther" aria-describedby="kSentOtherErr"></textarea><p class="err" id="kSentOtherErr" role="alert"></p></fieldset>
   <label for="kNext">Whose move is next</label>
-  <select id="kNext"><option value="them">Theirs: waiting on them</option><option value="us">Ours: waiting on us</option><option value="closed">Nobody's: the account is closed</option><option value="none">No change (for example, no answer)</option></select>
+  <select id="kNext"><option value="them">Theirs: waiting on them</option><option value="us">Ours: waiting on us</option><option value="closed">Nobody's: the account is closed</option><option value="noanswer">No answer: nobody was reached</option><option value="none">No change</option></select>
   <p class="err" id="reopenNote"></p>
   <label class="check" id="reopenRow" hidden><input type="checkbox" id="kReopen">Yes, reopen this account</label>
   <p class="err" id="kReopenErr" role="alert"></p>
@@ -281,14 +281,17 @@ function mask(text,field,caseOk){var h=sensitive(text,field),a=String(text).spli
 /* ---------- calculations ---------- */
 function order(a,b){return a.at<b.at?-1:a.at>b.at?1:a.seq-b.seq}
 function entries(st,aid,t){return st.calls.filter(function(c){return c.aid===aid}).map(function(c){var o={};for(var k in c)o[k]=c[k];o.at=rd(c.at,t);o.follow=rd(c.follow,t);return o}).sort(order)}
-function attempt(e){return e.kind==='call'&&e.next==='none'&&!e.who&&!e.caseNo&&!e.asked.length&&!e.sent.length}
+/* nobody was reached only when the user chose No answer; never guessed from empty boxes */
+function attempt(e){return e.kind==='call'&&e.next==='noanswer'}
+/* No answer and No change leave the status and the follow-up date alone */
+function still(n){return n==='none'||n==='noanswer'}
 function docKey(x){return x.indexOf('c:')===0?'c:'+x.slice(2).replace(/\s+/g,' ').trim().toLowerCase():x}
 function info(st,a,t){
  var es=entries(st,a.id,t),calls=es.filter(function(e){return e.kind==='call'}),m={},keys=[],last=null,tried=null,follow='',followId='';
  calls.forEach(function(e){
   if(attempt(e))tried=e;else{last=e;tried=null}
-  /* "No change" with the date left blank keeps the date you already had */
-  if(e.follow){follow=e.follow;followId=e.id}else if(e.next!=='none'){follow='';followId=''}
+  /* with the date left blank, the date you already had stays */
+  if(e.follow){follow=e.follow;followId=e.id}else if(!still(e.next)){follow='';followId=''}
  });
  es.forEach(function(e){
   e.asked.forEach(function(x){var k=docKey(x);if(!m[k]){m[k]={key:k,label:k.indexOf('c:')?label(DOCS,k):x.slice(2)};keys.push(k)}m[k].out=true;m[k].asked=true});
@@ -334,10 +337,10 @@ function monday(s){var d=dow(s);return d===6?addDays(s,2):d===0?addDays(s,1):s}
 function weekend(s){var d=dow(s);return d===0||d===6}
 function parseAmount(v){var s=String(v).trim();if(!s)return null;var m=/^\$?\s*(\d{1,3}(,\d{3})+|\d+)(\.\d{1,2})?$|^\$?\s*(\.\d{1,2})$/.exec(s);if(!m)return NaN;var n=Math.round(parseFloat(s.replace(/[$,\s]/g,''))*100);return n>1e8?NaN:n}
 function csvCell(v){var s=String(v==null?'':v);if(/^\s*[=+\-@\uFF1D\uFF0B\uFF0D\uFF20]/.test(s)||/^[\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}
-window.__calc={rank:rank,info:info,totals:totals,certs:certCalc,sensitive:sensitive,blockMsg:blockMsg,mask:mask,monday:monday,weekend:weekend,parseAmount:parseAmount,csvCell:csvCell,money:money,today:today};
+window.__calc={normalize:function(o){return normalize(o)},rank:rank,info:info,totals:totals,certs:certCalc,sensitive:sensitive,blockMsg:blockMsg,mask:mask,monday:monday,weekend:weekend,parseAmount:parseAmount,csvCell:csvCell,money:money,today:today};
 
 /* ---------- data ---------- */
-function empty(){return {v:1,seq:1,certTotal:null,certDemo:false,accounts:[],calls:[],certs:[]}}
+function empty(){return {v:1,na:1,seq:1,certTotal:null,certDemo:false,accounts:[],calls:[],certs:[]}}
 function demo(){
  var s=empty();s.certTotal=10;s.certDemo=true;var n=1;
  function A(id,company,cat,last4,phone,charging,cents,cycle,status,notes){s.accounts.push({id:id,seq:n++,company:company,category:cat,last4:last4,phone:phone,charging:charging,amountCents:cents,cycle:cycle,status:status,notes:notes,demo:true,ex:['last4','phone','amount']})}
@@ -370,6 +373,9 @@ function atOk(v){return validAt(v)||/^@-?\d{1,4}T([01]\d|2[0-3]):[0-5]\d$/.test(
 function normalize(o){
  if(!o||typeof o!=='object'||o.v!==1||!Array.isArray(o.accounts)||!Array.isArray(o.calls)||!Array.isArray(o.certs))return null;
  var s=empty(),masked=0,seq=1,ids={};
+ /* na marks data written since No answer became its own choice. Before that, a No change call with
+    nothing in it was how no answer was logged; one with any text or document was a real call. */
+ var old=o.na!==1;
  function T(v,field,ok){var a=str(v),b=mask(a,field,ok);if(a!==b)masked++;return b}
  function obj(x){return x&&typeof x==='object'&&!Array.isArray(x)}
  function id(v){var i=str(v).replace(/[^A-Za-z0-9_\-]/g,'')||'i';while(ids['$'+i])i+='x';ids['$'+i]=1;return i}
@@ -382,7 +388,8 @@ function normalize(o){
  o.calls.filter(obj).forEach(function(c){
   if(!have['$'+str(c.aid)])return;
   var ok=c.caseOk===true;
-  s.calls.push({id:id(c.id),seq:sq(c.seq),aid:str(c.aid),kind:c.kind==='sent'?'sent':'call',at:atOk(str(c.at))?c.at:'2000-01-01T00:00',who:T(c.who),caseNo:T(c.caseNo,'case',ok),caseOk:ok,said:T(c.said),asked:docs(c.asked),sent:docs(c.sent),next:['them','us','closed','none'].indexOf(c.next)>=0?c.next:'none',follow:dateOk(str(c.follow))?c.follow:'',demo:c.demo===true,ex:c.ex===true})});
+  s.calls.push({id:id(c.id),seq:sq(c.seq),aid:str(c.aid),kind:c.kind==='sent'?'sent':'call',at:atOk(str(c.at))?c.at:'2000-01-01T00:00',who:T(c.who),caseNo:T(c.caseNo,'case',ok),caseOk:ok,said:T(c.said),asked:docs(c.asked),sent:docs(c.sent),next:['them','us','closed','none','noanswer'].indexOf(c.next)>=0?c.next:'none',follow:dateOk(str(c.follow))?c.follow:'',demo:c.demo===true,ex:c.ex===true})});
+ if(old)s.calls.forEach(function(c){if(c.kind==='call'&&c.next==='none'&&!c.who.trim()&&!c.caseNo.trim()&&!c.said.trim()&&!c.asked.length&&!c.sent.length)c.next='noanswer'});
  o.certs.filter(obj).forEach(function(c){
   s.certs.push({id:id(c.id),seq:sq(c.seq),to:T(c.to)||'(not noted)',date:dateOk(str(c.date))?c.date:'2000-01-01',count:int(c.count,1,999)?c.count:1,back:c.back!==false,returned:dateOk(str(c.returned))?c.returned:'',demo:c.demo===true,ex:c.ex===true})});
  s.certTotal=int(o.certTotal,0,999)?o.certTotal:null;s.certDemo=o.certDemo===true;
@@ -500,7 +507,7 @@ function renderBrief(){
  h+='<p style="margin:6px 0">Last 4 of account<br><span class="num n">'+(a.last4?esc(a.last4):'not entered')+'</span>'+exTag(a,'last4')+'</p>';
  if(a.phone)h+='<p style="margin:6px 0">Phone <a href="tel:'+esc(tel(a.phone))+'" class="u" style="display:inline-block;min-height:44px;line-height:44px">'+esc(a.phone)+'</a>'+exTag(a,'phone')+'</p>';
  h+='<p style="margin:6px 0">'+(l?'Last time, '+esc(niceAt(l.at))+', '+(l.who?'with '+U(l.who):'name not noted')+exRow(l)+':<br>'+(l.said?U(l.said):'<span class="mute">nothing written down</span>'):(i.tried?'Nobody reached yet.':'No call logged yet.'))+'</p>';
- if(i.tried)h+='<p style="margin:6px 0">Tried '+esc(nice(i.tried.at.slice(0,10)))+', no answer.'+(i.tried.said?' '+U(i.tried.said):'')+'</p>';
+ if(i.tried)h+='<p style="margin:6px 0">Tried '+esc(nice(i.tried.at.slice(0,10)))+', no answer.'+(i.tried.who?' Name noted: '+U(i.tried.who)+'.':'')+(i.tried.said?' '+U(i.tried.said):'')+'</p>';
  if(a.notes)h+='<p style="margin:6px 0">Your notes: '+U(a.notes)+'</p>';
  h+='</div><h3>Still to send</h3>';
  h+=i.outstanding.length?'<ul class="doclist big">'+i.outstanding.map(function(d){return '<li>'+U(d.label)+'<button type="button" class="quiet" data-act="markSent" data-id="'+esc(a.id)+'" data-doc="'+esc(d.key.indexOf('c:')?d.key:'c:'+d.label)+'">Mark as sent today</button></li>'}).join('')+'</ul>':'<p>Nothing on the list.</p>';
@@ -512,12 +519,12 @@ function renderBrief(){
 }
 function docNames(l){return l.map(function(x){return U(x.indexOf('c:')===0?x.slice(2):label(DOCS,x))}).join('; ')}
 function entryHtml(e){
- var h='<strong class="n">'+esc(niceAt(e.at))+'</strong>'+exRow(e)+'<div>'+(e.kind==='sent'?'Marked as sent':(e.who?'Spoke to '+U(e.who):attempt(e)?'Tried, no answer':'Name not noted'))+'</div>';
+ var h='<strong class="n">'+esc(niceAt(e.at))+'</strong>'+exRow(e)+'<div>'+(e.kind==='sent'?'Marked as sent':attempt(e)?'Tried, no answer'+(e.who?'. Name noted: '+U(e.who):''):e.who?'Spoke to '+U(e.who):'Name not noted')+'</div>';
  if(e.caseNo)h+='<div>Case number: '+U(e.caseNo)+'</div>';
  if(e.said)h+='<div>'+U(e.said)+'</div>';
  if(e.asked.length)h+='<div>Asked for: '+docNames(e.asked)+'</div>';
  if(e.sent.length)h+='<div>Sent: '+docNames(e.sent)+'</div>';
- if(e.kind==='call')h+='<div class="mute">Next: '+{them:'waiting on them',us:'waiting on us',closed:'account closed',none:'no change'}[e.next]+(e.follow?'. Follow up '+esc(nice(e.follow)):'')+'</div>';
+ if(e.kind==='call')h+='<div class="mute">Next: '+{them:'waiting on them',us:'waiting on us',closed:'account closed',none:'no change',noanswer:'no change'}[e.next]+(e.follow?'. Follow up '+esc(nice(e.follow)):'')+'</div>';
  return h
 }
 function checks(box,prefix){$(box).innerHTML=DOCS.map(function(d){return '<label class="check"><input type="checkbox" id="'+prefix+d[0]+'" value="'+d[0]+'">'+d[1]+'</label>'}).join('')}
@@ -577,7 +584,7 @@ function saveCall(){
  else if(d.kFollow&&!validDate(d.kFollow))bad('kFollow','Use a year between 2000 and 2100.');
  else if(d.kFollow&&atGood&&d.kFollow<at.slice(0,10))bad('kFollow','The follow-up is before the day of the call.');
  var asked=d.asked.concat(lines(d.kAskedOther).map(function(x){return 'c:'+x})),sent=d.sent.concat(lines(d.kSentOther).map(function(x){return 'c:'+x}));
- if(!first&&!d.kWho.trim()&&!d.kCase.trim()&&!d.kSaid.trim()&&!asked.length&&!sent.length&&!d.kFollow&&(d.kNext==='them'||d.kNext==='us'||(d.kNext==='none'&&isClosed()))){$('callErr').textContent='Nothing to save yet. Add who you spoke to, what they said, or a document.';return}
+ if(!first&&!d.kWho.trim()&&!d.kCase.trim()&&!d.kSaid.trim()&&!asked.length&&!sent.length&&!d.kFollow&&(d.kNext==='them'||d.kNext==='us'||d.kNext==='none')){$('callErr').textContent='Nothing to save yet. If nobody answered, choose No answer. If you spoke to someone, add who, what they said, or a document.';return}
  reopenRow();
  if(!first&&reopens(state,find(state.accounts,cur),d.kNext,d.kAt)&&!$('kReopen').checked)bad('kReopen','Tick the box to reopen it, or choose No change.');
  if(first){first.focus();$('callErr').textContent='Not saved. Check the marked boxes.';return}
@@ -589,7 +596,7 @@ function saveCall(){
   var e={id:nid(),seq:s.seq++,aid:id,kind:'call',at:at,who:d.kWho.trim(),caseNo:d.kCase.trim(),caseOk:!!d.ok&&sensitive(d.kCase.trim(),'case').length>0,said:d.kSaid.trim(),asked:asked,sent:sent,next:d.kNext,follow:d.kFollow,demo:false,ex:false};
   s.calls.push(e);
   var calls=entries(s,id,t).filter(function(c){return c.kind==='call'});
-  if(calls[calls.length-1].id===e.id&&d.kNext!=='none')a.status=d.kNext;
+  if(calls[calls.length-1].id===e.id&&!still(d.kNext))a.status=d.kNext;
  });
  if(gone){$('callErr').textContent='This account was removed, so the call was not saved. Copy your text before closing.';return}
  if(!done)return;
@@ -732,7 +739,7 @@ function parseBackup(text){
  if(o.drafts&&typeof o.drafts==='object')n.state.accounts.forEach(function(a){
   var d=Object.prototype.hasOwnProperty.call(o.drafts,a.id)?o.drafts[a.id]:null;if(!d||typeof d!=='object')return;
   var c={};TF.forEach(function(k){var v=str(d[k]),m=k==='kFollow'||k==='kAt'?v:mask(v,k==='kCase'?'case':'',d.ok===true);if(m!==v)n.masked++;c[k]=m});
-  c.kNext=['them','us','closed','none'].indexOf(d.kNext)>=0?d.kNext:'them';c.ok=d.ok===true;
+  c.kNext=['them','us','closed','none','noanswer'].indexOf(d.kNext)>=0?d.kNext:'them';c.ok=d.ok===true;
   ['asked','sent'].forEach(function(k){c[k]=(Array.isArray(d[k])?d[k]:[]).filter(function(x){return oneOf(x,DOCS,null)})});
   n.drafts[a.id]=c});
  return n
@@ -768,7 +775,7 @@ function csvAccounts(){
 function csvCalls(){
  var s=memory||load(),t=today(),rows=[['Company','Date and time','Type','Spoke to','Case number','What they said','Asked for','Sent','Next','Follow up','Example']];
  function n(l){return l.map(function(x){return x.indexOf('c:')===0?x.slice(2):label(DOCS,x)}).join('; ')}
- s.accounts.forEach(function(a){info(s,a,t).entries.forEach(function(e){rows.push([a.company,e.at.replace('T',' '),e.kind==='sent'?'marked sent':'call',e.who,e.caseNo,e.said,n(e.asked),n(e.sent),e.kind==='call'?e.next:'',e.follow,e.demo||e.ex?'example':''])})});
+ s.accounts.forEach(function(a){info(s,a,t).entries.forEach(function(e){rows.push([a.company,e.at.replace('T',' '),e.kind==='sent'?'marked sent':'call',e.who,e.caseNo,e.said,n(e.asked),n(e.sent),e.kind!=='call'?'':attempt(e)?'no answer':e.next==='none'?'no change':e.next,e.follow,e.demo||e.ex?'example':''])})});
  return csv(rows)
 }
 function printHead(title,isEx){return '<h2>On Behalf Of: '+title+'</h2><div>Printed '+esc(niceAt(nowStr()))+(isEx?' · <strong>Includes Example data. The companies and numbers marked Example are made up.</strong>':'')+'</div><div>Family notes. Not legal, tax or estate advice.</div>'}

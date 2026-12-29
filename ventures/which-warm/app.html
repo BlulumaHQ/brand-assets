@@ -1,0 +1,261 @@
+<style>
+:root{--bg:#fff;--card:#f5f6f7;--ink:#1d2126;--soft:#4b535c;--line:#c6ccd3;--accent:#24507a;--accent-ink:#fff;--warn:#8a3b00;--warn-bg:#fff3e6;--bad:#a1121f;--font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--font);overflow-wrap:anywhere}
+.wrap{max-width:1000px;margin:0 auto;padding:12px 16px 60px}
+h1{font-size:28px;margin:4px 0}
+h2{font-size:21px;margin:24px 0 8px}
+h3{font-size:17px;margin:0 0 4px}
+p{margin:6px 0}
+.soft{color:var(--soft);font-size:15px}
+button,.filebtn{font:600 16px var(--font);min-height:44px;min-width:44px;border:1.5px solid var(--accent);border-radius:8px;background:var(--bg);color:var(--accent);padding:8px 14px;cursor:pointer;display:inline-flex;align-items:center}
+.filebtn.pri{background:var(--accent);color:var(--accent-ink)}
+.filebtn input{position:absolute;opacity:0;width:1px;height:1px}
+:focus-visible,.filebtn:focus-within,summary:focus-visible{outline:3px solid #c25a00;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.drop{border:2px dashed var(--line);border-radius:10px;padding:10px 12px;margin:8px 0}
+.drop.over{border-color:var(--accent);background:var(--card)}
+.banner{border:1.5px solid var(--warn);background:var(--warn-bg);border-radius:10px;padding:8px 12px;margin:8px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;min-width:0}
+.sum{font-size:18px;font-weight:700}
+.flag{display:inline-block;border:1.5px solid var(--warn);color:var(--warn);background:var(--warn-bg);border-radius:6px;padding:0 8px;font-size:14px;font-weight:600;margin:2px 4px 2px 0}
+label{display:block;font-weight:600;font-size:15px}
+.check{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:400;font-size:16px}
+.check span{min-width:0}
+input[type=checkbox]{width:24px;height:24px;flex:none;accent-color:var(--accent)}
+input,select,textarea{width:100%;min-height:44px;font:16px var(--font);border:1.5px solid #66707a;border-radius:8px;padding:8px;background:#fff;color:var(--ink)}
+summary{min-height:44px;cursor:pointer;color:var(--accent);font-weight:600;padding:10px 0}
+.diff{border-top:1px solid var(--line);padding:8px 0}
+.vals{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.vals div{min-width:0}
+.vals small{display:block;color:var(--soft);font-size:13px}
+.absent{color:var(--soft);font-style:italic}
+ul{margin:4px 0;padding-left:20px}
+dialog{width:min(480px,calc(100vw - 20px));border:1px solid var(--line);border-radius:12px;padding:16px;color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.hp{position:absolute;left:-9999px;width:1px}
+form[data-signup]{max-width:520px}
+</style>
+
+<div class="wrap">
+<header>
+<h1>Which Warm</h1>
+<p>For photographers with too many "Warm v2 FINAL" presets. Load your .xmp files to see which are the same, what differs, and which replace your exposure or white balance.</p>
+<p class="soft">Files are read in this browser. They are not uploaded or changed. Not affiliated with or endorsed by Adobe.</p>
+</header>
+<div class="drop" id="drop">
+<div class="row"><label class="filebtn pri">Choose .xmp presets<input type="file" id="files" multiple accept=".xmp,.lrtemplate,.dng,.cube"></label><button type="button" data-act="undo" id="undo">Undo</button></div>
+<p class="soft">Or drag files here. Old .lrtemplate presets, .dng presets and .cube LUTs are not supported.</p>
+</div>
+<div class="banner" id="warn" role="alert" hidden></div>
+<div class="banner" id="broken" hidden><p>Your saved list could not be read. It has not been overwritten, and nothing new is being saved.</p><div class="row"><button type="button" data-act="dlbroken">Download the broken save</button><button type="button" data-act="discard">Discard broken save</button></div></div>
+<div id="msg" role="status"></div>
+<div class="banner" id="samplebar" hidden><p>These are sample presets we made up. Loading your own files removes them.</p><button type="button" data-act="clearsample">Clear sample data</button></div>
+<main>
+<div id="summary" class="card"></div>
+<section id="groups"></section>
+<section id="near"></section>
+<section id="compare" hidden>
+<h2>Side by side</h2>
+<div class="vals"><div><label for="selA">Preset A</label><select id="selA"></select></div><div><label for="selB">Preset B</label><select id="selB"></select></div></div>
+<div id="cmp"></div>
+</section>
+<section id="touch"></section>
+<section id="export">
+<h2>Export your list</h2>
+<p class="soft">Includes your "keep" ticks. This tool never deletes a file.</p>
+<div class="row"><button type="button" data-act="csv">Download CSV</button><button type="button" data-act="txt">Download text</button></div>
+<h2>Backup</h2>
+<p class="soft">Your list is saved only on this device, in this browser. A backup holds the settings read from your files, not the files.</p>
+<div class="row"><button type="button" data-act="backup">Download backup (JSON)</button><label class="filebtn">Restore backup<input type="file" id="restore" accept=".json,application/json"></label><button type="button" data-act="clearall">Remove all from this list</button></div>
+</section>
+</main>
+<h2>Feedback</h2>
+<form data-signup data-ok="Thanks. We got it.">
+<label for="f-email">Email</label><input id="f-email" name="email" type="email" required autocomplete="email">
+<label for="f-note">What would help? (optional)</label><textarea id="f-note" name="note"></textarea>
+<label class="check"><input type="checkbox" name="consent" value="1" required><span>I agree to receive email updates about this project from Bluluma Design. I can unsubscribe at any time.</span></label>
+<input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+<button type="submit">Send</button>
+</form>
+</div>
+<dialog id="dlg" aria-labelledby="dlgt"><p id="dlgt"></p><div class="row"><button type="button" id="dno">Cancel</button><button type="button" id="dyes">Yes, do it</button></div></dialog>
+
+<script>
+"use strict";
+/*ENGINE-START*/
+const E=(()=>{
+const RDF='http://www.w3.org/1999/02/22-rdf-syntax-ns#',CRS='http://ns.adobe.com/camera-raw-settings/1.0/',XMP='http://ns.adobe.com/xap/1.0/',PS='http://ns.adobe.com/photoshop/1.0/',XNS='http://www.w3.org/2000/xmlns/',XML='http://www.w3.org/XML/1998/namespace';
+const PHOTO=['http://ns.adobe.com/tiff/1.0/','http://ns.adobe.com/exif/1.0/',PS,'http://ns.adobe.com/xap/1.0/mm/'];
+const IGN=new Set(['Name','ShortName','SortName','Group','UUID','Cluster','Description','Copyright','ContactInfo',`{${XMP}}CreateDate`,`{${XMP}}ModifyDate`,`{${XMP}}MetadataDate`,`{${PS}}DateCreated`]);
+const NUM=/^[+-]?([0-9]+(\.[0-9]*)?|\.[0-9]+)$/;
+const trim=s=>s.replace(/^[ \t\r\n]+|[ \t\r\n]+$/g,'');
+function num(s){let neg=s[0]==='-';s=s.replace(/^[+-]/,'');let [i,f='']=s.split('.');i=i.replace(/^0+/,'')||'0';f=f.replace(/0+$/,'');let r=f?i+'.'+f:i;return neg&&r!=='0'?'-'+r:r}
+function canon(s){if(NUM.test(s))return num(s);const l=s.toLowerCase();if(l==='true')return'True';if(l==='false')return'False';const p=s.split(',');if(p.length===2){const a=trim(p[0]),b=trim(p[1]);if(NUM.test(a)&&NUM.test(b))return num(a)+', '+num(b)}return s}
+const keyOf=n=>n.namespaceURI===CRS?n.localName:`{${n.namespaceURI||''}}${n.localName}`;
+const props=el=>[...el.attributes].filter(a=>a.namespaceURI!==XNS&&a.namespaceURI!==XML&&a.namespaceURI!==RDF&&a.name!=='xmlns'&&a.name!=='about');
+const kids=el=>[...el.children];
+const own=el=>trim([...el.childNodes].filter(n=>n.nodeType===3||n.nodeType===4).map(n=>n.nodeValue).join(''));
+const scalar=s=>{s=trim(s);return{t:'s',c:canon(s),r:s}};
+function struct(els,depth){const f=new Map();const put=(k,v)=>{if(f.has(k)&&J(f.get(k))!==J(v))throw'The same setting appears twice with different values.';f.set(k,v)};
+ for(const el of els){for(const a of props(el))put(keyOf(a),scalar(a.value));for(const c of kids(el))if(!(c.namespaceURI===RDF&&c.localName==='Description'))put(keyOf(c),val(c,depth+1))}
+ return{t:'o',f}}
+function val(el,depth){if(depth>30)throw'Settings are nested too deeply.';
+ const k=kids(el),p=props(el);
+ if((k.length||p.length)&&own(el))throw'Unexpected text mixed with settings.';
+ if(k.length===1&&k[0].namespaceURI===RDF){const c=k[0];
+  if(['Seq','Bag','Alt'].includes(c.localName)){if(p.length)throw'Unsupported list layout.';const li=kids(c);
+   if(c.localName==='Alt'){const m=new Map();for(const x of li){const l=(x.getAttributeNS(XML,'lang')||'').toLowerCase();const v=val(x,depth+1);if(m.has(l)&&J(m.get(l))!==J(v))throw'The same language appears twice.';m.set(l,v)}return{t:'a',f:m}}
+   return{t:'l',k:c.localName,i:li.map(x=>val(x,depth+1))}}
+  if(c.localName==='Description')return struct([el,c],depth)}
+ if(k.length||p.length||el.getAttributeNS(RDF,'parseType')==='Resource')return struct([el],depth);
+ return scalar(el.getAttributeNS(RDF,'resource')||el.textContent)}
+const sorted=m=>[...m.keys()].sort();
+function J(v){if(v.t==='s')return JSON.stringify(v.c);if(v.t==='l')return v.k+'['+v.i.map(J).join(',')+']';return(v.t==='a'?'alt':'')+'{'+sorted(v.f).map(k=>JSON.stringify(k)+':'+J(v.f.get(k))).join(',')+'}'}
+function show(v){if(v.t==='s')return v.r;if(v.t==='l')return v.i.length?v.i.map(x=>x.t==='s'?'('+x.r+')':'['+show(x)+']').join(' '):'empty list';return v.f.size?sorted(v.f).map(k=>(v.t==='a'?k:k.replace(/^\{.*\}/,''))+': '+show(v.f.get(k))).join('; '):'empty'}
+const altText=v=>v?(v.t==='a'?show(v.f.get('x-default')||v.f.values().next().value||{t:'s',r:''}):v.t==='s'?v.r:''):'';
+function parse(text){
+ if(/<!DOCTYPE|<!ENTITY/i.test(text))throw'Refused: it contains a DOCTYPE or ENTITY declaration.';
+ const doc=new DOMParser().parseFromString(text,'application/xml');
+ if(doc.getElementsByTagName('parsererror').length)throw'Broken XML. It could not be read.';
+ const ds=[];for(const r of doc.getElementsByTagNameNS(RDF,'RDF'))for(const d of r.children)if(d.namespaceURI===RDF&&d.localName==='Description')ds.push(d);
+ if(!ds.length)throw'Not a preset: no XMP settings found.';
+ const top=struct(ds,0).f;
+ if(!top.has('PresetType')){const photo=[...top.keys()].some(k=>PHOTO.some(n=>k.startsWith('{'+n+'}')));throw photo?'This is a photo sidecar (.xmp saved next to a photo), not a preset.':'Not a preset: it has no crs:PresetType.'}
+ const s=[],labels=[];
+ for(const k of sorted(top)){const v=top.get(k);const e=[J(v),show(v)];(IGN.has(k)?labels:s).push([k,e])}
+ return{name:altText(top.get('Name')),group:altText(top.get('Group')),s:Object.fromEntries(s),labels:Object.fromEntries(labels)}}
+const sig=p=>JSON.stringify(Object.keys(p.s).sort().map(k=>[k,p.s[k][0]]));
+function diffKeys(a,b,max){const out=[];for(const k in a.s)if(!Object.hasOwn(b.s,k)||a.s[k][0]!==b.s[k][0]){out.push(k);if(out.length>max)return out}for(const k in b.s)if(!Object.hasOwn(a.s,k)){out.push(k);if(out.length>max)return out}return out.sort()}
+function analyse(list){const m=new Map();list.forEach((p,i)=>{const g=sig(p);if(!m.has(g))m.set(g,[]);m.get(g).push(i)});const groups=[...m.values()],near=[];
+ for(let x=0;x<groups.length;x++)for(let y=x+1;y<groups.length;y++){const d=diffKeys(list[groups[x][0]],list[groups[y][0]],3);if(d.length<=3)near.push({a:groups[x][0],b:groups[y][0],d})}
+ near.sort((p,q)=>p.d.length-q.d.length||p.a-q.a||p.b-q.b);return{groups,near}}
+function dec(c){if(c===undefined)return null;try{const s=JSON.parse(c);return typeof s==='string'&&NUM.test(s)?s:null}catch(e){return null}}
+function sub(b,a){const fl=s=>(s.split('.')[1]||'').length,n=Math.max(fl(a),fl(b));const big=s=>{const[i,f='']=s.split('.');return BigInt(i+f.padEnd(n,'0'))};let d=big(b)-big(a);const neg=d<0n;if(neg)d=-d;let t=d.toString().padStart(n+1,'0');if(n)t=t.slice(0,-n)+'.'+t.slice(-n);const r=num(t);return r==='0'?'0':(neg?'-':'+')+r}
+function delta(ea,eb){const a=dec(ea&&ea[0]),b=dec(eb&&eb[0]);return a===null||b===null?null:sub(b,a)}
+const N={Exposure2012:'Exposure',Exposure:'Exposure (old process)',Contrast2012:'Contrast',Highlights2012:'Highlights',Shadows2012:'Shadows',Whites2012:'Whites',Blacks2012:'Blacks',Clarity2012:'Clarity',Temperature:'Temperature',Tint:'Tint',IncrementalTemperature:'Temperature offset',IncrementalTint:'Tint offset',WhiteBalance:'White balance mode',ToneCurvePV2012:'Tone curve',ToneCurvePV2012Red:'Tone curve, red',ToneCurvePV2012Green:'Tone curve, green',ToneCurvePV2012Blue:'Tone curve, blue',ToneCurveName2012:'Tone curve name',Look:'Look',CameraProfile:'Camera profile',ProcessVersion:'Process version',MaskGroupBasedCorrections:'Masks',GradientBasedCorrections:'Linear gradients',CircularGradientBasedCorrections:'Radial gradients',PaintBasedCorrections:'Brush adjustments',RetouchAreas:'Spot removal',ConvertToGrayscale:'Black and white',Version:'Camera Raw version',PresetType:'Preset type'};
+const label=k=>Object.hasOwn(N,k)?N[k]:k.startsWith('{')?k.replace(/^\{(.*)\}/,'$1 '):k.replace(/2012$/,'').replace(/([a-z])([A-Z])/g,'$1 $2');
+const CATS=[['Exposure',/^(Exposure(2012)?|AutoExposure)$/],['White balance',/^(WhiteBalance|Temperature|Tint|IncrementalTemperature|IncrementalTint|AutoWhiteBalance)$/],['Tone',/^(Contrast(2012)?|Highlights2012|Shadows(2012)?|Whites2012|Blacks2012|Brightness|HighlightRecovery|FillLight|AutoTone|AutoContrast|AutoBrightness|AutoShadows)$/],['Presence and color',/^(Texture|Clarity(2012)?|Dehaze|Vibrance|Saturation)$/],['Tone curve',/^(ToneCurve.*|Parametric.*|CurveRefineSaturation)$/],['Color mixer and black & white',/^((Hue|Saturation|Luminance)Adjustment.*|GrayMixer.*|PointColors|ConvertToGrayscale)$/],['Color grading',/^(ColorGrade.*|SplitToning.*)$/],['Detail',/^(Sharpness|Sharpen.*|LuminanceSmoothing|LuminanceNoiseReduction.*|ColorNoiseReduction.*)$/],['Lens corrections',/^(LensProfile.*|LensManual.*|AutoLateralCA|Defringe.*|VignetteAmount|VignetteMidpoint)$/],['Transform',/^(Perspective.*|Upright.*)$/],['Crop',/^(Crop.*|HasCrop)$/],['Effects',/^(Grain.*|PostCropVignette.*)$/],['Calibration',/^(ShadowTint|(Red|Green|Blue)(Hue|Saturation))$/],['Masks and local edits',/^(MaskGroupBasedCorrections|GradientBasedCorrections|CircularGradientBasedCorrections|PaintBasedCorrections|RetouchAreas|RetouchInfo|RedEyeInfo)$/],['Profile and look',/^(CameraProfile|CameraProfileDigest|Look|ProcessVersion)$/],['File info (not a photo slider)',/^(PresetType|Version|HasSettings|Supports.*|Requires.*|CameraModelRestriction)$/]];
+function touches(p){const cats={},other=[];for(const k of Object.keys(p.s).sort()){const c=CATS.find(c=>c[1].test(k));if(c)(cats[c[0]]||=[]).push(k);else other.push(k)}
+ const on=k=>Object.hasOwn(p.s,k)&&p.s[k][0]==='"True"',has=k=>Object.hasOwn(p.s,k);
+ return{cats,other,exp:has('Exposure2012')||has('Exposure')||on('AutoTone')||on('AutoExposure'),wb:['WhiteBalance','Temperature','Tint','IncrementalTemperature','IncrementalTint'].some(has)||on('AutoWhiteBalance')}}
+function cell(v){v=String(v);if(/^\s*[=+\-@]|^[\t\r]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'}
+return{parse,analyse,diffKeys,delta,touches,label,cell,sig}})();
+/*ENGINE-END*/
+(()=>{
+const KEY='which-warm:v1',MAX=500,$=id=>document.getElementById(id);
+const el=(t,txt,c)=>{const e=document.createElement(t);if(txt!==undefined)e.textContent=txt;if(c)e.className=c;return e};
+const X=(body)=>`<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description rdf:about="" xmlns:crs="http://ns.adobe.com/camera-raw-settings/1.0/" crs:PresetType="Normal" crs:ProcessVersion="11.0" ${body}</rdf:Description></rdf:RDF></x:xmpmeta>`;
+const curve=p=>`<crs:ToneCurvePV2012><rdf:Seq>${p.map(x=>`<rdf:li>${x}</rdf:li>`).join('')}</rdf:Seq></crs:ToneCurvePV2012>`;
+const nm=n=>`<crs:Name><rdf:Alt><rdf:li xml:lang="x-default">${n}</rdf:li></rdf:Alt></crs:Name>`;
+const base='crs:Contrast2012="+8" crs:Highlights2012="-30" crs:Shadows2012="+22" crs:Vibrance="+6"';
+const SAMPLES=[
+['Warm v2.xmp',X(`crs:UUID="S1" crs:Temperature="5900" crs:Tint="+8" ${base}>`+nm('Warm v2')+curve(['0, 12','128, 130','255, 250']))],
+['Warm v2 FINAL.xmp',X(`crs:UUID="S2" crs:Temperature="5900" crs:Tint="8" ${base}>`+nm('Warm v2 FINAL')+curve(['0, 12','128, 130','255, 250']))],
+['Warm v2 FINAL 2.xmp',X(`crs:UUID="S3" crs:Temperature="6100" crs:Tint="+8" ${base}>`+nm('Warm v2 FINAL 2')+curve(['0, 12','128, 130','255, 250']))],
+['Warm portrait.xmp',X(`crs:UUID="S4" crs:Exposure2012="+0.35" crs:Temperature="5900" crs:Tint="+8" ${base}>`+nm('Warm portrait')+curve(['0, 12','128, 130','255, 250']))],
+['Soft film.xmp',X(`crs:UUID="S5" crs:GrainAmount="25" crs:Saturation="-8">`+nm('Soft film')+curve(['0, 30','255, 235']))],
+['Reception crop.xmp',X(`crs:UUID="S6" crs:HasCrop="True" crs:CropTop="0.05" crs:LensProfileEnable="1" crs:Exposure2012="0.00">`+nm('Reception crop')+`<crs:MaskGroupBasedCorrections><rdf:Seq><rdf:li rdf:parseType="Resource"><crs:What>Correction</crs:What><crs:LocalExposure2012>0.20</crs:LocalExposure2012></rdf:li></rdf:Seq></crs:MaskGroupBasedCorrections>`)]];
+let sampleList=null;
+const samples=()=>sampleList||=SAMPLES.map(([f,t],i)=>({id:'sample'+i,file:f,...E.parse(t)}));
+let st={rev:0,files:[],demo:true,keep:{}},hist=[],broken=null,unsaved=false,selA='',selB='',busy=Promise.resolve(),disk=null,memo=null;
+const analysed=L=>memo&&memo.L===L?memo.A:(memo={L,A:E.analyse(L)}).A;
+const list=()=>st.demo?samples():st.files;
+const plain=o=>o&&typeof o==='object'&&!Array.isArray(o);
+function valid(d){const pairs=o=>plain(o)&&Object.values(o).every(e=>Array.isArray(e)&&e.length===2&&e.every(x=>typeof x==='string'));
+ return plain(d)&&Number.isInteger(d.rev)&&typeof d.demo==='boolean'&&plain(d.keep)&&Array.isArray(d.files)&&d.files.length<=MAX&&d.files.every(f=>plain(f)&&['id','file','name','group'].every(k=>typeof f[k]==='string')&&pairs(f.s)&&pairs(f.labels))&&new Set(d.files.map(f=>f.id)).size===d.files.length}
+function read(){try{return localStorage.getItem(KEY)}catch(e){unsaved=true;return null}}
+function load(){const raw=read();broken=null;disk=raw;if(raw===null)return;try{const d=JSON.parse(raw);if(!valid(d))throw 0;st=d}catch(e){broken=raw}}
+function save(){if(broken!==null)return;try{const raw=JSON.stringify(st);localStorage.setItem(KEY,raw);disk=raw;unsaved=false}catch(e){unsaved=true}}
+function stale(){if(unsaved||broken!==null)return false;const raw=read();return raw!==null&&raw!==disk}
+function external(){if(unsaved)return;hist=[];load();say('Changed in another tab. This page now shows the newest list.');render()}
+const snap=()=>({files:st.files.slice(),demo:st.demo,keep:{...st.keep}});
+function commit(fn){if(stale()){external();return false}hist.push(snap());if(hist.length>40)hist.shift();fn();st.rev++;save();render();return true}
+function say(t,items){const m=$('msg');m.textContent='';if(!t)return;const b=el('div',undefined,'banner');b.append(el('p',t));if(items&&items.length){const u=el('ul');items.slice(0,50).forEach(x=>u.append(el('li',x)));if(items.length>50)u.append(el('li','and '+(items.length-50)+' more'));b.append(u)}m.append(b)}
+function ask(text,fn){const d=$('dlg');$('dlgt').textContent=text;const t=performance.now();$('dno').onclick=()=>{if(performance.now()-t>=1000)d.close()};$('dyes').onclick=e=>{if(performance.now()-t<1200)return;last={t:performance.now(),x:e.detail?e.clientX:-99,y:e.detail?e.clientY:-99,a:''};d.close();fn()};d.showModal();$('dno').focus()}
+function decode(buf){const u=new Uint8Array(buf);const enc=u[0]===255&&u[1]===254?'utf-16le':u[0]===254&&u[1]===255?'utf-16be':'utf-8';return new TextDecoder(enc,{fatal:true}).decode(u)}
+async function addFiles(files){const got=[],bad=[];say('Reading '+files.length+' files...');
+ for(const f of files){try{const n=f.name.toLowerCase();
+   if(/\.(lrtemplate|dng|cube)$/.test(n))throw'Not supported (.lrtemplate, .dng presets and .cube LUTs cannot be read).';
+   if(!n.endsWith('.xmp'))throw'Not an .xmp file.';if(f.size>2000000)throw'Too large (over 2 MB).';
+   let text;try{text=decode(await f.arrayBuffer())}catch(e){throw'Could not read the text. Save it as UTF-8 and try again.'}
+   got.push({file:f.name,...E.parse(text)})}catch(e){bad.push(f.name+': '+(typeof e==='string'?e:'Could not be read.'))}}
+ if(!got.length){say('Nothing added.',bad);return}
+ if(stale()){hist=[];load()}
+ const cur=st.demo?[]:st.files.slice(),full=p=>E.sig(p)+JSON.stringify(p.labels),base=s=>s.replace(/ \(\d+\)$/,'');let added=0;
+ const seen=new Set(cur.map(p=>base(p.file)+'\n'+full(p))),names=new Set(cur.map(p=>p.file));
+ for(const p of got){const k=p.file+'\n'+full(p);if(seen.has(k)){bad.push(p.file+': already loaded, skipped.');continue}
+  if(cur.length>=MAX){bad.push(p.file+': not added, the limit is '+MAX+' presets.');continue}
+  seen.add(k);let name=p.file,i=2;while(names.has(name))name=p.file+' ('+(i++)+')';names.add(name);
+  cur.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),...p,file:name});added++}
+ if(!added){say('Nothing new added.',bad);return}
+ if(commit(()=>{st.files=cur;st.demo=false;selA=selB=''}))say('Added '+added+'.',bad)}
+const enqueue=files=>{busy=busy.then(()=>addFiles(files)).catch(()=>say('Those files could not be read.'))};
+function flags(box,t){if(t.exp)box.append(el('span','Replaces exposure','flag'));if(t.wb)box.append(el('span','Replaces white balance','flag'));if(!t.exp&&!t.wb)box.append(el('span','No exposure or white balance in file','soft'))}
+const openSet=new Set();
+function det(key,title){const d=el('details');d.dataset.k=key;d.open=openSet.has(key);d.append(el('summary',title));d.addEventListener('toggle',()=>d.open?openSet.add(key):openSet.delete(key));return d}
+function keepBox(p){const l=el('label',undefined,'check'),c=el('input');c.type='checkbox';c.checked=Object.hasOwn(st.keep,p.id);c.dataset.act='keep';c.dataset.id=p.id;l.append(c,el('span','Keep '+p.file));return l}
+function render(){const L=list(),A=analysed(L),T=L.map(E.touches),dup=A.groups.filter(g=>g.length>1);
+ $('warn').hidden=!unsaved;$('warn').textContent='This browser could not save your list. It stays only while this page is open. Download a backup to keep it.';
+ $('broken').hidden=broken===null;$('samplebar').hidden=!st.demo;$('undo').disabled=!hist.length;
+ const S=$('summary');S.textContent='';
+ if(!L.length)S.append(el('p','No presets loaded. Choose your .xmp files above.','sum'));else{
+  S.append(el('p',(st.demo?'Sample: ':'')+L.length+' preset'+(L.length>1?'s':'')+', '+A.groups.length+' different set'+(A.groups.length>1?'s':'')+' of settings.','sum'));
+  S.append(el('p',dup.length?'Same settings: '+dup[0].map(i=>L[i].file).join(' = ')+(dup.length>1?' (and '+(dup.length-1)+' more groups)':''):'No two are the same.'));
+  S.append(el('p',T.filter(t=>t.exp).length+' replace exposure. '+T.filter(t=>t.wb).length+' replace white balance. '+A.near.length+' near pair'+(A.near.length===1?'':'s')+'.'))}
+ const G=$('groups');G.textContent='';if(dup.length){G.append(el('h2','Same settings'),el('p','Ignored when matching: file name, preset name, short and sort name, group, cluster, UUID, description, copyright, contact, dates.','soft'));
+  dup.forEach((g,n)=>{const c=el('div',undefined,'card');c.append(el('h3','Group '+(n+1)+': '+g.length+' files. Tick what you want to keep.'));g.forEach(i=>c.append(keepBox(L[i])));G.append(c)})}
+ const N=$('near');N.textContent='';if(L.length>1){N.append(el('h2','Near pairs (1 to 3 differences)'));if(!A.near.length)N.append(el('p','None.'));
+  A.near.slice(0,100).forEach(p=>{const c=el('div',undefined,'card');c.append(el('p',L[p.a].file+' and '+L[p.b].file),el('p','Differs in: '+p.d.map(E.label).join(', '),'soft'));const b=el('button','Compare');b.type='button';b.dataset.pair=L[p.a].id+'|'+L[p.b].id;b.setAttribute('aria-label','Compare '+L[p.a].file+' and '+L[p.b].file);c.append(b);N.append(c)});
+  if(A.near.length>100)N.append(el('p','Showing 100 of '+A.near.length+'. The text export lists all.','soft'))}
+ $('compare').hidden=L.length<2;
+ if(L.length>1){const ids=L.map(p=>p.id);if(!ids.includes(selA)||!ids.includes(selB)){const p=A.near[0];selA=ids[p?p.a:0];selB=ids[p?p.b:1]}
+  for(const [s,v] of [['selA',selA],['selB',selB]]){const x=$(s);x.textContent='';L.forEach(p=>x.append(new Option(p.file,p.id)));x.value=v}renderCmp()}
+ const H=$('touch');H.textContent='';if(L.length){H.append(el('h2','What each preset would touch'),el('p','This is what each file contains. A value of 0 is still written over yours. It does not predict how a photo will look.','soft'));
+  L.forEach((p,i)=>{const c=el('div',undefined,'card'),t=T[i];c.append(el('h3',p.file));if(p.name)c.append(el('p','Preset name: '+p.name+(p.group?'. Group: '+p.group:''),'soft'));flags(c,t);
+   const cats=Object.keys(t.cats);c.append(el('p','Contains: '+(cats.concat(t.other.length?['Not recognised']:[]).join(', ')||'nothing')));
+   if(t.other.length)c.append(el('p','Not recognised (raw names): '+t.other.map(k=>k.replace(/^\{(.*)\}/,'$1 ')).join(', ')));
+   const d=det('t'+p.id,'Every setting');d.addEventListener('toggle',()=>fill());const fill=()=>{if(!d.open||d.children.length>1)return;const u=el('ul');for(const k of Object.keys(p.s).sort())u.append(el('li',E.label(k)+': '+p.s[k][1]));d.append(u)};fill();c.append(d);
+   c.append(keepBoxIfSingle(A,i,p));const r=el('button','Remove from list');r.type='button';if(!st.demo){r.dataset.act='remove';r.dataset.id=p.id;r.setAttribute('aria-label','Remove '+p.file+' from list');c.append(r)}H.append(c)})}
+ $('export').hidden=false}
+function keepBoxIfSingle(A,i,p){return A.groups.some(g=>g.length>1&&g.includes(i))?el('span'):keepBox(p)}
+function renderCmp(){const L=list(),a=L.find(p=>p.id===selA),b=L.find(p=>p.id===selB),C=$('cmp');C.textContent='';if(!a||!b)return;
+ const d=E.diffKeys(a,b,Infinity),all=[...new Set([...Object.keys(a.s),...Object.keys(b.s)])].sort();
+ C.append(el('p',d.length?d.length+' difference'+(d.length>1?'s':''):'Same settings.','sum'));
+ const row=k=>{const r=el('div',undefined,'diff'),ea=Object.hasOwn(a.s,k)?a.s[k]:null,eb=Object.hasOwn(b.s,k)?b.s[k]:null,dl=E.delta(ea,eb);r.append(el('h3',E.label(k)+(dl!==null&&dl!=='0'?' ('+dl+' from A to B)':'')));const v=el('div',undefined,'vals');
+  for(const [t,e] of [['A',ea],['B',eb]]){const x=el('div');x.append(el('small',t),e?el('span',e[1]):el('span','not in this preset (your photo\'s own value is left alone)','absent'));v.append(x)}r.append(v);return r};
+ d.forEach(k=>C.append(row(k)));const same=all.filter(k=>!d.includes(k));
+ if(same.length){const x=det('same','Same in both ('+same.length+')');same.forEach(k=>x.append(row(k)));C.append(x)}}
+function today(){const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())}
+function download(name,text,type){const a=el('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+function rows(){const L=list(),A=analysed(L),g=[];A.groups.forEach((x,n)=>x.forEach(i=>g[i]=n));return{L,A,r:L.map((p,i)=>{const t=E.touches(p);return[g[i]+1,p.file,p.name,A.groups[g[i]].length>1?A.groups[g[i]].filter(j=>j!==i).map(j=>L[j].file).join('; '):'',Object.hasOwn(st.keep,p.id)?'yes':'',t.exp?'yes':'no',t.wb?'yes':'no',st.demo?'sample':'']})}}
+const acts={
+ undo(){if(!hist.length)return;if(stale()){external();return}const h=hist.pop();Object.assign(st,h);st.rev++;save();say('Undone.');render()},
+ clearsample(){commit(()=>{st.demo=false;st.files=[];st.keep={}})},
+ keep(t){const id=t.dataset.id;if(!commit(()=>{if(t.checked)st.keep[id]=1;else delete st.keep[id]}))return;document.querySelector(`input[data-id="${id}"]`)?.focus({preventScroll:true})},
+ remove(t){const id=t.dataset.id;if(commit(()=>{st.files=st.files.filter(p=>p.id!==id);delete st.keep[id]}))say('Removed from this list. The file on your computer is untouched. Use Undo to bring it back.')},
+ clearall(){if(!list().length)return say('The list is already empty.');ask('Remove all '+list().length+' presets from this list? Your files are not touched. You can undo.',()=>commit(()=>{st.files=[];st.keep={};st.demo=false}))},
+ csv(){const{r}=rows();download('which-warm-'+today()+'.csv','\ufeff'+[['Group','File','Preset name','Same settings as','Keep','Replaces exposure','Replaces white balance','Note'],...r].map(x=>x.map(E.cell).join(',')).join('\r\n')+'\r\n','text/csv')},
+ txt(){const{L,A,r}=rows(),out=['Which Warm list, '+today()+(st.demo?' (SAMPLE DATA)':''),'','Presets:'];r.forEach(x=>out.push(`group ${x[0]} | ${x[1]} | keep: ${x[4]||'not ticked'} | replaces exposure: ${x[5]} | replaces white balance: ${x[6]}`));out.push('','Same settings:');A.groups.filter(g=>g.length>1).forEach(g=>out.push(g.map(i=>L[i].file).join(' = ')));out.push('','Near pairs:');A.near.forEach(p=>out.push(L[p.a].file+' / '+L[p.b].file+': '+p.d.map(E.label).join(', ')));download('which-warm-'+today()+'.txt',out.join('\n')+'\n','text/plain')},
+ backup(){download('which-warm-backup-'+today()+'.json',JSON.stringify({app:'which-warm',data:st}),'application/json')},
+ dlbroken(){download('which-warm-broken-save.txt',broken,'text/plain')},
+ discard(){ask('Discard the broken save? Download it first if you want a copy.',()=>{broken=null;st.rev++;save();render()})}};
+let last={t:0,x:-99,y:-99,a:''};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-act],[data-pair]');const box=e.target.closest('label.check');const c=t||(box&&box.querySelector('[data-act]'));if(!c)return;
+ if(c.dataset.pair){[selA,selB]=c.dataset.pair.split('|');$('selA').value=selA;$('selB').value=selB;renderCmp();$('compare').scrollIntoView();return}
+ if(!t)return;const a=c.dataset.act;
+ if(a!=='undo'&&a!=='clearall'&&a!=='discard'){const now=performance.now(),key=a+(c.dataset.id||''),ptr=e.detail>0;
+  if(now-last.t<1100&&(ptr?Math.hypot(e.clientX-last.x,e.clientY-last.y)<20:key===last.a)){e.preventDefault();return}
+  last={t:now,x:ptr?e.clientX:-99,y:ptr?e.clientY:-99,a:key}}
+ acts[a](c)});
+$('selA').onchange=e=>{selA=e.target.value;renderCmp()};$('selB').onchange=e=>{selB=e.target.value;renderCmp()};
+$('files').onchange=e=>{const f=[...e.target.files];e.target.value='';if(f.length)enqueue(f)};
+$('restore').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let d;try{if(f.size>20000000)throw 0;const j=JSON.parse(await f.text());if(j.app!=='which-warm'||!valid(j.data))throw 0;d=j.data}catch(x){return say('That is not a Which Warm backup, or it is damaged. Nothing changed. Choose a which-warm-backup .json file.')}
+ ask(`Replace the ${list().length} presets on screen${st.demo?' (samples)':''} with ${d.demo?'the sample data':d.files.length+' presets'} from this backup? You can undo.`,()=>{if(commit(()=>{st.files=d.files;st.demo=d.demo;st.keep=d.keep;selA=selB=''}))say('Backup restored.')})};
+for(const n of ['dragover','drop'])window.addEventListener(n,e=>{if(![...(e.dataTransfer?.types||[])].includes('Files'))return;e.preventDefault();$('drop').classList.toggle('over',n==='dragover');if(n==='drop')enqueue([...e.dataTransfer.files])});
+window.addEventListener('dragleave',e=>{if(!e.relatedTarget)$('drop').classList.remove('over')});
+window.addEventListener('storage',e=>{if(e.key===KEY||e.key===null){if(unsaved)return;if(e.newValue===null){st={rev:0,files:[],demo:true,keep:{}}}external()}});
+load();render();
+})();
+</script>

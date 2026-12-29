@@ -15,6 +15,11 @@ def clean(raw):
         if hit and min(hit)>0: s=s[:min(hit)]
         s=re.sub('([?&]mode=preview)(?![A-Za-z0-9%&#/\u2026]|\\.\\.)[\\s\\S]+\\Z',r'\1',s)
         s=re.sub(r'([?&]mode=preview)[#&%/]+\Z',r'\1',s)
+        s=re.sub(r'(?i)(&(nbsp|#160|#xa0);?)+\Z','',s)
+        s=re.sub('(/view/?|utm_source=(?:sharebutton|uniquelinks|publishsharelink))[^\x00-\x7f\u2026]+\\Z',r'\1',s)
+        s=re.sub('((?i:canva\\.link)/[A-Za-z0-9_-]+)[^\x00-\x7f\u2026]+\\Z',r'\1',s)
+        head,sep,frag=s.rpartition('&')
+        if sep and frag and all(ord(ch)>127 for ch in frag) and re.search(r'[?&]mode=preview[^#]*\Z',head): s=head
         if s:
             c=s[-1]; opener={')':'(',']':'[','}':'{'}.get(c)
             if c in TAIL or (opener and opener not in s) or (c=='.' and s[-2:-1]!='.') or (ord(c)>127 and c!='\u2026' and unicodedata.category(c)[0] in 'PSM'): s=s[:-1]
@@ -31,8 +36,34 @@ def decode(s):
     n=1
     while n: s,n=re.subn(r'(?:%[0-9a-fA-F]{2})+',lambda m:bytes.fromhex(m[0].replace('%','')).decode('utf-8','replace'),s)
     return s
+NAMED=dict(amp='&',nbsp=' ',sol='/',colon=':',period='.',quest='?',num='#')
+def unwrap(s):
+    while True:
+        b=s
+        s=decode(re.sub(r'%u([0-9A-Fa-f]{4})',lambda m:chr(int(m[1],16)),s))
+        def ent(m):
+            if m[3]: return NAMED[m[3]]
+            c=int(m[1]) if m[1] else int(m[2],16)
+            return chr(c) if c<=0x10FFFF else m[0]
+        s=re.sub(r'&(?:#([0-9]{1,7})|#[xX]([0-9A-Fa-f]{1,6})|(amp|nbsp|sol|colon|period|quest|num));',ent,s)
+        if s==b: return s
+def strip_gaps(d): return ''.join(c for c in d if not (re.match(f'[{WS}]',c) or unicodedata.category(c)=='Cf'))
+def text_edit(t):
+    d=unwrap(t)
+    if any(is_edit(w) for w in re.split(f'[{WS}]+',d)): return True
+    z=unwrap(strip_gaps(d))
+    for v in (z,unicodedata.normalize('NFKC',z)):
+        v=strip_gaps(v).replace('\\','/').lower()
+        for m in re.finditer(r'canva\.com\.?(:\d+)?/+design/+',v):
+            rest=v[m.end():]
+            for skip in range(3):
+                if re.match(r'[^a-z0-9/?#]*edit',rest): return True
+                step=re.match('[a-z0-9_.\u2026-]+/+',rest)
+                if not step: break
+                rest=rest[step.end():]
+    return False
 def is_edit(u):
-    d=decode(u)
+    d=unwrap(u)
     return reads(d) or reads(unicodedata.normalize('NFKC',d))
 def reads(d):
     d=''.join('/' if c=='\\' else c for c in d if not (re.match(f'[{WS}]',c) or unicodedata.category(c)=='Cf')).lower()
@@ -54,6 +85,13 @@ def classify(u):
     h=host[:-1] if host.endswith('.') else host
     if '.' not in h or any(not x or x.startswith('-') or x.endswith('-') for x in h.split('.')): return 'broken'
     if re.search(r'[^a-z0-9.\-]',host): return 'notcanva'
+    wide=any(ord(c)>127 for c in after)
+    if wide and (h in ('canva.link','www.canva.link') or re.sub(r'^www\.','',h) in SHORT): return 'broken'
+    v=_shape(h,host,port,after)
+    if wide and v in ('view','unclear') and not (h=='canva.site' or h.endswith('.canva.site')): return 'broken'
+    if any(ord(c)>127 for c in re.match(r'[^?#]*',after)[0]) and (h=='canva.com' or h.endswith('.canva.com')) and port is None and host in ('canva.com','www.canva.com'): return 'broken'
+    return v
+def _shape(h,host,port,after):
     if h in ('canva.link','www.canva.link'): return 'short' if re.match(r'/[^/?#]',after) else 'broken'
     if re.sub(r'^www\.','',h) in SHORT: return 'short'
     if h=='canva.site' or h.endswith('.canva.site'): return 'unclear'
@@ -96,7 +134,10 @@ def paste(text):
         n=re.sub(f'^(\\d+[.)]|[-*\u2022])[{WS}]+','',n,flags=re.A)
         n=re.sub(f'[{WS}\\-\u2013\u2014:|=<(\\[\uff1a]+\\Z','',n)
         n=re.sub(f'^[{WS}\\-\u2013\u2014:|=>)\\]\uff1a.,]+','',n)
-        if not urls: out.append({'name':'','url':clean(line)})
+        if text_edit(line) and not any(is_edit(clean(u)) for u in urls):
+            m=re.search(r'(?i)https?:|(www\.)?canva\.com',line)
+            out.append({'name':'','url':clean(line[m.start() if m else 0:])})
+        elif not urls: out.append({'name':'','url':clean(line)})
         else: out+=[{'name':n[:120],'url':clean(u)} for u in urls]
     return out
 def evaluate(st):
@@ -111,6 +152,7 @@ def evaluate(st):
     c=dict(total=len(ls),**{k:v.count(k) for k in ['template','edit','view','short','unclear','notcanva','broken']},
         dup=sum(o['dupOf']>0 for o in out),blocked=sum(o['blocked'] for o in out),unticked=sum(o['need'] and not o['ticked'] for o in out),samples=sum(o['sample'] for o in out))
     sn,pn='Sample Paper Studio','Sample: Wedding Invitation Set'
-    why=[k for k,f in [('none',not ls),('blocked',c['blocked']),('unticked',c['unticked']),('shop',not trim(st['shop'])),('product',not trim(st['product'])),
+    printed=[st.get(k,'') for k in ('shop','product','steps','contact')]+[l.get(k,'') for l in ls for k in ('name','note')]
+    why=[k for k,f in [('none',not ls),('blocked',c['blocked']),('unticked',c['unticked']),('textedit',any(text_edit(x) for x in printed)),('shop',not trim(st['shop'])),('product',not trim(st['product'])),
         ('mixed',0<c['samples']<c['total']),('samplename',c['total'] and not c['samples'] and (st['shop']==sn or st['product']==pn))] if f]
     return dict(links=out,counts=c,why=why,canMake=not why)

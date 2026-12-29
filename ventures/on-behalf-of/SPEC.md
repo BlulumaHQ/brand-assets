@@ -2,13 +2,13 @@
 
 ## 資料
 accounts{id,seq,company,category,last4,phone,charging,amountCents(int|null),cycle(month|year),status(new|them|us|closed),notes,demo,ex[]}
-calls{id,seq,aid,kind(call|sent),at,who,caseNo,said,asked[],sent[],next(them|us|closed|none),follow,demo,ex}
+calls{id,seq,aid,kind(call|sent),at,who,caseNo,said,asked[],sent[],next(them|us|closed|none|noanswer),follow,demo,ex}
 certs{id,seq,to,date,count,back(bool),returned,demo,ex}；certTotal(int|null)
 日期可以是絕對值 "YYYY-MM-DD[THH:MM]"，示範資料用 "@-3[THH:MM]"（相對今天）。一律用當地日期；天數差用 UTC(y,m,d)/86400000。
 
 ## 排序 rank(state, today)
-按 (at, seq) 由舊到新走 kind=call 的紀錄算 follow：有填 follow → 用它；沒填且 next≠none → 清掉；沒填且 next=none → 保留原本的。
-「沒接通」= next=none 且 who、caseNo、asked、sent 全空（said 可有）。上次跟誰講 = 最新一通不是沒接通的 call；最新的 call 是沒接通時另寫 Tried <日期>, no answer。
+按 (at, seq) 由舊到新走 kind=call 的紀錄算 follow：有填 follow → 用它；沒填且 next 是 them/us/closed → 清掉；沒填且 next 是 none（No change）或 noanswer → 保留原本的。
+「沒接通」只看使用者選的 No answer（next=noanswer），不從欄位有沒有填去猜；選了 No answer 而有填文字，仍是沒接通，文字照樣顯示、匯出、列印。No change 是有講到話的通話，算最近一次通話。上次跟誰講 = 最新一通不是沒接通的 call；最新的 call 是沒接通時另寫 Tried <日期>, no answer。
 queue 只含未關閉者：
 1 follow < today：tier 1，按 follow 由舊到新，再按 seq。
 2 follow == today：tier 2，按 seq。
@@ -41,9 +41,15 @@ count 1–999 整數；certTotal 0–999 整數。歸還日 >= 寄出日且 <= �
 follow 是週六/週日 → 標 falls on a weekend，按鈕移到週一（六 +2、日 +1）。
 
 ## 狀態
-記一通電話的 next：them→Waiting on them；us→Waiting on us；closed→Closed；none→不變。
+記一通電話的 next：them→Waiting on them；us→Waiting on us；closed→Closed；none、noanswer→不變。
 只有當這通是該帳戶最新一通時才改狀態（補登舊電話不蓋掉現況）。
-已關閉帳戶補紀錄：預設 none；選 them/us 且這通是最新一通 → 先說明（含是否重新計入每月／每年合計），勾「Yes, reopen this account」才存。空白的 none 紀錄在已關閉帳戶不收；未關閉帳戶可收（當作沒接通）。
+已關閉帳戶補紀錄：預設 none；選 them/us 且這通是最新一通 → 先說明（含是否重新計入每月／每年合計），勾「Yes, reopen this account」才存。noanswer 在已關閉帳戶可收，不會重開。
+
+## 空白紀錄
+選 them、us 或 none，而人名、案號、內容、文件、追蹤日全空 → 不存，提示改選 No answer 或補內容。noanswer、closed 是明確選擇，可直接存。
+
+## 舊資料（存檔與備份沒有 na:1）
+那時沒接通是記成 none。讀取或匯入時：kind=call、next=none 且 who、caseNo、said、asked、sent 全空 → 轉成 noanswer；只要有任何一項就保留 none（算通話），文字不改。轉完寫 na:1，之後不再轉（新版只填追蹤日的 No change 不會被改判）。
 
 ## 刪帳戶
 先確認，寫明會刪幾筆紀錄（含 Mark as sent）與草稿；正本紀錄保留；之後仍可 Undo。

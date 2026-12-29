@@ -1,0 +1,339 @@
+<style>
+:root{--bg:#fff;--ink:#222;--mut:#555;--line:#ccc;--soft:#f4f4f4;--acc:#1f5f8b;--bad:#a4161a}
+*{box-sizing:border-box}
+#hr{background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif;max-width:1100px;margin:0 auto;padding:16px;overflow-wrap:anywhere}
+#hr h1{font-size:24px;margin:0}#hr h2{font-size:18px;margin:24px 0 8px}#hr p{margin:6px 0}
+#hr label{display:block;font-weight:600;margin-top:10px}
+#hr input,#hr select,#hr textarea{font:16px system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid #888;border-radius:6px;padding:8px;width:100%;min-height:44px}
+#hr input[type=checkbox]{width:24px;min-height:24px;flex:none}#hr input[type=range]{padding:0;border:0}
+#hr button,#hr .file{font:600 16px system-ui,sans-serif;min-height:44px;padding:8px 14px;border:1px solid var(--acc);border-radius:6px;background:var(--bg);color:var(--acc);cursor:pointer}
+#hr button.main{background:var(--acc);color:#fff}#hr button:disabled{opacity:.5}
+#hr .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+#hr .grid{display:grid;gap:24px}@media(min-width:800px){#hr .grid{grid-template-columns:1fr 1fr}}
+#hr .grid>*{min-width:0}
+#hr .box{background:var(--soft);border-radius:8px;padding:12px;margin-top:8px}
+#hr .big{font-size:28px;font-weight:700}#hr .mut{color:var(--mut);font-size:14px}#hr .err{color:var(--bad);font-size:14px;font-weight:600}
+#hr canvas{display:block;width:100%;max-width:420px;height:auto;margin:auto}
+#hr [hidden]{display:none!important}
+#hr-print{display:none}
+@media print{body>*:not(#hr-print){display:none!important}body{margin:0!important;padding:0!important;background:#fff!important}
+#hr-print{display:block;color:#000;font:10pt system-ui,sans-serif}#hr-print svg{display:block}#hr-print .part{break-inside:avoid;margin-bottom:5mm}#hr-print p{margin:0 0 1mm}}
+</style>
+<div id="hr">
+<h1>Halfway Round: jar label sizer</h1>
+<p>For candle, soap and jam makers who print their own labels. Measure the jar, get the label size, see it wrapped, print a test strip.</p>
+<div class="box" id="answer" aria-live="polite"></div>
+<div class="box err" id="warn" role="alert" hidden></div>
+<div class="row" id="bad" hidden><button type="button" data-act="dlbad">Download the damaged data</button><button type="button" data-act="fresh">Start fresh</button></div>
+<div class="row" id="samplebar" hidden><span class="mut">Sample data. Change it to your own jar.</span><button type="button" data-act="clear">Clear sample data</button></div>
+<div class="grid">
+<div>
+<h2>Your jar</h2>
+<label for="sel">Saved jars</label><select id="sel"></select>
+<div class="row"><button type="button" data-act="add">Add jar</button><button type="button" data-act="del">Delete jar</button><button type="button" data-act="undo">Undo</button></div>
+<div class="row" role="group" aria-label="Units"><button type="button" data-act="in">inches</button><button type="button" data-act="mm">mm</button></div>
+<div id="fields">
+<label for="name">Jar name</label><input id="name" maxlength="80">
+<label for="mode">How did you measure?</label><select id="mode"><option value="c">Tape around the jar</option><option value="d">Straight across (diameter)</option></select>
+<label for="measure" id="l-measure"></label><input id="measure" inputmode="text" autocomplete="off"><div id="h-measure"></div>
+<label for="height">Height of the straight part</label><input id="height" autocomplete="off"><div id="h-height"></div>
+<label for="top">Space to leave at the top</label><input id="top" autocomplete="off"><div id="h-top"></div>
+<label for="bottom">Space to leave at the bottom</label><input id="bottom" autocomplete="off"><div id="h-bottom"></div>
+<label for="style">Label style</label><select id="style"><option value="full">All the way round (ends overlap)</option><option value="gap">Almost round (leave a gap)</option><option value="front">Front panel only</option></select>
+<label for="extra" id="l-extra"></label><input id="extra" autocomplete="off"><div id="h-extra"></div>
+</div>
+<div class="box"><b>Straight-sided round jars only.</b> Not for tapered or curved jars. Check: measure around the top and the bottom of where the label goes. If they differ by more than 1/16 in (2 mm), this will not fit right.</div>
+</div>
+<div>
+<h2>On the jar</h2>
+<label for="file">Your label picture (PNG, JPG or SVG)</label><input type="file" id="file" accept=".png,.jpg,.jpeg,.svg,image/png,image/jpeg,image/svg+xml">
+<p class="mut">It stays in this browser. It is not uploaded.</p>
+<div id="imginfo" aria-live="polite"></div>
+<div class="row"><button type="button" data-act="noimg" id="noimg" hidden>Remove picture</button></div>
+<canvas id="cv" width="420" height="420" role="img" aria-label="Preview of the label on a round jar, seen from the front"></canvas>
+<label for="turn">Turn the jar</label><input type="range" id="turn" min="-180" max="180" value="0">
+<h2>Sheet of labels</h2>
+<label for="paper">Paper</label><select id="paper"><option value="letter">US Letter</option><option value="a4">A4</option></select>
+<label for="margin">Page margin</label><input id="margin" autocomplete="off"><div id="h-margin"></div>
+<label for="space">Gap between labels</label><input id="space" autocomplete="off"><div id="h-space"></div>
+<p id="sheet"></p>
+<h2>Test strip</h2>
+<p>Print at 100% (actual size), not "fit to page". Check the ruler, cut, and wrap it on the jar.</p>
+<div class="row"><button type="button" class="main" data-act="print" id="printbtn">Print test strip</button></div>
+<p id="stripnote" class="mut"></p>
+</div>
+</div>
+<h2>Backup</h2>
+<p class="mut">Your jars are saved only in this browser on this device. Export keeps jar sizes and settings, not pictures.</p>
+<div class="row"><button type="button" data-act="export">Export jars</button><label class="file" for="imp">Import file<input type="file" id="imp" accept=".json,application/json" style="position:absolute;opacity:0;width:1px;height:1px;min-height:0"></label></div>
+<div class="box" id="impbox" hidden><p id="imptext"></p><div class="row"><button type="button" data-act="impyes">Replace my jars</button><button type="button" data-act="impno">Cancel</button></div></div>
+<p class="mut">Sizes only. This does not check what a label must legally say, such as ingredients, warnings or type size.</p>
+<h2>Tell us what is missing</h2>
+<form data-signup data-ok="Thanks. We got it.">
+<label for="em">Email</label><input id="em" type="email" name="email" required>
+<label for="note">Note (optional)</label><textarea id="note" name="note" rows="3"></textarea>
+<label style="display:flex;gap:8px;align-items:flex-start;font-weight:400"><input type="checkbox" name="consent" value="1" required><span>I agree to receive email updates about this project from Bluluma Design. I can unsubscribe at any time.</span></label>
+<input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px">
+<div class="row"><button>Send</button></div>
+</form>
+</div>
+<div id="hr-print"></div>
+<script>
+(function(){
+/*ENGINE*/
+var IN=254000,MM=10000,S16=15875,PAPER={letter:[2159000,2794000],a4:[2100000,2970000]};
+function parseLen(t,unit,zeroOk){
+  t=String(t==null?'':t).trim();
+  if(t==='')return{empty:true};
+  if(t.charAt(0)==='-')return{err:'Cannot be negative.'};
+  var v=null,m;
+  if(/^(\d+(\.\d*)?|\.\d+)$/.test(t))v=Number(t);
+  else if(unit==='in'&&(m=/^(?:(\d+)(?:\s+|-))?(\d+)\/(\d+)$/.exec(t))){
+    var w=Number(m[1]||0),n=Number(m[2]),d=Number(m[3]);
+    if(d<1||d>64||(m[1]!==undefined&&n>=d))return{err:'Check the fraction, for example 9 7/16.'};
+    v=w+n/d;
+  } else return{err:unit==='in'?'Type a number like 9.5 or 9 7/16.':'Type a number like 240 or 63.5 (use a dot).'};
+  var u=Math.floor(v*(unit==='in'?IN:MM)+0.5);
+  if(!(u<=100*IN))return{err:'Too big. The limit is '+(unit==='in'?'100 in.':'2540 mm.')};
+  if(u===0&&!zeroOk)return{err:'Must be more than 0.'};
+  return{u:u};
+}
+function compute(j){
+  var e={},r={errors:e,missing:[]};
+  ['measure','height','top','bottom','extra'].forEach(function(k){if(j[k]===null)r.missing.push(k);});
+  var C=null,H=null,W=null;
+  if(j.measure!==null){C=j.mode==='d'?Math.PI*j.measure:j.measure;
+    if(C<0.5*IN||C>60*IN){e.measure='The distance around must be 0.5 to 60 in (12.7 to 1524 mm).';C=null;}}
+  if(j.height!==null){if(j.height<=0||j.height>40*IN)e.height='Height must be more than 0 and at most 40 in (1016 mm).';
+    else if(j.top!==null&&j.bottom!==null){H=j.height-j.top-j.bottom;if(H<=0){e.bottom='Top and bottom space use up the whole height. Make them smaller.';H=null;}}}
+  var x=j.extra;
+  if(C!==null&&x!==null){
+    if(j.style==='full'){if(x>C/2)e.extra='Overlap can be at most half way round.';else W=C+x;}
+    else if(j.style==='gap'){if(x<=0||x>=C)e.extra='The gap must be more than 0 and less than the distance around.';else W=C-x;}
+    else{if(x<=0||x>C)e.extra='The front width must be more than 0 and no more than the distance around.';else W=x;}
+  }
+  if(C===null||H===null||W===null)return r;
+  var R=C/(2*Math.PI),a=Math.min(W,C)/2/R;
+  r.ok=true;r.C=C;r.H=H;r.W=W;r.R=R;
+  r.look=2*R*Math.sin(Math.min(a,Math.PI/2));r.frontLen=Math.min(W,C/2);
+  r.zoneLen=Math.min(W,C/4);r.zoneLook=2*R*Math.sin(Math.min(a,Math.PI/4));
+  r.seamDeg=j.style==='front'?W/C*180:180;
+  return r;
+}
+function near(u,step){return Math.floor(u/step+0.5);}
+function down(u,step){return Math.floor(u/step+1e-7);}
+function frac(n){var w=Math.floor(n/16),f=n%16,d=16;while(f&&f%2===0){f/=2;d/=2;}return f?(w?w+' ':'')+f+'/'+d:String(w);}
+function dec(u,unit,isH){var step=unit==='in'?254:1000,n=isH?down(u,step):near(u,step);return (n/(unit==='in'?1000:10)).toFixed(unit==='in'?3:1)+' '+unit;}
+function count(pw,ph,m,g,w,h){var a=pw-2*m,b=ph-2*m;function n(s,l){return l<=s+0.001?Math.floor((s+g+0.001)/(l+g)):0;}return n(a,w)*n(b,h);}
+function sheet(paper,m,g,W,H){var p=PAPER[paper],up=count(p[0],p[1],m,g,W,H),side=count(p[0],p[1],m,g,H,W);return{up:up,side:side,best:Math.max(up,side),turned:side>up};}
+function imgCheck(iw,ih,W,H){var s=((iw/ih)/(W/H)-1)*100,d=Math.floor(Math.min(iw/(W/IN),ih/(H/IN))+1e-9);return{stretch:s,match:Math.abs(s)<=2,dpi:d,level:d>=300?'sharp':d>=200?'soft':'blurry'};}
+function strip(paper,margin,W,H){var p=PAPER[paper],m=Math.max(margin,5*MM),L=p[0]-2*m,J=10*MM;
+  if(H>p[1]-2*m-45*MM||L<=2*J)return{ok:false,m:m};
+  var n=W<=L+0.001?1:Math.ceil((W-J)/(L-J)-1e-9),parts=[];
+  for(var k=0;k<n;k++){var a=k*(L-J);parts.push([a,Math.min(W,a+L)]);}
+  return{ok:true,m:m,L:L,J:J,parts:parts};}
+/*END*/
+var KEY='halfway-round.v1',IMGK='halfway-round.img.';
+var $=function(id){return document.getElementById(id);};
+var FIELDS=['measure','height','top','bottom','extra'],state,undo=[],imgs={},draft={},badRaw=null,warnMsg='',lock={},pending=null,turn=0;
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
+function sampleState(){return{v:1,rev:0,unit:'in',paper:'letter',margin:Math.round(IN/4),space:Math.round(IN/8),sel:'sample',jars:[{id:'sample',name:'Sample: jelly jar',mode:'c',measure:9.4375*IN,height:2.5*IN,top:IN/4,bottom:IN/4,style:'full',extra:IN/4,sample:true}]};}
+function isLen(v){return v===null||(Number.isInteger(v)&&v>=0&&v<=100*IN);}
+function valid(s){
+  if(!s||s.v!==1||(s.unit!=='in'&&s.unit!=='mm')||!PAPER[s.paper]||!isLen(s.margin)||!isLen(s.space)||!Array.isArray(s.jars)||s.jars.length>200)return false;
+  var seen={};
+  return s.jars.every(function(j){if(!j||typeof j.id!=='string'||!/^[a-z0-9]{1,40}$/.test(j.id)||seen[j.id]||typeof j.name!=='string'||j.name.length>80||(j.mode!=='c'&&j.mode!=='d')||['full','gap','front'].indexOf(j.style)<0)return false;seen[j.id]=1;return FIELDS.every(function(k){return isLen(j[k]);});});
+}
+function read(){var raw=null;try{raw=localStorage.getItem(KEY);}catch(e){warnMsg='This browser is not letting the page save. Your work stays on screen until you close it.';return null;}
+  if(raw===null)return null;try{var s=JSON.parse(raw);if(valid(s))return s;}catch(e){}badRaw=raw;return null;}
+function loadImg(id){if(imgs[id]!==undefined)return;imgs[id]=null;var raw=null;try{raw=localStorage.getItem(IMGK+id);}catch(e){}if(!raw)return;try{var o=JSON.parse(raw);if(typeof o.url==='string'&&o.url.indexOf('data:image/')===0)useImg(id,o);}catch(e){}}
+function useImg(id,o,done){var im=new Image();im.onload=function(){o.el=im;imgs[id]=o;render();if(done)done(true);};im.onerror=function(){if(done)done(false);};im.src=o.url;}
+function save(){
+  if(badRaw!==null)return;
+  try{var cur=localStorage.getItem(KEY);if(cur!==null){var c=JSON.parse(cur);if(c.rev>state.rev){state=c;undo=[];draft={};warnMsg='Another tab changed your jars. This tab reloaded them. Please redo your last change.';return;}}}catch(e){}
+  state.rev++;
+  try{localStorage.setItem(KEY,JSON.stringify(state));warnMsg='';}catch(e){warnMsg='Could not save in this browser. Your work is still on screen. Use Export jars to keep it.';}
+}
+var typing='';
+function change(fn,key){
+  var before=JSON.stringify(state);fn();if(JSON.stringify(state)===before)return;
+  if(!key||key!==typing||!undo.length){undo.push(before);if(undo.length>40)undo.shift();}
+  typing=key||'';save();
+}
+function jar(){return state.jars.filter(function(j){return j.id===state.sel;})[0]||null;}
+function show(u){if(u===null||u===undefined)return'';return state.unit==='in'?String(Math.round(u/IN*10000)/10000):String(Math.round(u/MM*100)/100);}
+function both(u){var n=near(u,S16);return state.unit==='in'?(Math.round(u/IN*10000)/10000)+' in = '+(u/MM).toFixed(1)+' mm':(Math.round(u/MM*100)/100)+' mm = '+(u/IN).toFixed(3)+' in';}
+function setField(id,val){var el=$(id);if(document.activeElement!==el&&el.value!==val)el.value=val;}
+function hint(k,u){var el=$('h-'+k),d=draft[k];
+  if(d&&d.err){el.className='err';el.textContent=d.err;return;}
+  if(u===null){el.className='mut';el.textContent='Not filled.';return;}
+  el.className='mut';el.textContent='Read as '+both(u);}
+function demo(W,H){var k=Math.min(8/MM,2400/Math.max(W,H)),c=document.createElement('canvas');c.width=Math.max(2,Math.round(W*k));c.height=Math.max(2,Math.round(H*k));
+  var g=c.getContext('2d'),w=c.width,h=c.height;g.fillStyle='#f1e6c8';g.fillRect(0,0,w,h);g.strokeStyle='#1f5f8b';g.lineWidth=Math.max(2,h*.04);g.strokeRect(g.lineWidth,g.lineWidth,w-2*g.lineWidth,h-2*g.lineWidth);
+  g.fillStyle='#222';g.textAlign='center';g.textBaseline='middle';g.font='700 '+Math.round(Math.min(h*.24,w*.07))+'px system-ui,sans-serif';g.fillText('SAMPLE LABEL',w/2,h*.42);
+  g.font=Math.round(Math.min(h*.13,w*.04))+'px system-ui,sans-serif';g.fillText('front centre',w/2,h*.68);g.fillText('end',w*.06,h/2);g.fillText('end',w*.94,h/2);return c;}
+var art=null,current=null;
+function draw(r,j){
+  var cv=$('cv'),g=cv.getContext('2d');g.clearRect(0,0,420,420);
+  if(!r.ok){art=null;return;}
+  var rec=imgs[j.id];art=rec&&rec.el?rec.el:demo(r.W,r.H);
+  var iw=art.naturalWidth||art.width,ih=art.naturalHeight||art.height;
+  if(rec&&rec.svg){var c=document.createElement('canvas'),k=Math.min(8/MM,2400/Math.max(r.W,r.H));c.width=Math.max(2,Math.round(r.W*k));c.height=Math.max(2,Math.round(r.H*k));c.getContext('2d').drawImage(art,0,0,c.width,c.height);art=c;iw=c.width;ih=c.height;}
+  var sc=Math.min(360/(2*r.R),390/j.height),R=r.R*sc,top=(420-j.height*sc)/2,y=top+j.top*sc,h=r.H*sc,x0=210-R,x1=210+R;
+  g.fillStyle='#dde6ea';g.fillRect(x0,top,2*R,j.height*sc);
+  for(var px=Math.floor(x0);px<Math.ceil(x1);px++){
+    var lo=Math.max(px,x0),hi=Math.min(px+1,x1),mid=(lo+hi)/2,q=Math.max(-1,Math.min(1,(mid-210)/R));
+    var th=Math.asin(q)+turn*Math.PI/180;th=Math.atan2(Math.sin(th),Math.cos(th));
+    var s=th*r.R,t=null,cands=[s-r.C,s,s+r.C];
+    for(var i=0;i<3;i++){var v=cands[i]+r.W/2;if(v>=0&&v<=r.W){t=v;break;}}
+    if(t!==null){var foot=(Math.asin(Math.max(-1,Math.min(1,(hi-210)/R)))-Math.asin(Math.max(-1,Math.min(1,(lo-210)/R))))*r.R/r.W*iw;
+      var sw=Math.min(iw,Math.max(1,foot)),sx=Math.max(0,Math.min(iw-sw,t/r.W*iw-sw/2));g.drawImage(art,sx,0,sw,ih,lo,y,hi-lo,h);}
+  }
+  var gr=g.createLinearGradient(x0,0,x1,0);gr.addColorStop(0,'rgba(0,0,0,.28)');gr.addColorStop(.25,'rgba(0,0,0,0)');gr.addColorStop(.75,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.28)');
+  g.fillStyle=gr;g.fillRect(x0,y,2*R,h);g.strokeStyle='#555';g.lineWidth=1;g.strokeRect(x0,top,2*R,j.height*sc);
+}
+function render(){
+  var j=jar(),sel=$('sel');
+  sel.textContent='';state.jars.forEach(function(x){var o=document.createElement('option');o.value=x.id;o.textContent=(x.name||'Unnamed jar')+(x.sample?' (sample)':'');sel.appendChild(o);});
+  if(j)sel.value=j.id;
+  $('samplebar').hidden=!state.jars.some(function(x){return x.sample;});
+  $('bad').hidden=badRaw===null;
+  var w=badRaw!==null?'Your saved data is damaged. Nothing will be saved over it until you choose Start fresh.':warnMsg;
+  $('warn').hidden=!w;$('warn').textContent=w;
+  $('fields').hidden=!j;
+  document.querySelector('#hr [data-act=del]').disabled=!j;document.querySelector('#hr [data-act=undo]').disabled=!undo.length;
+  ['in','mm'].forEach(function(u){var b=document.querySelector('#hr [data-act='+u+']');b.className=state.unit===u?'main':'';b.setAttribute('aria-pressed',state.unit===u);});
+  $('paper').value=state.paper;
+  ['margin','space'].forEach(function(k){if(!draft[k])setField(k,show(state[k]));hint(k,state[k]);});
+  var r={errors:{},missing:[]};
+  if(j){
+    setField('name',j.name);$('mode').value=j.mode;$('style').value=j.style;
+    $('l-measure').textContent=(j.mode==='c'?'Distance around':'Diameter')+' ('+state.unit+')';
+    $('l-extra').textContent={full:'How much the ends overlap',gap:'Gap to leave',front:'Front label width, measured along the curve'}[j.style];
+    FIELDS.forEach(function(k){if(!draft[k])setField(k,show(j[k]));});
+    var shown={};FIELDS.forEach(function(k){shown[k]=draft[k]&&draft[k].err?null:j[k];});
+    var jj=Object.assign({},j,shown);r=compute(jj);
+    FIELDS.forEach(function(k){hint(k,j[k]);if(!(draft[k]&&draft[k].err)&&r.errors[k]){$('h-'+k).className='err';$('h-'+k).textContent=r.errors[k];}});
+  }
+  current=r.ok?r:null;
+  var A=$('answer');
+  if(!j)A.textContent='No jar yet. Press Add jar.';
+  else if(!r.ok){var names={measure:j.mode==='c'?'distance around':'diameter',height:'height',top:'top space',bottom:'bottom space',extra:'overlap, gap or width'};
+    var miss=FIELDS.filter(function(k){return j[k]===null&&!(draft[k]&&draft[k].err);});
+    A.textContent=miss.length?'No size yet. Fill in: '+miss.map(function(k){return names[k];}).join(', ')+'.':'No size yet. Fix the field marked in red.';}
+  else{
+    var u=state.unit,nw=near(r.W,S16),nh=down(r.H,S16);
+    var seam=j.style==='full'?'Seam: middle of the back. The ends overlap '+dec(j.extra,u)+'.':j.style==='gap'?'Gap of '+dec(j.extra,u)+' at the middle of the back.':'No seam. Each end is '+Math.round(r.seamDeg)+' degrees round from the front.';
+    A.innerHTML='<div class="mut">Label size, width x height</div><div class="big" id="a-dec"></div><div id="a-16"></div><div class="mut">Width goes to the nearest step. Height always rounds down, so it is never taller than the space.</div><p id="a-see"></p><p id="a-zone"></p><p id="a-seam"></p>';
+    $('a-dec').textContent=dec(r.W,u)+' x '+dec(r.H,u,true);
+    $('a-16').textContent='To the 1/16 in: '+frac(nw)+' x '+frac(nh)+' in'+(nh===0?' (the height is under 1/16 in)':'');
+    $('a-see').textContent='Seen straight on: the middle '+dec(r.frontLen,u)+' of the label shows. It looks '+dec(r.look,u)+' wide.';
+    $('a-zone').textContent='Keep the name and key words in the middle '+dec(r.zoneLen,u)+' (looks '+dec(r.zoneLook,u)+' wide). There the glass is turned 45 degrees or less from you.';
+    $('a-seam').textContent=seam;
+  }
+  var rec=j&&imgs[j.id],info=$('imginfo');$('noimg').hidden=!rec;info.textContent='';
+  if(!rec)info.textContent='No picture yet. The preview shows a sample label.';
+  else if(r.ok){var c=imgCheck(rec.w,rec.h,r.W,r.H),t=[rec.svg?'SVG picture.':'Picture: '+rec.w+' x '+rec.h+' pixels.'];
+    t.push(c.match?'Its shape matches the label.':'Shape does not match. To fill the label it is '+(c.stretch>0?'squeezed narrower':'stretched wider')+' (difference '+Math.abs(c.stretch).toFixed(1)+'%). Make art '+dec(r.W,state.unit)+' x '+dec(r.H,state.unit,true)+'.');
+    t.push(rec.svg?'Vector art stays sharp; photos inside an SVG are not checked.':c.dpi+' dpi at this size: '+{sharp:'sharp enough (300 or more).',soft:'may print a little soft (under 300).',blurry:'likely blurry (under 200). Use a bigger picture.'}[c.level]);
+    info.textContent=t.join(' ');if(rec.unsaved)info.textContent+=' This picture is too big to save here. Your jar settings are saved; choose the picture again next time.';}
+  var sh=$('sheet');
+  if(r.ok&&state.margin!==null&&state.space!==null&&!(draft.margin&&draft.margin.err)&&!(draft.space&&draft.space.err)){
+    var s=sheet(state.paper,state.margin,state.space,r.W,r.H);
+    sh.textContent=s.best?s.best+' labels per sheet, '+(s.turned?'turned sideways':'upright')+' (upright '+s.up+', sideways '+s.side+'). Home printers may not print close to the edge.':'This label does not fit on one sheet at this margin.';
+  }else sh.textContent='Labels per sheet: needs the label size, margin and gap.';
+  var st=r.ok&&state.margin!==null?strip(state.paper,state.margin,r.W,r.H):null;
+  $('printbtn').disabled=!(st&&st.ok);
+  $('stripnote').textContent=!st?'Needs the label size and page margin.':!st.ok?'No strip: the label is too tall for this paper, or the margin is too wide.':st.parts.length>1?'Longer than the page: prints in '+st.parts.length+' parts with join lines.':'Prints in one piece.';
+  if(j)loadImg(j.id);
+  draw(r,j);
+  buildPrint(r,st);
+}
+function buildPrint(r,st){
+  var P=$('hr-print');P.textContent='';var old=$('hr-page');if(old)old.remove();
+  if(!(r.ok&&st&&st.ok&&art))return;
+  var css=document.createElement('style');css.id='hr-page';var p=PAPER[state.paper];
+  css.textContent='@page{size:'+p[0]/MM+'mm '+p[1]/MM+'mm;margin:'+st.m/MM+'mm}';document.head.appendChild(css);
+  var rec=imgs[state.sel],url=rec&&rec.el?rec.url:art.toDataURL(),W=r.W/MM,H=r.H/MM;
+  function svg(w,h,inner){return '<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'mm" height="'+h+'mm" viewBox="0 0 '+w+' '+h+'">'+inner+'</svg>';}
+  var html='<p>Print at 100%. Check: the bars must measure 1 in and 50 mm.</p>'+svg(80,9,'<rect x="0" y="1" width="25.4" height="2" fill="#000"/><text x="28" y="3.5" font-size="3">1 inch</text><rect x="0" y="6" width="50" height="2" fill="#000"/><text x="53" y="8.5" font-size="3">50 mm</text>');
+  st.parts.forEach(function(pt,k){var w=(pt[1]-pt[0])/MM;
+    html+='<div class="part"><p>Part '+(k+1)+' of '+st.parts.length+(k?'. Lay the end of part '+k+' up to the dashed line.':'')+'</p>'+svg(w,H,'<image href="'+url+'" x="'+(-pt[0]/MM)+'" y="0" width="'+W+'" height="'+H+'" preserveAspectRatio="none"/><rect x="0.1" y="0.1" width="'+(w-0.2)+'" height="'+(H-0.2)+'" fill="none" stroke="#000" stroke-width="0.2"/>'+(k?'<line x1="'+st.J/MM+'" y1="0" x2="'+st.J/MM+'" y2="'+H+'" stroke="#000" stroke-width="0.3" stroke-dasharray="2 1"/>':''))+'</div>';});
+  P.innerHTML=html;
+}
+function guard(a){var n=performance.now();if(lock[a]&&n-lock[a]<1200)return false;lock[a]=n;return true;}
+function download(name,text){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();a.remove();}
+function act(a){
+  typing='';
+  if(['add','del','clear','impyes','fresh'].indexOf(a)>=0&&!guard(a))return;
+  if(a==='add')change(function(){if(state.jars.length>=200){warnMsg='200 jars is the limit.';return;}var id=uid();state.jars.push({id:id,name:'Jar '+(state.jars.length+1),mode:'c',measure:null,height:null,top:null,bottom:null,style:'full',extra:null});state.sel=id;draft={};});
+  else if(a==='del')change(function(){state.jars=state.jars.filter(function(j){return j.id!==state.sel;});state.sel=state.jars.length?state.jars[0].id:'';draft={};});
+  else if(a==='clear')change(function(){state.jars=state.jars.filter(function(j){return !j.sample;});if(!jar())state.sel=state.jars.length?state.jars[0].id:'';draft={};});
+  else if(a==='undo'){if(undo.length){var rev=state.rev;state=JSON.parse(undo.pop());state.rev=rev;draft={};save();}}
+  else if(a==='in'||a==='mm'){draft={};change(function(){state.unit=a;});}
+  else if(a==='noimg'){var id=state.sel;delete imgs[id];imgs[id]=null;try{localStorage.removeItem(IMGK+id);}catch(e){}$('file').value='';}
+  else if(a==='print'){window.print();return;}
+  else if(a==='export'){download('halfway-round-jars.json',JSON.stringify(state,null,1));return;}
+  else if(a==='dlbad'){download('halfway-round-damaged.json',badRaw);return;}
+  else if(a==='fresh'){badRaw=null;save();}
+  else if(a==='impyes'){if(!pending||performance.now()-pending.at<1200){lock.impyes=0;return;}var p=pending.s;pending=null;$('impbox').hidden=true;change(function(){var rev=state.rev;state=p;state.rev=rev;draft={};});}
+  else if(a==='impno'){pending=null;$('impbox').hidden=true;}
+  render();
+}
+var root=$('hr');
+root.addEventListener('click',function(e){var b=e.target.closest('button[data-act]');if(b){e.preventDefault();act(b.getAttribute('data-act'));}});
+function edit(id,v){
+  var j=jar();
+  if(id==='margin'||id==='space'){var p=parseLen(v,state.unit,true);if(p.err){draft[id]=p;}else{delete draft[id];change(function(){state[id]=p.empty?null:p.u;},id);}}
+  else if(j&&id==='name')change(function(){var n=Array.from(v);while(n.join('').length>80)n.pop();j.name=n.join('');delete j.sample;},j.id+id);
+  else if(j&&(id==='mode'||id==='style'))change(function(){if(j[id]===v)return;j[id]=v;if(id==='style')j.extra=null;if(id==='mode')j.measure=null;delete j.sample;delete draft.extra;delete draft.measure;});
+  else if(j&&FIELDS.indexOf(id)>=0){var q=parseLen(v,state.unit,id==='top'||id==='bottom'||id==='extra');if(q.err){draft[id]=q;}else{delete draft[id];change(function(){var n=q.empty?null:q.u;if(j[id]!==n){j[id]=n;delete j.sample;}},j.id+id);}}
+  else return;
+  render();
+}
+root.addEventListener('input',function(e){var t=e.target;if(t.id==='turn'){turn=Number(t.value);if(jar())draw(current||{ok:false},jar());return;}if(t.tagName==='INPUT'&&t.type!=='file'&&!t.closest('form'))edit(t.id,t.value);});
+root.addEventListener('focusout',function(e){var t=e.target;typing='';if(t.id&&!draft[t.id]&&(FIELDS.indexOf(t.id)>=0||t.id==='margin'||t.id==='space'))setTimeout(render,0);});
+root.addEventListener('change',function(e){var t=e.target;
+  if(t.id==='sel'){state.sel=t.value;draft={};$('file').value='';save();render();}
+  else if(t.id==='mode'||t.id==='style')edit(t.id,t.value);
+  else if(t.id==='paper'){change(function(){state.paper=t.value;});render();}
+  else if(t.id==='file')pickImage(t);
+  else if(t.id==='imp')pickImport(t);
+});
+function imgError(m){$('imginfo').textContent=m;}
+function pickImage(inp){
+  var f=inp.files[0],j=jar();if(!f||!j)return;var id=j.id,isSvg=/\.svg$/i.test(f.name)||f.type==='image/svg+xml';
+  if(!isSvg&&!/^image\/(png|jpeg)$/.test(f.type)){imgError('Choose a PNG, JPG or SVG file.');return;}
+  if(f.size>15e6){imgError('That file is over 15 MB. Use a smaller one.');return;}
+  var rd=new FileReader();
+  function done(o){useImg(id,o,function(ok){if(!ok){imgError('That picture could not be read.');return;}
+    try{localStorage.setItem(IMGK+id,JSON.stringify({url:o.url,w:o.w,h:o.h,svg:o.svg}));}catch(e){o.unsaved=true;try{localStorage.removeItem(IMGK+id);}catch(x){}}render();});}
+  rd.onload=function(){
+    if(isSvg){var doc=new DOMParser().parseFromString(rd.result,'image/svg+xml'),el=doc.documentElement;
+      if(!el||el.nodeName!=='svg'){imgError('That SVG could not be read.');return;}
+      var vb=(el.getAttribute('viewBox')||'').trim().split(/[\s,]+/).map(Number),w=vb[2],h=vb[3];
+      if(!(w>0&&h>0)){w=parseFloat(el.getAttribute('width'));h=parseFloat(el.getAttribute('height'));if(!(w>0&&h>0)){imgError('This SVG has no size (viewBox). Save it again with one, or use PNG.');return;}el.setAttribute('viewBox','0 0 '+w+' '+h);}
+      el.setAttribute('width',2400);el.setAttribute('height',Math.max(1,Math.round(2400*h/w)));el.setAttribute('preserveAspectRatio','none');
+      done({url:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(doc)),w:w,h:h,svg:true});}
+    else{var url=rd.result,im=new Image();im.onload=function(){done({url:url,w:im.naturalWidth,h:im.naturalHeight,svg:false});};im.onerror=function(){imgError('That picture could not be read.');};im.src=url;}
+  };
+  if(isSvg)rd.readAsText(f);else rd.readAsDataURL(f);
+  inp.value='';
+}
+function pickImport(inp){
+  var f=inp.files[0];inp.value='';if(!f)return;var rd=new FileReader();
+  rd.onload=function(){var s=null;try{s=JSON.parse(rd.result);}catch(e){}
+    $('impbox').hidden=false;var yes=document.querySelector('#hr [data-act=impyes]');
+    if(!valid(s)){pending=null;yes.hidden=true;$('imptext').textContent='That file is not a Halfway Round export. Nothing changed.';return;}
+    if(!s.jars.some(function(j){return j.id===s.sel;}))s.sel=s.jars.length?s.jars[0].id:'';
+    pending={s:s,at:performance.now()};yes.hidden=false;$('imptext').textContent='Replace your '+state.jars.length+' jar(s) and settings with '+s.jars.length+' jar(s) from this file? You can undo.';};
+  rd.readAsText(f);
+}
+window.addEventListener('storage',function(e){if(e.key!==KEY)return;var keep=state.sel,s=read();if(s){state=s;if(state.jars.some(function(j){return j.id===keep;}))state.sel=keep;undo=[];draft={};render();}});
+state=read()||sampleState();
+if(badRaw===null)try{Object.keys(localStorage).forEach(function(k){if(k.indexOf(IMGK)===0&&!state.jars.some(function(j){return IMGK+j.id===k;}))localStorage.removeItem(k);});}catch(e){}
+document.body.appendChild($('hr-print'));
+render();
+window.__hr={parseLen:parseLen,compute:compute};
+})();
+</script>

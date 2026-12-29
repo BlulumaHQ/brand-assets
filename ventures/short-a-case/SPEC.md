@@ -47,7 +47,13 @@ m = ceil((cutoff - now) / 60000). m >= 1440: "Xd Yh" (floor hours). m >= 60: "Xh
 Mark as sent freezes lines (name, unit, cases, price, hand), total, min, delivery, text; then removes counts and hand values of ALL that supplier's items. Undo removes the record and puts those values back only for items that have no newer count/hand. Keep the newest 60 records.
 
 ## Cutoff passing while open
-- Tonight updates within 5 s. With the cursor in a quantity box that box is not replaced; its card is updated around it, and cards are re-sorted after the box is left.
+- Tonight updates within 5 s, and at once on a key press in a quantity box. With the cursor in a quantity box that box is not replaced; its card is updated around it, and cards are re-sorted after the box is left.
+- Saved: a whole number 0..9999, or an empty box (= use the suggestion). It is stored on each keystroke and belongs to the order open at that moment.
+- Unsaved half text: non-empty text that is not a valid quantity ("2.5", "9a", "10000"). It is never stored; the order uses the suggestion and the row says which number.
+- When this supplier's cutoff passes with the cursor in the box: a saved box (untouched, part typed or just cleared) shows the new suggestion, selected, so the next key replaces it. The old number is offered as "You had set n". Native undo cannot bring it back.
+- Half text stays in the box, labelled with the closed order's time. Nothing typed onto it is stored until the box is emptied, replaced whole, or left.
+- Copy text on a preview whose cutoff has passed, or whose numbers changed, shows the new text instead of copying.
+- A redraw (another tab) keeps typed text only if it is unsaved, or says the same number as what is stored.
 - The untouched example is not re-dated during a visit once the user has put the cursor in a box or opened a preview; a reload re-dates it.
 - An open preview is recalculated for the next cutoff. Filing under the passed cutoff only happens through the explicit "I sent it before the cutoff" button.
 

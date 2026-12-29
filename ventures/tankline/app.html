@@ -110,10 +110,10 @@ function horizon(C,R,rows,i,T){var best=null,end=i,m,j;
   if(x.s?x.d===null:(!x.full&&x.a===null))return{t:best,end:end,cut:true};
   var need=0,ok=true;
   for(j=m;j>=i;j--){var y=rows[j];
-   if(y.s&&!y.done&&y.d>C-R+T){if(need>R+T){ok=false;break}need=C} // you leave a too-big stop with only the reserve
-   else if(y.s){need=y.done?(need>0?need+y.d:0):Math.max(need,R)+y.d}
+   if(y.s)need=Math.max(need,R)+y.d
    else need=y.full?0:Math.max(0,need-y.a);
    if(need>C+T){ok=false;break}}
+  if(x.s&&m>i&&x.d>C-R+T)break // a stop too big for one tank is never "got through": add nothing for it here
   if(!ok)break;best=Math.min(need,C);if(x.s&&!x.done&&x.d<=C-R+T)end=m}
  return{t:best,end:end,cut:false}}
 function calc(C,R,S,rows,T){var level=S,out=[];
@@ -124,7 +124,7 @@ function calc(C,R,S,rows,T){var level=S,out=[];
    else if(level!==null){var w=level+x.a-C;o.waste=w>T?w:0;level=Math.min(C,level+x.a)}
    o.after=level;return}
   if(x.d===null){o.unknown=true;level=null;return}
-  if(level===null){o.lost=true;return}
+  if(level===null){o.lost=true;if(!x.done&&x.d>C-R+T)o.big=x.d-(C-R);return}
   if(x.done){o.arrive=level;if(x.d-level>T)o.over=true;level=Math.max(0,level-x.d);o.leave=level;if(R-level>T)o.low=true;return}
   if(x.d>C-R+T){o.big=x.d-(C-R);if(C-level>T)o.add=C-level;o.arrive=C;level=R;o.leave=R;return}
   if(R-(level-x.d)>T){var h=horizon(C,R,rows,i,T);o.alone=R+x.d-level;o.add=h.t-level;o.end=h.end;o.cut=h.cut;level=h.t}
@@ -141,22 +141,30 @@ function view(data,date,today){
  else if(cap!==null&&st!==null&&st>cap)bad='Water at start is more than the tank holds ('+fmt(cap,u)+').';
  if(miss.length||bad){V.head=bad?'Fix the tank numbers':'Fill in: '+miss.join(', ');if(bad)V.lines.push(bad);return V}
  var rows=items.map(function(it){return it.k==='s'?{s:true,d:useOf(data,it),done:it.done}:{s:false,full:it.full,a:base(it.amt)}});
- var c=calc(cap,res,st,rows,UNIT[u]-1);
- var needs=[],unk=[],todo=0;
- items.forEach(function(it,i){var o=c.rows[i],L=[],R={lines:L};V.rows[it.id]=R;
+ // what already happened goes first: done stops, and a refill whose next stop down the list is done. The rest keeps list order.
+ var happened=[],next=false,i;for(i=rows.length-1;i>=0;i--){if(rows[i].s)next=rows[i].done;happened[i]=next}
+ var order=[],at=[];[true,false].forEach(function(d){rows.forEach(function(x,i){if(happened[i]===d){at[i]=order.length;order.push(i)}})});
+ var c=calc(cap,res,st,order.map(function(i){return rows[i]}),UNIT[u]-1);
+ var waiting=false,outOfOrder=false;rows.forEach(function(x){if(!x.s)return;if(!x.done)waiting=true;else if(waiting)outOfOrder=true});
+ var needs=[],missing=[],noAmt=0,blind=[],bigBlind=[],todo=0;
+ items.forEach(function(it,i){var o=c.rows[at[i]],L=[],R={lines:L};V.rows[it.id]=R;
   if(it.k==='f'){
    if(o.unknown)L.push("Amount not filled in, so the water after this can't be worked out.");
    else if(o.after===null)L.push('Water level unknown here.');
    else{if(o.before!==null)L.push('Arrive '+fmt(o.before,u)+', leave '+fmt(o.after,u)+'.');else L.push('Leave with '+fmt(o.after,u)+'.');
     if(o.waste)L.push(fmt(o.waste,u,'up')+" won't fit.")}
+   if(o.unknown)noAmt++;
+   if(happened[i])L.push('Counted as done: the stop after it is done.');
    return}
   if(!it.done)todo++;
   var d=rows[i].d;
   if(d!==null)L.push((it.done&&it.actual?'Used ':'Uses ')+fmt(d,u,'up')+'.');
-  if(o.unknown){L.push("No water amount for this stop, so it can't be worked out.");if(!it.done)unk.push(nums[it.id]);return}
-  if(o.lost){L.push("Water level unknown: a row above has no amount.");return}
+  if(o.unknown){L.push("No water amount for this stop, so it can't be worked out.");missing.push('stop '+nums[it.id]);if(!it.done)blind.push({n:nums[it.id],i:i});return}
+  if(o.lost){L.push("Water level unknown: an amount is missing before this.");if(!it.done)blind.push({n:nums[it.id],i:i});
+   if(o.big!==undefined){var short="won't fit in one tank: short "+fmt(o.big,u,'up')+' even when full.';L.push("W"+short.slice(1));bigBlind.push('Stop '+nums[it.id]+' '+short)}
+   return}
   if(o.add!==undefined){R.add=o.add;var x={n:nums[it.id],name:it.name,add:o.add,cut:o.cut,big:o.big,i:i};needs.push(x);
-   if(o.big===undefined){x.thru=nums[items[o.end].id];x.alone=o.alone}
+   if(o.big===undefined){x.thru=nums[items[order[o.end]].id];x.alone=o.alone}
    R.need='Refill before this stop: add at least '+fmt(o.add,u,'up')+(x.thru?' to get through stop '+x.thru:' to fill the tank')+(o.cut?' (only counts up to the row with no amount)':'')+'.'+
     (x.thru>x.n?' This stop alone needs at least '+fmt(x.alone,u,'up')+'.':'')}
   else if(o.big!==undefined)needs.push({n:nums[it.id],name:it.name,add:null,big:o.big,i:i});
@@ -166,7 +174,12 @@ function view(data,date,today){
   else if(o.low)L.push('This went under your reserve.')});
  if(!n){V.head='No stops yet';V.lines.push('Add a stop below.');return V}
  var left=c.end===null?null:fmt(c.end,u);
- if(!todo){V.kind=left===null?'wait':'ok';V.head='All stops done';V.lines.push(left===null?"Water left is unknown: an amount is missing.":'About '+left+' left in the tank.');return V}
+ if(noAmt)missing.push(noAmt>1?noAmt+' refills':'a refill');
+ var gapLines=blind.length?['Missing amount: '+missing.join(', ')+'.',"So it can't be told if the water is enough for stop "+blind.map(function(b){return b.n}).join(', ')+'.'].concat(bigBlind):[];
+ var orderNote=outOfOrder?['Done stops are counted first, wherever they are in the list.']:[];
+ if(!todo){V.kind=left===null?'wait':'ok';V.head='All stops done';
+  var later=rows.some(function(x,i){return!x.s&&!happened[i]});
+  V.lines.push(left===null?"Water left is unknown: an amount is missing.":'About '+left+' left in the tank'+(later?', counting refills after the last stop':'')+'.');return V}
  function who(x){return 'stop '+x.n+(x.name?' ('+x.name+')':'')}
  if(needs.length){var f=needs[0];V.kind='bad';
   if(f.big!==undefined){V.head='Stop '+f.n+" won't fit in one tank";
@@ -175,16 +188,19 @@ function view(data,date,today){
   else{V.head='Refill before stop '+f.n+': add at least '+fmt(f.add,u,'up')+' to get through stop '+f.thru;
    if(f.thru>f.n)V.lines.push('Stop '+f.n+' alone needs at least '+fmt(f.alone,u,'up')+'.');
    if(f.name)V.lines.push('Stop '+f.n+' is '+f.name+'.')}
-  V.lines.push(f.n>1?'As planned, water lasts through stop '+(f.n-1)+'.':'As planned, there is not enough for the first stop.');
+  V.lines=V.lines.concat(gapLines);
+  // only stops still to do can be "lasted through"; after a gap, count only from the fill-up that followed it
+  var B=blind.filter(function(b){return b.i<f.i}).pop(),k=null;
+  items.forEach(function(it,i){if(it.k==='s'&&!it.done&&i<f.i&&i>(B?B.i:-1))k=nums[it.id]});
+  V.lines.push((B?'Counting from the fill-up after stop '+B.n+', ':'As planned, ')+(k!==null?'water lasts through stop '+k+'.':'there is not enough for '+(f.n===1?'the first stop':'stop '+f.n)+'.'));
   needs.slice(1).forEach(function(x){V.lines.push(x.big!==undefined?'Then '+who(x)+" won't fit in one tank: short "+fmt(x.big,u,'up')+(x.add!==null?', after adding '+fmt(x.add,u,'up'):'')+'.':'Then before '+who(x)+': add at least '+fmt(x.add,u,'up')+' to get through stop '+x.thru+'.')});
   if(needs.filter(function(x){return x.add!==null}).length>1)V.lines.push('Each amount counts on the refills before it adding only their own amount.');
   if(needs.some(function(x){return x.cut}))V.lines.push('Some amounts only count up to the row with no amount.');
-  if(unk.length)V.lines.push('No water amount for stop '+unk.join(', ')+": can't tell past that.");
-  V.first=f.i;return V}
- if(unk.length||left===null){V.head="Can't tell yet";
-  V.lines.push(unk.length?'No water amount for stop '+unk.join(', ')+'. Pick a vehicle type with an amount, or type one.':'A row has no amount. Fill it in.');return V}
+  V.lines=V.lines.concat(orderNote);V.first=f.i;return V}
+ if(blind.length||left===null){V.head="Can't tell yet";
+  V.lines=gapLines.concat(blind.length?['Fill in the missing amount: type it, or pick a vehicle type that has one.']:['A row has no amount. Fill it in.'],orderNote);return V}
  V.kind='ok';V.head='Enough water for '+(n===1?'the 1 stop':'all '+n+' stops');
- V.lines.push('About '+left+' left at the end (reserve '+fmt(res,u)+').');return V}
+ V.lines.push('About '+left+' left at the end (reserve '+fmt(res,u)+').');V.lines=V.lines.concat(orderNote);return V}
 /*LOGIC-END*/
 
 var KEY='tankline-data',$=function(s){return document.querySelector(s)};
@@ -289,7 +305,7 @@ function update(){ // answers and messages only; never touches what is in a box
  if(visible.length)V={kind:'bad',head:'Fix the box marked in red',lines:['No answer until every number can be read.'],rows:{}};
  var a=$('#answer');a.className=V.kind;a.innerHTML='<strong>'+esc(V.head)+'</strong>'+V.lines.map(function(l){return'<p>'+esc(l)+'</p>'}).join('');
  var list=dayItems(S,date,shownToday),first=V.first,f=first===undefined?null:list[first];
- if(f){var prev=list.slice(0,first).filter(function(i){return i.k==='s'}).pop();
+ if(f){var prev=list.slice(0,first).filter(function(i){return i.k==='s'}).pop();if(prev&&prev.done)prev=null;
   var tip=f.tap==='y'?'That customer has a tap: fill on arrival, before washing.':prev&&prev.tap==='y'?'The stop before has a tap: fill there before you leave.':f.tap==='n'?'No tap at that stop: fill before you get there.':'';
   if(tip)a.innerHTML+='<p>'+tip+'</p>'}
  if(hasSample()&&list.some(function(i){return!i.sample})&&list.some(function(i){return i.sample}))a.innerHTML+='<p><b>Includes sample stops</b> mixed with yours.</p>';

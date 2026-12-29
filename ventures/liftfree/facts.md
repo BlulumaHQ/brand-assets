@@ -19,6 +19,7 @@ A caller asks when they can bring the car in: which bay can take a job of this m
 - A booked or in-progress job past its expected finish and not marked done also blocks its bay.
 - Overlapping jobs in one bay are marked as a clash. Nothing is moved.
 - A two-week view per bay with free hours.
+- Undo steps back one change per press (tested with random sequences of actions; history is lost on reload).
 - 1 to 4 bays with names. Undo, JSON backup and restore. Data stays in this browser on this device.
 - Not online booking. Nothing is sent to customers (only the feedback form submits, to us, once the site wires it up).
 

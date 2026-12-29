@@ -26,8 +26,8 @@ SCH=['https://','http://','','HTTPS://','Http://','//','htps://','https:/']
 HOST=['www.canva.com','canva.com','WWW.Canva.COM','m.canva.com','canva.com.evil.com','evilcanva.com','www.canva.com@evil.com','evil.com@www.canva.com','canva.link','bit.ly','x.canva.site','www.cаnva.com','canva.cn','www.canva.com.','www.canva.com:443','canva-com.net','www..canva.com','canva','']
 IDS=[ID,'DAGk-gawVlg','DAsample001','DAF','EAFxGK-pV1g',ID+'x','']
 TKS=[TK,TK,TK,TK[:12],TK+'zz','']
-ACT=['view','view','view','edit','Edit','watch','remix','template','%65dit','view/','edit/','view/../edit','']
-PAR=['utm_content='+ID,'utm_campaign=designshare','utm_medium=link2','utm_source=publishsharelink','utm_source=sharebutton','utm_source=uniquelinks','utm_source=other','mode=preview','mode=preview','mode=edit','Mode=preview','utlId=h1','a=(1)','x=#&','q=中文','r=%2Fedit','']
+ACT=['view','view','view','edit','Edit','watch','remix','template','%65dit','view謝謝','view/謝','view&nbsp;','ed it','%u002Fedit','view/','edit/','view/../edit','']
+PAR=['utm_content='+ID,'utm_campaign=designshare','utm_medium=link2','utm_source=publishsharelink','utm_source=sharebutton','utm_source=uniquelinks','utm_source=other','mode=preview','mode=preview','mode=edit','Mode=preview','utlId=h1','謝謝','q=謝','a=(1)','x=#&','q=中文','r=%2Fedit','']
 WRAP=[('',''),('',''),(' ',' '),('<','>'),('(',')'),('"','"'),('','.'),('',','),('','!'),('','...'),('','…'),('\t','\n'),('','\u200b'),('','。'),('[',']'),('',')')]
 def one():
     host=rnd.choice(HOST[:3]) if rnd.random()<.55 else rnd.choice(HOST)
@@ -40,6 +40,13 @@ def one():
     if rnd.random()<.03: i=rnd.randrange(len(u)+1); u=u[:i]+rnd.choice(' \\\u00a0\u200b%…')+u[i:]
     return u
 urls=[h[0] for h in HAND]+[one() for _ in range(20000)]
+TXT=['Step.','Edit your copy','File/Edit','canva.com','www.canva.com/design/','DAGabcDEF01/','Zx9_abcdEFGH-ijklMNOP1','/','view','/edit','ed it','edit','\n',' ',' ','.','謝謝','%2F','%u002F','&#47;','&nbsp;','https://','?mode=preview','／ｅｄｉｔ']
+def txt():
+    r=rnd.random()
+    if r<.55: return rnd.choice(['A','','Call me','P','囍'])
+    if r<.6: return 'copy '+one()
+    if r<.8: return 'see https://www.canva.com/design/DAGabcDEF01/'+rnd.choice(['Zx9_abcdEFGH-ijklMNOP1/','','Zx9_abcdEFGH-ijklMNOP1\n/','Zx9_abcdEFGH-ijklMNOP1%2F'])+rnd.choice(['edit','ed it','view','e\ndit','EDIT then','view and edit','view, or File/Edit'])
+    return ''.join(rnd.choice(TXT) for _ in range(rnd.randint(1,9)))
 WORDS=['Invite','RSVP','5x7','1.','-','：','喜帖','🎉','Menu:','|','see','this','here','(A4)','=>','']
 def pline():
     parts=[rnd.choice(WORDS) for _ in range(rnd.randint(0,4))]
@@ -54,8 +61,8 @@ for n in range(3000):
         url=rnd.choice(good) if rnd.random()<.7 else R.clean(one())
         v=R.classify(url)
         tick=rnd.choice([None,{'sig':f'{url}|{v}|0','date':'2026-12-31'},{'sig':f'{url}|{v}|1','date':'2027-01-01'},{'sig':'old|view|0','date':'2026-12-29'}])
-        links.append({'id':f'l{i}','url':url,'name':'','note':'','pro':'','tick':tick,'sample':rnd.random()<.1})
-    states.append({'shop':rnd.choice(['A','',' ','Sample Paper Studio']),'product':rnd.choice(['P','','Sample: Wedding Invitation Set','囍']),'links':links})
+        links.append({'id':f'l{i}','url':url,'name':txt() if rnd.random()<.15 else '','note':txt() if rnd.random()<.1 else '','pro':'','tick':tick,'sample':rnd.random()<.1})
+    states.append({'shop':rnd.choice(['A','',' ','Sample Paper Studio']) if rnd.random()<.9 else txt(),'product':rnd.choice(['P','','Sample: Wedding Invitation Set','囍']) if rnd.random()<.9 else txt(),'steps':txt(),'contact':txt() if rnd.random()<.3 else '','links':links})
 out=json.loads(subprocess.run(['node',str(HERE/'harness.js')],input=json.dumps({'urls':urls,'pastes':pastes,'states':states}),capture_output=True,text=True,check=True).stdout)
 bad=[]; dist=collections.Counter()
 for i,(raw,(u,v,again)) in enumerate(zip(urls,out['urls'])):
@@ -70,6 +77,7 @@ for i,(raw,(u,v,again)) in enumerate(zip(urls,out['urls'])):
 for t,a in zip(pastes,out['pastes']):
     if a!=R.paste(t): bad.append(('paste',t,a,R.paste(t)))
 cells=0
+print('states_with_text_edit',sum('textedit' in a['why'] for a in out['states']),'of',len(states))
 for s,a in zip(states,out['states']):
     b=R.evaluate(s); cells+=len(s['links'])
     if a!=b: bad.append(('state',s,a,b))

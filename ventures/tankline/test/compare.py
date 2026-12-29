@@ -29,6 +29,18 @@ def case(r):
             done=r.random()<.15
             items.append({**base,'k':'s','name':r.choice(['','A','Bo']),'type':r.choice(['t0','t1','t2','t0','t1','gone' if r.random()<.2 else 't2']),'time':'','tap':'','done':done,
               'use':V(r,1100) if r.random()<.12 else None,'actual':V(r,900) if done and r.random()<.5 else None})
+    if r.random()<.45 and items:        # done out of order, a too-big stop between set / fill refills, gaps anywhere
+        items=[]
+        for k in range(r.randrange(2,10)):
+            base={'id':f'i{k}','date':day}; w=r.random()
+            if w<.3:
+                full=r.random()<.35
+                items.append({**base,'k':'f','full':full,'amt':None if full or r.random()<.08 else {'n':r.choice([r.randrange(1,900),300,400]),'u':'gal'}})
+            else:
+                use=None
+                if w<.45: use={'n':(cap['n'] if cap else 500)+r.randrange(0,600),'u':'gal'}
+                elif w>.5: use={'n':r.choice([r.randrange(0,700),220,237,300]),'u':'gal'}
+                items.append({**base,'k':'s','name':r.choice(['','A']),'type':'gone' if use is None and r.random()<.6 else 't0','time':'','tap':'','done':r.random()<.3,'use':use,'actual':None})
     data={'v':1,'unit':r.choice(['gal','L']),'tank':{'cap':cap,'res':res,'sc':False,'sr':False},'types':types,'items':items,'starts':{},'ss':{}}
     if st is not None and r.random()>.02:
         if r.random()<.1 and day in (today,plus(today,1)): data['ss']={'0' if day==today else '1':st}

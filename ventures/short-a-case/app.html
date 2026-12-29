@@ -162,7 +162,7 @@ function summary(st,sup,now){
   var missed=null;
   if(cy.prev&&cy.prev.at>=sup.since&&items.length&&(boxes>0||unc.length>0||expired)&&st.dismissed.indexOf(sup.id+'|'+cy.prev.date)<0&&!st.sent.some(function(r){return r.sid===sup.id&&r.cycle===cy.prev.date}))
     missed={date:cy.prev.date,at:cy.prev.at};
-  return {sid:sup.id,up:cy.up,leftText:cy.up?left(cy.up.at-now):null,lines:lines,total:total,boxes:boxes,short:sh,adds:adds,uncounted:unc,old:old,
+  return {sid:sup.id,cut:cut,up:cy.up,leftText:cy.up?left(cy.up.at-now):null,lines:lines,total:total,boxes:boxes,short:sh,adds:adds,uncounted:unc,old:old,
     way:onWay(st,sup.id,now),sentId:sentNow?sentNow.id:null,done:!!sentNow&&!touched,second:!!sentNow&&touched,missed:missed}
 }
 function model(st,now){
@@ -336,11 +336,11 @@ function notices(){
   if(flash)h+='<p class="alert">'+esc(flash)+'</p>';
   $('#notices').innerHTML=h
 }
-function lineRow(it,l,now){
+function lineRow(it,l,now,cut){
   var c=S.counts[it.id],meta=plural(1,it.unit)+' = '+num(it.pack)+' '+esc(it.cu)+' · '+money(it.price)+' each';
   if(c)meta+=' · have '+num(c.q)+' of '+num(parOf(it,S.busy));
   var extra='<small class="extra">'+extraText(it,l)+'</small><small class="err" role="alert"></small>';
-  return '<li><div class="nm">'+esc(it.name)+'<small>'+meta+'</small>'+extra+'</div><div class="qty"><label class="vh" for="q-'+it.id+'">'+esc(it.name)+', quantity in '+esc(uw(it.unit))+' units</label><input id="q-'+it.id+'" data-hand="'+it.id+'" inputmode="numeric" value="'+(l.n===null?'':l.n)+'"><span class="muted">'+esc(uw(it.unit))+'</span></div></li>'
+  return '<li><div class="nm">'+esc(it.name)+'<small>'+meta+'</small>'+extra+'</div><div class="qty"><label class="vh" for="q-'+it.id+'">'+esc(it.name)+', quantity in '+esc(uw(it.unit))+' units</label><input id="q-'+it.id+'" data-hand="'+it.id+'" data-cut="'+cut+'" inputmode="numeric" value="'+(l.n===null?'':l.n)+'"><span class="muted">'+esc(uw(it.unit))+'</span></div></li>'
 }
 function extraText(it,l){if(l.was!==null)return '<span class="tag">You had set '+l.was+' for the last order</span> <button type="button" class="link" data-act="useagain" data-id="'+it.id+'" data-n="'+l.was+'">Use '+l.was+' again</button>';return l.hand?'<span class="tag">changed by hand</span> '+(l.sug===null?'not counted':'suggested '+l.sug)+' <button type="button" class="link" data-act="unhand" data-id="'+it.id+'">Use suggestion</button>':''}
 function wayNote(m){
@@ -380,7 +380,7 @@ function card(m,now){
     return h+'<p class="verdict good">Sent '+stamp(r.at,now)+': '+boxText(r)+', '+money(r.total)+'</p><p class="muted">Counts for this supplier were cleared. Count again for the next order. Anything you add before this cutoff becomes a second order.</p><button type="button" data-act="gosent">See sent order</button></section>'}
   h+='<div class="sum">'+verdict(m,s)+'</div>';
   var on=m.lines.filter(function(l){return l.n>0||l.hand||l.was!==null}),off=m.lines.filter(function(l){return !(l.n>0||l.hand||l.was!==null)});
-  if(on.length)h+='<ul class="lines">'+on.map(function(l){return lineRow(byId(S.items,l.id),l,now)}).join('')+'</ul>';
+  if(on.length)h+='<ul class="lines">'+on.map(function(l){return lineRow(byId(S.items,l.id),l,now,m.cut)}).join('')+'</ul>';
   if(off.length)h+='<details data-open="'+s.id+'"><summary>'+off.length+' not on this order</summary><ul class="lines">'+off.map(function(l){var it=byId(S.items,l.id);return '<li><div class="nm">'+esc(it.name)+'<small>'+(l.sug===null?'not counted':'enough on hand')+' · '+money(it.price)+' per '+esc(uw(it.unit))+'</small></div><button type="button" data-act="add1" data-id="'+it.id+'" aria-label="Add 1 '+esc(uw(it.unit))+' '+esc(it.name)+'">+1</button></li>'}).join('')+'</ul></details>';
   h+='<div class="bar"><button type="button" class="main" data-act="preview" data-id="'+s.id+'"'+(m.boxes?'':' disabled')+'>Preview order</button></div>';
   return h+'</section>'
@@ -431,14 +431,77 @@ function render(){
   S=load();var now=Date.now(),a=document.activeElement,fid=a&&view.contains(a)?a.id:null,fkey=a&&view.contains(a)&&a.dataset.act?'[data-act="'+a.dataset.act+'"]'+(a.dataset.id?'[data-id="'+a.dataset.id+'"]':''):null;
   var open=[].map.call(view.querySelectorAll('details[open]'),function(d){return d.dataset.open});
   var typed=fid&&a.dataset.typing?{v:a.value}:null,y=window.scrollY;
+  var was=fid&&a.dataset.hand?{v:a.value,d:{cut:a.dataset.cut,typing:a.dataset.typing,rolled:a.dataset.rolled,stale:a.dataset.stale}}:null;
   notices();
   view.innerHTML=tab==='tonight'?tonight(now):tab==='count'?countView(now):tab==='sent'?sentView(now):setupView();
   open.forEach(function(id){var d=$('details[data-open="'+id+'"]',view);if(d)d.open=true});
   var f=fid?document.getElementById(fid):fkey?$(fkey,view):null;
-  if(f){if(typed){f.value=typed.v;f.dataset.typing='1'}f.focus({preventScroll:true})}
+  if(f){
+    f.focus({preventScroll:true});
+    if(was&&f.dataset.hand){
+      var x=lineOf(f.dataset.hand),k;f.value=was.v;for(k in was.d)if(was.d[k]!==undefined)f.dataset[k]=was.d[k];sync(f,x.m.cut,x.l)
+    }else if(typed){
+      var st=f.value,keep=half(typed.v)||f.id==='shop'?st===''||!!f.dataset.recv:typed.v!==''&&st!==''&&Number(typed.v)===Number(st);
+      if(f.dataset.count)keep=st===''?!!parseNum(typed.v,100000,4).error||typed.v.trim()==='':Number(typed.v)===Number(st);
+      if(keep){f.value=typed.v;f.dataset.typing='1';
+        var bad=f.dataset.count?parseNum(typed.v,100000,4).error:f.dataset.recv?parseNum(typed.v,9999,0).error:'';
+        if(bad){f.setAttribute('aria-invalid','true');var er=$('.err',f.closest('li'));er.textContent=bad+(f.dataset.count?' Not counted until fixed.':' Not saved.')}}
+    }
+  }
   window.scrollTo(0,y);
   [].forEach.call(document.querySelectorAll('nav button'),function(b){if(b.dataset.tab===tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   sig=cycleSig(now);psig=''
+}
+/* ---------- the quantity box with the cursor in it ----------
+   Saved: a whole number 0 to 9999, or an empty box, stored as it is typed, for the order open at that moment.
+   Unsaved half text: non-empty text that is not a valid quantity. It is never stored.
+   When the cutoff passes, a saved box shows the new suggestion. Half text stays, labelled as the closed order's,
+   and nothing typed onto it is stored until the box is cleared, replaced or left. */
+function lineOf(id){var it=byId(S.items,id);if(!it)return null;var m=summary(S,byId(S.suppliers,it.sid),Date.now());return {m:m,l:m.lines.filter(function(x){return x.id===id})[0]}}
+function half(v){return v.trim()!==''&&!!parseNum(v,9999,0).error}
+function boxNote(el,l){
+  var n=l.n===null?'empty (not counted)':l.n,at=+el.dataset.cut,when=el.dataset.cut==='null'?'':clock(at)+' '+whenDay(at,Date.now());
+  if(el.dataset.stale)return 'Not saved. You typed this for the order that closed at '+when+'. The next order uses '+n+'. Clear the box to type for it.';
+  var t=el.dataset.rolled?'The '+when+' cutoff passed while you were in this box. It is now for the next order. ':'';
+  if(half(el.value))return t+parseNum(el.value,9999,0).error+' Not saved. Using '+n+'.';
+  if(el.value.trim()===''&&l.n!==null)return t+'Empty box: using the suggestion, '+l.n+'.';
+  return t
+}
+function mark(el,l){
+  var li=el.closest('li');$('.err',li).textContent=boxNote(el,l);
+  if(half(el.value))el.setAttribute('aria-invalid','true');else el.removeAttribute('aria-invalid')
+}
+/* bring the box with the cursor in line with what the order now uses; cut and l are current */
+function sync(el,cut,l){
+  var want=l.n===null?'':String(l.n),v=el.value,crossed=el.dataset.cut!==String(cut);
+  if(crossed){el.dataset.cut=String(cut);el.dataset.rolled='1';if(half(v))el.dataset.stale='1'}
+  var keep=!l.hand&&(half(v)||(!crossed&&v.trim()===''))||(!crossed&&v.trim()!==''&&Number(v)===l.n);
+  if(!keep){el.value=want;delete el.dataset.stale;delete el.dataset.typing;el.select()}
+  mark(el,l)
+}
+/* leaving the box, or Enter: show what the order uses */
+function tidy(el){
+  var x=lineOf(el.dataset.hand);if(!x)return;
+  el.value=x.l.n===null?'':x.l.n;el.dataset.cut=String(x.m.cut);delete el.dataset.typing;delete el.dataset.rolled;delete el.dataset.stale;
+  $('.err',el.closest('li')).textContent='';el.removeAttribute('aria-invalid')
+}
+/* tidy only after the tap that took the cursor away has landed, so no button moves under the finger */
+var down=false;
+document.addEventListener('pointerdown',function(){down=true},true);
+['pointerup','pointercancel'].forEach(function(t){document.addEventListener(t,function(){down=false},true)});
+function settle(el,enter){
+  if(down){document.addEventListener('pointerup',function(){settle(el,enter)},{once:true,capture:true});return}
+  setTimeout(function(){if(el.isConnected&&(enter||document.activeElement!==el))tidy(el)},0)
+}
+/* a key must not land on the closed order's number before the timer has run */
+function catchUp(e){
+  var el=e.target;if(!el.dataset||!el.dataset.hand)return;
+  var x=lineOf(el.dataset.hand);if(x&&el.dataset.cut!==String(x.m.cut)){tick();if(el.dataset.cut!==String(x.m.cut))sync(el,x.m.cut,x.l)}
+  if(e.type==='keydown'&&el.dataset.rolled&&(e.ctrlKey||e.metaKey)&&/^[zy]$/i.test(e.key))e.preventDefault();
+  if(e.type==='beforeinput'){
+    if(/^history/.test(e.inputType)&&el.dataset.rolled)e.preventDefault();
+    else if(el.dataset.stale&&el.selectionStart===0&&el.selectionEnd===el.value.length)delete el.dataset.stale
+  }
 }
 /* refresh one card around the box being typed in: the box itself is never replaced */
 function patchCard(old,nu){
@@ -446,7 +509,7 @@ function patchCard(old,nu){
   $('.top',old).innerHTML=$('.top',nu).innerHTML;
   if($('.sum',old)&&$('.sum',nu))$('.sum',old).innerHTML=$('.sum',nu).innerHTML;
   var p=$('[data-act="preview"]',old),q=$('[data-act="preview"]',nu);if(p&&q)p.disabled=q.disabled;
-  [].forEach.call(old.querySelectorAll('[data-hand]'),function(i){var j=nu.querySelector('#'+i.id);if(!j)return;$('.extra',i.closest('li')).innerHTML=$('.extra',j.closest('li')).innerHTML;if(i!==document.activeElement)i.value=j.getAttribute('value')})
+  [].forEach.call(old.querySelectorAll('[data-hand]'),function(i){var j=nu.querySelector('#'+i.id);if(!j)return;$('.extra',i.closest('li')).innerHTML=$('.extra',j.closest('li')).innerHTML;var x=lineOf(i.dataset.hand);if(!x)return;if(i===document.activeElement)sync(i,x.m.cut,x.l);else tidy(i)})
 }
 function build(m,now){var t=document.createElement('div');t.innerHTML=card(m,now);return t.firstChild}
 function patchCards(now){
@@ -600,7 +663,11 @@ var acts={
   useagain:function(b){var id=b.dataset.id;change(function(st){if(!byId(st.items,id))return false;st.hand[id]={n:+b.dataset.n,at:Date.now()};mineMark(st,id);st.pristine=false});render()},
   unhand:function(b){change(function(st){delete st.hand[b.dataset.id];st.pristine=false});render()},
   preview:function(b){flash='';engaged=true;preview(b.dataset.id)},
-  copy:function(){var t=draft?draft.text:$('#otext',dlg).textContent,out=$('#copied',dlg);
+  copy:function(){
+    if(draft&&draft.s){var now=Date.now();S=load();
+      if(now>=draft.m.up.at){preview(draft.s.id,passedNote(draft),draft);return}
+      var cur=orderDraft(draft.s.id,now);if(!cur||cur.sig!==draft.sig){preview(draft.s.id,'The counts or settings changed. This is the new text. Copy it again.',draft.late);return}}
+    var t=draft?draft.text:$('#otext',dlg).textContent,out=$('#copied',dlg);
     function fail(){var r=document.createRange();r.selectNodeContents($('#otext',dlg));var s=getSelection();s.removeAllRanges();s.addRange(r);out.textContent='Could not copy automatically. The text is selected: copy it by hand.'}
     try{navigator.clipboard.writeText(t).then(function(){out.textContent='Copied. Send it, then mark it sent.'},fail)}catch(e){fail()}},
   marksent:function(){markSent()},
@@ -651,17 +718,21 @@ view.addEventListener('input',function(e){
     change(function(st){if(!byId(st.items,id))return false;if(r.v===undefined)delete st.counts[id];else st.counts[id]={q:r.v,at:Date.now()};delete st.hand[id];mineMark(st,id);st.pristine=false});
     var it=byId(S.items,id);if(it)$('[data-meta="'+id+'"]',view).innerHTML=countMeta(it,Date.now());
     notices();sig=cycleSig(Date.now())
-  }else if(el.dataset.hand){handInput(el)}
+  }else if(el.dataset.hand){
+    if(/^history/.test(e.inputType||'')&&el.dataset.rolled){var x=lineOf(el.dataset.hand);el.value=x.l.n===null?'':x.l.n;el.select();return}
+    handInput(el)}
   else if(el.dataset.recv){recvInput(el)}
   else if(el.id==='shop'){change(function(st){st.shop=el.value.slice(0,80);st.pristine=false})}
 });
 function handInput(el){
   var id=el.dataset.hand,r=parseNum(el.value,9999,0),li=el.closest('li');el.dataset.typing='1';
-  $('.err',li).textContent=r.error?r.error+' Using the suggestion.':'';if(r.error)el.setAttribute('aria-invalid','true');else el.removeAttribute('aria-invalid');
+  if(el.value==='')delete el.dataset.stale;
+  if(el.dataset.stale){var y=lineOf(id);if(y)mark(el,y.l);return}
   change(function(st){if(!byId(st.items,id))return false;if(r.v===undefined)delete st.hand[id];else st.hand[id]={n:r.v,at:Date.now()};mineMark(st,id);st.pristine=false});
   var it=byId(S.items,id);if(!it){render();return}
   var now=Date.now(),sup=byId(S.suppliers,it.sid),m=summary(S,sup,now),box=el.closest('.sup');
-  patchCard(box,build(m,now));$('.extra',li).innerHTML=extraText(it,m.lines.filter(function(x){return x.id===id})[0]);
+  var l=m.lines.filter(function(x){return x.id===id})[0];
+  patchCard(box,build(m,now));$('.extra',li).innerHTML=extraText(it,l);mark(el,l);
   notices()
 }
 function recvInput(el){
@@ -673,14 +744,16 @@ function recvInput(el){
   $('.note',li).innerHTML=recNote(rec.lines[+i],rec.received[i]);$('.rsum',el.closest('.sup')).innerHTML=recSum(rec)
 }
 var origs={};
+view.addEventListener('keydown',catchUp);
+view.addEventListener('beforeinput',catchUp);
+view.addEventListener('focusout',function(e){if(e.target.dataset.hand)settle(e.target)});
 view.addEventListener('focusin',function(e){var el=e.target;if(el.dataset.recv||el.dataset.hand||el.dataset.count)engaged=true;if(el.dataset.recv){S=load();var rec=byId(S.sent,el.dataset.recv);origs[el.id]=rec?rec.received[el.dataset.i]:undefined}});
 view.addEventListener('change',function(e){
   var el=e.target;
   if(el.id==='busy'){change(function(st){st.busy=el.checked;st.pristine=false});render();say(el.checked?'Busy week pars on.':'Busy week pars off.')}
   else if(el.dataset.hand){
     /* saved as you type; here the box is only tidied, without replacing any button you may be tapping */
-    var m=summary(S,byId(S.suppliers,byId(S.items,el.dataset.hand).sid),Date.now()),l=m.lines.filter(function(x){return x.id===el.dataset.hand})[0];
-    el.value=l.n===null?'':l.n;delete el.dataset.typing
+    settle(el,document.activeElement===el)
   }else if(el.dataset.recv){
     var rec=byId(S.sent,el.dataset.recv),g=rec&&rec.received[el.dataset.i];el.value=g===undefined?'':g;delete el.dataset.typing
   }else if(el.id==='file'){

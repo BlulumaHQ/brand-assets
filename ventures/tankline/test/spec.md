@@ -37,23 +37,39 @@ Stops are numbered 1.. (refill rows are not numbered). C = tank, R = reserve, st
   (listed as a needed refill if level < C). Later numbers assume the extra water came from somewhere else and you
   leave that stop with exactly the reserve.
 
+### Order of events (what "water now" means)
+- What already happened is counted first, then what is still to do; each group keeps list order.
+  Happened = every Done stop, and every refill whose next stop down the list is Done (it is the refill "before" that stop,
+  even if a not-done stop sits above it). Every other row, including a refill at the end of the list, is still to do.
+- So water now = start - done use + happened refills (fill up / add, capped at C, floored at 0, in list order).
+  Refill rows that happened say "Counted as done". If a not-done stop sits above a done one, the answer says done stops
+  are counted first.
+
+### Gaps
+- A not-done stop whose level is unknown (own amount missing, or an amount missing before it) is never called enough:
+  the answer names the missing amounts and the stops it can't tell about, and says "Can't tell yet" if nothing else is needed.
+  A too-big stop among them is still named (that needs no level).
+- "Water lasts through stop k" names only a not-done stop. After a gap before the first needed refill it says
+  "Counting from the fill-up after stop b".
+
 ## 4. How much to add (the definition)
 The app plans the fewest refills, each as late as possible. Each amount is the LEAST that reaches the next needed
 refill (or the end of the day), and it assumes the needed refills above it added only their least amount, not a full tank.
 The headline says "add at least X to get through stop m" (m = last stop that refill covers) and, when m is later,
 "stop n alone needs at least reserve + its use - level". At a short stop i: take the furthest row m such that rows i..m can be done from one refill not above C (refill rows the
-user already placed count). target = smallest level that does rows i..m keeping the reserve at every NOT-DONE stop (a done row only uses
-water; it has no reserve rule); add = target - level.
+user already placed count). target = smallest level that does rows i..m keeping the reserve at every stop (only still-to-do rows are here);
+add = target - level. A later too-big stop ends the range: it is never "got through", so nothing is added earlier for it
+(it gets its own "fill up first").
 If the range was cut off by an unknown row, the amount is marked "only counts up to the unknown row".
 
 A row with a needed refill shows its levels as "With that refill: ...". With 2+ amounts the screen says they build on each other.
 
 ## 5. Headline (first match)
 1 setup missing or a refused box. 2 no stops that day. 3 every stop done: "All stops done" + water left (or unknown).
-4 first needed refill / too-big stop, in route order: "Refill before stop n" (or "Stop n does not fit in one tank"),
-  with the least amount and the later ones listed; "water lasts through stop n-1" (none if n = 1).
-  If there is also an unknown not-done stop, it is added as a warning; never says "enough".
-5 any unknown not-done stop, or level unknown at the end: "Can't tell yet".
+4 first needed refill / too-big stop among still-to-do rows: "Refill before stop n" (or "Stop n does not fit in one tank"),
+  with the least amount and the later ones listed; "water lasts through stop k" (k = last not-done stop before it; none:
+  "not enough for the first stop" / "for stop n"). Gaps are listed as in section 3.
+5 any not-done stop that can't be judged, or level unknown at the end: "Can't tell yet".
 6 else "Enough water for all N stops" + left at the end and the reserve.
 
 ## 6. Days

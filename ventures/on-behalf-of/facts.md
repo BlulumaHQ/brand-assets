@@ -46,7 +46,7 @@
 - 帳戶清單：公司名、類別（bank, utility, phone, subscription, insurance, government, email/social, other）、帳號末 4 碼、電話、是否還在扣款、金額、每月或每年、狀態、備註。
 - 每通電話紀錄：日期時間（空白＝現在，可補登）、跟誰講、案號、對方說了什麼、要的文件（四種勾選＋自訂）、已送出的文件、下一步是誰的事、追蹤日期。
 - 主畫面排序：逾期最久的先；再來今天到期；再來還沒開始且每月扣款的（金額大的先，沒填當 $0 並寫明）；再來其他沒開始的；最後是等我們回覆但沒填追蹤日的；同分按加入順序。每張卡寫出排序原因，清單下方有 "How the order works" 可展開。沒開始但追蹤日在未來的列在 Call later。
-- 記「沒接通」（No change、不填日期）保留原追蹤日和上次講到話的人，另寫 "Tried <日期>, no answer"。
+- 「沒接通」是獨立的 No answer 選項，只有選它才算沒接：不填日期就保留原追蹤日、上次講到話的人和狀態，另寫 "Tried <日期>, no answer"。No change 加任何內容算一通有講到話的通話。
 - 已關閉的帳戶補紀錄不會重開；要重開得先看說明並勾選確認。
 - 刪帳戶前先確認，寫明會刪幾筆紀錄。
 - 週末到期的追蹤標 "falls on a weekend"，一鍵移到週一。不處理國定假日。
@@ -99,7 +99,7 @@
 4. How do I share it with my brother or sister? Print the summary, or export CSV or a backup file.
 5. How does it decide who to call next? Oldest overdue follow-up first, then today's, then unstarted accounts still charging monthly (largest first), then other unstarted accounts, then accounts waiting on you with no follow-up date.
 
-以上 app 行為出處：我們自己的產品測試（/home/claude/factory/280/test/）。沒有客人、使用數據或評價，不要寫。
+以上 app 行為出處：我們自己的產品測試（/home/claude/factory/280/test/；No answer 相關為 ventures/on-behalf-of/test/）。沒有客人、使用數據或評價，不要寫。
 
 ## 出處核對 2026-12-29
 - 核對：掛網址的事實 18 條（以一行或一列計；用 WebFetch 讀原頁，工具回的是網頁摘要與短引文，部分是快取副本）。

@@ -1,0 +1,48 @@
+# Halfway Round: rules (written before the code)
+
+## Units and input
+- Every length is stored as an integer count of u = 0.0001 mm. 1 in = 254000 u, 1/16 in = 15875 u. Parse: round half up.
+- Switching in/mm only changes what is shown; the stored integer is never rewritten from shown text. A field is parsed only when the user edits it.
+- Accepted: inch mode "9", "9.4375", ".5", "7/16", "9 7/16", "9-7/16"; mm mode plain decimals only. Fraction part: numerator < denominator when a whole number precedes it; denominator 1..64.
+- Empty = "not filled" (never 0). Negative, text, comma, over 100 in (2540 mm) = error next to the field. 0 is allowed only for top, bottom, overlap, margin, space.
+
+## Jar
+- mode "c": around = C. mode "d": C = pi * d. r = C / 2pi. C must be 0.5..60 in.
+- height = straight part (>0, <=40 in). top, bottom >= 0. H = height - top - bottom; H <= 0 is an error.
+- full: W = C + overlap, 0 <= overlap <= C/2. gap: W = C - gap, 0 < gap < C. front: W = arc, 0 < arc <= C.
+- One shape only: straight sides. Not for tapered or curved jars (measure around at top and bottom of the label area; more than 1/16 in or 2 mm apart = does not fit).
+
+## Shown sizes
+- Height ALWAYS rounds down (to 1/16 in, to 0.001 in, to 0.1 mm), so the cut label is never taller than the space.
+- Width rounds to the nearest, half up (same steps).
+- A height under 1/16 in shows 0 sixteenths and a message.
+
+## Front view (flat jar seen from far away, label centred on the front)
+- half angle a = (min(W, C)/2) / r. Looks wide: 2r sin(min(a, 90 deg)). Label length on the front half: min(W, C/2).
+- Easy-to-read zone = surface turned at most 45 degrees away from you: label length min(W, C/4), looks 2r sin(min(a, 45 deg)) wide. Put important words in that middle length.
+- Seam: full = centre of the back, ends overlap by `overlap` (the back centre is overlap/2 in from each end). gap = centre of the back. front = each end at W/C*180 degrees from the front.
+- Preview column at offset x from the axis shows the surface angle asin(x/r) + turn (wrapped to -180..180). A point s along the label from its middle appears at x = r sin(s/r). Where ends overlap, the right end lies on top.
+
+## Sheet
+- Letter 215.9 x 279.4 mm, A4 210 x 297 mm. Same margin all sides, one gap between labels.
+- count(w,h) = floor((PW-2m+gap)/(w+gap)) * floor((PH-2m+gap)/(h+gap)), 0 for a direction that does not fit. Tolerance 0.001 u.
+- Upright = width across the page; sideways = turned 90 degrees. Take the larger; equal = upright. Uses the unrounded size.
+
+## Image
+- PNG/JPG: stretch = ((iw/ih) / (W/H) - 1) * 100 percent; |stretch| <= 2 = "shape matches".
+- dpi = floor(min(iw / (W in inches), ih / (H in inches))). >=300 sharp, 200..299 may look a little soft, <200 likely blurry.
+- SVG: shape checked from viewBox (or width/height); no dpi (vector; pictures inside it are not checked). Loaded only through <img>.
+- The preview and test strip stretch the image to the label size.
+
+## Test strip
+- Printed at true size in mm. Page margin = max(sheet margin, 5 mm). Usable length L = page width - 2*margin. J = 10 mm join.
+- W <= L: 1 part. Else parts = ceil((W-J)/(L-J)); part k (from 0) covers k(L-J) .. min(W, k(L-J)+L). Parts after the first have a dashed join line at J: lay the previous part's end on it.
+- H > page height - 2*margin - 45 mm (room for the rulers and notes): no strip, say why.
+- A 1 in and a 50 mm check bar print on the first page.
+
+## Saving
+- Keys halfway-round.v1 (settings, jars) and halfway-round.img.<jar id>. Image too big: say so, settings still save.
+- Damaged save: never overwritten until the user chooses "Start fresh"; it can be downloaded.
+- rev counter; a tab with an older rev reloads instead of saving. Undo keeps 40 steps; typing in one field until you leave it is one step. Pictures of deleted jars are removed at the next load.
+- Add, delete, clear sample, import-replace: the same button is ignored for 1200 ms after use (and Replace for 1200 ms after it appears).
+- This app has no dates in any rule.

@@ -234,7 +234,7 @@ function evaluate(data,today,nowM,secs,W){
  }
  return {options:options,spans:spans,unknown:unknown,clashes:clashes,closed:closed,board:board,nowQ:nowQ};
 }
-function samples(setup,today){
+function samples(setup,today,nowM){
  var C=cal(setup),w=[],d=today;
  for(var i=0;i<800&&w.length<3;i++,d++)if(C(d).length)w.push(d);
  if(w.length<3||!setup.bays.length)return [];
@@ -243,7 +243,7 @@ function samples(setup,today){
  var two=setup.bays.length>1;
  function job(id,bay,car,cust,mins,n,status,extra){var j={id:id,bay:bay,car:car,customer:cust,minutes:mins,date:ds(n),time:open(n),status:status,onLift:false,partsDate:'',sample:true};for(var k in extra)j[k]=extra[k];return j;}
  return [
-  job('s1',setup.bays[0].id,'Sample: blue Civic','Dana',total+120,w[0],w[0]===today?'progress':'booked'),
+  job('s1',setup.bays[0].id,'Sample: blue Civic','Dana',total+120,w[0],w[0]===today&&nowM>=C(w[0])[0][0]?'progress':'booked'),
   job('s2',setup.bays[two?1:0].id,'Sample: white F-150','Lee',120,w[0],'parts',{date:ds(today-1),onLift:two,partsDate:ds(today+3)}),
   job('s3',setup.bays[0].id,'Sample: grey RAV4','',180,w[2],'booked')
  ];
@@ -337,7 +337,7 @@ function replaceBroken(next){
   D=next;baseRaw=out;broken=null;dirty=false;saveErr='';undo=[];return true;
  }catch(e){return false;}
 }
-function sampleJobs(){return D.sample?E.samples(D,now().day).filter(function(j){return D.hidden.indexOf(j.id)<0;}):[];}
+function sampleJobs(){return D.sample?E.samples(D,now().day,now().m).filter(function(j){return D.hidden.indexOf(j.id)<0;}):[];}
 var pending=null;
 function closeGate(){pending=null;var g=$('gate');if(g)g.remove();}
 function askStart(anchor,run){
@@ -353,12 +353,13 @@ function commit(label,fn,gate,confirmed){
  var before=copy(D),err=fn(D);
  var same=!err&&JSON.stringify(D)===JSON.stringify(before);
  if(err||same){D=before;if(changed)renderAll();if(!err&&gate&&gate.done)gate.done(true);return err||'';}
+ /* before is the undo snapshot: D must never be that same object */
  if(gate&&!confirmed&&before.sample){
-  D=before;
+  var after=D;D=before;
   if(sampleJobs().length){askStart(gate.at,function(){var e=commit(label,fn,gate,true);if(e)$('undoMsg').textContent=e;});if(changed)renderAll();return null;}
-  fn(D);
+  D=after;
  }
- if(gate){D.sample=false;D.hidden=[];}
+ if(gate||D.jobs.length){D.sample=false;D.hidden=[];}
  undo.push(before);if(undo.length>50)undo.shift();
  var ok=save();
  $('undoMsg').textContent=ok?label:label+' On screen only, NOT saved.';$('booked').innerHTML='';
@@ -375,7 +376,7 @@ function recheck(){
 
 /* ---------- time and view helpers ---------- */
 function now(){var t=new Date();var p=E.p2;return {day:E.dn(t.getFullYear()+'-'+p(t.getMonth()+1)+'-'+p(t.getDate())),m:t.getHours()*60+t.getMinutes(),secs:t.getSeconds()>0||t.getMilliseconds()>0};}
-function allJobs(d,day){return (d.sample?E.samples(d,day).filter(function(j){return d.hidden.indexOf(j.id)<0;}):[]).concat(d.jobs);}
+function allJobs(d,day){return (d.sample?E.samples(d,day,now().m).filter(function(j){return d.hidden.indexOf(j.id)<0;}):[]).concat(d.jobs);}
 function run(W){var n=now();if(n.day===null)return null;var jobs=allJobs(D,n.day);var r=E.evaluate({bays:D.bays,week:D.week,lunch:D.lunch,holidays:D.holidays,jobs:jobs},n.day,n.m,n.secs,W);r.jobs=jobs;r.today=n.day;return r;}
 function clock(m){var h=Math.floor(m/60),x=m%60;return ((h+11)%12+1)+':'+E.p2(x)+(h<12||h===24?' am':' pm');}
 function dayName(d,today){var t=new Date(d*864e5),s=DN[t.getUTCDay()].slice(0,3)+' '+MO[t.getUTCMonth()]+' '+t.getUTCDate();if(t.getUTCFullYear()!==new Date(today*864e5).getUTCFullYear())s+=', '+t.getUTCFullYear();if(d===today)s='Today, '+s;else if(d===today+1)s='Tomorrow, '+s;return s;}
@@ -505,7 +506,8 @@ function saveJob(){
  var err=commit(id?'Job saved.':'Job added.',function(d){
   if(!d.bays.some(function(b){return b.id===$('ebay').value;}))return 'That bay is gone. Cancel and open the job again.';
   var j={id:id||uid('j'),bay:$('ebay').value,car:car,customer:cust,minutes:q.min,date:date,time:time,status:st,onLift:st==='parts'&&lift,partsDate:st==='parts'?pd:''};
-  if(id){var old=findJob(d,id);if(!old||JSON.stringify(old)!==base)return 'This job changed somewhere else or the day rolled over. Cancel and open it again.';
+  if(id){var old=findJob(d,id);if(old&&old.sample)old.status=JSON.parse(base).status;
+   if(!old||JSON.stringify(old)!==base)return 'This job changed somewhere else or the day rolled over. Cancel and open it again.';
    if(old.sample){d.hidden.push(id);j.id=uid('j');d.jobs.push(j);}else d.jobs[d.jobs.map(function(x){return x.id;}).indexOf(id)]=j;}
   else d.jobs.push(j);
  },{at:$('edit'),done:function(){closeEditor();}});
@@ -576,7 +578,7 @@ var A={
   if(!pendingImport)return;var next=pendingImport;pendingImport=null;$('imp').innerHTML='';closeEditor();closeGate();sync();
   var before=copy(D),ok;
   if(broken!==null)ok=replaceBroken(copy(next));
-  else{var was=dirty;D=copy(next);ok=save();if(ok)undo.push(before);else{D=before;dirty=was;}}
+  else{var was=dirty,same=JSON.stringify(clean(D))===JSON.stringify(next);D=copy(next);ok=save();if(!ok){D=before;dirty=was;}else if(!same){undo.push(before);if(undo.length>50)undo.shift();}}
   if(ok){setupDirty=false;$('undoMsg').textContent='Backup restored.';}
   renderAll();
   $('imp').innerHTML=ok?'<p role="status">Restored and saved.'+(undo.length?' Press Undo to go back.':' The damaged data was kept separately.')+' '+esc(recheck())+'</p>':'<p class="err" role="alert">Not restored: this browser would not write it, so nothing was changed. Free up space or allow storage, then choose the file again.</p>';
@@ -634,7 +636,17 @@ $('file').addEventListener('change',function(){
 function external(){if(sync()){$('undoMsg').textContent='Updated from another tab.';renderAll();}}
 window.addEventListener('storage',function(e){if(e.key===KEY||e.key===null)external();});
 var lastDay=null;
-function tick(){var d=now().day;if(lastDay!==null&&d!==lastDay){$('booked').innerHTML='';$('undoMsg').textContent='';}lastDay=d;var r=run();if(r&&r.nowQ+'/'+r.today+'/'+JSON.stringify(r.spans)!==lastSig){renderLive();renderHols();}}
+/* redraw because time passed: nothing the user opened may close */
+function redraw(){
+ var asks={},fresh=$('freshAsk')?$('freshAsk').innerHTML:'',el=document.activeElement,sel='';
+ document.querySelectorAll('#jobs [data-job]').forEach(function(c){var h=c.querySelector('.ask').innerHTML;if(h)asks[c.dataset.job]=h;});
+ if(el&&el.dataset&&el.dataset.a){sel='button[data-a="'+el.dataset.a+'"]';['id','d','bay','s'].forEach(function(k){if(el.dataset[k])sel+='[data-'+k+'="'+el.dataset[k]+'"]';});}
+ renderLive();renderHols();
+ document.querySelectorAll('#jobs [data-job]').forEach(function(c){if(asks[c.dataset.job])c.querySelector('.ask').innerHTML=asks[c.dataset.job];});
+ if(fresh&&$('freshAsk'))$('freshAsk').innerHTML=fresh;
+ if(sel&&!document.contains(el)){var n=document.querySelector(sel);if(n)n.focus({preventScroll:true});}
+}
+function tick(){var d=now().day;if(lastDay!==null&&d!==lastDay){$('booked').innerHTML='';$('undoMsg').textContent='';}lastDay=d;var r=run();if(r&&r.nowQ+'/'+r.today+'/'+JSON.stringify(r.spans)!==lastSig)redraw();}
 setInterval(tick,5000);document.addEventListener('visibilitychange',tick);
 load();renderAll();lastDay=now().day;
 })();

@@ -59,3 +59,11 @@ Only the tick date and export date: local calendar date YYYY-MM-DD from getFullY
 - A pasted token is also split before a second http(s):// that follows 、 。 ， ； | ） 」 】.
 - Saved data is cleaned again on load. Before the PDF is built every address is cleaned and classified once more.
 - Ticks in an imported file never count: they are stored with sig "" and shown as "Checked on another device on <date>".
+
+## Added after review round 2
+- unwrap: decode %XX, %uXXXX and the HTML entities &#n; &#xh; &amp; &nbsp; &sol; &colon; &period; &quest; &num; until no change. Used by the URL edit rule (1a) and the text rule.
+- Text rule (every typed field printed in the PDF: shop, product, steps, contact, link name, link note): edit link if any whitespace-separated word passes rule 1a, or, after removing all whitespace and format characters (plain and NFKC), "canva.com/design/" is followed by at most two segments (id, token) and then a segment starting "edit". Any hit blocks the PDF and names the field. Checked again when the PDF is made.
+- A pasted line that reads as an edit link only when spaces are removed ("/ed it") becomes one edit-link entry. A paste that reads as one only across lines is refused.
+- Cleaning also removes trailing &nbsp; (and &#160;), non-ASCII text glued after /view, after utm_source=<known value> or after a canva.link code, and a last "&<non-ASCII>" after mode=preview.
+- Verdict change: non-ASCII left in a Canva design path or short link, or anywhere after the host of a view-only / cannot-tell canva.com link -> broken. (A template link may keep non-ASCII in an extra query value; canva.site is exempt.)
+- "I checked it" counts only if the verdict shown on the card still matches the saved address; if the address was just changed the click saves it, updates the verdict and records nothing. "Open link" opens the address currently in the box.

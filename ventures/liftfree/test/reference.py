@@ -122,21 +122,41 @@ def rnd(r):
         d['jobs'].append(j)
     return d,base,nowm,r.random()<.5,r.choice([None,15,60,120,480,540,1200,3000,12000,15*r.randint(1,100)])
 
+def samples(setup,today,nowm):
+    R=Ref(setup); w=[]; d=today
+    while len(w)<3 and d<today+800:
+        if R.slots(d): w.append(d)
+        d+=1
+    if len(w)<3: return []
+    hm=lambda n:'%02d:%02d'%divmod(R.slots(n)[0]*15,60)
+    two=len(setup['bays'])>1; b0=setup['bays'][0]['id']
+    def job(i,bay,car,cust,mins,n,status,**x):
+        return dict(dict(id=i,bay=bay,car=car,customer=cust,minutes=mins,date=iso(n),time=hm(n),status=status,onLift=False,partsDate='',sample=True),**x)
+    opened=w[0]==today and nowm>=R.slots(today)[0]*15
+    return [job('s1',b0,'Sample: blue Civic','Dana',len(R.slots(w[0]))*15+120,w[0],'progress' if opened else 'booked'),
+        job('s2',setup['bays'][1 if two else 0]['id'],'Sample: white F-150','Lee',120,w[0],'parts',date=iso(today-1),onLift=two,partsDate=iso(today+3)),
+        job('s3',b0,'Sample: grey RAV4','',180,w[2],'booked')]
+
 def main():
     N=int(sys.argv[1]) if len(sys.argv)>1 else 4000
     src=(HERE.parent/'app.html').read_text()
     eng=src.split('/*ENGINE-START*/')[1].split('/*ENGINE-END*/')[0]
     r=random.Random(int(sys.argv[2]) if len(sys.argv)>2 else 7)
     cases=[rnd(r) for _ in range(N)]
+    # sample jobs: every case, at its own minute, midnight and either side of that day's opening
+    sc=[]
+    for d,base,nowm,*_ in cases:
+        R=Ref(d); o=R.slots(base)[0]*15 if R.slots(base) else 480
+        sc.append([d,base,r.choice([nowm,0,max(0,o-1),o,min(1439,o+1),1439])])
     js=eng+'''
 const cs=JSON.parse(require('fs').readFileSync(0,'utf8'));
-process.stdout.write(JSON.stringify(cs.map(c=>{const o=E.evaluate(c[0],c[1],c[2],c[3],c[4]);
+process.stdout.write(JSON.stringify([cs.cases.map(c=>{const o=E.evaluate(c[0],c[1],c[2],c[3],c[4]);
  const spans={};for(const k in o.spans){const p=o.spans[k];spans[k]={a:p.a,b:p.b,why:p.why}}
  for(const k in o.clashes)o.clashes[k].sort();
  o.board.forEach(row=>row.cells.forEach(c=>c.jobs.sort()));
- return {options:o.options.map(x=>({bay:x.bay,s:x.s,e:x.e})),spans,clashes:o.clashes,closed:o.closed,unknown:o.unknown,board:o.board,nowQ:o.nowQ}})));'''
+ return {options:o.options.map(x=>({bay:x.bay,s:x.s,e:x.e})),spans,clashes:o.clashes,closed:o.closed,unknown:o.unknown,board:o.board,nowQ:o.nowQ}}),cs.samples.map(c=>E.samples(c[0],c[1],c[2]))]));'''
     f=pathlib.Path('/home/claude/work/liftfree/eng.js'); f.parent.mkdir(parents=True,exist_ok=True); f.write_text(js)
-    got=json.loads(subprocess.run(['node',str(f)],input=json.dumps(cases),capture_output=True,text=True,check=True).stdout)
+    got,gots=json.loads(subprocess.run(['node',str(f)],input=json.dumps(dict(cases=cases,samples=sc)),capture_output=True,text=True,check=True).stdout)
     bad=0; stats=dict(options=0,unknown=0,clash=0,free=0)
     for i,(c,g) in enumerate(zip(cases,got)):
         e=evaluate(*c)
@@ -146,6 +166,9 @@ process.stdout.write(JSON.stringify(cs.map(c=>{const o=E.evaluate(c[0],c[1],c[2]
                 bad+=1
                 if bad<=3: print('case',i,k,'ref',str(e[k])[:600],'\napp',str(g[k])[:600],'\ninput',json.dumps(c))
                 break
+    sbad=sum(samples(*c)!=g for c,g in zip(sc,gots))
+    print(f"sample jobs: {len(sc)} cases, {sbad} mismatches, {sum(bool(g) and g[0]['status']=='progress' for g in gots)} in progress")
+    bad+=sbad
     print(f'{N} cases, {bad} mismatches; compared values: {stats}')
     sys.exit(1 if bad else 0)
 main()

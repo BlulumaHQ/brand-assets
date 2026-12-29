@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regressions from acceptance round 1. Run: python3 test/regress_test.py"""
+"""Regressions from acceptance rounds 1 and 2. Run: python3 test/regress_test.py"""
 import pathlib
 src=(pathlib.Path(__file__).parent/'browser_test.py').read_text()
 exec(src.split('with sync_playwright() as pw:')[0])
@@ -66,9 +66,40 @@ def focus(b):
 def badtime(b):
     c,p=tank(b,uses=['15']); p.locator('#route summary').click(); el=p.locator('#route [data-t=time]'); el.fill('09:30'); el.focus(); p.keyboard.press('Backspace')
     ok(data(p)['items'][0]['time']=='09:30','half typed time does not wipe the saved time'); c.close()
+def refill(p,amt=None):
+    gap(p); press(p,'[data-act=addfill]')
+    if amt is not None: p.locator('#route [data-s=full]').last.select_option('0'); p.locator('#route [data-f=amt]').last.fill(amt); p.locator('h1').click()
+def plain(b,start,seq,cap='100',res='10'):
+    """seq: ('s',use or None,done) stops, ('f',amount or None=fill up) refills"""
+    c,p=tank(b,cap,res,start); n=0
+    for x in seq:
+        if x[0]=='f': refill(p,x[1]); continue
+        add_type(p,f'T{n}',x[1]); add_stop(p,f'S{n+1}',f'T{n}'); n+=1
+        if x[2]: gap(p); p.locator('[data-act=done]').last.click()
+    p.locator('h1').click(); return c,p
+ans=lambda p:p.inner_text('#answer')
+def donefirst(b):
+    c,p=plain(b,'50',[('s','30',False),('s','30',True)])
+    ok(head(p)=='Refill before stop 1: add at least 20.0 gal to get through stop 1','r2-1 done stop used first: '+head(p))
+    ok('Arrive 50.0 gal, leave 20.0 gal' in p.inner_text('#route') and 'Done stops are counted first' in ans(p),'r2-1 rows say the same')
+    gap(p); press(p,'[data-act=putfill]'); ok(head(p)=='Enough water for all 2 stops' and 'About 10.0 gal' in ans(p),'r2-1 put refill is still to do: '+ans(p)); c.close()
+    c,p=plain(b,'50',[('s','30',True),('f','40'),('s','30',True),('s','40',False)])
+    ok(head(p).startswith('Refill before stop 3: add at least 20.0') and 'Counted as done' in p.inner_text('#route'),'r2-1 refill between done stops happened: '+head(p)); c.close()
+def bigstop(b):
+    for seq,start,want in (([('s','30',False),('f','40'),('s','95',False)],'10','30.0'),([('s','22',False),('f','30'),('s','95',False)],'10','22.0'),([('s','23.7',False),('f','40'),('s','95',False)],'10','23.7'),([('s','30',False),('f',None),('s','95',False)],'10','30.0')):
+        c,p=plain(b,start,seq)
+        ok(head(p)==f'Refill before stop 1: add at least {want} gal to get through stop 1',f'r2-2 {seq} -> {head(p)}')
+        gap(p); press(p,'[data-act=putfill]'); ok(p.input_value('#route [data-f=amt] >> nth=0')==want.replace('.0',''),'r2-2 one tap puts the least'); c.close()
+def missing(b):
+    c,p=plain(b,'100',[('s',None,False),('f',None),('s','50',False),('s','50',False)])
+    t=ans(p); ok("can't be told if the water is enough for stop 1." in t and 'Counting from the fill-up after stop 1, water lasts through stop 2.' in t and 'As planned, water lasts' not in t,'r2-3 '+t); c.close()
+    c,p=plain(b,'100',[('f',''),('s','20',False),('f',None),('s','20',False)])
+    ok(head(p)=="Can't tell yet" and 'enough for stop 1.' in ans(p),'r2-3 stop after an empty refill was never checked: '+ans(p)); c.close()
+    c,p=plain(b,'100',[('s',None,True),('s','95',False),('f',None),('s','20',False)])
+    ok(head(p)=="Can't tell yet" and "Stop 2 won't fit in one tank" in ans(p),'r2-3 too big is known even with level unknown: '+ans(p)); c.close()
 with sync_playwright() as pw:
     b=pw.chromium.launch(executable_path='/usr/bin/google-chrome' if os.path.exists('/usr/bin/google-chrome') else None,args=['--no-sandbox'])
-    for f in (prefix,green,fillbtn,through,times,clearown,midnight,focus,badtime): run(f.__name__,f,b)
+    for f in (prefix,green,fillbtn,through,times,clearown,midnight,focus,badtime,donefirst,bigstop,missing): run(f.__name__,f,b)
     b.close()
 ok(not errors,'no console errors '+str(errors[:3]))
 print(f'{passed} passed, {len(failed)} failed'); raise SystemExit(1 if failed else 0)

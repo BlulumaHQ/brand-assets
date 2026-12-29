@@ -1,0 +1,215 @@
+"""Independent reference (lxml, Decimal, flattened leaf sets) vs the engine inside app.html run in Chromium.
+Usage: python3 test/reference.py [pairs=3000] [seed]"""
+import sys, re, random, json, pathlib
+from decimal import Decimal
+from lxml import etree
+from playwright.sync_api import sync_playwright
+assert etree.LXML_VERSION[:3] == (6, 1, 3), etree.LXML_VERSION
+HERE = pathlib.Path(__file__).resolve().parent.parent
+R = 'http://www.w3.org/1999/02/22-rdf-syntax-ns#'; C = 'http://ns.adobe.com/camera-raw-settings/1.0/'
+XM = 'http://ns.adobe.com/xap/1.0/'; PSN = 'http://ns.adobe.com/photoshop/1.0/'; XL = 'http://www.w3.org/XML/1998/namespace'
+IGNORE = {'{%s}%s' % (C, n) for n in 'Name ShortName SortName Group UUID Cluster Description Copyright ContactInfo'.split()} | {'{%s}%s' % (XM, n) for n in ('CreateDate', 'ModifyDate', 'MetadataDate')} | {'{%s}DateCreated' % PSN}
+DEC = re.compile(r'[+-]?(?:\d+(?:\.\d*)?|\.\d+)', re.A)
+def short(t): return t[len(C) + 2:] if t.startswith('{' + C + '}') else t
+def cn(s):
+    s = s.strip(' \t\r\n')
+    if DEC.fullmatch(s):
+        d = Decimal(s); t = format(d, 'f')
+        if '.' in t: t = t.rstrip('0').rstrip('.')
+        return '0' if d == 0 else t
+    if s.lower() in ('true', 'false'): return s.lower().title()
+    p = s.split(',')
+    if len(p) == 2 and all(DEC.fullmatch(x.strip(' \t\r\n')) for x in p): return cn(p[0]) + ', ' + cn(p[1])
+    return s
+def attrs(e): return [(k, v) for k, v in e.attrib.items() if not k.startswith('{%s}' % R) and not k.startswith('{%s}' % XL) and k != 'about']
+def leaves(e, path, out):
+    """Add (path, canonical, raw) for every leaf below a property element."""
+    kids = [k for k in e if isinstance(k.tag, str)]
+    if len(kids) == 1 and kids[0].tag in ('{%s}Seq' % R, '{%s}Bag' % R):
+        out.append((path + ('#' + kids[0].tag[-3:],), str(len(kids[0])), ''))
+        for i, li in enumerate(kids[0]): leaves(li, path + (i,), out)
+        return
+    if len(kids) == 1 and kids[0].tag == '{%s}Alt' % R:
+        out.append((path + ('#Alt',), '', ''))
+        for li in kids[0]: leaves(li, path + ('@' + li.get('{%s}lang' % XL, '').lower(),), out)
+        return
+    holders = [e]
+    if len(kids) == 1 and kids[0].tag == '{%s}Description' % R: holders.append(kids[0]); kids = [k for k in kids[0]]
+    elif len(holders) == 1 and not kids and not attrs(e) and e.get('{%s}parseType' % R) != 'Resource':
+        raw = (e.text or '').strip(' \t\r\n'); out.append((path + ('=',), cn(raw), raw)); return
+    out.append((path + ('#obj',), '', ''))
+    for h in holders:
+        for k, v in attrs(h): out.append((path + (short(k), '='), cn(v), v.strip(' \t\r\n')))
+    for k in kids: leaves(k, path + (short(k.tag),), out)
+def parse(xml):
+    root = etree.fromstring(xml.encode(), etree.XMLParser(resolve_entities=False, no_network=True, remove_comments=True))
+    s = {}
+    for d in root.iter('{%s}Description' % R):
+        if d.getparent().tag != '{%s}RDF' % R: continue
+        for k, v in attrs(d): s[k] = [((('=',)), cn(v), v.strip(' \t\r\n'))]
+        for k in d:
+            out = []; leaves(k, (), out); s[k.tag] = out
+    return {short(k): v for k, v in s.items() if k not in IGNORE}
+def canon(v): return frozenset((p, c) for p, c, _ in v)
+def diff(a, b): return sorted(k for k in set(a) | set(b) if k not in a or k not in b or canon(a[k]) != canon(b[k]))
+def number(v):
+    if v and len(v) == 1 and v[0][0] == ('=',) and DEC.fullmatch(v[0][1]): return Decimal(v[0][1])
+def delta(a, b):
+    x, y = number(a), number(b)
+    if x is None or y is None: return None
+    d = y - x
+    if d == 0: return '0'
+    return ('+' if d > 0 else '') + cn(format(d, 'f'))
+GROUPS = {
+ 'Exposure': 'Exposure Exposure2012 AutoExposure',
+ 'White balance': 'WhiteBalance Temperature Tint IncrementalTemperature IncrementalTint AutoWhiteBalance',
+ 'Tone': 'Contrast Contrast2012 Highlights2012 Shadows Shadows2012 Whites2012 Blacks2012 Brightness HighlightRecovery FillLight AutoTone AutoContrast AutoBrightness AutoShadows',
+ 'Presence and color': 'Texture Clarity Clarity2012 Dehaze Vibrance Saturation',
+ 'Tone curve': 'ToneCurve* Parametric* CurveRefineSaturation',
+ 'Color mixer and black & white': 'HueAdjustment* SaturationAdjustment* LuminanceAdjustment* GrayMixer* PointColors ConvertToGrayscale',
+ 'Color grading': 'ColorGrade* SplitToning*',
+ 'Detail': 'Sharpness Sharpen* LuminanceSmoothing LuminanceNoiseReduction* ColorNoiseReduction*',
+ 'Lens corrections': 'LensProfile* LensManual* AutoLateralCA Defringe* VignetteAmount VignetteMidpoint',
+ 'Transform': 'Perspective* Upright*', 'Crop': 'Crop* HasCrop', 'Effects': 'Grain* PostCropVignette*',
+ 'Calibration': 'ShadowTint RedHue RedSaturation GreenHue GreenSaturation BlueHue BlueSaturation',
+ 'Masks and local edits': 'MaskGroupBasedCorrections GradientBasedCorrections CircularGradientBasedCorrections PaintBasedCorrections RetouchAreas RetouchInfo RedEyeInfo',
+ 'Profile and look': 'CameraProfile CameraProfileDigest Look ProcessVersion',
+ 'File info (not a photo slider)': 'PresetType Version HasSettings Supports* Requires* CameraModelRestriction'}
+def touches(p):
+    cats, other = {}, []
+    for k in sorted(p):
+        for g, words in GROUPS.items():
+            if any(k.startswith(w[:-1]) if w.endswith('*') else k == w for w in words.split()): cats.setdefault(g, []).append(k); break
+        else: other.append(k)
+    on = lambda k: k in p and p[k][0][1] == 'True' and len(p[k]) == 1
+    return dict(cats=cats, other=other, exp=bool({'Exposure', 'Exposure2012'} & set(p)) or on('AutoTone') or on('AutoExposure'),
+                wb=bool({'WhiteBalance', 'Temperature', 'Tint', 'IncrementalTemperature', 'IncrementalTint'} & set(p)) or on('AutoWhiteBalance'))
+# ---------- generator ----------
+NUMS = ['0', '1', '-1', '10', '-30', '0.5', '0.35', '5900', '6100', '12.25', '0.1', '100']
+KEYS = 'Exposure2012 Temperature Tint Contrast2012 Shadows2012 Highlights2012 Vibrance WhiteBalance AutoTone AutoExposure AutoWhiteBalance CropTop HasCrop LensProfileEnable GrainAmount Sharpness RedHue ProcessVersion Version SupportsAmount IncrementalTint Exposure FutureSlider99 MysteryMode ParametricDarks ColorGradeBlending HueAdjustmentRed PerspectiveScale CameraProfile'.split()
+def spell(rng, v):
+    if v in ('True', 'False'): return rng.choice([v, v.lower(), v.upper()])
+    if not DEC.fullmatch(v): return v
+    neg = v.startswith('-'); b = v.lstrip('-')
+    if rng.random() < .4: b += ('0' * rng.randint(1, 2)) if '.' in b else '.' + '0' * rng.randint(1, 2)
+    if rng.random() < .15: b = '0' + b
+    sign = '-' if neg else rng.choice(['', '', '+'])
+    if Decimal(v) == 0: sign = rng.choice(['', '+', '-'])
+    return sign + b
+def value(rng, k):
+    if k.startswith('Auto') or k.startswith('Has') or k.startswith('Supports'): return rng.choice(['True', 'False'])
+    if k in ('WhiteBalance', 'MysteryMode', 'CameraProfile'): return rng.choice(['Custom', 'As Shot', 'Adobe Color', 'x & <y>', ''])
+    return rng.choice(NUMS)
+def model(rng):
+    m = {k: value(rng, k) for k in rng.sample(KEYS, rng.randint(0, 9))}
+    if rng.random() < .5: m['ToneCurvePV2012'] = ['%s, %s' % (rng.choice(['0', '64']), rng.choice(['0', '12'])), '255, %s' % rng.choice(['250', '255'])]
+    if rng.random() < .3: m['MaskGroupBasedCorrections'] = [{'What': 'Correction', 'LocalExposure2012': rng.choice(NUMS), 'Inner': {'Amount': rng.choice(NUMS)}} for _ in range(rng.randint(0, 2))]
+    if rng.random() < .2: m['Look'] = {'Name': rng.choice(['Adobe Color', 'Modern 01']), 'Amount': rng.choice(NUMS), 'Group': {'alt': rng.choice(['Profiles', '暖色'])}}
+    return m
+def mutate(rng, m):
+    m = json.loads(json.dumps(m))
+    for _ in range(rng.choice([0, 0, 1, 1, 2, 3, 3, 4, 6])):
+        r = rng.random()
+        if r < .3 and m: del m[rng.choice(list(m))]
+        elif r < .65: k = rng.choice(KEYS); m[k] = value(rng, k)
+        elif 'ToneCurvePV2012' in m and r < .75: m['ToneCurvePV2012'] = m['ToneCurvePV2012'][::-1]
+        elif r < .85: m['MaskGroupBasedCorrections'] = [{'What': 'Correction', 'LocalExposure2012': rng.choice(NUMS)}]
+        else: m['Exposure2012'] = rng.choice(['0', '0.5'])
+    return m
+def esc(s): return s.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;').replace('"', '&quot;')
+def emit(rng, name, v):
+    """name already has its prefix; returns (attribute or None, element or None)."""
+    if isinstance(v, str):
+        t = esc(spell(rng, v))
+        if rng.random() < .5: return '%s="%s"' % (name, t), None
+        return None, '<%s>%s</%s>' % (name, t, name)
+    if isinstance(v, list):
+        items = ''
+        for x in v:
+            if isinstance(x, str): items += '<rdf:li>%s</rdf:li>' % ', '.join(spell(rng, p) for p in x.split(', '))
+            else: items += struct(rng, 'rdf:li', x)
+        return None, '<%s><rdf:Seq>%s</rdf:Seq></%s>' % (name, items, name)
+    if set(v) == {'alt'}: return None, '<%s><rdf:Alt><rdf:li xml:lang="x-default">%s</rdf:li></rdf:Alt></%s>' % (name, v['alt'], name)
+    return None, struct(rng, name, v)
+def body(rng, d):
+    a, e = [], []
+    items = list(d.items()); rng.shuffle(items)
+    for k, v in items:
+        x, y = emit(rng, 'crs:' + k, v)
+        (a if x else e).append(x or y)
+    return ' '.join(a), rng.choice(['', '\n  ']).join(e)
+def struct(rng, tag, d):
+    a, e = body(rng, d); form = rng.randrange(3)
+    if form == 0: return '<%s><rdf:Description %s>%s</rdf:Description></%s>' % (tag, a, e, tag)
+    if form == 1 and not a: return '<%s rdf:parseType="Resource">%s</%s>' % (tag, e, tag)
+    return '<%s %s>%s</%s>' % (tag, a, e, tag) if (a or e) else '<%s rdf:parseType="Resource"></%s>' % (tag, tag)
+def xml(rng, m):
+    d = dict(m); d['PresetType'] = 'Normal'
+    d['UUID'] = '%032X' % rng.getrandbits(128); d['Name'] = {'alt': rng.choice(['Warm', 'Warm FINAL', '暖 2'])}
+    if rng.random() < .5: d['Group'] = {'alt': rng.choice(['A', 'B'])}
+    a, e = body(rng, d)
+    extra = ' xmp:CreateDate="2026-0%d-01"' % rng.randint(1, 9) if rng.random() < .3 else ''
+    return '<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="%s"><rdf:Description rdf:about="" xmlns:crs="%s" xmlns:xmp="%s"%s %s>%s</rdf:Description></rdf:RDF></x:xmpmeta>' % (R, C, XM, extra, a, e)
+# ---------- run ----------
+JS = '''([xs])=>{const P=xs.map(E.parse),a=P[0],b=P[1],A=E.analyse(P),d=E.diffKeys(a,b,Infinity);
+const dl={};for(const k of d)dl[k]=E.delta(a.s[k],b.s[k]);
+return{keys:P.map(p=>Object.keys(p.s).sort()),diff:d,delta:dl,groups:A.groups,near:A.near.map(n=>[n.a,n.b,n.d]),touch:P.map(E.touches),
+show:P.map(p=>Object.fromEntries(Object.entries(p.s).filter(([k,v])=>v[0][0]==='"').map(([k,v])=>[k,v[1]])))}}'''
+def ui(br, rng, batches=60):
+    """Numbers shown on screen for random sets of files, loaded through the real page."""
+    bad = 0
+    for i in range(batches):
+        base = model(rng); xs = [xml(rng, mutate(rng, base)) for _ in range(rng.randint(2, 9))]
+        P = [parse(x) for x in xs]; groups = []
+        for j, q in enumerate(P):
+            for g in groups:
+                if not diff(P[g[0]], q): g.append(j); break
+            else: groups.append([j])
+        near = sum(1 for x in range(len(groups)) for y in range(x + 1, len(groups)) if len(diff(P[groups[x][0]], P[groups[y][0]])) <= 3)
+        T = [touches(q) for q in P]
+        pg = br.new_page(); pg.set_content('x'); pg.goto((HERE / 'app.html').as_uri())
+        pg.set_input_files('#files', [{'name': 'f%d.xmp' % j, 'mimeType': 'text/xml', 'buffer': x.encode()} for j, x in enumerate(xs)])
+        pg.wait_for_function('document.querySelectorAll("#touch .card").length==%d' % len(xs))
+        t = pg.inner_text('#summary')
+        want = ['%d presets, %d different set%s of settings.' % (len(xs), len(groups), 's' if len(groups) > 1 else ''),
+                '%d replace exposure. %d replace white balance. %d near pair%s.' % (sum(x['exp'] for x in T), sum(x['wb'] for x in T), near, '' if near == 1 else 's')]
+        dup = [g for g in groups if len(g) > 1]
+        ok = all(w in t for w in want) and pg.locator('#groups .card').count() == len(dup) and pg.locator('#near .card').count() == min(near, 100)
+        if len(dup) > 1: ok = ok and '(and %d more groups)' % (len(dup) - 1) in t
+        a, b = rng.sample(range(len(xs)), 2)
+        pg.select_option('#selA', label='f%d.xmp' % a); pg.select_option('#selB', label='f%d.xmp' % b)
+        d = diff(P[a], P[b]); c = pg.locator('#cmp').text_content()
+        ok = ok and c.startswith('%d difference%s' % (len(d), 's' if len(d) > 1 else '') if d else 'Same settings.')
+        same = len(set(P[a]) | set(P[b])) - len(d)
+        ok = ok and (('Same in both (%d)' % same) in c) == (same > 0)
+        shown = sorted(x for x in (delta(P[a].get(k), P[b].get(k)) for k in d) if x not in (None, '0'))
+        ok = ok and sorted(re.findall(r'\(([+-][0-9.]+) from A to B\)', ''.join(pg.locator('#cmp > .diff h3').all_text_contents()))) == shown
+        if not ok: bad += 1; print('UI MISMATCH', i, t, want) if bad < 3 else None
+        pg.context.close()
+    print('ui batches=%d mismatches=%d' % (batches, bad)); return bad
+def main():
+    n = int(sys.argv[1]) if len(sys.argv) > 1 else 3000
+    seed = int(sys.argv[2]) if len(sys.argv) > 2 else 20261229
+    rng = random.Random(seed)
+    engine = (HERE / 'app.html').read_text().split('/*ENGINE-START*/')[1].split('/*ENGINE-END*/')[0]
+    bad = 0; stats = {'same': 0, 'near': 0, 'far': 0}
+    with sync_playwright() as p:
+        br = p.chromium.launch(args=['--no-sandbox']); pg = br.new_page()
+        pg.set_content('<script>%s;window.E=E</script>' % engine)
+        for i in range(n):
+            m = model(rng); xs = [xml(rng, m), xml(rng, mutate(rng, m) if rng.random() < .9 else model(rng))]
+            a, b = map(parse, xs); d = diff(a, b)
+            stats['same' if not d else 'near' if len(d) <= 3 else 'far'] += 1
+            exp = dict(keys=[sorted(a), sorted(b)], diff=d, delta={k: delta(a.get(k), b.get(k)) for k in d},
+                       groups=[[0, 1]] if not d else [[0], [1]], near=[[0, 1, d]] if 0 < len(d) <= 3 else [], touch=[touches(a), touches(b)],
+                       show=[{k: v[0][2] for k, v in s.items() if v[0][0] == ('=',)} for s in (a, b)])
+            got = pg.evaluate(JS, [xs])
+            wrong = [k for k in exp if exp[k] != got[k]]
+            if wrong:
+                bad += 1
+                if bad <= 3: print('MISMATCH', i, wrong, [(exp[k], got[k]) for k in wrong][:2], xs)
+        bad += ui(br, rng)
+        br.close()
+    print('pairs=%d seed=%d mismatches=%d %s' % (n, seed, bad, stats))
+    sys.exit(1 if bad else 0)
+main()

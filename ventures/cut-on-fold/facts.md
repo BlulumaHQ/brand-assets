@@ -10,7 +10,7 @@ Before delivery, make sure no link is an edit link (a buyer could change the ori
 ## What the product does (tested in our app)
 - One product page with up to 200 links: name, address, note (such as size), needs Canva Pro yes / no / not set. Paste many links at once; words on the line become the name.
 - Reads the shape of each address: template link, edit link, view-only link, short link, cannot tell, not a Canva link (including look-alikes such as canva.com.evil.com), incomplete or cut off, repeated.
-- Edit, not-Canva and incomplete links block the PDF with no override. An edit link is still caught with text or punctuation glued to it, percent-encoded, or wrapped in a redirect address.
+- Edit, not-Canva and incomplete links block the PDF with no override. An edit link is still caught with text or punctuation glued to it, percent-encoded, or wrapped in a redirect address. The text that gets printed (shop, product, steps, contact, link names, notes) is checked too: an edit link there, even split by line breaks, blocks the PDF and names the box.
 - Ticks in an imported backup do not carry over; each must be checked again. View-only, short, cannot-tell and repeated links need a per-link "I checked it" tick, stored with the date; changing the address voids it.
 - "Template link" is given only for /design/<11>/<22>/view with mode=preview and utm_source=publishsharelink. Other shapes are "cannot tell". So some real template links will need a manual check.
 - Builds the PDF in the browser: shop name, product name, editable buyer steps, a button per template, optional contact, US Letter or A4, automatic pages, on-screen preview drawn by the same code. Shows the file size against Etsy's 20MB.

@@ -1,0 +1,48 @@
+{
+ "what_zh": "後院婚禮佈置日的倒數時間表：填典禮時間、幫手和工作，算出每件事最晚幾點開始，印出每個人的小卡",
+ "tagline": "Count back from I do.",
+ "category": "Wedding Planning Service, Event Planner, App Page",
+ "bio": "Setup-day run sheet for backyard weddings. Count back from I do and give every helper a card.",
+ "about": "Tentpeg is a setup-day run sheet for couples marrying in a backyard with friends doing the setup. Enter the ceremony time, your helpers and the jobs. It works out the latest time each job can start, flags double bookings and short-handed jobs, and makes a card for each helper. It is an early test from Bluluma Design, free to use while we test.\n\nTentpeg 是給「在自家後院結婚、靠親友幫忙佈置」的新人用的佈置日時間表。填典禮時間、幫手和工作，它會往回算出每件事最晚幾點要開始，提醒誰撞班、哪件事人手不夠，再幫每個人做一張小卡。這是 Bluluma Design 的早期測試，測試期間免費。",
+ "usernames": [
+  "tentpeg.weddings",
+  "usetentpeg",
+  "tentpegrunsheet"
+ ],
+ "avatar": "avatar.png",
+ "cover": "cover.jpg",
+ "cover_check": "cover-check.jpg",
+ "name_check": "查名日期 2026-12-29。\n查了：WebSearch「Tentpeg wedding app」「\"Tentpeg\" company OR app」「\"Tentpeg\" wedding OR events OR rentals OR planner」「Tentpeg app Google Play App Store Facebook」。\n看到最接近的：(1) TentPeg，美國北卡的設計代理商 tentpeg.org，聯絡表單列有 Apps 服務，但沒看到任何 app 產品，不是婚禮工具；(2) The Tentpeg Murderers，謀殺推理活動團體（屬活動業，不是婚禮排程）；(3) 英國 TENTPEG CONSULTANCY LIMITED；(4) Play 商店的 Tent App（名字部分相似，非婚禮排程）。沒看到同類（婚禮或佈置排程）同名產品，定案。\n公司內部：比對過 pcc_ventures.co_name 與 pcc_projects 名稱，沒有重複或相近。\n未查：App Store 與 Google Play 站內搜尋（此環境連不到）、Facebook 站內搜尋、tentpeg.com 內容、社群帳號名稱是否可註冊、商標資料庫。\n這是初步查名，不是商標律師檢索。\n對手（2026-12-29 看官網）：Timelines & Toast（timelinesandtoast.com，新人版頁面標 $40 劃掉改 $20 一次性）、EventSync（geteventsync.app，免費，加購 $49.99 起）、DayOf（dayofstudio.com，寫免費）、Text My Wedding（text-my-wedding.com，免費產生時間表，傳簡訊另收費）。抄：每人只看自己的部分、可列印分享。避開：大而全的婚禮管理。不同：只做佈置日，依工作時間與先後順序倒推最晚開工時間、抓撞班。這些頁面沒寫到倒推最晚開工，不代表一定沒有。客人抱怨：搜尋沒找到可引用的原文，未查到，所以貼文和網站沒有引用任何抱怨。\n圖片全部是真實產品截圖與圖形，沒有假 mockup。\n擬真照片待補",
+ "posts": [
+  {
+   "img": "post-1.png",
+   "text": "What time does the tent actually have to go up?\nStart from the ceremony and count backwards. In our demo day the ceremony is at 4:00, but the tent has to be up by 10:30, because tables, linens and chairs still come after it. It takes 90 minutes, so the latest start is 9:00.\nWhat time is your ceremony?\n\n帳篷到底幾點就要開始搭？\n從典禮時間往回算就知道。我們的示範婚禮是下午 4 點開始，可是帳篷 10 點半就得搭好，因為後面還要擺桌子、鋪桌巾、排椅子。搭帳篷要 90 分鐘，所以最晚 9 點一定要動工。\n你們的典禮是幾點？\n\nLink in the first comment／連結放在第一則留言\n\n#backyardwedding #diywedding #weddingsetup #weddingtimeline",
+   "first_comment": "https://ventures.designpreview.dev/tentpeg?utm_source=facebook&utm_medium=organic&utm_campaign=post-1"
+  },
+  {
+   "img": "post-2.png",
+   "text": "Some setup jobs cannot start until another one is done.\nTables wait for the tent. Linens wait for the tables. The sound check waits for the power cords. Write down what waits for what before you hand out jobs.\nWhich job at your place has to happen first?\n\n佈置的時候，有些事得等別的事做完才能動。\n桌子要等帳篷搭好，桌巾要等桌子擺好，試音要等電線拉好。分工作之前，先把誰在等誰寫下來。\n你們家第一件要做的是什麼？\n\nLink in the first comment／連結放在第一則留言\n\n#backyardwedding #diywedding #weddingplanning #weddingsetup",
+   "first_comment": "https://ventures.designpreview.dev/tentpeg?utm_source=facebook&utm_medium=organic&utm_campaign=post-2"
+  },
+  {
+   "img": "post-3.png",
+   "text": "Your friends will ask \"what time should I come?\" Send the answer the night before.\nFour things each: when to arrive, each job with its start time, who they work with, and who to ask. Pick someone who is not busy getting dressed.\nWho is that person for you?\n\n幫忙的朋友一定會問「我幾點到？」前一晚就先傳給他們。\n每個人四件事：幾點到、要做什麼跟幾點開始、跟誰一組、有問題找誰。最後那個人，不要找當天忙著換衣服的。\n你們會找誰當這個窗口？\n\nLink in the first comment／連結放在第一則留言\n\n#diywedding #backyardwedding #weddingtips #weddinghelpers",
+   "first_comment": "https://ventures.designpreview.dev/tentpeg?utm_source=facebook&utm_medium=organic&utm_campaign=post-3"
+  },
+  {
+   "img": "post-4.png",
+   "text": "Why is a wedding tool named after a tent peg?\nA peg is small, sits in the ground, and the whole tent depends on it. The start time of the first job is like that. The wedding timeline tools we looked at cover far more than setup, so we are testing one that only does setup day.\nWhat was the small thing that almost went wrong at a wedding you helped with?\n\n做婚禮工具，為什麼叫「帳篷釘」？\n釘子很小，插在地上根本沒人注意，可是整頂帳篷都靠它。第一件工作幾點開始，也是這種小事。我們看過的婚禮時間表工具，管的東西比佈置多很多，所以我們在試做一個只管佈置那天的。\n你幫忙過的婚禮，有沒有哪件小事差點出包？\n\nLink in the first comment／連結放在第一則留言\n\n#backyardwedding #diywedding #tentwedding #weddingsetup",
+   "first_comment": "https://ventures.designpreview.dev/tentpeg?utm_source=facebook&utm_medium=organic&utm_campaign=post-4"
+  },
+  {
+   "img": "post-5.png",
+   "text": "This is a made-up backyard wedding, counted backwards.\nThe tent starts at 9:00, tables at 11:15. The two highlighted jobs overlap because Priya is on both, and the run sheet says so while there is still time to move one.\nHow many people are helping you set up?\n\n這是一場虛構的後院婚禮，時間全部從典禮往回推。\n9 點搭帳篷，11 點 15 擺桌子。有底色的那兩件撞在一起了，因為 Priya 兩邊都要做，時間表會先告訴你，還來得及改。\n你們有幾個人幫忙佈置？\n\nLink in the first comment／連結放在第一則留言\n\n#backyardwedding #weddingtimeline #diywedding #runsheet",
+   "first_comment": "https://ventures.designpreview.dev/tentpeg?utm_source=facebook&utm_medium=organic&utm_campaign=post-5"
+  },
+  {
+   "img": "post-6.png",
+   "text": "Getting married in a backyard, with friends doing the setup?\nTry the run sheet with your own jobs. It is free while we test, there is no account, and your plan stays in your browser. Tell us where it does not fit your day.\nWhat job would you add first?\n\n要在自家後院結婚，佈置靠親友幫忙嗎？\n把你們自己的工作填進去試試看。測試期間免費，不用註冊，資料只存在你自己的瀏覽器。哪裡不合用，直接跟我們說。\n你第一個會加什麼工作？\n\nLink in the first comment／連結放在第一則留言\n\n#backyardwedding #diywedding #weddingplanning #weddingday",
+   "first_comment": "https://ventures.designpreview.dev/tentpeg?utm_source=facebook&utm_medium=organic&utm_campaign=post-6"
+  }
+ ]
+}

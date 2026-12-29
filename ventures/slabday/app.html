@@ -1,0 +1,655 @@
+<style>
+.sd{--ink:#1c232b;--mut:#4a5663;--line:#cfd5dc;--bg:#f5f6f7;--card:#fff;--acc:#14506b;--bad:#a3261c;--warn:#7a4b00;--ok:#1d5e38;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:16px;overflow-wrap:anywhere}
+.sd *{box-sizing:border-box}
+.sd-in{max-width:860px;margin:0 auto}
+.sd h1{font-size:1.7rem;margin:.2em 0 0}
+.sd h2{font-size:1.2rem;margin:0 0 .5em}
+.sd h3{font-size:1rem;margin:0}
+.sd p{margin:.4em 0}
+.sd .mut{color:var(--mut);font-size:.93rem}
+.sd .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:14px 0}
+.sd .note{border-left:4px solid var(--acc)}
+.sd .alert{border-left:4px solid var(--bad)}
+.sd ul.rows{list-style:none;margin:0;padding:0}
+.sd ul.rows>li{border-top:1px solid var(--line);padding:10px 0}
+.sd ul.rows>li:first-child{border-top:0}
+.sd .st{font-weight:650}
+.sd .bad{color:var(--bad)}.sd .warn{color:var(--warn)}.sd .ok{color:var(--ok)}
+.sd button,.sd input,.sd select,.sd textarea{font:inherit;min-height:44px;border-radius:8px;border:1px solid #6d7884;background:#fff;color:var(--ink);padding:8px 12px;max-width:100%}
+.sd button{cursor:pointer;min-width:44px}
+.sd button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.sd input[type=text],.sd input[type=email],.sd input[type=date],.sd select,.sd textarea{width:100%}
+.sd input[type=checkbox]{width:22px;height:22px;min-height:0;flex:none;margin:0}
+.sd :focus-visible{outline:3px solid #c06000;outline-offset:2px}
+.sd label{display:block;font-weight:600;margin-bottom:3px}
+.sd label.chk{display:flex;gap:10px;align-items:center;font-weight:400;min-height:44px}
+.sd .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;align-items:start}
+.sd .f{min-width:0}
+.sd .err{color:var(--bad);font-size:.92rem;margin:3px 0 0}
+.sd .err:empty{display:none}
+.sd [aria-invalid=true]{border-color:var(--bad);border-width:2px}
+.sd .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.sd [hidden]{display:none!important}
+.sd-in{padding-bottom:90px}.sd-bar.top{top:8px;bottom:auto}
+.sd-bar{position:fixed;left:8px;right:8px;bottom:8px;max-width:860px;background:#1c232b;color:#fff;border-radius:10px;padding:8px 12px;display:flex;gap:10px;align-items:center;justify-content:space-between;z-index:5;margin:0 auto}
+.sd-bar>span{min-width:0}.sd .sd-barb{display:flex;gap:6px;flex:none}
+.sd .hp{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden}
+#sd-print{display:none;white-space:pre-wrap;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;color:#000;background:#fff}
+@media print{.sd{background:#fff;padding:0}.sd-in>*:not(#sd-print){display:none!important}#sd-print{display:block}}
+</style>
+<div class="sd" id="sd"><div class="sd-in">
+<header>
+<h1>Slabday</h1>
+<p>The last day to order each thing for a kitchen job, worked back from the start date.</p>
+<p class="mut">Days are Monday to Friday. Public holidays are not counted. Lead times are what your suppliers tell you, not ours.</p>
+</header>
+<div class="card alert" id="sd-storefail" role="alert" hidden><p>This browser is not letting the page save. You can still use it, but everything is lost when you close it. Export a backup before you leave.</p></div>
+<div class="card alert" id="sd-corrupt" role="alert" hidden><p>The data saved here could not be read, so it has been left as it is. What you see now is not being saved. Download the saved copy first, then start fresh.</p>
+<div class="btns"><button type="button" data-act="raw">Download the unreadable data</button><button type="button" data-act="fresh">Start fresh (replaces it)</button></div></div>
+<div class="card note" id="sd-example" hidden><p><strong>Example data.</strong> These jobs are made up to show how it works. Their dates move with today until you change them.</p>
+<div class="btns"><button type="button" data-act="clear">Clear example data</button></div></div>
+
+<section class="card" aria-labelledby="sd-wk-h">
+<h2 id="sd-wk-h">Order this week</h2>
+<p class="mut" id="sd-today"></p>
+<div id="sd-week" aria-live="polite"></div>
+</section>
+
+<section class="card note" id="sd-howto" hidden aria-label="How it works">
+<h2>How it works</h2>
+<ol>
+<li>Add a job and the day work starts.</li>
+<li>Add each thing to order: lead time, and the job day you need it (job day 1 is the start date).</li>
+<li>For a counter, choose "Measured on site": the job day it is measured, the lead time after that, and the job day you need it.</li>
+<li>Mark things ordered and arrived. If the start moves, preview the change, then apply it.</li>
+</ol>
+<div class="btns"><button type="button" data-act="howto-hide">Hide</button></div>
+</section>
+
+<section class="card" aria-labelledby="sd-job-h">
+<h2 id="sd-job-h">Job timeline</h2>
+<div class="f"><label for="sd-jobsel">Job</label><select id="sd-jobsel"></select></div>
+<p class="mut" id="sd-jobinfo"></p>
+<div id="sd-early" aria-live="polite"></div>
+<div id="sd-items"></div>
+<div class="btns" id="sd-jobbtns"><button type="button" data-act="copy">Copy as text</button><button type="button" data-act="print">Print this job</button><button type="button" data-act="deljob">Delete this job</button></div>
+<p class="mut" id="sd-copymsg" role="status"></p>
+<textarea id="sd-copybox" rows="8" readonly hidden aria-label="Job as text"></textarea>
+</section>
+
+<section class="card" id="sd-statuscard" aria-labelledby="sd-status-h" hidden>
+<h2 id="sd-status-h">Update status</h2>
+<form id="sd-statusform" novalidate>
+<div class="grid">
+<div class="f"><label for="sd-st-state">Status</label><select id="sd-st-state"><option value="none">Not ordered</option><option value="ordered" id="sd-st-opt">Ordered</option><option value="arrived">Arrived</option></select></div>
+<div class="f" id="sd-f-ordered"><label for="sd-st-ordered">Ordered on</label><input type="date" id="sd-st-ordered" min="2000-01-01" max="2100-12-31"><p class="err" id="sd-st-ordered-e"></p></div>
+<div class="f" id="sd-f-promised"><label for="sd-st-promised">Promised date (optional)</label><input type="date" id="sd-st-promised" min="2000-01-01" max="2100-12-31"><p class="err" id="sd-st-promised-e"></p></div>
+<div class="f" id="sd-f-arrived"><label for="sd-st-arrived">Arrived on</label><input type="date" id="sd-st-arrived" min="2000-01-01" max="2100-12-31"><p class="err" id="sd-st-arrived-e"></p></div>
+</div>
+<div id="sd-st-preview" aria-live="polite"></div>
+<p class="err" id="sd-st-msg" role="alert"></p>
+<div class="btns"><button type="submit" class="pri" data-act="savestatus">Save status</button><button type="button" data-act="cancelstatus">Cancel</button></div>
+</form>
+</section>
+
+<section class="card" id="sd-startcard" aria-labelledby="sd-start-h">
+<h2 id="sd-start-h">Start date moved?</h2>
+<form id="sd-startform" novalidate>
+<div class="grid"><div class="f"><label for="sd-newstart">New start date</label><input type="date" id="sd-newstart" min="2000-01-01" max="2100-12-31"><p class="err" id="sd-newstart-e"></p></div></div>
+<div id="sd-preview" aria-live="polite"></div>
+<div class="btns"><button type="submit" class="pri" data-act="applystart" id="sd-apply" hidden>Apply new start date</button></div>
+</form>
+<form id="sd-renameform" novalidate>
+<div class="grid"><div class="f"><label for="sd-rename">Job name</label><input type="text" id="sd-rename" autocomplete="off"><p class="err" id="sd-rename-e"></p></div></div>
+<div class="btns"><button type="submit" data-act="rename">Save name</button></div>
+</form>
+</section>
+
+<section class="card" id="sd-itemcard" aria-labelledby="sd-item-h">
+<h2 id="sd-item-h">Add something to order</h2>
+<p class="mut" id="sd-item-for"></p>
+<form id="sd-itemform" novalidate>
+<div class="grid">
+<div class="f"><label for="sd-it-name">What</label><input type="text" id="sd-it-name" autocomplete="off"><p class="err" id="sd-it-name-e"></p></div>
+<div class="f"><label for="sd-it-supplier">Supplier (optional)</label><input type="text" id="sd-it-supplier" autocomplete="off"><p class="err" id="sd-it-supplier-e"></p></div>
+<div class="f"><label for="sd-it-kind">Kind</label><select id="sd-it-kind"><option value="A">Order ahead</option><option value="B">Measured on site</option></select></div>
+<div class="f" id="sd-f-measure"><label for="sd-it-measure">Measured on job day</label><input type="text" inputmode="numeric" id="sd-it-measure" autocomplete="off"><p class="err" id="sd-it-measure-e"></p></div>
+<div class="f"><label for="sd-it-lead">Lead time</label><input type="text" inputmode="numeric" id="sd-it-lead" autocomplete="off"><p class="err" id="sd-it-lead-e"></p></div>
+<div class="f"><label for="sd-it-unit">Lead time in</label><select id="sd-it-unit"><option value="w">Weeks</option><option value="d">Calendar days</option></select></div>
+<div class="f"><label for="sd-it-need">Needed on job day</label><input type="text" inputmode="numeric" id="sd-it-need" autocomplete="off"><p class="err" id="sd-it-need-e"></p></div>
+<div class="f" id="sd-f-cushion"><label for="sd-it-cushion">Cushion (calendar days)</label><input type="text" inputmode="numeric" id="sd-it-cushion" value="3" autocomplete="off"><p class="err" id="sd-it-cushion-e"></p></div>
+</div>
+<div id="sd-it-preview" aria-live="polite"></div>
+<p class="err" id="sd-it-msg" role="alert"></p>
+<div class="btns"><button type="submit" class="pri" data-act="saveitem" id="sd-it-save">Add item</button><button type="button" data-act="canceledit" id="sd-it-cancel" hidden>Cancel edit</button></div>
+</form>
+</section>
+
+<section class="card" aria-labelledby="sd-new-h">
+<h2 id="sd-new-h">Add a job</h2>
+<form id="sd-jobform" novalidate>
+<div class="grid">
+<div class="f"><label for="sd-jb-name">Job name</label><input type="text" id="sd-jb-name" autocomplete="off"><p class="err" id="sd-jb-name-e"></p></div>
+<div class="f"><label for="sd-jb-start">Start date</label><input type="date" id="sd-jb-start" min="2000-01-01" max="2100-12-31"><p class="err" id="sd-jb-start-e"></p></div>
+</div>
+<div class="btns"><button type="submit" class="pri" data-act="addjob">Add job</button></div>
+</form>
+</section>
+
+<div class="sd-bar" id="sd-bar" hidden><span id="sd-bar-t" role="status"></span><span class="sd-barb"><button type="button" data-act="undo" id="sd-undo">Undo</button><button type="button" data-act="hidebar">Close</button></span></div>
+
+<section class="card" aria-labelledby="sd-set-h">
+<h2 id="sd-set-h">Settings and backup</h2>
+<p>Your data stays only in this browser on this device. Nothing about your jobs is sent anywhere. Clearing browser data deletes it, so keep a backup.</p>
+<div class="btns"><button type="button" data-act="export">Export backup</button><button type="button" data-act="howto">Show how-to again</button><button type="button" data-act="old" id="sd-old" hidden>Download the old unreadable data</button></div>
+<div class="f"><label for="sd-file">Import a backup file</label><input type="file" id="sd-file" accept=".json,application/json"><p class="err" id="sd-file-e" role="alert"></p></div>
+<div id="sd-confirm" hidden><p id="sd-confirm-t"></p><div class="btns"><button type="button" class="pri" data-act="doimport">Replace my data</button><button type="button" data-act="noimport">Keep what I have</button></div></div>
+</section>
+
+<section class="card" aria-labelledby="sd-fb-h">
+<h2 id="sd-fb-h">Tell us what is missing</h2>
+<form data-signup data-ok="Thanks. We got it.">
+<div class="f"><label for="sd-fb-email">Email</label><input type="email" id="sd-fb-email" name="email" required autocomplete="email"></div>
+<div class="f"><label for="sd-fb-note">Note</label><textarea id="sd-fb-note" name="note" rows="3"></textarea></div>
+<label class="chk"><input type="checkbox" name="consent" value="1" required><span>I agree to receive email updates about this project from Bluluma Design. I can unsubscribe at any time.</span></label>
+<div class="hp" aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"></div>
+<div class="btns"><button type="submit">Send</button></div>
+</form>
+</section>
+<footer class="mut"><p>&copy; 2026 BluLuma</p><p>Early test. Free to use while we test.</p></footer>
+<pre id="sd-print"></pre>
+</div></div>
+<script>
+(function(){
+"use strict";
+/* ---------- calc (pure) ---------- */
+var C=(function(){
+var WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function p2(n){return (n<10?'0':'')+n}
+function toN(s){var m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s);if(!m)return null;var y=+m[1],mo=+m[2],d=+m[3];var t=Date.UTC(y,mo-1,d,12),x=new Date(t);if(x.getUTCFullYear()!==y||x.getUTCMonth()!==mo-1||x.getUTCDate()!==d)return null;return Math.floor(t/864e5)}
+function iso(n){var x=new Date(n*864e5+432e5);return x.getUTCFullYear()+'-'+p2(x.getUTCMonth()+1)+'-'+p2(x.getUTCDate())}
+function dow(n){return ((n+4)%7+7)%7}
+function fmt(n){var x=new Date(n*864e5+432e5);return WD[dow(n)]+' '+x.getUTCDate()+' '+MO[x.getUTCMonth()]+' '+x.getUTCFullYear()}
+function isWd(n){var d=dow(n);return d>0&&d<6}
+function nextWd(n){while(!isWd(n))n++;return n}
+function jobDay(S,k){var i=dow(S)-1,o=i+k-1;return S-i+Math.floor(o/5)*7+o%5}
+function dayNo(S,d){if(d<S)return 1;var e=nextWd(d),i=dow(S)-1;var mon=S-i,diff=e-mon;return Math.floor(diff/7)*5+(diff%7)-i+1}
+function leadDays(it){return it.unit==='w'?it.lead*7:it.lead}
+function backFri(n){var d=dow(n);return d===6?n-1:d===0?n-2:n}
+function latestFor(S,k,c,L){return backFri(jobDay(S,k)-c-L)}
+function item(S,it,T){
+ var L=leadDays(it),need=jobDay(S,it.need),r={kind:it.kind,L:L,need:need};
+ var ord=it.ordered?toN(it.ordered):null,pro=it.promised?toN(it.promised):null,arr=it.arrived?toN(it.arrived):null;
+ if(it.kind==='A'){
+  var c=it.cushion;r.latest=latestFor(S,it.need,c,L);
+  if(arr!==null){r.arrived=arr;if(arr>need){r.state='arrived_late';r.by=arr-need}else r.state='arrived_ok';return r}
+  if(ord!==null){var exp=pro!==null?pro:ord+L,eff=Math.max(exp,T);r.exp=exp;r.eff=eff;r.overdue=exp<T;
+   if(eff>need){r.state='ordered_late';r.by=eff-need}else{r.spare=need-eff;r.state=eff>need-c?'ordered_tight':'ordered_ok'}
+   if(r.state!=='ordered_ok'){var k=Math.max(1,dayNo(S,eff+c));r.useDay=k}
+   return r}
+  if(r.latest<T){r.state='late';r.daysLate=T-r.latest;r.arrive=T+L;r.after=r.arrive-need;
+   var n=Math.max(1,dayNo(S,T+c+L));while(latestFor(S,n,c,L)<T)n++;r.useDay=n}
+  else if(r.latest===T)r.state='today';
+  else{r.state='upcoming';r.daysLeft=r.latest-T}
+  return r}
+ var ready;
+ if(arr!==null){ready=arr;r.arrived=arr}
+ else if(ord!==null){var ex=pro!==null?pro:ord+L;r.exp=ex;r.overdue=ex<T;ready=Math.max(ex,T)}
+ else{var pl=jobDay(S,it.measure);r.planned=pl;r.measure=Math.max(pl,nextWd(T));r.passed=pl<T?T-pl:0;r.measureDay=dayNo(S,r.measure);ready=r.measure+L}
+ r.ready=ready;var rn=dayNo(S,ready);r.readyDay=rn;r.wait=Math.max(0,rn-it.need);
+ if(r.wait>0)r.useDay=rn;
+ r.state=arr!==null?(r.wait?'arrived_late':'arrived_ok'):ord!==null?(r.wait?'made_gap':'made_ok'):(r.wait?'measure_gap':'measure_ok');
+ return r}
+function weekEnd(T){var d=dow(T);return d===6?T+6:d===0?T+5:T+5-d}
+function cmpS(a,b){return a<b?-1:a>b?1:0}
+function rows(jobs,T){var out=[];jobs.forEach(function(j){var S=toN(j.start);j.items.forEach(function(it){if(it.arrived||it.ordered)return;var r=item(S,it,T);out.push({job:j,item:it,r:r,key:it.kind==='A'?r.latest:r.measure})})});
+ out.sort(function(a,b){return a.key-b.key||cmpS(a.job.start,b.job.start)||cmpS(a.job.name,b.job.name)||cmpS(a.item.name,b.item.name)||cmpS(a.item.id,b.item.id)});return out}
+function week(jobs,T){var e=weekEnd(T);return rows(jobs,T).filter(function(x){return x.key<=e})}
+function startOk(s,list,T){return list.every(function(it){var r=item(s,it,T);return it.ordered?r.eff<=r.need-it.cushion:r.latest>=T})}
+function earliest(job,T){var list=job.items.filter(function(it){return it.kind==='A'&&!it.arrived});
+ var first=nextWd(T),last=toN('2100-12-31');if(first>last)return null;
+ var m0=first-(dow(first)-1);function w(i){return m0+Math.floor(i/5)*7+i%5}
+ var lo=dow(first)-1,hi=Math.floor((last-m0)/7)*5+4;while(w(hi)>last)hi--;
+ if(!startOk(w(hi),list,T))return null;
+ while(lo<hi){var mid=(lo+hi)>>1;if(startOk(w(mid),list,T))hi=mid;else lo=mid+1}
+ return w(lo)}
+return {toN:toN,iso:iso,dow:dow,fmt:fmt,isWd:isWd,nextWd:nextWd,jobDay:jobDay,dayNo:dayNo,item:item,weekEnd:weekEnd,week:week,rows:rows,earliest:earliest};
+})();
+window.SlabdayCalc=C;
+
+/* ---------- wording (one place for every number) ---------- */
+function plural(n,w){return n+' '+w+(n===1?'':'s')}
+function describe(job,it,T){
+ var r=C.item(C.toN(job.start),it,T),f=C.fmt,lines=[],tone='ok',head;
+ var lead=it.unit==='w'?plural(it.lead,'week'):plural(it.lead,'calendar day');
+ var needTxt='Needed job day '+it.need+', '+f(r.need)+'.';
+ if(it.kind==='A'){
+  var rule=needTxt+' Lead time '+lead+', cushion '+plural(it.cushion,'day')+'.';
+  if(r.state==='late'){tone='bad';head='Order now: late by '+plural(r.daysLate,'day');
+   lines.push('Latest order day was '+f(r.latest)+'. If ordered today it arrives '+f(r.arrive)+', '+(r.after>0?plural(r.after,'day')+' after it is needed.':r.after===0?'the day it is needed.':plural(-r.after,'day')+' before it is needed'+(-r.after<it.cushion?' (inside your cushion).':'.')));
+   if(r.after>-it.cushion)lines.push('To order today and keep the cushion, the job day would need to be '+r.useDay+' or later.');
+   else lines.push('Your cushion still holds if the supplier counts today as the order day.')}
+  else if(r.state==='today'){tone='warn';head='Order today';lines.push('Today is the latest order day.')}
+  else if(r.state==='upcoming'){head='Order by '+f(r.latest);lines.push(plural(r.daysLeft,'day')+' from today.')}
+  else if(r.state==='arrived_ok'){head='Arrived '+f(r.arrived)}
+  else if(r.state==='arrived_late'){tone='warn';head='Arrived '+f(r.arrived)+', '+plural(r.by,'day')+' after needed'}
+  else{
+   if(r.overdue){lines.push('Expected '+f(r.exp)+' and not marked arrived. Check with the supplier. Counted here as arriving today at the earliest.')}
+   var when=r.overdue?'today at the earliest':f(r.exp);
+   if(r.state==='ordered_late'){tone='bad';head='Ordered: late by '+plural(r.by,'day');lines.push('Arrives '+when+', after the day it is needed.')}
+   else if(r.state==='ordered_tight'){tone='warn';head='Ordered: tight';lines.push('Arrives '+when+', '+(r.spare?plural(r.spare,'day')+' before it is needed.':'the day it is needed.'))}
+   else{head='Ordered: on time';if(r.overdue)tone='warn';lines.push('Arrives '+when+', '+(r.spare?plural(r.spare,'day')+' before it is needed.':'the day it is needed.'))}
+   if(r.useDay)lines.push('To keep the cushion, the job day would need to be '+r.useDay+' or later.')}
+  lines.push(rule)}
+ else{
+  var gap=r.wait?'Nobody can work on this from job day '+it.need+' ('+f(r.need)+') to job day '+(r.readyDay-1)+' ('+f(C.jobDay(C.toN(job.start),r.readyDay-1))+'): '+plural(r.wait,'working day')+'.':'';
+  if(r.state==='arrived_ok')head='Arrived '+f(r.arrived);
+  else if(r.state==='arrived_late'){tone='warn';head='Arrived '+f(r.arrived)+' after it was needed';lines.push('Work on it could not start for '+plural(r.wait,'working day')+' from job day '+it.need+'.')}
+  else if(r.state==='made_ok'||r.state==='made_gap'){
+   if(r.overdue){lines.push('Expected '+f(r.exp)+' and not marked arrived. Check with the supplier. Counted here as ready today at the earliest.')}
+   head=r.wait?'Measured and ordered: '+plural(r.wait,'working day')+' of waiting':'Measured and ordered: on time';tone=r.wait?'bad':r.overdue?'warn':'ok';
+   lines.push('Ready '+(r.overdue?'today at the earliest':f(r.exp))+'.');if(gap)lines.push(gap,'Plan that work for job day '+r.useDay+' instead.')}
+  else{
+   head=r.wait?'Expected wait: '+plural(r.wait,'working day'):'Measure on '+f(r.measure);tone=r.wait?'bad':r.passed?'warn':'ok';
+   var ready='Ready about '+f(r.ready)+' ('+lead+' after measuring).';
+   if(r.passed)lines.push('Planned for job day '+it.measure+' ('+f(r.planned)+'), not recorded yet. If measured '+(r.measure===T?'today':'on the next working day')+', job day '+r.measureDay+' ('+f(r.measure)+').',ready);
+   else lines.push('It can only be measured on site: job day '+r.measureDay+', '+f(r.measure)+'. '+ready);
+   if(gap)lines.push(gap,'Moving the start date does not shorten the lead time. With this start date, plan that work for job day '+r.useDay+' instead.')}
+  lines.push(needTxt+' Lead time '+lead+' after measuring.')}
+ return {r:r,head:head,lines:lines,tone:tone}}
+window.SlabdayText={describe:function(job,it,t){return describe(job,it,C.toN(t))}};
+function earlyText(job,T){
+ var S=C.toN(job.start),out=[];
+ if(S<T){out.push('This job started '+C.fmt(S)+'. '+(C.isWd(T)?'Today is job day '+C.dayNo(S,T)+'.':'Today is a weekend; the next working day is job day '+C.dayNo(S,T)+'.'));return out}
+ var e=C.earliest(job,T);
+ if(e===null)out.push('No start date up to 2100 works for the things still to arrive. Check their dates.');
+ else{var any=job.items.some(function(i){return i.kind==='A'&&!i.arrived});
+  out.push('Earliest start that works for order-ahead items: '+C.fmt(e)+(any?' (cushion kept).':'. Nothing to order ahead is holding it.'));
+  job.items.forEach(function(i){if(i.kind!=='B'||i.arrived||i.ordered)return;var r=C.item(e,i,T);if(r.wait)out.push(i.name+': moving the start does not fix this wait. With that start, plan the work for job day '+r.useDay+' instead of '+i.need+'.')})}
+ return out}
+function jobText(job,T){
+ var out=['Slabday: '+job.name+(job.ex?' (example data)':''),'Start '+C.fmt(C.toN(job.start))+'. As of '+C.fmt(T)+'.',''];
+ earlyText(job,T).forEach(function(l){out.push(l)});out.push('');
+ sorted(job,T).forEach(function(it){var d=describe(job,it,T);out.push(it.name+(it.supplier?' ('+it.supplier+')':'')+(it.ex?' [example]':''),'  '+d.head);d.lines.forEach(function(l){out.push('  '+l)});out.push('')});
+ if(!job.items.length)out.push('Nothing to order yet.','');
+ out.push('Days are Monday to Friday; public holidays are not counted.','Lead times are what your suppliers tell you.');return out.join('\n')}
+function sorted(job,T){var S=C.toN(job.start);function k(i){var r=C.item(S,i,T);return i.kind==='A'?r.latest:C.jobDay(S,i.measure)}
+ return job.items.slice().sort(function(a,b){return k(a)-k(b)||(a.name<b.name?-1:a.name>b.name?1:0)})}
+
+/* ---------- data ---------- */
+var KEY='slabday-data',HKEY='slabday-howto';
+function $(id){return document.getElementById('sd-'+id)}
+function today(){var d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),12)/864e5)}
+var T=today();
+function clone(o){return JSON.parse(JSON.stringify(o))}
+var seq=0;function uid(p){return p+'-'+Date.now().toString(36)+'-'+(seq++).toString(36)+Math.floor(Math.random()*1e6).toString(36)}
+function weekMon(t){var d=C.dow(t);return d===0?t+1:d===6?t+2:t-(d-1)}
+function refresh(data,t){var m=weekMon(t);data.jobs.forEach(function(j){
+ if(j.ex)j.start=C.iso(m+7*j.exWeeks);
+ j.items.forEach(function(i){if(j.ex&&i.ex&&i.exOrdered!==null){i.ordered=C.iso(t+i.exOrdered)}})});return data}
+function exItem(id,name,sup,kind,lead,unit,need,cushion,measure,exo){return {id:id,name:name,supplier:sup,kind:kind,lead:lead,unit:unit,need:need,cushion:cushion,measure:measure,ordered:null,promised:null,arrived:null,ex:true,exOrdered:exo===undefined?null:exo}}
+function example(){return refresh({app:'slabday',v:1,jobs:[
+ {id:'ex-maple',name:'Maple Street kitchen',start:'2000-01-03',ex:true,exWeeks:6,items:[
+  exItem('ex-cab','Cabinets','Example cabinet shop','A',6,'w',8,3,null),
+  exItem('ex-hood','Range hood','','A',7,'w',10,3,null),
+  exItem('ex-app','Appliances','Example appliance store','A',8,'w',12,3,null,-10),
+  exItem('ex-top','Countertop','Example stone shop','B',2,'w',9,null,6),
+  exItem('ex-tile','Backsplash tile','','A',10,'d',15,3,null)]},
+ {id:'ex-oak',name:'Oak Avenue kitchen pantry wall',start:'2000-01-03',ex:true,exWeeks:3,items:[
+  exItem('ex-van','Pantry doors','','A',17,'d',2,3,null)]}]},T)}
+
+var IDRE=/^[a-z0-9-]{1,48}$/;
+var RULES={need:[1,500],measure:[1,500],cushion:[0,365],lead:function(unit){return [0,unit==='w'?104:730]}};
+function isInt(v,r){return typeof v==='number'&&Number.isInteger(v)&&v>=r[0]&&v<=r[1]}
+function nameProblem(s,required){if(typeof s!=='string'||/[\r\n]/.test(s))return 'Use plain text on one line.';if(required&&!s.trim())return 'Enter a name.';return s.trim().length>80?'Keep it to 80 characters.':''}
+function dateProblem(s){if(typeof s!=='string'||C.toN(s)===null)return 'Enter a real date.';return s<'2000-01-01'||s>'2100-12-31'?'Use a year from 2000 to 2100.':''}
+function startProblem(s){var m=dateProblem(s);if(m)return m;var n=C.toN(s);return C.isWd(n)?'':'That is a weekend. Jobs start Monday to Friday. The next one is '+C.fmt(C.nextWd(n))+'.'}
+function needProblem(measure,need){return need<measure?'It cannot be needed before the day it is measured (job day '+measure+').':''}
+/* o ordered, p promised, a arrived (ISO or null). t = today, or null to skip the future check */
+function statusProblem(o,p,a,t){
+ var bad=[['st-ordered',o],['st-promised',p],['st-arrived',a]].filter(function(x){return x[1]!==null&&dateProblem(x[1])})[0];
+ if(bad)return [bad[0],dateProblem(bad[1])];
+ if(t!==null&&o!==null&&C.toN(o)>t)return ['st-ordered','That is in the future. Use the day it was ordered.'];
+ if(p!==null&&(o===null||p<o))return ['st-promised','Cannot be before the order date.'];
+ if(t!==null&&a!==null&&C.toN(a)>t)return ['st-arrived','That is in the future. Mark it arrived once it is here.'];
+ if(a!==null&&o!==null&&a<o)return ['st-arrived','Cannot be before the order date.'];
+ return null}
+function onlyKeys(o,keys){return o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===keys.length&&keys.every(function(k){return Object.prototype.hasOwnProperty.call(o,k)})}
+function validate(d){
+ if(!onlyKeys(d,['app','v','jobs'])||d.app!=='slabday'||d.v!==1||!Array.isArray(d.jobs))return 'This is not a Slabday backup.';
+ if(d.jobs.length>200)return 'Too many jobs.';
+ var ids=Object.create(null);
+ for(var a=0;a<d.jobs.length;a++){var j=d.jobs[a],jk=['id','name','start','ex','items'];if(j&&j.ex===true)jk.push('exWeeks');
+  if(!onlyKeys(j,jk)||typeof j.ex!=='boolean'||(j.ex&&!isInt(j.exWeeks,[0,52])))return 'Job '+(a+1)+' is damaged.';
+  if(typeof j.id!=='string'||!IDRE.test(j.id)||ids[j.id])return 'Job '+(a+1)+' has a bad or repeated id.';ids[j.id]=1;
+  if(nameProblem(j.name,true))return 'Job '+(a+1)+' has a bad name.';
+  if(startProblem(j.start))return 'Job '+(a+1)+' has a bad start date.';
+  if(!Array.isArray(j.items)||j.items.length>300)return 'Job '+(a+1)+' has bad items.';
+  for(var b=0;b<j.items.length;b++){var i=j.items[b],w='Job '+(a+1)+', item '+(b+1)+' ';
+   if(!onlyKeys(i,['id','name','supplier','kind','lead','unit','need','cushion','measure','ordered','promised','arrived','ex','exOrdered']))return w+'is damaged.';
+   if(typeof i.id!=='string'||!IDRE.test(i.id)||ids[i.id])return w+'has a bad or repeated id.';ids[i.id]=1;
+   if(nameProblem(i.name,true)||nameProblem(i.supplier,false))return w+'has a bad name.';
+   if((i.kind!=='A'&&i.kind!=='B')||(i.unit!=='w'&&i.unit!=='d')||!isInt(i.lead,RULES.lead(i.unit))||!isInt(i.need,RULES.need))return w+'has bad numbers.';
+   if(i.kind==='A'?(!isInt(i.cushion,RULES.cushion)||i.measure!==null):(!isInt(i.measure,RULES.measure)||needProblem(i.measure,i.need)||i.cushion!==null))return w+'has bad numbers.';
+   var sp=statusProblem(i.ordered,i.promised,i.arrived,null);if(sp)return w+'has a bad date ('+sp[0].slice(3)+': '+sp[1]+')';
+   if(typeof i.ex!=='boolean'||(i.exOrdered!==null&&!isInt(i.exOrdered,[-400,0]))||(!i.ex&&i.exOrdered!==null)||(j.ex&&!i.ex))return w+'is damaged.'}}
+ return null}
+/* the date rules that depend on today, as the status form applies them */
+function futureProblem(d,t){var x=refresh(clone(d),t);return x.jobs.some(function(j){return j.items.some(function(i){return statusProblem(i.ordered,i.promised,i.arrived,t)})})}
+
+var data,storeOk=true,corrupt=false,lastRaw=null;
+function readRaw(){try{var v=window.localStorage.getItem(KEY);return v}catch(e){storeOk=false;return undefined}}
+function parse(raw){try{var d=JSON.parse(raw);return validate(d)===null?d:null}catch(e){return null}}
+function sync(){ /* take whatever is newest in storage */
+ var raw=readRaw();if(raw===undefined)return false;
+ if(raw===lastRaw)return false;
+ if(raw===null){data=example();corrupt=false}
+ else{var d=parse(raw);if(!d){corrupt=true;lastRaw=raw;return true}corrupt=false;data=refresh(d,T)}
+ lastRaw=raw;return true}
+function save(){if(corrupt)return false;var s=JSON.stringify(data);try{window.localStorage.setItem(KEY,s);lastRaw=s;storeOk=true}catch(e){storeOk=false}return storeOk}
+var OLDKEY='slabday-unreadable';
+function oldText(){try{return window.localStorage.getItem(OLDKEY)}catch(e){return null}}
+/* put the unreadable text somewhere safe before anything replaces it */
+function keepUnreadable(){try{var had=window.localStorage.getItem(OLDKEY),v=had&&had!==lastRaw?had+'\n\n-----\n\n'+lastRaw:lastRaw;window.localStorage.setItem(OLDKEY,v);return window.localStorage.getItem(OLDKEY)===v}catch(e){return false}}
+function savedSuffix(ok){return ok?'':' Not saved: '+(corrupt?'the unreadable data is still in place.':'this browser is not letting the page save.')+' It will be gone when you close the page.'}
+(function(){var raw=readRaw();data=example();if(typeof raw==='string'){var d=parse(raw);if(d){data=refresh(d,T);lastRaw=raw}else{corrupt=true;lastRaw=raw}}
+ try{window.localStorage.setItem('slabday-probe','1');window.localStorage.removeItem('slabday-probe')}catch(e){storeOk=false}})();
+
+/* ---------- commit and undo (reverses one action only) ---------- */
+var undos=[],barTop=false,ghosts=[];
+function findJob(d,id){for(var i=0;i<d.jobs.length;i++)if(d.jobs[i].id===id)return d.jobs[i];return null}
+function findItem(j,id){if(j)for(var i=0;i<j.items.length;i++)if(j.items[i].id===id)return j.items[i];return null}
+function normalize(){data.jobs.forEach(function(j){if(j.ex&&j.items.some(function(i){return !i.ex})){j.ex=false;delete j.exWeeks}})}
+function commit(label,fn){
+ tick();sync();
+ var before=clone(data);var msg=fn(data);
+ if(msg){note(msg);render();return false}
+ normalize();
+ if(JSON.stringify(before)===JSON.stringify(data))return true;
+ undos.push({label:label,before:before,after:clone(data),day:T});if(undos.length>30)undos.shift();
+ note(label+savedSuffix(save()));render();return true}
+var GROUPS=[['name'],['supplier'],['start'],['kind','lead','unit','need','cushion','measure'],['ordered','promised','arrived']];
+function stable(v){if(v===null||typeof v!=='object')return JSON.stringify(v);if(Array.isArray(v))return '['+v.map(stable).join(',')+']';return '{'+Object.keys(v).sort().map(function(k){return k+':'+stable(v[k])}).join(',')+'}'}
+function same(a,b){return stable(a)===stable(b)}
+function revertFields(cur,b,a,rb,ra){var did=false,blocked=false;
+ GROUPS.forEach(function(g){var keys=g.filter(function(k){return k in b});if(!keys.length)return;
+  if(keys.every(function(k){return same(rb[k],ra[k])}))return;
+  if(keys.every(function(k){return same(cur[k],a[k])})){keys.forEach(function(k){cur[k]=b[k]});did=true}else blocked=true});
+ /* an import can turn a user record into an example one: undoing that must make it the user's again */
+ if(!b.ex&&cur.ex&&a.ex){cur.ex=false;if('exOrdered' in cur)cur.exOrdered=null;delete cur.exWeeks;did=true}
+ /* give back example standing only if nothing else differs */
+ if(b.ex&&!cur.ex){var keep=('start' in b)&&rb.start===ra.start&&cur.start===ra.start;
+  var flat=function(o){var c=clone(o);delete c.items;delete c.ex;delete c.exWeeks;delete c.exOrdered;if(keep)delete c.start;return stable(c)};
+  if(flat(cur)===flat(b)){if(keep)cur.start=b.start;cur.ex=true;if('exWeeks' in b)cur.exWeeks=b.exWeeks;if('exOrdered' in b)cur.exOrdered=b.exOrdered;did=true}}
+ return {did:did,blocked:blocked}}
+function undo(){
+ tick();sync();
+ ghosts=[];
+ var u=undos.pop();if(!u){note('Nothing to undo.');render();return}
+ var b=refresh(clone(u.before),T),a=refresh(clone(u.after),T),did=false,blocked=false;
+ function res(r){did=did||r.did;blocked=blocked||r.blocked}
+ /* records the action created */
+ a.jobs.forEach(function(aj){var bj=findJob(b,aj.id),cj=findJob(data,aj.id);if(!cj)return;
+  aj.items.forEach(function(ai){if(bj&&findItem(bj,ai.id))return;var ci=findItem(cj,ai.id);if(!ci)return;if(same(ci,ai)){cj.items.splice(cj.items.indexOf(ci),1);did=true}else blocked=true});
+  if(!bj){var x=clone(cj),y=clone(aj);x.items=0;y.items=0;if(!cj.items.length&&same(x,y)){data.jobs.splice(data.jobs.indexOf(cj),1);did=true}else blocked=true}});
+ /* records the action changed or removed */
+ b.jobs.forEach(function(bj,bx){var aj=findJob(a,bj.id),cj=findJob(data,bj.id);
+  if(!aj){if(!cj){data.jobs.splice(Math.min(bx,data.jobs.length),0,clone(bj));did=true}return}
+  if(!cj){blocked=true;return}
+  bj.items.forEach(function(bi,ix){var ai=findItem(aj,bi.id),ci=findItem(cj,bi.id);
+   if(!ai){if(!ci){cj.items.splice(Math.min(ix,cj.items.length),0,clone(bi));did=true}return}
+   var rbi=findItem(findJob(u.before,bj.id),bi.id),rai=findItem(findJob(u.after,bj.id),bi.id);
+   if(same(rbi,rai))return;if(!ci){blocked=true;return}res(revertFields(ci,bi,ai,rbi,rai))});
+  var rbj=findJob(u.before,bj.id),raj=findJob(u.after,bj.id),x=clone(rbj),y=clone(raj);delete x.items;delete y.items;if(!same(x,y))res(revertFields(cj,bj,aj,rbj,raj))});
+ normalize();refresh(data,T);var kept=save();
+ note((!did?'Not undone: that was changed again since.':'Undone: '+u.label+(blocked?' Parts changed since then were left as they are.':''))+savedSuffix(kept));
+ render()}
+function note(t){$('bar').classList.toggle('top',barTop);$('bar').hidden=false;$('bar-t').textContent=t;$('undo').hidden=!undos.length}
+
+/* ---------- validation of form input ---------- */
+function setErr(id,msg){var i=$(id),e=$(id+'-e');if(e)e.textContent=msg||'';if(i){if(msg){i.setAttribute('aria-invalid','true');i.setAttribute('aria-describedby','sd-'+id+'-e')}else{i.removeAttribute('aria-invalid');i.removeAttribute('aria-describedby')}}}
+function num(id,range,quiet){var s=$(id).value.trim(),m='';
+ if(s==='')m='Enter a number.';else if(/^-/.test(s))m='Cannot be negative.';else if(!/^\d+$/.test(s))m='Use a whole number, digits only.';else if(!isInt(+s,range))m='Use '+range[0]+' to '+range[1]+'.';
+ if(quiet&&s==='')setErr(id,'');else setErr(id,m);return m?null:+s}
+function text(id,required,quiet){var s=$(id).value.trim(),m=nameProblem(s,required);if(quiet&&!s)setErr(id,'');else setErr(id,m);return m?null:s}
+function date(id,required,quiet){var el=$(id),s=el.value,m='';
+ if(el.validity&&el.validity.badInput)m='Enter a complete, real date.';
+ else if(!s){if(required&&!quiet)m='Choose a date.';setErr(id,m);return required||m?null:''}
+ else m=dateProblem(s);
+ setErr(id,m);return m?null:s}
+function startDate(id,quiet){var s=date(id,true,quiet);if(!s)return null;var m=startProblem(s);if(m){setErr(id,m);return null}return s}
+
+/* ---------- rendering ---------- */
+var sel=null,editing=null,statusFor=null,pending=null;
+function el(tag,attrs,kids){var e=document.createElement(tag);for(var k in attrs||{})e.setAttribute(k,attrs[k]);[].concat(kids===undefined?[]:kids).forEach(function(c){if(c===null||c==='')return;e.appendChild(typeof c==='string'?document.createTextNode(c):c)});return e}
+function btn(label,act,job,item,aria){var a={type:'button','data-act':act,'data-job':job,'data-item':item};if(aria)a['aria-label']=aria;return el('button',a,label)}
+function block(job,it,withJob){var d=describe(job,it,T);
+ var li=el('li',{'data-item':it.id},[el('h3',{},it.name+(it.supplier?' - '+it.supplier:'')+(it.ex?' (example)':''))]);
+ if(withJob)li.appendChild(el('p',{class:'mut'},job.name));
+ li.appendChild(el('p',{class:'st '+d.tone},d.head));d.lines.forEach(function(l){li.appendChild(el('p',{class:'mut'},l))});return li}
+function renderWeek(){
+ var box=$('week');box.textContent='';
+ $('today').textContent='Today is '+C.fmt(T)+'. Order or measure up to '+C.fmt(C.weekEnd(T))+', across all jobs.';
+ var rows=C.week(data.jobs,T),ul=el('ul',{class:'rows'});
+ rows.forEach(function(x){var li=block(x.job,x.item,true);li.appendChild(el('div',{class:'btns'},btn(x.item.kind==='A'?'Mark ordered':'Mark measured and ordered','quick',x.job.id,x.item.id,(x.item.kind==='A'?'Mark ordered: ':'Mark measured and ordered: ')+x.item.name+', '+x.job.name)));ul.appendChild(li)});
+ if(rows.length)box.appendChild(ul);
+ else{var next=C.rows(data.jobs,T)[0];box.appendChild(el('p',{class:'st'},!data.jobs.length?'No jobs yet. Add one below.':next?'Nothing to order this week. Next: '+next.item.name+' ('+next.job.name+'), '+(next.item.kind==='A'?'order by ':'measure ')+C.fmt(next.key)+'.':'Nothing waiting to be ordered.'))}
+ var chase=[];data.jobs.forEach(function(j){j.items.forEach(function(i){if(!i.ordered||i.arrived)return;var r=C.item(C.toN(j.start),i,T);if(r.overdue||r.state==='ordered_late'||r.state==='ordered_tight'||r.state==='made_gap')chase.push([j,i])})});
+ if(chase.length){box.appendChild(el('h3',{},'Already ordered, check on these'));var u2=el('ul',{class:'rows'});chase.forEach(function(c){u2.appendChild(block(c[0],c[1],true))});box.appendChild(u2)}}
+function renderJob(){
+ var s=$('jobsel');s.textContent='';
+ data.jobs.forEach(function(j){s.appendChild(el('option',{value:j.id},j.name+' - starts '+C.fmt(C.toN(j.start))+(j.ex?' (example)':'')))});
+ if(!findJob(data,sel)){sel=data.jobs.length?data.jobs[0].id:null}
+ if(sel)s.value=sel;s.disabled=!sel;
+ var j=findJob(data,sel),items=$('items'),early=$('early');items.textContent='';early.textContent='';
+ $('jobbtns').hidden=!j;$('startcard').hidden=!j;$('itemcard').hidden=!j;
+ $('jobinfo').textContent=j?'Start: '+C.fmt(C.toN(j.start))+' (job day 1).':'No jobs yet. Add one below.';
+ if(!j)return;
+ earlyText(j,T).forEach(function(l){early.appendChild(el('p',{class:'st'},l))});
+ if(C.toN(j.start)>=T){var e=C.earliest(j,T);if(e!==null&&e!==C.toN(j.start))early.appendChild(el('div',{class:'btns'},btn('Preview that start date','useearly',j.id,'')))}
+ var ul=el('ul',{class:'rows'});
+ var holes=ghosts.filter(function(g){return g.job===j.id&&!findItem(j,g.item)});
+ sorted(j,T).forEach(function(i){var li=block(j,i,false);li.appendChild(el('div',{class:'btns'},[btn('Status','status',j.id,i.id,'Update status: '+i.name),btn('Edit','edit',j.id,i.id,'Edit '+i.name),btn('Delete','delitem',j.id,i.id,'Delete '+i.name)]));ul.appendChild(li)});
+ holes.forEach(function(g){var li=el('li',{'data-ghost':g.item},el('p',{class:'mut'},'Deleted '+g.name+'.'));li.style.height=g.height+'px';if(g.margin)li.style.marginTop=g.margin;li.style.overflow='hidden';ul.insertBefore(li,ul.children[g.at]||null)});
+ items.appendChild(j.items.length||holes.length?ul:el('p',{},'Nothing to order yet. Add the first thing below.'));
+ $('item-for').textContent='For job: '+j.name}
+var startTouched=false,renameTouched=false,formJob=null;
+function renderPreview(){
+ var j=findJob(data,sel),box=$('preview');box.textContent='';$('apply').hidden=true;pending=null;
+ if(!j){return}
+ if(!startTouched){setErr('newstart','');return}
+ var s=startDate('newstart');if(!s)return;
+ if(s===j.start){box.appendChild(el('p',{},'That is the current start date.'));return}
+ var nj=clone(j);nj.start=s;
+ box.appendChild(el('p',{class:'st'},'Preview: start moves from '+C.fmt(C.toN(j.start))+' to '+C.fmt(C.toN(s))+'. Nothing is changed yet.'));
+ var ul=el('ul',{class:'rows'});
+ sorted(nj,T).forEach(function(i){var a=describe(j,i,T),b=describe(nj,i,T),li=el('li',{},el('h3',{},i.name));
+  var key=function(d){var x=d.r,t='needed '+C.fmt(x.need);if(x.state==='late'||x.state==='today')t+=', latest order day '+C.fmt(x.latest);if(x.state==='measure_gap')t+=', measure '+C.fmt(x.measure);return t};
+  li.appendChild(el('p',{class:'mut'},'Now: '+key(a)+'. '+a.head+'.'));li.appendChild(el('p',{class:'st '+b.tone},'New: '+key(b)+'. '+b.head+'.'));ul.appendChild(li)});
+ box.appendChild(ul);$('apply').hidden=false;pending={job:j.id,from:j.start,to:s}}
+function itemFromForm(quiet){
+ var kind=$('it-kind').value,unit=$('it-unit').value;
+ var name=text('it-name',true,quiet),sup=text('it-supplier',false,quiet);
+ var lead=num('it-lead',RULES.lead(unit),quiet),need=num('it-need',RULES.need,quiet);
+ var cushion=null,measure=null;
+ if(kind==='A'){cushion=num('it-cushion',RULES.cushion,quiet);setErr('it-measure','')}
+ else{measure=num('it-measure',RULES.measure,quiet);setErr('it-cushion','');if(measure!==null&&need!==null&&needProblem(measure,need)){setErr('it-need',needProblem(measure,need));need=null}}
+ var numsOk=lead!==null&&need!==null&&(kind==='A'?cushion!==null:measure!==null);
+ return {numsOk:numsOk,ok:numsOk&&name!==null&&sup!==null,v:{name:name,supplier:sup,kind:kind,lead:lead,unit:unit,need:need,cushion:cushion,measure:measure}}}
+function itemPreview(){
+ var kind=$('it-kind').value;$('f-measure').hidden=kind!=='B';$('f-cushion').hidden=kind!=='A';
+ var box=$('it-preview');box.textContent='';var j=findJob(data,sel);if(!j)return;
+ var dirty=['it-name','it-lead','it-need','it-measure'].some(function(i){return $(i).value!==''});
+ if(!dirty)return;
+ var f=itemFromForm(true);if(!f.numsOk)return;
+ var cur=editing?findItem(j,editing.item):null,it=clone(f.v);it.id='preview';it.ordered=cur?cur.ordered:null;it.promised=cur?cur.promised:null;it.arrived=cur?cur.arrived:null;it.name=it.name||'this';
+ var d=describe(j,it,T);box.appendChild(el('p',{class:'st '+d.tone},d.head));d.lines.forEach(function(l){box.appendChild(el('p',{class:'mut'},l))})}
+function resetItemForm(){editing=null;['it-name','it-supplier','it-lead','it-need','it-measure'].forEach(function(i){$(i).value='';setErr(i,'')});$('it-cushion').value='3';setErr('it-cushion','');$('it-kind').value='A';$('it-unit').value='w';$('it-msg').textContent='';
+ $('item-h').textContent='Add something to order';$('it-save').textContent='Add item';$('it-cancel').hidden=true;itemPreview()}
+function statusValues(quiet){
+ var st=$('st-state').value,o=null,p=null,a=null,ok=true;
+ $('f-ordered').hidden=st==='none';$('f-promised').hidden=st!=='ordered';$('f-arrived').hidden=st!=='arrived';
+ ['st-ordered','st-promised','st-arrived'].forEach(function(i){setErr(i,'')});
+ if(st!=='none'){var od=date('st-ordered',st==='ordered',quiet);if(od===null)ok=false;else o=od||null}
+ if(st==='ordered'){var pd=date('st-promised',false);if(pd===null)ok=false;else p=pd||null}
+ if(st==='arrived'){var ad=date('st-arrived',true,quiet);if(ad===null)ok=false;else a=ad||null;
+  /* keep the promised date on record */
+  if(o&&statusFor&&statusFor.base.promised&&statusFor.base.promised>=o)p=statusFor.base.promised}
+ if(ok){var sp=statusProblem(o,p,a,T);if(sp){setErr(sp[0],sp[1]);ok=false}}
+ return {ok:ok,o:o,p:p,a:a}}
+function statusPreview(){
+ var box=$('st-preview');box.textContent='';if(!statusFor)return;
+ var j=findJob(data,statusFor.job),i=findItem(j,statusFor.item);if(!i)return;
+ var v=statusValues(true);if(!v.ok)return;
+ var it=clone(i);it.ordered=v.o;it.promised=v.p;it.arrived=v.a;var d=describe(j,it,T);
+ box.appendChild(el('p',{class:'st '+d.tone},'After saving: '+d.head));d.lines.forEach(function(l){box.appendChild(el('p',{class:'mut'},l))})}
+var dflt={};
+function openStatus(jid,iid,state){
+ var j=findJob(data,jid),i=findItem(j,iid);if(!i)return;
+ statusFor={job:jid,item:iid,base:clone(i)};
+ var cur=i.arrived?'arrived':i.ordered?'ordered':'none';
+ $('st-state').value=state||cur;var t=C.iso(T);
+ dflt={ordered:!i.ordered&&state==='ordered',arrived:!i.arrived};
+ $('st-ordered').value=i.ordered||(state==='ordered'?t:'');$('st-promised').value=i.promised||'';$('st-arrived').value=i.arrived||t;
+ $('status-h').textContent=(i.kind==='B'?'Measured and ordered: ':'Status: ')+i.name+' ('+j.name+')';
+ $('st-msg').textContent='';$('st-opt').textContent=i.kind==='B'?'Measured and ordered':'Ordered';$('statuscard').hidden=false;statusPreview();$('statuscard').scrollIntoView({block:'nearest'});$('st-state').focus()}
+function closeStatus(){statusFor=null;$('statuscard').hidden=true}
+function render(){
+ var fe=document.activeElement,fk=fe&&fe.getAttribute&&fe.getAttribute('data-item')&&[fe.getAttribute('data-act'),fe.getAttribute('data-job'),fe.getAttribute('data-item'),!!fe.closest('#sd-week')];
+ $('example').hidden=!data.jobs.some(function(j){return j.ex||j.items.some(function(i){return i.ex})});
+ $('corrupt').hidden=!corrupt;$('old').hidden=!oldText();$('storefail').hidden=storeOk;
+ renderWeek();renderJob();
+ if(formJob!==sel){formJob=sel;startTouched=false;renameTouched=false;setErr('rename','');resetItemForm()}
+ var j=findJob(data,sel);
+ if(j){if(!startTouched)$('newstart').value=j.start;if(!renameTouched)$('rename').value=j.name}
+ if(editing&&!findItem(findJob(data,editing.job),editing.item))resetItemForm();
+ if(statusFor&&!findItem(findJob(data,statusFor.job),statusFor.item))closeStatus();
+ renderPreview();itemPreview();statusPreview();
+ if($('copybox').hidden===false){if(j)$('copybox').value=jobText(j,T);else $('copybox').hidden=true}
+ $('print').textContent=j?jobText(j,T):'';
+ if(fk&&!fe.isConnected){var again=$(fk[3]?'week':'items').querySelector('[data-act="'+fk[0]+'"][data-job="'+fk[1]+'"][data-item="'+fk[2]+'"]');if(again)again.focus({preventScroll:true})}}
+function tick(){var t=today();if(t===T)return false;T=t;refresh(data,T);
+ if(statusFor){var now=findItem(findJob(data,statusFor.job),statusFor.item);if(now&&now.ex&&now.ordered!==statusFor.base.ordered){if($('st-ordered').value===statusFor.base.ordered)$('st-ordered').value=now.ordered;statusFor.base=clone(now)}}
+ if(statusFor){var v=C.iso(T);if(dflt.ordered&&$('st-ordered').value)$('st-ordered').value=v;if(dflt.arrived)$('st-arrived').value=v}
+ render();return true}
+
+/* ---------- actions ---------- */
+function download(name,content){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},2000)}
+function showHow(v){$('howto').hidden=!v;try{window.localStorage.setItem(HKEY,v?'show':'hide')}catch(e){}}
+function selectJob(id){if(id!==sel){sel=id;closeStatus();$('copymsg').textContent='';$('copybox').hidden=true}render()}
+var acts={
+ clear:function(){commit('Example data cleared.',function(d){d.jobs=d.jobs.filter(function(j){return !j.ex});d.jobs.forEach(function(j){j.items=j.items.filter(function(i){return !i.ex})})})},
+ undo:undo,
+ hidebar:function(){$('bar').hidden=true},
+ quick:function(b){var j=b.getAttribute('data-job');selectJob(j);openStatus(j,b.getAttribute('data-item'),'ordered')},
+ status:function(b){openStatus(b.getAttribute('data-job'),b.getAttribute('data-item'))},
+ cancelstatus:closeStatus,
+ edit:function(b){var j=findJob(data,b.getAttribute('data-job')),i=findItem(j,b.getAttribute('data-item'));if(!i)return;resetItemForm();editing={job:j.id,item:i.id,base:clone(i)};
+  $('it-name').value=i.name;$('it-supplier').value=i.supplier;$('it-kind').value=i.kind;$('it-lead').value=i.lead;$('it-unit').value=i.unit;$('it-need').value=i.need;$('it-cushion').value=i.cushion===null?'3':i.cushion;$('it-measure').value=i.measure===null?'':i.measure;
+  $('item-h').textContent='Edit item';$('it-save').textContent='Save changes';$('it-cancel').hidden=false;itemPreview();$('itemcard').scrollIntoView({block:'start'});$('it-name').focus()},
+ canceledit:resetItemForm,
+ delitem:function(b){var jid=b.getAttribute('data-job'),iid=b.getAttribute('data-item'),i=findItem(findJob(data,jid),iid);if(!i)return;
+  var row=b.closest('li'),top=row.getBoundingClientRect().top,g={job:jid,item:iid,name:i.name,height:row.getBoundingClientRect().height,at:[].indexOf.call(row.parentNode.children,row)};
+  ghosts.push(g);
+  var done=commit('Deleted '+i.name+'.',function(d){var j=findJob(d,jid),x=findItem(j,iid);if(!x)return 'That item is already gone.';j.items.splice(j.items.indexOf(x),1)});
+  if(!done){ghosts.splice(ghosts.indexOf(g),1);render();return}
+  /* keep the empty row exactly where the button was, so a second tap lands on nothing */
+  var hole=$('items').querySelector('[data-ghost="'+iid+'"]');
+  if(hole){window.scrollBy(0,hole.getBoundingClientRect().top-top);var short=top-hole.getBoundingClientRect().top;if(short>1)hole.style.marginTop=g.margin=short+'px'}
+  setTimeout(function(){var at=ghosts.indexOf(g);if(at>=0){ghosts.splice(at,1);render()}},1200)},
+ deljob:function(){var j=findJob(data,sel);if(!j)return;var id=j.id;commit('Deleted job '+j.name+'.',function(d){var x=findJob(d,id);if(!x)return 'That job is already gone.';d.jobs.splice(d.jobs.indexOf(x),1)})},
+ useearly:function(b){var j=findJob(data,b.getAttribute('data-job'));if(!j)return;var e=C.earliest(j,T);if(e===null)return;startTouched=true;$('newstart').value=C.iso(e);renderPreview();$('startcard').scrollIntoView({block:'start'});$('newstart').focus()},
+ copy:function(){tick();var j=findJob(data,sel);if(!j)return;var t=jobText(j,T),box=$('copybox');box.value=t;
+  function fail(){box.hidden=false;box.focus();box.select();$('copymsg').textContent='Copying was blocked. The text is selected below: copy it from there.'}
+  try{navigator.clipboard.writeText(t).then(function(){$('copymsg').textContent='Copied.';box.hidden=true},fail)}catch(e){fail()}},
+ print:function(){tick();var j=findJob(data,sel);if(!j)return;$('print').textContent=jobText(j,T);window.print()},
+ export:function(){tick();sync();download('slabday-backup-'+C.iso(T)+'.json',JSON.stringify(data,null,1));note('Backup file made.')},
+ old:function(){download('slabday-unreadable.txt',oldText()||'')},
+ raw:function(){download('slabday-unreadable.txt',lastRaw||'')},
+ fresh:function(b){if(!b.getAttribute('data-armed')){b.setAttribute('data-armed','1');b.textContent='Press again to replace the saved data';return}b.removeAttribute('data-armed');b.textContent='Start fresh (replaces it)';corrupt=false;data=example();try{window.localStorage.removeItem(KEY)}catch(e){}lastRaw=null;undos=[];render()},
+ howto:function(){showHow(true);$('howto').scrollIntoView({block:'start'})},
+ 'howto-hide':function(){showHow(false)},
+ noimport:function(){incoming=null;$('confirm').hidden=true;$('file').value=''},
+ doimport:function(){if(!incoming)return;var d=incoming;incoming=null;$('confirm').hidden=true;$('file').value='';
+  var rescued=false;if(corrupt&&keepUnreadable()){corrupt=false;rescued=true}
+  var was=stable(data.jobs);if(commit('Backup imported.',function(cur){cur.jobs=clone(d.jobs);refresh(cur,T)})){var same2=stable(data.jobs)===was,kept=save();
+   note((same2?'That file matches what was on screen.':'Backup imported.')+(rescued&&kept?' Saved. The data that could not be read was kept; download it under Settings and backup.':savedSuffix(kept)));render()}resetItemForm();closeStatus()}
+};
+/* One guard for every button, keyed by action and target.
+   A double tap is one change. A button that only just moved or appeared under the finger is not a second choice. */
+var last={t:-1e9,sig:'',x:0,y:0,spots:{}},root=document.getElementById('sd');
+function keyOf(b){return [b.getAttribute('data-act'),b.getAttribute('data-job')||'',b.getAttribute('data-item')||'',b.getAttribute('data-job')?'':sel].join('/')}
+function spot(b){var r=b.getBoundingClientRect();return r.width?Math.round(r.left+window.scrollX)+','+Math.round(r.top+window.scrollY):''}
+root.addEventListener('click',function(e){
+ var b=e.target.closest('button');if(!b||b.closest('form[data-signup]'))return;
+ var act=b.getAttribute('data-act');if(!act)return;
+ var f=b.form,vals=f?[].map.call(f.elements,function(x){return x.value}).join('|'):'';
+ var sig=keyOf(b),now=performance.now(),dt=now-last.t,point=!!(e.clientX||e.clientY);
+ var near=point&&Math.abs(e.clientX-last.x)<30&&Math.abs(e.clientY-last.y)<30;
+ var moved=last.spots[sig]!==spot(b);
+ var blankRepeat=f&&act===last.act&&vals!==last.vals&&f.elements[0].value==='';
+ if(dt<600&&((sig===last.sig&&vals===last.vals)||(near&&sig!==last.sig&&(moved||last.act==='hidebar'))||blankRepeat)){e.preventDefault();e.stopPropagation();return}
+ var spots={};[].forEach.call(root.querySelectorAll('button[data-act]'),function(x){var at=spot(x);if(at)spots[keyOf(x)]=at});
+ last={t:now,sig:sig,act:act,vals:vals,x:e.clientX,y:e.clientY,spots:spots};
+ /* the Undo bar goes to the half of the screen the finger is not in; taps on the bar do not move it */
+ if(!b.closest('#sd-bar'))barTop=point&&e.clientY>window.innerHeight/2;
+ if(b.type!=='submit'){e.preventDefault();if(acts[act])acts[act](b)}
+},true);
+root.addEventListener('keydown',function(e){if(e.repeat&&e.key==='Enter'&&!(e.target.tagName==='TEXTAREA'))e.preventDefault()});
+
+$('startform').addEventListener('submit',function(e){e.preventDefault();tick();startTouched=true;renderPreview();var p=pending;if(!p)return;
+ if(commit('Start date moved to '+C.fmt(C.toN(p.to))+'.',function(d){var j=findJob(d,p.job);if(!j)return 'That job is gone.';if(j.start!==p.from)return 'The start date changed somewhere else. Check the preview again.';j.start=p.to;j.ex=false;delete j.exWeeks})){startTouched=false;render()}});
+$('renameform').addEventListener('submit',function(e){e.preventDefault();var id=sel,n=text('rename',true);if(n===null||!findJob(data,id))return;
+ if(findJob(data,id).name===n){renameTouched=false;return}
+ renameTouched=false;commit('Job renamed.',function(d){var j=findJob(d,id);if(!j)return 'That job is gone.';j.name=n;j.ex=false;delete j.exWeeks})});
+$('jobform').addEventListener('submit',function(e){e.preventDefault();var n=text('jb-name',true),s=startDate('jb-start');if(n===null||s===null)return;
+ var id=uid('job');
+ if(commit('Added job '+n+'.',function(d){if(d.jobs.length>=200)return 'That is the most jobs this can hold.';d.jobs.push({id:id,name:n,start:s,ex:false,items:[]})})){$('jb-name').value='';$('jb-start').value='';selectJob(id)}});
+$('itemform').addEventListener('submit',function(e){e.preventDefault();tick();var f=itemFromForm(false);if(!f.ok){$('it-preview').textContent='';var bad=$('itemform').querySelector('[aria-invalid=true]');if(bad)bad.focus();return}
+ var v=f.v,ed=editing,jid=ed?ed.job:sel,done;
+ if(ed){done=commit('Saved '+v.name+'.',function(d){var j=findJob(d,jid),i=findItem(j,ed.item);if(!i)return 'That item is gone.';
+   var keys=['name','supplier','kind','lead','unit','need','cushion','measure'];
+   if(keys.every(function(k){return i[k]===v[k]}))return;
+   if(keys.some(function(k){return i[k]!==ed.base[k]}))return 'This item changed somewhere else. Press Cancel edit and open it again.';
+   keys.forEach(function(k){i[k]=v[k]});i.ex=false;i.exOrdered=null;j.ex=false;delete j.exWeeks})}
+ else{var id=uid('item');done=commit('Added '+v.name+'.',function(d){var j=findJob(d,jid);if(!j)return 'That job is gone.';if(j.items.length>=300)return 'That job is full.';
+   j.items.push({id:id,name:v.name,supplier:v.supplier,kind:v.kind,lead:v.lead,unit:v.unit,need:v.need,cushion:v.cushion,measure:v.measure,ordered:null,promised:null,arrived:null,ex:false,exOrdered:null});j.ex=false;delete j.exWeeks})}
+ if(done)resetItemForm();else $('it-msg').textContent=$('bar-t').textContent});
+$('statusform').addEventListener('submit',function(e){e.preventDefault();tick();if(!statusFor)return;var s=statusFor,v=statusValues(false);if(!v.ok){$('st-preview').textContent='';return}
+ var nm=s.base.name,word=v.a?' marked arrived.':v.o?' marked ordered.':' set to not ordered.';
+ var done=commit(nm+word,function(d){var j=findJob(d,s.job),i=findItem(j,s.item);if(!i)return 'That item is gone.';
+  if(i.ordered===v.o&&i.promised===v.p&&i.arrived===v.a)return;
+  if(['ordered','promised','arrived'].some(function(k){return i[k]!==s.base[k]}))return 'This item changed somewhere else. Press Cancel and open it again.';
+  i.ordered=v.o;i.promised=v.p;i.arrived=v.a;i.ex=false;i.exOrdered=null;j.ex=false;delete j.exWeeks});
+ if(done)closeStatus();else $('st-msg').textContent=$('bar-t').textContent});
+$('st-state').addEventListener('change',function(){tick();if(this.value==='ordered'&&!$('st-ordered').value){$('st-ordered').value=C.iso(T);dflt.ordered=true}});
+['st-state','st-ordered','st-promised','st-arrived'].forEach(function(id){['input','change'].forEach(function(ev){$(id).addEventListener(ev,function(){if(id==='st-ordered')dflt.ordered=false;if(id==='st-arrived')dflt.arrived=false;tick();$('st-msg').textContent='';statusPreview()})})});
+$('newstart').addEventListener('input',function(){startTouched=true;tick();renderPreview()});
+$('newstart').addEventListener('change',function(){startTouched=true;tick();renderPreview()});
+$('rename').addEventListener('input',function(){renameTouched=true;setErr('rename','')});
+$('itemform').addEventListener('input',function(){tick();itemPreview()});
+$('itemform').addEventListener('change',function(){tick();itemPreview()});
+['jb-name','jb-start'].forEach(function(id){$(id).addEventListener('input',function(){setErr(id,'')})});
+$('jobsel').addEventListener('change',function(){selectJob(this.value)});
+var incoming=null,fileSeq=0;
+$('file').addEventListener('change',function(){
+ var f=this.files[0],my=++fileSeq;incoming=null;$('confirm').hidden=true;$('file-e').textContent='';if(!f)return;
+ function no(m){$('file-e').textContent=m+' Nothing was changed.'}
+ if(f.size>2e6)return no('That file is too large to be a Slabday backup.');
+ var rd=new FileReader();rd.onerror=function(){no('The file could not be read.')};
+ rd.onload=function(){if(my!==fileSeq)return;var d;try{d=JSON.parse(rd.result)}catch(e){return no('That file is not valid JSON.')}
+  var m=validate(d);if(m)return no(m);tick();
+  if(futureProblem(d,T))return no('That file has an order or arrival date in the future.');
+  incoming=d;var n=d.jobs.reduce(function(a,j){return a+j.items.length},0);
+  $('confirm-t').textContent='Replace everything here with this file ('+plural(d.jobs.length,'job')+', '+plural(n,'item')+')? You can undo it.';$('confirm').hidden=false};
+ rd.readAsText(f)});
+window.addEventListener('storage',function(e){if(e.key!==KEY&&e.key!==null)return;tick();if(sync())render()});
+['focus','pageshow'].forEach(function(ev){window.addEventListener(ev,tick)});
+document.addEventListener('visibilitychange',tick);
+setInterval(tick,15000);
+window.addEventListener('beforeprint',function(){tick();var j=findJob(data,sel);$('print').textContent=j?jobText(j,T):''});
+var how=null;try{how=window.localStorage.getItem(HKEY)}catch(e){}
+$('howto').hidden=how==='hide';
+render();
+})();
+</script>

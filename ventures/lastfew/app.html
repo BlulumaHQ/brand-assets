@@ -283,9 +283,10 @@ function doPunch(c,date,type,sure,box){
 }
 
 function message(c,ask){
- var n=total(c),packs=shown(c),L=['Hi '+c.name.split(' ')[0]+', here is where your sessions stand.'];
+ var n=total(c),packs=shown(c),N=cur(c),L=['Hi '+c.name.split(' ')[0]+', here is where your sessions stand.'];
  if(packs.length>1)L.push(n+' left in total. The older pack is used first.');
- packs.forEach(function(p){
+ var listed=c.packs.filter(function(p,i){return packs.indexOf(p)>-1||i===c.packs.length-2||p.punches.some(function(h){return h.date>=N.start})});
+ listed.forEach(function(p){
   L.push(p.size+'-session pack from '+nice(p.start)+': '+used(p)+' used, '+left(p)+' left.'+(p.expiry?(expired(p,today())?' Expiry date was ':' Expires ')+nice(p.expiry)+'.':''));
   var srt=p.punches.slice().sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0});
   [['done','Sessions done'],['late','Late cancels that counted'],['free','Late cancels that did not count']].forEach(function(t){
@@ -319,6 +320,10 @@ function card(c){
   root.appendChild(holes(k));
  });
  lapsed(c).forEach(function(k){root.appendChild(el('p',{cls:'meta lapsed',text:lapsedText(k)}))});
+ c.packs.forEach(function(k){
+  if(k===p||packs.indexOf(k)>-1||k.paid!=='owes')return;
+  root.appendChild(el('div',{cls:'oldowes'},el('p',{cls:'meta'},el('b',{text:'Earlier '+k.size+'-session pack from '+nice(k.start)+': '}),el('span',{cls:'owes',text:'Owes'+(k.amount!=null?' $'+k.amount.toLocaleString('en-US',{maximumFractionDigits:2}):'')})),el('button',{type:'button',cls:'link',text:'Mark this older pack paid',onclick:function(){k.paid='paid';save();render();flash('Older pack marked paid for '+c.name+'.')}})));
+ });
  var acts=el('div',{cls:'acts'});
  if(n>0){
   acts.appendChild(el('button',{type:'button',cls:'go',id:'main-'+c.id,text:'Punch today\'s session',onclick:function(){doPunch(c,today(),'done',false,msg)}}));

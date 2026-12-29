@@ -1,0 +1,396 @@
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap');
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#FFF4C2;color:#241a54;font:16px/1.5 Geist,system-ui,-apple-system,sans-serif}
+#bf{max-width:1440px;margin:0 auto}
+.w{padding:0 clamp(16px,4vw,48px)}
+h1,h2,h3{font-family:Newsreader,Georgia,serif;font-weight:600;color:#3D2C8D;margin:0;line-height:1.08}
+h2{font-size:28px;margin-bottom:6px}
+a{color:#3D2C8D}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-top:12px;padding-bottom:10px;border-bottom:1px solid #3D2C8D}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:600 20px Newsreader,Georgia,serif;min-height:44px}
+.brand svg{width:25px;height:24px}
+.tools{display:flex;gap:6px;flex-wrap:wrap}
+button,.btn{font:500 15px Geist,system-ui,sans-serif;min-height:44px;padding:8px 14px;border:1.5px solid #3D2C8D;background:transparent;color:#3D2C8D;border-radius:2px;cursor:pointer}
+button.solid{background:#3D2C8D;color:#FFF4C2}
+:focus-visible{outline:3px solid #3D2C8D;outline-offset:2px}
+input,select{font:16px Geist,system-ui,sans-serif;min-height:44px;padding:8px 10px;border:1.5px solid #3D2C8D;border-radius:2px;background:#fffdf0;color:#241a54;width:100%;min-width:0}
+input[type=checkbox]{width:22px;min-height:22px;height:22px;accent-color:#3D2C8D;flex:none}
+input[aria-invalid=true]{border-color:#A3271F;background:#fdeee9}
+label{display:flex;flex-direction:column;gap:3px;font-size:14px;font-weight:500}
+label.chk{flex-direction:row;align-items:center;gap:10px;min-height:44px;font-weight:400}
+.sample{margin:0;padding-top:10px;font-size:14px}
+.answer{padding-top:18px;padding-bottom:6px}
+.answer h1{font-size:clamp(33px,5.2vw,66px);max-width:21ch;letter-spacing:-.012em}
+.answer h1.bad{color:#A3271F}
+.answer p{margin:8px 0 0;max-width:62ch}
+.bal{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:460px;margin-top:14px}
+.err{color:#A3271F;font-weight:500;margin:6px 0 0;min-height:0}
+.note{background:#fffdf0;border-left:4px solid #3D2C8D;padding:10px 14px;margin:12px 0 0}
+.stripwrap{margin-top:14px;border-top:1px solid #3D2C8D;border-bottom:1px solid #3D2C8D;background:#fffae0}
+.legend{font-size:13px;margin:6px 0 0}
+#day{margin:8px 0 0;min-height:24px}
+.cols{display:grid;gap:40px;margin-top:34px}
+@media(min-width:980px){.cols{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}}
+.cyc{border-top:1.5px solid #3D2C8D;padding:12px 0 14px}
+.cyc header{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline}
+.cyc h3{font-size:21px}
+.cyc .free{font:600 26px Newsreader,Georgia,serif;color:#3D2C8D;text-align:right;margin-left:auto}
+.cyc .free small{display:block;font:400 12px Geist,system-ui,sans-serif}
+.cyc .free.bad{color:#A3271F}
+.cyc ul{list-style:none;margin:8px 0 0;padding:0;font-size:15px}
+.cyc li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dotted #3D2C8D66;padding:3px 0}
+.cyc li span:first-child{overflow-wrap:anywhere;min-width:0}
+.cyc li.hold{font-weight:700;color:#3D2C8D}
+.try{background:#3D2C8D;color:#FFF4C2;padding:20px;align-self:start}
+.try h2{color:#FFF4C2}
+.try select,.try input{background:#FFF4C2;border-color:#FFF4C2}
+.try label{margin-top:10px}
+.try button{border-color:#FFF4C2;color:#FFF4C2;margin-top:10px}
+.try :focus-visible{outline-color:#FFF4C2}
+#tryOut{margin:14px 0 0;font:500 21px/1.35 Newsreader,Georgia,serif}
+#tryOut small{display:block;font:400 14px/1.45 Geist,system-ui,sans-serif;margin-top:6px}
+.rows{list-style:none;margin:8px 0 14px;padding:0}
+.rows li{display:flex;gap:8px;align-items:center;border-top:1px solid #3D2C8D55;padding:8px 0}
+.rows .t{flex:1;min-width:0;overflow-wrap:anywhere}
+.rows .t small{display:block;font-size:13px}
+.rows button{padding:6px 10px;font-size:14px}
+form.ed{background:#fffdf0;border:1.5px solid #3D2C8D;padding:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+form.ed h3,form.ed .full{grid-column:1/-1}
+form.ed [hidden]{display:none}
+#toast{position:fixed;left:12px;right:12px;bottom:12px;max-width:520px;margin:0 auto;background:#241a54;color:#FFF4C2;padding:10px 14px;display:flex;gap:12px;align-items:center;justify-content:space-between;z-index:9}
+#toast[hidden]{display:none}
+#toast button{color:#FFF4C2;border-color:#FFF4C2}
+.rules{margin-top:40px;border-top:1px solid #3D2C8D;padding-top:18px;padding-bottom:20px;font-size:15px}
+.rules ul{padding-left:18px;max-width:75ch}
+.fb{display:grid;gap:10px;max-width:520px;margin-top:10px}
+.fb .hp{position:absolute;left:-5000px}
+.fine{font-weight:700}
+@media(max-width:600px){.long{display:none}.tools button{padding:6px 10px;font-size:14px}.tools{width:100%}}
+.bfs{overflow-x:auto;overflow-y:hidden;max-width:100%;-webkit-overflow-scrolling:touch}
+.bfs-track{display:flex;position:relative;padding:34px 0 0;min-width:100%;width:max-content}
+.bfs-day{flex:1 0 23px;min-width:23px;display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:0;margin:0;border:0;border-radius:0;background:transparent;color:#3D2C8D;font:12px/1.3 Geist,system-ui,sans-serif;text-align:center}
+button.bfs-day{cursor:pointer;min-height:44px}
+button.bfs-day:hover,button.bfs-day.on{background:#3D2C8D1a}
+.bfs-day.first{box-shadow:inset 1px 0 0 #3D2C8D}
+.bfs-day .mon{height:18px;white-space:nowrap;text-align:left;font:600 14px/18px Newsreader,Georgia,serif;width:0;overflow:visible;padding-left:3px}
+.bfs-day .tab{height:16px;margin:0 1px;font:700 9px/16px Geist,system-ui,sans-serif;color:#FFF4C2}
+.bfs-day.pay .tab{background:#3D2C8D}
+.bfs-day .plot{position:relative;display:block}
+.bfs-day .bar{position:absolute;left:3px;right:3px;background:#3D2C8D5c}
+.bfs-day .plot b{position:absolute;left:0;right:0;height:1px;background:#3D2C8D}
+.bfs-day.low .bar{background:#3D2C8D;left:1px;right:1px}
+.bfs-day.neg .bar{background:#A3271F}
+.bfs-day.low .num{background:#3D2C8D;color:#FFF4C2}
+.bfs-day.fri .num,.bfs-day.fri .wd{font-weight:700}
+.bfs-day .wd{font-size:10px}
+.bfs-day .dots{display:flex;flex-direction:column;align-items:center;gap:2px;height:24px;padding-top:2px}
+.bfs-day .dots em{width:4px;height:4px;background:#3D2C8D;display:block}
+.bfs-tag{position:absolute;top:2px;white-space:nowrap;background:#3D2C8D;color:#FFF4C2;font:700 13px/1 Geist,system-ui,sans-serif;padding:7px 10px}
+.bfs-tag:after{content:"";position:absolute;left:var(--x,50%);top:100%;width:1px;height:8px;background:#3D2C8D}
+
+</style>
+<main id="bf">
+<div class="w top">
+ <a class="brand" href="/betweenfridays"><svg viewBox="0 0 50 48" aria-hidden="true"><path fill="#3D2C8D" d="M0 0H10V11H20V22H30V33H40V0H50V48H0Z"/></svg>Between Fridays</a>
+ <div class="tools"><button type="button" id="exp">Export<span class="long"> backup</span></button><button type="button" id="impb">Import<span class="long"> backup</span></button><input type="file" id="imp" accept=".json,application/json" hidden><button type="button" id="clear">Clear sample data</button></div>
+</div>
+<p class="w sample" id="sampleNote">You are looking at a <b>sample household</b>. Maya, Dev and every amount are made up.</p>
+<section class="w answer" aria-live="polite">
+ <h1 id="head">Your lowest day</h1>
+ <p id="sub"></p>
+ <div class="bal">
+  <label>Balance now ($)<input id="balance" inputmode="decimal" autocomplete="off"></label>
+  <label>as of<input id="asOf" type="date" min="2000-01-01" max="2100-12-31"></label>
+ </div>
+ <p class="err" id="balErr" role="alert"></p>
+ <div class="note" id="stale" hidden><span id="staleTxt"></span> <button type="button" id="useToday">Change date to today</button></div>
+</section>
+<div id="results">
+ <div class="stripwrap"><div id="strip" tabindex="0" aria-label="Next 60 days, scroll sideways"></div></div>
+ <div class="w">
+  <p class="legend">60 days. A bar is the balance after that day's bills and before that day's pay. PAY marks a payday, each square under a date is a bill. Tap a day.</p>
+  <p id="day"></p>
+ </div>
+ <div class="w cols">
+  <section aria-labelledby="hc"><h2 id="hc">What each paycheck has to do</h2><p>A bill belongs to the last paycheck that lands before it.</p><div id="cycles"></div></section>
+  <section class="try" aria-labelledby="ht"><h2 id="ht">Try a bill on another date</h2><p>This is a trial. Your saved bills stay as they are.</p>
+   <label>Bill<select id="tryBill"></select></label>
+   <label id="tryDayL">New day of the month<input id="tryDay" inputmode="numeric" placeholder="1 to 31"></label>
+   <label id="tryDateL" hidden><span id="tryDateTxt">New next date</span><input id="tryDate" type="date" min="2000-01-01" max="2100-12-31"></label>
+   <button type="button" id="tryUndo" disabled>Put it back</button>
+   <p id="tryOut" aria-live="polite"></p>
+  </section>
+ </div>
+</div>
+<div class="w cols">
+ <section aria-labelledby="hp"><h2 id="hp">Paychecks</h2><ul class="rows" id="pays"></ul>
+  <form class="ed" id="payForm" novalidate>
+   <h3 id="payTitle">Add a paycheck</h3>
+   <label>Name<input name="name" maxlength="40" placeholder="Sam pay"></label>
+   <label>Whose<input name="who" maxlength="30" placeholder="Sam"></label>
+   <label>Take-home amount ($)<input name="amount" inputmode="decimal"></label>
+   <label>How often<select name="freq"><option value="biweekly">Every 2 weeks</option><option value="weekly">Every week</option><option value="semimonthly">Twice a month</option><option value="monthly">Once a month</option></select></label>
+   <label data-f="date">One payday you know<input name="date" type="date" min="2000-01-01" max="2100-12-31"></label>
+   <label data-f="d1">Day of month (31 = last day)<input name="d1" inputmode="numeric"></label>
+   <label data-f="d2">Second day (31 = last day)<input name="d2" inputmode="numeric"></label>
+   <label class="chk full"><input type="checkbox" name="early">If payday is a Saturday or Sunday, it pays the Friday before</label>
+   <p class="err full" role="alert"></p>
+   <div class="full"><button class="solid">Save paycheck</button> <button type="button" data-cancel hidden>Cancel</button></div>
+  </form>
+ </section>
+ <section aria-labelledby="hb"><h2 id="hb">Bills</h2><ul class="rows" id="bills"></ul>
+  <form class="ed" id="billForm" novalidate>
+   <h3 id="billTitle">Add a bill</h3>
+   <label>Name<input name="name" maxlength="40" placeholder="Rent"></label>
+   <label>Whose<input name="owner" maxlength="30" placeholder="Shared"></label>
+   <label>Amount ($)<input name="amount" inputmode="decimal"></label>
+   <label>How often<select name="freq"><option value="monthly">Monthly</option><option value="weeks">Every few weeks</option><option value="yearly">Once a year</option></select></label>
+   <label data-f="day">Day of month (31 = last day)<input name="day" inputmode="numeric"></label>
+   <label data-f="every">Every how many weeks<input name="every" inputmode="numeric" value="1"></label>
+   <label data-f="date">One date it falls on<input name="date" type="date" min="2000-01-01" max="2100-12-31"></label>
+   <p class="err full" role="alert"></p>
+   <div class="full"><button class="solid">Save bill</button> <button type="button" data-cancel hidden>Cancel</button></div>
+  </form>
+ </section>
+</div>
+<div class="w rules">
+ <p class="fine">Between Fridays only does the arithmetic. It is not financial advice, and it does not connect to your bank.</p>
+ <h2>How it counts</h2>
+ <ul>
+  <li>On any day, bills come out first and pay goes in after. A bill due on payday is counted against the money you had before that payday.</li>
+  <li>Your balance is read as of the date you give. Bills dated that day are still counted as unpaid. Pay dated that day is taken to be in the balance already.</li>
+  <li>Days 29, 30 and 31 become the last day of a shorter month. Bank holidays are not considered; only the weekend rule you tick.</li>
+  <li>Only what you list is counted. Add groceries and gas as weekly bills if you want them in the picture.</li>
+  <li>"Free" is what is left of a paycheck after its own bills and after keeping enough for later paychecks that fall short, looking a little past the 60 days.</li>
+ </ul>
+ <p>Everything you type stays in this browser on this device. There is no account. Use the Export button to keep a copy or move it to another device.</p>
+ <h2>Tell us what is missing</h2>
+ <p>This is an early test. A short note helps a lot.</p>
+ <form class="fb" data-signup data-ok="Thanks, your note is in.">
+  <label>Email<input type="email" name="email" required autocomplete="email"></label>
+  <label>What would make this useful for your household? (optional)<input name="note" maxlength="500"></label>
+  <label class="chk"><input type="checkbox" name="consent" value="1" required>I agree to receive email updates about this project from Bluluma Design. I can unsubscribe at any time.</label>
+  <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <button class="solid">Send</button>
+ </form>
+</div>
+<div id="toast" hidden role="status"><span></span><button type="button">Undo</button></div>
+</main>
+<script>
+/* Between Fridays engine. Money is integer cents. A day is a whole-number day count
+   (UTC arithmetic on year/month/date), so time zones and daylight saving cannot move it. */
+var BF=(function(){
+var DAY=864e5, MON=['January','February','March','April','May','June','July','August','September','October','November','December'],
+WD=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+function dn(y,m,d){return Date.UTC(y,m-1,d)/DAY}
+function parts(n){var t=new Date(n*DAY);return{y:t.getUTCFullYear(),m:t.getUTCMonth()+1,d:t.getUTCDate(),w:t.getUTCDay()}}
+function dim(y,m){return new Date(Date.UTC(y,m,0)).getUTCDate()}
+function parse(s){var r=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s||''));if(!r)return null;var y=+r[1],m=+r[2],d=+r[3];
+ if(y<2000||y>2100||m<1||m>12||d<1||d>dim(y,m))return null;return dn(y,m,d)}
+function iso(n){var p=parts(n);return p.y+'-'+('0'+p.m).slice(-2)+'-'+('0'+p.d).slice(-2)}
+function today(){var t=new Date();return dn(t.getFullYear(),t.getMonth()+1,t.getDate())}
+function long(n){var p=parts(n);return WD[p.w]+', '+MON[p.m-1]+' '+p.d}
+function short(n){var p=parts(n);return MON[p.m-1].slice(0,3)+' '+p.d}
+function money(c){var a=Math.abs(c),s=Math.floor(a/100).toString().replace(/\B(?=(\d{3})+(?!\d))/g,','),k=a%100;return(c<0?'-':'')+'$'+s+(k?'.'+('0'+k).slice(-2):'')}
+function months(lo,hi,fn){var a=parts(lo),b=parts(hi),y=a.y,m=a.m;while(y<b.y||(y===b.y&&m<=b.m)){fn(y,m);if(++m>12){m=1;y++}}}
+function every(anchor,step,lo,hi){var out=[],n=anchor+Math.ceil((lo-anchor)/step)*step;for(;n<=hi;n+=step)out.push(n);return out}
+function payDates(p,lo,hi){var raw=[];
+ if(p.freq==='weekly'||p.freq==='biweekly')raw=every(parse(p.date),p.freq==='weekly'?7:14,lo-7,hi+7);
+ else months(lo-7,hi+7,function(y,m){(p.freq==='semimonthly'?[p.d1,p.d2]:[p.d1]).forEach(function(d){raw.push(dn(y,m,Math.min(d,dim(y,m))))})});
+ return raw.map(function(n){if(!p.early)return n;var w=parts(n).w;return w===6?n-1:w===0?n-2:n}).filter(function(n){return n>=lo&&n<=hi}).sort(function(a,b){return a-b})}
+function billDates(b,lo,hi){var out=[];
+ if(b.freq==='weeks')return every(parse(b.date),7*b.every,lo,hi);
+ if(b.freq==='monthly')months(lo,hi,function(y,m){out.push(dn(y,m,Math.min(b.day,dim(y,m))))});
+ else{var a=parts(parse(b.date));for(var y=parts(lo).y;y<=parts(hi).y;y++)out.push(dn(y,a.m,Math.min(a.d,dim(y,a.m))))}
+ return out.filter(function(n){return n>=lo&&n<=hi})}
+/* A trial move. move={id, day} for monthly bills, {id, date} for the others.
+   A monthly bill keeps one payment per month: a month already paid stays paid, and a month still unpaid
+   is still paid (today, if the new day has already gone by). */
+function movedDates(b,move,A,H){
+ if(b.freq==='monthly'){var out=[];months(A,H,function(y,m){var o=dn(y,m,Math.min(b.day,dim(y,m)));if(o<A)return;
+   var n=Math.max(A,dn(y,m,Math.min(move.day,dim(y,m))));if(n<=H)out.push(n)});return out}
+ var D=parse(move.date);
+ if(b.freq==='weeks')return every(D,7*b.every,D,H);
+ return D<=H?[D]:[]}
+function simulate(s,move){
+ var A=parse(s.asOf),END=A+59,H=END+70,bills=[],pays=[];
+ s.bills.forEach(function(b){var ds=move&&move.id===b.id?movedDates(b,move,A,H):billDates(b,A,H);
+   ds.forEach(function(n){bills.push({n:n,name:b.name,amount:b.amount,owner:b.owner,id:b.id})})});
+ /* pay dated on the balance date is taken to be in the balance already */
+ s.pays.forEach(function(p){payDates(p,A+1,H).forEach(function(n){pays.push({n:n,name:p.name,who:p.who,amount:p.amount,id:p.id})})});
+ bills.sort(function(a,b){return a.n-b.n||b.amount-a.amount});pays.sort(function(a,b){return a.n-b.n});
+ var days=[],bal=s.balance,low=null,neg=null;
+ for(var n=A;n<=END;n++){var bs=bills.filter(function(x){return x.n===n}),ps=pays.filter(function(x){return x.n===n}),
+   out=bs.reduce(function(t,x){return t+x.amount},0),inn=ps.reduce(function(t,x){return t+x.amount},0),lo=bal-out;bal=lo+inn;
+  var d={n:n,bills:bs,pays:ps,out:out,in:inn,low:lo,end:bal};days.push(d);
+  if(!low||lo<low.low)low=d;if(!neg&&lo<0)neg=d}
+ var pd=[];pays.forEach(function(p){if(pd.indexOf(p.n)<0)pd.push(p.n)});
+ var cycles=[{n:null,pays:[],income:s.balance,from:A,to:pd.length?pd[0]:H}];
+ pd.forEach(function(n,i){var ps=pays.filter(function(x){return x.n===n});
+   cycles.push({n:n,pays:ps,income:ps.reduce(function(t,x){return t+x.amount},0),from:n+1,to:i+1<pd.length?pd[i+1]:H})});
+ cycles.forEach(function(c){c.bills=bills.filter(function(x){return x.n>=c.from&&x.n<=c.to});
+   c.need=c.bills.reduce(function(t,x){return t+x.amount},0)});
+ /* walk backwards: how much each paycheck has to keep for later ones that cannot cover their own bills */
+ var owed=0;for(var i=cycles.length-1;i>=0;i--){var c=cycles[i];c.hold=owed;var spare=c.income-c.need-owed;c.free=Math.max(0,spare);c.short=Math.max(0,-spare);owed=c.short}
+ cycles=cycles.filter(function(c){return c.n===null||c.n<=END});
+ var paid={};bills.forEach(function(x){if(x.n<=END)paid[x.id]=(paid[x.id]||0)+1});
+ return{A:A,END:END,days:days,low:low,neg:neg,cycles:cycles,paid:paid}}
+/* Sample household. The balance is chosen so the sample low point is $212 on any start date. */
+function sample(A){
+ var fri=A+((5-parts(A).w+7)%7||7),w=function(k){return iso(A+k)};
+ var pays=[{id:'p1',name:'Maya pay',who:'Maya',amount:178000,freq:'biweekly',date:iso(fri),early:false},
+  {id:'p2',name:'Dev pay',who:'Dev',amount:165000,freq:'semimonthly',d1:1,d2:15,early:true}];
+ var m=function(id,name,amount,day,owner){return{id:id,name:name,amount:amount,freq:'monthly',day:day,owner:owner}};
+ var bills=[m('b1','Rent',235000,1,'Shared'),m('b2','Daycare',118000,3,'Shared'),m('b3','Car payment',42600,17,'Dev'),
+  m('b4','Car insurance',16800,10,'Dev'),m('b5','Student loan',31000,20,'Maya'),m('b6','Phones',13500,22,'Shared'),
+  m('b7','Hydro',11200,12,'Shared'),m('b8','Internet',8900,8,'Shared'),
+  {id:'b9',name:'Groceries',amount:23000,freq:'weeks',every:1,date:w(2),owner:'Shared'},
+  {id:'b10',name:'Gas',amount:7000,freq:'weeks',every:1,date:w(4),owner:'Shared'},
+  {id:'b11',name:'Car registration',amount:14000,freq:'yearly',date:w(38),owner:'Dev'}];
+ var s={asOf:iso(A),balance:0,pays:pays,bills:bills,sample:true};
+ var r=simulate(s);s.balance=Math.max(5000,21200-r.low.low);return s}
+return{dn:dn,parts:parts,dim:dim,parse:parse,iso:iso,today:today,long:long,short:short,money:money,payDates:payDates,billDates:billDates,simulate:simulate,sample:sample,MON:MON,WD:WD}})();
+
+/* the two-month strip, shared by the site and the app */
+function bfStrip(el,r,opt){opt=opt||{};var B=BF,max=0,min=0;r.days.forEach(function(d){max=Math.max(max,d.end,d.low);min=Math.min(min,d.low)});
+ if(max===min)max=min+1;var H=opt.height||150,zero=Math.round(H*max/(max-min));el.textContent='';el.classList.add('bfs');
+ var track=document.createElement('div');track.className='bfs-track';el.appendChild(track);var lowCol;
+ r.days.forEach(function(d,i){var p=B.parts(d.n),c=document.createElement(opt.onPick?'button':'div');c.className='bfs-day';
+  if(opt.onPick){c.type='button';c.onclick=function(){opt.onPick(d,c)}}
+  if(p.w===5)c.className+=' fri';if(d.pays.length)c.className+=' pay';if(d===r.low){c.className+=' low';lowCol=c}if(d.low<0)c.className+=' neg';
+  if(p.d===1&&i)c.className+=' first';
+  c.setAttribute('aria-label',B.long(d.n)+': lowest '+B.money(d.low)+(d.pays.length?', payday':'')+(d.bills.length?', '+d.bills.length+' bill'+(d.bills.length>1?'s':''):''));
+  if(!opt.onPick){c.setAttribute('role','img')}
+  var h=function(v){return Math.max(2,Math.round(Math.abs(v)/(max-min)*H))};
+  var bar='<i class="bar" style="'+(d.low<0?'top:'+zero+'px;height:'+h(d.low)+'px':'top:'+(zero-h(d.low))+'px;height:'+h(d.low)+'px')+'"></i>';
+  c.innerHTML='<span class="mon">'+((i===0||p.d===1)?B.MON[p.m-1]:'')+'</span><span class="tab">'+(d.pays.length?'PAY':'')+'</span><span class="plot" style="height:'+H+'px">'+bar+'<b style="top:'+zero+'px"></b></span><span class="num">'+p.d+'</span><span class="wd">'+B.WD[p.w].charAt(0)+'</span><span class="dots">'+Array(Math.min(d.bills.length,4)+1).join('<em></em>')+'</span>';
+  track.appendChild(c)});
+ var tag=document.createElement('div');tag.className='bfs-tag';tag.textContent=(r.low.low<0?'Short ':'Lowest ')+B.money(Math.abs(r.low.low))+' · '+B.short(r.low.n);track.appendChild(tag);
+ var place=function(){if(!lowCol.offsetWidth)return;var x=lowCol.offsetLeft+lowCol.offsetWidth/2,w=tag.offsetWidth;tag.style.left=Math.max(4,Math.min(x-w/2,track.scrollWidth-w-4))+'px';tag.style.setProperty('--x',(x-parseFloat(tag.style.left))+'px')};
+ place();if(document.fonts)document.fonts.ready.then(place);window.addEventListener('resize',place);
+ if(lowCol.offsetLeft>el.clientWidth-60)el.scrollLeft=lowCol.offsetLeft-el.clientWidth/2}
+
+(function(){
+var B=BF,KEY='betweenfridays.v1',$=function(id){return document.getElementById(id)},MAX=1e9;
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function money(txt,neg){var s=String(txt).replace(/[$,\s]/g,'');if(!/^-?\d+(\.\d{1,2})?$/.test(s))return{err:'Enter a number like 1250 or 1250.50.'};
+ var c=Math.round(parseFloat(s)*100);if(!neg&&c<=0)return{err:'The amount has to be more than $0.'};if(Math.abs(c)>MAX)return{err:'That is over $10,000,000. Check the number.'};return{c:c}}
+function int(v,a,b){return /^\d{1,3}$/.test(String(v).trim())&&+v>=a&&+v<=b?+v:null}
+function txt(v,n){return String(v==null?'':v).trim().slice(0,n)}
+var DATEMSG='Pick a real date between 2000 and 2100.',seq=Date.now();
+function cleanPay(p){if(!p||typeof p!=='object')throw'A paycheck in the file is not readable.';
+ var o={id:txt(p.id,40)||'p'+(seq++),name:txt(p.name,40),who:txt(p.who,30),amount:p.amount,freq:p.freq,early:!!p.early};
+ if(!o.name)throw'Give the paycheck a name.';if(!Number.isInteger(o.amount)||o.amount<=0||o.amount>MAX)throw'Paycheck amount is missing or out of range.';
+ if(o.freq==='weekly'||o.freq==='biweekly'){if(B.parse(p.date)==null)throw DATEMSG;o.date=p.date}
+ else if(o.freq==='monthly'||o.freq==='semimonthly'){o.d1=int(p.d1,1,31);if(o.d1==null)throw'Day of month has to be 1 to 31.';
+  if(o.freq==='semimonthly'){o.d2=int(p.d2,1,31);if(o.d2==null)throw'Second day has to be 1 to 31.';if(o.d1===o.d2)throw'The two paydays need to be different days.'}}
+ else throw'Unknown pay frequency.';return o}
+function cleanBill(b){if(!b||typeof b!=='object')throw'A bill in the file is not readable.';
+ var o={id:txt(b.id,40)||'b'+(seq++),name:txt(b.name,40),owner:txt(b.owner,30)||'Shared',amount:b.amount,freq:b.freq};
+ if(!o.name)throw'Give the bill a name.';if(!Number.isInteger(o.amount)||o.amount<=0||o.amount>MAX)throw'Bill amount is missing or out of range.';
+ if(o.freq==='monthly'){o.day=int(b.day,1,31);if(o.day==null)throw'Day of month has to be 1 to 31.'}
+ else if(o.freq==='weeks'){o.every=int(b.every,1,52);if(o.every==null)throw'Weeks has to be 1 to 52.';if(B.parse(b.date)==null)throw DATEMSG;o.date=b.date}
+ else if(o.freq==='yearly'){if(B.parse(b.date)==null)throw DATEMSG;o.date=b.date}
+ else throw'Unknown bill frequency.';return o}
+function cleanState(d){if(!d||!Array.isArray(d.pays)||!Array.isArray(d.bills))throw'This file is not a Between Fridays backup.';
+ if(d.pays.length>50||d.bills.length>200)throw'The file has too many entries.';
+ if(d.balance!==null&&(!Number.isInteger(d.balance)||Math.abs(d.balance)>MAX))throw'The balance in the file is not a valid number.';
+ if(B.parse(d.asOf)==null)throw'The balance date in the file is not valid.';
+ var s={asOf:d.asOf,balance:d.balance,pays:d.pays.map(cleanPay),bills:d.bills.map(cleanBill),sample:!!d.sample};
+ var seen={};s.pays.concat(s.bills).forEach(function(x){if(seen[x.id])x.id='x'+(seq++);seen[x.id]=1});return s}
+var T=B.today(),S,warn='';
+try{var raw=localStorage.getItem(KEY);if(raw)S=cleanState(JSON.parse(raw))}catch(e){warn='Saved data could not be read, so the sample is showing.'}
+if(!S)S=B.sample(T);
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){toast('This browser would not save. Use Export backup.');return false}}
+var move=null,undoState=null,timer,balBad=false,editPay=null,editBill=null;
+function toast(msg,prev){var t=$('toast');t.hidden=false;t.firstChild.textContent=msg;undoState=prev||null;t.lastChild.hidden=!prev;clearTimeout(timer);timer=setTimeout(function(){t.hidden=true},12000)}
+$('toast').lastChild.onclick=function(){if(undoState){S=JSON.parse(undoState);save();fill();resetForms();clearTry();render()}$('toast').hidden=true};
+function change(fn,msg){var prev=JSON.stringify(S);fn();save();clearTry();render();if(msg)toast(msg,prev)}
+function fill(){$('balance').value=S.balance==null?'':(S.balance/100).toFixed(S.balance%100?2:0);$('asOf').value=S.asOf;balBad=false;$('balErr').textContent='';$('balance').removeAttribute('aria-invalid');$('asOf').removeAttribute('aria-invalid')}
+function balInput(){var v=$('balance').value.trim(),m=v===''?{c:null}:money(v,true),d=B.parse($('asOf').value);
+ $('balance').setAttribute('aria-invalid',!!m.err);$('asOf').setAttribute('aria-invalid',d==null);
+ balBad=m.err||(d==null?'Balance date: '+DATEMSG:'');$('balErr').textContent=balBad||'';
+ if(!balBad){S.balance=m.c;S.asOf=$('asOf').value;save()}clearTry();render()}
+$('balance').oninput=balInput;$('asOf').oninput=balInput;
+$('useToday').onclick=function(){$('asOf').value=B.iso(T);balInput();$('balance').focus();$('balance').select()};
+function describe(x,pay){var f=x.freq,d=function(s){return B.short(B.parse(s))},day=function(n){return n===31?'last day':'day '+n};
+ if(!pay)return f==='monthly'?'monthly, '+day(x.day):f==='weeks'?(x.every===1?'every week':'every '+x.every+' weeks')+', from '+d(x.date):'yearly, '+d(x.date);
+ return(f==='weekly'?'every week, from '+d(x.date):f==='biweekly'?'every 2 weeks, from '+d(x.date):f==='monthly'?'monthly, '+day(x.d1):day(x.d1)+' and '+day(x.d2)+' of each month')+(x.early?', weekends pay Friday':'')}
+function lists(){[['pays',S.pays,true],['bills',S.bills,false]].forEach(function(g){var ul=$(g[0]);ul.textContent='';
+ if(!g[1].length)ul.appendChild(el('li',null,g[2]?'No paychecks yet. Add one below.':'No bills yet. Add one below.'));
+ g[1].forEach(function(x){var li=el('li'),t=el('div','t');t.appendChild(el('b',null,x.name+' · '+B.money(x.amount)));
+  t.appendChild(el('small',null,((g[2]?x.who:x.owner)?(g[2]?x.who:x.owner)+' · ':'')+describe(x,g[2])));li.appendChild(t);
+  var e=el('button',null,'Edit'),r=el('button',null,'Delete');e.type=r.type='button';e.setAttribute('aria-label','Edit '+x.name);r.setAttribute('aria-label','Delete '+x.name);
+  e.onclick=function(){openForm(g[2],x)};
+  r.onclick=function(){change(function(){S[g[0]]=S[g[0]].filter(function(y){return y.id!==x.id})},'Deleted '+x.name+'.');resetForms()};
+  li.appendChild(e);li.appendChild(r);ul.appendChild(li)})})}
+function showFields(form){var f=form.freq.value,map=form.id==='payForm'?{weekly:['date'],biweekly:['date'],semimonthly:['d1','d2'],monthly:['d1']}:{monthly:['day'],weeks:['every','date'],yearly:['date']};
+ form.querySelectorAll('[data-f]').forEach(function(l){l.hidden=map[f].indexOf(l.dataset.f)<0})}
+function openForm(isPay,x){var f=$(isPay?'payForm':'billForm');f.reset();if(isPay)editPay=x.id;else editBill=x.id;
+ ['name','who','owner','freq','date','d1','d2','day','every'].forEach(function(k){if(f[k]&&x[k]!=null)f[k].value=x[k]});
+ f.amount.value=x.amount/100;if(f.early)f.early.checked=x.early;showFields(f);f.querySelector('h3').textContent='Edit '+x.name;f.querySelector('[data-cancel]').hidden=false;f.querySelector('.err').textContent='';f.scrollIntoView({block:'nearest'});f.name.focus({preventScroll:true})}
+function resetForm(f){f.reset();var isPay=f.id==='payForm';if(isPay)editPay=null;else editBill=null;f.querySelector('h3').textContent=isPay?'Add a paycheck':'Add a bill';f.querySelector('[data-cancel]').hidden=true;f.querySelector('.err').textContent='';f.querySelectorAll('[aria-invalid]').forEach(function(i){i.removeAttribute('aria-invalid')});showFields(f)}
+function resetForms(){resetForm($('payForm'));resetForm($('billForm'))}
+['payForm','billForm'].forEach(function(id){var f=$(id),isPay=id==='payForm';f.freq.onchange=function(){showFields(f)};
+ f.querySelector('[data-cancel]').onclick=function(){resetForm(f)};
+ f.oninput=function(){f.querySelector('.err').textContent='';f.querySelectorAll('[aria-invalid]').forEach(function(i){i.removeAttribute('aria-invalid')})};
+ f.onsubmit=function(ev){ev.preventDefault();var err=f.querySelector('.err'),o={},m=money(f.amount.value);
+  ['name','who','owner','freq','date','d1','d2','day','every'].forEach(function(k){if(f[k])o[k]=f[k].value});
+  if(f.early)o.early=f.early.checked;o.id=(isPay?editPay:editBill)||'';
+  try{if(!o.name.trim()){f.name.setAttribute('aria-invalid',true);throw'Give it a name.'}if(m.err){f.amount.setAttribute('aria-invalid',true);throw m.err}o.amount=m.c;
+   var c=isPay?cleanPay(o):cleanBill(o),k=isPay?'pays':'bills';if(!o.id&&S[k].length>=(isPay?50:200))throw'That is the limit for this list.';
+   change(function(){var i=S[k].findIndex(function(y){return y.id===c.id});if(i<0)S[k].push(c);else S[k][i]=c},'Saved '+c.name+'.');resetForm(f)}
+  catch(e){err.textContent=String(e)}}});
+function clearTry(){move=null;$('tryDay').value='';$('tryDate').value='';$('tryOut').textContent=''}
+function tryFields(){var b=S.bills.find(function(x){return x.id===$('tryBill').value});if(!b)return;
+ $('tryDayL').hidden=b.freq!=='monthly';$('tryDateL').hidden=b.freq==='monthly';$('tryDateTxt').textContent=b.freq==='yearly'?'New date for the next payment':'New next date (it repeats from there)'}
+function tryInput(){var b=S.bills.find(function(x){return x.id===$('tryBill').value});move=null;var msg='';
+ if(b){if(b.freq==='monthly'){var v=$('tryDay').value.trim();if(v!==''){var d=int(v,1,31);if(d==null)msg='Enter a day from 1 to 31.';else if(d!==b.day)move={id:b.id,day:d}}}
+  else{var s=$('tryDate').value;if(s){var n=B.parse(s);if(n==null)msg=DATEMSG;else if(n<B.parse(S.asOf))msg='Pick '+B.short(B.parse(S.asOf))+' or later. Earlier dates are already past for this balance.';else if(n>B.parse(S.asOf)+400)msg='Pick a date within about a year.';else move={id:b.id,date:s}}}}
+ render();if(msg)$('tryOut').textContent=msg}
+$('tryBill').onchange=function(){clearTry();tryFields();render()};$('tryDay').oninput=tryInput;$('tryDate').oninput=tryInput;
+$('tryUndo').onclick=function(){clearTry();render();toast('Back to your saved dates.')};
+function pickDay(d,c){document.querySelectorAll('.bfs-day.on').forEach(function(x){x.classList.remove('on')});if(c)c.classList.add('on');
+ var p=$('day'),a=[];d.bills.forEach(function(x){a.push(x.name+' '+B.money(x.amount)+' out')});d.pays.forEach(function(x){a.push(x.name+' '+B.money(x.amount)+' in')});
+ p.textContent='';p.appendChild(el('b',null,B.long(d.n)+': '));p.appendChild(document.createTextNode((a.length?a.join(', ')+'. ':'Nothing in or out. ')+'After bills '+B.money(d.low)+(d.pays.length?', after pay '+B.money(d.end):'')+'.'))}
+function cycles(r){var box=$('cycles');box.textContent='';r.cycles.forEach(function(c){var a=el('article','cyc'),h=el('header'),left=el('div'),right=el('div','free'+(c.short?' bad':''));
+ var title=c.n==null?'Money already in the account':B.short(c.n)+' · '+c.pays.map(function(x){return x.name}).join(' + ');
+ left.appendChild(el('h3',null,title));left.appendChild(el('div',null,c.n==null?B.money(c.income)+' on '+B.short(r.A):B.money(c.income)+' comes in'));
+ right.textContent=B.money(c.short||c.free);right.appendChild(el('small',null,c.short?(c.n==null?'short, even with this money':'has to come from earlier money'):'free after the lines below'));
+ h.appendChild(left);h.appendChild(right);a.appendChild(h);var ul=el('ul');
+ c.bills.forEach(function(x){var li=el('li');li.appendChild(el('span',null,B.short(x.n)+'  '+x.name+(x.owner?' ('+x.owner+')':'')));li.appendChild(el('span',null,B.money(x.amount)));ul.appendChild(li)});
+ if(!c.bills.length)ul.appendChild(el('li',null,'No bills before the next payday.'));
+ if(c.hold){var li=el('li','hold');li.appendChild(el('span',null,'Keep for later paychecks'));li.appendChild(el('span',null,B.money(c.hold)));ul.appendChild(li)}
+ a.appendChild(ul);box.appendChild(a)})}
+function render(){
+ $('sampleNote').hidden=!S.sample;$('clear').textContent=S.sample?'Clear sample data':'Clear all';
+ lists();var sel=$('tryBill'),cur=sel.value;sel.textContent='';S.bills.forEach(function(b){var o=el('option',null,b.name+' · '+describe(b));o.value=b.id;sel.appendChild(o)});
+ if(S.bills.some(function(b){return b.id===cur}))sel.value=cur;else if(S.bills.some(function(b){return b.id==='b1'}))sel.value='b1';tryFields();
+ var head=$('head'),sub=$('sub'),ready=!balBad&&S.balance!=null&&(S.pays.length||S.bills.length);
+ $('results').hidden=!ready;head.className='';$('day').textContent='';
+ var A=B.parse(S.asOf);$('stale').hidden=balBad||!(S.balance!=null&&A<T);
+ if(!$('stale').hidden)$('staleTxt').textContent='This balance is dated '+B.short(A)+'. Check your account, type today\'s balance, then change the date.';
+ if(!ready){head.textContent=balBad?'Fix the field below to see your lowest day.':'Add your balance, paychecks and bills.';sub.textContent=balBad?'':'Your lowest day in the next 60 shows up here.';$('strip').textContent='';$('cycles').textContent='';return}
+ var base=B.simulate(S),r=move?B.simulate(S,move):base,low=r.low;
+ if(low.low<0){head.className='bad';head.textContent=B.long(low.n)+': '+B.money(-low.low)+' short.';sub.textContent='The balance first goes below $0 on '+B.long(r.neg.n)+'. '+B.short(low.n)+' is the deepest point in these 60 days.'}
+ else{head.textContent='Lowest: '+B.long(low.n)+', with '+B.money(low.low)+' left.';sub.textContent='That is the tightest point from '+B.short(r.A)+' to '+B.short(r.END)+', counted after that day\'s bills and before any pay.'}
+ if(move)sub.textContent='Trial dates are showing. '+sub.textContent;
+ bfStrip($('strip'),r,{onPick:pickDay,height:window.innerWidth<600?104:150});pickDay(r.low,null);cycles(r);
+ $('tryUndo').disabled=!move;
+ if(move){var o=$('tryOut'),b=S.bills.find(function(x){return x.id===move.id}),d=r.low.low-base.low.low,was=base.paid[b.id]||0,now=r.paid[b.id]||0;
+  o.textContent='Lowest point: '+B.money(base.low.low)+' on '+B.short(base.low.n)+' → '+B.money(r.low.low)+' on '+B.short(r.low.n)+'. '+(d>0?B.money(d)+' higher.':d<0?B.money(-d)+' lower.':'The low amount does not change.');
+  var note=b.name+' is paid '+now+' time'+(now===1?'':'s')+' in these 60 days'+(now===was?', same as now.':' instead of '+was+', which changes the result by itself.');
+  if(b.freq==='monthly'){var p=B.parts(r.A),orig=B.dn(p.y,p.m,Math.min(b.day,B.dim(p.y,p.m))),nw=B.dn(p.y,p.m,Math.min(move.day,B.dim(p.y,p.m)));if(orig>=r.A&&nw<r.A)note+=' The new day has passed this month, so this month\'s payment is counted on '+B.short(r.A)+'.';if(orig<r.A)note+=' This month is already paid, so the new day starts next month.'}
+  o.appendChild(el('small',null,note+' Ask the company billing you before counting on a new date.'))}}
+$('clear').onclick=function(){change(function(){S={asOf:B.iso(T),balance:null,pays:[],bills:[],sample:false}},'Everything cleared.');fill();resetForms();render();$('balance').focus()};
+$('exp').onclick=function(){try{var a=el('a'),u=URL.createObjectURL(new Blob([JSON.stringify({app:'betweenfridays',version:1,data:S},null,1)],{type:'application/json'}));a.href=u;a.download='betweenfridays-'+B.iso(T)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},2000);toast('Backup file saved to your downloads.')}catch(e){toast('This browser would not export the file.')}};
+$('impb').onclick=function(){$('imp').click()};
+$('imp').onchange=function(){var f=this.files[0];this.value='';if(!f)return;if(f.size>500000){toast('That file is too big to be a backup.');return}
+ var fr=new FileReader();fr.onload=function(){try{var j;try{j=JSON.parse(fr.result)}catch(e){throw'That file is not a readable backup (it is not valid JSON).'}
+  if(!j||j.app!=='betweenfridays')throw'This file is not a Between Fridays backup.';var n=cleanState(j.data);change(function(){S=n},'Backup loaded.');fill();resetForms();render()}
+  catch(e){toast(String(e)+' Nothing was changed.')}};fr.readAsText(f)};
+fill();resetForms();render();if(warn)toast(warn);
+})();
+</script>

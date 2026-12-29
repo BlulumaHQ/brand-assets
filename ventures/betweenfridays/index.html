@@ -1,0 +1,268 @@
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap');
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#FFF4C2;color:#241a54;font:17px/1.55 Geist,system-ui,-apple-system,sans-serif}
+.w{max-width:1280px;margin:0 auto;padding:0 clamp(18px,4.5vw,56px)}
+h1,h2,h3{font-family:Newsreader,Georgia,serif;font-weight:600;color:#3D2C8D;margin:0;line-height:1.05;letter-spacing:-.012em}
+h2{font-size:clamp(30px,4vw,52px)}
+h3{font-size:26px}
+a{color:#3D2C8D}
+:focus-visible{outline:3px solid #3D2C8D;outline-offset:3px}
+.early{margin:0;background:#3D2C8D;color:#FFF4C2;text-align:center;font-size:14px;padding:6px 14px}
+.mast{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:12px;padding-bottom:12px;border-bottom:1px solid #3D2C8D}
+.mast a.logo{display:flex;align-items:center;min-height:44px}
+.mast img{width:clamp(170px,22vw,240px);height:auto;display:block}
+.mast nav a{display:inline-flex;align-items:center;min-height:44px;font-weight:500}
+.hero{display:grid;gap:18px;padding-top:clamp(22px,4vw,52px);padding-bottom:22px}
+.hero h1{font-size:clamp(44px,7.6vw,108px);line-height:1}
+.hero p{margin:0;max-width:44ch}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:10px 26px;background:#3D2C8D;color:#FFF4C2;border:1.5px solid #3D2C8D;text-decoration:none;font:500 17px Geist,system-ui,sans-serif;border-radius:2px;cursor:pointer}
+.free{display:block;font-size:14px;margin-top:8px}
+@media(min-width:900px){.hero{grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:56px;align-items:end}}
+.band{border-top:1.5px solid #3D2C8D;border-bottom:1.5px solid #3D2C8D;background:#fffae0}
+.cap{display:flex;gap:6px 24px;flex-wrap:wrap;justify-content:space-between;font-size:14px;margin-top:8px}
+.cap b{font-weight:700}
+.story{display:grid;gap:28px;padding-top:clamp(56px,8vw,112px)}
+@media(min-width:900px){.story{grid-template-columns:5fr 6fr;gap:64px}}
+.story p{margin:14px 0 0;max-width:56ch}
+.sum{display:grid;grid-template-columns:1fr auto;gap:0 20px;border-top:3px solid #3D2C8D;align-content:start}
+.sum dt,.sum dd{margin:0;padding:14px 0;border-bottom:1px solid #3D2C8D}
+.sum dd{font:600 clamp(28px,3.4vw,44px)/1 Newsreader,Georgia,serif;color:#3D2C8D;text-align:right;align-self:stretch}
+.shots{padding-top:clamp(64px,9vw,128px)}
+.row{display:grid;gap:22px;margin-top:40px;align-items:start}
+@media(min-width:900px){.row{grid-template-columns:4fr 7fr;gap:56px}.row.flip{grid-template-columns:7fr 4fr}.row.flip .txt{order:2}}
+.row p{margin:10px 0 0}
+.row img{display:block;width:100%;height:auto;border:1.5px solid #3D2C8D}
+.phone{display:grid;gap:30px;margin-top:56px;background:#3D2C8D;color:#FFF4C2;padding:clamp(22px,4vw,48px)}
+.phone h3{color:#FFF4C2;font-size:clamp(28px,3.4vw,44px)}
+.phone img{width:100%;max-width:320px;height:auto;display:block;justify-self:center}
+@media(min-width:800px){.phone{grid-template-columns:1fr 320px;align-items:center}}
+.diff{padding-top:clamp(64px,9vw,128px)}
+.diff table{width:100%;border-collapse:collapse;margin-top:24px;border-top:3px solid #3D2C8D}
+.diff th,.diff td{text-align:left;vertical-align:top;padding:14px 16px 14px 0;border-bottom:1px solid #3D2C8D}
+.diff th{font:600 20px/1.25 Newsreader,Georgia,serif;color:#3D2C8D;width:32%}
+.diff tr.us th,.diff tr.us td{background:#3D2C8D;color:#FFF4C2;padding-left:16px}
+.diff tr th{padding-left:0}
+.diff tr.us th{padding-left:16px}
+.faq{display:grid;gap:24px;padding-top:clamp(64px,9vw,128px)}
+@media(min-width:900px){.faq{grid-template-columns:4fr 7fr;gap:56px}}
+details{border-bottom:1px solid #3D2C8D}
+details:first-child{border-top:1px solid #3D2C8D}
+summary{cursor:pointer;font:600 22px/1.3 Newsreader,Georgia,serif;color:#3D2C8D;padding:14px 0;min-height:52px}
+details p{margin:0 0 16px;max-width:64ch}
+.join{margin-top:clamp(64px,9vw,128px);background:#fffae0;border-top:1.5px solid #3D2C8D;padding-top:48px;padding-bottom:56px}
+.join form{display:grid;gap:12px;max-width:560px;margin-top:20px}
+.join label{display:flex;flex-direction:column;gap:4px;font-weight:500;font-size:15px}
+.join input{font:16px Geist,system-ui,sans-serif;min-height:48px;padding:9px 12px;border:1.5px solid #3D2C8D;border-radius:2px;background:#fffdf0;color:#241a54}
+.join label.chk{flex-direction:row;align-items:center;gap:12px;font-weight:400}
+.join input[type=checkbox]{width:22px;height:22px;min-height:22px;flex:none;accent-color:#3D2C8D}
+.join .hp{position:absolute;left:-5000px}
+footer{padding-bottom:18px;background:#fffae0}
+footer svg{display:block;width:100%;height:28px}
+footer p{margin:10px 0 0;font-size:14px;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center}
+footer p b{font:600 17px Newsreader,Georgia,serif;color:#3D2C8D}
+@media(max-width:600px){.hero .lede2{display:none}.hero{gap:14px;padding-bottom:12px}.diff th,.diff td{display:block;width:auto;border:0;padding:4px 0}.diff tr{display:block;border-bottom:1px solid #3D2C8D;padding:12px 0}.diff th{padding-top:4px}.diff tr.us{background:#3D2C8D;padding:12px 16px}.diff tr.us th,.diff tr.us td{padding:4px 0}}
+.bfs{overflow-x:auto;overflow-y:hidden;max-width:100%;-webkit-overflow-scrolling:touch}
+.bfs-track{display:flex;position:relative;padding:34px 0 0;min-width:100%;width:max-content}
+.bfs-day{flex:1 0 23px;min-width:23px;display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:0;margin:0;border:0;border-radius:0;background:transparent;color:#3D2C8D;font:12px/1.3 Geist,system-ui,sans-serif;text-align:center}
+button.bfs-day{cursor:pointer;min-height:44px}
+button.bfs-day:hover,button.bfs-day.on{background:#3D2C8D1a}
+.bfs-day.first{box-shadow:inset 1px 0 0 #3D2C8D}
+.bfs-day .mon{height:18px;white-space:nowrap;text-align:left;font:600 14px/18px Newsreader,Georgia,serif;width:0;overflow:visible;padding-left:3px}
+.bfs-day .tab{height:16px;margin:0 1px;font:700 9px/16px Geist,system-ui,sans-serif;color:#FFF4C2}
+.bfs-day.pay .tab{background:#3D2C8D}
+.bfs-day .plot{position:relative;display:block}
+.bfs-day .bar{position:absolute;left:3px;right:3px;background:#3D2C8D5c}
+.bfs-day .plot b{position:absolute;left:0;right:0;height:1px;background:#3D2C8D}
+.bfs-day.low .bar{background:#3D2C8D;left:1px;right:1px}
+.bfs-day.neg .bar{background:#A3271F}
+.bfs-day.low .num{background:#3D2C8D;color:#FFF4C2}
+.bfs-day.fri .num,.bfs-day.fri .wd{font-weight:700}
+.bfs-day .wd{font-size:10px}
+.bfs-day .dots{display:flex;flex-direction:column;align-items:center;gap:2px;height:24px;padding-top:2px}
+.bfs-day .dots em{width:4px;height:4px;background:#3D2C8D;display:block}
+.bfs-tag{position:absolute;top:2px;white-space:nowrap;background:#3D2C8D;color:#FFF4C2;font:700 13px/1 Geist,system-ui,sans-serif;padding:7px 10px}
+.bfs-tag:after{content:"";position:absolute;left:var(--x,50%);top:100%;width:1px;height:8px;background:#3D2C8D}
+
+</style>
+<p class="early">Early test. Free to use while we test.</p>
+<header class="w mast"><a class="logo" href="/betweenfridays"><img src="/a/betweenfridays/logo.svg" alt="Between Fridays"></a><nav><a href="/betweenfridays/app">Open the calculator</a></nav></header>
+<main>
+<section class="w hero">
+ <div><h1>Find the day your account runs thin.</h1></div>
+ <div>
+  <p>For two-income homes where paydays land in different weeks and bills land everywhere. <span class="lede2">Enter your balance, both pay schedules and your bills. You get the lowest day of the next 60, in dollars.</span></p>
+  <p style="margin-top:14px"><a class="btn" href="/betweenfridays/app">Open the calculator</a><span class="free">No account. No bank connection.</span></p>
+ </div>
+</section>
+<section class="band" aria-label="Sample two month calendar"><div id="strip" tabindex="0"></div></section>
+<div class="w cap"><span><b>Sample household, made-up people and amounts.</b> One is paid every other Friday, the other on the 1st and 15th.</span><span>Bars are the balance after bills, before pay. Scroll sideways.</span></div>
+
+<section class="w story">
+ <div>
+  <h2>The total can be fine while one day is not</h2>
+  <p>A monthly budget adds everything up and asks whether pay covers bills. It does not say which comes first.</p>
+  <p>Rent on the 1st, daycare on the 3rd, one paycheck every other Friday and another twice a month: the gap between them moves around. The calculator walks through it one day at a time.</p>
+ </div>
+ <dl class="sum">
+  <dt>Sample pay arriving in these 60 days</dt><dd id="sIn">$0</dd>
+  <dt>Sample bills due in these 60 days</dt><dd id="sOut">$0</dd>
+  <dt>Lowest balance on the way, on <span id="sDay">one day</span></dt><dd id="sLow">$0</dd>
+ </dl>
+</section>
+
+<section class="w shots">
+ <h2>What you see after you enter your dates</h2>
+ <div class="row">
+  <div class="txt"><h3>Each paycheck gets its list</h3><p>Every bill is filed under the last paycheck that lands before it. You see what that pay has to cover, what to keep for a later short one, and what is free.</p></div>
+  <picture><source media="(max-width:600px)" srcset="/a/betweenfridays/screen-cycle-m.png"><img style="padding:14px;box-sizing:border-box" src="/a/betweenfridays/screen-cycle.png" alt="A paycheck card listing the bills it has to cover and the amount left free" width="1662" loading="lazy"></picture>
+ </div>
+ <div class="row flip">
+  <div class="txt"><h3>Move a bill on paper first</h3><p>Pick a bill, type another day, and watch the lowest point change. One button puts it back. Only your biller can change the real date.</p></div>
+  <picture><source media="(max-width:600px)" srcset="/a/betweenfridays/screen-try-m.png"><img src="/a/betweenfridays/screen-try.png" alt="Trial panel moving rent to another day and showing the old and new lowest point" loading="lazy"></picture>
+ </div>
+ <div class="phone">
+  <div><h3>Built to be checked on a phone</h3><p>The answer is the first thing on the screen: the date and the amount. The two months scroll sideways under it.</p><p>If the balance would go below zero, it says which day and by how much.</p></div>
+  <img src="/a/betweenfridays/screen-phone.png" alt="The calculator on a phone showing the lowest day first" width="780" height="1520" loading="lazy">
+ </div>
+</section>
+
+<section class="w diff">
+ <h2>Next to what you may use now</h2>
+ <table>
+  <tr><th scope="row">The bank app</th><td>Shows today's balance. The bills still to come are yours to remember.</td></tr>
+  <tr><th scope="row">A monthly budget</th><td>Good for where the money goes. The order of pay and bills inside the month is easy to lose.</td></tr>
+  <tr><th scope="row">A spreadsheet calendar</th><td>Can do this, if someone keeps fixing the dates for every-other-week pay and short months.</td></tr>
+  <tr class="us"><th scope="row">Between Fridays</th><td>One job: the next 60 days, day by day. You type the schedules once and the dates work themselves out. It does not track spending or categories.</td></tr>
+ </table>
+</section>
+
+<section class="w faq">
+ <h2>Questions</h2>
+ <div>
+  <details><summary>Does it connect to our bank?</summary><p>No. You type the balance yourself. When the balance changes, update the number and the date.</p></details>
+  <details><summary>Where is our data kept?</summary><p>In the browser on the device you use. There is no account, so two phones do not sync. Export a backup file to move it across.</p></details>
+  <details><summary>What if a bill and pay land on the same day?</summary><p>The bill is counted first. That is the cautious order, so the lowest number does not depend on your pay clearing in time.</p></details>
+  <details><summary>Which pay schedules work?</summary><p>Weekly, every two weeks from a date you know, twice a month on two days, or monthly. Day 31 becomes the last day of a shorter month. You can have weekend paydays move to Friday. Bank holidays are not considered.</p></details>
+  <details><summary>Is this financial advice?</summary><p>No. It does arithmetic on the numbers you give it. A forecast is only as complete as your list, so add groceries and gas if you want them counted.</p></details>
+ </div>
+</section>
+
+<section class="join"><div class="w">
+ <h2>Hear how the test goes</h2>
+ <p style="max-width:52ch">We are testing this with two-income households. Leave your email and tell us where the dates trip you up.</p>
+ <form data-signup data-ok="Thanks, you are on the list.">
+  <label>Email<input type="email" name="email" required autocomplete="email"></label>
+  <label>Which week is usually tight? (optional)<input name="note" maxlength="500"></label>
+  <label class="chk"><input type="checkbox" name="consent" value="1" required>I agree to receive email updates about this project from Bluluma Design. I can unsubscribe at any time.</label>
+  <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <button class="btn">Send me updates</button>
+ </form>
+</div></section>
+</main>
+<footer><div class="w">
+ <svg viewBox="0 0 1000 28" preserveAspectRatio="none" aria-hidden="true"><path d="M0 4H700V11H760V18H820V25H880V4H1000" fill="none" stroke="#3D2C8D" stroke-width="3" vector-effect="non-scaling-stroke"/></svg>
+ <p><b>Between Fridays</b><span>Arithmetic only, not financial advice. No bank connection. A Bluluma Design test.</span></p>
+</div></footer>
+<script>
+/* Between Fridays engine. Money is integer cents. A day is a whole-number day count
+   (UTC arithmetic on year/month/date), so time zones and daylight saving cannot move it. */
+var BF=(function(){
+var DAY=864e5, MON=['January','February','March','April','May','June','July','August','September','October','November','December'],
+WD=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+function dn(y,m,d){return Date.UTC(y,m-1,d)/DAY}
+function parts(n){var t=new Date(n*DAY);return{y:t.getUTCFullYear(),m:t.getUTCMonth()+1,d:t.getUTCDate(),w:t.getUTCDay()}}
+function dim(y,m){return new Date(Date.UTC(y,m,0)).getUTCDate()}
+function parse(s){var r=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s||''));if(!r)return null;var y=+r[1],m=+r[2],d=+r[3];
+ if(y<2000||y>2100||m<1||m>12||d<1||d>dim(y,m))return null;return dn(y,m,d)}
+function iso(n){var p=parts(n);return p.y+'-'+('0'+p.m).slice(-2)+'-'+('0'+p.d).slice(-2)}
+function today(){var t=new Date();return dn(t.getFullYear(),t.getMonth()+1,t.getDate())}
+function long(n){var p=parts(n);return WD[p.w]+', '+MON[p.m-1]+' '+p.d}
+function short(n){var p=parts(n);return MON[p.m-1].slice(0,3)+' '+p.d}
+function money(c){var a=Math.abs(c),s=Math.floor(a/100).toString().replace(/\B(?=(\d{3})+(?!\d))/g,','),k=a%100;return(c<0?'-':'')+'$'+s+(k?'.'+('0'+k).slice(-2):'')}
+function months(lo,hi,fn){var a=parts(lo),b=parts(hi),y=a.y,m=a.m;while(y<b.y||(y===b.y&&m<=b.m)){fn(y,m);if(++m>12){m=1;y++}}}
+function every(anchor,step,lo,hi){var out=[],n=anchor+Math.ceil((lo-anchor)/step)*step;for(;n<=hi;n+=step)out.push(n);return out}
+function payDates(p,lo,hi){var raw=[];
+ if(p.freq==='weekly'||p.freq==='biweekly')raw=every(parse(p.date),p.freq==='weekly'?7:14,lo-7,hi+7);
+ else months(lo-7,hi+7,function(y,m){(p.freq==='semimonthly'?[p.d1,p.d2]:[p.d1]).forEach(function(d){raw.push(dn(y,m,Math.min(d,dim(y,m))))})});
+ return raw.map(function(n){if(!p.early)return n;var w=parts(n).w;return w===6?n-1:w===0?n-2:n}).filter(function(n){return n>=lo&&n<=hi}).sort(function(a,b){return a-b})}
+function billDates(b,lo,hi){var out=[];
+ if(b.freq==='weeks')return every(parse(b.date),7*b.every,lo,hi);
+ if(b.freq==='monthly')months(lo,hi,function(y,m){out.push(dn(y,m,Math.min(b.day,dim(y,m))))});
+ else{var a=parts(parse(b.date));for(var y=parts(lo).y;y<=parts(hi).y;y++)out.push(dn(y,a.m,Math.min(a.d,dim(y,a.m))))}
+ return out.filter(function(n){return n>=lo&&n<=hi})}
+/* A trial move. move={id, day} for monthly bills, {id, date} for the others.
+   A monthly bill keeps one payment per month: a month already paid stays paid, and a month still unpaid
+   is still paid (today, if the new day has already gone by). */
+function movedDates(b,move,A,H){
+ if(b.freq==='monthly'){var out=[];months(A,H,function(y,m){var o=dn(y,m,Math.min(b.day,dim(y,m)));if(o<A)return;
+   var n=Math.max(A,dn(y,m,Math.min(move.day,dim(y,m))));if(n<=H)out.push(n)});return out}
+ var D=parse(move.date);
+ if(b.freq==='weeks')return every(D,7*b.every,D,H);
+ return D<=H?[D]:[]}
+function simulate(s,move){
+ var A=parse(s.asOf),END=A+59,H=END+70,bills=[],pays=[];
+ s.bills.forEach(function(b){var ds=move&&move.id===b.id?movedDates(b,move,A,H):billDates(b,A,H);
+   ds.forEach(function(n){bills.push({n:n,name:b.name,amount:b.amount,owner:b.owner,id:b.id})})});
+ /* pay dated on the balance date is taken to be in the balance already */
+ s.pays.forEach(function(p){payDates(p,A+1,H).forEach(function(n){pays.push({n:n,name:p.name,who:p.who,amount:p.amount,id:p.id})})});
+ bills.sort(function(a,b){return a.n-b.n||b.amount-a.amount});pays.sort(function(a,b){return a.n-b.n});
+ var days=[],bal=s.balance,low=null,neg=null;
+ for(var n=A;n<=END;n++){var bs=bills.filter(function(x){return x.n===n}),ps=pays.filter(function(x){return x.n===n}),
+   out=bs.reduce(function(t,x){return t+x.amount},0),inn=ps.reduce(function(t,x){return t+x.amount},0),lo=bal-out;bal=lo+inn;
+  var d={n:n,bills:bs,pays:ps,out:out,in:inn,low:lo,end:bal};days.push(d);
+  if(!low||lo<low.low)low=d;if(!neg&&lo<0)neg=d}
+ var pd=[];pays.forEach(function(p){if(pd.indexOf(p.n)<0)pd.push(p.n)});
+ var cycles=[{n:null,pays:[],income:s.balance,from:A,to:pd.length?pd[0]:H}];
+ pd.forEach(function(n,i){var ps=pays.filter(function(x){return x.n===n});
+   cycles.push({n:n,pays:ps,income:ps.reduce(function(t,x){return t+x.amount},0),from:n+1,to:i+1<pd.length?pd[i+1]:H})});
+ cycles.forEach(function(c){c.bills=bills.filter(function(x){return x.n>=c.from&&x.n<=c.to});
+   c.need=c.bills.reduce(function(t,x){return t+x.amount},0)});
+ /* walk backwards: how much each paycheck has to keep for later ones that cannot cover their own bills */
+ var owed=0;for(var i=cycles.length-1;i>=0;i--){var c=cycles[i];c.hold=owed;var spare=c.income-c.need-owed;c.free=Math.max(0,spare);c.short=Math.max(0,-spare);owed=c.short}
+ cycles=cycles.filter(function(c){return c.n===null||c.n<=END});
+ var paid={};bills.forEach(function(x){if(x.n<=END)paid[x.id]=(paid[x.id]||0)+1});
+ return{A:A,END:END,days:days,low:low,neg:neg,cycles:cycles,paid:paid}}
+/* Sample household. The balance is chosen so the sample low point is $212 on any start date. */
+function sample(A){
+ var fri=A+((5-parts(A).w+7)%7||7),w=function(k){return iso(A+k)};
+ var pays=[{id:'p1',name:'Maya pay',who:'Maya',amount:178000,freq:'biweekly',date:iso(fri),early:false},
+  {id:'p2',name:'Dev pay',who:'Dev',amount:165000,freq:'semimonthly',d1:1,d2:15,early:true}];
+ var m=function(id,name,amount,day,owner){return{id:id,name:name,amount:amount,freq:'monthly',day:day,owner:owner}};
+ var bills=[m('b1','Rent',235000,1,'Shared'),m('b2','Daycare',118000,3,'Shared'),m('b3','Car payment',42600,17,'Dev'),
+  m('b4','Car insurance',16800,10,'Dev'),m('b5','Student loan',31000,20,'Maya'),m('b6','Phones',13500,22,'Shared'),
+  m('b7','Hydro',11200,12,'Shared'),m('b8','Internet',8900,8,'Shared'),
+  {id:'b9',name:'Groceries',amount:23000,freq:'weeks',every:1,date:w(2),owner:'Shared'},
+  {id:'b10',name:'Gas',amount:7000,freq:'weeks',every:1,date:w(4),owner:'Shared'},
+  {id:'b11',name:'Car registration',amount:14000,freq:'yearly',date:w(38),owner:'Dev'}];
+ var s={asOf:iso(A),balance:0,pays:pays,bills:bills,sample:true};
+ var r=simulate(s);s.balance=Math.max(5000,21200-r.low.low);return s}
+return{dn:dn,parts:parts,dim:dim,parse:parse,iso:iso,today:today,long:long,short:short,money:money,payDates:payDates,billDates:billDates,simulate:simulate,sample:sample,MON:MON,WD:WD}})();
+
+/* the two-month strip, shared by the site and the app */
+function bfStrip(el,r,opt){opt=opt||{};var B=BF,max=0,min=0;r.days.forEach(function(d){max=Math.max(max,d.end,d.low);min=Math.min(min,d.low)});
+ if(max===min)max=min+1;var H=opt.height||150,zero=Math.round(H*max/(max-min));el.textContent='';el.classList.add('bfs');
+ var track=document.createElement('div');track.className='bfs-track';el.appendChild(track);var lowCol;
+ r.days.forEach(function(d,i){var p=B.parts(d.n),c=document.createElement(opt.onPick?'button':'div');c.className='bfs-day';
+  if(opt.onPick){c.type='button';c.onclick=function(){opt.onPick(d,c)}}
+  if(p.w===5)c.className+=' fri';if(d.pays.length)c.className+=' pay';if(d===r.low){c.className+=' low';lowCol=c}if(d.low<0)c.className+=' neg';
+  if(p.d===1&&i)c.className+=' first';
+  c.setAttribute('aria-label',B.long(d.n)+': lowest '+B.money(d.low)+(d.pays.length?', payday':'')+(d.bills.length?', '+d.bills.length+' bill'+(d.bills.length>1?'s':''):''));
+  if(!opt.onPick){c.setAttribute('role','img')}
+  var h=function(v){return Math.max(2,Math.round(Math.abs(v)/(max-min)*H))};
+  var bar='<i class="bar" style="'+(d.low<0?'top:'+zero+'px;height:'+h(d.low)+'px':'top:'+(zero-h(d.low))+'px;height:'+h(d.low)+'px')+'"></i>';
+  c.innerHTML='<span class="mon">'+((i===0||p.d===1)?B.MON[p.m-1]:'')+'</span><span class="tab">'+(d.pays.length?'PAY':'')+'</span><span class="plot" style="height:'+H+'px">'+bar+'<b style="top:'+zero+'px"></b></span><span class="num">'+p.d+'</span><span class="wd">'+B.WD[p.w].charAt(0)+'</span><span class="dots">'+Array(Math.min(d.bills.length,4)+1).join('<em></em>')+'</span>';
+  track.appendChild(c)});
+ var tag=document.createElement('div');tag.className='bfs-tag';tag.textContent=(r.low.low<0?'Short ':'Lowest ')+B.money(Math.abs(r.low.low))+' · '+B.short(r.low.n);track.appendChild(tag);
+ var place=function(){if(!lowCol.offsetWidth)return;var x=lowCol.offsetLeft+lowCol.offsetWidth/2,w=tag.offsetWidth;tag.style.left=Math.max(4,Math.min(x-w/2,track.scrollWidth-w-4))+'px';tag.style.setProperty('--x',(x-parseFloat(tag.style.left))+'px')};
+ place();if(document.fonts)document.fonts.ready.then(place);window.addEventListener('resize',place);
+ if(lowCol.offsetLeft>el.clientWidth-60)el.scrollLeft=lowCol.offsetLeft-el.clientWidth/2}
+
+(function(){var B=BF,s=B.sample(B.today()),r=B.simulate(s),el=document.getElementById('strip');
+function draw(){bfStrip(el,r,{height:window.innerWidth<600?110:190})}draw();
+var w=window.innerWidth;window.addEventListener('resize',function(){if(Math.abs(window.innerWidth-w)>80){w=window.innerWidth;draw()}});
+var i=0,o=0;r.days.forEach(function(d){i+=d.in;o+=d.out});
+document.getElementById('sIn').textContent=B.money(i);document.getElementById('sOut').textContent=B.money(o);
+document.getElementById('sLow').textContent=B.money(r.low.low);document.getElementById('sDay').textContent=B.short(r.low.n)})();
+</script>

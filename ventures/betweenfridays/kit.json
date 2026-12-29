@@ -1,0 +1,52 @@
+{
+ "title": "Between Fridays: find the day your account runs thin",
+ "description": "A 60 day balance calculator for two-income homes with paydays in different weeks. See your lowest day. No bank connection. Arithmetic only.",
+ "kit": {
+  "what_zh": "給兩個人發薪日對不上的雙薪家庭：填餘額、薪水和帳單，算出接下來 60 天戶頭最低是哪一天、剩多少。",
+  "tagline": "Find the day your account runs thin.",
+  "category": "Software, App Page, Product/Service",
+  "bio": "See the lowest day in your next 60: two paychecks, scattered bills, one account. Early test.",
+  "about": "Between Fridays is a small calculator for two-income households whose paydays fall on different weeks. Enter your balance, pay schedules and bills to see your lowest day in the next 60 and what each paycheck has to cover. It does arithmetic only, is not financial advice, and does not connect to your bank. A Bluluma Design early test.\n\nBetween Fridays 是給雙薪家庭的小工具：兩個人發薪日不同週、帳單日期又散開時，填上餘額、薪水和帳單，就能看到接下來 60 天哪一天最緊。只做計算，不是理財建議，也不連銀行。Bluluma Design 的早期測試。",
+  "usernames": [
+   "betweenfridays",
+   "betweenfridaysapp",
+   "between.fridays.money"
+  ],
+  "avatar": "avatar.png",
+  "cover": "cover.jpg",
+  "cover_check": "cover-check.jpg",
+  "name_check": "查名日期 2026-12-29。用 WebSearch 查過：\"Between Fridays\" budget app；\"Between Fridays\" company/podcast/shop；\"Between Fridays\" app iOS Google Play Facebook money；\"BetweenFridays\" paycheck bills budget；限定 facebook.com、play.google.com、apps.apple.com 查 \"Between Fridays\"。搜尋結果裡沒有看到同名的 app 或理財產品。最接近的是理財類 app \"Lucky Friday\"（App Store id6749335179），只共用 Friday 一字。也和 HQ 的 pcc_ventures.co_name、pcc_projects 名稱比對過，沒有重複。Facebook 站內搜尋、商標資料庫、網域可否註冊：未查。這是初步查名，不是商標律師檢索。\n撞款檢查：本機 1,400+ logo 圖庫搜 stair/step/notch/castle/block；圖形上最接近的是 pagekit（方框缺口）和 modernizr（階梯色塊），輪廓明顯不同。\n來源：\nhttps://apps.apple.com/us/app/-/id6749335179\nhttps://apps.apple.com/app/id1437594497 （CalendarBudget：預測功能在付費訂閱內，$11.99/月或 $89.99/年；評論抱怨銀行同步）\nhttps://apps.apple.com/us/app/dollarbird-budget-calendar/id1214299218 （Pro $7.99/月、$59.99/年起）\nhttps://www.thepennyhoarder.com/budgeting/simplifi-app/ （Simplifi $6.99/月年繳，無免費方案）\nhttps://fortune.com/article/ynab-pros-and-cons （YNAB：超過一個月的預測有限、學習門檻高）\nhttps://pricingsaas.com/companies/pocketsmith （PocketSmith 付費方案 $9.99/月起）\nhttps://www.nerdwallet.com/article/credit-cards/change-billing-date-credit-card （第 3 篇：信用卡繳款日多半可申請改，發卡行不一定要答應，生效需時間）\n第 2 篇的 2027 年三次發薪月份是自己用程式算的。\n拆對手三行：抄＝把發薪和帳單放在日曆上往後推算。避開＝要先連銀行、分類、訂閱才看得到預測。不同＝只回答一件事，打開就是最低那天和金額，每份薪水列出要付哪些帳單。\n擬真照片待補",
+  "posts": [
+   {
+    "img": "post-1.png",
+    "text": "You can find your tightest day with a pen and paper.\nWrite every payday and every bill for the next 60 days, on the date the money moves. Start from today's balance and work down the list. On a day with both, take the bill out first. Circle the smallest number.\nWhich day did you circle?\n\nLink in the first comment.\n\n———\n\n拿一張紙一支筆，就能找出戶頭最緊的那一天。\n把接下來 60 天的發薪日和帳單，照錢實際進出的日期寫下來。從今天的餘額開始一筆一筆往下算。同一天有薪水也有帳單，就先扣帳單。最後把最小的那個數字圈起來。\n你圈到的是幾號？\n\n連結放在第一則留言。\n\n#BudgetingTips #TwoIncomes #BillPlanning #Payday",
+    "first_comment": "https://ventures.designpreview.dev/betweenfridays?utm_source=facebook&utm_medium=organic&utm_campaign=post-1"
+   },
+   {
+    "img": "post-2.png",
+    "text": "Paid every other Friday? Two or three months of 2027 give you an extra paycheck.\nWhich months depends on your first payday. Friday, Jan 8 start: April and October. Friday, Jan 1 start: January, July and December. That second case has 27 paydays in the year.\nWhich one is yours?\n\nLink in the first comment.\n\n———\n\n隔週五領薪水的人，2027 年有幾個月會領到三次。\n是哪幾個月，要看你第一次哪天領。1 月 8 日起算：4 月和 10 月。1 月 1 日起算：1 月、7 月、12 月，這一種整年會領 27 次。\n你是哪一種？\n\n連結放在第一則留言。\n\n#BiweeklyPay #Payday #BudgetingTips #2027Planning",
+    "first_comment": "https://ventures.designpreview.dev/betweenfridays?utm_source=facebook&utm_medium=organic&utm_campaign=post-2"
+   },
+   {
+    "img": "post-3.png",
+    "text": "A bill that lands in your worst week may not have to stay there.\nMany credit card issuers will change your due date if you ask, though they do not have to. Ask when the change starts, and keep paying on the old date until the new one shows up.\nWhich bill would you move first?\n\nLink in the first comment.\n\n———\n\n卡在最緊那一週的帳單，有時候可以換日期。\n很多信用卡公司接受你改繳款日，但不是一定要答應。記得問清楚什麼時候生效，新日期出現之前照舊日期繳。\n如果可以改，你最想先改哪一筆？\n\n連結放在第一則留言。\n\n#CreditCardTips #BillPlanning #DueDate #HouseholdBills",
+    "first_comment": "https://ventures.designpreview.dev/betweenfridays?utm_source=facebook&utm_medium=organic&utm_campaign=post-3"
+   },
+   {
+    "img": "post-4.png",
+    "text": "One rule we had to settle while building the test version.\nSay rent is due on the 25th and still unpaid, and you test moving it to the 3rd, which has already passed. Skipping this month would make the forecast look better than it is. In our test version that rent is still counted, today.\nWhat date would you try first?\n\nLink in the first comment.\n\n———\n\n試著改帳單日期時，有一種算法會讓你以為錢變多了。\n假設房租 25 號到期、還沒繳，你想試改成 3 號，可是這個月 3 號已經過了。如果直接跳過這個月，結果會比實際好看。我們正在測試的版本，這筆房租照樣算，算在今天。\n你會先試哪個日期？\n\n連結放在第一則留言。\n\n#BuildingInPublic #BillPlanning #TwoIncomes",
+    "first_comment": "https://ventures.designpreview.dev/betweenfridays?utm_source=facebook&utm_medium=organic&utm_campaign=post-4"
+   },
+   {
+    "img": "post-5.png",
+    "text": "The first thing you see is a date and an amount.\nThis is the test version with a made-up household: lowest day Friday, January 1, with $212 left. Under it are two months, day by day, and what each paycheck has to cover.\nIs your tight day usually early or late in the month?\n\nLink in the first comment.\n\n———\n\n打開第一眼，就是一個日期和一個金額。\n圖裡是測試版，家庭和金額都是虛構的：最低是 1 月 1 日星期五，剩 212 元。下面是兩個月逐日的餘額，還有每份薪水要付哪些帳單。\n你家通常是月初緊還是月底緊？\n\n連結放在第一則留言。\n\n#CashFlow #Payday #TwoIncomes #HouseholdBills",
+    "first_comment": "https://ventures.designpreview.dev/betweenfridays?utm_source=facebook&utm_medium=organic&utm_campaign=post-5"
+   },
+   {
+    "img": "post-6.png",
+    "text": "Two paydays that never line up? Try your own dates.\nBetween Fridays is a small calculator we are testing: balance, pay schedules and bills in, your lowest day in the next 60 out. Free while we test, with no account and no bank connection. It does arithmetic only and is not financial advice.\nWhat pay schedules do the two of you have?\n\nLink in the first comment.\n\n———\n\n兩個人的發薪日老是對不上？拿你們自己的日期試試看。\nBetween Fridays 是我們正在測試的小工具：填餘額、薪水和帳單，它告訴你接下來 60 天哪一天最低。測試期間免費，不用註冊，也不連銀行。它只做計算，不是理財建議。\n你們兩個分別是多久領一次？\n\n連結放在第一則留言。\n\n#TwoIncomes #Payday #CashFlow #BillPlanning",
+    "first_comment": "https://ventures.designpreview.dev/betweenfridays?utm_source=facebook&utm_medium=organic&utm_campaign=post-6"
+   }
+  ]
+ }
+}

@@ -161,6 +161,28 @@ with sync_playwright() as p:
     check("must say on a sample keeps it a sample", saved(pg)["slides"][0]["sample"] and "Time's called" in text(pg, "headline"))
     c.close()
 
+    # acceptance round 1
+    c, pg = fresh(); pg.locator("#slides .must").nth(1).check(); wait(pg); opencards(pg); pg.locator("#slides article").nth(2).locator("[data-act=down]").click()
+    check("bar says what is kept", "keeps the 2 sample slides" in text(pg, "sampletext"), text(pg, "sampletext"))
+    pg.reload(); wait(pg); pg.click("[data-act=clearsample]")
+    s = saved(pg)["slides"]; check("clear keeps ticked and moved", [x["title"] for x in s] == ["Solution", "How it works"] and not any(x["sample"] for x in s) and "Kept 2 slides" in text(pg, "msg"), s)
+    wait(pg); pg.click("#undo"); check("undo brings samples back", n(pg) == 5); c.close()
+    c, pg = fresh(); opencards(pg); pg.locator("#slides .demo").first.fill("5"); wait(pg); pg.click("[data-act=clearsample]")
+    check("clear keeps a slide given demo seconds", [x["title"] for x in saved(pg)["slides"]] == ["Problem"]); c.close()
+    for head_, title in [("## Slide 1:", ""), ("**Slide 1:**", ""), ("## Slide 1: Intro", "Intro"), ("**Slide 1: Intro**", "Intro"), ("Slide 1 - Intro", "Intro"), ("Slide 1. Intro", "Intro")]:
+        c, pg = fresh(); paste(pg, head_ + "\nwe sell bread\nSlide 1 shows our growth\n" + head_.replace("1", "2") + "\nthank you")
+        s = saved(pg)["slides"]
+        check(f"header {head_}", [(x["title"], x["text"]) for x in s] == [(title, "we sell bread\nSlide 1 shows our growth"), (title, "thank you")], s); c.close()
+    c, pg = fresh(); paste(pg, "Hello there\nSlide 1 shows our growth\nSlide 1.5 million loaves\n\nbye")
+    check("sentence about a slide does not split", [x["text"] for x in saved(pg)["slides"]] == ["Hello there\nSlide 1 shows our growth\nSlide 1.5 million loaves", "bye"]); c.close()
+    c, pg = fresh(); setv(pg, "min", "30")
+    check("30 with seconds 0 asks", pg.input_value("#f-sec") == "0" and pg.locator("#ask").is_visible() and "to spare" not in text(pg, "headline"), text(pg, "headline"))
+    pg.click("#assec"); check("answered as seconds", "= 30 s" in text(pg, "limitread"))
+    setv(pg, "sec", "0"); setv(pg, "min", "20"); check("20 does not ask", pg.locator("#ask").is_hidden())
+    check("long spare shown as m:ss", text(pg, "headline") == "You finish with 18:54.8 to spare.", text(pg, "headline"))
+    setv(pg, "min", "0"); setv(pg, "sec", "5"); setv(pg, "buffer", "0"); check("over above 60 s as m:ss", "1:05.2 of 0:05.0. 1:00.2 over." in text(pg, "sub"), text(pg, "sub"))
+    setv(pg, "sec", "30"); check("under 60 s over in seconds", "35.2 s over." in text(pg, "sub"), text(pg, "sub")); c.close()
+
     # 5 storage full / blocked
     c, pg = fresh(init="Storage.prototype.setItem=function(){throw new DOMException('full','QuotaExceededError')}")
     pg.click("[data-act=add]"); check("full: warns, keeps data", "Not saved" in text(pg, "storewarn") and n(pg) == 6); wait(pg)

@@ -9,12 +9,13 @@
 
 ## Cleaning one pasted value: clean(raw) -> url
 1. Delete U+200B, U+200C, U+200D, U+2060, U+FEFF anywhere. Trim whitespace.
-2. Repeat until no change: strip one leading < ( [ { " ' or curly quote; strip one trailing , ; : ! ? " ' > curly quote, CJK ，。；：！？, or a ")" "]" "}" that has no matching opener in the value, or a "." that is not part of "..".
+2. Repeat until no change: strip leading < ( [ { " ' * | ` ~ curly quotes and CJK opening brackets; cut everything from the first CJK / full-width punctuation or bracket, curly quote, dash (en, em, bar), full-width | or * (if not at position 0); after "?mode=preview" or "&mode=preview" cut anything that does not start with a letter, digit, % & # / … or ".."; strip one trailing , ; : ! ? " ' > * | ` ~, an unmatched ) ] }, a single ".", or any non-ASCII punctuation, symbol (emoji) or mark except "…". trailing # & % / right after mode=preview are dropped; "-" and "_" are kept elsewhere because a Canva token can end with them.
 3. Empty stays empty. If it starts http:// or https:// (any case) the scheme becomes https://. Else if it starts with letters followed by ":" and then not a digit (mailto:, htps:) it is left alone. Else remove leading slashes and prefix https://.
 4. In an https URL the host (up to first / \ ? #) is lowercased for ASCII letters A-Z only. Nothing else changes.
 
 ## Verdict: first rule that matches
 1. empty -> broken
+1a. EDIT, checked before everything else: percent-decode %XX (as UTF-8) until no change, then both as is and after NFKC: drop whitespace and format characters, "\" -> "/", lowercase. If the result contains "canva.com" and has a "/", any non-alphanumerics, then "edit" not followed by a-z or 0-9, or any segment below /design/ that starts with "edit" (so editInvite too) -> edit. This covers wrapped and redirect links. Never tickable.
 2. contains "…" or "..." -> broken (cut off)
 3. contains whitespace, a control character or "\" -> broken
 4. not https:// after cleaning -> broken
@@ -23,7 +24,7 @@
 7. host without final dot is canva.link or www.canva.link -> short if the path has something after "/", else broken. Known shorteners (bit.ly tinyurl.com t.co rb.gy cutt.ly shorturl.at is.gd goo.gl ow.ly buff.ly rebrand.ly t.ly surl.li, with or without www.) -> short
 8. host is canva.site or ends .canva.site -> unclear
 9. host is not canva.com and does not end .canva.com -> notcanva
-10. EDIT: take everything after the authority, percent-decode %XX (ASCII) up to 3 times; if it has a "/edit" (any case) followed by end, / ? # & ; or "." -> edit. (Includes redirect= parameters.)
+10. (edit is decided at 1a)
 11. port present, final dot, or host not canva.com / www.canva.com -> unclear
 12. path = up to first ? or #. If path contains "%" , "//", "/./" or "/../" -> unclear
 13. path is "" or "/" -> broken (not a design)
@@ -53,3 +54,8 @@ Pages are pictures (JPEG, 2.5x) with a link annotation over each button. The ann
 
 ## Dates
 Only the tick date and export date: local calendar date YYYY-MM-DD from getFullYear/getMonth/getDate. Imported dates must be real dates in 2000-2100.
+
+## Added after review round 1
+- A pasted token is also split before a second http(s):// that follows 、 。 ， ； | ） 」 】.
+- Saved data is cleaned again on load. Before the PDF is built every address is cleaned and classified once more.
+- Ticks in an imported file never count: they are stored with sig "" and shown as "Checked on another device on <date>".

@@ -9,7 +9,10 @@ A caller asks when they can bring the car in: which bay can take a job of this m
 
 ## What the product does (tested in our app)
 - Type the hours of work: up to three options, each with bay, drop-off day and time, and expected ready time. The first is the earliest of all.
-- One tap on Book once the car is typed. Customer name is optional.
+- One tap on Book once the car is typed (on a first visit it first asks to start your own schedule and clear the samples, then you press Book again). Customer name is optional.
+- Answers shown while samples are on screen are labelled as worked out with sample jobs; real bookings are never placed around sample cars.
+- A booking whose drop-off time falls on a day off or outside opening hours is marked so you can call the customer.
+- If the browser will not write the data, the screen says it is not saved.
 - Work adds up only during opening hours (per weekday hours, optional lunch, days off), so a long job runs over several days. A car on a lift holds the bay overnight.
 - Waiting on parts, car on the lift: the bay is held until the parts day plus the hours left. Parts date empty or passed: that bay gets no automatic times and a reminder to update it.
 - A car waiting on parts off the lift holds no bay time.
@@ -59,8 +62,8 @@ Different: answers one phone question from hours of work, and treats a car stuck
 - One device, one browser; a second person on another phone sees nothing.
 - One job holds one bay; a job cannot be split or moved between bays automatically. Technicians are not modelled.
 - Times are in 15 minute steps; one job is at most 200 hours; one lunch break, the same every day.
-- A parts delivery is assumed to be there from opening on the parts day.
+- A parts delivery is assumed to be there from opening on the parts day; if that day is today, work counts from now.
 - A finished job must be marked done, or its bay is blocked once the expected finish passes.
-- Sample jobs are rebuilt from today's date each day, so they can clash with real bookings made while samples are still showing. Clear them before real use.
+- Sample jobs are rebuilt from today's date each day and are cleared as soon as you save anything of your own (after asking).
 - Undo history is lost on reload, and after a change arrives from another tab.
 - English only.

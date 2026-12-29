@@ -124,18 +124,43 @@ def pieces(text):
     return [(p, words(p)) for p in out]
 
 # ---------- splitting ----------
+def header(line):
+    """peel the decorations off one at a time, then read the label by hand"""
+    s = line.strip(); md = whole_bold = False
+    if s.startswith("#") and len(s) - len(s.lstrip("#")) >= 1:
+        md = True; hashes = min(6, len(s) - len(s.lstrip("#"))); s = s[hashes:].lstrip()
+        cut = s.rstrip("#")
+        if cut != s and cut[-1:].isspace(): s = cut.rstrip()
+    if s.startswith("**"):
+        end = s.find("**", 2)
+        if end > 0 and re.fullmatch(r"\s*slide\s*[0-9]+\s*([:：.]|(?<=\s)[-–—]+)?\s*", s[2:end], re.I): s = s[2:end].rstrip() + s[end+2:]
+        elif len(s) >= 4 and s.endswith("**") and "**" not in s[2:-2]: whole_bold = True; s = s[2:-2].strip()
+    if s[:5].lower() != "slide": return None
+    t = s[5:].lstrip()
+    n = len(t) - len(t.lstrip("0123456789"))
+    if not n: return None
+    after = t[n:]; a = after.lstrip(); colon = False
+    if a[:1] in (":", "："): colon = True; rest = a[1:]
+    elif after[:1] == "." and (len(after) == 1 or after[1].isspace()): rest = after[1:]
+    elif after[:1].isspace() and a[:1] in tuple("-–—") and (a.lstrip("-–—") == "" or a.lstrip("-–—")[0].isspace()): rest = a.lstrip("-–—")
+    elif not a: rest = ""
+    elif md and not (after[:1] == "." or isL(after[:1] or " ") or isN(after[:1] or " ")): rest = a
+    else: return None
+    rest = rest.strip()
+    mode = "title" if md or whole_bold else "box" if colon else ("title" if len(rest) <= 80 and not rest.endswith(tuple(".!?。！？…")) else "say")
+    return rest, mode
 def split(text, titlemode):
     lines = re.split(r"\r\n|\r|\n", text)
-    def head(l):
-        m = re.match(r"\s*slide\s*[0-9]+\s*[:：](.*)$", l, re.I)
-        return m.group(1).strip() if m else None
+    head = header
     div = lambda l: l.strip() != "" and set(l.strip()) == {"-"} and len(l.strip()) >= 3
     marked = any(head(l) is not None or div(l) for l in lines)
     secs = [[False, "", []]]
     for l in lines:
         h = head(l) if marked else None
         if h is not None:
-            secs.append([True, h if titlemode else "", [] if titlemode or not h else [h]])
+            rest, mode = h
+            title = rest[:80] if mode == "title" else rest if mode == "box" and titlemode else ""
+            secs.append([True, title, [] if mode == "title" or (mode == "box" and titlemode) or not rest else [rest]])
         elif (div(l) if marked else not l.strip()): secs.append([False, "", []])
         else: secs[-1][2].append(l)
     return [{"title": t, "text": "\n".join(b).strip()} for hd, t, b in secs if hd or "\n".join(b).strip()]
@@ -161,7 +186,7 @@ def settings(st):
         if not 1 <= t <= 7200: r["errors"].add("min" if mn else "sec")
         else:
             r["limit"] = t
-            r["ask"] = m is not None and m >= 30 and not sc and st["longOK"] != str(m)
+            r["ask"] = m is not None and m > 20 and not s and st["longOK"] != str(m)
     w = norm(st["wpm"])
     if w:
         if digits(w) and 40 <= int(w) <= 400: r["wpm"] = int(w)
@@ -247,7 +272,7 @@ def rtext():
     return out
 def rset():
     w = str(random.choice([40, 90, 130, 150, 160, 200, 400, random.randint(40, 400)]))
-    s = dict(min=random.choice(["", "0", "1", "1", "3", "5"]), sec=random.choice(["", "0", "5", "30", "59"]), wpm=w,
+    s = dict(min=random.choice(["", "0", "1", "1", "3", "5", "20", "21", "30"]), sec=random.choice(["", "0", "5", "30", "59"]), wpm=w,
              pause=random.choice(["0", "1", "0.5", "2", "1.3"]), buffer=random.choice(["0", "0", "3", "0.4", "10"]), longOK="")
     if random.random() < .15:
         k = random.choice(["min", "sec", "wpm", "pause", "buffer"])
@@ -291,6 +316,7 @@ def engine(states, splits, tokens, meas):
 # ---------- what the screen must say ----------
 def clock(t): return "%d:%02d.%d" % (t // 600, t % 600 // 10, t % 10)
 def sx(t): return "%d.%d s" % (t // 10, t % 10)
+def gap(t): return clock(t) if t > 600 else sx(t)
 def pl(n, w): return "%d %s%s" % (n, w, "" if n == 1 else "s")
 def screen(state):
     r = compute(state); st = r["st"]
@@ -305,11 +331,11 @@ def screen(state):
     elif st["limit"] is None: head = "Time limit not set."; sub = "Your pitch runs %s (%s)." % (clock(r["total"]), pl(r["words"], "word"))
     else:
         k = r["cut"]
-        if r["fits"]: head = "You finish with %s to spare." % sx(r["margin"])
+        if r["fits"]: head = "You finish with %s to spare." % gap(r["margin"])
         elif k["type"] == "word": head = "Time's called on %s, word %d of %d: “%s”" % (name[k["slide"]], k["word"], k["of"], k["text"])
         elif k["type"] == "demo": head = "Time's called during the demo on %s." % name[k["slide"]]
         else: head = "Time's called during the change from slide %d to slide %d." % (k["from"], k["to"])
-        sub = "Total %s of %s" % (clock(r["total"]), clock(st["limit"] * 10)) + ("." if r["fits"] else ". %s over." % sx(-r["margin"]))
+        sub = "Total %s of %s" % (clock(r["total"]), clock(st["limit"] * 10)) + ("." if r["fits"] else ". %s over." % gap(-r["margin"]))
         b = int(st["buffer"] * 10)
         if r["need"] == 0:
             if b: cuthead = "Your %s spare is safe. Nothing to cut." % sx(b)
@@ -366,7 +392,8 @@ if __name__ == "__main__":
     random.seed(int(sys.argv[1]) if len(sys.argv) > 1 else 7)
     states = [rstate() for _ in range(5000)]
     states += [exact_edge(rstate()) for _ in range(1500)]
-    markers = ["Slide 1:", "slide 2 : Ask", "Slide 3： 問題", "---", "-----", "--", "", "", "   ", "Slide 9 is our roadmap", "Slide:", "hello world", "more text", " SLIDE 12:x"]
+    markers = ["Slide 1:", "slide 2 : Ask", "Slide 3： 問題", "---", "-----", "--", "", "", "   ", "Slide 9 is our roadmap", "Slide:", "hello world", "more text", " SLIDE 12:x", "## Slide 1:", "**Slide 1:**", "**Slide 1:** we sell bread", "**Slide 2**: Ask", "**Slide 3: Intro**", "Slide 1 - Intro", "Slide 1. Intro", "Slide 1. We sell bread.",
+               "Slide 1 — " + "long " * 20, "## Slide 4 Traction", "### **Slide 5 - Ask** ", "## Slide 6 ##", "Slide 7", "Slide 1 shows our growth", "Slide 1.5 million", "Slide 1-3 are next", "**Slide 1 shows growth**", "## Slides", "#Slide 2.", "Slide 2 -"]
     splits = [("".join(random.choice(markers) + random.choice(["\n", "\r\n", "\n"]) for _ in range(random.randint(0, 14))), random.random() < .5) for _ in range(3000)]
     atoms = list("abzAB019") + list(".,-/:;'’$€%+~&=@#_()!?…\"$") + ["com", "http://", "www.", "1,000", "bn", "st", "k", "²", "é", "中", "🚀"]
     tokens = TOK + ["".join(random.choice(atoms) for _ in range(random.randint(1, 8))) for _ in range(20000)]

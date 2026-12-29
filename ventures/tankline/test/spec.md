@@ -8,8 +8,14 @@
 - Limit: 0 <= volume <= 10,000 gal. Tank size > 0. 0 <= reserve < tank size. 0 <= water at start <= tank size.
   A vehicle amount, override, actual use or partial refill may be 0 (a waterless wash is real) except a partial refill, which must be > 0.
 - Typed text: digits with at most one decimal after a dot. Comma, minus, words, 2+ decimals are refused.
-- Display (1 decimal of the screen unit): water levels, water left = rounded DOWN. Amounts to add and amounts short = rounded UP.
-  Entered amounts shown in the other unit = nearest (half up). So converted lines can differ by 0.1.
+- Display (1 decimal of the screen unit), one rule per kind of quantity on every screen and box: water HELD (tank size,
+  reserve, start, levels, water left) rounds DOWN; water NEEDED or USED (uses, add, short, won't fit) rounds UP.
+- Tolerance T = just under 0.1 of the screen unit: a smaller gap is only rounding between units. Short only if
+  reserve - (level - use) > T (level then stays at the reserve); too big only if use > C - R + T; overflow only if > T.
+- "Put this refill in the route" stores the exact calculated amount (base units, u = "b"), not the rounded text.
+- A typed number is only a preview while you are in the box. It is saved when you leave the box (or press Enter,
+  use a button, or close the page) and only if the WHOLE text is accepted; otherwise the old value stays and no
+  answer is shown while the red message is up.
 
 ## 2. Empty is not zero
 - Tank size, reserve, or the day's water at start not filled: no answer; the screen says which.
@@ -34,7 +40,8 @@ Stops are numbered 1.. (refill rows are not numbered). C = tank, R = reserve, st
 ## 4. How much to add (the definition)
 The app plans the fewest refills, each as late as possible. Each amount is the LEAST that reaches the next needed
 refill (or the end of the day), and it assumes the needed refills above it added only their least amount, not a full tank.
-At a short stop i: take the furthest row m such that rows i..m can be done from one refill not above C (refill rows the
+The headline says "add at least X to get through stop m" (m = last stop that refill covers) and, when m is later,
+"stop n alone needs at least reserve + its use - level". At a short stop i: take the furthest row m such that rows i..m can be done from one refill not above C (refill rows the
 user already placed count). target = smallest level that does rows i..m keeping the reserve at every NOT-DONE stop (a done row only uses
 water; it has no reserve rule); add = target - level.
 If the range was cut off by an unknown row, the amount is marked "only counts up to the unknown row".
@@ -57,3 +64,10 @@ Each date has its own water at start and rows. The screen rolls over at midnight
 Sample rows and sample water-at-start follow today/tomorrow until touched. Editing or moving a thing makes it yours.
 Clear sample data removes untouched sample rows, tank numbers, start water and unused sample vehicle types. A sample
 vehicle type that one of your stops uses is kept, with its amount emptied (you must type your own).
+
+## 8. Other rules
+- Stop times out of list order: a note and a "Sort by time" button (timed stops swap among their own places; refills and
+  untimed stops stay). Nothing moves by itself.
+- Clear sample data: the banner names your stops that use sample vehicle amounts; clearing writes those amounts on the
+  stops themselves before emptying the sample type.
+- On Today, yesterday's own stops are listed (done / not done). A half-typed time never wipes the saved time.

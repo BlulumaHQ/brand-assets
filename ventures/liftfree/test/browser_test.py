@@ -43,23 +43,29 @@ with sync_playwright() as p:
     def tap(pg,sel):
         pg.wait_for_timeout(1250); pg.locator(sel).first.click()
 
+    def yes(pg):
+        if pg.locator('#gate').count(): tap(pg,'[data-a=gateyes]')
+    def book(pg):
+        tap(pg,'[data-a=book]')
+        if pg.locator('#gate').count(): tap(pg,'[data-a=gateyes]'); tap(pg,'[data-a=book]')
     # main flow
     pg=open_()
     ok(pg.locator('.opt').count()==3,'three options on open')
     bb=pg.locator('.opt').first.bounding_box(); ok(bb['y']+bb['height']<844,'main answer on first screen')
     ok('3 sample jobs and 0 of yours' in pg.inner_text('#sampleBar'),'sample count shown')
     pg.locator('[data-a=book]').first.click(); ok('Type the car' in pg.inner_text('#bookerr') and saved(pg) is None,'book without car refused')
-    pg.fill('#qcar','Red Corolla'); tap(pg,'[data-a=book]')
+    pg.fill('#qcar','Red Corolla'); book(pg)
     ok('Booked Red Corolla' in pg.inner_text('#booked') and len(saved(pg)['jobs'])==1,'one tap books')
     ok(pg.locator('.opt').count()==0 and pg.input_value('#qh')=='','answers cleared after booking')
     ok('Nothing was sent' in pg.inner_text('#booked'),'says nothing sent')
-    ok('3 sample jobs and 1 of yours' in pg.inner_text('#sampleBar'),'sample and own separated')
+    ok(pg.inner_text('#sampleBar')=='' and cards(pg)==1,'samples gone once a real job exists')
     ok('clash' not in pg.inner_text('#jobs').lower(),'offered slot does not clash')
     done(pg)
 
     for gap in (350,600,900):
-        pg=open_(); pg.fill('#qcar','A'); dbl(pg,pg.locator('[data-a=book]').first,gap); ok(len(saved(pg)['jobs'])==1,f'double book {gap}')
-        pg.wait_for_timeout(1300); dbl(pg,pg.locator('#undoBtn'),gap); ok(saved(pg)['jobs']==[] and cards(pg)==3,f'double undo {gap}')
+        pg=open_(); pg.fill('#qcar','A'); dbl(pg,pg.locator('[data-a=book]').first,gap); ok(saved(pg) is None and pg.locator('#gate').count()==1,f'double book on samples only asks {gap}'); done(pg)
+        pg=open_(stored=data()); pg.fill('#qcar','A'); dbl(pg,pg.locator('[data-a=book]').first,gap); ok(len(saved(pg)['jobs'])==1,f'double book {gap}')
+        tap(pg,'#undoBtn'); ok(saved(pg)['jobs']==[] and cards(pg)==0,f'undo booking {gap}')
         done(pg)
         pg=open_(stored=data([job('a',date='2027-01-04'),job('c',date='2027-01-05'),job('e',date='2027-01-06')]))
         pg.wait_for_timeout(1250); dbl(pg,pg.locator('[data-a=delask]').first,gap); ok(cards(pg)==3,f'double delete-ask does not confirm {gap}')
@@ -97,15 +103,15 @@ with sync_playwright() as p:
 
     # sample data
     pg=open_(); pg.reload(); ok(cards(pg)==3 and saved(pg) is None,'untouched reload keeps samples')
-    pg.locator('#jobs [data-a=edit]').first.click(); pg.fill('#ecar','My edited car'); tap(pg,'[data-a=jobsave]')
+    pg.locator('#jobs [data-a=edit]').first.click(); pg.fill('#ecar','My edited car'); tap(pg,'[data-a=jobsave]'); tap(pg,'[data-a=gateyes]')
     ok('My edited car' in pg.inner_text('#jobs') and pg.locator('#jobs [data-job]:has-text("My edited car") .tag').count()==0,'edited sample is mine')
-    ok('2 sample jobs and 1 of yours' in pg.inner_text('#sampleBar'),'counts after edit')
-    tap(pg,'[data-a=clear]'); ok(cards(pg)==1 and 'My edited car' in pg.inner_text('#jobs') and pg.inner_text('#sampleBar')=='','clear keeps mine and hides banner')
+    ok('Sample:' not in pg.inner_text('#jobs'),'editing a sample starts own schedule')
+    ok(cards(pg)==1 and 'My edited car' in pg.inner_text('#jobs') and pg.inner_text('#sampleBar')=='','clear keeps mine and hides banner')
     pg.reload(); ok(cards(pg)==1,'cleared stays cleared'); done(pg)
 
     # storage full / blocked
     for name,init in (('full',"Storage.prototype.setItem=function(){throw new DOMException('q','QuotaExceededError')}"),('blocked',"Object.defineProperty(window,'localStorage',{get:function(){throw new Error('no')}})")):
-        pg=open_(init=init); pg.fill('#qcar','Kept car'); pg.locator('[data-a=book]').first.click()
+        pg=open_(init=init); pg.fill('#qcar','Kept car'); book(pg)
         pg.clock.fast_forward(6000); pg.wait_for_timeout(200)
         ok('Kept car' in pg.inner_text('#jobs'),f'regression: booking stays when storage {name}')
         ok('torage' in pg.inner_text('#alerts') or 'save' in pg.inner_text('#alerts'),f'warned when {name}')
@@ -115,7 +121,7 @@ with sync_playwright() as p:
 
     # damaged store, bad imports
     pg=open_(raw='{oops'); ok('cannot be read' in pg.inner_text('#alerts'),'damaged notice')
-    pg.fill('#qcar','x'); pg.locator('[data-a=book]').first.click(); ok(pg.evaluate("localStorage.getItem('liftfree.v1')")=='{oops','damaged not overwritten')
+    pg.fill('#qcar','x'); book(pg); ok(pg.evaluate("localStorage.getItem('liftfree.v1')")=='{oops','damaged not overwritten')
     with pg.expect_download() as d: tap(pg,'[data-a=rawdl]')
     ok(open(d.value.path()).read()=='{oops','damaged downloadable'); done(pg)
     pg=open_(stored=data([job('a')])); pg.locator('summary:has-text("Backup")').click()
@@ -127,7 +133,7 @@ with sync_playwright() as p:
     pg.locator('[data-a=impno]').click(); tap(pg,'[data-a=new]'); pg.fill('#ecar','🚗'*40); pg.fill('#ehrs','1'); tap(pg,'[data-a=jobsave]'); ok(len(saved(pg)['jobs'])==2,'40 emoji accepted by form'); done(pg)
 
     # export / import round trip
-    pg=open_(when=dt.datetime(2026,12,31,16,0)); pg.fill('#qcar','Round'); pg.locator('[data-a=book]').first.click()
+    pg=open_(when=dt.datetime(2026,12,31,16,0)); pg.fill('#qcar','Round'); book(pg)
     tap(pg,'[data-a=new]'); pg.fill('#ecar','Yesterday'); pg.fill('#edate','2026-12-30'); pg.fill('#etime','09:00'); pg.fill('#ehrs','16'); tap(pg,'[data-a=jobsave]')
     pg.fill('#qh','3'); snap=lambda g:[g.inner_text(s) for s in ('#answers','#jobs','#board','#alerts','#sampleBar')]
     a=snap(pg); pg.locator('summary:has-text("Backup")').click()
@@ -237,7 +243,7 @@ with sync_playwright() as p:
         ready={i:('Expected ready '+at(s['b']) if s['b']<10**15 else 'Finish not known') for i,s in e['spans'].items()}
         jt=dict(pg.eval_on_selector_all('#jobs [data-job]','a=>a.map(x=>[x.dataset.job,x.textContent])'))
         values+=len(exp)*2+len(expb)+len(ready)
-        if exp!=got or expb!=gotb or any(v not in jt.get(i,'') or jt[i].count('Clash with')!=len(e['clashes'].get(i,[])) for i,v in ready.items()):
+        if exp!=got or expb!=gotb or any(('The shop is closed at this drop-off time' in t)!=(i in e['closed']) for i,t in jt.items()) or any(v not in jt.get(i,'') or jt[i].count('Clash with')!=len(e['clashes'].get(i,[])) for i,v in ready.items()):
             mism+=1
             if mism<3: print(when,W,exp,got,expb[:6],gotb[:6],json.dumps(d))
         done(pg)

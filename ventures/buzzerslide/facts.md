@@ -8,10 +8,11 @@ A founder entering a first startup competition or demo day with a hard time limi
 At my own speaking pace, on which slide and which word will time be called, and how many words do I cut, from which slides, to finish?
 
 ## What the product does (tested in our app)
-- Paste a script (slides split by blank lines, "Slide 3:" lines or --- lines), or add, edit, move and delete slides one by one. Undo.
+- Paste a script (slides split by blank lines, "Slide 3:" style heading lines or --- lines), or add, edit, move and delete slides one by one. Undo.
 - Pace: type words a minute, or time yourself reading a sample paragraph.
-- Limit in minutes and seconds, echoed back ("= 1 min 30 s"); 30 or more in the minutes box with no seconds asks "minutes or seconds?". Pause per slide change, demo or video seconds on any slide, spare time to keep.
+- Limit in minutes and seconds, echoed back ("= 1 min 30 s"); over 20 in the minutes box with seconds blank or 0 asks "minutes or seconds?". Pause per slide change, demo or video seconds on any slide, spare time to keep.
 - Shows total time, seconds over or left, the slide and word where time runs out (highlighted, the rest struck through), start and end time of each slide, words to cut, and a suggested number per slide.
+- "Clear sample data" keeps sample slides you edited, ticked or moved.
 - "Must say" slides are never suggested for cuts. Rule: one word at a time from the longest unmarked slide; on a tie, the later slide. The script is never changed.
 - Counts words as spoken: "$1.2M" is 5, "2026" is 3, "acme.com" is 3, "don't" is 1, emoji are 0, each Chinese character is 1.
 - The script stays in this browser on this device. No account. JSON export and import. (Only the feedback form sends anything, once the site wires it up.)

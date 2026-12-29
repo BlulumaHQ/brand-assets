@@ -132,7 +132,10 @@ with sync_playwright() as p:
     pg.set_input_files('#imp',files=[{'name':'f.json','mimeType':'application/json','buffer':data}]); pg.wait_for_timeout(300)
     ok('import asks first','Replace the 3 links' in pg.inner_text('#ask') and n(pg)==3)
     confirm(pg); pg.wait_for_timeout(600)
-    ok('round trip same screen',(status(pg),pg.inner_text('#links'),pg.evaluate('document.querySelector("#preview canvas").toDataURL()'))==before)
+    ok('imported tick must be redone',btn(pg,'pdf').is_disabled() and 'another device on 2026-12-31' in pg.inner_text('#links') and saved(pg)['links'][1]['tick']['sig']=='',pg.inner_text('#links')[-300:])
+    pg.wait_for_timeout(1300); btn(pg,'tick','x2').click(); pg.wait_for_timeout(600)
+    ok('round trip same preview, links ready again',not btn(pg,'pdf').is_disabled() and pg.evaluate('document.querySelector("#preview canvas").toDataURL()')==before[2])
+    pg.wait_for_timeout(1300); btn(pg,'undo').click()
     pg.wait_for_timeout(1300); btn(pg,'undo').click(); ok('import undo',n(pg)==3 and pg.input_value('#shop')=='Sample Paper Studio'); pg.close()
 
     # two tabs
@@ -166,10 +169,14 @@ with sync_playwright() as p:
         small=pg.evaluate('[...document.querySelectorAll("button,a.btn,input:not([type=checkbox]):not([name=website]),select")].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.height<44}).length')
         ok(f'44px targets {w}',small==0,small); pg.close()
 
+    bad_url=f'https://www.canva.com/design/{ID}/{TK}/edit」'
+    l=dict(link(1,bad_url),tick={'sig':bad_url+'|unclear|0','date':'2026-12-29'})
+    pg=new(st([l])); ok('saved edit link with old tick stays blocked',btn(pg,'pdf').is_disabled() and 'EDIT LINK' in pg.inner_text('#links') and pg.locator('button[data-a="tick"]').count()==0); pg.close()
+
     # ---------- the PDF ----------
     spy='window.__t=[];const f=CanvasRenderingContext2D.prototype.fillText;CanvasRenderingContext2D.prototype.fillText=function(s,...a){if(this.canvas.width>1400)window.__t.push(s);return f.call(this,s,...a)}'
     long_cjk='超長的中文標題沒有空格也要完整換行'*6; emoji='Party 🎉👨‍👩‍👧 invite (A4) \\ & # 50% <b>'; word='Unbroken'*14
-    specials=[T(1,'&x=a(1)&y=b)c('),T(2,'#frag&(z)'),T(3,'&q=囍帖é'),T(4,'&n=%E5%9B%8D&s=$\'!*,;+@[]{}|^`'),T(5,'&p=(((')]
+    specials=[T(1,'&x=a(1)&y=b)c('),T(2,'#frag&(z)'),T(3,'&q=囍帖é'),T(4,'&n=%E5%9B%8D&s=$\'!*,;+@[]{}|^`&z=1'),T(5,'&p=(((')]
     links=[link(i+1,u,nm) for i,(u,nm) in enumerate(zip(specials,[long_cjk[:120],emoji,word[:120],'喜帖 邀請函','']))]
     links+=[link(i) for i in range(6,81)]
     links[5].update(note='note '*40,pro='yes'); links[6].update(pro='no',url=f'https://www.canva.com/design/DA000000007/{TK}/view'); links[6]['tick']={'sig':links[6]['url']+'|view|0','date':'2026-12-29'}

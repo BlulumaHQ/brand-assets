@@ -87,7 +87,9 @@ def evaluate(data,today,nowm,secs,W):
             cells.append(dict(bay=b,state=st,free=free,jobs=jobs))
         board.append(dict(day=d,cells=cells))
     conv=lambda v: INF if v==INF else v*15
-    return dict(options=[dict(bay=b,s=s,e=e) for s,i,e,b in opts[:3]],
+    def work(q): return R.working(q)
+    closed={j['id']:1 for j in data['jobs'] if j['status']!='done' and j['bay'] in [b['id'] for b in data['bays']] and (j['status']=='booked' or day(j['date'])*1440+qt(j['time'])*15>today*1440+nowm) and not work(day(j['date'])*Q+qt(j['time']))}
+    return dict(closed=closed,options=[dict(bay=b,s=s,e=e) for s,i,e,b in opts[:3]],
         spans={i:dict(a=conv(p['a']),b=conv(p['b']),why=p['why']) for i,p in sp.items()},
         clashes={i:sorted(v) for i,v in cl.items()},unknown={k:v*15 for k,v in unknown.items()},board=board,nowQ=nowq*15)
 
@@ -132,13 +134,13 @@ process.stdout.write(JSON.stringify(cs.map(c=>{const o=E.evaluate(c[0],c[1],c[2]
  const spans={};for(const k in o.spans){const p=o.spans[k];spans[k]={a:p.a,b:p.b,why:p.why}}
  for(const k in o.clashes)o.clashes[k].sort();
  o.board.forEach(row=>row.cells.forEach(c=>c.jobs.sort()));
- return {options:o.options.map(x=>({bay:x.bay,s:x.s,e:x.e})),spans,clashes:o.clashes,unknown:o.unknown,board:o.board,nowQ:o.nowQ}})));'''
+ return {options:o.options.map(x=>({bay:x.bay,s:x.s,e:x.e})),spans,clashes:o.clashes,closed:o.closed,unknown:o.unknown,board:o.board,nowQ:o.nowQ}})));'''
     f=pathlib.Path('/home/claude/work/liftfree/eng.js'); f.parent.mkdir(parents=True,exist_ok=True); f.write_text(js)
     got=json.loads(subprocess.run(['node',str(f)],input=json.dumps(cases),capture_output=True,text=True,check=True).stdout)
     bad=0; stats=dict(options=0,unknown=0,clash=0,free=0)
     for i,(c,g) in enumerate(zip(cases,got)):
         e=evaluate(*c)
-        stats['options']+=len(e['options']); stats['unknown']+=len(e['unknown']); stats['clash']+=len(e['clashes']); stats['free']+=sum(x['free'] is not None for row in e['board'] for x in row['cells'])
+        stats['options']+=len(e['options']); stats['unknown']+=len(e['unknown']); stats['clash']+=len(e['clashes']); stats['closed']=stats.get('closed',0)+len(e['closed']); stats['free']+=sum(x['free'] is not None for row in e['board'] for x in row['cells'])
         for k in e:
             if e[k]!=g[k]:
                 bad+=1

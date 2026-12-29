@@ -12,8 +12,9 @@ With today's cars, how far does the water in the tank go, before which stop must
 - Vehicle types with water per wash that the washer types in; US gallons or litres, real conversion, switching back and forth changes nothing stored.
 - Today's and tomorrow's route (yesterday too): stops in your order, optional time, type, one-off water amount, whether the customer's tap can be used, done tick, move up and down.
 - Refills anywhere between stops: fill up, or add a set amount.
-- Shows water on arrival and on leaving for each stop, the first stop you must refill before, the least to add, and later refills if more are needed. It plans the fewest refills, each as late as possible; each amount counts on earlier ones adding only their own least amount.
+- Shows water on arrival and on leaving for each stop, the first stop you must refill before, the least to add and which stop that gets you through (plus what that stop alone needs), and later refills if more are needed. It plans the fewest refills, each as late as possible; each amount counts on earlier ones adding only their own least amount.
 - A stop too big for one full tank is named, with how much short.
+- Warns when stop times are out of order and can sort by time when asked. Lists yesterday's stops on Today.
 - A missing water amount is never treated as zero: it says it can't work it out.
 - Optional: enter what a finished job actually used, and keep that as the type's new amount.
 - Data is saved only in this browser on this device; backup file and restore; undo. No account, no server, sends nothing (only the feedback form, once the site wires it up).
@@ -58,7 +59,7 @@ Different: water carried through the route stop by stop, with where to refill an
 
 ## Limits
 - One device, one browser. English only. US gallons or litres.
-- Shown values are rounded to one decimal (water down, amounts to add up), so converted lines can differ by 0.1.
+- Shown values have one decimal (water held rounds down, water needed or used rounds up), so converted lines can differ by 0.1. Gaps under 0.1 of the screen unit are treated as rounding, not a shortage.
 - Times are notes; the list order is the route order. Ticking a stop done does not move it: keep finished stops at the top.
 - A customer tap is a note and a hint; it is not counted as water until you add a refill.
 - Screen shows yesterday, today and tomorrow; older days are only in the backup file.

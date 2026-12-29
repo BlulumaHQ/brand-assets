@@ -48,11 +48,11 @@ with sync_playwright() as pw:
     ok('Fill in' in head(p),'blank is not zero: asks to fill in')
     p.fill('#cap','50'); p.fill('#res','0'); p.fill('#start','10'); add_type(p,'Big','30')
     for n in ('A','B','C'): add_stop(p,n,'Big')
-    ok(head(p)=='Refill before stop 1: add at least 20.0 gal','first least amount')
+    ok(head(p)=='Refill before stop 1: add at least 20.0 gal to get through stop 1','first least amount')
     t=p.inner_text('#answer')
-    ok('before stop 2 (B): add at least 30.0 gal' in t and 'before stop 3 (C): add at least 30.0 gal' in t,'REGRESSION later amounts assume least, not full')
+    ok('before stop 2 (B): add at least 30.0 gal to get through stop 2' in t and 'before stop 3 (C): add at least 30.0 gal to get through stop 3' in t,'REGRESSION later amounts assume least, not full')
     gap(p); press(p,'[data-act=putfill]'); gap(p)
-    ok(fills(p)==1 and head(p)=='Refill before stop 2: add at least 30.0 gal','put refill in route')
+    ok(fills(p)==1 and head(p)=='Refill before stop 2: add at least 30.0 gal to get through stop 2','put refill in route')
     for _ in range(2): press(p,'[data-act=putfill]'); gap(p)
     ok(head(p)=='Enough water for all 3 stops' and 'About 0.0 gal' in p.inner_text('#answer'),'all refills placed -> enough, exactly at reserve')
     ok(p.locator('#route [data-res], #route .res').first.inner_text().startswith('Leave') or 'Arrive' in p.inner_text('#route'),'levels per row shown')
@@ -87,7 +87,7 @@ with sync_playwright() as pw:
     c.close()
 
     c,p=ctx(b); p.fill('#cap',''); p.fill('#cap','100'); p.fill('#res','200'); ok(p.inner_text('#e-res')!='','reserve refused')
-    p.fill('#cap','300'); ok(p.inner_text('#e-res')=='' and data(p)['tank']['res']['n']==2000,'refused box accepted once it fits'); c.close()
+    p.fill('#cap','300'); p.locator('h1').click(); ok(p.inner_text('#e-res')=='' and data(p)['tank']['res']['n']==2000,'refused box accepted once it fits'); c.close()
     c,p=ctx(b); press(p,'[data-act=done]'); ok(not p.is_visible('[data-act=learn]'),'no learn button yet')
     p.locator('#route [data-f=actual]').fill('18'); gap(p); press(p,'[data-act=learn]'); ok(p.locator('#types [data-f=tuse]').first.input_value()=='18','actual amount becomes the type amount'); c.close()
 

@@ -29,7 +29,7 @@
 <p>For mobile car washers with a water tank in the van: see which stop your water reaches, and how much to refill.</p>
 <div id="corrupt" class="note" role="alert" hidden><p class="bad">The saved data on this device can't be read. Nothing has been overwritten. New changes are not saved until you choose below.</p><div class="row"><button type="button" data-act="dlbad">Download the saved file</button><button type="button" data-act="fresh">Start fresh (keeps a copy)</button></div></div>
 <div id="savewarn" class="note bad" role="alert" hidden>Couldn't save on this device (storage is full or blocked). Your changes are on screen; use "Download backup" before you close this page.</div>
-<div id="sample" class="note" hidden><p><b>Sample data.</b> The numbers are made up to show how it works. Type your own.</p><button type="button" data-act="clearsample">Clear sample data</button></div>
+<div id="sample" class="note" hidden><p><b>Sample data.</b> The numbers are made up to show how it works. Type your own.</p><p id="ownsample"></p><button type="button" data-act="clearsample">Clear sample data</button></div>
 <div class="row" role="group" aria-label="Day"><button type="button" data-act="day" data-id="-1">Yesterday</button><button type="button" data-act="day" data-id="0">Today</button><button type="button" data-act="day" data-id="1">Tomorrow</button></div>
 <p class="mute" id="datelabel"></p>
 <div id="answer" role="status" aria-live="polite"></div>
@@ -40,6 +40,8 @@
 <p class="mute" id="h-start"></p><p class="err" id="e-start" role="alert"></p>
 
 <h2>Route</h2>
+<div id="ydaynote"></div>
+<div id="timewarn" class="note" hidden><p>Stop times are out of order with the route. Refills stay where they are.</p><button type="button" data-act="sorttime">Sort by time</button></div>
 <div id="route"></div>
 <form id="addform" class="card" novalidate>
 <div class="row"><label for="a-name">Customer or place<input type="text" id="a-name" maxlength="40" autocomplete="off"></label><label for="a-type">Vehicle type<select id="a-type"></select></label><label for="a-time">Time (optional)<input type="time" id="a-time"></label></div>
@@ -78,10 +80,11 @@
 <script>
 (function(){
 /*LOGIC-START*/
-var UNIT={gal:3785411784,L:1000000000}; // base units (1e-10 L) per 0.1 of the unit
+var UNIT={gal:3785411784,L:1000000000,b:1}; // base units (1e-10 L) per 0.1 of the unit; b = an exact calculated amount
 var MAXV=100000*UNIT.gal;
 function base(v){return v==null?null:v.n*UNIT[v.u]}
-function tenths(x,u,mode){var k=UNIT[u],q=Math.floor(x/k),r=x-q*k;if(mode==='up'&&r>0)q++;if(mode==='near'&&r*2>=k)q++;return q}
+// one rule per kind of quantity, on every screen: water held (levels, tank, reserve) rounds down; water needed or used rounds up
+function tenths(x,u,mode){var k=UNIT[u],q=Math.floor(x/k);if(mode==='up'&&x-q*k>0)q++;return q}
 function num(t){return Math.floor(t/10)+'.'+(t%10)}
 function fmt(x,u,mode){return num(tenths(x,u,mode||'down'))+' '+u}
 function parse(text,u){var s=String(text).trim();if(s==='')return{v:null};
@@ -101,30 +104,31 @@ function startOf(S,date,today){if(Object.prototype.hasOwnProperty.call(S.starts,
 function typeOf(S,id){return S.types.filter(function(t){return t.id===id})[0]||null}
 function useOf(S,it){var v=null;if(it.done&&it.actual)v=it.actual;else if(it.use)v=it.use;else{var t=typeOf(S,it.type);v=t?t.use:null}return base(v)}
 // rows: {s:true,d,done} or {s:false,full,a}
-function horizon(C,R,rows,i){var best=null,m,j;
+// T = just under one tenth of the screen unit: a smaller gap is only rounding between units, never a shortage or an overflow
+function horizon(C,R,rows,i,T){var best=null,end=i,m,j;
  for(m=i;m<rows.length;m++){var x=rows[m];
-  if(x.s?x.d===null:(!x.full&&x.a===null))return{t:best,cut:true};
+  if(x.s?x.d===null:(!x.full&&x.a===null))return{t:best,end:end,cut:true};
   var need=0,ok=true;
   for(j=m;j>=i;j--){var y=rows[j];
-   if(y.s&&!y.done&&y.d>C-R){if(need>R){ok=false;break}need=C} // you leave a too-big stop with only the reserve
+   if(y.s&&!y.done&&y.d>C-R+T){if(need>R+T){ok=false;break}need=C} // you leave a too-big stop with only the reserve
    else if(y.s){need=y.done?(need>0?need+y.d:0):Math.max(need,R)+y.d}
    else need=y.full?0:Math.max(0,need-y.a);
-   if(need>C){ok=false;break}}
-  if(!ok)break;best=need}
- return{t:best,cut:false}}
-function calc(C,R,S,rows){var level=S,out=[];
+   if(need>C+T){ok=false;break}}
+  if(!ok)break;best=Math.min(need,C);if(x.s&&!x.done&&x.d<=C-R+T)end=m}
+ return{t:best,end:end,cut:false}}
+function calc(C,R,S,rows,T){var level=S,out=[];
  rows.forEach(function(x,i){var o={};out.push(o);
   if(!x.s){o.before=level;
    if(x.full){o.added=level===null?null:C-level;level=C}
    else if(x.a===null){level=null;o.unknown=true}
-   else if(level!==null){var w=level+x.a-C;o.waste=w>0?w:0;o.added=x.a-o.waste;level=Math.min(C,level+x.a)}
+   else if(level!==null){var w=level+x.a-C;o.waste=w>T?w:0;level=Math.min(C,level+x.a)}
    o.after=level;return}
   if(x.d===null){o.unknown=true;level=null;return}
   if(level===null){o.lost=true;return}
-  if(x.done){o.arrive=level;if(x.d>level)o.over=true;level=Math.max(0,level-x.d);o.leave=level;if(level<R)o.low=true;return}
-  if(x.d>C-R){o.big=x.d-(C-R);if(level<C)o.add=C-level;o.arrive=C;level=R;o.leave=R;return}
-  if(level-x.d<R){var h=horizon(C,R,rows,i);o.add=h.t-level;o.cut=h.cut;level=h.t}
-  o.arrive=level;level-=x.d;o.leave=level});
+  if(x.done){o.arrive=level;if(x.d-level>T)o.over=true;level=Math.max(0,level-x.d);o.leave=level;if(R-level>T)o.low=true;return}
+  if(x.d>C-R+T){o.big=x.d-(C-R);if(C-level>T)o.add=C-level;o.arrive=C;level=R;o.leave=R;return}
+  if(R-(level-x.d)>T){var h=horizon(C,R,rows,i,T);o.alone=R+x.d-level;o.add=h.t-level;o.end=h.end;o.cut=h.cut;level=h.t}
+  o.arrive=level;level=Math.max(level-x.d,Math.min(R,level));o.leave=level});
  return{rows:out,end:level}}
 function view(data,date,today){
  var u=data.unit,cap=base(data.tank.cap),res=base(data.tank.res),st=base(startOf(data,date,today)),items=dayItems(data,date,today);
@@ -137,7 +141,7 @@ function view(data,date,today){
  else if(cap!==null&&st!==null&&st>cap)bad='Water at start is more than the tank holds ('+fmt(cap,u)+').';
  if(miss.length||bad){V.head=bad?'Fix the tank numbers':'Fill in: '+miss.join(', ');if(bad)V.lines.push(bad);return V}
  var rows=items.map(function(it){return it.k==='s'?{s:true,d:useOf(data,it),done:it.done}:{s:false,full:it.full,a:base(it.amt)}});
- var c=calc(cap,res,st,rows);
+ var c=calc(cap,res,st,rows,UNIT[u]-1);
  var needs=[],unk=[],todo=0;
  items.forEach(function(it,i){var o=c.rows[i],L=[],R={lines:L};V.rows[it.id]=R;
   if(it.k==='f'){
@@ -148,11 +152,13 @@ function view(data,date,today){
    return}
   if(!it.done)todo++;
   var d=rows[i].d;
-  if(d!==null)L.push((it.done&&it.actual?'Used ':'Uses ')+fmt(d,u,'near')+'.');
+  if(d!==null)L.push((it.done&&it.actual?'Used ':'Uses ')+fmt(d,u,'up')+'.');
   if(o.unknown){L.push("No water amount for this stop, so it can't be worked out.");if(!it.done)unk.push(nums[it.id]);return}
   if(o.lost){L.push("Water level unknown: a row above has no amount.");return}
-  if(o.add!==undefined){R.add=tenths(o.add,u,'up');needs.push({n:nums[it.id],name:it.name,add:o.add,cut:o.cut,big:o.big,i:i});
-   R.need='Refill before this stop: add at least '+fmt(o.add,u,'up')+(o.cut?' (only counts up to the row with no amount)':'')+'.'}
+  if(o.add!==undefined){R.add=o.add;var x={n:nums[it.id],name:it.name,add:o.add,cut:o.cut,big:o.big,i:i};needs.push(x);
+   if(o.big===undefined){x.thru=nums[items[o.end].id];x.alone=o.alone}
+   R.need='Refill before this stop: add at least '+fmt(o.add,u,'up')+(x.thru?' to get through stop '+x.thru:' to fill the tank')+(o.cut?' (only counts up to the row with no amount)':'')+'.'+
+    (x.thru>x.n?' This stop alone needs at least '+fmt(x.alone,u,'up')+'.':'')}
   else if(o.big!==undefined)needs.push({n:nums[it.id],name:it.name,add:null,big:o.big,i:i});
   L.push((o.add!==undefined?'With that refill: arrive ':'Arrive ')+fmt(o.arrive,u)+', leave '+fmt(o.leave,u)+'.');
   if(o.big!==undefined)L.push("Won't fit in one tank: short "+fmt(o.big,u,'up')+' even when full.');
@@ -166,10 +172,11 @@ function view(data,date,today){
   if(f.big!==undefined){V.head='Stop '+f.n+" won't fit in one tank";
    V.lines.push((f.name?f.name+': s':'S')+'hort '+fmt(f.big,u,'up')+' even with a full tank.');
    if(f.add!==null)V.lines.push('Fill up first: add '+fmt(f.add,u,'up')+'.')}
-  else{V.head='Refill before stop '+f.n+': add at least '+fmt(f.add,u,'up');
+  else{V.head='Refill before stop '+f.n+': add at least '+fmt(f.add,u,'up')+' to get through stop '+f.thru;
+   if(f.thru>f.n)V.lines.push('Stop '+f.n+' alone needs at least '+fmt(f.alone,u,'up')+'.');
    if(f.name)V.lines.push('Stop '+f.n+' is '+f.name+'.')}
   V.lines.push(f.n>1?'As planned, water lasts through stop '+(f.n-1)+'.':'As planned, there is not enough for the first stop.');
-  needs.slice(1).forEach(function(x){V.lines.push(x.big!==undefined?'Then '+who(x)+" won't fit in one tank: short "+fmt(x.big,u,'up')+(x.add!==null?', after adding '+fmt(x.add,u,'up'):'')+'.':'Then before '+who(x)+': add at least '+fmt(x.add,u,'up')+'.')});
+  needs.slice(1).forEach(function(x){V.lines.push(x.big!==undefined?'Then '+who(x)+" won't fit in one tank: short "+fmt(x.big,u,'up')+(x.add!==null?', after adding '+fmt(x.add,u,'up'):'')+'.':'Then before '+who(x)+': add at least '+fmt(x.add,u,'up')+' to get through stop '+x.thru+'.')});
   if(needs.filter(function(x){return x.add!==null}).length>1)V.lines.push('Each amount counts on the refills before it adding only their own amount.');
   if(needs.some(function(x){return x.cut}))V.lines.push('Some amounts only count up to the row with no amount.');
   if(unk.length)V.lines.push('No water amount for stop '+unk.join(', ')+": can't tell past that.");
@@ -177,7 +184,7 @@ function view(data,date,today){
  if(unk.length||left===null){V.head="Can't tell yet";
   V.lines.push(unk.length?'No water amount for stop '+unk.join(', ')+'. Pick a vehicle type with an amount, or type one.':'A row has no amount. Fill it in.');return V}
  V.kind='ok';V.head='Enough water for '+(n===1?'the 1 stop':'all '+n+' stops');
- V.lines.push('About '+left+' left at the end (reserve '+fmt(res,u,'near')+').');return V}
+ V.lines.push('About '+left+' left at the end (reserve '+fmt(res,u)+').');return V}
 /*LOGIC-END*/
 
 var KEY='tankline-data',$=function(s){return document.querySelector(s)};
@@ -192,7 +199,7 @@ function sampleData(){var d=emptyData();d.tank={cap:vol(100),res:vol(10),sc:true
   d.items.push({id:'sample-'+i,k:'s',sample:true,so:a[0],date:null,name:a[1],type:a[2],time:a[3],tap:a[4],use:null,done:false,actual:null})});
  return d}
 function isDate(s){if(typeof s!=='string'||!/^\d{4}-\d\d-\d\d$/.test(s))return false;var y=+s.slice(0,4);return y>=2000&&y<=2100&&addDays(s,0)===s}
-function isVol(v){return v===null||(!!v&&typeof v==='object'&&Number.isInteger(v.n)&&v.n>=0&&(v.u==='gal'||v.u==='L')&&v.n*UNIT[v.u]<=MAXV)}
+function isVol(v){return v===null||(!!v&&typeof v==='object'&&Number.isInteger(v.n)&&v.n>=0&&(v.u==='gal'||v.u==='L'||v.u==='b')&&v.n*UNIT[v.u]<=MAXV)}
 function check(d){
  function need(c,w){if(!c)throw new Error(w)}
  function obj(o){return!!o&&typeof o==='object'&&!Array.isArray(o)}
@@ -229,14 +236,15 @@ function own(it){if(it.sample){it.date=itemDate(it,shownToday);delete it.sample;
 function viewDate(){return addDays(shownToday,offset)}
 
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return'&#'+c.charCodeAt(0)+';'})}
-function shown(v){return v?num(tenths(base(v),S.unit,'near')).replace(/\.0$/,''):''}
+function rule(f){return f==='cap'||f==='res'||f==='start'?'down':'up'}
+function shown(v,f){return v?num(tenths(base(v),S.unit,rule(f))).replace(/\.0$/,''):''}
 function stored(key){var p=key.split(':');
  if(p[0]==='cap')return S.tank.cap;if(p[0]==='res')return S.tank.res;
  if(p[0]==='start')return startOf(S,p[1],shownToday);
  if(p[0]==='tuse'){var t=typeOf(S,p[1]);return t&&t.use}
  var it=item(p[1]);return it&&it[p[0]]}
 function fkey(el){var f=el.getAttribute('data-f');return f==='start'?'start:'+viewDate():el.getAttribute('data-id')?f+':'+el.getAttribute('data-id'):f}
-function box(f,id,label){var k=f+':'+id;var val=k in drafts?drafts[k].text:shown(stored(k));
+function box(f,id,label){var k=f+':'+id;var val=k in drafts?drafts[k].text:shown(stored(k),f);
  return '<label for="'+f+'-'+id+'">'+label+' (<span class="u">'+S.unit+'</span>)<input type="text" inputmode="decimal" autocomplete="off" id="'+f+'-'+id+'" data-f="'+f+'" data-id="'+id+'" value="'+esc(val)+'"></label>'}
 function hints(id){return '<p class="mute" id="h-'+id+'"></p><p class="err" id="e-'+id+'" role="alert"></p>'}
 function opts(sel){return '<option value="">Choose a type</option>'+S.types.map(function(t){return '<option value="'+t.id+'"'+(t.id===sel?' selected':'')+'>'+esc(t.name||'(no name)')+'</option>'}).join('')+(sel&&!typeOf(S,sel)?'<option value="'+esc(sel)+'" selected>(removed type)</option>':'')}
@@ -247,7 +255,7 @@ function renderRoute(){var list=dayItems(S,viewDate(),shownToday),n=0;
   if(it.k==='f')return '<div class="card fill" data-row="'+it.id+'"><p><b>Refill</b></p><label for="mode-'+it.id+'">How<select id="mode-'+it.id+'" data-s="full" data-id="'+it.id+'"><option value="1"'+(it.full?' selected':'')+'>Fill up</option><option value="0"'+(it.full?'':' selected')+'>Add a set amount</option></select></label>'+(it.full?'':box('amt',it.id,'Amount to add')+hints('amt-'+it.id))+'<div class="res" id="r-'+it.id+'"></div>'+mv+'</div>';
   n++;
   return '<div class="card" data-row="'+it.id+'"><p><b>Stop '+n+'</b><span data-head="'+it.id+'">'+(it.time?' at '+it.time:'')+(it.name?': '+esc(it.name):'')+(it.sample?' <span class="mute">(sample)</span>':'')+'</span></p><div class="res" id="r-'+it.id+'"></div>'+
-  '<label class="tick"><input type="checkbox" data-act="done" data-id="'+it.id+'"'+(it.done?' checked':'')+'><span>Done</span></label>'+
+  '<label class="tick"><input type="checkbox" id="done-'+it.id+'" data-act="done" data-id="'+it.id+'"'+(it.done?' checked':'')+'><span>Done</span></label>'+
   (it.done?box('actual',it.id,'Actually used, if you know')+hints('actual-'+it.id)+btn('learn',it.id,'Use this amount for this vehicle type from now on'):'')+
   '<details data-d="'+it.id+'"'+(open[it.id]?' open':'')+'><summary style="min-height:44px;padding:10px 0;cursor:pointer">Edit stop '+n+'</summary><div class="row"><label for="n-'+it.id+'">Customer or place<input type="text" maxlength="40" id="n-'+it.id+'" data-t="name" data-id="'+it.id+'" value="'+esc(it.name)+'"></label>'+
   '<label for="y-'+it.id+'">Vehicle type<select id="y-'+it.id+'" data-s="type" data-id="'+it.id+'">'+opts(it.type)+'</select></label>'+
@@ -257,6 +265,8 @@ function renderRoute(){var list=dayItems(S,viewDate(),shownToday),n=0;
 function renderTypes(){$('#types').innerHTML=S.types.map(function(t){
  return '<div class="card"><div class="row"><label for="tn-'+t.id+'">Type name'+(t.sample?' (sample)':'')+'<input type="text" maxlength="40" id="tn-'+t.id+'" data-t="tname" data-id="'+t.id+'" value="'+esc(t.name)+'"></label>'+box('tuse',t.id,'Water per wash')+btn('deltype',t.id,'Delete','Delete type '+t.name)+'</div>'+hints('tuse-'+t.id)+'</div>'}).join('')}
 var open={},rendering=false;
+function timed(list){return list.filter(function(i){return i.k==='s'&&i.time})}
+function ownOnSample(){return S.items.filter(function(i){var t=i.k==='s'&&!i.sample&&!i.use&&typeOf(S,i.type);return t&&t.sample&&t.use})}
 function hasSample(){return S.items.some(function(i){return i.sample})||S.types.some(function(t){return t.sample})||S.tank.sc||S.tank.sr||Object.keys(S.ss).length>0}
 function render(){ // rebuild the screen; text being typed stays put
  var a=document.activeElement,aid=a&&a.id,text=a&&a.tagName==='INPUT'&&a.type==='text'?a.value:null,sel=null,was=a&&a.dataset&&a.dataset.k;
@@ -265,7 +275,7 @@ function render(){ // rebuild the screen; text being typed stays put
  var keep=$('#a-type').value;
  $('#a-type').innerHTML=opts(typeOf(S,keep)?keep:'');
  [].forEach.call(document.querySelectorAll('.tl .u'),function(e){e.textContent=S.unit});
- ['cap','res','start'].forEach(function(f){var el=$('#'+f),k=fkey(el);el.value=k in drafts?drafts[k].text:shown(stored(k));el.dataset.k=k});
+ ['cap','res','start'].forEach(function(f){var el=$('#'+f),k=fkey(el);el.value=k in drafts?drafts[k].text:shown(stored(k),f);el.dataset.k=k});
  [].forEach.call(document.querySelectorAll('[data-act=unit]'),function(b){var on=b.dataset.id===S.unit;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
  [].forEach.call(document.querySelectorAll('[data-act=day]'),function(b){var on=+b.dataset.id===offset;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
  var d=viewDate().split('-');
@@ -274,8 +284,8 @@ function render(){ // rebuild the screen; text being typed stays put
  if(aid){var el=document.getElementById(aid);if(el&&el!==document.activeElement){el.focus({preventScroll:true})}if(el&&text!==null&&(!was||el.dataset.k===was)){el.value=text;try{el.setSelectionRange(sel[0],sel[1])}catch(e){}}}
  rendering=false;update()}
 function update(){ // answers and messages only; never touches what is in a box
- var date=viewDate(),V=view(S,date,shownToday),u=S.unit;
- var visible=Object.keys(drafts).filter(function(k){var p=k.split(':');if(p[0]==='start')return p[1]===date;if(p[0]==='cap'||p[0]==='res')return true;if(p[0]==='tuse')return!!typeOf(S,p[1]);var it=item(p[1]);return!!it&&itemDate(it,shownToday)===date&&(p[0]!=='actual'||it.done)&&(p[0]!=='amt'||!it.full)});
+ var date=viewDate(),E=judge(),V=view(E,date,shownToday),u=S.unit;
+ var visible=Object.keys(drafts).filter(function(k){if(!drafts[k].err)return false;var p=k.split(':');if(p[0]==='start')return p[1]===date;if(p[0]==='cap'||p[0]==='res')return true;if(p[0]==='tuse')return!!typeOf(S,p[1]);var it=item(p[1]);return!!it&&itemDate(it,shownToday)===date&&(p[0]!=='actual'||it.done)&&(p[0]!=='amt'||!it.full)});
  if(visible.length)V={kind:'bad',head:'Fix the box marked in red',lines:['No answer until every number can be read.'],rows:{}};
  var a=$('#answer');a.className=V.kind;a.innerHTML='<strong>'+esc(V.head)+'</strong>'+V.lines.map(function(l){return'<p>'+esc(l)+'</p>'}).join('');
  var list=dayItems(S,date,shownToday),first=V.first,f=first===undefined?null:list[first];
@@ -286,42 +296,55 @@ function update(){ // answers and messages only; never touches what is in a box
  list.forEach(function(it){var el=document.getElementById('r-'+it.id);if(!el)return;var r=V.rows[it.id];
   el.innerHTML=r?(r.need?'<div class="need bad"><p>'+esc(r.need)+'</p>'+btn('putfill',it.id,'Put this refill in the route')+'</div>':'')+r.lines.map(function(l){return'<p>'+esc(l)+'</p>'}).join(''):''});
  [].forEach.call(document.querySelectorAll('[data-f]'),function(el){var k=fkey(el),hid=el.getAttribute('data-id')?el.id:el.id;
-  var e=document.getElementById('e-'+hid),h=document.getElementById('h-'+hid),dr=drafts[k],v=stored(k);
+  var f=el.getAttribute('data-f'),e=document.getElementById('e-'+hid),h=document.getElementById('h-'+hid),dr=drafts[k]&&drafts[k].err?drafts[k]:null,v=stored(k);
+  if(drafts[k]&&!dr)v=drafts[k].v;
   if(e)e.textContent=dr?dr.err:'';el.setAttribute('aria-invalid',dr?'true':'false');
-  if(h)h.textContent=!dr&&v?({cap:'Tank size',res:'Reserve',start:'Start'}[el.dataset.f]||'Read as')+': '+fmt(base(v),'gal','near')+' = '+fmt(base(v),'L','near'):''});
- [].forEach.call(document.querySelectorAll('[data-act=learn]'),function(b){var it=item(b.dataset.id);b.hidden=!(it&&it.actual&&typeOf(S,it.type))||('actual:'+it.id) in drafts});
+  if(h)h.textContent=!dr&&v?({cap:'Tank size',res:'Reserve',start:'Start'}[el.dataset.f]||'Read as')+': '+fmt(base(v),'gal',rule(f))+' = '+fmt(base(v),'L',rule(f)):''});
+ [].forEach.call(document.querySelectorAll('[data-act=learn]'),function(b){var it=item(b.dataset.id);var x=it&&E.items.filter(function(i){return i.id===it.id})[0],d=it&&drafts['actual:'+it.id];b.hidden=!(x&&x.actual&&typeOf(S,x.type))||!!(d&&d.err)});
  [].forEach.call(document.querySelectorAll('[aria-invalid=true]'),function(el){var d=el.closest('details');if(d&&!d.open)d.open=true});
+ var tm=timed(list);$('#timewarn').hidden=!tm.some(function(i,n){return n&&tm[n-1].time>i.time});
+ var yd=offset===0?dayItems(S,addDays(shownToday,-1),shownToday).filter(function(i){return i.k==='s'&&!i.sample}):[];
+ $('#ydaynote').innerHTML=yd.length?'<div class="note"><p>Yesterday: '+yd.map(function(i){return esc(i.name||'unnamed stop')+(i.done?' (done)':' (not done)')}).join(', ')+'.</p><p class="mute">They stay under Yesterday. Water at start and the route are entered for each day.</p></div>':'';
+ var own_=ownOnSample();$('#ownsample').textContent=own_.length?'Your stops using sample vehicle amounts: '+own_.map(function(i){return i.name||'unnamed stop'}).join(', ')+'. Clearing will keep those amounts on these stops.':'';
  $('#sample').hidden=!hasSample();$('#undo').disabled=!undoStack.length}
 
-function setVolume(el){var f=el.getAttribute('data-f'),id=el.getAttribute('data-id'),k=fkey(el),r=parse(el.value,S.unit);
- if(!r.err&&r.v){var n=base(r.v),C=base(S.tank.cap),R=base(S.tank.res);
-  if(f==='cap'&&n===0)r={err:'Tank size must be more than 0.'};
-  else if(f==='cap'&&R!==null&&n<=R)r={err:'Must be more than the reserve ('+fmt(R,S.unit,'near')+').'};
-  else if(f==='res'&&C!==null&&n>=C)r={err:'Must be less than the tank size ('+fmt(C,S.unit,'near')+').'};
-  else if(f==='start'&&C!==null&&n>C)r={err:'More than the tank holds ('+fmt(C,S.unit)+').'};
-  else if(f==='amt'&&n===0)r={err:'Type more than 0, or delete this refill.'}}
- if(r.err){drafts[k]={text:el.value,err:r.err};update();return}
+// put one accepted value into a copy of the data (the preview) or into the data itself
+function put(D,k,v){var p=k.split(':'),f=p[0],id=p[1];
+ if(f==='cap'){D.tank.cap=v;D.tank.sc=false}
+ else if(f==='res'){D.tank.res=v;D.tank.sr=false}
+ else if(f==='start'){D.starts[id]=v;for(var o in D.ss)if(addDays(shownToday,+o)===id)delete D.ss[o]}
+ else if(f==='tuse'){var t=D.types.filter(function(t){return t.id===id})[0];if(t){t.use=v;delete t.sample}}
+ else{var it=D.items.filter(function(i){return i.id===id})[0];if(it){it[f]=v;own(it)}}}
+// judge every typed box as a whole; returns the data as it would be with the good ones
+function judge(){var E=JSON.parse(JSON.stringify(S));
+ var order=Object.keys(drafts).sort(function(a,b){function w(k){return k==='cap'?0:k==='res'?1:2}return w(a)-w(b)});
+ order.forEach(function(k){var d=drafts[k],f=k.split(':')[0],r=parse(d.text,S.unit),err=r.err||'';
+  if(!err&&r.v){var n=base(r.v),C=base(E.tank.cap),R=base(E.tank.res);
+   if(f==='cap'&&n===0)err='Tank size must be more than 0.';
+   else if(f==='cap'&&R!==null&&n<=R)err='Must be more than the reserve ('+fmt(R,S.unit)+').';
+   else if(f==='res'&&C!==null&&n>=C)err='Must be less than the tank size ('+fmt(C,S.unit)+').';
+   else if(f==='start'&&C!==null&&n>C)err='More than the tank holds ('+fmt(C,S.unit)+').';
+   else if(f==='amt'&&n===0)err='Type more than 0, or delete this refill.'}
+  d.err=err;d.v=r.v;if(!err)put(E,k,r.v)});
+ return E}
+// save the typed values that are accepted as a whole (when you leave the box, or before any other action)
+function commit(){judge();Object.keys(drafts).forEach(function(k){var d=drafts[k],a=document.activeElement;
+ if(d.err||(a&&a.getAttribute&&a.getAttribute('data-f')&&fkey(a)===k&&!leaving))return;
  delete drafts[k];
- // the tank limits may have changed: drop messages that no longer apply
- if(el.value.trim()===shown(stored(k))){update();return}
- change(function(){var v=r.v;
-  if(f==='cap'){S.tank.cap=v;S.tank.sc=false}
-  else if(f==='res'){S.tank.res=v;S.tank.sr=false}
-  else if(f==='start'){var date=k.slice(6);S.starts[date]=v;for(var o in S.ss)if(addDays(shownToday,+o)===date)delete S.ss[o]}
-  else if(f==='tuse'){var t=typeOf(S,id);if(t){t.use=v;delete t.sample}}
-  else{var it=item(id);if(it){it[f]=v;own(it)}}},k);
- update();
- // a refused tank box may be fine now that this one changed
- ['cap','res','start'].forEach(function(o){var box=$('#'+o),ok=fkey(box);if(o===f||!(ok in drafts))return;var t=parse(drafts[ok].text,S.unit);if(t.err||!t.v)return;
-  var n=base(t.v),C=base(S.tank.cap),R=base(S.tank.res);
-  if(o==='cap'?n>0&&(R===null||n>R):o==='res'?C===null||n<C:C===null||n<=C){box.value=drafts[ok].text;setVolume(box)}})}
+ if(d.text.trim()!==shown(stored(k),k.split(':')[0]))change(function(){put(S,k,d.v)},'box:'+k+':'+d.text)})}
+var leaving=false;
+function commitAll(){leaving=true;commit();leaving=false;editKey=null}
 var ROOT=$('.tl');
 ROOT.addEventListener('input',function(ev){var el=ev.target;tick();
- if(el.hasAttribute('data-f'))setVolume(el);
- else if(el.getAttribute('data-t')){var id=el.dataset.id,w=el.dataset.t,val=el.value;
+ if(el.hasAttribute('data-f')){drafts[fkey(el)]={text:el.value};update()}
+ else if(el.getAttribute('data-t')&&!(el.validity&&el.validity.badInput)){var id=el.dataset.id,w=el.dataset.t,val=el.value;
   change(function(){if(w==='tname'){var t=typeOf(S,id);if(t){t.name=val;delete t.sample}}else{var it=item(id);if(it){it[w]=val;own(it)}}},w+':'+id);relabel();update()}});
 ROOT.addEventListener('focusout',function(ev){var el=ev.target;editKey=null;
- if(!rendering&&el.getAttribute&&el.getAttribute('data-f')&&!(fkey(el) in drafts))el.value=shown(stored(fkey(el)))});
+ if(rendering||!el.getAttribute||!el.getAttribute('data-f'))return;
+ leaving=true;commit();leaving=false;var k=fkey(el);
+ if(!(k in drafts))el.value=shown(stored(k),el.getAttribute('data-f'));update()});
+ROOT.addEventListener('keydown',function(ev){if(ev.key==='Enter'&&ev.target.getAttribute('data-f')){ev.preventDefault();commitAll();update()}});
+window.addEventListener('pagehide',function(){commitAll()});
 // after a rename, refresh the words that repeat it, without rebuilding any box
 function relabel(){[].forEach.call(document.querySelectorAll('[data-head]'),function(e){var it=item(e.getAttribute('data-head'));if(it)e.innerHTML=(it.time?' at '+it.time:'')+(it.name?': '+esc(it.name):'')+(it.sample?' <span class="mute">(sample)</span>':'')});
  [].forEach.call(document.querySelectorAll('select[data-s=type] option, #a-type option'),function(o){var t=typeOf(S,o.value);if(t)o.textContent=t.name||'(no name)'})}
@@ -345,6 +368,7 @@ function move(id,dir){var date=viewDate(),list=dayItems(S,date,shownToday),i=lis
  var a=S.items.indexOf(list[i]),b=S.items.indexOf(o);own(S.items[a]);own(S.items[b]);var t=S.items[a];S.items[a]=S.items[b];S.items[b]=t}
 function download(name,text){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();a.remove()}
 function act(a,id,el,ev){
+ if(a!=='clearsample'&&a!=='impyes'&&a!=='fresh')commitAll();
  var date=viewDate();
  if(a==='day'){offset=+id;render();return}
  if(a==='undo'){var ext=sync();if(ext){render();say('Changed in another tab, so there is nothing to undo here.');return}
@@ -359,7 +383,7 @@ function act(a,id,el,ev){
   change(function(){S.items.push({id:newId(),k:'s',date:date,name:name.slice(0,40),type:type,time:time,tap:'',use:null,done:false,actual:null})});
   $('#a-name').value='';$('#a-time').value='';render();return}
  if(a==='addfill'){change(function(){S.items.push({id:newId(),k:'f',date:date,full:true,amt:null})});render();say('Refill added at the end. Move it with Up.');return}
- if(a==='putfill'){var V=view(S,date,shownToday),r=V.rows[id];if(!r||r.add===undefined)return;var add={n:r.add,u:S.unit};
+ if(a==='putfill'){var V=view(S,date,shownToday),r=V.rows[id];if(!r||r.add===undefined)return;var add={n:r.add,u:'b'}; // the exact amount, so it neither overflows nor falls short
   change(function(){var it=item(id);if(!it)return;S.items.splice(S.items.indexOf(it),0,{id:newId(),k:'f',date:itemDate(it,shownToday),full:false,amt:add})});render();return}
  if(a==='done'){var on=el.checked;change(function(){var it=item(id);if(!it)return;it.done=on;own(it)});delete drafts['actual:'+id];render();return}
  if(a==='up'||a==='down'){change(function(){move(id,a==='up'?-1:1)});render();return}
@@ -367,11 +391,13 @@ function act(a,id,el,ev){
  if(a==='learn'){change(function(){var it=item(id),t=it&&typeOf(S,it.type);if(t&&it.actual){t.use={n:it.actual.n,u:it.actual.u};delete t.sample}});delete drafts['tuse:'+(item(id)||{}).type];render();say('Saved.');return}
  if(a==='addtype'){change(function(){S.types.push({id:newId(),name:'New type',use:null})});render();return}
  if(a==='deltype'){change(function(){S.types=S.types.filter(function(t){return t.id!==id})});delete drafts['tuse:'+id];render();say('Type deleted. Stops that used it now have no amount. Undo brings it back.');return}
- if(a==='clearsample'){drafts={};change(function(){
+ if(a==='clearsample'){commitAll();drafts={};change(function(){
+   ownOnSample().forEach(function(i){var t=typeOf(S,i.type);i.use={n:t.use.n,u:t.use.u}});
    S.items=S.items.filter(function(i){return!i.sample});
    S.types=S.types.filter(function(t){if(!t.sample)return true;var used=S.items.some(function(i){return i.type===t.id});if(used){t.use=null;delete t.sample}return used});
    if(S.tank.sc){S.tank.cap=null;S.tank.sc=false}if(S.tank.sr){S.tank.res=null;S.tank.sr=false}S.ss={}});
   render();say('Sample data cleared. Undo brings it back.');return}
+ if(a==='sorttime'){change(function(){var was=timed(dayItems(S,date,shownToday)),at=was.map(function(i){return S.items.indexOf(i)}),now=was.slice().sort(function(x,y){return x.time<y.time?-1:x.time>y.time?1:0});now.forEach(function(it,i){own(it);S.items[at[i]]=it})});render();say('Sorted by time. Undo puts it back.');return}
  if(a==='export'){download('tankline-backup-'+today()+'.json',JSON.stringify(S,null,1));return}
  if(a==='impyes'){if(!pending)return;var p=pending;pending=null;drafts={};change(function(){S=p});$('#impbox').hidden=true;render();say('Restored. Undo goes back.');return}
  if(a==='impno'){pending=null;$('#impbox').hidden=true;return}

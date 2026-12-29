@@ -87,12 +87,17 @@ var SHORTENERS=['bit.ly','tinyurl.com','t.co','rb.gy','cutt.ly','shorturl.at','i
 var CAP={name:120,note:200,shop:120,product:120,contact:200,steps:1500,url:2000,links:200};
 function cleanUrl(raw){
   var s=String(raw).replace(/[\u200B\u200C\u200D\u2060\uFEFF]/g,'').trim(),p;
-  var lead='<([{"\'\u201C\u2018',tail=',;:!?"\'>\u201D\u2019\uFF0C\u3002\uFF1B\uFF1A\uFF01\uFF1F';
+  var lead='<([{"\'*|`~\u201C\u2018\u300C\u300E\uFF08\u3010\u300A\u3008\u3014\uFF3B\uFF5B';
+  var tail=',;:!?"\'>*|`~';
   var pair={')':'(',']':'[','}':'{'};
+  var marks=/[\u3001\u3002\uFF0C\uFF1B\uFF1A\uFF01\uFF1F\uFF08\uFF09\u3010\u3011\u300C\u300D\u300E\u300F\u300A\u300B\u3008\u3009\u3014\u3015\uFF3B\uFF3D\uFF5B\uFF5D\u2014\u2013\u2015\u201C\u201D\u2018\u2019\uFF5C\uFF0A]/;
   do{p=s;
-    if(s&&lead.indexOf(s[0])>=0)s=s.slice(1);
-    if(s){var c=s[s.length-1];
-      if(tail.indexOf(c)>=0||(pair[c]&&s.indexOf(pair[c])<0)||(c==='.'&&s[s.length-2]!=='.'))s=s.slice(0,-1);}
+    while(s&&lead.indexOf(s[0])>=0)s=s.slice(1);
+    var at=s.search(marks);if(at>0)s=s.slice(0,at);
+    s=s.replace(/([?&]mode=preview)(?![A-Za-z0-9%&#\/\u2026]|\.\.)[\s\S]+$/,'$1');
+    s=s.replace(/([?&]mode=preview)[#&%\/]+$/,'$1');
+    if(s){var ch=Array.from(s),c=ch[ch.length-1];
+      if(tail.indexOf(c)>=0||(pair[c]&&s.indexOf(pair[c])<0)||(c==='.'&&s[s.length-2]!=='.')||(c.codePointAt(0)>127&&c!=='\u2026'&&/[\p{P}\p{S}\p{M}]/u.test(c)))s=s.slice(0,s.length-c.length);}
     s=s.trim();
   }while(p!==s);
   if(!s)return '';
@@ -104,9 +109,20 @@ function cleanUrl(raw){
   }
   return s;
 }
-function pctDecode(s){for(var i=0;i<3;i++)s=s.replace(/%([0-7][0-9A-Fa-f])/g,function(m,h){return String.fromCharCode(parseInt(h,16));});return s;}
+function pctDecode(s){return s.replace(/(?:%[0-9A-Fa-f]{2})+/g,function(run){return new TextDecoder().decode(new Uint8Array(run.slice(1).split('%').map(function(h){return parseInt(h,16);})));});}
+/* anything that reads as an edit link, however it is wrapped or encoded */
+function isEdit(url){
+  var d=url,p;do{p=d;d=pctDecode(d);}while(p!==d);
+  /* look before and after NFKC: it can turn a symbol glued to "edit" into a letter */
+  return [d,d.normalize('NFKC')].some(reads);
+}
+function reads(d){
+  d=d.replace(/[\s\p{Cf}]/gu,'').replace(/\\/g,'/').toLowerCase();
+  return d.indexOf('canva.com')>=0&&(/\/[^a-z0-9\/?#]*edit(?![a-z0-9])/.test(d)||/\/design\/[^?#]*\/[^a-z0-9\/?#]*edit/.test(d));
+}
 function classify(url){
   if(!url)return 'broken';
+  if(isEdit(url))return 'edit';
   if(url.indexOf('\u2026')>=0||url.indexOf('...')>=0)return 'broken';
   if(/[\s\u0000-\u001F\u007F-\u009F\\]/.test(url))return 'broken';
   if(url.indexOf('https://')!==0)return 'broken';
@@ -122,7 +138,6 @@ function classify(url){
   if(SHORTENERS.indexOf(h.replace(/^www\./,''))>=0)return 'short';
   if(h==='canva.site'||/\.canva\.site$/.test(h))return 'unclear';
   if(!(h==='canva.com'||/\.canva\.com$/.test(h)))return 'notcanva';
-  if(/\/edit($|[\/?#&;.,])/i.test(pctDecode(after)))return 'edit';
   if(port||host!==h||(host!=='canva.com'&&host!=='www.canva.com'))return 'unclear';
   var path=after.split(/[?#]/)[0];
   if(path.indexOf('%')>=0||path.indexOf('//')>=0||/\/\.\.?(\/|$)/.test(path))return 'unclear';
@@ -151,9 +166,9 @@ function parsePaste(text){
   var out=[];
   String(text).split(/\r\n|\r|\n/).forEach(function(line){
     if(!line.trim())return;
-    var tok=line.trim().split(/\s+/),urls=[],words=[];
+    var tok=line.trim().split(/\s+|(?<=[\u3001\u3002\uFF0C\uFF1B|\uFF09\u300D\u3011])(?=https?:\/\/)/),urls=[],words=[];
     tok.forEach(function(t){
-      var u=t.replace(/^[<(\[{"'\u201C\u2018]+/,'');
+      var u=t.replace(/^[<(\[{"'*|`~\u201C\u2018\u300C\u300E\uFF08\u3010]+/,'');
       if(/^https?:/i.test(u)||/^htt?ps?\/\//i.test(u)||/^[^\/\s]+\.[^\/\s.]{2,}\//.test(u)||/^(www\.)?canva\.[a-z]+/i.test(u))urls.push(t);
       else {
         var j=t.search(/https?:\/\//i);
@@ -233,7 +248,7 @@ function check(o){
   return '';
 }
 function readRaw(){try{return localStorage.getItem(KEY);}catch(e){return undefined;}}
-function parse(raw){try{var o=JSON.parse(raw);return check(o)?null:o;}catch(e){return null;}}
+function parse(raw){try{var o=JSON.parse(raw);if(o&&Array.isArray(o.links))o.links.forEach(function(l){if(l&&typeof l.url==='string')l.url=cleanUrl(l.url);});return check(o)?null:o;}catch(e){return null;}}
 function load(){
   var raw=readRaw();
   if(raw===undefined){saveFailed=true;state=sample();return;}
@@ -300,7 +315,8 @@ function card(l,r,i){
   var row=el('div',{'class':'row',style:'margin-top:10px'});
   if(r.need){
     if(r.ticked)d.appendChild(el('p',{'class':'v ok'},'You marked this checked on '+l.tick.date+'.'));
-    else d.appendChild(el('p',{},'Open it in a private window. Confirm it offers the buyer their own copy'+(r.dupOf?' and that the repeat is on purpose':'')+'.'));
+    else if(l.tick&&l.tick.imported)d.appendChild(el('p',{'class':'v warn'},'Checked on another device on '+l.tick.date+'. Check it again here.'));
+    if(!r.ticked)d.appendChild(el('p',{},'Open it in a private window. Confirm it offers the buyer their own copy'+(r.dupOf?' and that the repeat is on purpose':'')+'.'));
     row.appendChild(el('button',{type:'button','data-a':'tick','data-id':l.id},r.ticked?'Remove my check':'I checked it'));
   }
   if(/^https:\/\//.test(l.url)&&!r.blocked){row.appendChild(el('a',{'class':'btn',href:l.url,target:'_blank',rel:'noopener noreferrer',style:'display:inline-flex;align-items:center;text-decoration:none'},'Open link'));}
@@ -443,7 +459,10 @@ function buildPdf(lay){
 function download(blob,name){var a=el('a',{href:URL.createObjectURL(blob),download:name});document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},30000);}
 function makePdf(){
   if(sync())render();
-  var ev=evaluate(state);if(!ev.canMake){render();return;}
+  var ev=evaluate(state);
+  /* last look at every address that will go into the file */
+  var dirty=state.links.some(function(l,i){var u=cleanUrl(l.url);return u!==l.url||classify(u)!==ev.links[i].verdict||isEdit(pdfUri(u))||ev.links[i].blocked;});
+  if(!ev.canMake||dirty){render();return;}
   var out=$('pdfout');out.textContent='';out.classList.remove('hide');
   try{
     var r=buildPdf(layout(state)),size=r.blob.size;
@@ -570,7 +589,7 @@ $('imp').addEventListener('change',function(e){
     var o;try{o=JSON.parse(txt);}catch(x){err.textContent='That file is not readable JSON. Choose a file made with Export. Nothing changed.';return;}
     var bad=check(o);if(bad){err.textContent=bad+' Nothing changed.';return;}
     ask('Replace the '+state.links.length+' links here ("'+state.product+'") with '+o.links.length+' links from the file ("'+o.product+'")? You can undo.','Yes, replace',function(){
-      corrupt=null;mutate(function(s){var rev=s.rev;Object.assign(s,copy(o));s.rev=rev;});
+      corrupt=null;mutate(function(s){var rev=s.rev;Object.assign(s,copy(o));s.rev=rev;s.links.forEach(function(l){if(l.tick)l.tick={sig:'',date:l.tick.date,imported:true};});});
     },$('imp'));
   });
 });

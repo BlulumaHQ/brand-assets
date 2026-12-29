@@ -1,18 +1,23 @@
 """Second implementation of spec.md, written with anchored regexes (the app uses scanning)."""
-import re
+import re,unicodedata
 WS='\t\n\x0b\x0c\r \xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff'
 ZW=dict.fromkeys(map(ord,'\u200b\u200c\u200d\u2060\ufeff'))
-LEAD='<([{"\'\u201c\u2018'; TAIL=',;:!?"\'>\u201d\u2019\uff0c\u3002\uff1b\uff1a\uff01\uff1f'
+LEAD='<([{"\'*|`~\u201c\u2018\u300c\u300e\uff08\u3010\u300a\u3008\u3014\uff3b\uff5b'; TAIL=',;:!?"\'>*|`~'
 SHORT={'bit.ly','tinyurl.com','t.co','rb.gy','cutt.ly','shorturl.at','is.gd','goo.gl','ow.ly','buff.ly','rebrand.ly','t.ly','surl.li'}
 def trim(s): return re.sub(f'^[{WS}]+|[{WS}]+(?![\\s\\S])','',s)
+MARKS='\u3001\u3002\uff0c\uff1b\uff1a\uff01\uff1f\uff08\uff09\u3010\u3011\u300c\u300d\u300e\u300f\u300a\u300b\u3008\u3009\u3014\u3015\uff3b\uff3d\uff5b\uff5d\u2014\u2013\u2015\u201c\u201d\u2018\u2019\uff5c\uff0a'
 def clean(raw):
     s=trim(raw.translate(ZW))
     while True:
         before=s
-        if s[:1] and s[0] in LEAD: s=s[1:]
+        s=s.lstrip(LEAD)
+        hit=[s.find(c) for c in MARKS if c in s]
+        if hit and min(hit)>0: s=s[:min(hit)]
+        s=re.sub('([?&]mode=preview)(?![A-Za-z0-9%&#/\u2026]|\\.\\.)[\\s\\S]+\\Z',r'\1',s)
+        s=re.sub(r'([?&]mode=preview)[#&%/]+\Z',r'\1',s)
         if s:
             c=s[-1]; opener={')':'(',']':'[','}':'{'}.get(c)
-            if c in TAIL or (opener and opener not in s) or (c=='.' and s[-2:-1]!='.'): s=s[:-1]
+            if c in TAIL or (opener and opener not in s) or (c=='.' and s[-2:-1]!='.') or (ord(c)>127 and c!='\u2026' and unicodedata.category(c)[0] in 'PSM'): s=s[:-1]
         s=trim(s)
         if s==before: break
     if not s: return ''
@@ -23,9 +28,23 @@ def clean(raw):
     if m: s='https://'+''.join(c.lower() if 'A'<=c<='Z' else c for c in m[1])+m[2]
     return s
 def decode(s):
-    for _ in range(3): s=re.sub(r'%([0-7][0-9a-fA-F])',lambda m:chr(int(m[1],16)),s)
+    n=1
+    while n: s,n=re.subn(r'(?:%[0-9a-fA-F]{2})+',lambda m:bytes.fromhex(m[0].replace('%','')).decode('utf-8','replace'),s)
     return s
+def is_edit(u):
+    d=decode(u)
+    return reads(d) or reads(unicodedata.normalize('NFKC',d))
+def reads(d):
+    d=''.join('/' if c=='\\' else c for c in d if not (re.match(f'[{WS}]',c) or unicodedata.category(c)=='Cf')).lower()
+    if 'canva.com' not in d: return False
+    # walk every slash: what follows, after any leading marks, is the word
+    for piece in d.split('/')[1:]:
+        word=re.match(r'[^a-z0-9?#]*([a-z0-9]*)',piece)[1]
+        if word=='edit': return True
+    seg=re.search(r'/design/[^?#]*/[^a-z0-9/?#]*edit',d)
+    return bool(seg)
 def classify(u):
+    if u and is_edit(u): return 'edit'
     if not u or '\u2026' in u or '...' in u: return 'broken'
     if re.search(f'[{WS}\\x00-\\x1f\\x7f-\\x9f\\\\]',u) or not u.startswith('https://'): return 'broken'
     auth,after=re.match(r'https://([^/?#]*)([\s\S]*)\Z',u).groups()
@@ -39,7 +58,6 @@ def classify(u):
     if re.sub(r'^www\.','',h) in SHORT: return 'short'
     if h=='canva.site' or h.endswith('.canva.site'): return 'unclear'
     if h!='canva.com' and not h.endswith('.canva.com'): return 'notcanva'
-    if any(p[:4].lower()=='edit' and (len(p)==4 or p[4] in '/?#&;.,') for p in decode(after).split('/')[1:]): return 'edit'
     if port is not None or host not in ('canva.com','www.canva.com'): return 'unclear'
     path=re.match(r'[^?#]*',after)[0]
     if '%' in path or '//' in path or any(x in ('.','..') for x in path.split('/')): return 'unclear'
@@ -68,8 +86,8 @@ def paste(text):
     for line in re.split(r'\r\n|\r|\n',text):
         if not trim(line): continue
         urls=[];words=[]
-        for t in re.split(f'[{WS}]+',trim(line)):
-            u=re.sub(r'^[<(\[{"\'\u201c\u2018]+','',t)
+        for t in re.split(f'[{WS}]+|(?<=[\u3001\u3002\uff0c\uff1b|\uff09\u300d\u3011])(?=https?://)',trim(line)):
+            u=re.sub(r'^[<(\[{"\'*|`~\u201c\u2018\u300c\u300e\uff08\u3010]+','',t)
             if re.match(r'(?i)https?:',u) or re.match(r'(?i)htt?ps?//',u) or re.match(f'[^/{WS}]+\\.[^/{WS}.]{{2,}}/',u) or re.match(r'(?i)(www\.)?canva\.[a-z]+',u): urls.append(t); continue
             m=re.search(r'(?i)https?://',t)
             if m and m.start()>0: words.append(t[:m.start()]); urls.append(t[m.start():])

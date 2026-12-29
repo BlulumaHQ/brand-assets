@@ -32,11 +32,17 @@ Form: [~ + -] [$€£¥] [~ + -] digits (commas allowed every 3) [.digits] [k m 
   A sign in front still adds 1 and a trailing % or + still adds 1.
 
 ## 2. Splitting a pasted script into slides
-- A header line is `Slide <digits>:` (ASCII or full-width colon, any case). A divider line is 3 or more hyphens.
+- A header line starts with `Slide <digits>` (any case) followed by: a colon (ASCII or full-width), "." then a space
+  or line end, a spaced dash (`Slide 1 - Intro`), or nothing. It may be a Markdown heading (`## Slide 1`, then no
+  separator is needed) or bold (`**Slide 1:**`, `**Slide 1: Intro**`). "Slide 1 shows…", "Slide 1.5", "Slide 1-3"
+  and "Slide 1" in the middle of a line are speech. A divider line is 3 or more hyphens.
 - If any header or divider exists, only those split; blank lines stay inside a slide. Otherwise blank lines split.
 - Header numbers are ignored; order of appearance is the order. Text before the first header is its own slide.
 - An empty section is dropped, except one introduced by a header (kept: a slide with no words).
-- Text after "Slide 3:" on the same line is spoken, unless the box "That text is a title" is ticked.
+- Text left on a header line:
+  - Markdown heading or whole line bold: always a title (not spoken, cut to 80 characters).
+  - After a colon (`Slide 3:`, `**Slide 3:**`): spoken, unless the box "That text is a title" is ticked.
+  - After "." or a dash: a title, unless it is over 80 characters or ends with . ! ? 。！？… (then spoken).
 
 ## 3. Settings (stored as typed)
 | field | accepts | blank means |
@@ -48,14 +54,17 @@ Form: [~ + -] [$€£¥] [~ + -] digits (commas allowed every 3) [.digits] [k m 
 | pause per slide change | 0-60 s, one decimal | error: type 0 for none |
 | buffer | 0-600 s, one decimal, shorter than the limit | error: type 0 for none |
 | demo/video on a slide | 0-3600 s, one decimal | this slide has no demo |
-- Minutes >= 30 with seconds blank is doubtful (90 could mean 90 seconds): the app asks "minutes or seconds?"
+- Minutes over 20 with seconds blank or 0 is doubtful (90 could mean 90 seconds): the app asks "minutes or seconds?"
   and shows no cut-off until answered. The answer is remembered for that number until the minutes box is edited.
 - Headline order: no slides; any invalid field; the minutes/seconds question; pace not set; limit not set; answer.
+- Spare or over time above 60.0 s is shown as m:ss.s, otherwise as seconds.
 - The limit is echoed as "= 1 min 30 s". Any invalid field: no times at all, message beside the field.
 
 ## 4. Which slides are counted
 A slide is the user's own when the user added or pasted it, or edited the title, text or demo of a sample slide
-("Must say" is not an edit). If any own slide has words or a demo, sample slides are not counted (shown as
+("Must say" and moving are not edits: the slide still counts as sample). "Clear sample data" keeps every sample
+slide the user ticked/unticked "Must say" on or moved with Move up/down (the one pressed, not the neighbour it
+swapped with); it becomes the user's own. The sample bar says how many will be kept. Untouched ones are removed. If any own slide has words or a demo, sample slides are not counted (shown as
 "sample, not counted"). Otherwise the sample slides are counted and empty own slides beside them are not.
 
 ## 5. Timeline (exact integers, no floating point)

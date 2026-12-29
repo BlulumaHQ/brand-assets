@@ -186,10 +186,22 @@ function pieces(text){
   return out;
 }
 function wordCount(text){return pieces(text).reduce(function(a,p){return a+p.n;},0);}
+/* a "Slide N" heading line: null, or what is left on the line and how to read it */
+function header(line){
+  var s=line.trim(),md=false,whole=false,m;
+  if(/^#{1,6}/.test(s)){md=true;s=s.replace(/^#{1,6}\s*/,"").replace(/\s+#+$/,"");}
+  if((m=/^\*\*(\s*slide\s*\d+\s*(?:[:：.]|\s[-–—]+)?)\s*\*\*(.*)$/i.exec(s)))s=m[1]+m[2];
+  else if((m=/^\*\*((?:(?!\*\*).)*)\*\*$/.exec(s))){whole=true;s=m[1].trim();}
+  m=/^slide\s*\d+(?:\s*([:：])|\.(?=\s|$)|\s+[-–—]+(?=\s|$)|(?=\s*$))\s*(.*)$/i.exec(s);
+  if(!m&&md){var h=/^slide\s*\d+(?![\p{L}\p{N}.])\s*(.*)$/iu.exec(s);if(h)m=[s,undefined,h[1]];}
+  if(!m)return null;
+  var rest=m[2].trim(),mode=md||whole?"title":m[1]?"box":(Array.from(rest).length<=80&&!/[.!?。！？…]$/.test(rest)?"title":"say");
+  return {rest:rest,mode:mode};
+}
 function splitScript(text,titleMode){
   var lines=String(text).replace(/\r\n?/g,"\n").split("\n");
-  var H=/^\s*slide\s*\d+\s*[:：](.*)$/i,D=/^\s*-{3,}\s*$/;
-  var marked=lines.some(function(l){return H.test(l)||D.test(l);});
+  var D=/^\s*-{3,}\s*$/;
+  var marked=lines.some(function(l){return header(l)!==null||D.test(l);});
   var out=[],cur={lines:[],head:false,title:""};
   function flush(){
     var t=cur.lines.join("\n").replace(/^\s+|\s+$/g,"");
@@ -197,8 +209,13 @@ function splitScript(text,titleMode){
     cur={lines:[],head:false,title:""};
   }
   lines.forEach(function(l){
-    var h=marked&&H.exec(l);
-    if(h){flush();cur.head=true;var rest=h[1].trim();if(titleMode)cur.title=rest;else if(rest)cur.lines.push(rest);}
+    var h=marked&&header(l);
+    if(h){
+      flush();cur.head=true;
+      if(h.mode==="title")cur.title=Array.from(h.rest).slice(0,80).join("");
+      else if(h.mode==="box"&&titleMode)cur.title=h.rest;
+      else if(h.rest)cur.lines.push(h.rest);
+    }
     else if(marked?D.test(l):!l.trim())flush();
     else cur.lines.push(l);
   });
@@ -225,7 +242,7 @@ function readSettings(set){
   if(!bad&&(mn!==""||sc!=="")){
     var total=(m||0)*60+(s||0);
     if(total<1||total>7200)r.errors[mn!==""?"min":"sec"]="The limit must be from 1 second to 120 minutes.";
-    else{r.limit=total;if(m!==null&&m>=30&&sc===""&&set.longOK!==String(m))r.ask=true;}
+    else{r.limit=total;if(m!==null&&m>20&&!s&&set.longOK!==String(m))r.ask=true;}
   }
   var w=norm(set.wpm);
   if(w!==""){
@@ -310,7 +327,7 @@ var SAMPLE=[
 ["The ask","We're looking for introductions to 20 more bakery owners and a mentor who has sold to small shops. Thank you, and please come find me after this session."]];
 function sampleState(){
   return {v:1,seq:5,set:{min:"1",sec:"0",wpm:"150",pause:"1",buffer:"3",longOK:""},touched:{limit:false,wpm:false,pause:false,buffer:false},
-    slides:SAMPLE.map(function(s,i){return {id:i+1,title:s[0],text:s[1],must:i===4,demo:"",sample:true};})};
+    slides:SAMPLE.map(function(s,i){return {id:i+1,title:s[0],text:s[1],must:i===4,demo:"",sample:true,kept:false};})};
 }
 function cpl(s){return Array.from(s).length;}
 function str(v,max){return typeof v==="string"&&cpl(v)<=max;}
@@ -323,13 +340,13 @@ function valid(o){
   var seen={};
   return o.slides.every(function(x){
     if(!x||!Number.isSafeInteger(x.id)||x.id<1||x.id>o.seq||seen[x.id])return false;seen[x.id]=1;
-    return str(x.title,MAXTI)&&str(x.text,MAXT)&&str(x.demo,20)&&typeof x.must==="boolean"&&typeof x.sample==="boolean";
+    return str(x.title,MAXTI)&&str(x.text,MAXT)&&str(x.demo,20)&&typeof x.must==="boolean"&&typeof x.sample==="boolean"&&(x.kept===undefined||typeof x.kept==="boolean");
   });
 }
 function clone(o){return JSON.parse(JSON.stringify(o));}
 function pick(o){return {v:1,seq:o.seq,set:{min:o.set.min,sec:o.set.sec,wpm:o.set.wpm,pause:o.set.pause,buffer:o.set.buffer,longOK:o.set.longOK},
   touched:{limit:o.touched.limit,wpm:o.touched.wpm,pause:o.touched.pause,buffer:o.touched.buffer},
-  slides:o.slides.map(function(x){return {id:x.id,title:x.title,text:x.text,must:x.must,demo:x.demo,sample:x.sample};})};}
+  slides:o.slides.map(function(x){return {id:x.id,title:x.title,text:x.text,must:x.must,demo:x.demo,sample:x.sample,kept:x.kept===true};})};}
 
 var $=function(i){return document.getElementById(i);};
 var state=sampleState(),lastRaw=null,damaged=null,history=[],editKey=null,pending=null,storeOK=true;
@@ -370,7 +387,7 @@ function commit(fn){
   save();renderAll();
 }
 function slideById(id){return state.slides.filter(function(s){return s.id===id;})[0];}
-function newSlide(title,text){state.seq++;return {id:state.seq,title:title,text:text,must:false,demo:"",sample:false};}
+function newSlide(title,text){state.seq++;return {id:state.seq,title:title,text:text,must:false,demo:"",sample:false,kept:false};}
 function replaceWith(list){
   commit(function(){state.slides=list.map(function(x){return newSlide(x.title,x.text);});});
   $("paste").value="";preview();say("Script loaded: "+list.length+" slides.");
@@ -381,6 +398,7 @@ function fmt(t){ /* tenths -> m:ss.s */
   return m+":"+(s<100?"0":"")+Math.floor(s/10)+"."+(s%10);
 }
 function secs(t){return Math.floor(t/10)+"."+(t%10)+" s";}
+function gap(t){return t>600?fmt(t):secs(t);}
 function plural(n,w){return n+" "+w+(n===1?"":"s");}
 function limitWords(t){var m=Math.floor(t/60),s=t%60;return (m?m+" min ":"")+s+" s";}
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
@@ -456,14 +474,14 @@ function renderResults(){
   else if(st.wpm===null){head="Pace not set.";sub=plural(r.words,"spoken word")+". Add your words a minute to see the times.";}
   else if(st.limit===null){head="Time limit not set.";sub="Your pitch runs "+fmt(r.total)+" ("+plural(r.words,"word")+").";}
   else{
-    if(r.fits){head="You finish with "+secs(r.margin)+" to spare.";}
+    if(r.fits){head="You finish with "+gap(r.margin)+" to spare.";}
     else{
       var k=r.cut;
       if(k.type==="word")head="Time's called on "+nameOf[k.slide]+", word "+k.word+" of "+k.of+": “"+k.text+"”";
       else if(k.type==="demo")head="Time's called during the demo on "+nameOf[k.slide]+".";
       else head="Time's called during the change from slide "+k.from+" to slide "+k.to+".";
     }
-    sub="Total "+fmt(r.total)+" of "+fmt(st.limit*10)+(r.fits?".":". "+secs(-r.margin)+" over.");
+    sub="Total "+fmt(r.total)+" of "+fmt(st.limit*10)+(r.fits?".":". "+gap(-r.margin)+" over.");
     if(r.need===0){if(st.buffer)cuthead="Your "+secs(st.buffer)+" spare is safe. Nothing to cut.";}
     else{
       cuthead="Cut "+plural(r.need,"word")+(st.buffer?" to finish with "+secs(st.buffer)+" spare.":" to fit.");
@@ -479,6 +497,8 @@ function renderResults(){
   var ns=state.slides.filter(function(s){return s.sample;}).length,own=state.slides.length-ns;
   $("samplebar").hidden=!ns;
   $("sampletext").textContent=ownContent(state)?plural(ns,"sample slide")+" still here, not counted in your totals.":"This is a sample pitch with a 1-minute limit. Clear it, or paste your own below.";
+  var nk=state.slides.filter(function(s){return s.sample&&s.kept;}).length;
+  if(nk)$("sampletext").textContent+=" Clearing keeps the "+plural(nk,"sample slide")+" you ticked or moved.";
   $("damaged").hidden=damaged===null;
   $("undo").disabled=!history.length;
 }
@@ -526,10 +546,12 @@ var ACT={
   del:function(id){commit(function(){var s=slideById(id);if(!s)return false;state.slides.splice(state.slides.indexOf(s),1);say("Slide deleted.");});},
   up:function(id){move(id,-1);},down:function(id){move(id,1);},
   clearsample:function(){commit(function(){
-    state.slides=state.slides.filter(function(s){return !s.sample;});
+    var kept=0;
+    state.slides=state.slides.filter(function(s){return !s.sample||s.kept;});
+    state.slides.forEach(function(s){if(s.sample){s.sample=false;kept++;}});
     var blank={limit:["min","sec"],wpm:["wpm"],pause:["pause"],buffer:["buffer"]},def={min:"",sec:"",wpm:"",pause:"1",buffer:"0"};
     Object.keys(blank).forEach(function(k){if(!state.touched[k])blank[k].forEach(function(f){state.set[f]=def[f];});});
-    say("Sample cleared.");
+    say(kept?"Sample cleared. Kept "+plural(kept,"slide")+" you ticked or moved.":"Sample cleared.");
   });},
   use:function(){
     var list=parsedPaste(),err=pasteError(list);
@@ -567,7 +589,7 @@ function move(id,d){commit(function(){
   var s=slideById(id);if(!s)return false;
   var i=state.slides.indexOf(s),j=i+d;
   if(j<0||j>=state.slides.length)return false;
-  state.slides[i]=state.slides[j];state.slides[j]=s;say("Slide moved.");
+  state.slides[i]=state.slides[j];state.slides[j]=s;if(s.sample)s.kept=true;say("Slide moved.");
 });}
 
 /* one gate for every tap, so a slow double tap does one thing only */
@@ -602,7 +624,7 @@ document.addEventListener("change",function(e){
     var id=Number(t.closest("article").dataset.id),v=t.checked;
     sync();
     var s=slideById(id);if(!s){renderAll();return;}
-    snapshot();editKey=null;s.must=v;save();cards[id].querySelector(".must").checked=v;renderResults();
+    snapshot();editKey=null;s.must=v;if(s.sample)s.kept=true;save();cards[id].querySelector(".must").checked=v;renderResults();
   }else if(t.id==="titlemode")preview();
   else if(t.id==="import")importFile(t);
 });

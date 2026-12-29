@@ -1,134 +1,219 @@
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&family=Paytone+One&family=Shantell+Sans:wght@500&display=swap');
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;background:#FFF4C2;color:#241a54;font:17px/1.55 Geist,system-ui,-apple-system,sans-serif}
-.w{max-width:1280px;margin:0 auto;padding:0 clamp(18px,4.5vw,56px)}
-h1,h2,h3{font-family:Newsreader,Georgia,serif;font-weight:600;color:#3D2C8D;margin:0;line-height:1.05;letter-spacing:-.012em}
-h2{font-size:clamp(30px,4vw,52px)}
-h3{font-size:26px}
-a{color:#3D2C8D}
-:focus-visible{outline:3px solid #3D2C8D;outline-offset:3px}
-.early{margin:0;background:#3D2C8D;color:#FFF4C2;text-align:center;font-size:14px;padding:6px 14px}
-.mast{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:12px;padding-bottom:12px;border-bottom:1px solid #3D2C8D}
-.mast a.logo{display:flex;align-items:center;min-height:44px}
-.mast img{width:clamp(170px,22vw,240px);height:auto;display:block}
-.mast nav a{display:inline-flex;align-items:center;min-height:44px;font-weight:500}
-.hero{display:grid;gap:18px;padding-top:clamp(22px,4vw,52px);padding-bottom:22px}
-.hero h1{font-size:clamp(44px,7.6vw,108px);line-height:1}
-.hero p{margin:0;max-width:44ch}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:10px 26px;background:#3D2C8D;color:#FFF4C2;border:1.5px solid #3D2C8D;text-decoration:none;font:500 17px Geist,system-ui,sans-serif;border-radius:2px;cursor:pointer}
-.free{display:block;font-size:14px;margin-top:8px}
-@media(min-width:900px){.hero{grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:56px;align-items:end}}
-.band{border-top:1.5px solid #3D2C8D;border-bottom:1.5px solid #3D2C8D;background:#fffae0}
-.cap{display:flex;gap:6px 24px;flex-wrap:wrap;justify-content:space-between;font-size:14px;margin-top:8px}
-.cap b{font-weight:700}
-.story{display:grid;gap:28px;padding-top:clamp(56px,8vw,112px)}
-@media(min-width:900px){.story{grid-template-columns:5fr 6fr;gap:64px}}
-.story p{margin:14px 0 0;max-width:56ch}
-.sum{display:grid;grid-template-columns:1fr auto;gap:0 20px;border-top:3px solid #3D2C8D;align-content:start}
-.sum dt,.sum dd{margin:0;padding:14px 0;border-bottom:1px solid #3D2C8D}
-.sum dd{font:600 clamp(28px,3.4vw,44px)/1 Newsreader,Georgia,serif;color:#3D2C8D;text-align:right;align-self:stretch}
-.shots{padding-top:clamp(64px,9vw,128px)}
-.row{display:grid;gap:22px;margin-top:40px;align-items:start}
-@media(min-width:900px){.row{grid-template-columns:4fr 7fr;gap:56px}.row.flip{grid-template-columns:7fr 4fr}.row.flip .txt{order:2}}
-.row p{margin:10px 0 0}
-.row img{display:block;width:100%;height:auto;border:1.5px solid #3D2C8D}
-.phone{display:grid;gap:30px;margin-top:56px;background:#3D2C8D;color:#FFF4C2;padding:clamp(22px,4vw,48px)}
-.phone h3{color:#FFF4C2;font-size:clamp(28px,3.4vw,44px)}
-.phone img{width:100%;max-width:320px;height:auto;display:block;justify-self:center}
-@media(min-width:800px){.phone{grid-template-columns:1fr 320px;align-items:center}}
-.diff{padding-top:clamp(64px,9vw,128px)}
-.diff table{width:100%;border-collapse:collapse;margin-top:24px;border-top:3px solid #3D2C8D}
-.diff th,.diff td{text-align:left;vertical-align:top;padding:14px 16px 14px 0;border-bottom:1px solid #3D2C8D}
-.diff th{font:600 20px/1.25 Newsreader,Georgia,serif;color:#3D2C8D;width:32%}
-.diff tr.us th,.diff tr.us td{background:#3D2C8D;color:#FFF4C2;padding-left:16px}
-.diff tr th{padding-left:0}
-.diff tr.us th{padding-left:16px}
-.faq{display:grid;gap:24px;padding-top:clamp(64px,9vw,128px)}
-@media(min-width:900px){.faq{grid-template-columns:4fr 7fr;gap:56px}}
-details{border-bottom:1px solid #3D2C8D}
-details:first-child{border-top:1px solid #3D2C8D}
-summary{cursor:pointer;font:600 22px/1.3 Newsreader,Georgia,serif;color:#3D2C8D;padding:14px 0;min-height:52px}
-details p{margin:0 0 16px;max-width:64ch}
-.join{margin-top:clamp(64px,9vw,128px);background:#fffae0;border-top:1.5px solid #3D2C8D;padding-top:48px;padding-bottom:56px}
-.join form{display:grid;gap:12px;max-width:560px;margin-top:20px}
-.join label{display:flex;flex-direction:column;gap:4px;font-weight:500;font-size:15px}
-.join input{font:16px Geist,system-ui,sans-serif;min-height:48px;padding:9px 12px;border:1.5px solid #3D2C8D;border-radius:2px;background:#fffdf0;color:#241a54}
-.join label.chk{flex-direction:row;align-items:center;gap:12px;font-weight:400}
-.join input[type=checkbox]{width:22px;height:22px;min-height:22px;flex:none;accent-color:#3D2C8D}
-.join .hp{position:absolute;left:-5000px}
-footer{padding-bottom:18px;background:#fffae0}
-footer svg{display:block;width:100%;height:28px}
-footer p{margin:10px 0 0;font-size:14px;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center}
-footer p b{font:600 17px Newsreader,Georgia,serif;color:#3D2C8D}
-@media(max-width:600px){.hero{gap:14px;padding-bottom:12px}.diff th,.diff td{display:block;width:auto;border:0;padding:4px 0}.diff tr{display:block;border-bottom:1px solid #3D2C8D;padding:12px 0}.diff th{padding-top:4px}.diff tr.us{background:#3D2C8D;padding:12px 16px}.diff tr.us th,.diff tr.us td{padding:4px 0}}
-.bfs{overflow-x:auto;overflow-y:hidden;max-width:100%;-webkit-overflow-scrolling:touch}
-.bfs-track{display:flex;position:relative;padding:34px 0 0;min-width:100%;width:max-content}
-.bfs-day{flex:1 0 23px;min-width:23px;display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:0;margin:0;border:0;border-radius:0;background:transparent;color:#3D2C8D;font:12px/1.3 Geist,system-ui,sans-serif;text-align:center}
-button.bfs-day{cursor:pointer;min-height:44px}
-button.bfs-day:hover,button.bfs-day.on{background:#3D2C8D1a}
-.bfs-day.first{box-shadow:inset 1px 0 0 #3D2C8D}
-.bfs-day .mon{height:18px;white-space:nowrap;text-align:left;font:600 14px/18px Newsreader,Georgia,serif;width:0;overflow:visible;padding-left:3px}
-.bfs-day .tab{height:16px;margin:0 1px;font:700 9px/16px Geist,system-ui,sans-serif;color:#FFF4C2}
-.bfs-day.pay .tab{background:#3D2C8D}
-.bfs-day .plot{position:relative;display:block}
-.bfs-day .bar{position:absolute;left:3px;right:3px;background:#3D2C8D5c}
-.bfs-day .plot b{position:absolute;left:0;right:0;height:1px;background:#3D2C8D}
-.bfs-day.low .bar{background:#3D2C8D;left:1px;right:1px}
-.bfs-day.neg .bar{background:#A3271F}
-.bfs-day.low .num{background:#3D2C8D;color:#FFF4C2}
-.bfs-day.fri .num,.bfs-day.fri .wd{font-weight:700}
-.bfs-day .wd{font-size:10px}
-.bfs-day .dots{display:flex;flex-direction:column;align-items:center;gap:2px;height:24px;padding-top:2px}
-.bfs-day .dots em{width:4px;height:4px;background:#3D2C8D;display:block}
-.bfs-tag{position:absolute;top:2px;white-space:nowrap;background:#3D2C8D;color:#FFF4C2;font:700 13px/1 Geist,system-ui,sans-serif;padding:7px 10px}
-.bfs-tag:after{content:"";position:absolute;left:var(--x,50%);top:100%;width:1px;height:8px;background:#3D2C8D}
+html{scroll-behavior:smooth}
+body{margin:0;background:#EFD67E url(/a/betweenfridays/enamel.webp) 0 0/540px;color:#1E1B52;font:17px/1.55 Geist,system-ui,-apple-system,sans-serif}
+.w{max-width:1320px;margin:0 auto;padding-left:clamp(20px,4.6vw,64px);padding-right:clamp(20px,4.6vw,64px)}
+h1,h2,h3,p,dl,dd,ul{margin:0}
+h2,h3{font-family:'Paytone One','Arial Rounded MT Bold',Geist,sans-serif;font-weight:400;color:#2F2A8C;line-height:1.1;text-wrap:balance}
+h2{font-size:clamp(31px,4vw,54px)}
+h3{font-size:clamp(23px,2.2vw,30px)}
+a{color:#2F2A8C}
+:focus-visible{outline:3px solid #2F2A8C;outline-offset:3px;border-radius:4px}
+.sheet{background:#FBFAF5 url(/a/betweenfridays/paper.webp) center/cover;box-shadow:0 1px 2px #4a380059,0 6px 9px -3px #4a380052,3px 16px 24px -8px #4a380047;position:relative}
+.mag{position:absolute;width:var(--m,92px);height:var(--m,92px);object-fit:contain;pointer-events:none;z-index:2}
+.pen{font-family:'Shantell Sans','Comic Neue',Geist,cursive;font-weight:500;color:#2330A6}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:10px 26px;background:#2F2A8C;color:#FBFAF5;border:0;border-radius:14px;text-decoration:none;font:700 18px Geist,system-ui,sans-serif;cursor:pointer}
+.btn:hover{background:#231F6E}
+.flip{min-height:46px;padding:8px 18px;border:2px solid #2F2A8C;border-radius:12px;background:#FBFAF5;color:#2F2A8C;font:700 16px Geist,system-ui,sans-serif;cursor:pointer}
+.flip:hover:not(:disabled){background:#2F2A8C;color:#FBFAF5}
+.flip:disabled{opacity:.45;cursor:default}
+.early{background:#2F2A8C;color:#FBFAF5;text-align:center;font-size:14px;padding:6px 14px}
 
+/* 1: the whole door */
+.door{background:url(/a/betweenfridays/door-tall.webp) center top/cover;overflow:hidden}
+.mast{display:flex;justify-content:space-between;align-items:center;padding-top:10px}
+.mast a{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
+.mast img{width:clamp(168px,15vw,214px);height:auto;display:block}
+.hero{display:grid;gap:22px;padding-top:6px;padding-bottom:44px}
+.hero h1 img{display:block;width:100%;max-width:760px;height:auto;margin-left:-6px}
+.lead{padding:18px 20px 20px;max-width:560px;align-self:start;transform:rotate(-.5deg)}
+.lead p+p{margin-top:14px}
+.lead .free{display:block;font-size:15px;margin-top:9px}
+.cal{padding:54px 14px 14px;align-self:start;min-width:0}
+.cal .mag{--m:96px;top:-26px}
+.calhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.calhead b{font:400 clamp(23px,2.3vw,31px)/1.1 'Paytone One',Geist,sans-serif;color:#2F2A8C}
+.calhead span{display:flex;gap:8px}
+.calhead .flip{min-width:46px;padding:8px 12px}
+.pages{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.pages::-webkit-scrollbar{display:none}
+.page{flex:0 0 100%;scroll-snap-align:start;min-width:0}
+.dow,.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.dow span{font-size:13px;font-weight:700;padding:0 0 4px 5px}
+.wk{border-top:2px solid #2F2A8C}
+.dy{position:relative;min-height:clamp(62px,5vw,72px);padding:4px 3px 4px 5px;margin:0;border:0;border-radius:0;background:transparent;color:#1E1B52;text-align:left;font:500 16px/1.15 Geist,system-ui,sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start}
+.dy:hover{background:#2F2A8C14}
+.dy[aria-pressed=true]{background:#2F2A8C24}
+.dy.fri .n{font:400 19px/1 'Paytone One',Geist,sans-serif;color:#2F2A8C}
+.dy .m{font-weight:700;font-size:13px}
+.dy .v{font-size:clamp(11px,1vw,14px);margin-top:auto;white-space:nowrap}
+.dy .p{align-self:center;background:#2F2A8C;color:#FBFAF5;font:700 10px/1 Geist,sans-serif;padding:3px 4px;border-radius:4px}
+.dy .b{display:flex;gap:3px;height:17px;margin-top:3px;align-items:center}
+.dy .b i{width:5px;height:5px;border-radius:50%;background:#2F2A8C}
+.dy.low .v{font-weight:700}
+.dy.low .mag{position:static;--m:72px;flex:none;margin:-17px 0 -9px -19px}
+.off{min-height:clamp(62px,5vw,72px)}
+.say{min-height:4.7em;margin-top:10px;padding:10px 6px 0;border-top:2px solid #2F2A8C;font-size:16px}
+.fineprint{font-size:14px;padding:0 6px}
+@media(max-width:600px){.dy .n{white-space:nowrap}.dy .m{font-size:10.5px;letter-spacing:-.02em}.dy{font-size:15px;padding-left:4px}.dy.low .mag{--m:64px;margin:-15px 0 -8px -16px}}
+@media(max-width:359px){.cal{padding-left:10px;padding-right:10px}.dy{font-size:14px;padding:4px 1px 4px 3px}.dy .cur{display:none}.dy .v{font-size:10.5px}.dy .m{display:block;font-size:10px;line-height:1.05;letter-spacing:0}.dy.fri .n{font-size:16px}.calhead b{font-size:19px;white-space:nowrap}.dy .p{font-size:9px;padding:3px 3px}.dy .b{gap:2px}.dy .b i{width:4px;height:4px}.dow span{font-size:11.5px;padding-left:3px}.calhead .flip{padding:8px 9px;font-size:15px}}
+@media(min-width:960px){
+ .door{background-image:url(/a/betweenfridays/door-wide.webp);background-position:right top}
+ .hero{grid-template-columns:minmax(0,1fr) minmax(0,500px);grid-template-rows:auto 1fr;gap:28px clamp(32px,4vw,60px);padding-top:18px;padding-bottom:54px;padding-right:max(112px,8.6vw)}
+ .hero h1 img{margin-top:6px}
+ .cal{grid-column:2;grid-row:1/3;transform:rotate(.6deg);margin-top:-20px}
+ .lead{align-self:end;max-width:none;padding:30px 32px 32px;font-size:clamp(19px,1.55vw,23px);line-height:1.5}
+ .lead p+p{margin-top:22px}
+ .lead .btn{min-height:64px;padding:12px 34px;font-size:21px}
+ .lead .free{margin-top:14px;font-size:17px}
+}
+.gap{height:44px;background:url(/a/betweenfridays/door-gap.webp) center/100% 100%}
+
+/* 2: Friday to Friday */
+.walk{background:#FBFAF5;padding-top:clamp(52px,6vw,88px);padding-bottom:clamp(44px,5vw,72px)}
+.walkhead{display:grid;gap:16px}
+.walkhead p+p{margin-top:12px}
+@media(min-width:900px){.walkhead{grid-template-columns:6fr 6fr;gap:64px;align-items:end}}
+.trail{position:relative;margin-top:26px}
+.trail svg{display:block;width:100%;height:auto;overflow:visible}
+.trail .camel{position:absolute;width:var(--c);height:auto;left:0;top:0;transition:transform .18s ease-out;pointer-events:none}
+.trail .low{--m:72px;margin:-36px 0 0 -36px}
+.trail .tag{position:absolute;font-weight:700;font-size:15px;white-space:nowrap}
+.walkbar{display:grid;gap:4px 24px;margin-top:8px}
+.walkbar label{font-weight:700}
+.walkbar output{min-height:3.2em}
+@media(min-width:900px){.walkbar{grid-template-columns:auto 1fr;align-items:baseline}.walkbar input{grid-column:1/-1}.walkbar output{min-height:1.6em}}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:64px;background:linear-gradient(#2F2A8C,#2F2A8C) center/100% 4px no-repeat;margin:0;cursor:grab;border-radius:26px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:72px;height:64px;border:0;background:url(/a/betweenfridays/mag-indigo.webp) center/100px no-repeat}
+input[type=range]::-moz-range-thumb{width:72px;height:64px;border:0;background:url(/a/betweenfridays/mag-indigo.webp) center/100px no-repeat}
+#sDay{white-space:nowrap}
+.sum{display:grid;gap:0;margin-top:30px;border-top:2px solid #2F2A8C}
+.sum div{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:12px 0;border-bottom:2px solid #2F2A8C}
+.sum dd{font:400 clamp(26px,3vw,42px)/1 'Paytone One',Geist,sans-serif;color:#2F2A8C}
+@media(min-width:900px){.sum{grid-template-columns:repeat(3,1fr);border-bottom:2px solid #2F2A8C}.sum div{flex-direction:column;justify-content:space-between;border:0;padding:16px 24px 18px 0}.sum div+div{border-left:2px solid #2F2A8C;padding-left:24px}}
+
+/* 3: one note per paycheck */
+.notes{padding-top:clamp(60px,7vw,104px);padding-bottom:clamp(60px,7vw,104px)}
+.side h3{margin-top:28px}
+.pile{display:grid;gap:52px}
+@media(max-width:899px){.pad{order:2}}
+.pad{position:relative;max-width:520px;width:100%;justify-self:center}
+.pad:before,.pad:after{content:"";position:absolute;inset:0;background:#F4F1E7 url(/a/betweenfridays/paper.webp) center/cover;box-shadow:0 1px 2px #4a380059,2px 9px 14px -5px #4a380052}
+.pad:before{transform:rotate(2.1deg) translate(7px,5px)}
+.pad:after{transform:rotate(-1.3deg) translate(-4px,4px)}
+.note{z-index:1;padding:50px 24px 22px;min-height:560px;display:flex;flex-direction:column}
+.note .mag{--m:92px;left:50%;margin-left:-46px;top:-30px}
+.note h4{margin:0;font:500 clamp(25px,2.4vw,31px)/1.2 'Shantell Sans','Comic Neue',Geist,cursive;color:#2330A6}
+.note ul{list-style:none;padding:0;margin-top:10px;font-size:16px;flex:1}
+.note li{display:flex;justify-content:space-between;gap:12px;padding:4px 0;border-bottom:1px solid #2F2A8C40}
+.note li.t{font-weight:700;color:#2F2A8C}
+.note .fr{font:400 30px/1.1 'Paytone One',Geist,sans-serif;color:#2F2A8C;margin-top:14px;display:flex;justify-content:space-between}
+.pad nav{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:24px}
+.side p{margin-top:12px;max-width:50ch}
+.side{align-self:center}
+.shots{display:grid;gap:56px 48px;margin-top:clamp(64px,8vw,112px)}
+.shots>div>p{margin-top:10px;max-width:46ch}
+.print{padding:40px 14px 14px;margin-top:40px;width:fit-content;max-width:100%}
+.print>img:not(.mag){display:block;width:100%;height:auto}
+.print .mag{--m:92px;left:50%;margin-left:-46px;top:-30px}
+@media(min-width:900px){
+ .pile{grid-template-columns:7fr 6fr;gap:72px}
+ .pad{order:2}
+ .shots{grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:start}
+ .shots>div:last-child{margin-top:90px}
+}
+
+/* 4: next to */
+.next{background:#2F2A8C;color:#FBFAF5;padding-top:clamp(56px,6vw,92px);padding-bottom:clamp(56px,6vw,92px)}
+.next h2{color:#F3DC82}
+.next table{width:100%;border-collapse:collapse;margin-top:28px}
+.next th,.next td{text-align:left;vertical-align:top;padding:18px 24px 18px 0;border-top:2px solid #FBFAF566}
+.next th{font:400 clamp(20px,2vw,27px)/1.2 'Paytone One',Geist,sans-serif;width:32%}
+.next .us th,.next .us td{background:#F3DC82;color:#1E1B52;border:0;padding:24px}
+@media(max-width:640px){.next th,.next td{display:block;width:auto;padding:0;border:0}.next tr{display:block;border-top:2px solid #FBFAF566;padding:16px 0}.next td{padding-top:4px}.next .us{border:0;background:#F3DC82;padding:20px;margin:0 -20px}.next .us th,.next .us td{padding:0;background:none}.next .us td{padding-top:4px}}
+
+/* 5: side of the fridge */
+.asks{padding-top:clamp(60px,7vw,104px);padding-bottom:clamp(60px,7vw,104px)}
+.faq{display:grid;gap:30px 40px;margin-top:40px;align-items:start}
+details{padding:0;background:#FBFAF5 url(/a/betweenfridays/paper.webp) center/cover;box-shadow:0 1px 2px #4a380059,2px 9px 14px -5px #4a380052;position:relative}
+details:before{content:"";position:absolute;width:74px;height:74px;right:12px;top:-32px;background:url(/a/betweenfridays/mag-white.webp) center/contain no-repeat;pointer-events:none}
+summary{cursor:pointer;list-style:none;font:400 21px/1.25 'Paytone One',Geist,sans-serif;color:#2F2A8C;padding:24px 76px 20px 22px;min-height:68px}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"Read";display:block;margin-top:5px;font:700 14px Geist,sans-serif;text-decoration:underline;text-underline-offset:3px}
+details[open] summary:after{content:"Fold"}
+details p{padding:0 22px 24px;max-width:60ch}
+@media(min-width:900px){.faq{grid-template-columns:repeat(6,1fr)}.faq details{grid-column:span 2}.faq details:nth-child(4){grid-column:1/span 3}.faq details:nth-child(5){grid-column:4/span 3}details:nth-child(odd){transform:rotate(-.7deg)}details:nth-child(even){transform:rotate(.6deg)}}
+
+/* 6: list, then the bottom of the door */
+.foot{background:#EFD67E url(/a/betweenfridays/door-foot.webp) center bottom/max(100%,1100px) auto no-repeat;overflow:hidden}
+.join{display:grid;gap:36px;padding-bottom:clamp(330px,37vw,600px)}
+.join .sheet{padding:54px 24px 28px;max-width:640px}
+.join .sheet>.mag{top:-24px}
+.join form{display:grid;gap:14px;margin-top:20px}
+.join label{display:flex;flex-direction:column;gap:5px;font-weight:500;font-size:16px}
+.join input:not([type=checkbox]){font:16px Geist,system-ui,sans-serif;min-height:50px;padding:9px 13px;border:2px solid #2F2A8C;border-radius:10px;background:#fff;color:#1E1B52;width:100%}
+.join label.chk{flex-direction:row;align-items:flex-start;gap:12px;font-weight:400;padding:6px 0}
+.join input[type=checkbox]{width:24px;height:24px;flex:none;margin:1px 0 0;accent-color:#2F2A8C}
+.join .hp{position:absolute;left:-5000px}
+.bye{position:relative;text-align:center;justify-self:center}
+.bye img{width:clamp(230px,26vw,370px);height:auto;display:block;margin:0 auto}
+.bye p{font-size:15px;max-width:34ch;margin:0 auto;font-weight:500}
+@media(min-width:900px){.join{grid-template-columns:7fr 5fr;gap:64px;align-items:center}.join .sheet{transform:rotate(-.5deg);padding:60px 40px 36px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.trail .camel{transition:none}}
 </style>
 <p class="early">Early test. Free to use while we test.</p>
-<header class="w mast"><a class="logo" href="/betweenfridays"><img src="/a/betweenfridays/logo.svg" alt="Between Fridays"></a><nav><a href="/betweenfridays/app">Open the calculator</a></nav></header>
 <main>
+<div class="door">
+<header class="w mast"><a href="/betweenfridays"><img src="/a/betweenfridays/logo.svg" alt="Between Fridays" width="713" height="210"></a><nav><a href="/betweenfridays/app">Open the calculator</a></nav></header>
 <section class="w hero">
- <div><h1>Find the day your account runs thin.</h1></div>
- <div>
+ <h1><img src="/a/betweenfridays/h1-magnets.webp" alt="Find the day your account runs thin." width="1380" height="636"></h1>
+ <div class="lead sheet">
   <p>For two-income homes where paydays land in different weeks and bills land everywhere. Enter your balance, pay and bills. Get the lowest day in the next 60.</p>
-  <p style="margin-top:14px"><a class="btn" href="/betweenfridays/app">Open the calculator</a><span class="free">No account. No bank connection.</span></p>
+  <p><a class="btn" href="/betweenfridays/app">Open the calculator</a><span class="free">No account. No bank connection.</span></p>
+ </div>
+ <div class="cal sheet" role="group" aria-label="Sample two month calendar. Arrow keys move between days.">
+  <img class="mag" src="/a/betweenfridays/mag-indigo.webp" alt="" width="202" height="202" style="left:-18px"><img class="mag" src="/a/betweenfridays/mag-indigo.webp" alt="" width="202" height="202" style="right:-18px">
+  <div class="calhead"><b id="calName"></b><span><button class="flip" type="button" id="calPrev" aria-label="First five weeks">Back</button><button class="flip" type="button" id="calNext" aria-label="Next five weeks">Next</button></span></div>
+  <div class="pages" id="pages"></div>
+  <p class="say" id="say" aria-live="polite"></p>
+  <p class="fineprint"><b>Sample household, made-up people and amounts.</b> One is paid every other Friday, the other on the 1st and 15th. Each amount is the balance after bills, before pay. Dots are bills. Tap a day.</p>
  </div>
 </section>
-<section class="band" aria-label="Sample two month calendar"><div id="strip" tabindex="0"></div></section>
-<div class="w cap"><span><b>Sample household, made-up people and amounts.</b> One is paid every other Friday, the other on the 1st and 15th.</span><span>Bars are the balance after bills, before pay. Scroll sideways.</span></div>
+</div>
+<div class="gap" aria-hidden="true"></div>
 
-<section class="w story">
- <div>
+<section class="walk"><div class="w">
+ <div class="walkhead">
   <h2>The total can be fine while one day is not</h2>
-  <p>A monthly budget adds everything up and asks whether pay covers bills. It does not say which comes first.</p>
-  <p>Rent on the 1st, daycare on the 3rd, one paycheck every other Friday and another twice a month: the gap between them moves around. The calculator walks through it one day at a time.</p>
+  <div><p>A monthly budget adds everything up and asks whether pay covers bills. It does not say which comes first.</p>
+  <p>Rent on the 1st, daycare on the 3rd, one paycheck every other Friday and another twice a month: the gap between them moves around. The calculator walks through it one day at a time.</p></div>
  </div>
+ <div class="trail" id="trail"><svg id="hill" aria-hidden="true"></svg><img class="mag low" id="dip" src="/a/betweenfridays/mag-coral.webp" alt="" width="202" height="202"><span class="tag" id="dipTag"></span><img class="camel" id="camel" src="/a/betweenfridays/camel-magnet.webp" alt="" width="464" height="340"></div>
+ <div class="walkbar"><label for="step">Walk the camel, one day at a time</label><output id="walkOut" for="step"></output><input type="range" id="step" min="0" max="59" step="1"></div>
  <dl class="sum">
-  <dt>Sample pay arriving in these 60 days</dt><dd id="sIn">$0</dd>
-  <dt>Sample bills due in these 60 days</dt><dd id="sOut">$0</dd>
-  <dt>Lowest balance on the way, on <span id="sDay">one day</span></dt><dd id="sLow">$0</dd>
+  <div><dt>Sample pay arriving in these 60 days</dt><dd id="sIn">$0</dd></div>
+  <div><dt>Sample bills due in these 60 days</dt><dd id="sOut">$0</dd></div>
+  <div><dt>Lowest balance on the way, on <span id="sDay">one day</span></dt><dd id="sLow">$0</dd></div>
  </dl>
+</div></section>
+
+<section class="w notes">
+ <div class="pile">
+  <div class="pad"><div class="note sheet" id="note" aria-live="polite"><img class="mag" src="/a/betweenfridays/mag-indigo.webp" alt="" width="202" height="202"><div id="noteBody" style="display:contents"></div></div>
+   <nav aria-label="Paychecks"><button class="flip" type="button" id="notePrev">Back</button><span id="noteCount"></span><button class="flip" type="button" id="noteNext">Next paycheck</button></nav></div>
+  <div class="side"><h2>What you see after you enter your dates</h2><h3>Each paycheck gets its list</h3><p>Every bill is filed under the last paycheck that lands before it. You see what is in the account after that pay, the bills before the next one, how much to keep for later, and what is free to spend.</p></div>
+ </div>
+ <div class="shots">
+  <div><h3>Move a bill on paper first</h3><p>Pick a bill, type another day, and watch the lowest point change. One button puts it back. Only your biller can change the real date.</p>
+   <div class="print sheet" style="transform:rotate(-1deg)"><img class="mag" src="/a/betweenfridays/mag-white.webp" alt="" width="202" height="202"><img src="/a/betweenfridays/screen-try.webp" alt="Trial panel moving rent to another day and showing the old and new lowest point" width="1120" height="1115" loading="lazy"></div></div>
+  <div><h3>Built to be checked on a phone</h3><p>The answer is the first thing on the screen: the date and the amount. The two months scroll sideways under it.</p><p>If the balance would go below zero, it says which day and by how much.</p>
+   <div class="print sheet" style="transform:rotate(1.2deg);width:min(100%,370px)"><img class="mag" src="/a/betweenfridays/mag-indigo.webp" alt="" width="202" height="202"><img src="/a/betweenfridays/screen-phone.webp" alt="The calculator on a phone showing the lowest day first" width="780" height="1420" loading="lazy"></div></div>
+ </div>
 </section>
 
-<section class="w shots">
- <h2>What you see after you enter your dates</h2>
- <div class="row">
-  <div class="txt"><h3>Each paycheck gets its list</h3><p>Every bill is filed under the last paycheck that lands before it. You see what is in the account after that pay, the bills before the next one, how much to keep for later, and what is free to spend.</p></div>
-  <picture><source media="(max-width:600px)" srcset="/a/betweenfridays/screen-cycle-m.png"><img style="padding:14px;box-sizing:border-box" src="/a/betweenfridays/screen-cycle.png" alt="A paycheck card listing the bills it has to cover and the amount left free" width="1662" loading="lazy"></picture>
- </div>
- <div class="row flip">
-  <div class="txt"><h3>Move a bill on paper first</h3><p>Pick a bill, type another day, and watch the lowest point change. One button puts it back. Only your biller can change the real date.</p></div>
-  <picture><source media="(max-width:600px)" srcset="/a/betweenfridays/screen-try-m.png"><img src="/a/betweenfridays/screen-try.png" alt="Trial panel moving rent to another day and showing the old and new lowest point" loading="lazy"></picture>
- </div>
- <div class="phone">
-  <div><h3>Built to be checked on a phone</h3><p>The answer is the first thing on the screen: the date and the amount. The two months scroll sideways under it.</p><p>If the balance would go below zero, it says which day and by how much.</p></div>
-  <img src="/a/betweenfridays/screen-phone.png" alt="The calculator on a phone showing the lowest day first" width="780" height="1520" loading="lazy">
- </div>
-</section>
-
-<section class="w diff">
+<section class="next"><div class="w">
  <h2>Next to what you may use now</h2>
  <table>
   <tr><th scope="row">The bank app</th><td>Shows today's balance. The bills still to come are yours to remember.</td></tr>
@@ -136,11 +221,11 @@ button.bfs-day:hover,button.bfs-day.on{background:#3D2C8D1a}
   <tr><th scope="row">A spreadsheet calendar</th><td>Can do this, if someone keeps fixing the dates for every-other-week pay and short months.</td></tr>
   <tr class="us"><th scope="row">Between Fridays</th><td>One job: the next 60 days, day by day. You type the schedules once and the dates work themselves out. It does not track spending or categories.</td></tr>
  </table>
-</section>
+</div></section>
 
-<section class="w faq">
+<section class="w asks">
  <h2>Questions</h2>
- <div>
+ <div class="faq">
   <details><summary>Does it connect to our bank?</summary><p>No. You type the balance yourself. When the balance changes, update the number and the date.</p></details>
   <details><summary>Where is our data kept?</summary><p>In the browser on the device you use. There is no account, so two phones do not sync. Export a backup file to move it across.</p></details>
   <details><summary>What if a bill and pay land on the same day?</summary><p>The bill is counted first. That is the cautious order, so the lowest number does not depend on your pay clearing in time.</p></details>
@@ -148,10 +233,12 @@ button.bfs-day:hover,button.bfs-day.on{background:#3D2C8D1a}
   <details><summary>Is this financial advice?</summary><p>No. It does arithmetic on the numbers you give it. A forecast is only as complete as your list, so add groceries and gas if you want them counted.</p></details>
  </div>
 </section>
+<div class="gap" aria-hidden="true"></div>
 
-<section class="join"><div class="w">
+<div class="foot"><section class="w join" style="padding-top:clamp(64px,7vw,104px)">
+ <div class="sheet"><img class="mag" src="/a/betweenfridays/mag-indigo.webp" alt="" width="202" height="202" style="left:-14px"><img class="mag" src="/a/betweenfridays/mag-indigo.webp" alt="" width="202" height="202" style="right:-14px">
  <h2>Hear how the test goes</h2>
- <p style="max-width:52ch">We are testing this with two-income households. Leave your email and tell us where the dates trip you up.</p>
+ <p style="max-width:52ch;margin-top:12px">We are testing this with two-income households. Leave your email and tell us where the dates trip you up.</p>
  <form data-signup data-ok="Thanks, you are on the list.">
   <label>Email<input type="email" name="email" required autocomplete="email"></label>
   <label>Which week is usually tight? (optional)<input name="note" maxlength="500"></label>
@@ -159,12 +246,10 @@ button.bfs-day:hover,button.bfs-day.on{background:#3D2C8D1a}
   <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
   <button class="btn">Send me updates</button>
  </form>
-</div></section>
+ </div>
+ <footer class="bye"><img src="/a/betweenfridays/camel-magnet.webp" alt="Between Fridays camel" width="464" height="340" loading="lazy"><p>Between Fridays. Arithmetic only, not financial advice. No bank connection. A Bluluma Design test.</p></footer>
+</section></div>
 </main>
-<footer><div class="w">
- <svg viewBox="0 0 1000 28" preserveAspectRatio="none" aria-hidden="true"><path d="M0 4H700V11H760V18H820V25H880V4H1000" fill="none" stroke="#3D2C8D" stroke-width="3" vector-effect="non-scaling-stroke"/></svg>
- <p><b>Between Fridays</b><span>Arithmetic only, not financial advice. No bank connection. A Bluluma Design test.</span></p>
-</div></footer>
 <script>
 /* Between Fridays engine. Money is integer cents. A day is a whole-number day count
    (UTC arithmetic on year/month/date), so time zones and daylight saving cannot move it. */
@@ -246,32 +331,57 @@ function sample(A){
  var r=simulate(s);s.balance=Math.max(5000,21200-r.low.low);return s}
 return{dn:dn,parts:parts,dim:dim,parse:parse,iso:iso,today:today,long:long,short:short,money:money,payDates:payDates,billDates:billDates,simulate:simulate,sample:sample,MON:MON,WD:WD}})();
 
-/* the two-month strip, shared by the site and the app */
-function bfStrip(el,r,opt){opt=opt||{};var B=BF,max=0,min=0;r.days.forEach(function(d){max=Math.max(max,d.end,d.low);min=Math.min(min,d.low)});
- if(max===min)max=min+1;var H=opt.height||150,zero=Math.round(H*max/(max-min));el.textContent='';el.classList.add('bfs');
- var track=document.createElement('div');track.className='bfs-track';el.appendChild(track);var lowCol,cols=[];function rove(c){cols.forEach(function(x){x.tabIndex=x===c?0:-1})}
 
- r.days.forEach(function(d,i){var p=B.parts(d.n),c=document.createElement(opt.onPick?'button':'div');c.className='bfs-day';
-  if(opt.onPick){c.type='button';c.tabIndex=d===r.low?0:-1;c.onclick=function(){rove(c);opt.onPick(d,c)};
-   c.onkeydown=function(ev){var j={ArrowLeft:i-1,ArrowRight:i+1,Home:0,End:r.days.length-1}[ev.key];if(j===undefined)return;ev.preventDefault();var t=cols[Math.max(0,Math.min(r.days.length-1,j))];t.focus();t.click()}}
-  cols.push(c);
-  if(p.w===5)c.className+=' fri';if(d.pays.length)c.className+=' pay';if(d===r.low){c.className+=' low';lowCol=c}if(d.low<0)c.className+=' neg';
-  if(p.d===1&&i)c.className+=' first';
-  c.setAttribute('aria-label',B.long(d.n)+': lowest '+B.money(d.low)+(d.pays.length?', payday':'')+(d.bills.length?', '+d.bills.length+' bill'+(d.bills.length>1?'s':''):''));
-  if(!opt.onPick){c.setAttribute('role','img')}
-  var h=function(v){return Math.max(2,Math.round(Math.abs(v)/(max-min)*H))};
-  var bar='<i class="bar" style="'+(d.low<0?'top:'+zero+'px;height:'+h(d.low)+'px':'top:'+(zero-h(d.low))+'px;height:'+h(d.low)+'px')+'"></i>';
-  c.innerHTML='<span class="mon">'+((i===0||p.d===1)?B.MON[p.m-1]:'')+'</span><span class="tab">'+(d.pays.length?'PAY':'')+'</span><span class="plot" style="height:'+H+'px">'+bar+'<b style="top:'+zero+'px"></b></span><span class="num">'+p.d+'</span><span class="wd">'+B.WD[p.w].charAt(0)+'</span><span class="dots">'+Array(Math.min(d.bills.length,4)+1).join('<em></em>')+'</span>';
-  track.appendChild(c)});
- var tag=document.createElement('div');tag.className='bfs-tag';tag.textContent=(r.low.low<0?'Short ':'Lowest ')+B.money(Math.abs(r.low.low))+' · '+B.short(r.low.n);track.appendChild(tag);
- var place=function(){if(!lowCol.offsetWidth)return;var x=lowCol.offsetLeft+lowCol.offsetWidth/2,w=tag.offsetWidth;tag.style.left=Math.max(4,Math.min(x-w/2,track.scrollWidth-w-4))+'px';tag.style.setProperty('--x',(x-parseFloat(tag.style.left))+'px')};
- place();if(document.fonts)document.fonts.ready.then(place);window.addEventListener('resize',place);
- if(lowCol.offsetLeft>el.clientWidth-60)el.scrollLeft=lowCol.offsetLeft-el.clientWidth/2}
-
-(function(){var B=BF,s=B.sample(B.today()),r=B.simulate(s),el=document.getElementById('strip');
-function draw(){bfStrip(el,r,{height:window.innerWidth<600?110:190})}draw();
-var w=window.innerWidth;window.addEventListener('resize',function(){if(Math.abs(window.innerWidth-w)>80){w=window.innerWidth;draw()}});
-var i=0,o=0;r.days.forEach(function(d){i+=d.in;o+=d.out});
-document.getElementById('sIn').textContent=B.money(i);document.getElementById('sOut').textContent=B.money(o);
-document.getElementById('sLow').textContent=B.money(r.low.low);document.getElementById('sDay').textContent=B.short(r.low.n)})();
+(function(){var B=BF,s=B.sample(B.today()),r=B.simulate(s),D=r.days,$=function(i){return document.getElementById(i)},IMG='/a/betweenfridays/';
+function tell(d){var a=[];d.bills.forEach(function(b){a.push(b.name+' '+B.money(b.amount)+' out')});d.pays.forEach(function(p){a.push(p.name+' '+B.money(p.amount)+' in')});
+ return (a.length?a.join(', ')+'. ':'Nothing moves. ')+(d.pays.length?'After bills '+B.money(d.low)+', after pay '+B.money(d.end)+'.':B.money(d.low)+' in the account.')}
+function say(el,d){el.textContent='';var b=document.createElement('b');b.textContent=B.long(d.n)+(d===r.low?', the lowest day':'')+': ';el.appendChild(b);el.appendChild(document.createTextNode(tell(d)))}
+/* calendar: weeks run Sunday to Saturday, five to a page */
+var start=r.A-B.parts(r.A).w,weeks=Math.ceil((r.END-start+1)/7),pages=$('pages'),names=[],btns=[],per=5,stop=null;
+function rove(b){btns.forEach(function(x){x.tabIndex=x===b?0:-1});stop=b}
+function toDay(i){i=Math.max(0,Math.min(btns.length-1,i));var b=btns[i],g=[].indexOf.call(pages.children,b.closest('.page'));if(g!==at){pages.children[g].inert=false;pages.style.scrollBehavior='auto';pages.scrollLeft=g*pages.clientWidth;head()}b.click();b.focus({preventScroll:true})}
+for(var g=0;g<Math.ceil(weeks/per);g++){var pg=document.createElement('div');pg.className='page';pg.innerHTML='<div class="dow" aria-hidden="true">'+B.WD.map(function(w){return'<span>'+w.slice(0,3)+'</span>'}).join('')+'</div>';var ms=[];
+ for(var k=g*per;k<Math.min(weeks,(g+1)*per);k++){var row=document.createElement('div');row.className='wk';
+  for(var j=0;j<7;j++){var n=start+k*7+j,d=D[n-r.A];if(!d){var o=document.createElement('span');o.className='off';row.appendChild(o);continue}
+   (function(d){var p=B.parts(d.n),c=document.createElement('button');c.type='button';c.className='dy'+(p.w===5?' fri':'')+(d===r.low?' low':'');c.setAttribute('aria-pressed','false');
+    c.setAttribute('aria-label',B.long(d.n)+', '+B.money(d.low)+(d.pays.length?', payday':'')+(d.bills.length?', '+d.bills.length+' bill'+(d.bills.length>1?'s':''):'')+(d===r.low?', lowest day':''));
+    c.innerHTML='<span class="n">'+(p.d===1||d.n===r.A?'<span class="m">'+B.MON[p.m-1].slice(0,3)+' </span>':'')+p.d+'</span>'+'<span class="b">'+(d.pays.length?'<span class="p">PAY</span>':'')+Array(Math.min(4,d.bills.length)+1).join('<i></i>')+'</span>'+(d===r.low?'<img class="mag" src="'+IMG+'mag-coral.webp" alt="">':'')+'<span class="v">'+B.money(Math.round(d.low/100)*100).replace('$','<span class="cur">$</span>')+'</span>';
+    c.onclick=function(){rove(c);btns.forEach(function(x){x.setAttribute('aria-pressed',x===c)});say($('say'),d)};
+    c.onkeydown=function(e){var i=btns.indexOf(c),t={ArrowLeft:i-1,ArrowRight:i+1,ArrowUp:i-7,ArrowDown:i+7,Home:0,End:btns.length-1}[e.key];if(t===undefined)return;e.preventDefault();if(t>=0&&t<btns.length)toDay(t)};c._d=d;btns.push(c);row.appendChild(c);var nm=B.MON[p.m-1];if(ms.indexOf(nm)<0)ms.push(nm)})(d)}
+  pg.appendChild(row)}
+ names.push(ms.length>2?ms[0].slice(0,3)+' to '+ms[ms.length-1].slice(0,3):ms.map(function(m){return ms.length>1?m.slice(0,3):m}).join(' and '));pages.appendChild(pg)}
+function off(b,no,other){if(no&&document.activeElement===b){other.disabled=false;other.focus({preventScroll:true})}b.disabled=no}
+var at=0;function head(){at=Math.max(0,Math.min(names.length-1,Math.round(pages.scrollLeft/pages.clientWidth)));$('calName').textContent=names[at];off($('calPrev'),at===0,$('calNext'));off($('calNext'),at===names.length-1,$('calPrev'));
+ [].forEach.call(pages.children,function(p,i){p.inert=i!==at});
+ if(!pages.children[at].contains(stop))rove(btns.filter(function(b){return pages.children[at].contains(b)})[0])}
+function turn(i){var still=matchMedia('(prefers-reduced-motion:reduce)').matches;pages.scrollTo({left:i*pages.clientWidth,behavior:still?'auto':'smooth'})}
+pages.addEventListener('scroll',function(){clearTimeout(pages._t);pages._t=setTimeout(head,60)});$('calPrev').onclick=function(){turn(at-1)};$('calNext').onclick=function(){turn(at+1)};
+var li=btns.findIndex(function(b){return b._d===r.low});btns[li].setAttribute('aria-pressed','true');rove(btns[li]);say($('say'),r.low);
+pages.scrollLeft=Math.floor(Math.floor((r.low.n-start)/7)/per)*pages.clientWidth;head();
+/* the hills: the same balances, joined by a curve that never dips below a real point */
+var pt=[],W=0,H=0,cw=0,step=$('step');
+function hill(){W=$('trail').clientWidth;var ph=W<640;H=ph?290:452;cw=ph?74:118;$('trail').style.setProperty('--c',cw+'px');var L=cw*.5,R=W-cw*.5,top=cw*.80+6,bot=H-98,mx=0,mn=0;
+ D.forEach(function(d){mx=Math.max(mx,d.low);mn=Math.min(mn,d.low)});
+ pt=D.map(function(d,i){return[L+(R-L)*i/(D.length-1),bot-(bot-top)*(d.low-mn)/(mx-mn||1)]});
+ var dx=pt[1][0]-pt[0][0],sl=pt.map(function(p,i){return i?(p[1]-pt[i-1][1])/dx:0}).slice(1),t=pt.map(function(p,i){if(!i)return sl[0];if(i===pt.length-1)return sl[i-1];return sl[i-1]*sl[i]<=0?0:2*sl[i-1]*sl[i]/(sl[i-1]+sl[i])});
+ var path='M'+pt[0].join(' ');for(var i=1;i<pt.length;i++)path+='C'+(pt[i-1][0]+dx/3)+' '+(pt[i-1][1]+t[i-1]*dx/3)+' '+(pt[i][0]-dx/3)+' '+(pt[i][1]-t[i]*dx/3)+' '+pt[i].join(' ');
+ var svg='<path d="M0 '+(H-74)+'V'+pt[0][1]+'H'+path.slice(1).replace(/^([\d.]+) [\d.]+/,'$1')+'H'+W+'V'+(H-74)+'Z" fill="#F3DC82"/><path d="M0 '+pt[0][1]+'L'+path.slice(1)+'H'+W+'" fill="none" stroke="#2F2A8C" stroke-width="'+(ph?4:6)+'" stroke-linejoin="round"/>',f=0;
+ D.forEach(function(d,i){var p=B.parts(d.n);if(p.w!==5)return;svg+='<path d="M'+pt[i][0]+' '+(pt[i][1]+(ph?4:6))+'V'+(H-74)+'" stroke="#2F2A8C" stroke-width="1.5" stroke-dasharray="2 6"/>';
+  if(!ph||f%2===0)svg+='<text x="'+Math.max(24,Math.min(W-24,pt[i][0]))+'" y="'+(H-50)+'" text-anchor="middle" font-family="Geist,system-ui,sans-serif" font-size="'+(ph?13:15)+'" font-weight="'+(d.pays.length?700:400)+'" fill="#1E1B52">'+(ph?B.short(d.n):'Fri '+B.short(d.n))+'</text>';f++});
+ var lq=pt[D.indexOf(r.low)];svg+='<path d="M'+lq[0]+' '+lq[1]+'V'+(H-68)+'" stroke="#EE6A4C" stroke-width="'+(ph?5:7)+'" stroke-linecap="round"/>';
+ var v=$('hill');v.setAttribute('viewBox','0 0 '+W+' '+H);v.innerHTML=svg;
+ var q=pt[D.indexOf(r.low)],tg=$('dipTag');tg.textContent='Lowest '+B.money(r.low.low);var gw=tg.offsetWidth+42,gx=Math.max(0,Math.min(W-gw,q[0]-gw/2));
+ $('dip').style.left=(gx+18)+'px';$('dip').style.top=(H-20)+'px';tg.style.left=(gx+42)+'px';tg.style.top=(H-32)+'px';walk()}
+function walk(){var i=+step.value,d=D[i],q=pt[i],h=cw*340/464;$('camel').style.transform='translate('+(q[0]-cw/2)+'px,'+(q[1]-h*.853-(W<640?1:2))+'px)';say($('walkOut'),d);step.setAttribute('aria-valuetext',B.long(d.n)+', '+B.money(d.low))}
+var lo=D.indexOf(r.low),go=lo+7;while(go<59&&!(B.parts(D[go].n).w===5&&go-lo>=14))go++;if(go>=59)go=Math.max(0,lo-14);step.value=go;step.addEventListener('input',walk);hill();
+var ww=window.innerWidth;window.addEventListener('resize',function(){if(window.innerWidth!==ww){ww=window.innerWidth;hill();pages.scrollLeft=at*pages.clientWidth;head()}});
+/* notes */
+var C=r.cycles,ci=Math.min(1,C.length-1);function line(ul,a,b,t){var l=document.createElement('li');if(t)l.className='t';[a,b].forEach(function(x){var e=document.createElement('span');e.textContent=x;l.appendChild(e)});ul.appendChild(l)}
+function note(){var c=C[ci],b=$('noteBody');b.textContent='';var h=document.createElement('h4');h.textContent=c.n===null?'Already in the account':B.short(c.n)+', '+c.pays.map(function(p){return p.name}).join(' + ');b.appendChild(h);
+ var ul=document.createElement('ul');line(ul,c.n===null?'Balance on '+B.short(r.A):'In the account after this pay',B.money(c.have),1);c.bills.forEach(function(x){line(ul,B.short(x.n)+' '+x.name,B.money(x.amount))});line(ul,'Bills in this list',B.money(c.need),1);if(c.keep)line(ul,'Keep for later',B.money(c.keep),1);if(c.gap)line(ul,'Short by',B.money(c.gap),1);b.appendChild(ul);
+ var f=document.createElement('p');f.className='fr';f.innerHTML='<span>Free</span><span></span>';f.lastChild.textContent=B.money(c.free);b.appendChild(f);
+ $('noteCount').textContent=(ci+1)+' of '+C.length;off($('notePrev'),!ci,$('noteNext'));off($('noteNext'),ci===C.length-1,$('notePrev'))}
+$('notePrev').onclick=function(){if(ci){ci--;note()}};$('noteNext').onclick=function(){if(ci<C.length-1){ci++;note()}};note();
+var i=0,o=0;D.forEach(function(d){i+=d.in;o+=d.out});
+$('sIn').textContent=B.money(i);$('sOut').textContent=B.money(o);$('sLow').textContent=B.money(r.low.low);$('sDay').textContent=B.short(r.low.n)})();
 </script>

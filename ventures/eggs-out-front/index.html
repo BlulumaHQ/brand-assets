@@ -1,0 +1,172 @@
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bitter:wght@800&family=Figtree:wght@400;600&display=swap');
+:root{--pulp:#8C9A8E;--egg:#C98F65;--ink:#1F2A24;--yolk:#FFB21A;--shell:#F7F1E4;--h:Bitter,Rockwell,Georgia,serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--shell);color:var(--ink);font:400 19px/1.55 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--h);font-weight:800;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h2{font-size:clamp(38px,5.2vw,74px);line-height:1}
+p{margin:0 0 14px;text-wrap:pretty}img{display:block;max-width:100%;height:auto}a{color:inherit;text-underline-offset:4px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.bar{background:var(--ink);color:var(--shell);text-align:center;font-size:16px;padding:8px 16px}
+.pulp{background:var(--pulp) url(/a/eggs-out-front/pulp.webp) center/1500px auto}
+.press{text-shadow:0 1px 0 rgba(255,255,255,.34),0 2px 3px rgba(255,255,255,.16)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:12px 26px;border:0;border-radius:10px;background:var(--ink);color:var(--shell);font:600 19px/1.15 Figtree,system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.btn:hover{background:#33433a}
+.w{max-width:1240px;margin:0 auto;padding:0 32px}
+
+/* 1 the open carton: lid above the hinge, twelve cups below, the stand's page beside it */
+.lid{position:relative;padding:22px 40px 34px;box-shadow:inset 0 -16px 18px -14px rgba(20,28,24,.5)}
+.lid:after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(20,28,24,.45)}
+.lid svg{display:block;width:124px;height:auto}
+.lid .t{display:grid;grid-template-columns:148px minmax(0,1fr) auto;gap:34px;align-items:center}
+h1{font-size:clamp(40px,5vw,78px);line-height:.98}
+.lid .go{text-align:center;font-size:16px}.lid .go span{display:block;margin-top:8px}
+.open{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(330px,1fr)}
+.tray{position:relative;overflow:hidden;aspect-ratio:4/3;background:var(--pulp) url(/a/eggs-out-front/tray-full.webp) center/100% 100%}
+.cup{position:absolute;left:calc(var(--c)*25%);top:calc(var(--r)*33.3333%);width:25%;height:33.3333%;padding:0;border:0;background:none;cursor:pointer;color:var(--ink);font:600 18px/1.15 Figtree,system-ui,sans-serif}
+.cup:before{content:"";position:absolute;inset:-12%;background:url(/a/eggs-out-front/tray-empty.webp) calc(var(--c)*33.3333%) calc(var(--r)*50%)/400% 300% no-repeat;opacity:0;transition:opacity .28s}
+.cup[aria-pressed=true]:before{opacity:1}
+.cup span{position:relative;display:inline-block;padding:5px 10px;border-radius:6px;background:var(--shell);opacity:0;transition:opacity .15s}
+.cup:hover span,.cup:focus-visible span{opacity:1}
+.cup[aria-pressed=true] span{opacity:1;font-family:var(--h);font-weight:800;font-size:18px;box-shadow:0 1px 2px rgba(20,28,24,.5)}
+.cup:focus-visible{outline:4px solid var(--shell);outline-offset:-10px;box-shadow:inset 0 0 0 10px var(--ink);border-radius:22px;z-index:2}
+.page{padding:26px clamp(20px,2.6vw,42px) 24px;display:flex;flex-direction:column;justify-content:center;gap:14px}
+.sheet{background:#fff;color:#1c1c1a;padding:20px 24px 14px;box-shadow:0 1px 1px rgba(20,28,24,.4),4px 8px 16px rgba(20,28,24,.34);font-size:16px;line-height:1.35}
+.sheet h2{font:700 25px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:0;border-bottom:4px solid #1f5c3a;padding-bottom:7px}
+.sheet h3{font:700 17px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:0;color:#1f5c3a;margin:14px 0 2px}
+.sheet ul{list-style:none;margin:0;padding:0}.sheet li{display:flex;justify-content:space-between;gap:4px 14px;padding:4px 0;border-bottom:1px solid #ccc}.sheet li span{text-align:right}
+.sheet .none{margin:4px 0}
+.tell{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:46px;font-weight:600}.tell p{margin:0}
+.tell button{flex:none;min-height:46px;padding:8px 16px;border:2px solid var(--ink);border-radius:8px;background:none;color:var(--ink);font:600 17px/1 Figtree,system-ui,sans-serif;cursor:pointer}.tell button:disabled{opacity:0}
+.page small{font-size:16px;line-height:1.4;display:block}
+
+/* 2 the day: four trays, sideways */
+.day{padding:110px 0 96px}
+.day .top{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:60px;align-items:end}.day .top p{margin:0}
+.strip{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x proximity;padding:50px max(32px,calc(50vw - 588px)) 22px;list-style:none;margin:0;scrollbar-color:var(--ink) transparent}
+.strip li{flex:0 0 min(620px,82vw);scroll-snap-align:center}.strip img{width:100%;border-radius:6px}
+.strip h3{font-size:44px;line-height:1;margin-top:20px}.strip p{margin:8px 0 0;max-width:27em}
+
+/* 3 inside the lid: the three layouts */
+.lays{position:relative;padding:110px 0 120px;overflow:hidden}
+.lays .w>p{max-width:35em;margin-top:20px}
+.papers{position:relative;display:grid;grid-template-columns:repeat(24,1fr);margin-top:56px}
+.papers figure{margin:0;grid-row:1}.papers img{width:100%;box-shadow:0 1px 1px rgba(20,28,24,.5),5px 12px 24px rgba(20,28,24,.42)}
+.papers figcaption{font-weight:600;margin-top:14px}
+.papers .a{grid-column:1/8;transform:rotate(-1.4deg)}.papers .b{grid-column:9/19;transform:rotate(.6deg)}.papers .c{grid-column:13/25;margin-top:min(560px,42vw);transform:rotate(-.7deg)}
+
+
+/* 4 the sign */
+.sign{position:relative;background:var(--ink);color:var(--shell);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.02fr);overflow:hidden}
+.sign .txt{padding:110px 48px 210px max(32px,calc(50vw - 588px));align-self:center}.sign .txt p{margin-top:22px;max-width:29em}
+.sign .pull{position:relative;padding:0;min-height:880px}
+.sign .slot{position:absolute;left:0;right:0;bottom:0;height:124px;z-index:2;box-shadow:0 -8px 16px rgba(0,0,0,.55)}
+.sign .pull img{position:absolute;left:24px;width:min(500px,calc(100% - 60px));top:112px;transform:translateY(var(--y,0px)) rotate(1.2deg);box-shadow:0 0 22px rgba(0,0,0,.5)}
+
+/* 5 what is different */
+.road{position:relative;min-height:600px;background:url(/a/eggs-out-front/road.webp) 60% 40%/cover}
+.dif{padding:100px 0 110px}.dif dl{margin:54px 0 0;display:grid;grid-template-columns:repeat(12,1fr);gap:44px 28px}
+.dif dt{font:800 28px/1.1 var(--h);letter-spacing:-.01em}.dif dd{margin:10px 0 0}
+.dif div:nth-child(1){grid-column:1/5}.dif div:nth-child(2){grid-column:5/9}.dif div:nth-child(3){grid-column:9/13}
+.dif .us{grid-column:1/13;display:grid;grid-template-columns:5fr 7fr;gap:28px;border-top:4px solid var(--ink);padding-top:26px}.dif .us dt{font-size:clamp(34px,4vw,56px);line-height:1}.dif .us dd{margin:0;font-size:22px}
+
+/* 6 questions, on the side of the carton */
+.faq{padding:104px 0 110px}.faq .w{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:70px;align-items:start}
+.faq h2{font-size:clamp(36px,4.2vw,60px)}.faq .qs{margin-top:32px;border-bottom:2px solid var(--ink)}
+details{border-top:2px solid var(--ink)}summary{cursor:pointer;list-style:none;min-height:64px;padding:12px 0;display:flex;align-items:center;justify-content:space-between;gap:18px;font:800 23px/1.2 var(--h)}
+summary::-webkit-details-marker{display:none}summary:after{content:"";flex:none;width:22px;height:28px;border:3px solid var(--ink);border-radius:50% 50% 50% 50%/58% 58% 42% 42%}details[open] summary:after{background:var(--ink)}
+details p{margin:0 40px 14px 0}
+form{background:var(--shell);padding:36px 34px 38px;box-shadow:0 1px 1px rgba(20,28,24,.4),4px 9px 18px rgba(20,28,24,.34)}form h2{font-size:38px}
+form label{display:block;font-weight:600;margin-top:18px}input[type=email],textarea{display:block;width:100%;margin-top:6px;border:2px solid var(--ink);border-radius:8px;background:#fff;min-height:52px;padding:11px 12px;font:400 18px/1.4 Figtree,system-ui,sans-serif;color:var(--ink)}textarea{min-height:104px;resize:vertical}
+form .ck{display:flex;gap:12px;font-weight:400;font-size:17px;line-height:1.45;margin:22px 0;min-height:44px}.ck input{flex:none;width:26px;height:26px;margin:0;accent-color:var(--ink)}.hp{position:absolute;left:-9999px;min-height:44px}
+footer{background:var(--ink);color:var(--shell)}footer img{width:100%;min-height:220px;object-fit:cover}footer p{margin:0;padding:22px 32px 26px;font-size:16px;display:flex;justify-content:space-between;gap:8px 40px;flex-wrap:wrap}
+
+@media(min-width:1700px){.lid .t{max-width:1640px;margin:0 auto}.tray{max-height:960px;width:100%}}
+@media(max-width:1100px) and (min-width:861px){.sheet li{font-size:15px}.lid .t{grid-template-columns:116px minmax(0,1fr) auto;gap:22px}}
+@media(max-width:860px){
+ body{font-size:18px}.w{padding:0 22px}
+ .lid{padding:16px 20px 24px}.lid svg{width:92px}.lid .t{grid-template-columns:minmax(0,1fr);gap:14px}h1{font-size:clamp(38px,11.4vw,64px)}.lid .go{display:none}
+ .open{grid-template-columns:minmax(0,1fr)}.cup span{font-size:14px;padding:3px 6px}.cup[aria-pressed=true] span{font-size:14px}.cup:hover span{opacity:0}.cup[aria-pressed=true]:hover span{opacity:1}
+ .page{padding:14px 20px 30px}.sheet{padding:16px 18px 12px}.page .btn{width:100%}
+ .day{padding:74px 0 60px}.day .top{grid-template-columns:minmax(0,1fr);gap:20px}.strip{padding:34px 22px 18px}.strip h3{font-size:36px}
+ .lays{padding:74px 0 80px}.papers{display:block;margin-top:36px}.papers figure+figure{margin-top:44px!important}.papers .a{width:78%}
+ .sign{grid-template-columns:minmax(0,1fr)}.sign .txt{padding:74px 22px 10px}.sign .pull{min-height:520px;padding:0}.sign .pull img{left:26px;width:calc(100% - 60px);top:40px}.sign .slot{height:72px}
+ .road{min-height:400px}.dif{padding:70px 0}.dif dl{display:block}.dif dl>div+div{margin-top:32px}.dif .us{display:block}.dif .us dd{margin-top:14px;font-size:20px}
+ .faq{padding:74px 0}.faq .w{grid-template-columns:minmax(0,1fr);gap:54px}form{padding:28px 22px 30px}details p{margin-right:0}
+}
+@media(min-width:861px){.page .btn{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.cup:before,.cup span{transition:none}.sign .pull img{transform:rotate(1.2deg)}}
+</style>
+<div class="bar">Early test. Free to use while we test.</div>
+<main>
+<section aria-label="Try it">
+<div class="lid pulp"><div class="t"><svg role="img" aria-label="Eggs Out Front" xmlns="http://www.w3.org/2000/svg" viewBox="-3 -83.17 256.1 172.607"><path fill="#1F2A24" fill-rule="evenodd" d="M25.1 1.3Q17.6 1.3 11.9 -1.75Q6.2 -4.8 3.1 -10.85Q0 -16.9 0 -25.8Q0 -35 3.3 -41.5Q6.6 -48 12.7 -51.5Q18.8 -55 27.2 -55Q35.3 -55 40.4 -51.9Q45.5 -48.8 47.85 -43.35Q50.2 -37.9 50.2 -31.1Q50.2 -29.2 50.05 -27.2Q49.9 -25.2 49.4 -23.1H17.741Q17.984 -21.322 18.4 -19.7Q19.4 -15.8 22 -13.45Q24.6 -11.1 29.2 -11.1Q32.3 -11.1 36.05 -12.25Q39.8 -13.4 43.9 -15.6L49.5 -6.8Q43.5 -2.7 37.3 -0.7Q31.1 1.3 25.1 1.3ZM17.615 -32.4H32.71Q32.665 -35.22 32.2 -37.35Q31.6 -40.1 30.05 -41.55Q28.5 -43 25.8 -43Q22.5 -43 20.7 -40.95Q18.9 -38.9 18.15 -35.6Q17.801 -34.065 17.615 -32.4ZM55.2 -43.5H62.017C62.544 -28.389 74.96 -16.3 90.2 -16.3C105.44 -16.3 117.856 -28.389 118.383 -43.5H125.2V6C125.2 18.15 115.35 28 103.2 28H61.2V10.5H102.7C105.461 10.5 107.7 8.261 107.7 5.5V-4.689C96.871 1.563 83.529 1.563 72.7 -4.689C61.871 -10.941 55.2 -22.496 55.2 -35V-43.5ZM130.2 -43.5H137.017C137.544 -28.389 149.96 -16.3 165.2 -16.3C180.44 -16.3 192.856 -28.389 193.383 -43.5H200.2V6C200.2 18.15 190.35 28 178.2 28H136.2V10.5H177.7C180.461 10.5 182.7 8.261 182.7 5.5V-4.689C171.871 1.563 158.529 1.563 147.7 -4.689C136.871 -10.941 130.2 -22.496 130.2 -35V-43.5ZM222.3 -39.8Q222.3 -37.8 224.3 -36.6Q226.3 -35.4 229.45 -34.5Q232.6 -33.6 236.2 -32.5Q239.8 -31.4 242.95 -29.65Q246.1 -27.9 248.1 -25Q250.1 -22.1 250.1 -17.5Q250.1 -11 246.65 -6.85Q243.2 -2.7 237.35 -0.65Q231.5 1.4 224.2 1.4Q219.8 1.4 215 0.65Q210.2 -0.1 205.2 -1.4L205.9 -17.2H216.4L217.4 -10.738Q218.847 -10.316 220.5 -10.1Q222.8 -9.8 224.5 -9.8Q226.6 -9.8 228.6 -10.25Q230.6 -10.7 231.8 -11.7Q233 -12.7 233 -14.3Q233 -16.4 231.05 -17.6Q229.1 -18.8 225.95 -19.7Q222.8 -20.6 219.3 -21.65Q215.8 -22.7 212.65 -24.55Q209.5 -26.4 207.55 -29.5Q205.6 -32.6 205.6 -37.6Q205.6 -43.8 208.6 -47.65Q211.6 -51.5 216.85 -53.3Q222.1 -55.1 228.5 -55.1Q233 -55.1 237.85 -54.35Q242.7 -53.6 247.9 -52.2L247.2 -37.8H236.6L235.274 -43.474Q231.911 -44.1 229.3 -44.1Q226.2 -44.1 224.25 -43Q222.3 -41.9 222.3 -39.8ZM15.504 54.58Q22.52 54.58 26.34 58.569Q30.159 62.558 30.159 69.971Q30.159 75.12 28.264 78.798Q26.368 82.476 22.86 84.456Q19.352 86.437 14.485 86.437Q7.526 86.437 3.763 82.448Q0 78.458 0 71.046Q0 65.84 1.839 62.162Q3.678 58.484 7.158 56.532Q10.638 54.58 15.504 54.58ZM15.108 61.314Q12.392 61.314 11.204 63.492Q10.015 65.67 10.015 70.593Q10.015 75.516 11.175 77.61Q12.335 79.703 14.938 79.703Q16.805 79.703 17.937 78.713Q19.069 77.723 19.606 75.658Q20.144 73.592 20.144 70.367Q20.144 65.501 18.956 63.407Q17.767 61.314 15.108 61.314ZM44.814 86.437Q41.023 86.437 38.42 83.947Q35.817 81.457 35.817 76.365V61.574L32.422 60.352V55.542L45.437 55.089V74.837Q45.437 77.044 46.427 78.119Q47.417 79.194 49.058 79.194Q50.303 79.194 51.831 78.543Q53.047 78.025 54.264 77.059V61.594L50.812 60.352V55.542L63.883 55.033V79.599L67.335 80.835V85.701L56.357 86.21L55.41 81.992Q53.098 84.016 50.614 85.107Q47.587 86.437 44.814 86.437ZM82.329 86.437Q78.029 86.437 75.85 83.862Q73.672 81.288 73.672 76.195V61.596H69.598V56.561L73.672 55.317V48.695L83.291 46.941V55.316H90.873L90.704 61.596H83.291V74.894Q83.291 77.27 84.027 78.345Q84.762 79.42 86.29 79.42Q87.139 79.42 88.186 79.166Q89.233 78.911 90.534 78.458L92.288 83.608Q87.139 86.437 82.329 86.437ZM105.529 85.701V80.835L108.98 79.685V61.879H105.302V56.787L108.98 55.679V53.618Q108.98 47.168 112.46 44.084Q115.94 41 121.768 41Q123.466 41 125.22 41.255Q126.974 41.509 128.954 42.075L127.596 48.412Q126.634 48.13 125.559 47.903Q124.484 47.677 123.466 47.677Q121.429 47.677 119.986 48.837Q118.543 49.997 118.543 52.826V55.599H125.22L125.05 61.879H118.543V79.648L122.673 80.835V85.701H105.529ZM130.369 85.701V80.835L133.82 79.699V61.575L130.369 60.352V55.542L141.29 55.033L142.21 59.108Q144.334 57.107 146.382 55.966Q148.872 54.58 151.644 54.58Q153.455 54.58 155.549 55.146L155.039 66.576H149.494L148.832 62.103Q148.526 62.049 148.193 62.049Q146.665 62.049 145.166 63.011Q144.188 63.638 143.44 64.433V79.7L147.797 80.835V85.701H130.369ZM173.316 54.58Q180.332 54.58 184.152 58.569Q187.971 62.558 187.971 69.971Q187.971 75.12 186.076 78.798Q184.18 82.476 180.672 84.456Q177.164 86.437 172.297 86.437Q165.338 86.437 161.575 82.448Q157.812 78.458 157.812 71.046Q157.812 65.84 159.651 62.162Q161.49 58.484 164.97 56.532Q168.45 54.58 173.316 54.58ZM172.92 61.314Q170.204 61.314 169.016 63.492Q167.827 65.67 167.827 70.593Q167.827 75.516 168.987 77.61Q170.147 79.703 172.75 79.703Q174.617 79.703 175.749 78.713Q176.881 77.723 177.418 75.658Q177.956 73.592 177.956 70.367Q177.956 65.501 176.768 63.407Q175.579 61.314 172.92 61.314ZM190.234 85.701V80.835L193.686 79.685V61.545L190.234 60.352V55.542L201.155 55.033L202.063 59.095Q204.376 57.019 206.927 55.91Q209.982 54.58 212.755 54.58Q216.546 54.58 219.149 57.013Q221.752 59.446 221.695 64.426V79.638L225.147 80.835V85.701H209.133V80.835L212.132 79.779V66.406Q212.132 64.03 211.114 62.926Q210.095 61.823 208.454 61.823Q207.153 61.823 205.654 62.502Q204.47 63.038 203.305 63.961V79.781L206.248 80.835V85.701H190.234ZM240.141 86.437Q235.841 86.437 233.662 83.862Q231.484 81.288 231.484 76.195V61.596H227.41V56.561L231.484 55.317V48.695L241.103 46.941V55.316H248.685L248.516 61.596H241.103V74.894Q241.103 77.27 241.839 78.345Q242.574 79.42 244.102 79.42Q244.951 79.42 245.998 79.166Q247.044 78.911 248.346 78.458L250.1 83.608Q244.951 86.437 240.141 86.437Z"/><path fill="#C98F65" fill-rule="evenodd" d="M65.6 -44.5C65.6 -30.914 76.614 -19.9 90.2 -19.9C103.786 -19.9 114.8 -30.914 114.8 -44.5C114.8 -65.902 102.5 -80.17 90.2 -80.17C77.9 -80.17 65.6 -65.902 65.6 -44.5ZM141.331 -50.451C138.044 -37.269 146.066 -23.917 159.249 -20.631C172.431 -17.344 185.783 -25.366 189.069 -38.549C194.247 -59.315 185.764 -76.135 173.829 -79.11C161.895 -82.086 146.508 -71.218 141.331 -50.451Z"/></svg><h1 class="press">Your roadside stand, on one page.</h1><div class="go"><a class="btn" href="/eggs-out-front/app">Make my page</a><span>No account</span></div></div></div>
+<div class="open pulp">
+<div class="tray" role="group" aria-label="Twelve things on the stand. Press one when it sells out."><button type="button" class="cup" aria-pressed="false" data-i="0" style="--c:0;--r:0"><span>Dark brown eggs</span></button><button type="button" class="cup" aria-pressed="false" data-i="1" style="--c:1;--r:0"><span>Tan eggs</span></button><button type="button" class="cup" aria-pressed="false" data-i="2" style="--c:2;--r:0"><span>Radishes</span></button><button type="button" class="cup" aria-pressed="false" data-i="3" style="--c:3;--r:0"><span>Green beans</span></button><button type="button" class="cup" aria-pressed="false" data-i="4" style="--c:0;--r:1"><span>Garlic</span></button><button type="button" class="cup" aria-pressed="false" data-i="5" style="--c:1;--r:1"><span>Cherry tomatoes</span></button><button type="button" class="cup" aria-pressed="false" data-i="6" style="--c:2;--r:1"><span>Lettuce</span></button><button type="button" class="cup" aria-pressed="false" data-i="7" style="--c:3;--r:1"><span>Plums</span></button><button type="button" class="cup" aria-pressed="false" data-i="8" style="--c:0;--r:2"><span>Beets</span></button><button type="button" class="cup" aria-pressed="false" data-i="9" style="--c:1;--r:2"><span>Calendula</span></button><button type="button" class="cup" aria-pressed="false" data-i="10" style="--c:2;--r:2"><span>New potatoes</span></button><button type="button" class="cup" aria-pressed="false" data-i="11" style="--c:3;--r:2"><span>Kale</span></button></div>
+<div class="page">
+<div class="tell"><p id="tell" role="status">Press a cup when it sells out.</p><button type="button" id="fill" disabled>Refill</button></div>
+<div class="sheet"><h2>Example Hill Stand</h2><h3>In today · <span id="nin">12</span></h3><ul id="in"><li data-i="0"><b>Dark brown eggs</b><span>$6.00 per dozen</span></li><li data-i="1"><b>Tan eggs</b><span>$5.00 per dozen</span></li><li data-i="2"><b>Radishes</b><span>$2.50 per bunch</span></li><li data-i="3"><b>Green beans</b><span>$4.00 per lb</span></li><li data-i="4"><b>Garlic</b><span>$1.50 each</span></li><li data-i="5"><b>Cherry tomatoes</b><span>$4.00 per bag</span></li><li data-i="6"><b>Lettuce</b><span>$2.00 each</span></li><li data-i="7"><b>Plums</b><span>$3.00 per bag</span></li><li data-i="8"><b>Beets</b><span>$3.00 per bunch</span></li><li data-i="9"><b>Calendula</b><span>Pay what you like (per bunch)</span></li><li data-i="10"><b>New potatoes</b><span>$2.00 per lb</span></li><li data-i="11"><b>Kale</b><span>$3.00 per bunch</span></li></ul><p class="none" id="none" hidden>Nothing is in today.</p><div id="outbox" hidden><h3>Sold out · <span id="nout">0</span></h3><ul id="out"></ul></div></div>
+<a class="btn" href="/eggs-out-front/app">Make my page</a>
+<small>A made-up stand with made-up prices. In the app you mark it sold out, download the page again and replace the old one.</small>
+</div></div>
+</section>
+
+<section class="day">
+<div class="w top"><h2>By two o'clock, half of it is gone.</h2><p>You restocked at seven and went to work. People still want to know the same things: is it open, is there any left, how do I pay.</p></div>
+<ul class="strip" tabindex="0" aria-label="One example day, four trays. Scroll sideways.">
+<li><img src="/a/eggs-out-front/day-1.webp" alt="A pulp egg tray with twelve different things, every cup full" width="880" height="660"><h3>7 am</h3><p>Twelve in. You make the page and print the sign.</p></li>
+<li><img src="/a/eggs-out-front/day-2.webp" alt="The same tray with three empty cups" width="880" height="660" loading="lazy"><h3>11 am</h3><p>Dark eggs, tomatoes and flowers are gone. Mark three sold out.</p></li>
+<li><img src="/a/eggs-out-front/day-3.webp" alt="The same tray with seven empty cups" width="880" height="660" loading="lazy"><h3>2 pm</h3><p>Seven gone. The page keeps the date you downloaded it, so people can judge how fresh it is.</p></li>
+<li><img src="/a/eggs-out-front/day-4.webp" alt="The same tray with only garlic and one potato left" width="880" height="660" loading="lazy"><h3>5 pm</h3><p>Garlic and potatoes. Someone still drives over for garlic.</p></li>
+</ul></section>
+
+<section class="lays pulp"><div class="w"><h2 class="press">Three ways to lay it out.</h2><p>Same stand, same facts. You get one file called index.html, with nothing loaded from anywhere else. Upload it to any web space you have.</p>
+<div class="papers">
+<figure class="a"><img src="/a/eggs-out-front/app-list.webp" alt="List layout made by the app: items with prices in one column" width="672" height="1536" loading="lazy"><figcaption>List, on a phone</figcaption></figure>
+<figure class="b"><img src="/a/eggs-out-front/app-cards.webp" alt="Cards layout made by the app: big price tiles" width="1568" height="1440" loading="lazy"><figcaption>Cards, with big prices</figcaption></figure>
+<figure class="c"><img src="/a/eggs-out-front/app-side.webp" alt="Side panel layout made by the app: hours and payment beside the items" width="1664" height="1216" loading="lazy"><figcaption>Side panel, hours next to the items</figcaption></figure>
+</div></div></section>
+
+<section class="sign"><div class="txt"><h2>And a sign for the post.</h2><p>It prints what's in today, the prices and how to pay, in the biggest type that still fits one Letter or A4 page.</p><p>Penn State Extension tells farm markets: "Every product should have a clearly visible price at the point of display." <a href="https://extension.psu.edu/product-signage-that-sells-best-practices-for-farm-markets">Read their page</a></p><p><a class="btn" style="background:var(--shell);color:var(--ink)" href="/eggs-out-front/app">Print a sign</a></p></div>
+<div class="pull" id="pull"><img src="/a/eggs-out-front/app-sign.webp" alt="The stand sign made by the app, for an example stand" width="1020" height="1320" loading="lazy"></div><div class="slot pulp"></div></section>
+
+<div class="road" role="img" aria-label="A small table with egg cartons and a cash box beside a wet country road"></div>
+<section class="dif"><div class="w"><h2>You may already have a sign.</h2><dl>
+<div><dt>A marker sign</dt><dd>Works for whoever drives past. Nobody at home can read it.</dd></div>
+<div><dt>A social post</dt><dd>Quick to write. By the weekend it sits under other posts, and still says you have tomatoes.</dd></div>
+<div><dt>An online farm store</dt><dd>Takes orders and cards, often for a monthly fee. Useful if you want orders. A lot of setup for one table.</dd></div>
+<div class="us"><dt>Eggs Out Front</dt><dd>One file and one sheet of paper. It takes no orders and no money, and it never claims to know what is on the table. You tell it.</dd></div>
+</dl></div></section>
+
+<section class="faq pulp"><div class="w"><div><h2 class="press">Before you ask</h2><div class="qs">
+<details><summary>Does the page change by itself?</summary><p>No. It is a plain file. When something sells out, mark it in the app, download again and upload the new copy. The app tells you when your last download is out of date.</p></details>
+<details><summary>Can people pay on it?</summary><p>No. It shows how you take money, such as a cash box or a Venmo name, as plain text. It makes no payment links and handles no money.</p></details>
+<details><summary>Is it only for eggs?</summary><p>No. List up to 40 things: vegetables, flowers, jam, honey. Each one can have a price or say pay what you like.</p></details>
+<details><summary>Where does my list live?</summary><p>In your browser, on the device you typed it on. Export a copy if you want a backup or a second device.</p></details>
+<details><summary>What are the rules for selling eggs?</summary><p>They differ from place to place, so look up yours. Oregon State University Extension, writing about Oregon, says: "Eggs used for display that are not kept at or below 45°F cannot be sold." <a href="https://extension.oregonstate.edu/pub/em-9350">Oregon source</a>. Minnesota's agriculture department says producers selling a product of their own farm or garden "are generally excluded from licensing", with other rules on the same page. <a href="https://www.mda.state.mn.us/food-feed/sale-eggs-minnesota">Minnesota source</a>. This is not legal advice.</p></details>
+<details><summary>What does it cost?</summary><p>Nothing while we test. You need your own web space to put the page online.</p></details>
+</div></div>
+<form data-signup data-ok="Thanks. We read every note."><h2>Got a stand?</h2><p style="margin-top:12px">Tell us what your sign says now. That helps more than anything.</p>
+<label for="em">Email</label><input id="em" type="email" name="email" required autocomplete="email">
+<label for="nt">What does your sign say? (optional)</label><textarea id="nt" name="note"></textarea>
+<label class="ck"><input type="checkbox" name="consent" value="1" required><span>I agree to receive email updates about this project from Bluluma Design. I can unsubscribe at any time.</span></label>
+<input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+<button class="btn" type="submit">Send</button></form></div></section>
+</main>
+<footer><img src="/a/eggs-out-front/lid.webp" alt="A closed pulp egg carton with the Eggs Out Front logo pressed into the lid" width="1640" height="560" loading="lazy"><p><span>Eggs Out Front is an early test by Bluluma Design.</span><span>Photos are AI generated. The pages and the sign are real output from the app, for a made-up stand.</span></p></footer>
+<script>
+(function(){
+var cups=[].slice.call(document.querySelectorAll('.cup')),inn=document.getElementById('in'),out=document.getElementById('out'),tell=document.getElementById('tell'),fill=document.getElementById('fill');
+var rows=[].slice.call(inn.children);
+function draw(msg){
+ var n=0;cups.forEach(function(c,i){var s=c.getAttribute('aria-pressed')==='true';(s?out:inn).appendChild(rows[i]);if(s)n++});
+ document.getElementById('nin').textContent=12-n;document.getElementById('nout').textContent=n;
+ document.getElementById('outbox').hidden=!n;document.getElementById('none').hidden=n<12;fill.disabled=!n;tell.textContent=msg;
+}
+cups.forEach(function(c,i){c.addEventListener('click',function(){var s=c.getAttribute('aria-pressed')!=='true';c.setAttribute('aria-pressed',s);draw(rows[i].firstChild.textContent+(s?': sold out.':': back in.'))})});
+fill.addEventListener('click',function(){cups.forEach(function(c){c.setAttribute('aria-pressed','false')});draw('All twelve are back in.');cups[0].focus({preventScroll:true})});
+/* the sheet slides up out of the slot as you scroll to it */
+var p=document.getElementById('pull');
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches){var t=false,f=function(){t=false;var r=p.getBoundingClientRect(),v=innerHeight,k=Math.min(1,Math.max(0,(v-r.top)/(v*.85)));p.style.setProperty('--y',Math.round((1-k)*r.height*.62)+'px')};addEventListener('scroll',function(){if(!t){t=true;requestAnimationFrame(f)}},{passive:true});addEventListener('resize',f);f()}
+})();
+</script>

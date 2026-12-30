@@ -1,0 +1,93 @@
+{
+ "what_zh": "給在家割貼紙和熱轉印的人：先看 SVG 實際是幾吋，改成要的大小再下載，並指出切割前的問題。",
+ "category": "App page, Software",
+ "bio": "See the real size of an SVG and fix it before you cut. Files stay in your browser.",
+ "about": "Open an SVG, see how many inches it really is, set the size you want and download it. Came in Tiny also points out problems before you cut. Files stay in your browser. Early test, free to use while we test.\n\n打開 SVG，先看它實際是幾吋，改成你要的大小再下載，也會指出切割前要注意的地方。檔案只在你的瀏覽器裡處理。目前是早期測試，測試期間免費。",
+ "usernames": [
+  "cameintiny",
+  "cameintinyapp",
+  "getcameintiny"
+ ],
+ "tagline": "Size it before you slice it.",
+ "tagline_zh": "先量好，再下刀。",
+ "logo_story": "TINY 的 T 是一件 T 恤，胸口印的是同一件衣服的迷你版：檔案進來太小，就是這個下場。",
+ "style_zh": "割好的亮面黃貼紙貼在淡藍離型紙上，一格就是一吋；同一個東西永遠有一個大得誇張、一個小得好笑。",
+ "logos": [
+  {
+   "label": "主要 logo",
+   "file": "logo.svg"
+  },
+  {
+   "label": "直排",
+   "file": "logo-stacked.svg"
+  },
+  {
+   "label": "加 tagline",
+   "file": "logo-tagline.svg"
+  },
+  {
+   "label": "單色",
+   "file": "logo-mono.svg"
+  },
+  {
+   "label": "深色底",
+   "file": "logo-white.svg",
+   "bg": "#1B1F5E"
+  },
+  {
+   "label": "深色底加 tagline",
+   "file": "logo-tagline-white.svg",
+   "bg": "#1B1F5E"
+  }
+ ],
+ "brand": "brand.png",
+ "wall": "wall.jpg",
+ "avatar": "avatar.png",
+ "cover": "cover.jpg",
+ "cover_check": "cover-check.jpg",
+ "posts": [
+  {
+   "img": "post-1.png",
+   "text": "New logo. The T in TINY is a T-shirt, and the print on its chest is the same shirt, far too small.\nCame in Tiny is an early test for people who cut vinyl and iron-on at home: open an SVG, see how many inches it really is, fix it, then cut. The pictures here are mockups.\nDid you see the shirt right away, or only the letters? Be honest, we can take it.\n\nLink in the first comment.\n\n新 logo 出來了，大家喜歡嗎？TINY 的 T 是一件 T 恤，胸口印的也是同一件 T 恤，只是小到有點好笑。\nCame in Tiny 還在早期測試，給在家割貼紙、做熱轉印的人用：先打開 SVG 看它實際幾吋，改好再割。圖都是概念圖。\n你是一眼就看到衣服，還是只看到字？請講真心話，我們受得了。\n\n連結放在第一則留言。\n\n#newlogo #vinylcutting #heattransfervinyl #手作貼紙",
+   "first_comment": "https://ventures.designpreview.dev/came-in-tiny?utm_source=facebook&utm_medium=organic&utm_campaign=post-1",
+   "ai_photo": true
+  },
+  {
+   "img": "post-2.png",
+   "text": "\"Not a little off—way off.\"\nThat is how Art Graphics Studio describes opening an SVG in Cricut Design Space and finding it \"completely the wrong size\". They wrote a whole post about it, and we built this because of stories like that one.\nThe hand in the photo is a mockup. The leaf is about how it feels.\nWhat is the most wrong size you have ever cut?\n\nLink in the first comment.\n\n「不是差一點，是差很多。」\n這是 Art Graphics Studio 寫的：他們把 SVG 打開到 Cricut Design Space，結果大小完全不對，還為這件事寫了一整篇文章。我們就是看到這種故事才做這個小工具。\n照片是模擬的，不過那個心情應該很真。\n你割過最離譜的尺寸是多大？\n\n連結放在第一則留言。\n\n#svgfiles #vinyldecals #cricutmaker #手作貼紙",
+   "first_comment": "https://ventures.designpreview.dev/came-in-tiny?utm_source=facebook&utm_medium=organic&utm_campaign=post-2\nSource: https://www.artgraphicsstudio.net/post/why-my-svg-size-kept-changing-in-cricut-and-how-i-finally-fixed-it",
+   "ai_photo": true
+  },
+  {
+   "img": "post-3.png",
+   "text": "One leaf, 288 wide. 288 what? The file does not say.\nA program that reads 96 per inch makes it 3 inches. One that reads 72 makes it 4. Nothing is broken, they just guess differently.\nA quick check: 288 divided by 96, 288 divided by 72. Do that with your own file's width and you know which one you got. The CSS standard (W3C) says 1 inch is 96px.\nWhich number does your program use? Have you ever checked?\n\nLink in the first comment.\n\n這片葉子寬 288。288 什麼？檔案沒寫。\n用每吋 96 去讀，它是 3 吋；用每吋 72 去讀，就變 4 吋。檔案沒壞，只是每個軟體猜的不一樣。\n自己算很快：把檔案的寬度除以 96，再除以 72，跟你看到的大小比一下，就知道是哪一種。W3C 的 CSS 標準寫的是 1 吋等於 96px。\n你用的軟體是哪一種？有查過嗎？\n\n連結放在第一則留言。\n\n#svgcutfiles #vinylcutting #stickermaking #貼紙製作",
+   "first_comment": "https://ventures.designpreview.dev/came-in-tiny?utm_source=facebook&utm_medium=organic&utm_campaign=post-3\nSource: https://www.w3.org/tr/css-values-3/"
+  },
+  {
+   "img": "post-4.png",
+   "text": "That little middle bit of the O is a shape. In your file it might still be type.\nIf the word is live text, the font may not travel with the file. Turn it into outlines or paths in your design program before you export. Cricut's help page lists text that was not turned into outlines among the things it does not support.\nKeep a copy with the live text, so you can still fix a typo later.\nHave you ever cut a word in the wrong font?\n\nLink in the first comment.\n\nO 中間那顆小廢料是圖形，可是在你的檔案裡，它可能還是「字」。\n字沒有轉外框，字型就不一定會跟著檔案走。輸出之前，先在設計軟體裡把字轉成外框或路徑。Cricut 的說明頁也把沒轉外框的字列在不支援的項目裡。\n記得另存一份還能打字的，之後發現錯字才改得動。\n你有割出來才發現字型跑掉的經驗嗎？\n\n連結放在第一則留言。\n\n#weedingvinyl #vinylcrafts #svgtips #熱轉印",
+   "first_comment": "https://ventures.designpreview.dev/came-in-tiny?utm_source=facebook&utm_medium=organic&utm_campaign=post-4\nSource: https://help.cricut.com/hc/en-us/articles/360009553213-Image-uploads-unsupported-items",
+   "ai_photo": true
+  },
+  {
+   "img": "post-5.png",
+   "text": "Big on the screen tells you nothing. Zoom does that.\nBefore you cut, put a ruler on the real thing: the mug, the laptop, the shirt. Then cut a plain paper rectangle that size, tape it on, and stand back. If the paper looks silly, the sticker will too.\nWrite that width down and make the file match it.\nDo you measure first, or trust your eyes?\n\nLink in the first comment.\n\n螢幕上看起來很大，不代表什麼，可能只是放大檢視。\n割之前，先拿尺量真的東西：杯子、筆電、衣服。再剪一張一樣大的白紙貼上去，退後兩步看。紙看起來怪，貼紙也會怪。\n把那個寬度記下來，檔案就照它改。\n你是先量再割，還是用眼睛估？\n\n連結放在第一則留言。\n\n#stickermaking #htvshirts #craftroom #手作",
+   "first_comment": "https://ventures.designpreview.dev/came-in-tiny?utm_source=facebook&utm_medium=organic&utm_campaign=post-5",
+   "ai_photo": true
+  },
+  {
+   "img": "post-6.png",
+   "text": "Real screen. Pick width or height, type 6, press download, and the file says 6 inches.\nThe tall side follows by itself, and the size shows in cm too. The five buttons in the middle are example sizes we made up. Change them to your own mug, your own tote, and they are saved in your browser for next time.\nAnything from 0.1 to 120 inches works. We have not tried the downloads inside Cricut or Silhouette software yet, and we are not connected with either, so look at the size once more before you cut.\nWhich size do you type again and again?\n\nLink in the first comment.\n\n這是真的畫面。選寬或高，打 6，按下載，檔案裡寫的就是 6 吋。\n另一邊會自己跟著算，旁邊也有公分。中間那五個按鈕是我們編的範例尺寸，可以改成你自己的杯子、自己的帆布袋，會存在你的瀏覽器裡，下次直接點。\n0.1 到 120 吋都可以。我們還沒在 Cricut 或 Silhouette 的軟體裡實測，也跟這兩家沒有關係，割之前請再看一次尺寸。\n你最常打的是哪個尺寸？\n\n連結放在第一則留言。\n\n#svgfiles #vinyldecals #htvshirts #貼紙製作",
+   "first_comment": "https://ventures.designpreview.dev/came-in-tiny?utm_source=facebook&utm_medium=organic&utm_campaign=post-6",
+   "ai_photo": true
+  },
+  {
+   "img": "post-7.png",
+   "text": "We are looking for people with a wrong-size SVG.\nCame in Tiny is an early test and free to use while we test. Open the file, see the inches, type the size you wanted, download it. No account.\nThen tell us what came out right and what did not. It takes SVG files up to 5 MB, and it runs in your browser.\nWhat was the last thing you cut that went straight in the bin?\n\nLink in the first comment.\n\n我們在找手上有「大小不對的 SVG」的人。\nCame in Tiny 還在早期測試，測試期間免費，不用註冊。打開檔案，看它幾吋，打上你要的大小，下載。\n用完跟我們說哪裡對、哪裡不對。目前收 5 MB 以內的 SVG，直接在瀏覽器裡跑。\n你上一個割完直接丟進垃圾桶的是什麼？\n\n連結放在第一則留言。\n\n#vinylcutting #craftfail #svgcutfiles #手作貼紙",
+   "first_comment": "https://ventures.designpreview.dev/came-in-tiny?utm_source=facebook&utm_medium=organic&utm_campaign=post-7",
+   "ai_photo": true
+  }
+ ],
+ "name_check": "2026-12-29 用網頁搜尋查過 Came in Tiny 加 company、app、Cricut SVG、App Store、Google Play、Facebook，以及 Tiny 加 SVG 縮放和切割檔，沒看到同名的產品或公司。相近的有 TinySVG（壓縮工具）和 TinyLittle（App），只在搜尋結果看到。網域、商標資料庫、粉專帳號：未查。這是初步查名，不是商標律師檢索。\n撞款（新 logo）：參考圖庫裡 T 恤類只有 stylelint 的西裝領結，另看 11 個 T 字標誌和 7 套圖示庫的 37 張圖，沒有「衣服裡有同一件小衣服」的組合。最接近的是 Remix Icon 的 t-shirt-2-fill（同樣平肩、圓領的實心 T 恤）。網路搜尋只看到標題。未查：以圖搜圖、商標圖形檢索。\nTagline 沒查過有沒有別人在用。\n引用出處：第 2 篇 https://www.artgraphicsstudio.net/post/why-my-svg-size-kept-changing-in-cricut-and-how-i-finally-fixed-it ；第 3 篇 https://www.w3.org/tr/css-values-3/ ；第 4 篇 https://help.cricut.com/hc/en-us/articles/360009553213-Image-uploads-unsupported-items 。這一班沒有重新打開原頁，發文前請確認一次。\n有 AI 照片的貼文：第 1、2、4、5、6、7 篇；封面和這些貼文發佈時要開 AI 標示",
+ "logo_review": "{\"result\": \"pass\", \"final\": \"r2-c1\", \"date\": \"2026-12-29\", \"order\": [\"點子\", \"簡單\", \"工藝\", \"好記\", \"小尺寸\", \"圖字關係\"], \"gate\": \"兩位評審平均，每一項 7 分以上，平均不低於同一張板上的門檻 6 個；每輪換新評審\", \"rounds\": [{\"round\": \"第 1 輪\", \"candidate\": \"r1-c1 T 恤裡的小 T 恤\", \"scores\": {\"評審一\": [7.5, 7.5, 7.5, 8, 7.5, 8], \"評審二\": [7.5, 7.5, 7, 8, 6.5, 8]}, \"avg\": 7.54, \"note\": \"過關\"}, {\"round\": \"第 1 輪\", \"candidate\": \"r1-c2 門洞裡的小人\", \"scores\": {\"評審一\": [7, 6.5, 6, 6.5, 7.5, 5.5], \"評審二\": [8, 6.5, 6.5, 7.5, 7.5, 7]}, \"avg\": 6.83, \"note\": \"不到 7：簡單 6.5、工藝 6.25、圖字關係 6.25\"}, {\"round\": \"第 1 輪\", \"candidate\": \"r1-c3 量身高\", \"scores\": {\"評審一\": [7.5, 5.5, 6.5, 7, 5, 7], \"評審二\": [8, 6, 7, 7.5, 6, 8]}, \"avg\": 6.75, \"note\": \"不到 7：簡單 5.75、工藝 6.75、小尺寸 5.5\"}, {\"round\": \"第 2 輪小修，新評審\", \"candidate\": \"r2-c1 T 恤裡的小 T 恤\", \"scores\": {\"評審三\": [8, 7, 7, 8, 7.5, 8], \"評審四\": [8, 7.5, 7, 8.5, 8, 8.5]}, \"avg\": 7.75, \"note\": \"過關\"}], \"benchmark_avg\": 6.56, \"saw\": \"兩位都沒提示就說出：T 是一件 T 恤，裡面有一件同款小 T 恤\", \"weak\": \"大 T 恤單獨看是通用圖形；第二眼比較多人想到小孩長大，不是檔案太小\"}"
+}

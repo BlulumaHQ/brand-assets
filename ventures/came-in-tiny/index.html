@@ -1,0 +1,216 @@
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Schibsted+Grotesk:wght@400;500;700&display=swap');
+:root{--y:#FFE94A;--n:#1B1F5E;--l:#DCE9F2;--in:clamp(76px,7.2vw,108px);--h:"Dela Gothic One","Arial Black",Impact,sans-serif;--g:#A9C9E0}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-synthesis-weight:none;background:var(--l);color:var(--n);font:400 19px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:hidden}
+h1,h2,h3,p{margin:0;text-wrap:pretty}h1,h2{font-family:var(--h);font-weight:900;font-synthesis:none;line-height:1.04;text-wrap:balance}
+h2{font-size:clamp(36px,4.8vw,68px)}h3{font-size:23px;line-height:1.25;font-weight:700}
+img,svg{display:block;max-width:100%;height:auto}a{color:inherit}
+:focus-visible{outline:4px solid var(--n);outline-offset:3px}
+.bar{background:var(--n);color:#fff;text-align:center;font-size:16px;padding:8px 16px;position:relative;z-index:3}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:6px 26px;border:3px solid var(--n);border-radius:14px;background:var(--y);color:var(--n);font:900 19px/1.15 var(--h);text-decoration:none;cursor:pointer;box-shadow:0 0 0 5px #fff,0 3px 8px 5px #1b1f5e33}
+.btn:hover{background:#FFF08A}
+.liner{background:linear-gradient(var(--g) 2px,transparent 2px) 0 -1px/var(--in) var(--in),linear-gradient(90deg,var(--g) 2px,transparent 2px) -1px 0/var(--in) var(--in),url(/a/came-in-tiny/liner.webp) 0 0/100% 100%,var(--l)}
+.q{paint-order:stroke;-webkit-text-stroke:14px #DFEAF3}.p{background:var(--l);box-shadow:0 0 0 8px var(--l)}
+
+/* first screen: one square is one inch, and the leaf is measured against it */
+.hero{position:relative;min-height:calc(var(--in)*8.4)}
+.say{position:absolute;left:var(--in);top:calc(var(--in)*.55);width:calc(var(--in)*6.1);z-index:2}
+.say .lg{width:calc(var(--in)*2);margin-left:-5px}
+h1{margin-top:calc(var(--in)*.45);font-size:calc(var(--in)*1.02);line-height:.98;letter-spacing:-.01em}
+h1 i{font-style:normal;font-size:.2em;letter-spacing:0;margin-left:.3em}
+.say p{font-size:21px;margin:26px 0 30px;max-width:25em}
+.pad{position:absolute;left:calc(var(--in)*8);top:calc(var(--in)*6);width:calc(var(--in)*5);height:0}
+.leaf,.want{position:absolute;left:0;bottom:0;width:calc(var(--in)*var(--s));transform-origin:0 100%}
+.leaf{filter:drop-shadow(1px 1px 0 #fff) drop-shadow(-1px 0 0 #fff) drop-shadow(0 4px 5px #1b1f5e55);user-select:none;-webkit-user-drag:none;max-width:none}
+.want{--s:4;overflow:visible;max-width:none}
+.grab{position:absolute;left:calc(var(--in)*var(--s));bottom:calc(var(--in)*var(--s)*1.1412);width:52px;height:52px;margin:0 0 -14px -14px;touch-action:none;cursor:nesw-resize;display:grid;place-items:center}
+.grab:before{content:"";width:26px;height:26px;border-radius:50%;background:var(--n);border:4px solid #fff;box-shadow:0 2px 5px #1b1f5e77}
+.grab:hover:before{width:32px;height:32px}
+.ctl{position:absolute;left:calc(var(--in)*8);top:calc(var(--in)*6 + 14px);width:calc(var(--in)*5);background:#fff;border-radius:18px;padding:14px 20px 16px;box-shadow:0 1px 2px #1b1f5e44,0 5px 14px #1b1f5e26}
+.ctl .v{font:900 25px/1.15 var(--h);min-height:30px}
+.ctl .r{display:flex;gap:12px;align-items:end;margin-top:8px}.ctl label{font-size:16px;font-weight:500}
+.ctl .r label{flex:1}.ctl input[type=number]{display:block;width:100%;height:48px;border:2px solid var(--n);border-radius:9px;padding:0 10px;font:700 20px "Schibsted Grotesk",sans-serif;color:var(--n);background:#fff}
+input[type=range]{display:block;width:100%;height:44px;margin:2px 0 0;accent-color:var(--n);cursor:pointer}
+
+/* 1: four stickers, one corner lifted each */
+.trouble{background:linear-gradient(#1b1f5ecc,#1b1f5ecc),#1B1F5E url(/a/came-in-tiny/mat.webp) 50%/cover;color:#fff;padding:120px 0 130px}
+.w{max-width:1240px;margin:0 auto;padding:0 28px}
+.trouble h2{max-width:11em;color:var(--y);text-shadow:0 0 24px #1B1F5E}
+.four{list-style:none;margin:64px 0 0;padding:0;display:grid;grid-template-columns:repeat(12,1fr);gap:50px 34px}
+.four li:nth-child(1){grid-column:1/8;grid-row:1/4}.four li:nth-child(2){grid-column:8/13}.four li:nth-child(3){grid-column:8/13;display:grid;grid-template-columns:190px 1fr;gap:22px;align-items:center}.four li:nth-child(4){grid-column:8/13;display:grid;grid-template-columns:84px 1fr;gap:22px;align-items:center}
+.st{position:relative;filter:drop-shadow(0 3px 3px #0007) drop-shadow(0 10px 16px #0005)}
+.st:before{content:"";position:absolute;inset:0;background:var(--y) url(/a/came-in-tiny/vinyl.webp) 0 0/130% 160%;border-radius:calc(var(--c)*.42);clip-path:polygon(0 0,100% 0,100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,0 100%)}
+.st:after{content:"";position:absolute;right:0;bottom:0;width:var(--c);height:var(--c);background:linear-gradient(135deg,#fff 5%,#E9E7DC 32%,#B9B5A2 50%,transparent 50.5%);border-radius:calc(var(--c)*.22) 0 0 0;transition:width .25s,height .25s}
+.st>*{position:relative}
+.four li:nth-child(1) .st{--c:128px;aspect-ratio:1.5;display:grid;place-items:center;margin-bottom:26px}
+.four li:nth-child(2) .st{--c:74px;aspect-ratio:2.1;display:grid;place-items:center;margin-bottom:20px}
+.four li:nth-child(3) .st{--c:44px;aspect-ratio:1;display:grid;place-items:center}
+.four li:nth-child(4) .st{--c:22px;aspect-ratio:1}
+.type{font:700 clamp(54px,8.4vw,124px)/1 Georgia,"Times New Roman",serif;color:var(--n);border-right:5px solid var(--n);padding-right:10px}
+.four h3{color:var(--y)}.four p{margin-top:4px;color:#fff;max-width:32em}.four li:nth-child(1) p{font-size:21px}
+.trouble .also{margin-top:54px;max-width:44em}
+
+/* 2: the same leaf twice, on the inch grid */
+.two{padding:0;position:relative}
+.two .w{max-width:none;padding:var(--in);display:grid;grid-template-columns:calc(var(--in)*5) minmax(0,1fr);gap:var(--in)}
+.pair{position:sticky;top:0;height:calc(var(--in)*6)}
+.pair img,.pair svg{position:absolute;left:0;bottom:calc(var(--in));max-width:none}
+.pair svg{width:calc(var(--in)*4)}.pair img{width:calc(var(--in)*3);filter:drop-shadow(1px 1px 0 #fff) drop-shadow(0 3px 4px #1b1f5e66)}
+.pair b{position:absolute;font:900 30px/1 var(--h);bottom:calc(var(--in)*.52)}.pair b span{display:block;font:500 17px/1.3 "Schibsted Grotesk",sans-serif;margin-top:4px}
+.pair .a{left:4px}.pair .z{left:calc(var(--in)*3 + 6px);white-space:nowrap}
+.txt p{margin-top:22px;max-width:33em}.txt h2+p{font-size:22px}
+.shot{position:relative;background:#fff;border-radius:10px;box-shadow:0 1px 2px #1b1f5e55,0 8px 22px #1b1f5e2e;padding:22px;margin-top:40px;max-width:500px}
+small{font-size:16px;display:block;margin-top:22px}small .p{display:inline-block}
+
+.van{position:relative;color:var(--y);background:var(--n)}.van img{width:100%;min-height:520px;object-fit:cover;object-position:72% 50%}
+.van div{position:absolute;left:var(--in);top:36%;max-width:43%}.van p{font-size:21px;font-weight:500;margin-top:16px;text-shadow:0 1px 8px #0a0c30}
+
+/* 3: the sticker that will not come off */
+.stay{background:var(--y);padding:110px 0}
+.stay .w{display:grid;grid-template-columns:1fr 1.05fr;gap:70px;align-items:center}
+.stay p{margin-top:22px;max-width:32em;font-size:21px}
+.stuck{position:relative;display:block;width:100%;aspect-ratio:1.35;border:0;padding:0;background:none;color:var(--y);cursor:grab;font:900 clamp(30px,4vw,56px)/1.05 var(--h);filter:drop-shadow(0 3px 4px #1b1f5e55);--c:46px;touch-action:manipulation}
+.stuck:before{content:"";position:absolute;inset:0;background:var(--n);border-radius:40px;clip-path:polygon(0 0,100% 0,100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,0 100%);transition:clip-path .22s}
+.stuck:after{content:"";position:absolute;right:0;bottom:0;width:var(--c);height:var(--c);background:linear-gradient(135deg,#fff 5%,#E9E7DC 34%,#A9A693 50%,transparent 50.5%);border-radius:14px 0 0 0;transition:width .22s,height .22s}
+.stuck.up{--c:170px;cursor:grabbing}.stuck span{position:relative;display:block;text-align:left;padding:0 70px 40px 44px}
+.stuck em{font:500 19px/1.4 "Schibsted Grotesk",sans-serif;display:block;margin-top:16px;color:#fff}
+
+/* the back of the packet */
+.pack{padding:calc(var(--in)*1) 0}
+.pack .w{display:grid;grid-template-columns:1.25fr 1fr;gap:0;max-width:1240px}
+.card{background:#fff;padding:54px 52px 60px;border-radius:26px 0 0 26px;box-shadow:0 8px 24px #1b1f5e26}
+.card h2,.form h2{font-size:clamp(30px,3.2vw,44px)}
+details{border-top:2px solid var(--n)}details:last-of-type{border-bottom:2px solid var(--n)}.card h2{margin-bottom:28px}
+summary{min-height:56px;padding:14px 40px 14px 0;font-weight:700;font-size:20px;line-height:1.3;cursor:pointer;list-style:none;position:relative}summary::-webkit-details-marker{display:none}
+summary:after{content:"+";position:absolute;right:6px;top:8px;font:900 28px/1.2 var(--h)}details[open] summary:after{content:"\2212"}
+details p{padding:0 30px 20px 0}
+.form{background:var(--n);color:#fff;padding:54px 46px 60px;border-radius:0 26px 26px 0;position:relative}
+.form h2{color:var(--y);margin-bottom:22px}.form label{display:block;margin-top:18px;font-weight:500}
+.form input[type=email],.form textarea{display:block;width:100%;min-height:52px;margin-top:6px;border:0;border-radius:10px;padding:12px 14px;font:inherit;color:var(--n);background:#fff}.form textarea{min-height:110px}
+.form .ck{display:flex;gap:12px;font-size:16px;line-height:1.45;font-weight:400}.form .ck input{width:24px;height:24px;flex:none;accent-color:var(--y)}
+.form .btn{margin-top:28px;box-shadow:none;border-color:var(--y)}.form :focus-visible{outline-color:var(--y)}
+.hp{position:absolute;left:-9999px;width:1px;height:1px}
+footer{background:#263B5C}footer img{width:100%;}
+footer div{background:var(--n);color:#fff;padding:26px 28px 34px;font-size:17px}footer p{max-width:1184px;margin:0 auto 6px}
+
+@media(max-width:1000px){
+ :root{--in:calc((100vw - 44px)/5.05)}
+ .hero{min-height:0;background:url(/a/came-in-tiny/liner.webp)}
+ .say{position:static;width:auto;padding:24px 22px 34px}.say .lg{width:138px}
+ h1{margin-top:30px;font-size:min(15.2vw,120px)}h1 i{font-size:20px}
+ .say p{margin:20px 0 26px;font-size:19px}
+ .stage{padding:0 22px calc(28px);background:linear-gradient(var(--g) 2px,transparent 2px) 0 -1px/var(--in) var(--in),linear-gradient(90deg,var(--g) 2px,transparent 2px) 21px 0/var(--in) var(--in)}
+ .pad{position:relative;left:0;top:0;height:calc(var(--in)*6)}
+ .ctl{position:static;width:auto;margin-top:14px}
+ .trouble{padding:80px 0 90px}.four{display:block;margin-top:40px}.four li{margin-bottom:46px}.four li:nth-child(1) .st{--c:78px}.four li:nth-child(2) .st{--c:54px}
+ .two .w{display:block;padding:70px 22px;}.two{background:url(/a/came-in-tiny/liner.webp)}
+ .pair{position:relative;margin:0 -22px 0;padding:0;height:calc(var(--in)*7);background:linear-gradient(var(--g) 2px,transparent 2px) 0 -1px/var(--in) var(--in),linear-gradient(90deg,var(--g) 2px,transparent 2px) 21px 0/var(--in) var(--in)}
+ .pair img,.pair svg{left:22px}.pair .a{left:26px}.pair .z{left:calc(var(--in)*3 + 28px)}.pair b{font-size:26px}
+ .txt{margin-top:44px}
+ .van img{min-height:0;height:auto}.van div{position:static;max-width:none;padding:26px 22px 40px}
+ .stay{padding:80px 0}.stay .w,.pack .w{grid-template-columns:minmax(0,1fr);gap:44px}
+ .pack{padding:70px 0}.pack .w{gap:0;padding:0 14px}.card{border-radius:24px 24px 0 0;padding:40px 24px}.form{border-radius:0 0 24px 24px;padding:40px 24px 46px}
+ .stuck span{padding:0 50px 30px 28px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+
+<p class="bar">Early test. Free to use while we test.</p>
+<header class="hero liner">
+ <div class="say">
+  <div class="lg" role="img" aria-label="Came in Tiny"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-13.2 -90.85 458.76 214.85" aria-hidden="true"><path fill="#1B1F5E" fill-rule="evenodd" d="M285.08 0.15Q284 26.23 284 56Q284 85.93 285.08 112H229.86L192.52 27.77L195.3 112H155.65Q156.89 82.07 156.89 56Q156.89 30.08 155.65 0.15H212.42L249.91 86.7L247.29 0.15ZM0 5.38C0 2.41 2.41 0 5.38 0H36.08C36.08 9.52 44.03 17.23 53.85 17.23C63.66 17.23 71.62 9.52 71.62 0H102.31C105.28 0 107.69 2.41 107.69 5.38V33.38C107.69 36.36 105.28 38.77 102.31 38.77H87.77C85.69 38.77 84 40.46 84 42.54V106.62C84 109.59 81.59 112 78.62 112H29.08C26.1 112 23.69 109.59 23.69 106.62V42.54C23.69 40.46 22 38.77 19.92 38.77H5.38C2.41 38.77 0 36.36 0 33.38ZM433.56 0 430.62 4.47Q414.12 30.08 402.32 49.75Q390.51 69.42 382.65 85.93V112H342.38V83.31Q336.67 71.74 328.96 59.47Q321.25 47.21 307.05 25.76Q295.95 9.41 290.08 0H333.28Q337.91 9.41 348.4 27.92Q358.89 46.74 362.75 54.46Q368.15 43.2 377.25 26.84Q387.89 7.71 391.59 0ZM235.81 -77.05 242.48 -15H220.34L218.97 -59.27L210.43 -15H188.03L179.32 -58.93L178.03 -15H155.9L162.56 -77.05H191.62L199.06 -36.62L205.55 -77.05ZM112.69 0H149.65V112H112.69ZM433.56 -76.97Q432.96 -62.52 432.96 -46.03Q432.96 -29.44 433.56 -15H402.96L382.27 -61.67L383.81 -15H361.85Q362.53 -31.58 362.53 -46.03Q362.53 -60.39 361.85 -76.97H393.3L414.07 -29.02L412.62 -76.97ZM266.92 -30.64Q299.4 -30.81 314.02 -31.58Q313.42 -28.08 313.29 -24.36Q313.16 -20.64 313.16 -15H246.75Q247.44 -31.58 247.44 -46.03Q247.44 -60.47 246.75 -77.05H313.16V-61.58H266.92V-53.38Q271.03 -53.29 279.06 -53.29Q292.65 -53.29 307.18 -53.8V-39.1Q292.65 -39.62 279.06 -39.62Q271.03 -39.62 266.92 -39.53ZM131.19 -15Q129.57 -19.87 126.84 -27.22H99.57L95.3 -15H73.84L97.78 -77.05H129.23L153.33 -15ZM-1.2 -45.77Q-1.2 -61.07 7.95 -69.96Q17.09 -78.85 36.41 -78.85Q63.42 -78.85 72.56 -60.3Q64.87 -57.65 54.53 -52.35Q52.05 -57.14 46.71 -59.45Q41.36 -61.75 35.81 -61.75Q27.6 -61.75 23.59 -57.44Q19.57 -53.12 19.57 -46.8Q19.57 -39.96 23.89 -35.64Q28.2 -31.32 37.09 -31.32Q44.19 -31.32 48.37 -33.68Q52.56 -36.03 54.53 -41.15Q61.54 -37.39 72.48 -32.69Q68.2 -22.35 58.2 -18.25Q48.2 -14.15 36.41 -14.15Q17.09 -14.15 7.95 -22.35Q-1.2 -30.56 -1.2 -45.77ZM337.09 -77.05H357.57V-15H337.09ZM121.96 -40.56Q118.72 -49.53 115.3 -58.5L113.25 -64.06Q110.25 -56.28 104.44 -40.56Z"/><path fill="#FFE94A" fill-rule="evenodd" d="M35.54 50.29C35.54 49.28 36.36 48.46 37.37 48.46H47.8C47.8 51.7 50.51 54.32 53.85 54.32C57.18 54.32 59.89 51.7 59.89 48.46H70.32C71.33 48.46 72.15 49.28 72.15 50.29V59.81C72.15 60.82 71.33 61.64 70.32 61.64H65.38C64.67 61.64 64.1 62.22 64.1 62.92V84.71C64.1 85.72 63.28 86.54 62.27 86.54H45.42C44.41 86.54 43.59 85.72 43.59 84.71V62.92C43.59 62.22 43.02 61.64 42.31 61.64H37.37C36.36 61.64 35.54 60.82 35.54 59.81Z"/></svg></div>
+  <h1>Your file<br>came in <i>tiny.</i></h1>
+  <p>Open the SVG here first. See how many inches it really is, type the size you wanted, and download it that big.</p>
+  <a class="btn" href="/came-in-tiny/app">Check my SVG</a>
+ </div>
+ <div class="stage">
+  <div class="pad" id="pad" style="--s:.4">
+   <svg class="want" viewBox="46 34 187.3 214" aria-hidden="true"><path d="M48 200C40 110 110 40 232 34C244 150 176 226 86 214L60 248L46 236L70 204Z" fill="none" stroke="#1B1F5E" stroke-width="1.1"/></svg>
+   <img class="leaf" src="/a/came-in-tiny/leaf.webp" width="800" height="913" alt="A yellow vinyl leaf sticker on inch-ruled backing paper" draggable="false">
+   <span class="grab" id="grab" aria-hidden="true"></span>
+  </div>
+  <div class="ctl">
+   <p class="v" id="say" role="status">Too small.</p>
+   <label for="sz">Drag the dot, or slide. One square is one inch.</label>
+   <input type="range" id="sz" min="0.1" max="5" step="0.1" value="0.4" aria-valuetext="0.4 inches wide">
+   <div class="r"><label>Inches wide<input type="number" id="vi" min="0.1" max="5" step="0.1" value="0.4" inputmode="decimal"></label><label>cm wide<input type="number" id="vc" min="0.25" max="12.7" step="0.01" value="1.02" inputmode="decimal"></label></div>
+  </div>
+ </div>
+</header>
+
+<section class="trouble"><div class="w">
+ <h2>It lifts the corner before you do</h2>
+ <ul class="four">
+  <li><div class="st"><span class="type" aria-hidden="true">Hello</span></div><h3>Type that is still type</h3><p>The font may not travel with the file. Turn it into outlines or paths in your design program.</p></li>
+  <li><div class="st"><svg width="118" viewBox="0 0 12 9" aria-hidden="true" shape-rendering="crispEdges"><path fill="#1B1F5E" d="M7 0h4v1H7zM5 1h7v1H5zM3 2h9v2H3zM2 4h9v2H2zM2 6h7v1H2zM1 7h2v1H1zM0 8h2v1H0z"/></svg></div><h3>A picture hiding in the file</h3><p>It is pixels, and a blade cannot follow pixels as a line. Trace it first.</p></li>
+  <li><div class="st"><svg width="96" viewBox="40 28 200 226" aria-hidden="true"><path d="M48 200C40 110 110 40 232 34C244 150 176 226 86 214L60 248L46 236L70 204Z" fill="none" stroke="#1B1F5E" stroke-width="5"/></svg></div><div><h3>Only a line</h3><p>A stroke with no fill may not cut as a solid shape.</p></div></li>
+  <li><div class="st"></div><div><h3>Something invisible</h3><p>Hidden items get counted too.</p></div></li>
+ </ul>
+ <p class="also">Clipping paths, masks, gradients and filters are on the list as well. These are reminders. The download does not fix them for you.</p>
+</div></section>
+
+<section class="two liner"><div class="w">
+ <div class="pair" role="img" aria-label="The same leaf at two sizes on an inch grid: 3 inches wide in yellow, on top of 4 inches wide in navy"><svg viewBox="46 34 187.3 214"><path d="M48 200C40 110 110 40 232 34C244 150 176 226 86 214L60 248L46 236L70 204Z" fill="#1B1F5E"/></svg><img src="/a/came-in-tiny/leaf.webp" alt="" loading="lazy"><b class="a p">3 in<span>read at 96</span></b><b class="z p">4 in<span>read at 72</span></b></div>
+ <div class="txt">
+  <h2 class="q">Same leaf.<br>Same file.</h2>
+  <p class="p">This one is drawn 288 wide, and the file never says 288 of what. Some programs read it at 72 per inch, some at 96.</p>
+  <p class="p">There are other free tools that resize an SVG in your browser. This one starts a step earlier: it shows both answers side by side, then lets you size the whole page or only the artwork, and lists what may trip up the cut.</p>
+  <div class="shot"><img src="/a/came-in-tiny/app-size.webp" width="995" height="1212" loading="lazy" alt="The app showing its sample leaf: at 96 per inch, 3 in wide by 3 in tall. At 72 per inch, 4 in wide by 4 in tall."></div>
+  <small><span class="p">The app itself, with its built-in sample. The 3 and 4 in there include the blank page around the leaf.</span></small>
+ </div>
+</div></section>
+
+<section class="van"><img src="/a/came-in-tiny/van.webp" width="1700" height="956" loading="lazy" alt="A woman bends down to look at a tiny yellow leaf sticker on the side of a big navy van"><div><h2>It was meant to fill the van</h2><p>Type a width or a height from 0.1 to 120 inches, or use cm. The proportions stay as they are.</p></div></section>
+
+<section class="stay"><div class="w">
+ <button class="stuck" id="stuck" type="button"><span><b id="stk" style="font-weight:900">Try to peel this off</b><em id="stm" role="status">Press the sticker.</em></span></button>
+ <div><h2>Your file does not leave your computer</h2><p>The app opens it, measures it and writes the new one inside your browser. Nothing is uploaded. The recent list keeps a name, a size and a date, never the drawing.</p><p><a class="btn" href="/came-in-tiny/app">Open the app</a></p></div>
+</div></section>
+
+<section class="pack liner"><div class="w">
+ <div class="card"><h2>Read before sticking</h2>
+  <details open><summary>Does this belong to Cricut or Silhouette?</summary><p>No. Came in Tiny has no connection with Cricut, Silhouette or any other maker of cutting machines or software.</p></details>
+  <details><summary>Did you test it in their software?</summary><p>No, not yet. We have not imported the downloads into Cricut Design Space, Silhouette Studio, Illustrator or Inkscape. We checked them in the Chromium browser. Look at the size in your own program before you cut.</p></details>
+  <details><summary>My program ignores inches. Now what?</summary><p>There are two extra downloads with plain numbers, one for programs that read 72 per inch and one for 96. Try one, look at the size, and use the other if it is off.</p></details>
+  <details><summary>Will it change my drawing?</summary><p>It changes the size. It also takes out scripts, outside links and a few other things that do not belong in a cut file, and shows you what it removed.</p></details>
+  <details><summary>How exact is the artwork size?</summary><p>When you size only the artwork, its edges are measured to within about 0.1% of the longer side. A few kinds of file cannot be measured that way, and the app says so.</p></details>
+  <details><summary>How big a file can I open?</summary><p>Up to 5 MB, SVG only. We have not tested Safari, Firefox or a real phone yet.</p></details>
+ </div>
+ <form class="form" data-signup data-ok="Thanks. We read every note."><h2>What came in the wrong size?</h2>
+  <label>Email<input type="email" name="email" required autocomplete="email" maxlength="120"></label>
+  <label>What was it, and how far off? (optional)<textarea name="note" maxlength="2000"></textarea></label>
+  <label class="ck"><input type="checkbox" name="consent" value="1" required><span>I agree to receive email updates about this project from Bluluma Design. I can unsubscribe at any time.</span></label>
+  <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <button type="submit" class="btn">Send it</button>
+ </form>
+</div></section>
+
+<footer><img src="/a/came-in-tiny/footer.webp" width="2000" height="900" loading="lazy" alt="A leftover sheet of yellow vinyl with the Came in Tiny logo cut out of it"><div><p>Came in Tiny is an early test by Bluluma Design. It is not connected with Cricut, Silhouette or any other cutting machine or software maker.</p><p>Photos are AI-generated mock-ups.</p></div></footer>
+<script>
+(function(){
+ var $=function(i){return document.getElementById(i)},pad=$('pad'),sz=$('sz'),vi=$('vi'),vc=$('vc'),say=$('say'),WANT=4;
+ function r(n,d){var k=Math.pow(10,d);return Math.round(n*k)/k}
+ function clamp(n){return Math.min(5,Math.max(.1,n))}
+ /* one source of truth: width in inches */
+ function set(w,from){
+  w=clamp(w);pad.style.setProperty('--s',w);
+  if(from!==sz)sz.value=w;if(from!==vi)vi.value=r(w,2);if(from!==vc)vc.value=r(w*2.54,2);
+  sz.setAttribute('aria-valuetext',r(w,2)+' inches wide, '+r(w*2.54,2)+' cm');
+  var t=Math.abs(w-WANT)<.051?'Just right.':w<1?'Way too small.':w<WANT?'Too small.':'Too big.';
+  if(say.textContent!==t)say.textContent=t;
+ }
+ sz.addEventListener('input',function(){set(+sz.value,sz)});
+ vi.addEventListener('input',function(){var v=parseFloat(vi.value);if(v>=.1&&v<=5)set(v,vi)});
+ vc.addEventListener('input',function(){var v=parseFloat(vc.value);if(v>=.25&&v<=12.7)set(v/2.54,vc)});
+ [vi,vc].forEach(function(e){e.addEventListener('change',function(){var v=parseFloat(e.value);if(isNaN(v))v=+sz.value*(e===vc?2.54:1);set(e===vc?v/2.54:v)})});
+ var g=$('grab'),off=null;
+ g.addEventListener('pointerdown',function(e){e.preventDefault();g.setPointerCapture(e.pointerId);var b=pad.getBoundingClientRect();off=e.clientX-b.left-b.width/5*parseFloat(pad.style.getPropertyValue('--s'))});
+ g.addEventListener('pointermove',function(e){if(off===null)return;var b=pad.getBoundingClientRect();set(r((e.clientX-b.left-off)/(b.width/5),1))});
+ ['pointerup','pointercancel'].forEach(function(n){g.addEventListener(n,function(){off=null})});
+ set(.4);
+ var k=$('stuck'),n=0,L=['Nope.','Still nope.','It lives here.'],T;
+ k.addEventListener('click',function(){k.classList.add('up');clearTimeout(T);T=setTimeout(function(){k.classList.remove('up');$('stk').textContent=L[n++%3];$('stm').textContent='It stays put. So does your file.'},420)});
+})();
+</script>

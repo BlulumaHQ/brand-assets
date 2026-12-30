@@ -1,38 +1,40 @@
 <style>
-.cit{--a:#0b5c8c;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1b1f23;background:#fff;max-width:760px;margin:0 auto;padding:16px;box-sizing:border-box;overflow-wrap:anywhere}
-.cit *{box-sizing:border-box;min-width:0}
+@import url('https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Schibsted+Grotesk:wght@400;500;700&display=swap');
+body{background:#DCE9F2}
+.cit{--a:#1B1F5E;font:16px/1.5 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1B1F5E;background:#fff;max-width:760px;margin:0 auto;padding:16px;box-sizing:border-box;overflow-wrap:anywhere}
+.cit{accent-color:#1B1F5E}.cit *{box-sizing:border-box;min-width:0}
 .cit [hidden]{display:none!important}
-.cit h1{font-size:30px;margin:4px 0}.cit h2{font-size:20px;margin:28px 0 8px}.cit h3{font-size:17px;margin:16px 0 4px}
+.cit h1{font-size:30px;margin:14px 0 10px}.cit h1 img{display:block;width:220px;height:auto;margin-left:-5px}.cit .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.cit h2,.cit .big{font-family:"Dela Gothic One","Arial Black",Impact,sans-serif;font-weight:900!important;font-synthesis:none;line-height:1.25}.cit h2{font-size:20px;margin:28px 0 8px}.cit h3{font-size:17px;margin:16px 0 4px}
 .cit p{margin:6px 0}.cit ul{padding-left:20px;margin:6px 0}
-.cit .early{font-size:14px;color:#44505a;border-bottom:1px solid #d6dbe0;padding-bottom:8px}
-.cit button,.cit input,.cit select,.cit textarea{font:inherit;color:inherit;min-height:44px;border:1px solid #6b7680;border-radius:6px;background:#fff;padding:8px 12px;max-width:100%}
-.cit button{cursor:pointer}.cit button.main{background:var(--a);border-color:var(--a);color:#fff}
-.cit button:disabled{cursor:not-allowed;background:#eef0f2;color:#4d5760;border-color:#c5cbd1}
+.cit .early{font-size:14px;color:#474B7D;border-bottom:1px solid #C5D8E5;padding-bottom:8px}
+.cit button,.cit input,.cit select,.cit textarea{font:inherit;color:inherit;min-height:44px;border:1px solid #5C6194;border-radius:6px;background:#fff;padding:8px 12px;max-width:100%}
+.cit button{cursor:pointer}.cit button.main{background:#FFE94A;border:2px solid var(--a);color:var(--a);font-weight:700}
+.cit button:disabled{cursor:not-allowed;background:#E7EDF2;color:#4B4F7C;border-color:#B4CBDC}
 .cit textarea{width:100%;min-height:110px;font:13px/1.4 ui-monospace,Menlo,monospace}
 .cit input[type=checkbox],.cit input[type=radio]{min-height:0;width:20px;height:20px;padding:0;flex:none}
-.cit :focus-visible{outline:3px solid #c25700;outline-offset:2px}
-.cit .drop{border:2px dashed #6b7680;border-radius:8px;padding:16px;margin:10px 0}
-.cit .drop.over{border-color:var(--a);background:#eef6fb}
+.cit :focus-visible{outline:3px solid #1B1F5E;outline-offset:2px}
+.cit .drop{border:2px dashed #5C6194;border-radius:8px;padding:16px;margin:10px 0}
+.cit .drop.over{border-color:var(--a);background:#FFF8C9}
 .cit .drop input{width:100%}
 .cit .row{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin:8px 0}
 .cit label.f{display:flex;flex-direction:column;font-size:14px;gap:2px}
 .cit label.c{display:flex;gap:8px;align-items:center;min-height:44px}
 .cit .err{color:#a1160a;font-weight:600}
 .cit span.note{display:block;font-weight:400}
-.cit .note{background:#fff6e0;border-left:4px solid #b26b00;padding:8px 12px;margin:8px 0}
-.cit .big{font-size:22px;font-weight:700;margin:4px 0}
-.cit .prev{border:1px solid #c5cbd1;border-radius:8px;padding:8px;text-align:center;background:repeating-conic-gradient(#eceef0 0 25%,#fff 0 50%) 0 0/20px 20px}
+.cit .note{background:#FFF8C9;border-left:4px solid #1B1F5E;padding:8px 12px;margin:8px 0}
+.cit .big{font-size:clamp(16px,4.2vw,22px);font-weight:700;margin:4px 0}
+.cit .prev{border:1px solid #B4CBDC;border-radius:8px;padding:8px;text-align:center;background:#DCE9F2}
 .cit .prev img{max-width:100%;max-height:320px;width:auto;height:auto}
-.cit ul.list{list-style:none;padding:0}.cit ul.list>li{border-top:1px solid #d6dbe0;padding:8px 0}
-.cit .tag{font-size:12px;border:1px solid #6b7680;border-radius:4px;padding:0 5px;margin-left:6px}
+.cit ul.list{list-style:none;padding:0}.cit ul.list>li{border-top:1px solid #C5D8E5;padding:8px 0}
+.cit .tag{font-size:12px;border:1px solid #5C6194;border-radius:4px;padding:0 5px;margin-left:6px}
 .cit .pname{width:200px}.cit .num{width:110px}
 .cit .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
-.cit .small{font-size:14px;color:#44505a}
+.cit .small{font-size:14px;color:#474B7D}
 .cit form .row input[type=email],.cit form .row input[type=text]{width:260px}
 </style>
 <div class="cit">
 <p class="early">Early test. Free to use while we test.</p>
-<h1>Came in Tiny</h1>
+<h1><span class="vh">Came in Tiny</span><img alt="" width="220" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0xMy4yIC05MC44NSA0NTguNzYgMjE0Ljg1IiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IkNhbWUgaW4gVGlueSI+PHRpdGxlPkNhbWUgaW4gVGlueTwvdGl0bGU+PHBhdGggZmlsbD0iIzFCMUY1RSIgZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNMjg1LjA4IDAuMTVRMjg0IDI2LjIzIDI4NCA1NlEyODQgODUuOTMgMjg1LjA4IDExMkgyMjkuODZMMTkyLjUyIDI3Ljc3TDE5NS4zIDExMkgxNTUuNjVRMTU2Ljg5IDgyLjA3IDE1Ni44OSA1NlExNTYuODkgMzAuMDggMTU1LjY1IDAuMTVIMjEyLjQyTDI0OS45MSA4Ni43TDI0Ny4yOSAwLjE1Wk0wIDUuMzhDMCAyLjQxIDIuNDEgMCA1LjM4IDBIMzYuMDhDMzYuMDggOS41MiA0NC4wMyAxNy4yMyA1My44NSAxNy4yM0M2My42NiAxNy4yMyA3MS42MiA5LjUyIDcxLjYyIDBIMTAyLjMxQzEwNS4yOCAwIDEwNy42OSAyLjQxIDEwNy42OSA1LjM4VjMzLjM4QzEwNy42OSAzNi4zNiAxMDUuMjggMzguNzcgMTAyLjMxIDM4Ljc3SDg3Ljc3Qzg1LjY5IDM4Ljc3IDg0IDQwLjQ2IDg0IDQyLjU0VjEwNi42MkM4NCAxMDkuNTkgODEuNTkgMTEyIDc4LjYyIDExMkgyOS4wOEMyNi4xIDExMiAyMy42OSAxMDkuNTkgMjMuNjkgMTA2LjYyVjQyLjU0QzIzLjY5IDQwLjQ2IDIyIDM4Ljc3IDE5LjkyIDM4Ljc3SDUuMzhDMi40MSAzOC43NyAwIDM2LjM2IDAgMzMuMzhaTTQzMy41NiAwIDQzMC42MiA0LjQ3UTQxNC4xMiAzMC4wOCA0MDIuMzIgNDkuNzVRMzkwLjUxIDY5LjQyIDM4Mi42NSA4NS45M1YxMTJIMzQyLjM4VjgzLjMxUTMzNi42NyA3MS43NCAzMjguOTYgNTkuNDdRMzIxLjI1IDQ3LjIxIDMwNy4wNSAyNS43NlEyOTUuOTUgOS40MSAyOTAuMDggMEgzMzMuMjhRMzM3LjkxIDkuNDEgMzQ4LjQgMjcuOTJRMzU4Ljg5IDQ2Ljc0IDM2Mi43NSA1NC40NlEzNjguMTUgNDMuMiAzNzcuMjUgMjYuODRRMzg3Ljg5IDcuNzEgMzkxLjU5IDBaTTIzNS44MSAtNzcuMDUgMjQyLjQ4IC0xNUgyMjAuMzRMMjE4Ljk3IC01OS4yN0wyMTAuNDMgLTE1SDE4OC4wM0wxNzkuMzIgLTU4LjkzTDE3OC4wMyAtMTVIMTU1LjlMMTYyLjU2IC03Ny4wNUgxOTEuNjJMMTk5LjA2IC0zNi42MkwyMDUuNTUgLTc3LjA1Wk0xMTIuNjkgMEgxNDkuNjVWMTEySDExMi42OVpNNDMzLjU2IC03Ni45N1E0MzIuOTYgLTYyLjUyIDQzMi45NiAtNDYuMDNRNDMyLjk2IC0yOS40NCA0MzMuNTYgLTE1SDQwMi45NkwzODIuMjcgLTYxLjY3TDM4My44MSAtMTVIMzYxLjg1UTM2Mi41MyAtMzEuNTggMzYyLjUzIC00Ni4wM1EzNjIuNTMgLTYwLjM5IDM2MS44NSAtNzYuOTdIMzkzLjNMNDE0LjA3IC0yOS4wMkw0MTIuNjIgLTc2Ljk3Wk0yNjYuOTIgLTMwLjY0UTI5OS40IC0zMC44MSAzMTQuMDIgLTMxLjU4UTMxMy40MiAtMjguMDggMzEzLjI5IC0yNC4zNlEzMTMuMTYgLTIwLjY0IDMxMy4xNiAtMTVIMjQ2Ljc1UTI0Ny40NCAtMzEuNTggMjQ3LjQ0IC00Ni4wM1EyNDcuNDQgLTYwLjQ3IDI0Ni43NSAtNzcuMDVIMzEzLjE2Vi02MS41OEgyNjYuOTJWLTUzLjM4UTI3MS4wMyAtNTMuMjkgMjc5LjA2IC01My4yOVEyOTIuNjUgLTUzLjI5IDMwNy4xOCAtNTMuOFYtMzkuMVEyOTIuNjUgLTM5LjYyIDI3OS4wNiAtMzkuNjJRMjcxLjAzIC0zOS42MiAyNjYuOTIgLTM5LjUzWk0xMzEuMTkgLTE1UTEyOS41NyAtMTkuODcgMTI2Ljg0IC0yNy4yMkg5OS41N0w5NS4zIC0xNUg3My44NEw5Ny43OCAtNzcuMDVIMTI5LjIzTDE1My4zMyAtMTVaTS0xLjIgLTQ1Ljc3US0xLjIgLTYxLjA3IDcuOTUgLTY5Ljk2UTE3LjA5IC03OC44NSAzNi40MSAtNzguODVRNjMuNDIgLTc4Ljg1IDcyLjU2IC02MC4zUTY0Ljg3IC01Ny42NSA1NC41MyAtNTIuMzVRNTIuMDUgLTU3LjE0IDQ2LjcxIC01OS40NVE0MS4zNiAtNjEuNzUgMzUuODEgLTYxLjc1UTI3LjYgLTYxLjc1IDIzLjU5IC01Ny40NFExOS41NyAtNTMuMTIgMTkuNTcgLTQ2LjhRMTkuNTcgLTM5Ljk2IDIzLjg5IC0zNS42NFEyOC4yIC0zMS4zMiAzNy4wOSAtMzEuMzJRNDQuMTkgLTMxLjMyIDQ4LjM3IC0zMy42OFE1Mi41NiAtMzYuMDMgNTQuNTMgLTQxLjE1UTYxLjU0IC0zNy4zOSA3Mi40OCAtMzIuNjlRNjguMiAtMjIuMzUgNTguMiAtMTguMjVRNDguMiAtMTQuMTUgMzYuNDEgLTE0LjE1UTE3LjA5IC0xNC4xNSA3Ljk1IC0yMi4zNVEtMS4yIC0zMC41NiAtMS4yIC00NS43N1pNMzM3LjA5IC03Ny4wNUgzNTcuNTdWLTE1SDMzNy4wOVpNMTIxLjk2IC00MC41NlExMTguNzIgLTQ5LjUzIDExNS4zIC01OC41TDExMy4yNSAtNjQuMDZRMTEwLjI1IC01Ni4yOCAxMDQuNDQgLTQwLjU2WiIvPjxwYXRoIGZpbGw9IiNGRkU5NEEiIGZpbGwtcnVsZT0iZXZlbm9kZCIgZD0iTTM1LjU0IDUwLjI5QzM1LjU0IDQ5LjI4IDM2LjM2IDQ4LjQ2IDM3LjM3IDQ4LjQ2SDQ3LjhDNDcuOCA1MS43IDUwLjUxIDU0LjMyIDUzLjg1IDU0LjMyQzU3LjE4IDU0LjMyIDU5Ljg5IDUxLjcgNTkuODkgNDguNDZINzAuMzJDNzEuMzMgNDguNDYgNzIuMTUgNDkuMjggNzIuMTUgNTAuMjlWNTkuODFDNzIuMTUgNjAuODIgNzEuMzMgNjEuNjQgNzAuMzIgNjEuNjRINjUuMzhDNjQuNjcgNjEuNjQgNjQuMSA2Mi4yMiA2NC4xIDYyLjkyVjg0LjcxQzY0LjEgODUuNzIgNjMuMjggODYuNTQgNjIuMjcgODYuNTRINDUuNDJDNDQuNDEgODYuNTQgNDMuNTkgODUuNzIgNDMuNTkgODQuNzFWNjIuOTJDNDMuNTkgNjIuMjIgNDMuMDIgNjEuNjQgNDIuMzEgNjEuNjRIMzcuMzdDMzYuMzYgNjEuNjQgMzUuNTQgNjAuODIgMzUuNTQgNTkuODFaIi8+PC9zdmc+"></h1>
 <p>Your SVG opened at the wrong size? See how many inches it is, set the size you want, and download it.</p>
 <p class="small">Your file stays in this browser. It is not uploaded. Not affiliated with Cricut, Silhouette or any other cutting machine or software maker.</p>
 

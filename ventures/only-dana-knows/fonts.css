@@ -1,0 +1,5 @@
+@font-face{font-family:"Barlow Condensed";font-weight:600;src:url(fonts/barlow-condensed-600.woff2)}
+@font-face{font-family:Manrope;font-weight:400;src:url(fonts/manrope-400.woff2)}
+@font-face{font-family:Manrope;font-weight:600;src:url(fonts/manrope-600.woff2)}
+@font-face{font-family:Manrope;font-weight:700;src:url(fonts/manrope-700.woff2)}
+*{box-sizing:border-box;margin:0}

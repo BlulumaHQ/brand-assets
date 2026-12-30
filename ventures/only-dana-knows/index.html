@@ -1,0 +1,223 @@
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=Manrope:wght@400;600;700&display=swap');
+:root{--blue:#0078A8;--ivory:#EFE9D9;--ink:#15181A;--mute:#4A493F;--cap:"Barlow Condensed","Arial Narrow",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ivory);color:var(--ink);font:400 18px/1.6 Manrope,system-ui,sans-serif}
+h1,h2,h3,p,ul,ol,figure{margin:0;padding:0}ul,ol{list-style:none}img,svg{display:block;max-width:100%}a{color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+h2{font:600 clamp(44px,5.6vw,80px)/.98 var(--cap);letter-spacing:.005em;text-wrap:balance}
+p{text-wrap:pretty}
+.w{max-width:1240px;margin:0 auto;padding:0 28px}
+.bar{background:var(--ink);color:var(--ivory);text-align:center;font-size:15px;padding:8px 16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:8px 26px;border:0;border-radius:4px;background:var(--ink);color:var(--ivory);font:700 18px/1.2 Manrope,system-ui,sans-serif;text-decoration:none;cursor:pointer;box-shadow:inset 0 1px 0 #ffffff30,0 2px 3px #15181a55}
+.btn:hover{background:#2c3134}
+.tp{display:inline-block;max-width:100%;background:linear-gradient(90deg,#dfe3df99,#dfe3df00 2px calc(100% - 2px),#dfe3df99),url(/a/only-dana-knows/img/tape.webp) var(--x,18%) 0/auto 100%;filter:drop-shadow(0 1px 1px #1e1a1266) drop-shadow(0 3px 3px #1e1a1240);color:#F1F4F1;font-family:var(--cap);font-weight:600;letter-spacing:.055em;line-height:1.02;text-transform:uppercase}
+.tp>span{display:block;filter:url(#em)}
+
+/* 1: the panel is the page */
+.panel{position:relative;overflow:hidden;background:#ddd6c4 url(/a/only-dana-knows/hero-panel.webp) top center/cover no-repeat;box-shadow:inset 0 -3px 4px #6b614b88}
+.rail{display:flex;justify-content:space-between;align-items:center;gap:20px;padding-top:74px}
+.rail svg{width:150px;height:auto;margin:-6px 0 0 -6px}
+.sws{display:flex;justify-content:center;gap:clamp(6px,7vw,120px);margin-top:-112px}
+.sw{position:relative;width:200px;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;text-align:center}
+.sw i{display:block;position:relative;width:100%;aspect-ratio:170/245}
+.sw img{position:absolute;inset:0;width:100%;height:100%}
+.sw img+img{opacity:0}.sw[aria-checked=false] img{opacity:0}.sw[aria-checked=false] img+img{opacity:1}
+.sw .tp{font-size:29px;padding:7px 16px 8px;margin-top:-26px;position:relative}
+.sw b{display:block;margin-top:9px;font-weight:700;font-size:16px;line-height:1.3}
+.sw .tp>span,.jobs .tp>span{filter:url(#es)}
+
+h1{text-align:center;margin-top:24px}
+h1 .tp{font-size:clamp(46px,5vw,74px);padding:.15em .36em .18em;margin:0 4px 6px}h1 .tp:first-child{transform:rotate(-1.2deg)}
+.say{text-align:center;max-width:46em;margin:12px auto 0;font-weight:600}
+.jobs{display:flex;flex-wrap:wrap;justify-content:center;gap:18px 14px;margin:26px -20px 0}
+.jobs li{position:relative}
+.jobs .hole{position:relative;display:inline-block;background:#f5f0e2;box-shadow:0 0 0 1px #a89f8866,inset 0 0 5px #a89f8877}
+.jobs .hole em{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:600 21px/1 var(--cap);letter-spacing:.02em;color:#59543f;white-space:nowrap}
+.jobs .tp{position:relative;z-index:1;display:block;font-size:21px;padding:9px 12px 10px;white-space:nowrap;transform-origin:0 0;transition:transform .35s cubic-bezier(.3,1.3,.5,1)}
+.jobs small{display:block;margin-top:7px;font-size:15px;line-height:1.35;text-align:center;min-height:1.35em}
+.jobs [data-n="1"] .tp{transform:rotate(-2.2deg);filter:drop-shadow(2px 8px 5px #1e1a1280)}
+.jobs [data-n="0"] small{font-weight:700}
+.jobs [data-n="0"] .tp{visibility:hidden}
+.jobs .drop .tp{visibility:visible;z-index:3;position:relative;animation:drop .95s cubic-bezier(.45,.02,.85,.5) forwards}
+@keyframes drop{0%{transform:none}28%{transform:rotate(17deg)}40%{transform:rotate(13deg)}100%{transform:translate(26px,82vh) rotate(64deg);opacity:.9}}
+.sum{text-align:center;font:600 clamp(26px,2.7vw,36px)/1.15 var(--cap);margin-top:24px;min-height:1.15em}
+.go{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px 24px;padding:20px 0 44px}
+
+/* 2: three drawers */
+.dr{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);background:#59635b;color:#fff}
+.dr>img{width:100%;height:100%;min-height:720px;max-height:920px;object-fit:cover;object-position:50% 40%}
+.dr>div{background:var(--ivory);color:var(--ink);padding:clamp(48px,7vw,110px) max(28px,calc(50vw - 612px)) clamp(48px,6vw,90px) clamp(28px,5vw,76px);align-self:stretch;display:flex;flex-direction:column;justify-content:flex-end}
+.dr p{margin-top:22px;max-width:31em}.dr blockquote{margin:34px 0 0;padding-top:22px;border-top:2px solid var(--ink);max-width:31em;font-weight:600}.dr cite{display:block;font-style:normal;font-weight:400;font-size:16px;margin-top:8px}.dr cite a{display:inline-flex;align-items:center;min-height:44px}
+
+/* 3: second wire */
+.wire{padding:110px 0 100px;background:url(/a/only-dana-knows/img/panel.webp) center/cover}
+.wire .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:40px 76px;align-items:center}
+.wire h2{grid-column:2}.wire .txt{grid-column:2}.wire .txt p+p{margin-top:16px}
+.board{grid-column:1;grid-row:1/4;position:relative}
+.board .two{display:flex;justify-content:center;gap:34px}.board .sw{width:min(178px,44%)}
+.board svg{width:100%;height:92px;margin-top:4px;overflow:visible}.board path{fill:none;stroke:#8f8872;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;transition:stroke .2s}.board path.on{stroke:var(--ink)}
+.lamps{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.lamps li{text-align:center;font:600 21px/1 var(--cap)}
+.lamps i{display:block;width:min(44px,86%);aspect-ratio:1;margin:0 auto 9px;border-radius:50%;border:5px solid #3b3f40;background:radial-gradient(circle at 36% 30%,#8d897b,#5b594f 60%,#45443c);box-shadow:0 1px 0 #fff,0 2px 3px #0006;transition:background .2s,box-shadow .2s}
+.lamps .lit i{background:radial-gradient(circle at 42% 36%,#fff,#fffdf2 45%,#f1e6c0);box-shadow:0 0 0 3px #fffbe9,0 0 26px 9px #fff9dc}
+.board>p{text-align:center;margin-top:20px;font-weight:600;min-height:3.2em}
+.recess{border-radius:5px;overflow:hidden;box-shadow:0 1px 0 #fff,0 -1px 0 #8d836d;position:relative;background:var(--ivory)}.recess:after{content:"";position:absolute;inset:0;border-radius:5px;box-shadow:inset 0 5px 8px #0007,inset 3px 0 5px #0003;pointer-events:none}
+.recess{padding:12px 14px 16px}.recess img{width:100%;height:auto}
+figcaption{font-size:15px;margin-top:10px;color:var(--mute)}
+.wire figure{grid-column:2}
+
+/* 4: two directories */
+.dirs{position:relative;background:#cfc8b6}
+.dirs>img{width:100%;height:clamp(200px,30vw,440px);object-fit:cover;object-position:50% 34%}
+.dirs .in{padding:70px 0 110px;background:url(/a/only-dana-knows/img/wallbg.webp) center/cover}
+.dirs h2{max-width:14em;margin:0 auto;text-align:center}
+.doors{display:grid;grid-template-columns:1fr 1fr;gap:34px;margin-top:54px}
+.door{padding:34px;border-radius:5px;background:#67716a url(/a/only-dana-knows/metal.webp) center/cover;box-shadow:inset 0 2px 1px #ffffff55,inset 0 -3px 3px #0006,0 4px 8px #0005}
+.card{height:100%;background:#FBF8EF;padding:20px 24px 26px;box-shadow:inset 0 0 0 1px #b9b19b,0 1px 2px #0006}
+.card h3{font:600 30px/1.1 var(--cap);padding-bottom:12px;border-bottom:3px solid var(--ink)}
+.card li{display:grid;grid-template-columns:34px 1fr;gap:10px;padding:12px 0;border-bottom:1px solid #b9b19b;line-height:1.45}.card li b{font:600 24px/1.1 var(--cap)}.card li strong{display:block;font-size:15px;font-weight:600;color:var(--mute)}
+
+/* 5: real screen on the bench */
+.real{padding:110px 0;background:url(/a/only-dana-knows/img/panel.webp) center/cover}
+.real .w{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,440px);gap:40px 90px;align-items:center}
+.real ul{margin-top:28px}.real li{padding:15px 0;border-top:1px solid #a89f88}.real li b{display:block;font:600 27px/1.15 var(--cap)}
+.real figure{transform:rotate(.8deg)}.real figure .tp{position:relative;font-size:34px;padding:9px 20px 11px;margin:-22px 0 0 -26px;transform:rotate(-1.4deg)}
+
+/* 6: FAQ is the card inside the door */
+.faq{background:#67716a url(/a/only-dana-knows/metal.webp) center/cover;padding:80px 28px}
+.faq>div{max-width:940px;margin:0 auto;background:#FBF8EF;box-shadow:0 0 0 10px #4d564f,0 0 0 11px #ffffff44,0 8px 16px 8px #0005;padding:44px clamp(20px,5vw,64px) 54px}
+.faq h2{font-size:clamp(38px,4.4vw,60px);padding-bottom:18px;border-bottom:4px solid var(--ink)}
+details{border-bottom:1px solid #aaa28b;counter-increment:q}.faq>div{counter-reset:q}
+summary{display:grid;grid-template-columns:44px 1fr;align-items:center;min-height:62px;padding:12px 0;cursor:pointer;font-weight:700;list-style:none}summary::-webkit-details-marker{display:none}summary:before{content:counter(q);font:600 30px/1 var(--cap)}summary:hover{text-decoration:underline;text-underline-offset:4px}
+details p{padding:0 0 20px 44px;max-width:38em}
+
+/* 7: the name still in the machine */
+.join{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+.join>img{width:100%;height:100%;min-height:560px;object-fit:cover;object-position:0 50%}
+.join>div{padding:clamp(48px,6vw,90px) max(28px,calc(50vw - 612px)) clamp(48px,6vw,90px) clamp(28px,5vw,72px);background:url(/a/only-dana-knows/img/panel.webp) center/cover}
+form{margin-top:26px;position:relative;max-width:480px}label{display:block;font-weight:600;margin-top:16px}
+input[type=email],textarea{display:block;width:100%;margin-top:6px;min-height:52px;padding:12px 14px;border:2px solid var(--ink);border-radius:4px;background:#fff;color:var(--ink);font:400 17px/1.4 Manrope,system-ui,sans-serif}textarea{min-height:104px;resize:vertical}
+label.ck{display:grid;grid-template-columns:26px 1fr;gap:12px;font-weight:400;font-size:16px;line-height:1.5;padding:6px 0}.ck input{width:24px;height:24px;margin:1px 0 0;accent-color:var(--ink)}
+.hp{position:absolute;left:0;top:0;width:1px;height:44px;opacity:0;overflow:hidden;clip-path:inset(50%)}form .btn{margin-top:18px}
+
+/* 8: lights off */
+footer{position:relative;background:#0c0e0f;color:#d9d4c6;font-size:16px;overflow:hidden}
+footer:before{content:"";position:absolute;inset:0;background:url(/a/only-dana-knows/hero-panel.webp) top center/cover;filter:brightness(.13) saturate(.7)}
+footer .w{position:relative;padding:84px 28px 54px;display:grid;justify-items:center;gap:54px;text-align:center}
+footer .tp{padding:12px 22px 10px;filter:brightness(.72)}
+h1 .tp+.tp,.sw:nth-child(2) .tp,.jobs li:nth-child(2n) .tp{--x:63%}.sw:nth-child(3) .tp,.jobs li:nth-child(3n) .tp{--x:88%}footer .tp svg{width:min(420px,66vw);height:auto;filter:url(#em)}
+footer p{max-width:44em}
+
+@media(max-width:900px){
+body{font-size:17px}.w{padding:0 20px}
+.panel{background:url(/a/only-dana-knows/img/panel.webp) top center/auto 1400px}.panel:before{content:"";position:absolute;left:0;top:0;width:100%;height:620px;background:url(/a/only-dana-knows/hero-panel.webp) top center/auto 640px;-webkit-mask:linear-gradient(#000 60%,transparent);mask:linear-gradient(#000 60%,transparent)}.panel .w{position:relative}
+.rail{padding-top:50px}.rail svg{width:112px}.rail .btn{min-height:48px;padding:6px 16px;font-size:16px}
+.sws{margin-top:4px;gap:0;justify-content:space-between}.sw{width:33%}.sw .tp{font-size:24px;padding:6px 11px 7px;margin-top:-12px}.sw b{font-size:15px}
+h1{margin-top:22px}h1 .tp{font-size:clamp(34px,11.9vw,64px);margin-bottom:6px}
+.jobs{gap:14px 12px;margin-left:0;margin-right:0}.jobs .tp,.jobs .hole em{font-size:20px}.jobs .tp{padding:8px 12px 9px}
+.dr,.wire .w,.doors,.real .w,.join{grid-template-columns:minmax(0,1fr)}
+.dr>img{min-height:0;height:auto;max-height:none}.dr>div,.join>div{padding:54px 20px 64px}
+.wire,.real{padding:72px 0}.wire h2,.wire .txt,.wire figure,.board{grid-column:1;grid-row:auto}.board .two{gap:18px}
+.dirs .in{padding:52px 0 72px}.door{padding:18px}.card{padding:16px 16px 20px}.doors{margin-top:36px;gap:20px}
+.real figure{order:2}.real figure .tp{font-size:26px;margin-left:-6px}
+.faq{padding:44px 20px}.faq>div{padding:28px 18px 34px}summary{grid-template-columns:34px 1fr}details p{padding-left:34px}
+.join>img{min-height:0;height:auto;aspect-ratio:1.2}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.jobs .drop .tp{animation:none;visibility:hidden}}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="em" x="-4%" y="-12%" width="108%" height="134%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1.1" result="b"/><feDiffuseLighting in="b" surfaceScale="3.2" diffuseConstant="1.13" lighting-color="#fff" result="d"><feDistantLight azimuth="240" elevation="61"/></feDiffuseLighting><feComposite in="d" in2="SourceAlpha" operator="in" result="l"/><feBlend in="l" in2="SourceGraphic" mode="multiply" result="t"/><feGaussianBlur in="SourceAlpha" stdDeviation="1" result="s0"/><feOffset in="s0" dy="1.5" result="s1"/><feFlood flood-color="#00293f" flood-opacity=".6"/><feComposite in2="s1" operator="in" result="s"/><feMerge><feMergeNode in="s"/><feMergeNode in="t"/></feMerge></filter></svg><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="es" x="-4%" y="-12%" width="108%" height="134%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation=".55" result="b"/><feDiffuseLighting in="b" surfaceScale="1.1" diffuseConstant="1.12" lighting-color="#fff" result="d"><feDistantLight azimuth="240" elevation="64"/></feDiffuseLighting><feComposite in="d" in2="SourceAlpha" operator="in" result="l"/><feBlend in="l" in2="SourceGraphic" mode="multiply" result="t"/><feGaussianBlur in="SourceAlpha" stdDeviation=".6" result="s0"/><feOffset in="s0" dy="1" result="s1"/><feFlood flood-color="#00293f" flood-opacity=".55"/><feComposite in2="s1" operator="in" result="s"/><feMerge><feMergeNode in="s"/><feMergeNode in="t"/></feMerge></filter></svg>
+<p class="bar">Early test. Free to use while we test.</p>
+<section class="panel" aria-labelledby="odk-h1"><div class="w">
+ <div class="rail"><svg role="img" aria-label="Only Dana Knows" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 386.0 298.1"><path fill="#15181A" fill-rule="evenodd" transform="translate(12.00 22.00) scale(1.0000)" d="M68.00 13.00A13.00 13.00 0 0 1 94 13.00V103.00A47.0 47.0 0 0 1 0 103.00V60.50A12.50 12.50 0 0 1 25.00 60.50V71.50A4.50 4.50 0 0 0 34.00 71.50V60.50A12.50 12.50 0 0 1 59.00 60.50V71.50A4.50 4.50 0 0 0 68.00 71.50Z M27.50 104.0A19.5 19.5 0 1 0 66.5 104.0A19.5 19.5 0 1 0 27.50 104.0Z"/><path fill="#15181A" fill-rule="nonzero" transform="translate(116.00 172.00) scale(1.0000)" d="M40.0 -80H68.0A12.0 12.0 0 0 1 80 -68.0V-12.0A12.0 12.0 0 0 1 68.0 0H40.0A40.0 40.0 0 0 1 40.0 -80Z M40.0 -56.0A16.0 16.0 0 1 0 40.0 -24.0A16.0 16.0 0 1 0 40.0 -56.0Z"/><path fill="#15181A" fill-rule="nonzero" transform="translate(205.00 172.00) scale(1.0000)" d="M12.0 -80H40.0A40.0 40.0 0 0 1 80 -40.0V-12.0A12.0 12.0 0 0 1 56 -12.0V-40.0A16.0 16.0 0 0 0 24 -40.0V-12.0A12.0 12.0 0 0 1 0 -12.0V-68.0A12.0 12.0 0 0 1 12.0 -80Z"/><path fill="#15181A" fill-rule="nonzero" transform="translate(294.00 172.00) scale(1.0000)" d="M40.0 -80H68.0A12.0 12.0 0 0 1 80 -68.0V-12.0A12.0 12.0 0 0 1 68.0 0H40.0A40.0 40.0 0 0 1 40.0 -80Z M40.0 -56.0A16.0 16.0 0 1 0 40.0 -24.0A16.0 16.0 0 1 0 40.0 -56.0Z"/><path fill="#15181A" fill-rule="nonzero" transform="translate(116.00 66.20) scale(0.4500)" d="M40.0 -80A40.0 40.0 0 1 1 40.0 0A40.0 40.0 0 1 1 40.0 -80Z M40.0 -56.0A16.0 16.0 0 1 0 40.0 -24.0A16.0 16.0 0 1 0 40.0 -56.0Z"/><path fill="#15181A" fill-rule="nonzero" transform="translate(156.95 66.20) scale(0.4500)" d="M12.0 -80H40.0A40.0 40.0 0 0 1 80 -40.0V-12.0A12.0 12.0 0 0 1 56 -12.0V-40.0A16.0 16.0 0 0 0 24 -40.0V-12.0A12.0 12.0 0 0 1 0 -12.0V-68.0A12.0 12.0 0 0 1 12.0 -80Z"/><path fill="#15181A" fill-rule="nonzero" transform="translate(197.90 66.20) scale(0.4500)" d="M0 -106.0A12.0 12.0 0 0 1 24 -106.0V-12.0A12.0 12.0 0 0 1 0 -12.0Z"/><path fill="#15181A" fill-rule="nonzero" transform="translate(213.54 66.20) scale(0.4500)" d="M22.18 -73.86L41.02 -41.13L55.28 -72.82A11.75 11.75 0 0 1 76.72 -63.18L40.72 16.82A11.75 11.75 0 0 1 19.28 7.18L29.12 -14.69L1.82 -62.14A11.75 11.75 0 0 1 22.18 -73.86Z"/><path fill="#15181A" fill-rule="nonzero" transform="translate(12.00 286.11) scale(0.8399)" d="M0 -106.0A12.0 12.0 0 0 1 24 -106.0L24.00 -55.13L47.93 -76.88A12.0 12.0 0 0 1 64.07 -59.12L48.86 -45.30L69.39 -19.47A12.0 12.0 0 0 1 50.61 -4.53L31.07 -29.12L24.00 -22.69V-12.0A12.0 12.0 0 0 1 0 -12.0Z"/><path fill="#15181A" fill-rule="nonzero" transform="translate(78.35 286.11) scale(0.8399)" d="M12.0 -80H40.0A40.0 40.0 0 0 1 80 -40.0V-12.0A12.0 12.0 0 0 1 56 -12.0V-40.0A16.0 16.0 0 0 0 24 -40.0V-12.0A12.0 12.0 0 0 1 0 -12.0V-68.0A12.0 12.0 0 0 1 12.0 -80Z"/><path fill="#15181A" fill-rule="nonzero" transform="translate(153.10 286.11) scale(0.8399)" d="M40.0 -80A40.0 40.0 0 1 1 40.0 0A40.0 40.0 0 1 1 40.0 -80Z M40.0 -56.0A16.0 16.0 0 1 0 40.0 -24.0A16.0 16.0 0 1 0 40.0 -56.0Z"/><path fill="#15181A" fill-rule="nonzero" transform="translate(224.08 286.11) scale(0.8399)" d="M22.83 -71.87L32.87 -43.76L42.40 -66.45A11.5 11.5 0 0 1 63.60 -66.45L73.13 -43.76L83.17 -71.87A11.5 11.5 0 0 1 104.83 -64.13L84.83 -8.13A11.5 11.5 0 0 1 63.40 -7.55L53.00 -32.30L42.60 -7.55A11.5 11.5 0 0 1 21.17 -8.13L1.17 -64.13A11.5 11.5 0 0 1 22.83 -71.87Z"/><path fill="#15181A" fill-rule="nonzero" transform="translate(316.89 286.11) scale(0.8399)" d="M25.125 -80H53.75A10.25 10.25 0 0 1 53.75 -59.5H25.125A4.625 4.625 0 0 0 25.125 -50.25H42.875A25.125 25.125 0 0 1 42.875 0H14.25A10.25 10.25 0 0 1 14.25 -20.5H42.875A4.625 4.625 0 0 0 42.875 -29.75H25.125A25.125 25.125 0 0 1 25.125 -80Z"/></svg><a class="btn" href="/only-dana-knows/app">Open the app</a></div>
+ <div class="sws" id="sws" role="group" aria-label="Who is in on Friday"></div>
+ <h1 id="odk-h1"><span class="tp"><span>Someone's out.</span></span> <span class="tp"><span>What stops?</span></span></h1>
+ <p class="say">Press a switch. It's Friday at a made-up dog grooming shop, and these jobs need doing.</p>
+ <ul class="jobs" id="jobs"></ul>
+ <p class="sum" id="sum" aria-live="polite"></p>
+ <div class="go"><a class="btn" href="/only-dana-knows/app">Try it with your own shop</a><span>No account. Nothing to install.</span></div>
+</div></section>
+
+<section class="dr"><img src="/a/only-dana-knows/drawers.webp" width="1200" height="1500" loading="lazy" alt="Three steel drawers labelled Close out the card reader, Scissor finish, and Order shampoo and supplies">
+<div><h2>Three drawers only Dana opens</h2>
+<p>You don't notice them on a normal day. Then she has the flu, it's 6 p.m., and everyone else is standing around the card reader.</p>
+<p>The app lists every job that exactly one person in the shop can do alone, under that person's name. In the example shop, Dana has three. Someone who is still learning doesn't count.</p>
+<blockquote>"at least one other person (preferably two or three) should know the ins and outs of Bob’s daily work routine."<cite><a href="https://www.score.org/mn/minnesota/articles/how-cover-employees-when-theyre-gone/" rel="noopener">SCORE Minnesota, on covering for people who are away</a></cite></blockquote></div></section>
+
+<section class="wire"><div class="w">
+<div class="board" id="board"><div class="two"></div>
+<svg viewBox="0 0 400 92" preserveAspectRatio="none" aria-hidden="true"><path d="M100 0V30Q100 46 116 46H184Q200 46 200 62V92"/><path d="M300 0V30Q300 46 284 46H216Q200 46 200 62V92"/></svg>
+<ul class="lamps" id="lamps"></ul><p id="lampsay" aria-live="polite"></p></div>
+<h2>Run a second wire to the same switch</h2>
+<div class="txt"><p>Closing out the card reader needs doing seven days a week. A light comes on for each day with two people who can do it. Right now Dana can and Luis is learning, so it's dark all week.</p><p>Finish teaching Luis and see what changes. The app does this for every job, then names the five that would help most, with the math on the page.</p></div>
+<figure><div class="recess"><picture><source media="(max-width:900px)" srcset="/a/only-dana-knows/shot-teach-m.webp" width="840" height="756"><img src="/a/only-dana-knows/shot-teach.webp" width="1460" height="504" loading="lazy" alt="Teach next in the app: Teach Luis: Close out the card reader, 6 x 3 = 18 points. Teach Luis: Scissor finish, 5 x 3 = 15 points. Teach Priya: Open the shop, 2 x 3 = 6 points."></picture></div><figcaption>Teach next, from the app, with its example data.</figcaption></figure>
+</div></section>
+
+<section class="dirs"><img src="/a/only-dana-knows/boxes.webp" width="1700" height="938" loading="lazy" alt="Two old breaker boxes side by side with their doors open"><div class="in"><div class="w"><h2>A skills grid tells you who knows. This tells you what stops.</h2>
+<div class="doors"><div class="door"><div class="card"><h3>Spreadsheet or skills matrix</h3><ol>
+<li><b>1</b><span><strong>You start with</strong>A grid of people and skills</span></li><li><b>2</b><span><strong>On a sick day</strong>You read the grid against the schedule yourself</span></li><li><b>3</b><span><strong>Who to teach</strong>You work it out</span></li><li><b>4</b><span><strong>Good for</strong>Bigger teams, records, sharing with other people</span></li></ol></div></div>
+<div class="door"><div class="card"><h3>Only Dana Knows</h3><ol>
+<li><b>1</b><span><strong>You start with</strong>Who is out today</span></li><li><b>2</b><span><strong>On a sick day</strong>A list of jobs nobody there can do, and a cover sheet to print</span></li><li><b>3</b><span><strong>Who to teach</strong>Five suggestions, each with its reason</span></li><li><b>4</b><span><strong>Good for</strong>Small shops of 3 to 12. No sync, no scheduling, no phone app</span></li></ol></div></div></div></div></div></section>
+
+<section class="real"><div class="w"><div><h2>What you get at 7 a.m.</h2><ul>
+<li><b>Nobody can do these</b>The jobs that stop, and who could have done them.</li>
+<li><b>Only one person here can</b>With the name, so you don't send them out for lunch at the wrong time.</li>
+<li><b>A cover sheet</b>Prints your steps and where things are. If you never wrote the steps, it says so.</li></ul></div>
+<figure><div class="recess"><img src="/a/only-dana-knows/shot-none.webp" width="924" height="911" loading="lazy" alt="Nobody can do these (2) in the app: Close out the card reader, and Scissor finish. Dana can do both, but she is out."></div><span class="tp"><span>2 jobs stop</span></span><figcaption>The app's own screen, with its example data.</figcaption></figure></div></section>
+
+<section class="faq"><div><h2>Inside the door</h2>
+<details><summary>Do I need an account?</summary><p>No. Open the page and type. There is nothing to install.</p></details>
+<details><summary>Where does my shop's information go?</summary><p>The people and jobs you enter stay in the browser you typed them in. Clearing browser data erases them, so export a copy now and then. The sign-up and feedback forms are separate and do send us what you write in them.</p></details>
+<details><summary>Can my staff see it on their phones?</summary><p>Not yet. It doesn't sync between devices. You can print the cover sheet, or export a file and import it in another browser.</p></details>
+<details><summary>Does "learning" count?</summary><p>No. Only "Can do alone" counts. If they'd still have to call Dana, it isn't covered.</p></details>
+<details><summary>How big a shop can it handle?</summary><p>Up to 15 people and 60 jobs. It's made for shops of about 3 to 12.</p></details>
+<details><summary>Should I write the alarm code in the steps?</summary><p>Please don't. Keep passwords, alarm codes and door codes out of it.</p></details>
+<details><summary>What does it cost?</summary><p>It's free to use while we test.</p></details></div></section>
+
+<section class="join"><img src="/a/only-dana-knows/half.webp" width="1360" height="1000" loading="lazy" alt="A hand squeezing an old label maker. The tape reads WHO ELSE KNO and stops."><div><h2>Finish the label</h2><p style="margin-top:16px">Leave your email and we'll tell you when something changes. If your shop has a Dana, tell us what only she can do.</p>
+<form data-signup data-ok="Thanks. We'll write when something changes." method="post"><label>Email<input type="email" name="email" required autocomplete="email" maxlength="120"></label><label>What can only one person do in your shop? (optional)<textarea name="note" maxlength="2000"></textarea></label>
+<label class="ck"><input type="checkbox" name="consent" value="1" required><span>I agree to receive email updates about this project from Bluluma Design. I can unsubscribe at any time.</span></label><input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="btn" type="submit">Keep me posted</button></form></div></section>
+
+<footer><div class="w"><span class="tp"><svg role="img" aria-label="Only Dana Knows" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1183.5 198.0"><path fill="#F1F3F1" fill-rule="nonzero" transform="translate(12.00 162.00) scale(1.0000)" d="M40.0 -80A40.0 40.0 0 1 1 40.0 0A40.0 40.0 0 1 1 40.0 -80Z M40.0 -56.0A16.0 16.0 0 1 0 40.0 -24.0A16.0 16.0 0 1 0 40.0 -56.0Z"/><path fill="#F1F3F1" fill-rule="nonzero" transform="translate(101.00 162.00) scale(1.0000)" d="M12.0 -80H40.0A40.0 40.0 0 0 1 80 -40.0V-12.0A12.0 12.0 0 0 1 56 -12.0V-40.0A16.0 16.0 0 0 0 24 -40.0V-12.0A12.0 12.0 0 0 1 0 -12.0V-68.0A12.0 12.0 0 0 1 12.0 -80Z"/><path fill="#F1F3F1" fill-rule="nonzero" transform="translate(190.00 162.00) scale(1.0000)" d="M0 -106.0A12.0 12.0 0 0 1 24 -106.0V-12.0A12.0 12.0 0 0 1 0 -12.0Z"/><path fill="#F1F3F1" fill-rule="nonzero" transform="translate(222.75 162.00) scale(1.0000)" d="M22.18 -73.86L41.02 -41.13L55.28 -72.82A11.75 11.75 0 0 1 76.72 -63.18L40.72 16.82A11.75 11.75 0 0 1 19.28 7.18L29.12 -14.69L1.82 -62.14A11.75 11.75 0 0 1 22.18 -73.86Z"/><path fill="#F1F3F1" fill-rule="evenodd" transform="translate(340.50 12.00) scale(1.0000)" d="M68.00 13.00A13.00 13.00 0 0 1 94 13.00V103.00A47.0 47.0 0 0 1 0 103.00V60.50A12.50 12.50 0 0 1 25.00 60.50V71.50A4.50 4.50 0 0 0 34.00 71.50V60.50A12.50 12.50 0 0 1 59.00 60.50V71.50A4.50 4.50 0 0 0 68.00 71.50Z M27.50 104.0A19.5 19.5 0 1 0 66.5 104.0A19.5 19.5 0 1 0 27.50 104.0Z"/><path fill="#F1F3F1" fill-rule="nonzero" transform="translate(444.50 162.00) scale(1.0000)" d="M40.0 -80H68.0A12.0 12.0 0 0 1 80 -68.0V-12.0A12.0 12.0 0 0 1 68.0 0H40.0A40.0 40.0 0 0 1 40.0 -80Z M40.0 -56.0A16.0 16.0 0 1 0 40.0 -24.0A16.0 16.0 0 1 0 40.0 -56.0Z"/><path fill="#F1F3F1" fill-rule="nonzero" transform="translate(533.50 162.00) scale(1.0000)" d="M12.0 -80H40.0A40.0 40.0 0 0 1 80 -40.0V-12.0A12.0 12.0 0 0 1 56 -12.0V-40.0A16.0 16.0 0 0 0 24 -40.0V-12.0A12.0 12.0 0 0 1 0 -12.0V-68.0A12.0 12.0 0 0 1 12.0 -80Z"/><path fill="#F1F3F1" fill-rule="nonzero" transform="translate(622.50 162.00) scale(1.0000)" d="M40.0 -80H68.0A12.0 12.0 0 0 1 80 -68.0V-12.0A12.0 12.0 0 0 1 68.0 0H40.0A40.0 40.0 0 0 1 40.0 -80Z M40.0 -56.0A16.0 16.0 0 1 0 40.0 -24.0A16.0 16.0 0 1 0 40.0 -56.0Z"/><path fill="#F1F3F1" fill-rule="nonzero" transform="translate(740.50 162.00) scale(1.0000)" d="M0 -106.0A12.0 12.0 0 0 1 24 -106.0L24.00 -55.13L47.93 -76.88A12.0 12.0 0 0 1 64.07 -59.12L48.86 -45.30L69.39 -19.47A12.0 12.0 0 0 1 50.61 -4.53L31.07 -29.12L24.00 -22.69V-12.0A12.0 12.0 0 0 1 0 -12.0Z"/><path fill="#F1F3F1" fill-rule="nonzero" transform="translate(819.50 162.00) scale(1.0000)" d="M12.0 -80H40.0A40.0 40.0 0 0 1 80 -40.0V-12.0A12.0 12.0 0 0 1 56 -12.0V-40.0A16.0 16.0 0 0 0 24 -40.0V-12.0A12.0 12.0 0 0 1 0 -12.0V-68.0A12.0 12.0 0 0 1 12.0 -80Z"/><path fill="#F1F3F1" fill-rule="nonzero" transform="translate(908.50 162.00) scale(1.0000)" d="M40.0 -80A40.0 40.0 0 1 1 40.0 0A40.0 40.0 0 1 1 40.0 -80Z M40.0 -56.0A16.0 16.0 0 1 0 40.0 -24.0A16.0 16.0 0 1 0 40.0 -56.0Z"/><path fill="#F1F3F1" fill-rule="nonzero" transform="translate(993.00 162.00) scale(1.0000)" d="M22.83 -71.87L32.87 -43.76L42.40 -66.45A11.5 11.5 0 0 1 63.60 -66.45L73.13 -43.76L83.17 -71.87A11.5 11.5 0 0 1 104.83 -64.13L84.83 -8.13A11.5 11.5 0 0 1 63.40 -7.55L53.00 -32.30L42.60 -7.55A11.5 11.5 0 0 1 21.17 -8.13L1.17 -64.13A11.5 11.5 0 0 1 22.83 -71.87Z"/><path fill="#F1F3F1" fill-rule="nonzero" transform="translate(1103.50 162.00) scale(1.0000)" d="M25.125 -80H53.75A10.25 10.25 0 0 1 53.75 -59.5H25.125A4.625 4.625 0 0 0 25.125 -50.25H42.875A25.125 25.125 0 0 1 42.875 0H14.25A10.25 10.25 0 0 1 14.25 -20.5H42.875A4.625 4.625 0 0 0 42.875 -29.75H25.125A25.125 25.125 0 0 1 25.125 -80Z"/></svg></span><p>Only Dana Knows is an early test by Bluluma Design. The photos on this page were made with AI and the labels were added afterwards. Dana, Luis and Priya are example data.</p></div></footer>
+<script>
+(function(){
+"use strict";
+/* the same example shop and the same rules as the app */
+var D=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],FRI=4;
+var P=[['Dana','1111110'],['Luis','0111111'],['Priya','1011101']];
+var J=[['Open the shop','1111111',[0,1]],['Close out the card reader','1111111',[0]],['Bathe and dry dogs','1111110',[0,1,2]],['Scissor finish','0111110',[0]],['Order shampoo and supplies','1000000',[0]],['Reply to booking messages','1111111',[0,2]]];
+var here=[false,true,true],A='/a/only-dana-knows/';
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function works(p,d){return P[p][1][d]==='1'}
+function names(l){var n=l.map(function(p){return P[p][0]});return n.length<2?n.join(''):n.slice(0,-1).join(', ')+' and '+n[n.length-1]}
+function sw(i,name,pic,on,fn){var b=el('button','sw');b.type='button';b.setAttribute('role','switch');b.setAttribute('aria-label',name);b.setAttribute('aria-checked',on);var k=el('i');['on','off'].forEach(function(s){var m=el('img');m.src=A+'sw-'+s+'-'+pic+'.webp';m.alt='';m.width=340;m.height=490;k.appendChild(m)});var t=el('span','tp');t.appendChild(el('span','',name));b.append(k,t,el('b'));b.addEventListener('click',fn);return b}
+var sws=document.getElementById('sws'),jobs=document.getElementById('jobs'),sum=document.getElementById('sum');
+P.forEach(function(p,i){sws.appendChild(sw(i,p[0],i+1,here[i],function(){here[i]=!here[i];draw(true)}))});
+var need=J.filter(function(j){return j[1][FRI]==='1'}).map(function(j){var li=el('li'),h=el('div','hole'),t=el('span','tp');t.appendChild(el('span','',j[0]));h.append(el('em','',j[0]),t);h.firstChild.setAttribute('aria-hidden','true');li.append(h,el('small'));jobs.appendChild(li);return{j:j,li:li}});
+function draw(anim){
+ [].forEach.call(sws.children,function(b,i){b.setAttribute('aria-checked',here[i]);b.lastChild.textContent=here[i]?'In':'Out'});
+ var none=[],one=0;
+ need.forEach(function(r){
+  var c=r.j[2].filter(function(p){return here[p]&&works(p,FRI)}),was=r.li.getAttribute('data-n'),n=Math.min(c.length,2);
+  r.li.classList.toggle('drop',!!anim&&n===0&&was!=='0');
+  r.li.setAttribute('data-n',n);r.li.lastChild.textContent=n===0?'Nobody':n===1?'Only '+names(c):names(c);
+  if(!n)none.push(r.j[0]);if(n===1)one++;
+ });
+ var out=P.map(function(_,i){return i}).filter(function(i){return!here[i]});
+ sum.textContent=(out.length?names(out)+(out.length>1?' are out. ':' is out. '):'Everyone is in. ')+(none.length?none.length+(none.length>1?' jobs stop.':' job stops.'):'Nothing stops.')+(one?' '+one+' more '+(one>1?'depend':'depends')+' on a single person.':'');
+ if(!none.length&&one)sum.textContent=sum.textContent.replace(' more ',one>1?' jobs ':' job ');
+}
+draw(false);
+/* second wire: Close out the card reader */
+var can=[true,false],board=document.getElementById('board'),two=board.querySelector('.two'),lamps=document.getElementById('lamps'),wires=board.querySelectorAll('path');
+[0,1].forEach(function(i){two.appendChild(sw(i,P[i][0],i+1,can[i],function(){can[i]=!can[i];light()}))});
+D.forEach(function(d){var li=el('li');li.append(el('i'),document.createTextNode(d));lamps.appendChild(li)});
+function light(){
+ var lit=0;
+ D.forEach(function(_,d){var n=[0,1].filter(function(p){return can[p]&&works(p,d)}).length,ok=n>=2;lamps.children[d].className=ok?'lit':'';if(ok)lit++});
+ [0,1].forEach(function(i){two.children[i].setAttribute('aria-checked',can[i]);two.children[i].lastChild.textContent=can[i]?'Can do it alone':'Learning';wires[i].setAttribute('class',can[i]?'on':'')});
+ document.getElementById('lampsay').textContent=lit?lit+' of 7 days have two people. Monday Luis is off, Sunday Dana is.':'0 of 7 days have two people.';
+}
+light();
+})();
+</script>

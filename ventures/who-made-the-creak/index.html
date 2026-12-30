@@ -1,0 +1,396 @@
+<style>
+@import url("https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600&family=JetBrains+Mono:wght@400;700&family=Rufina:wght@700&display=swap");
+html{scroll-behavior:smooth}body{margin:0;background:#150B3D}
+.w{--ink:#150B3D;--ice:#7FE3FF;--sal:#FF7A59;color:#fff;background:var(--ink);font:18px/1.55 Commissioner,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+.w *{box-sizing:border-box}:where(.w) :where(h1,h2,h3,p,ul,dl,dd,figure){margin:0;padding:0}:where(.w ul){list-style:none}
+.w a{color:var(--ice)}:where(.w img){display:block;max-width:100%;height:auto}
+.w :focus-visible{outline:3px solid var(--sal);outline-offset:3px}
+.w h1,.w h2,.w .r{font-family:Rufina,Georgia,serif;font-weight:700;line-height:1.02;letter-spacing:-.01em}
+.w h2{font-size:clamp(38px,5.6vw,84px)}
+.w .m{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-size:15px;line-height:1.5}
+.pad{padding-left:clamp(20px,5vw,84px);padding-right:clamp(20px,5vw,84px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:10px 24px;border:2px solid var(--ice);background:var(--ice);color:var(--ink)!important;font:600 18px/1.2 Commissioner,"Segoe UI",sans-serif;text-decoration:none;cursor:pointer;border-radius:0}
+.btn.o{background:transparent;color:var(--ice)!important}.btn:hover{background:#fff;border-color:#fff;color:var(--ink)!important}
+.hide{position:absolute!important;left:-9999px;width:1px;height:1px;overflow:hidden}
+/* hero */
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:18px;padding-bottom:16px}
+.top img{width:clamp(150px,16vw,220px);height:auto}.top p{color:#fff}.top a.go{min-height:44px;display:inline-flex;align-items:center;font-weight:600}
+.band{position:relative;height:clamp(400px,56vh,560px);background:var(--ink)}
+.band .s{position:absolute;inset:0;background:url(/a/who-made-the-creak/hero.webp) 0 0/100% 100%}
+.band .dim{opacity:.55}
+.band .lit{opacity:0;transition:opacity .18s;-webkit-mask-image:linear-gradient(rgba(0,0,0,.12) 44%,#000 60%);mask-image:linear-gradient(rgba(0,0,0,.12) 44%,#000 60%)}
+.band .lit.on{opacity:1}
+.band h1{position:absolute;left:0;right:0;top:5%;text-align:center;font-size:9.15vw;white-space:nowrap;pointer-events:none;z-index:2}
+.band button{position:absolute;top:0;bottom:0;border:0;border-left:1px solid rgba(127,227,255,.35);background:transparent;padding:0;cursor:pointer;z-index:3}
+.band button:focus-visible{outline-offset:-4px}
+.band button span{position:absolute;left:8px;bottom:8px;background:var(--ink);color:#fff;padding:2px 7px;font:400 14px/1.4 "JetBrains Mono",monospace;text-align:left}
+.band button.on span{background:var(--ice);color:var(--ink)}.band button.miss.on span{background:var(--sal)}
+.axis{position:relative;height:32px;color:var(--ice)}.axis span{position:absolute;top:7px;padding-left:8px}
+.under{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:28px clamp(28px,6vw,100px);padding-top:26px;padding-bottom:76px}
+.under .lead{font-size:clamp(20px,1.7vw,25px);line-height:1.42;max-width:30em}.under .acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.read{display:grid;grid-template-columns:8.5em 1fr;gap:3px 12px;border-top:4px solid var(--ice);padding-top:14px;align-content:start}
+.read.miss{border-color:var(--sal)}.read dt{color:#C9C4DE}.read dd{overflow-wrap:anywhere}.read .st{font-weight:700}.read.miss .st,.read.miss .no{color:var(--sal)}
+.read .ex{grid-column:1/-1;color:#C9C4DE;margin-top:8px}
+/* pain */
+.pain{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:var(--ice);color:var(--ink)}
+.pain img{width:100%;height:100%;min-height:420px;object-fit:cover;object-position:30% 20%}
+.pain div{padding:clamp(40px,7vw,110px) clamp(20px,5vw,84px);align-self:center}.pain p{margin-top:22px;max-width:33em;font-size:20px}.pain a{color:var(--ink)}
+/* licence axis */
+.lic{padding-top:110px;padding-bottom:110px}.lic .intro{max-width:38em;margin-top:18px}
+.seg{display:flex;flex-wrap:wrap;gap:0;margin:26px 0 38px;border:0;padding:0}.seg legend{margin-bottom:10px;font-weight:600;padding:0}
+.seg label{position:relative}.seg input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.seg span{display:flex;align-items:center;min-height:48px;padding:6px 24px;border:2px solid var(--ice);margin-right:-2px;font-weight:600}
+.seg input:checked+span{background:var(--ice);color:var(--ink)}.seg input:focus-visible+span{outline:3px solid var(--sal);outline-offset:3px}
+.fr{display:grid;grid-template-columns:minmax(150px,17%) minmax(0,1fr) minmax(190px,21%);gap:4px 30px;padding:20px 0 22px;position:relative}
+.fr:before{content:"";position:absolute;left:-10vw;right:-10vw;top:0;height:6px;background:var(--ice)}
+.fr:nth-child(2):before{height:9px}.fr.check:before{background:repeating-linear-gradient(90deg,var(--ice) 0 26px,transparent 26px 40px)}.fr.missing:before{background:var(--sal)}
+.fr h3{font:600 23px/1.25 Commissioner,"Segoe UI",sans-serif}.fr p{max-width:44em}.fr .q{color:#C9C4DE;font-size:16px;margin-top:4px}
+.fr b.m{font-size:17px}.fr.missing b.m{color:var(--sal)}.fr:last-child{padding-bottom:0}
+/* credits */
+.roll{background:#000;padding-top:100px;padding-bottom:90px}.roll>.hd{display:flex;flex-wrap:wrap;justify-content:space-between;gap:20px 60px;align-items:end}.roll>.hd p{max-width:29em}
+.scr{height:600px;overflow:hidden;position:relative;margin-top:34px}
+.scr:before,.scr:after{content:"";position:absolute;left:0;right:0;height:90px;z-index:2;pointer-events:none}.scr:before{top:0;background:linear-gradient(#000,transparent)}.scr:after{bottom:0;background:linear-gradient(transparent,#000)}
+.reel{text-align:center;will-change:transform}.reel li{padding:0 20px 58px}.reel small{display:block;font-size:19px;color:#BDB9CC}.reel .r{font-size:clamp(34px,4.6vw,66px);line-height:1.15;overflow-wrap:anywhere}
+.reel form{display:flex;flex-wrap:wrap;gap:0;justify-content:center;max-width:680px;margin:8px auto 0}
+.reel input{flex:1 1 220px;min-width:0;height:72px;border:0;border-radius:0;background:var(--sal);color:var(--ink);font:700 32px/1 Rufina,Georgia,serif;text-align:center;padding:0 14px}.reel input::placeholder{color:var(--ink);opacity:.85;font-size:24px}
+.reel form .btn{min-height:72px}.reel .lab{display:block;margin-top:10px;color:var(--sal)}
+.scr.still{height:auto}.scr.still:before,.scr.still:after{display:none}
+/* paste */
+.paste{background:#fff;color:var(--ink);padding-top:110px;padding-bottom:110px}.paste .intro{max-width:38em;margin:18px 0 26px}.paste label{font-weight:600;display:block;margin-bottom:8px}
+.paste textarea{display:block;width:100%;min-height:190px;border:2px solid var(--ink);border-radius:0;padding:14px;font:15px/1.6 "JetBrains Mono",monospace;color:var(--ink);background:#fff;white-space:pre;overflow:auto;resize:vertical}
+.sum{margin:18px 0 0;font-weight:600}.bl{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:22px 4px;background:none;margin-top:14px!important}
+.bl li{min-width:0}.bl i{display:block;height:190px;background-color:var(--ink);background-image:url(/a/who-made-the-creak/hero-ice.webp)}
+.bl .missing i{background-image:url(/a/who-made-the-creak/hero-sal.webp)}.bl b{display:block;margin-top:10px;line-height:1.25;overflow-wrap:anywhere;padding-right:12px}.bl span{display:block;font-size:16px;line-height:1.4;padding-right:12px;overflow-wrap:anywhere}
+.bl .tg{display:inline-block;font-weight:600;padding:1px 9px;margin:7px 0 4px;background:var(--ice)}.bl .missing .tg{background:var(--sal)}.bl .check .tg{background:none;border:2px dashed var(--ink)}
+.errs{color:#A5310F;font-weight:600;margin-top:12px!important}
+.paste .btn{background:var(--ink);border-color:var(--ink);color:#fff!important;margin-top:28px}.paste .btn:hover{background:var(--ice);border-color:var(--ink);color:var(--ink)!important}
+/* real app + difference */
+.real{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:50px clamp(30px,6vw,100px);padding-top:110px;padding-bottom:110px;align-items:start}
+.real figcaption{margin-top:12px;color:#C9C4DE;font-size:16px}.real dl{margin-top:26px}.real dt{font:700 26px/1.2 Rufina,Georgia,serif;border-top:2px solid var(--ice);padding-top:14px}.real dd{padding:5px 0 22px}
+/* faq, form */
+.faq{padding-bottom:110px}.faq h2{margin-bottom:30px}.faq details{border-top:2px solid rgba(127,227,255,.45)}.faq summary{display:grid;grid-template-columns:5.2em 1fr;align-items:baseline;min-height:60px;padding:16px 0;cursor:pointer;list-style:none;font-size:22px;font-weight:600}.faq summary::-webkit-details-marker{display:none}
+.faq summary .m{color:var(--ice);font-size:18px}.faq details[open] summary .m{color:var(--ink);background:var(--ice);justify-self:start;padding:0 8px}.faq details p{padding:0 0 24px 5.2em;max-width:50em;font-size:18px}
+.join{background:var(--ice);color:var(--ink);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px clamp(30px,6vw,100px);padding-top:90px;padding-bottom:90px}.join p{margin-top:18px;max-width:30em}
+.join label{display:block;font-weight:600;margin-bottom:16px}.join input[type=email],.join textarea{display:block;width:100%;margin-top:6px;min-height:52px;border:2px solid var(--ink);border-radius:0;background:#fff;color:var(--ink);padding:10px 14px;font:18px/1.4 Commissioner,sans-serif}.join textarea{min-height:110px}
+.join .ck{display:flex;gap:12px;font-weight:400;font-size:16px;align-items:flex-start}.join .ck input{width:26px;height:26px;flex:none;margin:0;accent-color:#150B3D}.join .btn{background:var(--ink);border-color:var(--ink);color:#fff!important}
+.end{position:relative;padding-top:0;padding-bottom:44px}.end .z{height:300px;margin:0 calc(-1*clamp(20px,5vw,84px));background:url(/a/who-made-the-creak/end.webp) 0 100%/100% 100%}.end .ln{height:2px;background:var(--ice);margin:0 calc(-1*clamp(20px,5vw,84px)) 40px}
+.end img{width:240px}.end p{margin-top:16px;font-size:16px;max-width:62em;color:#DEDAEC}
+@media(max-width:820px){.top p{display:none}.early{display:block!important}.band{height:460px}.band .s{background-image:url(/a/who-made-the-creak/hero-m.webp)}.band h1{font-size:17.6vw;white-space:normal;top:3%;line-height:.96}.band button span{writing-mode:vertical-rl;left:50%;transform:translateX(-50%);padding:7px 2px}
+.under,.pain,.real,.join{grid-template-columns:minmax(0,1fr)}.under{padding-bottom:60px}.read{order:-1}.fr{grid-template-columns:1fr;gap:6px}.lic,.paste,.real{padding-top:76px;padding-bottom:76px}.scr{height:560px}.bl{grid-template-columns:repeat(2,minmax(0,1fr))}.bl i{height:140px}.faq summary{grid-template-columns:4em 1fr;font-size:19px}.faq details p{padding-left:0}.pain img{min-height:320px;max-height:420px}.reel form .btn{flex:1 1 100%}}
+.early{display:none;background:var(--ice);color:var(--ink);text-align:center;padding:7px 12px;font-size:15px;font-weight:600}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.w *{transition:none!important;animation:none!important}}
+</style>
+<div class="w">
+<p class="early">Early test. Free to use while we test.</p>
+<header class="top pad"><img src="/a/who-made-the-creak/logo-white.svg" width="220" height="70" alt="Who Made the Creak"><p>Early test. Free to use while we test.</p><a class="go" href="/who-made-the-creak/app">Open the app</a></header>
+<section aria-label="Five example sounds">
+<div class="band" id="band"><div class="s dim"></div><h1>Who made that sound?</h1></div>
+<div class="axis m" aria-hidden="true"><span style="left:0.00%">0:00</span><span style="left:23.53%">0:02</span><span style="left:47.06%">0:04</span><span style="left:70.59%">0:06</span></div>
+<div class="under pad">
+<div><p class="lead">List every sound in your game. See which ones are missing an author, a source or a license. Export the credits.</p><div class="acts"><a class="btn" href="/who-made-the-creak/app">Open the app</a><button type="button" class="btn o" id="snd" aria-pressed="false">Turn sound on</button></div></div>
+<dl class="read m" id="read" aria-live="polite"></dl>
+</div>
+</section>
+
+<section class="pain"><img src="/a/who-made-the-creak/hall.webp" width="1100" height="1100" loading="lazy" alt="A man in a hallway at night pulls a door slowly and holds his phone up to its hinge to record it."><div><h2>Somebody stood in a hallway and recorded that.</h2><p>You found it at 1 a.m., dropped it in the game and renamed it door_final2.wav. The page it came from is gone from your tabs.</p><p>Freesound's FAQ, on sounds under Attribution: “you should always mention the original creators of the sounds when you use them.” (<a href="https://freesound.org/help/faq">source</a>)</p></div></section>
+
+<section class="lic pad"><h2>One line per license.</h2><p class="intro">Pick what your game is. Each line shows how the app marks a sound with that license. It sorts what you noted. It does not give legal advice.</p>
+<fieldset class="seg" id="seg"><legend>Will it be sold, have ads, in-app purchases or a sponsor, or is it made for a company?</legend><label><input type="radio" name="sold" value="yes" checked><span>Yes</span></label><label><input type="radio" name="sold" value="no"><span>No</span></label><label><input type="radio" name="sold" value="unsure"><span>Not sure</span></label></fieldset>
+<div id="lines"></div></section>
+
+<section class="roll pad"><div class="hd"><h2>The credits stop<br>where a name is missing.</h2><p>This is the app's example game, Cellar Door. The names are made up. One author was never filled in.</p></div>
+<div class="scr" id="scr"><ul class="reel" id="reel">
+<li><small>Sound</small><div class="r">Cellar Door</div></li>
+<li><small>Footsteps on boards, CC0 1.0</small><div class="r">Example Otto</div></li>
+<li><small>Cellar drip, CC BY-NC 4.0</small><div class="r">example_juno</div></li>
+<li><small>Old hinge creak, CC BY 4.0 (modified)</small><div class="r">example_mira</div></li>
+<li id="gap"><small>Wind under the door, CC BY 3.0</small><form id="gf" novalidate><label class="hide" for="gi">Author of Wind under the door</label><input id="gi" maxlength="100" autocomplete="off" placeholder="who made this?"><button class="btn">Roll on</button></form><span class="lab" id="gl">Missing: author. Type a name to keep rolling.</span></li>
+<li><small>That is everyone.</small><div class="r">Thank you for playing</div></li>
+<li><button type="button" class="btn o" id="again">Roll again</button></li>
+</ul></div></section>
+
+<section class="paste pad"><h2>Paste the whole mess.</h2><p class="intro">One sound per line: title, author, url, license, changes, file. This box uses the app's own rules, for a game that will be sold. Try deleting an author or writing a license it won't recognize.</p>
+<label for="csv">Your lines</label><textarea id="csv" spellcheck="false" maxlength="20000"></textarea>
+<p class="sum" id="sum" role="status"></p><ul class="errs" id="errs"></ul><ul class="bl" id="bl"></ul>
+<a class="btn" href="/who-made-the-creak/app">Do it with your own list</a></section>
+
+<section class="real pad"><figure><img src="/a/who-made-the-creak/app-list.webp" width="1376" height="880" loading="lazy" alt="The app's sound list. Cellar drip is marked Check before you sell. Wind under the door is marked Missing info, missing author."><figcaption>The app itself, with its example data.</figcaption></figure>
+<div><h2>Your notes file won't tell you this.</h2><dl><dt>Which field is empty</dt><dd>Every sound says exactly what it lacks: author, title, source or license.</dd><dt>What clashes with selling</dt><dd>Say the game will be sold, and sounds under a non-commercial license get marked Check before you sell.</dd><dt>What it can't read</dt><dd>“CC BY” with no version? It sets I don't know yet. It does not guess.</dd><dt>The finished text</dt><dd>An in-game list, CREDITS.txt and CREDITS.md, ready to copy or download. It runs in the browser, with nothing to install.</dd></dl></div></section>
+
+<section class="faq pad"><h2>Before you press play</h2>
+<details><summary><span class="m">0:01</span><span>Is this legal advice?</span></summary><p>No. It only sorts what you type in, and it cannot tell whether your entries are right. Read the license of each sound yourself.</p></details>
+<details><summary><span class="m">0:02</span><span>Does it check my links or look sounds up?</span></summary><p>No. It does not go online. You type or paste the details, and it shows what is missing.</p></details>
+<details><summary><span class="m">0:03</span><span>Where is my list stored?</span></summary><p>In this browser only. Export a JSON backup before you clear your browser or switch computers.</p></details>
+<details><summary><span class="m">0:04</span><span>How many sounds can I add?</span></summary><p>Up to 5 projects, with up to 300 of your own sounds in each.</p></details>
+<details><summary><span class="m">0:05</span><span>Do CC0 sounds need a credit?</span></summary><p>CC0 does not require it. The app thanks CC0 authors by default, and you can switch that off.</p></details>
+<details><summary><span class="m">0:06</span><span>Is it part of Freesound or Creative Commons?</span></summary><p>No. It has no connection to either.</p></details>
+</section>
+
+<section class="join pad"><div><h2>Tell us which sound got away.</h2><p>It is an early test. Leave your email and what your list looks like today. We read every note.</p></div>
+<form data-signup data-ok="Thanks. We read every note."><label>Email<input type="email" name="email" required autocomplete="email"></label><label>Note (optional)<textarea name="note"></textarea></label><label class="ck"><input type="checkbox" name="consent" value="1" required><span>I agree to receive email updates about this project from Bluluma Design. I can unsubscribe at any time.</span></label><input type="text" name="website" class="hide" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="btn">Send</button></form></section>
+
+<footer class="end pad"><div class="z" aria-hidden="true"></div><div class="ln"></div><img src="/a/who-made-the-creak/logo-white.svg" width="240" height="76" alt="Who Made the Creak"><p>Who Made the Creak is an early test by Bluluma Design. Not affiliated with Freesound or Creative Commons. Not legal advice.</p><p>Photos are AI-generated. The example sounds are synthesized in your browser, and every spectrogram on this page is computed from synthesized sound.</p></footer>
+</div>
+<script>
+(function(){
+"use strict";
+var $=function(i){return document.getElementById(i);};
+function el(t,x,c){var e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e;}
+/* rules copied from the app */
+var MAXP=5,MAXS=300;
+var MAX={title:200,author:100,url:500,changes:300,file:120,licName:100,pasted:200};
+var LABEL={title:"sound title",author:"author",url:"source URL",license:"license",licName:"license name",changes:"changes",file:"file name",pasted:"license text",credit:"needs credit (Yes or No)"};
+var LIC={cc0:"CC0 1.0",by4:"CC BY 4.0",by3:"CC BY 3.0",bync4:"CC BY-NC 4.0",bync3:"CC BY-NC 3.0",sp:"Sampling+ 1.0",own:"My own recording",other:"Bought/other license",unk:"I don't know yet"};
+var LICURL={cc0:"https://creativecommons.org/publicdomain/zero/1.0/",by4:"https://creativecommons.org/licenses/by/4.0/",by3:"https://creativecommons.org/licenses/by/3.0/",bync4:"https://creativecommons.org/licenses/by-nc/4.0/",bync3:"https://creativecommons.org/licenses/by-nc/3.0/",sp:"https://creativecommons.org/licenses/sampling+/1.0/"};
+
+/* ---------- pure rules ---------- */
+function clean(s){return String(s==null?"":s).replace(/[\u0000-\u001f\u007f-\u009f\s]+/g," ").trim();}
+function parseUrl(u){
+  var m=/^(https?):\/\/([^\/?#\s]+)([\/?#]\S*)?$/i.exec(u);
+  if(!m)return null;
+  var a=/^([^\s\/?#@:<>"\\^`{|}%\[\]]+)(?::(\d{1,5}))?$/.exec(m[2]);
+  if(!a||(a[2]&&Number(a[2])>65535))return null;
+  return {scheme:m[1].toLowerCase(),host:a[1].toLowerCase(),port:a[2]?String(Number(a[2])):"",rest:m[3]||""};
+}
+function normUrl(u){
+  var p=parseUrl(u); if(!p)return "";
+  var port=p.port; if((p.scheme==="http"&&port==="80")||(p.scheme==="https"&&port==="443"))port="";
+  var rest=p.rest.split("#")[0],q=rest.indexOf("?"),path=q<0?rest:rest.slice(0,q),query=q<0?"":rest.slice(q);
+  return p.host.replace(/^www\./,"")+(port?":"+port:"")+path.replace(/\/+$/,"")+query;
+}
+var ALIAS={};
+(function(){
+  function add(k,list){list.forEach(function(x){ALIAS[x]=k;});}
+  add("cc0",["cc0","cc0 1.0","cc-0","cc0-1.0","cc-0 1.0","cc zero","creative commons 0","creative commons zero","cc0 1.0 universal"]);
+  [["4.0","by4","bync4","international"],["3.0","by3","bync3","unported"]].forEach(function(v){
+    var n=v[0];
+    [[v[1],["cc by "+n,"cc-by "+n,"cc-by-"+n,"cc by-"+n,"attribution "+n,"creative commons attribution "+n]],
+     [v[2],["cc by-nc "+n,"cc-by-nc "+n,"cc-by-nc-"+n,"cc by nc "+n,"attribution noncommercial "+n,"attribution-noncommercial "+n,"creative commons attribution noncommercial "+n,"creative commons attribution-noncommercial "+n]]].forEach(function(g){
+      g[1].forEach(function(b){add(g[0],[b,b+" license",b+" "+v[3],b+" "+v[3]+" license"]);});
+    });
+  });
+  add("sp",["sampling+ 1.0","sampling plus 1.0","cc sampling+ 1.0"]);
+  add("own",["my own recording","own recording","own"]);
+  add("unk",["","i don't know yet","i don't know","unknown"]);
+})();
+function mapLicense(text){
+  var raw=clean(text),o=/^other\s*:\s*(.*)$/i.exec(raw);
+  if(o)return {lic:"other",licName:o[1],note:""};
+  var t=raw.toLowerCase().replace(/[\u2010-\u2015\u2212]/g,"-").replace(/\u2019/g,"'");
+  if(Object.prototype.hasOwnProperty.call(ALIAS,t))return {lic:ALIAS[t],licName:"",note:""};
+  var u=/^https?:\/\/(?:www\.)?creativecommons\.org\/(publicdomain\/zero\/1\.0|licenses\/by\/4\.0|licenses\/by\/3\.0|licenses\/by-nc\/4\.0|licenses\/by-nc\/3\.0|licenses\/sampling\+\/1\.0)(?:\/(?:(?:deed|legalcode)(?:\.[a-z_-]+)?)?)?$/.exec(t);
+  if(u){var m={"publicdomain/zero/1.0":"cc0","licenses/by/4.0":"by4","licenses/by/3.0":"by3","licenses/by-nc/4.0":"bync4","licenses/by-nc/3.0":"bync3","licenses/sampling+/1.0":"sp"};return {lic:m[u[1]],licName:"",note:""};}
+  var bare=/^(cc[ -]?)?(by|by-nc|by nc|attribution|attribution[ -]noncommercial)$/.test(t)||t==="creative commons attribution";
+  return {lic:"unk",licName:"",pasted:raw,note:bare?"\""+raw+"\" has no version, so none was guessed. Set to I don't know yet.":"\""+raw+"\" was not recognized. Set to I don't know yet."};
+}
+function needsCredit(s){return s.lic==="by4"||s.lic==="by3"||s.lic==="bync4"||s.lic==="bync3"||s.lic==="sp"||(s.lic==="other"&&s.credit==="yes");}
+function ncName(t){return /non[\s-]?commercial|(^|[^a-z])nc([^a-z]|$)/i.test(t);}
+function evaluate(s,sold){
+  var missing=[],notes=[],check=false;
+  if(s.lic==="unk")missing.push("license");
+  if(s.lic==="other"&&!s.licName)missing.push("licName");
+  if(s.lic==="other"&&!s.credit)missing.push("credit");
+  if(needsCredit(s))["title","author","url"].forEach(function(k){if(!s[k])missing.push(k);});
+  var nc=s.lic==="bync4"||s.lic==="bync3",named=s.lic==="other"&&ncName(s.licName);
+  if(nc||named){
+    var what=nc?"Non-commercial license":"The license name you typed mentions non-commercial";
+    if(sold==="yes"){check=true;notes.push(what+", but you marked this game as sold or commercial (ads, in-app purchases, sponsor or company work).");}
+    else if(sold==="unsure"){check=true;notes.push(what+", and you have not decided whether this game is sold or commercial. Settle that before you ship.");}
+    else notes.push((nc?"Non-commercial only.":what+" (non-commercial only).")+" You answered No to the sold question. Check again if that changes.");
+  }
+  if(s.lic==="sp"){check=true;notes.push("Sampling+ is a retired license; read its terms yourself. Its legal code allows derivative works that are a \u201cgood-faith partial or recombined usage\u201d and highly transformative. Sharing verbatim copies is limited to noncommercial use. It says: \u201cAll advertising and promotional uses are excluded from the above rights.\u201d (There is an exception for promoting your own derivative work.)");}
+  if(s.lic==="other")notes.push(s.credit==="yes"?"Check your own license for the credit wording it asks for.":s.credit==="no"?"You answered that no credit is needed, so this is not listed.":"Read your license, then edit this sound and answer whether it needs credit.");
+  return {status:missing.length?"missing":check?"check":"ready",missing:missing,check:check,notes:notes};
+}
+function soundName(s,i){return s.title||s.file||s.url||("Sound "+(i+1));}
+function firstLine(t){
+  var lines=t.split("\n");for(var k=0;k<lines.length;k++)if(lines[k].trim()!=="")return lines[k];return "";
+}
+function parseCSV(text){
+  var t=String(text).replace(/^\uFEFF/,"").replace(/\r\n?/g,"\n"),i=0,line=1,recs=[],n=t.length;
+  var head=firstLine(t.replace(/(^|[,\t\n])( *)"(?:[^"]|"")*"?/g,"$1")),tabs=head.split("\t").length-1,commas=head.split(",").length-1;
+  var D=tabs>0&&(tabs>=commas||tabs>=3)?"\t":",";
+  function space(c){return c===" "||(c==="\t"&&D!=="\t");}
+  while(i<n){
+    var start=line,from=i,cells=[],err="",qline=0;
+    for(;;){
+      var j=i;while(space(t[j]))j++;
+      var v="";
+      if(t[j]==='"'){
+        i=j+1;var closed=false;qline=line;
+        while(i<n){
+          if(t[i]==='"'){if(t[i+1]==='"'){v+='"';i+=2;continue;}i++;closed=true;break;}
+          if(t[i]==="\n")line++;
+          v+=t[i++];
+        }
+        if(!closed){err="open";}
+        else{
+          while(space(t[i]))i++;
+          if(i<n&&t[i]!==D&&t[i]!=="\n"){err="after";while(i<n&&t[i]!=="\n")i++;}
+        }
+      }else{
+        while(i<n&&t[i]!==D&&t[i]!=="\n")v+=t[i++];
+      }
+      cells.push(clean(v));
+      if(t[i]===D){i++;continue;}
+      break;
+    }
+    var raw=t.slice(from,i).replace(/\n+$/,""),end=start+raw.split("\n").length-1;
+    if(t[i]==="\n"){i++;line++;}
+    if(err||cells.some(function(c){return c!=="";})){
+      var count=raw.split("\n").filter(function(x){return x.trim()!=="";}).length;
+      var span=end>start?"Lines "+start+" to "+end+" ("+count+" lines) were not added.":"This line was not added.";
+      if(err==="open")err="A quote opened on line "+qline+" is never closed. "+span+" Fix the quote and preview again.";
+      else if(err==="after")err="There is text after the closing quote of a value that starts on line "+qline+". "+span;
+      recs.push({line:start,end:end,count:count,raw:raw,cells:cells,err:err});
+    }
+  }
+  return recs;
+}
+var COLS=["title","author","url","license","changes","file"];
+function fieldError(s){
+  for(var k in MAX)if(s[k].length>MAX[k])return "The "+LABEL[k]+" is over "+MAX[k]+" characters.";
+  if(s.url&&!parseUrl(s.url))return "The source URL must be a web address starting with http:// or https://, with no spaces.";
+  if(!s.title&&!s.url&&!s.file)return "Give at least a title, a source URL or a file name.";
+  return "";
+}
+var HEADS={"title":"title","sound title":"title","author":"author","url":"url","source":"url","source url":"url","license":"license","changes":"changes","file":"file","file name":"file"};
+function readPaste(text,have){
+  var recs=parseCSV(text),r={rows:[],errors:[],headerError:"",header:""},order=COLS;
+  if(recs.length&&!recs[0].err){
+    var h=recs[0].cells.map(function(c){var k=c.toLowerCase();return Object.prototype.hasOwnProperty.call(HEADS,k)?HEADS[k]:k?"?":"";});
+    if(h.indexOf("title")>=0&&(h.indexOf("author")>=0||h.indexOf("url")>=0)){
+      while(h.length&&!h[h.length-1])h.pop();
+      if(h.some(function(c,k){return c==="?"||!c||h.indexOf(c)!==k;})){r.headerError="The header row may only name these columns, once each: "+COLS.join(", ")+". Nothing was added.";return r;}
+      order=h;r.header=recs.shift().raw;
+    }
+  }
+  recs.forEach(function(rec){
+    function bad(m){r.errors.push({line:rec.line,count:rec.count,raw:rec.raw,msg:m});}
+    if(rec.err)return bad(rec.err);
+    var c=rec.cells.slice();while(c.length>order.length&&!c[c.length-1])c.pop();
+    if(c.length>order.length)return bad("Too many columns. Put quotes around a value that has a comma.");
+    var f={};COLS.forEach(function(k){f[k]="";});order.forEach(function(k,x){f[k]=c[x]||"";});
+    var m=mapLicense(f.license);
+    var s={title:f.title,author:f.author,url:f.url,lic:m.lic,licName:m.licName,credit:"",changes:f.changes,file:f.file,pasted:m.pasted||"",date:""};
+    var e=fieldError(s);if(e)return bad(e);
+    if(have+r.rows.length>=MAXS)return bad("A project holds up to "+MAXS+" sounds.");
+    r.rows.push({line:rec.line,raw:rec.raw,s:s,note:m.note});
+  });
+  return r;
+}
+
+var SR=22050;
+function rnd(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+/* two-pole band-pass; f may move */
+function band(x,f,q){var y=new Float32Array(x.length),a=0,b=0,i,c,l;for(i=0;i<x.length;i++){c=2*Math.sin(Math.PI*Math.min(.16,(typeof f==="number"?f:f(i/x.length))/SR));l=x[i]-b-q*a;a+=c*l;b+=c*a;y[i]=a*q;}return y;}
+function synth(k){
+  var T={creak:1.9,steps:2,drip:1.3,wind:2,latch:.8,gravel:1.4,paper:1.6,rain:1.8,slam:2.6}[k],n=Math.round(T*SR),y=new Float32Array(n),r=rnd(k.length*977+k.charCodeAt(0)),i,j,t,u,w=new Float32Array(n),P=2*Math.PI;
+  for(i=0;i<n;i++)w[i]=r()*2-1;
+  function edge(a,b){for(i=0;i<n;i++){u=i/n;y[i]*=Math.min(1,u/a)*Math.min(1,(1-u)/b);}}
+  if(k==="creak"){var ph=0,of=[];for(j=0;j<48;j++)of.push(r()*P);
+    for(i=0;i<n;i++){u=i/n;t=i/SR;var f=165+430*Math.pow(u,2.1)+17*Math.sin(P*3.1*t)+45*Math.exp(-Math.pow((u-.45)/.07,2));ph+=P*f/SR;var s=0;
+      for(j=1;j<48;j++){var h=j*f;if(h>10000)break;s+=Math.sin(j*ph+of[j])*Math.exp(-Math.pow((h-1700)/3300,2))*(1+.9*Math.cos(h/420));}
+      y[i]=s*(.7+.3*Math.pow(Math.sin(P*2.6*t),2));}
+    edge(.05,.1);}
+  else if(k==="steps"){var lo=band(w,240,.5),mi=band(w,1500,.9);[.08,.33,.58,.82].forEach(function(c,m){for(i=Math.round(c*n);i<n;i++){t=(i-c*n)/SR;y[i]+=(m%2?.8:1)*(Math.exp(-t*24)*(Math.sin(P*(95+m*6)*t)+.6*Math.sin(P*265*t)+.35*Math.sin(P*610*t))+Math.exp(-t*20)*lo[i]*1.6+Math.exp(-t*60)*mi[i]*1.6+Math.exp(-t*160)*w[i]*.5);}});edge(.01,.05);}
+  else if(k==="drip"){[[.10,1],[.42,.7],[.70,.9]].forEach(function(d){var p=0,o=[1,1.52,2.31,3.4];for(i=Math.round(d[0]*n);i<n;i++){t=(i-d[0]*n)/SR;p+=P*(820+1500*(1-Math.exp(-t*38)))*d[1]/SR;for(j=0;j<4;j++)y[i]+=Math.sin(p*o[j])*Math.exp(-t*(16+j*7))/(1+j*.8);y[i]+=Math.exp(-t*300)*w[i]*.7;}});edge(.01,.06);}
+  else if(k==="wind"){var a=band(w,function(u){return 420+330*Math.sin(P*u*.9)+160*Math.sin(P*u*2.3+1);},.12),b=band(w,function(u){return 1300+700*Math.sin(P*u*.9+.3)+220*Math.sin(P*u*3.1);},.10),c=band(w,function(u){return 2700+900*Math.sin(P*u*1.1+.5);},.16);
+    for(i=0;i<n;i++){u=i/n;y[i]=(a[i]*3+b[i]*2.4+c[i]*1.2+w[i]*.02)*(.45+.55*Math.pow(Math.sin(Math.PI*u),.7));}edge(.12,.15);}
+  else if(k==="latch"){[[.18,.6],[.46,1]].forEach(function(d){for(i=Math.round(d[0]*n);i<n;i++){t=(i-d[0]*n)/SR;y[i]+=d[1]*(Math.exp(-t*220)*w[i]*1.8+Math.exp(-t*34)*(Math.sin(P*2310*t)*.35+Math.sin(P*3870*t)*.3+Math.sin(P*6120*t)*.2+Math.sin(P*420*t)*.7));}});edge(.01,.1);}
+  var m=0;for(i=0;i<n;i++)m=Math.max(m,Math.abs(y[i]));for(i=0;i<n;i++)y[i]*=.5/m;
+  return y;
+}
+
+var ST={ready:"Ready",missing:"Missing info",check:"Check before you sell"};
+var DEMO=[["creak","Old hinge creak","example_mira","old-hinge-creak","by4","trimmed, pitched down","door_creak.wav"],["steps","Footsteps on boards","Example Otto","footsteps-boards","cc0","","steps_wood.wav"],["drip","Cellar drip","example_juno","cellar-drip","bync4","","drip_loop.ogg"],["wind","Wind under the door","","wind-under-door","by3","","wind.ogg"],["latch","Latch click","","","own","","latch.wav"]].map(function(a){return {k:a[0],title:a[1],author:a[2],url:a[3]?"https://example.com/sounds/"+a[3]:"",lic:a[4],licName:"",credit:"",changes:a[5],file:a[6]};});
+var EDGE=[[0.0, 0.2353], [0.2353, 0.4824], [0.4824, 0.6471], [0.6471, 0.8941], [0.8941, 1.0]];
+/* hero */
+var band=$("band"),read=$("read"),on=false,ac=null,buf={},src=null,last=-1;
+function play(i){
+  if(!on||!ac)return;if(src){try{src.stop();}catch(e){}}
+  var k=DEMO[i].k;if(!buf[k]){var y=synth(k);buf[k]=ac.createBuffer(1,y.length,SR);buf[k].getChannelData(0).set(y);}
+  var g=ac.createGain();g.gain.value=.5;src=ac.createBufferSource();src.buffer=buf[k];src.connect(g);g.connect(ac.destination);src.start();
+}
+function show(i){
+  var s=DEMO[i],e=evaluate(s,"yes");
+  band.querySelectorAll(".lit").forEach(function(d,j){d.classList.toggle("on",j===i);});
+  band.querySelectorAll("button").forEach(function(d,j){d.classList.toggle("on",j===i);});
+  read.textContent="";read.className="read m "+(e.status==="missing"?"miss":e.status);
+  function row(a,b,c){read.appendChild(el("dt",a));read.appendChild(el("dd",b,c));}
+  row("Sound",s.title);row("Author",s.author||(s.lic==="own"?"you":"not filled"),s.author||s.lic==="own"?"":"no");row("License",LIC[s.lic]);row("File",s.file);
+  row("Status",ST[e.status]+(e.missing.length?": "+e.missing.map(function(k){return LABEL[k];}).join(", "):""),"st");
+  read.appendChild(el("dd","Example data from the app, for a game that will be sold.","ex"));
+}
+EDGE.forEach(function(p,i){
+  var d=el("div",null,"s lit");d.style.clipPath="inset(0 "+(100-p[1]*100)+"% 0 "+p[0]*100+"%)";band.appendChild(d);
+  var miss=DEMO[i].lic!=="own"&&!DEMO[i].author,b=el("button",null,miss?"miss":"");b.type="button";b.style.left=p[0]*100+"%";b.style.width=(p[1]-p[0])*100+"%";b.appendChild(el("span",DEMO[i].file));b.setAttribute("aria-label",DEMO[i].title+". Show details and play");
+  function go(force){if(last!==i||force){last=i;show(i);play(i);}}
+  b.addEventListener("pointerenter",function(){go(false);});b.addEventListener("focus",function(){go(false);});b.addEventListener("click",function(){go(true);});
+  band.appendChild(b);
+});
+band.addEventListener("touchmove",function(ev){var t=ev.touches[0],r=band.getBoundingClientRect(),x=(t.clientX-r.left)/r.width;EDGE.forEach(function(p,i){if(x>=p[0]&&x<p[1]&&last!==i){last=i;show(i);play(i);}});},{passive:true});
+$("snd").addEventListener("click",function(){
+  on=!on;if(on&&!ac){var A=window.AudioContext||window.webkitAudioContext;if(A)ac=new A();}
+  if(ac&&on&&ac.resume)ac.resume();if(!on&&src){try{src.stop();}catch(e){}}
+  this.setAttribute("aria-pressed",on);this.textContent=on?"Turn sound off":"Turn sound on";if(on)play(last<0?3:last);
+});
+show(3);
+/* license lines */
+var LN=[["CC0 1.0","cc0","Credit is not required. The app can still thank the author.","“for any purpose whatsoever, including without limitation commercial, advertising or promotional purposes”","CC0 legal code","https://creativecommons.org/publicdomain/zero/1.0/legalcode.en"],
+["CC BY 4.0 and 3.0","by4","Needs a title, an author and a source link before it goes in the list.","BY 3.0: “for any purpose, even commercially.”","BY 3.0 deed","https://creativecommons.org/licenses/by/3.0/deed.en"],
+["CC BY-NC 4.0 and 3.0","bync4","","“NonCommercial means not primarily intended for or directed towards commercial advantage or monetary compensation.”","BY-NC 4.0 legal code","https://creativecommons.org/licenses/by-nc/4.0/legalcode.en"],
+["Sampling+ 1.0","sp","A retired license. Always marked, whatever you answer above.","“All advertising and promotional uses are excluded from the above rights.” There is an exception for promoting your own derivative work.","Sampling+ legal code","https://creativecommons.org/licenses/sampling+/1.0/legalcode"],
+["I don't know yet","unk","Never listed until you fill the license in.","","",""]];
+function lines(){
+  var v=document.querySelector("#seg input:checked").value,box=$("lines");box.textContent="";
+  LN.forEach(function(l){
+    var e=evaluate({title:"x",author:"x",url:"https://example.com/",lic:l[1],licName:"",credit:""},v),d=el("div",null,"fr "+e.status),m=el("div");
+    d.appendChild(el("h3",l[0]));m.appendChild(el("p",l[2]||e.notes.join(" ")));
+    if(l[3]){var q=el("p",l[3]+" (","q"),a=el("a",l[4]);a.href=l[5];q.appendChild(a);q.appendChild(document.createTextNode(")"));m.appendChild(q);}
+    d.appendChild(m);d.appendChild(el("b",ST[e.status]+(e.missing.length?": license":""),"m"));box.appendChild(d);
+  });
+}
+$("seg").addEventListener("change",lines);lines();
+/* credits roll */
+var scr=$("scr"),reel=$("reel"),gap=$("gap"),y=0,open=false,seen=false,prev=0,still=matchMedia("(prefers-reduced-motion:reduce)").matches;
+function stopAt(n){return n.offsetTop+n.offsetHeight/2-scr.clientHeight/2-20;}
+if(still)scr.classList.add("still");
+else{
+  reel.style.paddingTop="330px";reel.style.paddingBottom="200px";
+  new IntersectionObserver(function(e){seen=e[0].isIntersecting;prev=0;if(seen)requestAnimationFrame(tick);},{threshold:.25}).observe(scr);
+}
+function tick(t){
+  if(!seen)return;var dt=prev?Math.min(50,t-prev):0;prev=t;
+  var end=stopAt(open?reel.lastElementChild:gap);
+  if(y<end){y=Math.min(end,y+dt*.085);reel.style.transform="translateY("+(-y)+"px)";}
+  requestAnimationFrame(tick);
+}
+/* keep the browser from scrolling the reel itself when the field gets focus */
+scr.addEventListener("scroll",function(){scr.scrollTop=0;});
+$("gi").addEventListener("focus",function(){if(!still&&y<stopAt(gap)){y=stopAt(gap);reel.style.transform="translateY("+(-y)+"px)";scr.scrollTop=0;}});
+$("gf").addEventListener("submit",function(ev){
+  ev.preventDefault();var n=clean($("gi").value);if(!n){$("gl").textContent="Still missing: author.";$("gi").focus();return;}
+  var f=this;f.style.display="none";var d=el("div",n,"r");d.id="gn";gap.insertBefore(d,f);$("gl").textContent="Nothing missing now.";$("gl").style.color="#7FE3FF";open=true;
+});
+$("again").addEventListener("click",function(){var d=$("gn");if(d)d.remove();$("gf").style.display="";$("gi").value="";$("gl").textContent="Missing: author. Type a name to keep rolling.";$("gl").style.color="";open=false;y=0;reel.style.transform="";});
+/* paste */
+$("csv").value=DEMO.map(function(s){return [s.title,s.author,s.url,{by4:"CC BY 4.0",cc0:"CC0",bync4:"CC BY-NC 4.0",by3:"CC BY 3.0",own:"own"}[s.lic],s.changes.indexOf(",")>=0?'"'+s.changes+'"':s.changes,s.file].join(",");}).join("\n");
+function paste(){
+  var r=readPaste($("csv").value,0),b=$("bl"),x=$("errs"),c={ready:0,missing:0,check:0};b.textContent="";x.textContent="";
+  if(r.headerError)x.appendChild(el("li",r.headerError));
+  r.errors.slice(0,8).forEach(function(e){x.appendChild(el("li","Line "+e.line+": "+e.msg));});
+  r.rows.forEach(function(w,i){
+    var s=w.s,e=evaluate(s,"yes");if(e.status!=="check")c[e.status]++;if(e.check)c.check++;if(i>=24)return;
+    var li=el("li",null,e.status),p=el("i"),ed=EDGE[i%5],wd;wd=ed[1]-ed[0];p.style.backgroundSize=(100/wd).toFixed(1)+"% 100%";p.style.backgroundPosition=(ed[0]/(1-wd)*100).toFixed(2)+"% 0";li.appendChild(p);
+    li.appendChild(el("b",soundName(s,i)));li.appendChild(el("div",ST[e.status],"tg"));
+    if(e.missing.length)li.appendChild(el("span","Missing: "+e.missing.map(function(k){return LABEL[k];}).join(", ")));
+    if(e.missing.length&&e.check)li.appendChild(el("span",ST.check));
+    li.appendChild(el("span",s.lic==="other"?"Bought/other: "+s.licName:LIC[s.lic]));if(w.note)li.appendChild(el("span",w.note));
+    b.appendChild(li);
+  });
+  $("sum").textContent=r.rows.length+(r.rows.length===1?" sound: ":" sounds: ")+c.ready+" ready, "+c.missing+" missing info, "+c.check+" to check before you sell."+(r.rows.length>24?" Showing the first 24.":"");
+}
+var tm;$("csv").addEventListener("input",function(){clearTimeout(tm);tm=setTimeout(paste,150);});paste();
+})();
+</script>

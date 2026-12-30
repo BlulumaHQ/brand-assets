@@ -1,0 +1,93 @@
+{
+ "what_zh": "給路邊擺農產小攤的人：填好今天有什麼、怎麼付錢，下載一個單檔網頁，再印一張攤位牌。",
+ "category": "App page, Software",
+ "bio": "A one-page site and a table sign for your roadside farm stand. Free early test.",
+ "about": "Fill in what is on the stand today, your hours and how to pay. Eggs Out Front gives you one web page to download and a one-page sign to print. Early test, free to use while we test.\n\n填好今天攤子上有什麼、幾點開、怎麼付錢，就能下載一個網頁檔，再印一張攤位牌。目前是早期測試，測試期間免費。",
+ "usernames": [
+  "eggsoutfront",
+  "eggsoutfrontapp",
+  "geteggsoutfront"
+ ],
+ "name_check": "2026-12-29 用網頁搜尋查過 Eggs Out Front 加 farm stand app、company、sign、App Store、Google Play、Facebook，沒看到同名的公司或產品。蛋類 App 有 EggMap Mobile、EggMart、Eggsplore，名字不同。網域、商標資料庫、粉專帳號、Google Play 站內搜尋：未查。這是初步查名，不是商標律師檢索。\n撞款（2026-12-29）：搜尋「g＝蛋」「eggs 字標」沒看到同款，但只看標題和連結，沒有逐張打開圖，不等於商標檢索。DesignCrowd「40 excellent egg logos」的 6 號 egg、19 號 EGG 還沒打開比對。\n引用出處：貼文 3 https://extension.psu.edu/product-signage-that-sells-best-practices-for-farm-markets ；貼文 5 https://www2.gov.bc.ca/gov/content/industry/agriculture-seafood/food-safety/good-agricultural-practices/9-4-egg-handling ；網站 FAQ https://extension.oregonstate.edu/pub/em-9350 、https://www.mda.state.mn.us/food-feed/sale-eggs-minnesota 。引文照 facts.md 抄，這次沒能重新打開原頁，發佈前請開一次。\n有 AI 照片的貼文：第 1、2、3、4、5、6、7 篇；封面和這些貼文發佈時要開 AI 標示",
+ "tagline": "Say what's out today.",
+ "tagline_zh": "今天攤子上擺了什麼，一頁講清楚。（out 是「擺出來」，不是「賣完」）",
+ "logo_story": "eggs 的兩個 g，是兩顆坐在蛋杯裡的蛋。",
+ "style_zh": "真的紙漿蛋盒當底，字像壓進去再印上墨綠黑，照片都是陰天、濕路的手機照。",
+ "logos": [
+  {
+   "label": "主要 logo",
+   "file": "logo.svg"
+  },
+  {
+   "label": "直排",
+   "file": "logo-stacked.svg"
+  },
+  {
+   "label": "加標語",
+   "file": "logo-tagline.svg"
+  },
+  {
+   "label": "深色底用",
+   "file": "logo-white.svg",
+   "bg": "#1F2A24"
+  },
+  {
+   "label": "單色",
+   "file": "logo-mono.svg"
+  },
+  {
+   "label": "小圖示",
+   "file": "favicon.svg"
+  }
+ ],
+ "brand": "brand.png",
+ "wall": "wall.jpg",
+ "avatar": "avatar.png",
+ "cover": "cover.jpg",
+ "cover_check": "cover-check.jpg",
+ "posts": [
+  {
+   "img": "post-1.png",
+   "text": "New logo. Look at the two g's in \"eggs\". Each one is an egg sitting in an egg cup.\nOne of them leans a little, because eggs do.\nEggs Out Front makes a one-page site and a printed sign for a roadside farm stand. It's an early test. The pictures here are mockups.\nDo you like it? Honest answers, please. What did you see first, letters or eggs?\n\nLink in the first comment.\n\n新 logo 出來了，大家喜歡嗎？看一下 eggs 裡的兩個 g，每個都是一顆坐在蛋杯裡的蛋。\n其中一顆有點歪，因為蛋本來就坐不直。\nEggs Out Front 是幫路邊擺攤的人做一頁網頁、印一張攤位牌，目前早期測試。圖都是模擬的概念圖。\n「Say what's out today.」的 out 是「今天擺出來什麼」，不是賣完的意思。\n請講真心話：你第一眼看到的是字，還是蛋？\n\n連結放在第一則留言。\n\n#newlogo #farmstand #roadsidestand #路邊攤",
+   "first_comment": "https://ventures.designpreview.dev/eggs-out-front?utm_source=facebook&utm_medium=organic&utm_campaign=post-1",
+   "ai_photo": true
+  },
+  {
+   "img": "post-2.png",
+   "text": "One egg left, and somebody is about to drive over for a dozen.\nThe fix is free: when something runs out, change it everywhere you list it, right then. The sign on the table, the post, the page. If you can't get to all of them, put a date and time on it so people know how old it is.\nOur app puts the date on the page for you. You still have to tell it what's gone.\nWhere do people check before they come to your stand?\n\nLink in the first comment.\n\n盒子裡剩一顆蛋，有人正要開車來買一打。\n不用花錢就能改善：東西一賣完，有寫的地方都馬上改，桌上的牌子、貼文、網頁都算。來不及全部改，就寫上日期和時間，讓人知道這是什麼時候的消息。\n我們的 App 會自動把日期放上網頁，但賣完什麼，還是要你跟它說。\n大家去你的攤子之前，都先看哪裡？\n\n連結放在第一則留言。\n\n#farmstand #backyardchickens #farmfresheggs #自家雞蛋",
+   "first_comment": "https://ventures.designpreview.dev/eggs-out-front?utm_source=facebook&utm_medium=organic&utm_campaign=post-2",
+   "ai_photo": true
+  },
+  {
+   "img": "post-3.png",
+   "text": "What goes on a stand sign? Count the cups.\nStand name. What it is. The price, and per what. What's in today, what's sold out. Today's date. Hours. Cash or app. Your phone number if you want calls. And a thank you.\nPenn State Extension puts it plainly for farm markets: \"Every product should have a clearly visible price at the point of display.\"\nWhich one is missing from your sign?\n\nLink in the first comment.\n\n攤位牌要寫什麼？數蛋盒的格子就好。\n攤子名字、賣什麼、多少錢、算一打還是一把、今天有什麼、賣完什麼、今天日期、幾點到幾點、收現金還是用 App 付，想接電話就寫電話，最後一格留給謝謝。\n美國賓州州立大學推廣部給農夫市集的建議很直接：每樣東西擺出來的地方，都要看得到價格。出處放在第一則留言。\n你的牌子少了哪一格？\n\n連結放在第一則留言。\n\n#farmstandsign #roadsidestand #marketgarden #小農",
+   "first_comment": "https://ventures.designpreview.dev/eggs-out-front?utm_source=facebook&utm_medium=organic&utm_campaign=post-3\nSource: https://extension.psu.edu/product-signage-that-sells-best-practices-for-farm-markets",
+   "ai_photo": true
+  },
+  {
+   "img": "post-4.png",
+   "text": "You told people tomatoes on Friday. It's Friday, and there are two green ones in the basket.\nWe had to decide what the page should do then. The easy answer is to switch to \"in today\" on the date. But a date can't ripen a tomato.\nSo it never switches by itself. Once the date is past, the app tells you, a new download leaves the date off, and tomatoes stay \"coming soon\" until you change them.\nHave you ever driven somewhere because a page was wrong?\n\nLink in the first comment.\n\n你說星期五有番茄。星期五到了，籃子裡只有兩顆青的。\n做這個 App 時，我們得決定網頁這時候該寫什麼。最省事是日期一到就改成「今天有」，可是番茄不會照日期變紅。\n所以它不會自己改。日期一過，App 會提醒你，重新下載的網頁不再寫那個日期，番茄還是「快有了」，等你自己改。\n你有沒有被過期的資訊騙去白跑一趟過？\n\n連結放在第一則留言。\n\n#farmstand #marketgarden #smallfarmlife #小農日常",
+   "first_comment": "https://ventures.designpreview.dev/eggs-out-front?utm_source=facebook&utm_medium=organic&utm_campaign=post-4",
+   "ai_photo": true
+  },
+  {
+   "img": "post-5.png",
+   "text": "A carton can carry your farm's name. A bowl can't. Someone brings one, you fill it, they drive home, and next week they can't remember which stand it was.\nThe British Columbia government's page on egg handling suggests: \"Label cartons with the farm name and address so you can identify your eggs.\"\nThat's BC. Other places have their own rules for eggs, so check yours. For a bowl, a slip of paper with your name and the date is an easy start.\nCarton only, or do you let people bring a bowl?\n\nLink in the first comment.\n\n蛋盒可以寫農場名字，碗不行。客人帶碗來，你幫他裝滿，他開車回家，下星期就想不起來是跟哪一攤買的。\n加拿大 BC 省政府的雞蛋處理說明建議：蛋盒上寫農場名字和地址，才認得出是你的蛋。出處放在第一則留言。\n這是 BC 省的說法，別的地方規定不一樣，要查你自己那邊的。裝碗的話，先附一張小紙條，寫名字和日期，也很簡單。\n你只收蛋盒，還是可以帶碗來裝？\n\n連結放在第一則留言。\n\n#farmfresheggs #backyardchickens #eggcarton #自家雞蛋",
+   "first_comment": "https://ventures.designpreview.dev/eggs-out-front?utm_source=facebook&utm_medium=organic&utm_campaign=post-5\nSource: https://www2.gov.bc.ca/gov/content/industry/agriculture-seafood/food-safety/good-agricultural-practices/9-4-egg-handling",
+   "ai_photo": true
+  },
+  {
+   "img": "post-6.png",
+   "text": "This sign came straight out of the app. The stand and the prices are made up, and the photo around it is a mockup.\nYou fill in what's on the table, press print, and it uses the biggest type that still fits on one Letter or A4 page. What's in today, the price, how to pay.\nSold-out things don't print, so change the list and print again when you restock.\nWhat would you add to it?\n\nLink in the first comment.\n\n這張牌子是 App 直接印出來的版面。攤子和價格是虛構的，旁邊的照片是模擬圖。\n你填好桌上有什麼，按列印，它會用一頁放得下的最大字，寫今天有什麼、多少錢、怎麼付，Letter 或 A4 都可以。\n賣完的東西不會印出來，補貨之後改一下清單，再印一張就好。\n你會想在上面多加什麼？\n\n連結放在第一則留言。\n\n#farmstandsign #farmstand #roadsidestand #攤位牌",
+   "first_comment": "https://ventures.designpreview.dev/eggs-out-front?utm_source=facebook&utm_medium=organic&utm_campaign=post-6",
+   "ai_photo": true
+  },
+  {
+   "img": "post-7.png",
+   "text": "This cup is empty on purpose.\nIf you put eggs, greens or flowers out by the road and you don't have a website, we'd like you to try this. Type in what's on the table, download one page, print one sign. It's free to use while we test, and there's no account.\nTwo things to know: you need your own web space to put the page online, and the page doesn't update itself.\nWhat are you putting out this week?\n\nLink in the first comment.\n\n這一格是故意空著的。\n如果你會把雞蛋、青菜或花擺到路邊賣，又沒有網站，想請你試試看。填好桌上有什麼，下載一頁網頁，印一張牌子。測試期間免費，不用註冊。\n先說兩件事：網頁要放上網，得有你自己的網頁空間；還有，它不會自己更新，有變動要重新下載。\n你這週打算擺什麼出來？\n\n連結放在第一則留言。\n\n#farmstand #honorsystem #flowerfarm #小農",
+   "first_comment": "https://ventures.designpreview.dev/eggs-out-front?utm_source=facebook&utm_medium=organic&utm_campaign=post-7",
+   "ai_photo": true
+  }
+ ],
+ "logo_review": "{\"result\": \"pass\", \"final\": \"r3-c3\", \"date\": \"2026-12-29\", \"order\": [\"點子\", \"簡單\", \"工藝\", \"好記\", \"小尺寸\", \"圖字關係\"], \"gate\": \"兩位評審平均，每一項 7 分以上，平均不低於同一張板上的門檻 6 個；每輪換新評審\", \"rounds\": [{\"round\": \"第 1 輪\", \"candidate\": \"r1-c3 蛋是信箱的門\", \"scores\": {\"評審一\": [7.5, 6, 6.5, 7.5, 6, 7], \"評審二\": [6.5, 5.5, 5.5, 6.5, 5, 5.5]}, \"avg\": 6.25, \"note\": \"不到 7：簡單 5.75、工藝 6、小尺寸 5.5、圖字關係 6.25\"}, {\"round\": \"第 1 輪\", \"candidate\": \"r1-c2 投幣的蛋\", \"scores\": {\"評審一\": [6, 6.5, 6.5, 6.5, 6.5, 7], \"評審二\": [6, 6, 5.5, 6, 6, 7]}, \"avg\": 6.29, \"note\": \"不到 7：點子 6、簡單 6.25、工藝 6、好記 6.25、小尺寸 6.25\"}, {\"round\": \"第 1 輪\", \"candidate\": \"r1-c1 蛋盒 E／F\", \"scores\": {\"評審一\": [5, 4.5, 4.5, 5, 4.5, 4.5], \"評審二\": [6, 5, 4.5, 5.5, 4, 5.5]}, \"avg\": 4.88, \"note\": \"不到 7：點子 5.5、簡單 4.75、工藝 4.5、好記 5.25、小尺寸 4.25、圖字關係 5\"}, {\"round\": \"第 2 輪（新點子）\", \"candidate\": \"r2-c3 蛋是地圖圖釘\", \"scores\": {\"評審三\": [7.5, 8, 7, 7, 6.5, 7.5], \"評審四\": [7.5, 8.5, 6.5, 7, 7.5, 7]}, \"avg\": 7.29, \"note\": \"點子不到 8，不能修；而且有同類的蛋圖釘；不到 7：工藝 6.75\"}, {\"round\": \"第 2 輪（新點子）\", \"candidate\": \"r2-c2 蛋站在 O 前面\", \"scores\": {\"評審三\": [7, 6.5, 6.5, 7, 5, 7.5], \"評審四\": [7.5, 7, 6.5, 7.5, 6, 8.5]}, \"avg\": 6.88, \"note\": \"不到 7：簡單 6.75、工藝 6.5、小尺寸 5.5\"}, {\"round\": \"第 2 輪（新點子）\", \"candidate\": \"r2-c1 車道盡頭的蛋\", \"scores\": {\"評審三\": [7, 6.5, 6.5, 6.5, 6.5, 7], \"評審四\": [7, 6.5, 6, 6.5, 6, 6.5]}, \"avg\": 6.54, \"note\": \"不到 7：簡單 6.5、工藝 6.25、好記 6.5、小尺寸 6.25、圖字關係 6.75\"}, {\"round\": \"第 3 輪（新點子）\", \"candidate\": \"r3-c3 兩個 g 是蛋杯\", \"scores\": {\"評審五\": [8, 7.5, 7, 8, 7, 8.5], \"評審六\": [8, 7.5, 7, 8.5, 7.5, 8]}, \"avg\": 7.71}, {\"round\": \"第 3 輪（新點子）\", \"candidate\": \"r3-c1 O、U、T 疊成攤子\", \"scores\": {\"評審五\": [7.5, 6.5, 6, 7, 6.5, 6.5], \"評審六\": [8, 7, 6.5, 7.5, 7, 6.5]}, \"avg\": 6.88, \"note\": \"不到 7：簡單 6.75、工藝 6.25、小尺寸 6.75、圖字關係 6.5\"}, {\"round\": \"第 3 輪（新點子）\", \"candidate\": \"r3-c2 戴草帽的蛋\", \"scores\": {\"評審五\": [6.5, 6, 5.5, 7, 7, 6.5], \"評審六\": [7, 6.5, 6.5, 7.5, 7.5, 7]}, \"avg\": 6.71, \"note\": \"不到 7：點子 6.75、簡單 6.25、工藝 6、圖字關係 6.75\"}], \"benchmark_avg\": 6.65, \"saw\": \"兩位都沒提示就說出：g 的上半是蛋杯，蛋就是 g 的圓肚\", \"weak\": \"out front 沒有畫出來；過關後右邊的蛋轉了 14 度、蛋杯尖端加粗，沒有再評一次\"}"
+}

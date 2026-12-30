@@ -1,0 +1,90 @@
+{
+ "what_zh": "給一個人做遊戲的開發者：記下每個音效是誰做的、什麼授權、缺什麼，再匯出製作名單。只整理，不給法律建議。",
+ "category": "App page, Software, Video game",
+ "bio": "Track who made each sound in your game, then export the credits. Free early test.",
+ "about": "Write down who made each sound in your game, where it came from and its license. Who Made the Creak shows what is missing and exports your credits. It keeps records and does not give legal advice. Early test, free to use while we test.\n\n記下遊戲裡每個音效的作者、來源和授權，它會標出缺什麼，再匯出製作名單。只做整理，不是法律建議。目前是早期測試，測試期間免費。",
+ "usernames": [
+  "whomadethecreak",
+  "madethecreak",
+  "whomadethecreakapp"
+ ],
+ "name_check": "2026-12-29 用網頁搜尋查過 Who Made the Creak 加 app、game、sound、company，以及 creak 加音效署名，沒看到同名產品。名字裡有 Creak 的有解謎遊戲 Creaks（Amanita Design）和幾個門聲音效 App，都不是署名工具。網域、商標資料庫、粉專帳號：未查。這是初步查名，不是商標律師檢索。\n\nLogo 撞款（2026-12-29）：1,400 多個真實 logo 的圖庫裡，最接近的是 Rome 的羅馬拱門（拱形套拱形，方向相近，構圖不同）。網路搜尋指紋加門的 logo，只看到各種指紋圖示的標題，沒看到指紋中間是門的同款；沒有逐一打開網頁看圖，也沒查圖形商標。\n貼文和網站引用的出處：https://creativecommons.org/reusing-cc-licensed-content/ 、https://creativecommons.org/publicdomain/zero/1.0/legalcode.en 、https://creativecommons.org/licenses/by/3.0/deed.en 、https://creativecommons.org/licenses/by-nc/4.0/legalcode.en 、https://creativecommons.org/licenses/sampling+/1.0/legalcode 、https://freesound.org/help/faq\n有 AI 照片的貼文：第 1、2、5 篇；封面和這些貼文發佈時要開 AI 標示",
+ "tagline": "See which credits are missing.",
+ "tagline_zh": "名單缺了誰，一看就知道。",
+ "logo_story": "一圈圈的指紋走到正中間，是一扇橘色的門：門吱了一聲，是誰弄的？Who 的 h 裡也站著同一扇門，橘色代表還不知道是誰。",
+ "style_zh": "真的用程式算出來的聲譜圖當底：近黑靛夜色、冰藍的聲音，只有不知道作者的那塊是橘色；照片像半夜用手機閃光燈拍的，標題用有粗細對比的襯線字。",
+ "logos": [
+  {
+   "label": "主要 logo",
+   "file": "logo.svg"
+  },
+  {
+   "label": "直排",
+   "file": "logo-stacked.svg"
+  },
+  {
+   "label": "加 tagline",
+   "file": "logo-tagline.svg"
+  },
+  {
+   "label": "單色",
+   "file": "logo-mono.svg"
+  },
+  {
+   "label": "深色底",
+   "file": "logo-white.svg",
+   "bg": "#150B3D"
+  },
+  {
+   "label": "深色底直排",
+   "file": "logo-stacked-white.svg",
+   "bg": "#150B3D"
+  }
+ ],
+ "brand": "brand.png",
+ "wall": "wall.jpg",
+ "avatar": "avatar.png",
+ "cover": "cover.jpg",
+ "cover_check": "cover-check.jpg",
+ "posts": [
+  {
+   "img": "post-1.png",
+   "text": "New logo. It's a fingerprint, and the middle of it is a door.\nThe orange door is the sound nobody has put a name on yet. There's a small one inside the h too.\nWho Made the Creak is an early test for solo game developers: list your sounds, see which ones are missing an author, a source or a license, then export the credits. The pictures here are mockups.\nHonest opinions please. Did you see the door first, or the fingerprint?\n\nLink in the first comment.\n\n新 logo 出來了，大家喜歡嗎？它是一枚指紋，指紋正中間是一扇門。\n橘色的門，就是那個還不知道是誰做的聲音。h 裡面也躲了一扇小的。\nWho Made the Creak 還在早期測試，給一個人做遊戲的開發者用：把音效列進去，看哪幾個缺作者、來源或授權，再匯出名單。圖都是模擬的概念圖。\n請講真心話：你先看到門，還是先看到指紋？\n\n連結放在第一則留言。\n\n#newlogo #gamedev #indiedev #遊戲開發",
+   "first_comment": "https://ventures.designpreview.dev/who-made-the-creak?utm_source=facebook&utm_medium=organic&utm_campaign=post-1",
+   "ai_photo": true
+  },
+  {
+   "img": "post-2.png",
+   "text": "Somebody recorded that squeak. If it's in your game, do you still know who?\nNext time you download a sound, write down four things before you rename the file: title, author, where you got it, license.\nIf it's under a Creative Commons license that asks for credit, those are the four you'll need later. Creative Commons puts it this way: “Include a URL or hyperlink of where the work resides.”\nChanged it? Note that too. Trimmed, pitched down, whatever you did.\nThat line is from their page on reusing CC-licensed content.\nWhere do you keep yours right now: a text file, a spreadsheet, your head?\n\nLink in the first comment.\n\n這聲吱是有人錄的。如果它在你的遊戲裡，你還記得是誰嗎？\n下次抓音效，改檔名之前先記四樣：名稱、作者、哪裡抓的、什麼授權。\n如果是要署名的 CC 授權，之後要用的就是這四樣。Creative Commons 的原句是：「Include a URL or hyperlink of where the work resides.」意思是要附上作品所在的網址。\n有改過也記一下，剪短、降音高都算。\n這句出自 CC 官網教人怎麼使用 CC 素材的那一頁。\n你現在都記在哪？記事本、試算表，還是腦袋裡？\n\n連結放在第一則留言。\n\n#gamedev #gameaudio #sounddesign #獨立遊戲",
+   "first_comment": "https://ventures.designpreview.dev/who-made-the-creak?utm_source=facebook&utm_medium=organic&utm_campaign=post-2\nSource: https://creativecommons.org/reusing-cc-licensed-content/",
+   "ai_photo": true
+  },
+  {
+   "img": "post-3.png",
+   "text": "Four sounds, drawn as spectrograms. Time runs left to right, low notes sit at the bottom. One is a creaking door.\nHint: gravel, paper and rain are mostly noise, so they smear. A creak has a pitch, and the pitch moves.\nWe made all four with code, so nobody needs a credit for these.\nThe answer is C. The curves are the hinge getting faster. Did you get it before you read this far?\n\nLink in the first comment.\n\n四個聲音畫成聲譜圖。左到右是時間，越下面聲音越低。其中一個是門在吱。\n提示：碎石、紙、雨大多是雜音，所以糊成一片。門吱有音高，而且音高會跑。\n這四個都是我們用程式合成的，不用謝誰。\n答案是 C，那些往上彎的線，是鉸鏈越轉越快。你看到這行之前有猜中嗎？\n\n連結放在第一則留言。\n\n#spectrogram #sounddesign #gameaudio #gamedev #音效",
+   "first_comment": "https://ventures.designpreview.dev/who-made-the-creak?utm_source=facebook&utm_medium=organic&utm_campaign=post-3"
+  },
+  {
+   "img": "post-4.png",
+   "text": "Before you ship, scroll your own credits and look for the orange bar.\nThree checks that take a few minutes:\n1. Every sound that needs credit has an author. A username counts, copy it exactly.\n2. Non-commercial sounds, if the game is sold or has ads. Freesound's FAQ on NonCommercial: “you can't earn any money with the piece of work you create!”\n3. CC0 doesn't require credit. Thanking them is up to you.\nThis isn't legal advice, so read the license itself. The names in the picture are made up.\nWhich line in your credits would stop the scroll?\n\nLink in the first comment.\n\n上架前，把自己的片尾名單捲一遍，看看有沒有那條橘色的。\n花幾分鐘查三件事：\n1. 要署名的音效都有作者。帳號名稱也算，照抄就好。\n2. 遊戲要賣或有廣告，就把「非商業」的音效挑出來看。Freesound 的 FAQ 寫：「you can't earn any money with the piece of work you create!」\n3. CC0 不要求署名，要不要謝看你。\n這不是法律建議，授權條款請自己讀過。圖裡的名字是編的。\n你的名單會卡在哪一行？\n\n連結放在第一則留言。\n\n#gamedev #indiegame #solodev #遊戲開發 #獨立遊戲",
+   "first_comment": "https://ventures.designpreview.dev/who-made-the-creak?utm_source=facebook&utm_medium=organic&utm_campaign=post-4\nSource: https://freesound.org/help/faq"
+  },
+  {
+   "img": "post-5.png",
+   "text": "A true one. There's a Creative Commons license called Sampling+ 1.0. It was retired on September 12, 2011. Freesound's FAQ still covers it, because older sounds can carry it.\nIts legal code says: “All advertising and promotional uses are excluded from the above rights.” There's an exception for promoting your own derivative work.\nSo a crunch from an old folder can come with terms most people have never read. Our test app marks every Sampling+ sound so you go and read them.\nThat quote is from the Sampling+ 1.0 legal code. Not legal advice. The footstep in the picture is only an example.\nWhat's the oldest sound file still in your project?\n\nLink in the first comment.\n\n講一件真的事。CC 有一種授權叫 Sampling+ 1.0，2011 年 9 月 12 日就停用了。Freesound 的 FAQ 到現在還有寫它，因為舊的音效可能還掛著。\n條款原文有一句：「All advertising and promotional uses are excluded from the above rights.」廣告和宣傳用途不包含在內，例外是宣傳你自己做出來的衍生作品。\n所以舊資料夾裡的一聲碎石，可能帶著一份你沒讀過的條款。我們的測試 app 看到 Sampling+ 一律會標出來，提醒你去讀。\n上面那句出自 Sampling+ 1.0 的條款原文。不是法律建議，圖裡的腳步聲只是舉例。\n你專案裡最老的音效檔是哪一年的？\n\n連結放在第一則留言。\n\n#gamedev #gameaudio #creativecommons #遊戲音效",
+   "first_comment": "https://ventures.designpreview.dev/who-made-the-creak?utm_source=facebook&utm_medium=organic&utm_campaign=post-5\nSource: https://creativecommons.org/licenses/sampling+/1.0/legalcode\nSource: https://freesound.org/help/faq",
+   "ai_photo": true
+  },
+  {
+   "img": "post-6.png",
+   "text": "This is one row from the app, with its example data. The wind has a title, a license and a source link. It has no author, so it's marked Missing info and stays out of the credits until you fill that in.\nThe other sounds still export. The app also tells you, by name, which ones it left out.\nIt sorts what you type. It doesn't look anything up or check that it's right.\nWhich field do you usually lose: the author, the link or the license?\n\nLink in the first comment.\n\n這是 app 裡真的一列，用的是示範資料。這個風聲有名稱、有授權、有網址，就是沒有作者，所以標成 Missing info，補上之前不會進名單。\n其他音效照樣可以匯出，漏掉哪幾個，它會一個一個點名。\n它只整理你填的東西，不會上網查，也不會判斷你填得對不對。\n你最常弄丟的是哪一樣？作者、網址，還是授權？\n\n連結放在第一則留言。\n\n#gamedev #indiedev #gametools #獨立開發",
+   "first_comment": "https://ventures.designpreview.dev/who-made-the-creak?utm_source=facebook&utm_medium=organic&utm_campaign=post-6"
+  },
+  {
+   "img": "post-7.png",
+   "text": "If you have a game with borrowed sounds in it, we'd like you to try this.\nPaste your list, one sound per line. It shows what's missing and writes the credits: a short list for the game, a CREDITS.txt and a CREDITS.md.\nIt's an early test and free to use while we test. Nothing to install, and your list stays in your browser. Export a backup if you want to keep it.\nIf it reads a line wrong, tell us which one. What does your list look like today?\n\nLink in the first comment.\n\n如果你的遊戲裡有借來的音效，想請你試試看。\n把清單貼進去，一行一個。它會告訴你缺什麼，再幫你排好名單：遊戲裡用的短版、CREDITS.txt、CREDITS.md。\n目前是早期測試，測試期間免費，不用安裝，清單只存在你的瀏覽器裡。想留著就匯出一份備份。\n哪一行讀錯了，請跟我們說。你現在的清單長什麼樣子？\n\n連結放在第一則留言。\n\n#gamedev #solodev #indiedev #遊戲開發",
+   "first_comment": "https://ventures.designpreview.dev/who-made-the-creak?utm_source=facebook&utm_medium=organic&utm_campaign=post-7"
+  }
+ ],
+ "logo_review": "{\"result\": \"pass\", \"final\": \"r2-c2\", \"date\": \"2026-12-29\", \"order\": [\"點子\", \"簡單\", \"工藝\", \"好記\", \"小尺寸\", \"圖字關係\"], \"gate\": \"兩位評審平均，每一項 7 分以上，平均不低於同一張板上的門檻 6 個；每輪換新評審\", \"rounds\": [{\"round\": \"第 1 輪\", \"candidate\": \"r1-c2 門縫側臉\", \"scores\": {\"評審一\": [8.5, 7.5, 7, 8, 7, 6.5], \"評審二\": [8.5, 7, 7, 8, 6.5, 6.5]}, \"avg\": 7.33, \"note\": \"不到 7：小尺寸 6.75、圖字關係 6.5\"}, {\"round\": \"第 1 輪\", \"candidate\": \"r1-c1 指紋裡的門\", \"scores\": {\"評審一\": [8.5, 6.5, 7.5, 8, 6, 7], \"評審二\": [8.5, 6.5, 7.5, 8, 6, 7]}, \"avg\": 7.25, \"note\": \"不到 7：簡單 6.5、小尺寸 6\"}, {\"round\": \"第 1 輪\", \"candidate\": \"r1-c3 K 是門鉸鏈\", \"scores\": {\"評審一\": [5.5, 7, 6, 6, 7.5, 6], \"評審二\": [4.5, 7, 6, 5.5, 8, 6]}, \"avg\": 6.25, \"note\": \"不到 7：點子 5、工藝 6、好記 5.75、圖字關係 6\"}, {\"round\": \"第 2 輪修一次，新評審\", \"candidate\": \"r2-c1 門縫側臉\", \"scores\": {\"評審三\": [8, 6.5, 6.5, 7.5, 6.5, 6], \"評審四\": [8, 6.5, 6.5, 7.5, 6.5, 6.5]}, \"avg\": 6.88, \"note\": \"不到 7：簡單 6.5、工藝 6.5、小尺寸 6.5、圖字關係 6.25\"}, {\"round\": \"第 2 輪修一次，新評審\", \"candidate\": \"r2-c2 指紋裡的門\", \"scores\": {\"評審三\": [8.5, 7, 7.5, 8, 7, 8], \"評審四\": [8.5, 7, 7.5, 8, 7, 7.5]}, \"avg\": 7.62}], \"benchmark_avg\": 6.56, \"saw\": \"兩位都沒提示就說出：拱形圍著一扇門，線條是一枚指紋\", \"weak\": \"第一眼是拱門，指紋是第二眼；圖庫裡 Rome 的雙層拱門方向相近\"}"
+}

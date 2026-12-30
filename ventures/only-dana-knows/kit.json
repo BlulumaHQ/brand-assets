@@ -1,0 +1,97 @@
+{
+ "what_zh": "給 3 到 12 人的小店老闆：選一天、勾誰不在，看哪些事沒有人會做，下一個該教誰。",
+ "category": "App page, Software",
+ "bio": "See which jobs nobody can do when someone is out, and who to teach next. Free early test.",
+ "about": "Pick a day and who is out. Only Dana Knows lists the jobs nobody there can do, the ones only one person can do, and who to teach next. Early test, free to use while we test.\n\n選一天、勾誰不在，就會列出哪些事沒人會做、哪些只剩一個人會，還有下一個該教誰。目前是早期測試，測試期間免費。",
+ "usernames": [
+  "onlydanaknows",
+  "onlydanaknowsapp",
+  "getonlydanaknows"
+ ],
+ "tagline": "Find out before she's out.",
+ "tagline_zh": "趁她還沒請假，先弄清楚。",
+ "logo_story": "d 是一隻舉起食指的手：一根手指，只有一個人，而且她在說「我知道！」。",
+ "style_zh": "老式壓紋標籤機的藍色膠帶，貼在象牙色開關面板、鐵抽屜和收銀機上；只有藍、象牙、黑三色，藍色只給帶子。",
+ "logos": [
+  {
+   "label": "主要 logo",
+   "file": "logo.svg"
+  },
+  {
+   "label": "直排",
+   "file": "logo-stacked.svg"
+  },
+  {
+   "label": "一行（標籤帶用）",
+   "file": "logo-line.svg"
+  },
+  {
+   "label": "加 tagline",
+   "file": "logo-tagline.svg"
+  },
+  {
+   "label": "單色",
+   "file": "logo-mono.svg"
+  },
+  {
+   "label": "深色底",
+   "file": "logo-white.svg",
+   "bg": "#15181A"
+  },
+  {
+   "label": "藍帶底，一行",
+   "file": "logo-line-white.svg",
+   "bg": "#0078A8"
+  }
+ ],
+ "brand": "brand.png",
+ "wall": "wall.jpg",
+ "avatar": "avatar.png",
+ "cover": "cover.jpg",
+ "cover_check": "cover-check.jpg",
+ "posts": [
+  {
+   "img": "post-1.png",
+   "text": "New logo. The d is a hand with one finger up. One person, and she's the one going \"I know!\"\nEvery small shop seems to have a Dana. Only Dana Knows is an early test for the day she's out: it lists the jobs nobody else there can do.\nThese pictures are mockups. No real cash register was harmed.\nDid you see the hand first, or the d? Be honest, we can take it.\n\nLink in the first comment.\n\n新 logo 出來了，大家喜歡嗎？那個 d 是一隻手，舉起一根食指：就她一個人，而且她在喊「我知道！」\n每間小店好像都有一個 Dana。Only Dana Knows 還在早期測試，就是為了她請假那天做的：列出店裡沒有別人會做的事。\n圖是模擬的概念圖，不是真的收銀機。\n你第一眼看到手還是 d？講真心話沒關係。\n\n連結放在第一則留言。\n\n#newlogo #smallbusiness #shopowner #小店老闆",
+   "first_comment": "https://ventures.designpreview.dev/only-dana-knows?utm_source=facebook&utm_medium=organic&utm_campaign=post-1",
+   "ai_photo": true
+  },
+  {
+   "img": "post-2.png",
+   "text": "Six switches. One has a label, and the label is a person.\nTry this before you close tonight. Walk around the shop and touch everything only one person knows how to run: the breaker, the alarm panel, the card reader, the water heater.\nWrite that person's name on a piece of tape and stick it there. No app needed. By the time you're back at the door, you'll know where you're exposed.\nWhose name would show up most in your shop?\n\nLink in the first comment.\n\n六個開關，只有一個貼了標籤，上面寫的還是人名。\n今天打烊前可以試一下：在店裡走一圈，凡是只有一個人會弄的東西都摸一遍，像總開關、保全面板、刷卡機、熱水器。\n把那個人的名字寫在膠帶上，貼上去。不用任何 App，走回門口你就知道哪裡最危險。\n在你店裡，誰的名字會被貼最多次？\n\n連結放在第一則留言。\n\n#smallbusinessowner #shopowner #retailtips #小店經營",
+   "first_comment": "https://ventures.designpreview.dev/only-dana-knows?utm_source=facebook&utm_medium=organic&utm_campaign=post-2",
+   "ai_photo": true
+  },
+  {
+   "img": "post-3.png",
+   "text": "Three lines on paper will do it.\n1. List every job your shop needs in a week, even the boring ones like ordering bags.\n2. Next to each, write everyone who can do it alone. \"She's seen me do it\" doesn't count.\n3. Any job with one name is the next thing to teach. Start with the ones that would shut you down for the day.\nHow many of yours have just one name?\n\nLink in the first comment.\n\n拿一張紙，三個步驟就好。\n1. 把店裡一個禮拜要做的事全寫下來，訂袋子這種小事也算。\n2. 每件事旁邊寫上「自己一個人就能做完」的人。看過別人做的不算。\n3. 旁邊只有一個名字的，就是下一件要教的事。先教那種沒人做就開不了店的。\n你寫完有幾件事只有一個名字？\n\n連結放在第一則留言。\n\n#crosstraining #smallbusinesstips #teamtraining #員工訓練",
+   "first_comment": "https://ventures.designpreview.dev/only-dana-knows?utm_source=facebook&utm_medium=organic&utm_campaign=post-3",
+   "ai_photo": true
+  },
+  {
+   "img": "post-4.png",
+   "text": "Knowing how is half of it. The other half is knowing where.\nLook in that drawer. Somebody in your shop could reach in and pull out the right key. Everybody else would be standing there trying them one by one.\nSo when you write down a job, add one more line: where the things are. Which drawer, which shelf, whose binder. Leave passwords and alarm codes out of it.\nWhat's the one thing in your shop nobody can ever find?\n\nLink in the first comment.\n\n會做只是一半，另一半是知道東西放哪。\n看看這個抽屜。店裡一定有個人伸手就拿到對的那把，其他人只能站在那裡一把一把試。\n所以把工作寫下來的時候，多加一行「東西在哪」：哪個抽屜、哪一層架子、誰的資料夾。密碼和保全號碼就不要寫進去了。\n你店裡哪樣東西永遠找不到？\n\n連結放在第一則留言。\n\n#smallbusinesstips #shoplife #organizedshop #開店日常",
+   "first_comment": "https://ventures.designpreview.dev/only-dana-knows?utm_source=facebook&utm_medium=organic&utm_campaign=post-4",
+   "ai_photo": true
+  },
+  {
+   "img": "post-5.png",
+   "text": "It's Friday. Dana's out. Two jobs just stopped.\nThis is the app with its example shop, a made-up dog groomer. Five jobs needed that day. Nobody there can close out the card reader or do a scissor finish. Luis and Priya are each learning one of them, and learning doesn't count yet.\nYou tick who's out and it gives you this list, plus the jobs that are down to one person.\nIf you ticked your busiest person off this Friday, what would stop?\n\nLink in the first comment.\n\n禮拜五，Dana 請假，兩件事直接停擺。\n這是 App 的畫面，裡面是範例資料，一間虛構的狗狗美容店。那天要做五件事，刷卡機結帳和剪刀修毛在場的人都不會。Luis 和 Priya 各在學一件，但還在學就不算會。\n你勾誰不在，它就列出這些事，也會列出只剩一個人會的。\n如果這個禮拜五是你店裡最忙的那個人請假，哪件事會先停？\n\n連結放在第一則留言。\n\n#dogroomer #doggrooming #smallbusiness #寵物美容",
+   "first_comment": "https://ventures.designpreview.dev/only-dana-knows?utm_source=facebook&utm_medium=organic&utm_campaign=post-5"
+  },
+  {
+   "img": "post-6.png",
+   "text": "There's a SCORE Minnesota article about covering for people when they're gone. The employee in it is called Bob.\nIt says \"at least one other person (preferably two or three) should know the ins and outs of Bob’s daily work routine.\"\nWe read that while making this, and our Bob turned out to be a Dana. Our own line is two: if fewer than two people working that day can do a job, the app counts the day as short.\nWho's the Bob in your shop?\n\nLink in the first comment.\n\nSCORE Minnesota 有一篇文章，在講員工不在的時候怎麼補位，裡面那位員工叫 Bob。\n它寫說，至少要有另外一個人，最好兩三個，清楚 Bob 每天在做什麼。\n我們做這個工具的時候讀到這篇，只是我們的 Bob 叫 Dana。我們自己把線畫在兩個人：某件事當天上班又會做的不到兩個，App 就算那天人手不夠。\n你店裡的 Bob 是誰？\n\n連結放在第一則留言。\n\n#smallbusinessowner #crosstraining #teamwork #小店老闆",
+   "first_comment": "https://ventures.designpreview.dev/only-dana-knows?utm_source=facebook&utm_medium=organic&utm_campaign=post-6\nSource: https://www.score.org/mn/minnesota/articles/how-cover-employees-when-theyre-gone/",
+   "ai_photo": true
+  },
+  {
+   "img": "post-7.png",
+   "text": "WHO ELSE KNO... we stopped there on purpose. You fill in the rest.\nOnly Dana Knows is an early test for shops with 3 to 12 people. Put in your people and your jobs, tick who's out, and see what nobody can do. Then it suggests who to teach next and shows its math.\nFree while we test. No account. What you enter about your shop stays in your browser, and it doesn't sync to phones yet.\nTry it with one real day off, then tell us: what did it get wrong?\n\nLink in the first comment.\n\nWHO ELSE KNO……標籤故意打到一半，剩下的換你填。\nOnly Dana Knows 還在早期測試，給 3 到 12 個人的小店用。把人和工作填進去，勾誰不在，就看得到哪些事沒人會做，也會建議下一個先教誰，算法直接寫給你看。\n測試期間免費，不用註冊。你填的店裡資料只留在你的瀏覽器，目前還不能同步到手機。\n拿一天真的有人請假的班表試試看，再跟我們說：它哪裡算得不對？\n\n連結放在第一則留言。\n\n#smallbusiness #shopowner #earlytest #小店經營",
+   "first_comment": "https://ventures.designpreview.dev/only-dana-knows?utm_source=facebook&utm_medium=organic&utm_campaign=post-7",
+   "ai_photo": true
+  }
+ ],
+ "name_check": "2026-12-29 用網頁搜尋查過 Only Dana Knows 加 app、company、App Store、Google Play、Facebook，以及 Dana、Knows 加交叉訓練、SOP 軟體，沒看到同類的同名產品。Only Dana knows 這句話曾出現在一則談 UFC Dana White 的推文，不是產品；另有名為 Dana 的軟體條目，未打開確認。網域、商標資料庫、粉專帳號、App 商店站內搜尋：未查。這是初步查名，不是商標律師檢索。\n撞款（新 logo，2026-12-29）：logo-design 圖庫查 finger 沒有，hand 只有搖滾手勢、勝利手勢這類；網搜小寫 d 加食指，出來的多是手語教學和圖庫站，沒看到同款標誌。只看了清單和標題，沒有逐一開圖。未查：以圖搜圖、正式商標圖形檢索。\n引用出處：第 6 篇和網站引用 SCORE Minnesota https://www.score.org/mn/minnesota/articles/how-cover-employees-when-theyre-gone/ ，引文沿用 facts.md，這一班沒有重開原頁，發文前請核對一次。\n有 AI 照片的貼文：第 1、2、3、4、6、7 篇（第 3 篇帶子是電腦合成，底圖是 AI 照片）；封面和這些貼文發佈時要開 AI 標示",
+ "logo_review": "{\"result\": \"pass\", \"final\": \"r4b-c1\", \"date\": \"2026-12-29\", \"order\": [\"點子\", \"簡單\", \"工藝\", \"好記\", \"小尺寸\", \"圖字關係\"], \"gate\": \"兩位評審平均，每一項 7 分以上，平均不低於同一張板上的門檻 6 個；每輪換新評審\", \"rounds\": [{\"round\": \"第 1 輪\", \"candidate\": \"r1-c3 ON／NO 開關\", \"scores\": {\"評審一\": [8, 6, 6.5, 7.5, 6, 8], \"評審二\": [8, 6.5, 7.5, 8, 7, 8.5]}, \"avg\": 7.29, \"note\": \"不到 7：簡單 6.25、小尺寸 6.5\"}, {\"round\": \"第 1 輪\", \"candidate\": \"r1-c1 插座笑臉\", \"scores\": {\"評審一\": [6.5, 7.5, 6, 7, 8, 7], \"評審二\": [5.5, 7, 6, 6.5, 8, 6.5]}, \"avg\": 6.79, \"note\": \"不到 7：點子 6、工藝 6、好記 6.75、圖字關係 6.75\"}, {\"round\": \"第 1 輪\", \"candidate\": \"r1-c2 快掉的標籤帶\", \"scores\": {\"評審一\": [5.5, 6.5, 6, 5.5, 7, 6.5], \"評審二\": [5, 7, 6, 5.5, 7.5, 6.5]}, \"avg\": 6.21, \"note\": \"不到 7：點子 5.25、簡單 6.75、工藝 6、好記 5.5、圖字關係 6.5\"}, {\"round\": \"第 2 輪（修 ON／NO 第一次）\", \"candidate\": \"r2-c2 藍黑兩塊\", \"scores\": {\"評審三\": [8, 6.5, 7, 8, 7.5, 7.5], \"評審四\": [7, 7, 6.5, 7, 7.5, 7.5]}, \"avg\": 7.25, \"note\": \"不到 7：簡單 6.75、工藝 6.75\"}, {\"round\": \"第 2 輪（修 ON／NO 第一次）\", \"candidate\": \"r2-c1 只有 NO\", \"scores\": {\"評審三\": [7.5, 7.5, 7, 7.5, 7.5, 7.5], \"評審四\": [6, 8, 6.5, 6, 6.5, 7]}, \"avg\": 7.04, \"note\": \"不到 7：點子 6.75、工藝 6.75、好記 6.75\"}, {\"round\": \"第 3 輪（修 ON／NO 第二次）\", \"candidate\": \"r3-c1 直立開關\", \"scores\": {\"評審五\": [8, 6.5, 6.5, 8, 7.5, 8.5], \"評審六\": [8, 7, 7, 7.5, 7, 8]}, \"avg\": 7.46, \"note\": \"修理額度用完，換新點子；不到 7：簡單 6.75、工藝 6.75\"}, {\"round\": \"第 4 輪（新點子）\", \"candidate\": \"r4-c2 食指是 d\", \"scores\": {\"評審七\": [8, 7, 6.5, 8, 7, 8], \"評審八\": [8, 7, 7, 8, 7, 8]}, \"avg\": 7.46, \"note\": \"不到 7：工藝 6.75\"}, {\"round\": \"第 4 輪（新點子）\", \"candidate\": \"r4-c3 DANA 是鑰匙\", \"scores\": {\"評審七\": [8, 6, 6.5, 8, 5.5, 8], \"評審八\": [8.5, 6, 6.5, 8.5, 5.5, 8.5]}, \"avg\": 7.12, \"note\": \"不到 7：簡單 6、工藝 6.5、小尺寸 5.5\"}, {\"round\": \"第 4 輪（新點子）\", \"candidate\": \"r4-c1 D 裡的人\", \"scores\": {\"評審七\": [6, 7.5, 6.5, 6, 8, 7], \"評審八\": [6.5, 7.5, 6.5, 6, 7.5, 7]}, \"avg\": 6.83, \"note\": \"不到 7：點子 6.25、工藝 6.5、好記 6\"}, {\"round\": \"第 4 輪修一次，新評審\", \"candidate\": \"r4b-c1 食指是 d\", \"scores\": {\"評審九\": [8.5, 8, 7.5, 8.5, 7.5, 8], \"評審十\": [8.5, 7.5, 7, 8.5, 8, 8.5]}, \"avg\": 8.0}], \"benchmark_avg\": 6.56, \"saw\": \"兩位都沒提示就說出：食指往上的手就是 dana 的 d；一位說是「我知道！」的舉手手勢\", \"weak\": \"手指只剩兩根，偏卡通；d 加手指的撞款只看過圖庫和搜尋標題\"}"
+}

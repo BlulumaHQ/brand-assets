@@ -1,0 +1,11 @@
+@font-face{font-family:P;src:url(fonts/paytone-one-400.woff2)}
+@font-face{font-family:R;font-weight:400;src:url(fonts/rethink-sans-400.woff2)}
+@font-face{font-family:R;font-weight:600;src:url(fonts/rethink-sans-600.woff2)}
+@font-face{font-family:R;font-weight:700;src:url(fonts/rethink-sans-700.woff2)}
+*{box-sizing:border-box;margin:0}
+body{position:relative;overflow:hidden;background:#FBFBF8;color:#14233F;font-family:R;font-variant-ligatures:none}
+.roll{position:absolute;height:var(--h);isolation:isolate;filter:drop-shadow(0 calc(var(--h)*.05) calc(var(--h)*.045) rgba(20,35,63,.36))}
+.roll>i{position:absolute;inset:.8% calc(var(--h)*.2);background:url(stripe-blue.webp) 0 0/auto 100%}
+.roll.red>i{background-image:url(stripe-red.webp)}
+.roll>b{position:absolute;top:1.3%;bottom:1.4%;background:#fff;display:flex;align-items:center;justify-content:center;font:400 calc(var(--h)*.4)/1 P;white-space:nowrap}
+.roll::after{content:"";position:absolute;inset:0;padding:0 calc(var(--h)*.235);mix-blend-mode:multiply;background:url(roll-l.webp) 0 0/auto 100% no-repeat border-box,url(roll-r.webp) 100% 0/auto 100% no-repeat border-box,url(roll-m.webp) 0 0/auto 100% repeat-x content-box content-box}

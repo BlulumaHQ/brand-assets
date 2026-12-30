@@ -1,0 +1,296 @@
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Paytone+One&family=Rethink+Sans:wght@400;600;700;800&display=swap');
+[hidden]{display:none!important}
+:root{--blue:#3E7BE0;--ink:#14233F;--pap:#FBFBF8;--grey:#55606B;--red:#D83A2E;--red-t:#B92C22;--d:"Paytone One","Arial Black",Impact,sans-serif}
+*{box-sizing:border-box}
+main{overflow-x:clip}
+body{margin:0;background:var(--pap);color:var(--ink);font-family:"Rethink Sans",system-ui,sans-serif;font-size:19px;line-height:1.5;font-variant-ligatures:none;overflow-x:hidden}
+h1,h2,h3{font-family:var(--d);font-weight:400;margin:0;letter-spacing:-.012em;text-wrap:balance}
+h1{font-size:clamp(46px,7.5vw,116px);line-height:.94}
+h2{font-size:clamp(42px,5.8vw,88px);line-height:.96}
+h3{font-size:28px;line-height:1.1}
+p{margin:0 0 16px;text-wrap:pretty}
+img{display:block;max-width:100%}
+a{color:inherit}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+.w{max-width:1280px;margin:0 auto;padding:0 40px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.bar{background:var(--ink);color:var(--pap);text-align:center;font-size:16px;padding:8px 16px}
+.top{display:flex;justify-content:space-between;align-items:center;padding-top:22px;padding-bottom:22px}
+.top svg{width:176px;height:auto;display:block}
+.top a{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
+.go{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 28px;background:var(--ink);color:var(--pap);border:0;border-radius:8px;font-weight:700;font-size:19px;text-decoration:none;cursor:pointer}
+.go:hover{background:#22365C}
+
+/* the roll: printed stripes and label underneath, photographed paper multiplied on top */
+.roll{position:relative;height:var(--h);isolation:isolate;filter:drop-shadow(0 calc(var(--h)*.05) calc(var(--h)*.05) rgba(20,35,63,.36));transition:width .4s cubic-bezier(.2,.8,.2,1),margin .4s}
+.roll>i{position:absolute;inset:.8% calc(var(--h)*.2);background:url(/a/float-forty/stripe-blue.webp) var(--p,0) 0/auto 100%;transition:background-position .5s cubic-bezier(.2,.8,.2,1)}
+.roll.red>i{background-image:url(/a/float-forty/stripe-red.webp)}
+.roll>.l{position:absolute;top:1.4%;bottom:1.5%;left:var(--l,calc(var(--h)*.62));right:var(--r,calc(var(--h)*.62));background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;white-space:nowrap;line-height:1.05}
+.roll .l b{font-family:var(--d);font-weight:400;font-size:calc(var(--h)*.37)}
+.roll .l span{font-size:max(16px,calc(var(--h)*.145));font-weight:600;margin-top:.25em}
+.roll::after{content:"";position:absolute;inset:0;pointer-events:none;padding:0 calc(var(--h)*.235);mix-blend-mode:multiply;background:url(/a/float-forty/roll-l.webp) 0 0/auto 100% no-repeat border-box,url(/a/float-forty/roll-r.webp) 100% 0/auto 100% no-repeat border-box,url(/a/float-forty/roll-m.webp) 0 0/auto 100% repeat-x content-box content-box}
+
+/* 1 the stand */
+.hero .w.h{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:40px;align-items:end;padding-bottom:34px}
+.hero .h p{margin-bottom:18px}
+.lanes{--h:150px;margin:0 36px 0 -70px}
+.lane{display:flex;margin-bottom:8px;height:var(--h)}
+.lane .roll{flex:none}
+.lanes{--off:70px}.lanes .roll>.l{left:calc(50% + var(--o,0px));right:auto;transform:translateX(-50%);padding:0 var(--pad,calc(var(--h)*.34))}
+.lane .roll:first-child{--o:calc((var(--off) - var(--h)*.235)/2)}
+.lane .roll+.roll{margin-left:calc(var(--h)*-.075)}
+.lane .roll[hidden]{display:none}
+.stand{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px 48px;padding-top:26px;padding-bottom:84px;align-items:start}
+.stand h2{font-size:20px;letter-spacing:0;margin-bottom:10px;line-height:1.2}
+.keys{display:flex;flex-wrap:wrap;gap:10px}
+.keys button{min-height:60px;padding:6px 18px;background:#fff;border:2px solid var(--ink);border-radius:8px;font-weight:700;cursor:pointer;line-height:1.2;text-align:left}
+.keys button small{display:block;font-size:16px;font-weight:400}
+.keys button:hover{background:#EAF1FC}.keys button:active{transform:translateY(2px)}
+.keys button[aria-pressed=true]{background:var(--ink);color:#fff}
+.keys .plain{border-color:transparent;background:none;text-decoration:underline;text-underline-offset:4px;font-weight:600}
+.tell{grid-column:1/-1;font-size:22px;font-weight:600;margin:4px 0 0;min-height:1.5em}
+
+/* 2 the count: upright rolls on a desk, rolls on their side on a phone */
+.count{padding:40px 0 0}
+.cw{max-width:1280px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:1fr auto auto auto;column-gap:64px;--w:min(168px,12.6vw)}
+.txt{grid-area:2/1;padding-bottom:26px}.txt h2{font-size:clamp(42px,4.9vw,70px);margin-bottom:22px}.txt p{margin:0}
+.say{grid-area:3/1;font-family:var(--d);font-size:clamp(40px,4.9vw,70px);line-height:1;white-space:nowrap}
+.say.bad{color:var(--red)}
+.drag{grid-area:4/1;font-weight:700;padding:14px 0 84px}
+.sum{grid-area:1/2/5/3;align-self:end;display:flex;gap:12px;align-items:flex-end;height:660px;overflow:hidden;padding:0 24px;margin:0 -24px}
+.sum .row{position:relative;width:var(--w);height:100%;flex:none}
+.sum .roll{--h:var(--w);position:absolute;left:0;bottom:0;width:100%;height:calc((var(--v) - 90)/35*100%);transition:height .4s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(calc(var(--w)*.04) 4px calc(var(--w)*.05) rgba(20,35,63,.36))}
+.sum .roll>i{inset:calc(var(--w)*.2) .8% 0;background:url(/a/float-forty/stripe-up-blue.webp) 0 var(--p,0)/100% auto}
+.sum .red{--v:109}.sum .red>i{background-image:url(/a/float-forty/stripe-up-red.webp)}
+.sum .roll::after{padding:calc(var(--w)*.235) 0 0;background:url(/a/float-forty/roll-top.webp) 0 0/100% auto no-repeat border-box,url(/a/float-forty/roll-up.webp) 0 0/100% auto repeat-y content-box content-box}
+.sum .roll>.l{left:1.4%;right:1.5%;top:calc(var(--w)*.42);bottom:auto;padding:12px 6px 14px;white-space:normal}
+.sum .l b{font-size:calc(var(--w)*.195)}.sum .l span{font-size:16px;line-height:1.2;padding:0 8px;text-wrap:balance}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:56px;margin:0;background:none;cursor:grab}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:var(--ink)}
+input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:var(--ink)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:56px;height:56px;margin-top:-24px;border:0;border-radius:50%;background:url(/a/float-forty/coin-s.webp) center/100%;box-shadow:0 4px 8px rgba(20,35,63,.45)}
+input[type=range]::-moz-range-thumb{width:56px;height:56px;border:0;border-radius:50%;background:url(/a/float-forty/coin-s.webp) center/100%;box-shadow:0 4px 8px rgba(20,35,63,.45)}
+
+/* 3 the handover */
+.hand{background:#E4E8EB;padding:0 0 90px}
+.hand .g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px) minmax(0,1fr);gap:0 52px;align-items:center}
+.hand h2{grid-column:1/-1;text-align:center;padding:84px 0 44px}
+.hand img{width:100%;height:auto;box-shadow:0 18px 30px rgba(20,35,63,.25)}
+.hand .n{font-family:var(--d);font-size:clamp(48px,6vw,88px);line-height:1;margin:0 0 14px}
+.hand .r{text-align:right}
+
+/* 4 real screens, printed on opened-out wrappers */
+.scr{padding:104px 0 90px}
+.scr .in{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:60px;align-items:end}
+.open{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:44px;align-items:start;margin-top:54px}
+.sheet{margin:0;background:url(/a/float-forty/paper.webp) 0 0/620px;box-shadow:0 2px 3px rgba(20,35,63,.25),0 16px 26px rgba(20,35,63,.16);position:relative}
+.sheet::before,.sheet::after{content:"";display:block;height:62px;background:repeating-linear-gradient(128.02deg,var(--blue) 0 20.4px,transparent 21.4px 41.2px,var(--blue) 42px);mix-blend-mode:multiply}
+.sheet img{width:100%;height:auto;mix-blend-mode:multiply}
+.sheet figcaption{padding:22px 24px 18px;font-weight:600;font-size:20px;line-height:1.3}
+.sheet:nth-child(2){margin-top:-34px}.sheet:nth-child(3){margin-top:30px}
+
+/* 5 five cents */
+.five{background:var(--blue);padding:100px 0 96px;overflow:hidden}
+.five h2{color:#fff}
+.five .roll{--h:300px;--l:18%;--r:15%;margin:44px -60px 0 -60px}
+.five .l b{font-size:clamp(49px,10.4vw,150px);letter-spacing:-.02em}
+.five .l b{display:flex;align-items:center;gap:.24em}.five .l b span{font:inherit;margin:0}.ar{width:.62em;height:auto}
+.five .l>span{font-size:clamp(17px,2vw,27px)}
+.pad{background:url(/a/float-forty/paper.webp) 0 0/620px;max-width:1040px;margin:-34px auto 0;position:relative;padding:58px 44px 34px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 52px;align-items:center;box-shadow:0 14px 24px rgba(20,35,63,.3)}
+.pad label{font-weight:700;display:block}.pad p{margin:0}
+
+/* 6 what it is, what it is not */
+.lim{padding:110px 0}
+.lim .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px 90px}
+.lim h2{font-size:clamp(38px,4.4vw,64px)}
+.lim ul{list-style:none;margin:26px 0 0;padding:0}
+.lim li{padding:15px 0;border-top:2px solid var(--ink)}
+.lim .no li{border-color:#AEB8C1}
+
+/* 7 questions */
+.faq{padding:0 0 110px}
+.faq h2{margin-bottom:34px}
+details{--h:96px;margin:0 0 6px}
+summary{list-style:none;cursor:pointer;border-radius:12px}
+summary::-webkit-details-marker{display:none}
+summary .roll{--l:13%;--r:13%}
+summary .roll .l b{font-size:34px}
+summary:hover .roll{--p:60px}details[open] .roll{--p:241px}
+details p{margin:0 auto;max-width:760px;padding:22px 20px 34px}
+
+/* 8 the form */
+.ask{position:relative;background:var(--ink)}
+.ask>img{width:100%;height:760px;object-fit:cover;object-position:50% 40%}
+form{position:absolute;right:max(40px,calc(50vw - 600px));top:-46px;width:460px;background:url(/a/float-forty/paper.webp) 0 0/620px;padding:0 36px 34px;box-shadow:0 20px 40px rgba(12,22,42,.45)}
+form::before{content:"";display:block;height:50px;margin:0 -36px 28px;background:repeating-linear-gradient(128.02deg,var(--blue) 0 16.4px,transparent 17.4px 33.2px,var(--blue) 34px);mix-blend-mode:multiply}
+form h2{font-size:38px}
+form label{display:block;font-weight:700;margin-top:16px}
+form input[type=email],form textarea{width:100%;min-height:50px;border:2px solid var(--ink);border-radius:6px;background:#fff;padding:10px 12px}
+form textarea{min-height:92px}
+form .ck{display:flex;gap:12px;font-weight:400;font-size:16px;line-height:1.4;margin:18px 0}
+.ck input{flex:none;width:26px;height:26px;margin:0;accent-color:var(--ink)}
+.hp{position:absolute;left:-9999px;height:44px}
+
+/* 9 a tray of roll ends */
+footer{background:var(--ink);color:var(--pap);padding:86px 0 40px;overflow:hidden}
+.ends{display:flex;justify-content:center;align-items:center;gap:10px;margin:0 -120px 54px}
+.ends img{width:190px;flex:none}
+.ends .me{position:relative;width:300px;flex:none}.ends .me img{width:100%}
+.ends .me span{position:absolute;inset:16.5%;border-radius:50%;background:var(--pap);display:grid;place-items:center;box-shadow:inset 0 3px 6px rgba(20,35,63,.35)}
+.ends .me svg{width:56%;height:auto;margin-top:-4%}
+footer .w{display:flex;justify-content:space-between;gap:20px 60px;flex-wrap:wrap;font-size:16px}
+footer p{margin:0;max-width:62ch}footer a{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
+
+@media(max-width:900px){
+ body{font-size:18px}.w{padding-left:20px;padding-right:20px}
+ .top{padding-top:14px;padding-bottom:14px}.top svg{width:138px}
+ .hero .w.h{grid-template-columns:minmax(0,1fr);gap:16px;padding-bottom:22px}
+ .lanes{--h:104px;margin:0 8px 0 -34px}.lanes{--off:34px}.lanes .roll>.l{padding:0 14px}.lanes .l b{font-size:31px}
+ .stand{grid-template-columns:minmax(0,1fr);padding-bottom:64px;gap:22px}
+ .keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.keys button{padding:6px 10px;font-size:17px}
+ .count{padding:20px 0 64px}.cw{display:block;padding:0 20px;--b:58}.txt{padding-bottom:28px}.txt h2{margin-bottom:18px}
+ .sum{display:block;--w:96px;height:auto;overflow:visible;margin:0 0 0 -60px;padding:0}
+ .sum .row{width:100%;height:96px;margin-bottom:8px}
+ .sum .roll{height:96px;width:calc((var(--v) - var(--b))/(125 - var(--b))*100%);transition:width .4s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 5px 5px rgba(20,35,63,.36))}
+ .sum .red{width:30%;left:calc((109 - var(--b))/(125 - var(--b))*100% - 30%)}
+ .sum .roll>i{inset:.8% 19px;background:url(/a/float-forty/stripe-blue.webp) var(--p,0) 0/auto 100%}.sum .red>i{background-image:url(/a/float-forty/stripe-red.webp)}
+ .sum .roll::after{padding:0 22.5px;background:url(/a/float-forty/roll-l.webp) 0 0/auto 100% no-repeat border-box,url(/a/float-forty/roll-r.webp) 100% 0/auto 100% no-repeat border-box,url(/a/float-forty/roll-m.webp) 0 0/auto 100% repeat-x content-box content-box}
+ .sum .roll>.l{top:1.4%;bottom:1.5%;left:auto;right:36px;padding:0 14px;white-space:nowrap;align-items:flex-end;text-align:right}.sum .l b{font-size:29px}.sum .l span{padding:0}
+ .say{font-size:46px;margin-top:18px}.drag{padding:10px 0 0}
+ .hand .g{grid-template-columns:minmax(0,1fr);gap:26px}.hand h2{text-align:left;padding:64px 0 4px}.hand img{margin:0 -20px;width:calc(100% + 40px);max-width:none}.hand .r{text-align:left}
+ .scr{padding:72px 0 60px}.scr .in{grid-template-columns:minmax(0,1fr);gap:16px}
+ .open{display:flex;overflow-x:auto;gap:18px;margin:26px -20px 0;padding:8px 20px 30px;scroll-snap-type:x mandatory}.sheet,.sheet:nth-child(n){flex:0 0 300px;margin:0;scroll-snap-align:center}
+ .five{padding:68px 0 64px}.five .roll{--h:180px;--l:15%;--r:14%;margin-top:26px}.pad{margin:-14px 14px 0;padding:36px 22px 24px;grid-template-columns:minmax(0,1fr)}
+ .lim{padding:72px 0}.lim .w{grid-template-columns:minmax(0,1fr);gap:56px}
+ .faq{padding-bottom:80px}details{--h:82px;margin-left:-8px;margin-right:-8px}summary .roll{--l:11%;--r:11%}summary .roll .l b{font-size:17px}
+ .ask{padding-bottom:0}.ask>img{height:300px}form{position:relative;top:0;right:0;width:auto;margin:-60px 14px 0;padding:0 22px 28px}form::before{margin:0 -22px 24px}
+ .ends img{width:118px}.ends .me{width:200px}footer{padding-top:60px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+<div class="bar">Early test. Free to use while we test.</div>
+<header class="w top"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-15.8 -18.9 1251.4 423.7" role="img" aria-label="Float Forty"><path fill="#14233F" d="M214 0H298V236H392C392 288.35 350.1 330.91 298 331.98V386H256.22L214 332H96C42.98 332 0 289.02 0 236H214Z"/><path fill="#3E7BE0" d="M8 220 180 0H198V220H8Z"/><path fill="#14233F" d="M778.11 154.89Q762.46 148.68 750.81 137.58Q739.16 126.49 732.73 111.4Q726.29 96.31 726.29 78.78Q726.29 61.03 732.62 46.16Q738.94 31.29 750.48 20.19Q762.02 9.1 777.66 3Q793.31 -3.11 811.95 -3.11Q830.59 -3.11 846.23 3Q861.88 9.1 873.42 20.19Q884.96 31.29 891.28 46.27Q897.61 61.25 897.61 79Q897.61 96.53 891.28 111.51Q884.96 126.49 873.42 137.7Q861.88 148.9 846.35 155Q830.81 161.11 812.39 161.11Q793.75 161.11 778.11 154.89ZM900.71 158 1024.24 0H1068.62V158H1024.24V130.26H972.33L950.64 158ZM460 0H575.39C575.39 21.45 558.01 38.83 536.56 38.83H504.38V63.69H566.52C566.52 85.14 549.13 102.52 527.68 102.52H504.38V158H460ZM1083.46 0H1216.6C1216.6 21.45 1199.22 38.83 1177.77 38.83H1172.22V158H1127.84V38.83H1122.29C1100.84 38.83 1083.46 21.45 1083.46 0ZM604.02 0H648.4V119.17H708.32C708.32 140.61 690.93 158 669.48 158H604.02ZM833.47 116.72Q842.57 111.4 847.46 101.63Q852.34 91.87 852.34 78.78Q852.34 69.01 849.56 61.14Q846.79 53.26 841.46 47.6Q836.14 41.94 828.7 38.95Q821.27 35.95 811.95 35.95Q799.52 35.95 790.42 41.16Q781.33 46.38 776.44 56.03Q771.56 65.69 771.56 78.78Q771.56 88.76 774.34 96.75Q777.11 104.74 782.44 110.4Q787.76 116.06 795.2 119.05Q802.63 122.05 811.95 122.05Q824.38 122.05 833.47 116.72ZM997.49 98.08H1024.24V63.86Z"/><path fill="#14233F" d="M641.19 382.89Q625.54 376.68 613.89 365.58Q602.24 354.49 595.81 339.4Q589.37 324.31 589.37 306.78Q589.37 289.03 595.7 274.16Q602.02 259.29 613.56 248.19Q625.1 237.1 640.75 231Q656.39 224.89 675.03 224.89Q693.67 224.89 709.32 231Q724.96 237.1 736.5 248.19Q748.04 259.29 754.36 274.27Q760.69 289.25 760.69 307Q760.69 324.53 754.36 339.51Q748.04 354.49 736.5 365.7Q724.96 376.9 709.43 383Q693.89 389.11 675.47 389.11Q656.83 389.11 641.19 382.89ZM782.21 228H852.12Q868.54 228 880.96 233.99Q893.39 239.98 900.49 250.63Q907.59 261.29 907.59 275.49Q907.59 289.69 900.38 300.34Q893.17 310.99 880.3 316.99Q876.18 318.91 871.57 320.21L917.8 386H867.43L827.21 322.98H826.6V386H782.21ZM460 228H575.39C575.39 249.45 558.01 266.83 536.56 266.83H504.38V291.69H566.52C566.52 313.14 549.13 330.52 527.68 330.52H504.38V386H460ZM1165.45 321V386H1121.07V322.84L1066.04 228H1117.08L1143.48 277.08L1169.89 228H1219.82ZM928.79 228H1061.93C1061.93 249.45 1044.54 266.83 1023.1 266.83H1017.55V386H973.17V266.83H967.62C946.17 266.83 928.79 249.45 928.79 228ZM696.56 344.72Q705.65 339.4 710.54 329.63Q715.42 319.87 715.42 306.78Q715.42 297.01 712.64 289.14Q709.87 281.26 704.54 275.6Q699.22 269.94 691.79 266.95Q684.35 263.95 675.03 263.95Q662.6 263.95 653.51 269.16Q644.41 274.38 639.53 284.03Q634.64 293.69 634.64 306.78Q634.64 316.76 637.42 324.75Q640.19 332.74 645.52 338.4Q650.84 344.06 658.28 347.05Q665.71 350.05 675.03 350.05Q687.46 350.05 696.56 344.72ZM826.6 259.96V292.35H845.01Q854.11 292.35 858.88 287.92Q863.65 283.48 863.65 276.15Q863.65 268.83 858.88 264.39Q854.11 259.96 845.01 259.96Z"/></svg><a href="/float-forty/app">Open the app</a></header>
+<main>
+<section class="hero" aria-label="Try the stand">
+ <div class="w h">
+  <h1>Two hot dogs. A twenty. Now what?</h1>
+  <div><p>Float Forty is for parent volunteers working a snack stand with one cash box. Tap what you sell and see the change. When the next parent takes over, count the box and see if it is short.</p><a class="go" href="/float-forty/app">Start a shift</a></div>
+ </div>
+ <div class="lanes" id="lanes">
+  <div class="lane"><div class="roll" id="gave" style="width:100%"><i></i><div class="l"><b id="gaveN">$20.00</b><span>they hand you</span></div></div><div class="roll red" id="need" style="width:30%" hidden><i></i><div class="l"><b id="needN">$1.00</b><span>still missing</span></div></div></div>
+  <div class="lane"><div class="roll" id="ord" style="width:36%"><i></i><div class="l"><b id="ordN">$6.00</b><span>the order</span></div></div><div class="roll" id="back" style="width:64%"><i></i><div class="l"><b id="backN">$14.00</b><span>hand back</span></div></div></div>
+ </div>
+ <div class="w stand">
+  <div><h2>Tap to sell</h2><div class="keys" id="menu"><button type="button" data-p="300">Hot dog<small>$3.00</small></button><button type="button" data-p="250">Pretzel<small>$2.50</small></button><button type="button" data-p="400">Nachos<small>$4.00</small></button><button type="button" data-p="175">Hot chocolate<small>$1.75</small></button><button type="button" data-p="100">Water<small>$1.00</small></button><button type="button" class="plain" id="clear">New order</button></div></div>
+  <div><h2>They give you</h2><div class="keys" id="cash"><button type="button" data-c="1000" aria-pressed="false">$10</button><button type="button" data-c="2000" aria-pressed="true">$20</button><button type="button" data-c="5000" aria-pressed="false">$50</button></div></div>
+  <p class="tell" id="tell" aria-live="polite">2 hot dogs. Hand back 1&nbsp;×&nbsp;$10, 4&nbsp;×&nbsp;$1.</p>
+ </div>
+</section>
+
+<section class="count"><div class="cw">
+ <div class="txt"><h2>End of your shift. Count the box.</h2><p>It already knows what you started with, what you sold and what went out for ice. Type what you counted and it does the last bit of math. Drag the coin to try a few counts.</p></div>
+ <div class="sum" id="sum">
+  <div class="row"><div class="roll" style="--v:100"><i></i><div class="l"><b>$100.00</b><span>to start</span></div></div></div>
+  <div class="row"><div class="roll" style="--v:121.5"><i></i><div class="l"><b>$121.50</b><span>after $21.50 in sales</span></div></div></div>
+  <div class="row"><div class="roll" style="--v:109"><i></i><div class="l"><b>$109.00</b><span>after $12.50 for ice</span></div></div></div>
+  <div class="row"><div class="roll red" id="gap"><i></i></div><div class="roll cnt" id="cnt" style="--v:105.75"><i></i><div class="l"><b id="cntN">$105.75</b><span>counted</span></div></div></div>
+ </div>
+ <div class="say bad" id="say" aria-live="polite">Short $3.25</div>
+ <div class="drag"><label for="rg">Your count</label><input id="rg" type="range" min="10000" max="11400" step="25" value="10575" aria-valuetext="$105.75, short $3.25"></div>
+</div></section>
+
+<section class="hand"><div class="w g">
+ <h2>Same box, next parent.</h2>
+ <div class="r"><p class="n">Sam</p><p>Counts $105.75 and closes the shift. The $3.25 stays with Sam’s shift, along with everything that sold. A wrong count can be fixed later, and the first count stays on record.</p></div>
+ <img src="/a/float-forty/hands.webp" width="1000" height="1250" alt="Two pairs of hands passing a closed grey cash box over a wet blue table" loading="lazy">
+ <div><p class="n">Ana</p><p>Opens a new shift. Sam’s count is already filled in as the starting cash. Ana counts again, changes it if it is different, and starts selling.</p></div>
+</div></section>
+
+<section class="scr"><div class="w">
+ <div class="in"><h2>What you see on the phone</h2><p style="margin:0">These are screens from the app itself. The names and amounts are made up.</p></div>
+ <div class="open" tabindex="0" role="region" aria-label="App screens">
+  <figure class="sheet"><figcaption>The change, down to which bills to hand back</figcaption><img src="/a/float-forty/app-order.webp" width="780" height="1408" loading="lazy" alt="Order screen: hot dog times 2, total $6.00, cash received 20.00, change $14.00, 1 ten and 4 ones"></figure>
+  <figure class="sheet"><figcaption>Count by bill and coin, or type one total</figcaption><img src="/a/float-forty/app-count.webp" width="780" height="1901" loading="lazy" alt="Shift screen: should be in the box now $109.00, counts for each bill and coin, counted $105.75"></figure>
+  <figure class="sheet"><figcaption>The report for whoever runs the stand</figcaption><img src="/a/float-forty/app-report.webp" width="780" height="1003" loading="lazy" alt="Shift report for Sam: opening cash $100.00, cash sales $21.50, taken out $12.50, should be $109.00, counted $105.75, short $3.25, and a list of items sold"></figure>
+ </div>
+</div></section>
+
+<section class="five">
+ <div class="w"><h2>In Canada, the pennies are gone.</h2></div>
+ <div class="roll"><i></i><div class="l"><b><span id="f1">$7.42</span><svg class="ar" viewBox="0 0 120 80" aria-label="becomes" role="img"><path fill="currentColor" d="M0 28h62V4l58 36-58 36V52H0z"/></svg><span id="f2">$7.40</span></b><span id="why">Ends in 2, so it goes down</span></div></div>
+ <div class="pad"><div><label for="ct">Change the last digit</label><input id="ct" type="range" min="740" max="750" step="1" value="742" aria-valuetext="$7.42 becomes $7.40"></div><p>1 and 2 go down. 3 and 4 go up. 6 and 7 go down. 8 and 9 go up. Turn it on and it rounds the cash total of the whole sale. Leave it off for US dollars.</p></div>
+</section>
+
+<section class="lim"><div class="w">
+ <div><h2>If you use a paper tally now</h2><ul><li>The tap that works out the change also writes the sale down.</li><li>Every shift has its own name, starting cash and count, so a gap belongs to one shift and not the whole day.</li><li>A voided sale stays in the report, marked VOID.</li><li>If last night’s shift was never closed, it asks about it before you sell anything today.</li></ul></div>
+ <div class="no"><h2>What it won’t do</h2><ul><li>Take cards or any other payment. You can note that someone paid another way. Nothing is charged.</li><li>Work out tax, or do your books.</li><li>Share between phones. It is one phone, one box and one open shift at a time.</li><li>Keep your records if the browser data is cleared. Download a backup after each event.</li><li>Hold more than 24 items on the menu.</li></ul></div>
+</div></section>
+
+<section class="faq"><div class="w"><h2>Fair questions</h2>
+<details open><summary><div class="roll"><i></i><div class="l"><b>Does it take cards?</b></div></div></summary><p>No. It records cash, and it can note that someone paid another way. Nothing is charged and no money moves through it.</p></details>
+<details><summary><div class="roll"><i></i><div class="l"><b>Do we need an account?</b></div></div></summary><p>No. Open it on the phone at the table and start. Everything is saved in that browser on that phone, so use the same phone for the whole event.</p></details>
+<details><summary><div class="roll"><i></i><div class="l"><b>What if I tap the wrong thing?</b></div></div></summary><p>Take one off before you finish the sale. After that you can void the last sale or an earlier one. It stays in the report marked VOID, and a void can’t be reversed.</p></details>
+<details><summary><div class="roll"><i></i><div class="l"><b>Can two phones share it?</b></div></div></summary><p>No. There is no sync. One phone looks after one box.</p></details>
+<details><summary><div class="roll"><i></i><div class="l"><b>What if nobody closed it?</b></div></div></summary><p>The next day it stops new sales until you count and close it, or say you are still on the same shift.</p></details>
+<details><summary><div class="roll"><i></i><div class="l"><b>Will it work on my phone?</b></div></div></summary><p>Probably, but we can’t promise. So far we have only tested it in Chromium, the engine behind Chrome. We have not tested real phones, Safari, Firefox or paper printing. Try it before game day.</p></details>
+</div></section>
+
+<section class="ask" id="tell-us"><img src="/a/float-forty/count.webp" width="1600" height="1062" alt="A volunteer in a blue raincoat sorting blank coins beside an open cash box, next to a wet ball field" loading="lazy">
+ <form data-signup data-ok="Thanks. We read every note."><h2>Ever come up short?</h2>
+  <label for="em">Email</label><input id="em" type="email" name="email" required maxlength="120" autocomplete="email">
+  <label for="nt">What happened at your stand? (optional)</label><textarea id="nt" name="note" rows="3" maxlength="1000"></textarea>
+  <label class="ck"><input type="checkbox" name="consent" value="1" required><span>I agree to receive email updates about this project from Bluluma Design. I can unsubscribe at any time.</span></label>
+  <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <button type="submit" class="go">Send it</button>
+ </form>
+</section>
+</main>
+<footer>
+ <div class="ends" aria-hidden="true"><img src="/a/float-forty/end-2.webp" alt=""><img src="/a/float-forty/end-1.webp" alt="" style="rotate:80deg"><img src="/a/float-forty/end-3.webp" alt=""><div class="me"><img src="/a/float-forty/end-1.webp" alt=""><span><svg xmlns="http://www.w3.org/2000/svg" viewBox="-23.5 -26.5 439 439" role="img" aria-label="Float Forty"><path fill="#14233F" d="M214 0H298V236H392C392 288.35 350.1 330.91 298 331.98V386H256.22L214 332H96C42.98 332 0 289.02 0 236H214Z"/><path fill="#3E7BE0" d="M8 220 180 0H198V220H8Z"/></svg></span></div><img src="/a/float-forty/end-3.webp" alt="" style="rotate:150deg"><img src="/a/float-forty/end-2.webp" alt="" style="rotate:200deg"><img src="/a/float-forty/end-1.webp" alt="" style="rotate:-50deg"></div>
+ <div class="w"><p>Float Forty is an early test from Bluluma Design. It keeps a record of cash. It is not a payment service or accounting software. Photos are AI-generated mock-ups.</p><a href="/float-forty/app">Open the app</a></div>
+</footer>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},DEN=[5000,2000,1000,500,100,25,10,5,1];
+function m(c){return'$'+Math.floor(c/100)+'.'+('0'+c%100).slice(-2)}
+function pc(v){return v>=100?'$'+v/100:v+'\u00a2'}
+function pieces(c){var o=[];DEN.forEach(function(v){var n=Math.floor(c/v);if(n){o.push(n+'\u00a0\u00d7\u00a0'+pc(v));c-=n*v}});return o.join(', ')}
+var P={'Hot dog':['hot dog','hot dogs'],'Pretzel':['pretzel','pretzels'],'Nachos':['nachos','nachos'],'Hot chocolate':['hot chocolate','hot chocolates'],'Water':['water','waters']};
+var order={'Hot dog':2},price={},given=2000,turn=0;
+document.querySelectorAll('#menu [data-p]').forEach(function(b){price[b.firstChild.data]=+b.dataset.p});
+/* a roll is never shorter than its label, 14px of white each side, and its folded ends */
+function least(el,first){
+ var h=el.offsetHeight,cap=h*.235+2,w=0,cs=getComputedStyle($('lanes'));
+ el.querySelectorAll('.l>*').forEach(function(x){var r=document.createRange();r.selectNodeContents(x);w=Math.max(w,r.getBoundingClientRect().width)});
+ el._t=w;el._l=first?Math.max(cap,parseFloat(cs.getPropertyValue('--off'))):cap;el._c=cap;
+ return Math.ceil(w+30+el._l+cap);
+}
+function split(a,b,f){
+ var W=a.parentNode.clientWidth,h=parseFloat(getComputedStyle($('lanes')).getPropertyValue('--h')),lap=h*.075,x;
+ if(b.hidden||a.hidden){[a,b].forEach(function(e){if(!e.hidden){e.style.width=W+'px';e.style.marginLeft=0;e.style.removeProperty('--pad')}});return}
+ var ma=least(a,true),mb=least(b,false);b.style.marginLeft='';
+ x=Math.max(ma,Math.min(W+lap-mb,W*f));a.style.width=x+'px';b.style.width=(W-x+lap)+'px';
+ [[a,x],[b,W-x+lap]].forEach(function(p){var e=p[0];e.style.setProperty('--pad',Math.max(14,Math.min(h*.34,(p[1]-e._l-e._c-e._t)/2-6))+'px')});
+}
+function draw(){
+ var t=0,names=[];
+ Object.keys(order).forEach(function(k){t+=order[k]*price[k];names.push(order[k]+' '+P[k][order[k]>1?1:0])});
+ $('ord').hidden=!t;$('back').hidden=given<=t;$('need').hidden=t<=given;
+ $('ordN').textContent=m(t);$('gaveN').textContent=m(given);$('backN').textContent=m(Math.max(0,given-t));$('needN').textContent=m(Math.max(0,t-given));
+ var big=Math.max(t,given);split($('ord'),$('back'),t/big);split($('gave'),$('need'),given/big);
+ $('lanes').style.setProperty('--p',(turn*38)+'px');
+ $('tell').textContent=!t?'Nothing sold yet. Tap an item.':names.join(', ')+'. '+(t>given?'Not enough yet: '+m(t-given)+' more.':t===given?'Exact. Nothing to hand back.':'Hand back '+pieces(given-t)+'.');
+ document.querySelectorAll('#cash button').forEach(function(b){b.setAttribute('aria-pressed',+b.dataset.c===given)});
+}
+$('menu').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;turn++;if(b.id==='clear')order={};else{var n=b.firstChild.data;order[n]=Math.min(9,(order[n]||0)+1)}draw()});
+$('cash').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;turn++;given=+b.dataset.c;draw()});
+addEventListener('resize',draw);draw();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(draw);
+function cnt(){var c=+$('rg').value,d=c-10900,s=$('say'),t=d<0?'Short '+m(-d):d>0?'Over '+m(d):'Matches';
+ $('cnt').style.setProperty('--v',c/100);$('cnt').style.setProperty('--p',(c-10575)/6+'px');$('gap').hidden=d>=0;$('gap').style.display=d>=0?'none':'';
+ $('cntN').textContent=m(c);s.textContent=t;s.classList.toggle('bad',d<0);$('rg').setAttribute('aria-valuetext',m(c)+', '+t.toLowerCase())}
+$('rg').addEventListener('input',cnt);cnt();
+$('ct').addEventListener('input',function(){var c=+this.value,r=Math.floor((c+2)/5)*5,l=c%10;$('f1').textContent=m(c);$('f2').textContent=m(r);$('why').textContent=c===r?'Ends in '+l+', so it stays':'Ends in '+l+', so it goes '+(r<c?'down':'up');this.setAttribute('aria-valuetext',m(c)+' becomes '+m(r));this.closest('.five').querySelector('.roll').style.setProperty('--p',(c-742)*30+'px')});
+})();
+</script>

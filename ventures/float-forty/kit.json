@@ -1,0 +1,157 @@
+{
+ "what_zh": "給在球場、泳賽小吃攤當志工的爸媽：點品項就知道收多少、找多少，交班時算出錢盒該有多少、差多少",
+ "tagline": "Know what’s in the cash box.",
+ "tagline_zh": "錢盒裡該有多少，交班就知道。",
+ "category": "App page, Software, Sports & recreation",
+ "bio": "Tap, make change, count the box at handover. For snack stand volunteers. Free while we test.",
+ "about": "Float Forty is for parent volunteers working a snack stand with one cash box. Tap the items to see the total and which bills and coins to hand back. At handover, count the box and see what should be there, how much it is short or over, and what sold. US or Canadian money. It does not take cards or handle tax. Early test, free to use while we test. No account; everything stays in your browser on one phone.\n\nFloat Forty 是給在球場或泳賽小吃攤當志工的爸媽用的，一個攤、一個錢盒。點一下品項就知道總共多少、該找哪幾張哪幾個。交班時數一數錢盒，它會告訴你應該有多少、多了還是少了、賣了什麼。美金、加幣都可以。不能刷卡，也不算稅。目前早期測試，測試期間免費，不用註冊，資料只存在那支手機的瀏覽器裡。",
+ "usernames": [
+  "floatforty",
+  "floatfortyapp",
+  "floatfortystand"
+ ],
+ "avatar": "avatar.png",
+ "cover": "cover.jpg",
+ "cover_check": "cover-check.jpg",
+ "posts": [
+  {
+   "img": "post-1.png",
+   "text": "New logo. The 4 is a sailboat.\nThe slanted side is the sail, the upright is the mast, the bar across is the hull. It floats, and a float is also the cash you put in the box before the first hot dog.\nWe took the angle of the sail and drew all our stripes with it. They wrap around everything we make, like a paper coin roll.\nFloat Forty is an early test for parents working a snack stand. The pictures are mockups, nothing here has been printed yet.\nHonest answer please: did you see a 4 first, or a boat?\n\nLink in the first comment.\n\n新 logo 出來了。那個 4 是一艘帆船。\n斜的那邊是帆，直的是桅杆，橫的是船身。船會浮，float 也是開賣前先放進錢盒的那筆零錢。\n我們把帆的斜度拿來畫自己的斜條紋，再把條紋繞在紙捲上，整個品牌都用這一個角度。\nFloat Forty 還在早期測試，是給在球場小吃攤當志工的爸媽用的。圖是模擬的概念圖，還沒有真的印出來。\n說實話，你第一眼看到的是 4 還是船？\n\n連結放在第一則留言。\n\n#newlogo #snackstand #boosterclub #球隊家長",
+   "first_comment": "https://ventures.designpreview.dev/float-forty?utm_source=facebook&utm_medium=organic&utm_campaign=post-1",
+   "ai_photo": true
+  },
+  {
+   "img": "post-2.png",
+   "text": "Before you sell anything, count the box and write that number down.\nIt's the easiest thing to skip, because the first family is already in line. But at the end of the day you can't tell if the box is right when nobody knows what it had in it at 9 am.\nPut the amount, the time and your name on paper, on tape inside the lid, wherever. You don't need our app for this one.\nWhere does your team write it down?\n\nLink in the first comment.\n\n開賣之前，先數錢盒，把數字寫下來。\n這一步最容易跳過，因為第一組客人已經在排隊了。可是早上九點盒子裡有多少沒人知道，收攤的時候就沒辦法判斷錢對不對。\n金額、時間、名字，寫在紙上或膠帶貼在盒蓋裡面都可以。這個不用 App 也做得到。\n你們球隊都寫在哪裡？\n\n連結放在第一則留言。\n\n#concessionstand #teamparent #boosterclub #志工家長",
+   "first_comment": "https://ventures.designpreview.dev/float-forty?utm_source=facebook&utm_medium=organic&utm_campaign=post-2",
+   "ai_photo": true
+  },
+  {
+   "img": "post-3.png",
+   "text": "The math at the end of a shift fits on a napkin.\nStart with the cash you began with: $100.00. Add your cash sales, $21.50. Take off anything you paid out, like $12.50 for ice. The box should have $109.00.\nCount it. This example has $105.75, so it's short $3.25.\nKeep card and e-transfer sales off this list, since that money never went in the box.\nWhat's the paid-out thing your stand always forgets to write down?\n\nLink in the first comment.\n\n交班的帳，一張餐巾紙就算得完。\n一開始放了 $100.00，加上收到的現金 $21.50，扣掉中途拿去買冰塊的 $12.50，盒子裡應該有 $109.00。\n實際一數是 $105.75，少了 $3.25。數字是範例。\n刷卡和轉帳的不要算進來，那些錢沒有進盒子。\n你們攤子最常忘記寫的是哪一筆支出？\n\n連結放在第一則留言。\n\n#snackshack #cashbox #swimmeet #球隊財務",
+   "first_comment": "https://ventures.designpreview.dev/float-forty?utm_source=facebook&utm_medium=organic&utm_campaign=post-3",
+   "ai_photo": true
+  },
+  {
+   "img": "post-4.png",
+   "text": "A $5.75 order, and they hand you a twenty with six people behind them.\nThe change is $14.25. In Canadian money that's one ten, two toonies and a quarter. Start with the biggest one that fits and work down.\nFloat Forty shows you this list as soon as you tap what they gave you, in US or Canadian bills and coins.\nWhat coin does your box always run out of first?\n\nLink in the first comment.\n\n餐點 $5.75，客人給你一張二十，後面還有六個人在排。\n要找 $14.25。加幣就是一張十元、兩個兩元、一個 25 分。從最大的開始給，一路往下就不會亂。\n在 Float Forty 點一下客人給多少，它就列出要找哪幾張、哪幾個，美金加幣都可以。\n你們錢盒最先用完的是哪一種零錢？\n\n連結放在第一則留言。\n\n#concessionstand #littleleague #boosterclub #加拿大生活",
+   "first_comment": "https://ventures.designpreview.dev/float-forty?utm_source=facebook&utm_medium=organic&utm_campaign=post-4",
+   "ai_photo": true
+  },
+  {
+   "img": "post-5.png",
+   "text": "A small decision inside this app: what to do with five cents.\nCash in Canada has no pennies, so a $7.42 total becomes $7.40. We round once, on the whole sale. If you round every item on its own, a big order drifts.\n1 and 2 go down, 3 and 4 go up, 6 and 7 go down, 8 and 9 go up. It's a switch in the settings, and it starts off for US dollars. We haven't checked the rules there.\nDoes your stand price things so this never comes up?\n\nLink in the first comment.\n\n做這個 App 有個小地方要先決定：五分錢怎麼算。\n加拿大現金沒有一分錢了，$7.42 會變成 $7.40。我們只在整筆的總額上進位一次。如果每樣東西各自進位，東西一多就會越差越多。\n尾數 1、2 往下，3、4 往上，6、7 往下，8、9 往上。這是設定裡的一個開關，美金預設是關的，美國那邊的規定我們還沒查。\n你們攤子會直接把價錢訂成整數嗎？\n\n連結放在第一則留言。\n\n#madeincanada #swimmeet #snackstand #加拿大",
+   "first_comment": "https://ventures.designpreview.dev/float-forty?utm_source=facebook&utm_medium=organic&utm_campaign=post-5",
+   "ai_photo": false
+  },
+  {
+   "img": "post-6.png",
+   "text": "This is what you hand to whoever runs the stand.\nIt's a real report from Float Forty with made-up numbers. The paper and the table are a mockup. It has the starting cash, what came in, what went out, what should be there, what you counted and what sold.\nIf you typed the count wrong you can fix it, and the first count stays on record. You can copy it as text and send it to the group.\nWhat would your treasurer ask for that isn't on it?\n\nLink in the first comment.\n\n這張就是交給攤位負責人的東西。\n內容是 Float Forty 真的報表，數字是編的，紙和桌子是模擬圖。上面有一開始放多少、收了多少、拿出去多少、應該剩多少、實際數到多少，還有賣了什麼。\n數錯了可以改，第一次數的數字也會留著。也可以複製成文字傳到群組。\n你們的財務還會想看到什麼？\n\n連結放在第一則留言。\n\n#boosterclub #teamtreasurer #snackshack #家長會",
+   "first_comment": "https://ventures.designpreview.dev/float-forty?utm_source=facebook&utm_medium=organic&utm_campaign=post-6",
+   "ai_photo": true
+  },
+  {
+   "img": "post-7.png",
+   "text": "If you have a stand shift coming up, please try to break this.\nPut in your real menu, up to 24 items. Sell a few things on the kitchen table, void one, then close the shift and see if the number is right.\nFloat Forty is an early test and free to use while we test. No account. It lives on one phone, it doesn't take cards, and we've only tested it in a Chrome-type browser on a computer, so try it before game day.\nWhat went wrong first?\n\nLink in the first comment.\n\n最近有排到小吃攤班的話，想請你來找碴。\n把你們真的菜單放進去，最多 24 樣。在家裡餐桌上先賣幾樣，作廢一筆，再交班，看看數字對不對。\nFloat Forty 還在早期測試，測試期間免費，不用註冊。它只存在一支手機裡，不能刷卡，而且我們只在電腦的 Chrome 類瀏覽器測過，比賽前請先試一次。\n第一個出問題的地方是什麼？\n\n連結放在第一則留言。\n\n#volunteerparents #littleleague #swimmeet #球隊家長",
+   "first_comment": "https://ventures.designpreview.dev/float-forty?utm_source=facebook&utm_medium=organic&utm_campaign=post-7",
+   "ai_photo": true
+  }
+ ],
+ "logo_story": "數字 4 就是一艘帆船：斜邊是帆，直筆是桅杆，橫筆是船身。float 是開賣前放進錢盒的備用金，也是浮著。我們的斜條紋用了帆的斜度（52 度），整個品牌都用這一個角度。",
+ "style_zh": "銀行的硬幣紙捲：藍白斜條紋印在有體積、有皺紋、有摺邊的紙圓柱上，一捲的長短就是金額，字印在中間留白那一段。照片是陰天球場邊。紅色只給差的那一筆錢，船只在 logo 裡出現。",
+ "logos": [
+  {
+   "label": "主要 logo",
+   "file": "logo.svg"
+  },
+  {
+   "label": "直排",
+   "file": "logo-stacked.svg"
+  },
+  {
+   "label": "加 tagline",
+   "file": "logo-tagline.svg"
+  },
+  {
+   "label": "單色",
+   "file": "logo-mono.svg"
+  },
+  {
+   "label": "深色底",
+   "file": "logo-white.svg",
+   "bg": "#14233F"
+  },
+  {
+   "label": "藍色底",
+   "file": "logo-blue.svg",
+   "bg": "#3E7BE0"
+  }
+ ],
+ "brand": "brand.png",
+ "wall": "wall.jpg",
+ "name_check": "初步查名（2026-12-29），這是初步查名，不是商標律師檢索。\n查了：網路搜尋「Float Forty」加 concession cash register app、company，以及 Float、Forty 各自加收銀 app。沒有看到叫 Float Forty 的產品或公司。\n最接近的：Float Forty-One（https://float41.com/），美國康乃狄克州的漂浮放鬆館，不同行業。FLOAT（https://floatpos.co.za/），南非店家用的收銀系統，同一個大類、全名不同，要請 Sony 知道。float 本來就是「備用金」的普通說法，不要當成獨特賣點。\n未查：App Store 和 Google Play 站內搜尋、網域、商標資料庫。\n撞款（logo）：logo-design 圖庫最接近 shipit（雙帆船）和 sails（兩片帆），都不是數字 4。網路搜尋「4＋帆船」沒有看到確定相同的，但有幾筆美國商標（97912907、86675773 是「4」，73781492 是「4 SAIL」）只看到文字、沒看到圖，定稿前要打開比對。未查：以圖搜圖、正式商標圖形檢索。\n沒有引用外部來源的句子。facts.md 裡兩個來源（boosterhub.com、taxtips.ca）打不開核對，所以沒有引用。\n加拿大沒有一分錢、現金進位到五分的來源：https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/gi-131/phasing-penny.html （發佈前打開核對一次）\n有 AI 照片的貼文：第 1、2、4、6、7 篇（第 4 篇的硬幣從 AI 圖去背；第 3 篇的紙捲紙紋也取自 AI 圖）；作品牆是概念圖；封面有 AI 照片。封面和這些貼文（含第 3 篇）發佈時要開 AI 標示",
+ "logo_review": {
+  "result": "pass",
+  "date": "2026-12-29",
+  "final": "r2-c1",
+  "order": [
+   "點子",
+   "簡單",
+   "工藝",
+   "好記",
+   "小尺寸",
+   "圖字關係"
+  ],
+  "rounds": [
+   {
+    "round": "第 1 輪",
+    "candidate": "r1-c1 數字 4 就是帆船（過關）",
+    "scores": {
+     "評審一": [
+      7.5,
+      7.5,
+      7,
+      8,
+      7.5,
+      7.5
+     ],
+     "評審二": [
+      8,
+      8,
+      7.5,
+      8.5,
+      8,
+      7.5
+     ]
+    },
+    "avg": 7.71
+   },
+   {
+    "round": "第 2 輪收尾（定案）",
+    "candidate": "r2-c1 拿掉帆上的細縫、縮短龍骨",
+    "scores": {
+     "評審一": [
+      8,
+      8,
+      7,
+      8,
+      7.5,
+      7.5
+     ],
+     "評審二": [
+      8,
+      8,
+      7.5,
+      8,
+      8,
+      8
+     ]
+    },
+    "avg": 7.79
+   }
+  ],
+  "saw": "兩位都不用提示就說出：4 同時是一艘帆船，對上 Float 和 Forty",
+  "weak": "看不出跟錢有關；斜的 A 比別的字母搶眼。撞款：圖庫最接近 shipit 和 sails，都不是 4；美國商標有幾筆「4」和「4 SAIL」（97912907、86675773、73781492）沒看到圖，定稿前要打開比對",
+  "benchmark_avg": 6.15
+ }
+}

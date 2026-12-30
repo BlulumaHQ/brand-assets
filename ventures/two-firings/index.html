@@ -1,0 +1,255 @@
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Karla:wght@400;700&family=Young+Serif&display=swap');
+:root{--b:#23418F;--p:#E2A189;--br:#E9B7A0;--w:#F8F6F1;--k:#1B2F66;--y:"Young Serif",Georgia,serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}i{font-style:normal}
+body{margin:0;background:var(--w);color:var(--k);font:400 19px/1.5 Karla,system-ui,sans-serif;overflow-x:hidden}
+h1,h2,h3{font-family:var(--y);font-weight:400;letter-spacing:-.015em;margin:0;color:var(--b);text-wrap:balance}
+h2{font-size:clamp(38px,5vw,74px);line-height:1.02}
+p{margin:0;text-wrap:pretty}
+ul,ol{list-style:none;margin:0;padding:0}
+img{display:block;max-width:100%}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--b);outline-offset:3px}
+.c{max-width:1240px;margin:0 auto;padding:0 32px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:0 26px;border:0;border-radius:4px 4px 27px 27px;background:var(--b);color:var(--w);font:700 19px/1.1 Karla,system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.btn:hover{background:var(--k)}
+.shelf{height:26px;background:url(/a/two-firings/p-shelf-1.webp) 0 0/auto 100%;box-shadow:0 9px 12px -4px #4a382f80;position:relative}
+.brick{background:#d9ab9b url(/a/two-firings/p-brick.webp) 0 0/700px auto}
+.gl{display:block;height:auto}.gd{width:max(100%,1440px)}.gm{display:none;width:100%}
+.line{background:var(--under);margin-top:-1px;overflow:hidden}
+
+/* 1. the open kiln */
+.bar{background:var(--b);color:var(--w);text-align:center;padding:9px 16px;font-size:16px;position:relative;z-index:3;border-bottom:7px solid var(--w)}
+.kiln{position:relative;padding:16px 74px 0}
+.run{position:absolute;right:0;top:-8px;width:120px;z-index:4;height:auto}
+.in{background:#e9e6e0;box-shadow:0 0 0 3px #6d584d66}
+.top{display:grid;grid-template-columns:172px minmax(0,1fr);padding:18px 36px 10px;gap:12px 44px;align-items:center;background:url(/a/two-firings/p-wall-1.webp) 50% 30%/100% 170%}.say{grid-area:1/2;display:flex;align-items:center;justify-content:space-between;gap:40px}.say p{max-width:35em;font-size:18px;line-height:1.45}.say .btn{flex:none}
+.lg{width:158px;height:auto;display:block}.top .go{display:none;align-items:center;min-height:44px;font-weight:700;text-underline-offset:5px;text-decoration-thickness:2px;color:var(--b)}
+h1{font-size:clamp(48px,5.55vw,92px);line-height:1.08;grid-column:1/-1;text-wrap:nowrap}
+.rows li{display:grid;grid-template-columns:276px minmax(0,1fr) 30px 208px;align-items:end;gap:0 14px;padding:14px 26px 0 36px;position:relative;background:url(/a/two-firings/p-wall-2.webp) 0 0/100% 100%;isolation:isolate}
+.rows li:nth-child(2){background-image:url(/a/two-firings/p-wall-3.webp)}.rows li:nth-child(3){background-image:url(/a/two-firings/p-wall-1.webp)}
+.rows li:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#5a463a55,#5a463a10 24%,#0000 55%,#5a463a18),linear-gradient(90deg,#5a463a44,#0000 6%,#0000 94%,#5a463a44)}
+.rows li:after{content:"";grid-column:1/-1;height:24px;margin:0 -26px 0 -36px;z-index:-1;background:url(/a/two-firings/p-shelf-2.webp) 0 0/auto 100%;box-shadow:0 8px 11px -4px #4a382f80}
+.rows li:nth-child(2):after{background-image:url(/a/two-firings/p-shelf-3.webp);background-position:-140px 0}.rows li:nth-child(3):after{background-image:url(/a/two-firings/p-shelf-4.webp);background-position:-60px 0}
+.lab{align-self:center;padding:0 0 13px}.lab h2{font-size:20px;line-height:1.1;letter-spacing:0;white-space:nowrap;color:var(--k)}.lab h2 span{font:700 16px/1.2 Karla,sans-serif;margin-left:8px}.it{display:none}.step em{font:400 17px/1 Karla,sans-serif;margin-left:8px}.stat{font-size:16px;line-height:1.25;font-weight:700}
+.step{display:flex;align-items:center;gap:4px;margin:7px 0 7px}.step button{width:44px;height:44px;border:2px solid var(--b);border-radius:4px 4px 22px 22px;background:none;color:var(--b);font:700 24px/1 Karla,sans-serif;cursor:pointer;padding:0 0 4px}.step button:hover{background:var(--b);color:var(--w)}.step button:disabled{opacity:.4}.step output{min-width:62px;text-align:center;font:400 30px/1 var(--y);color:var(--b)}
+.fit,.wait{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));align-items:end;margin-bottom:-3px}.wait{grid-template-columns:repeat(3,48px) auto}
+.pt{display:flex;justify-content:center;align-items:flex-end;min-width:0}.pt>span{position:relative;flex:none;display:block}
+.pt>span:before{content:"";position:absolute;left:var(--c);bottom:-3px;width:var(--f);height:12px;transform:translateX(-50%);background:radial-gradient(closest-side,#21140ed0,#2b1c1580 45%,#0000)}
+.pt img{position:relative;width:100%;height:auto;filter:drop-shadow(4px 3px 4px #3c2d2650)}.wait b{font:400 18px/1 var(--y);color:var(--k);padding:0 0 10px 4px;white-space:nowrap}
+.post{display:block;height:calc(100% + 14px);min-height:90px;margin-top:-14px;background:url(/a/two-firings/p-post-2.webp) 0 0/100% auto;box-shadow:7px 0 9px -2px #4a382f66,-3px 0 6px -2px #4a382f55;align-self:stretch}li:nth-child(2) .post{background-image:url(/a/two-firings/p-post-4.webp)}li:nth-child(3) .post{background-image:url(/a/two-firings/p-post-5.webp)}
+@media(prefers-reduced-motion:no-preference){.drop{animation:drop .34s cubic-bezier(.3,1.3,.6,1)}@keyframes drop{from{transform:translateY(-46px);opacity:0}}}
+.ans{background:var(--b);color:var(--w);position:relative}
+.ans .c{max-width:none;padding:18px 110px 12px}
+.ans .big{font:400 clamp(30px,3.7vw,58px)/1.15 var(--y);letter-spacing:-.01em}.ans small{max-width:62em;margin-top:8px;font-size:17px;line-height:1.45;display:block;text-wrap:pretty}
+
+/* 2. one clay, five stops */
+.five{background:var(--p);padding:34px 0 96px;position:relative}
+.five .c{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:30px 60px;align-items:end;padding-bottom:52px}.five .c p{color:#14244F;padding-bottom:8px}
+.belt{max-width:1360px;margin:0 auto;border:22px solid transparent}
+.belt ol{display:grid;grid-template-columns:repeat(5,1fr);align-items:end;padding:54px 26px 0}
+.belt li{display:contents}.belt li img{grid-row:1;width:80%;height:auto;margin:0 auto;filter:drop-shadow(0 4px 3px #4a382f66)}.belt li div{grid-row:3;padding:18px 16px 28px;align-self:start}
+.belt ol:before{content:"";grid-row:2;grid-column:1/-1;height:30px;margin:0 -26px;background:url(/a/two-firings/p-shelf-5.webp) -90px 0/auto 100%;box-shadow:0 9px 12px -4px #4a382f80}
+.belt h3{font-size:29px;line-height:1.1;margin-bottom:6px}.belt p{font-size:17px;line-height:1.4}
+
+/* 3. what comes out of the app */
+.out{padding:112px 0 0}.out .c.h{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px 60px;align-items:end}
+.stand{max-width:1360px;margin:60px auto 0;padding:0 40px;display:flex;align-items:flex-end;justify-content:center;gap:34px}
+.tile{position:relative;flex:none;padding:26px 24px 30px;background:url(/a/two-firings/p-tile.webp) 0 0/100% 100%;filter:drop-shadow(0 5px 6px #4a382f77);margin:0}
+.tile img{border-radius:6px;box-shadow:0 0 0 2px var(--b);width:100%;height:auto;background:#FFFDF9}.t2 img{padding:16px 14px 10px 18px}.t1{width:560px}.t2{width:452px}
+.stand>img{width:150px;height:auto;filter:drop-shadow(0 4px 3px #4a382f66)}.stand>i{width:44px;height:300px;flex:none;background:url(/a/two-firings/p-post-3.webp) 0 0/100% auto}
+.cap{display:grid;grid-template-columns:1fr 1fr;gap:14px 60px;max-width:1100px;margin:30px auto 0;padding:0 32px;font-size:17px}
+
+/* 4. beside what you use now */
+.now{padding:120px 0 104px}.now ul{margin-top:50px}.now li{display:grid;grid-template-columns:130px minmax(0,.9fr) minmax(0,1.2fr);gap:0 40px;align-items:end;padding-top:30px}
+.now li img{width:118px;height:auto;filter:drop-shadow(0 3px 2px #4a382f66)}.now h3{font-size:clamp(27px,2.9vw,40px);line-height:1.05;padding-bottom:16px}.now li p{padding-bottom:18px}
+.now li:after{content:"";grid-column:1/-1;height:18px;background:url(/a/two-firings/p-shelf-2.webp) 0 0/auto 100%}.now li:nth-child(2):after{background-image:url(/a/two-firings/p-shelf-5.webp)}.now li:nth-child(3):after{background-image:url(/a/two-firings/p-shelf-1.webp);background-position:-200px 0}
+
+/* 5. what it leaves to you */
+.not{background:var(--b);color:var(--w);padding:104px 0 30px}.not h2{color:var(--w);font-size:clamp(46px,7.4vw,112px)}
+.not ul{columns:2;column-gap:70px;margin-top:50px}.not li{break-inside:avoid;padding:0 0 26px}.not li b{display:block;font:400 27px/1.15 var(--y);color:#F3C9B7;margin-bottom:5px}
+
+/* 6. bricks to pull out */
+.wall{padding:0 0 100px}.wall .line{margin-bottom:26px}
+.wall h2{flex:1 1 100%;padding:26px 26px 30px;border-radius:3px;background:linear-gradient(#f8f6f1e6,#f8f6f1d0),url(/a/two-firings/p-one-2.webp) center/cover}
+.bricks{display:flex;flex-wrap:wrap;gap:7px;background:#5b463d;padding:7px;border-radius:3px}
+.bricks details{flex:1 1 57%;background:#EBC2B0 url(/a/two-firings/p-one-1.webp) center/cover;background-blend-mode:soft-light;border-radius:3px;box-shadow:inset 0 2px 0 #fff5,inset 0 -3px 0 #0002}.bricks details:nth-child(4n+3),.bricks details:nth-child(4n){flex-basis:38%;background-image:url(/a/two-firings/p-one-2.webp)}
+.bricks details:nth-child(3n){background-image:url(/a/two-firings/p-one-3.webp)}
+summary{list-style:none;cursor:pointer;min-height:96px;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:16px 26px;font:400 25px/1.15 var(--y);color:var(--k)}summary::-webkit-details-marker{display:none}
+summary:after{content:"";flex:none;width:26px;height:26px;border-radius:50%;background:#3d2b25;box-shadow:inset 0 3px 4px #000a,0 1px 0 #fff6}details[open] summary:after{background:var(--b);box-shadow:inset 0 -3px 4px #0006,0 1px 0 #fff6}
+details p{padding:0 60px 24px 26px;color:#14244F}
+
+/* 7. sign the foot */
+.sign{background:#cfc7ba url(/a/two-firings/p-foot.webp) 50% 47%/1800px auto no-repeat;min-height:1250px;display:grid;place-items:center;padding:60px 24px}
+form{width:100%;max-width:520px;margin-top:-66px}form h2{font-size:52px;text-align:center;color:var(--k)}form>p{text-align:center;margin:12px auto 10px;max-width:24em;color:#14244F}
+form label{display:block;font-weight:700;margin-top:14px;color:#14244F}
+input[type=email],textarea{display:block;width:100%;margin-top:5px;border:0;border-bottom:3px solid var(--b);border-radius:4px 4px 0 0;background:#F8F6F1e8;min-height:50px;padding:11px 12px;font:400 18px/1.4 Karla,system-ui,sans-serif;color:var(--k)}textarea{min-height:80px;resize:vertical}
+form .ck{display:flex;gap:12px;font-weight:400;font-size:16px;line-height:1.4;margin:16px 0}.ck input{flex:none;width:24px;height:24px;margin:0;accent-color:var(--b)}form .btn{display:flex;margin:0 auto;min-width:200px}
+.hp{position:absolute;left:-9999px;min-height:44px}
+.foot{background:var(--b);color:var(--w)}.foot>img{width:100%;height:auto;min-height:360px;object-fit:cover}
+.foot div{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 30px;padding:18px 74px;font-size:16px}.foot a{display:inline-flex;align-items:center;min-height:44px;font-weight:700}.foot span{align-self:center}
+
+@media(max-width:1180px){.lab h2{font-size:18px}.rows li{grid-template-columns:240px minmax(0,1fr) 24px 138px}.wait{grid-template-columns:repeat(2,38px) auto}.wait .pt:nth-of-type(3){display:none}.stand>i,.stand>img{display:none}.t1{width:54%}.t2{width:43%}.kiln{padding:22px 40px 0}.run{width:66px}.say{gap:24px}.ans .c{padding-left:60px;padding-right:60px}}
+@media(max-width:860px){
+ body{font-size:18px}.c{padding:0 22px}.gd{display:none}.gm{display:block}
+ .kiln{padding:14px 14px 0}.brick{background-size:420px auto}.run{display:none}
+ .top{grid-template-columns:1fr auto;padding:20px 18px 22px;gap:22px 12px;background-size:auto 100%}.top .go{display:inline-flex}.lg{width:128px}h1{font-size:clamp(43px,12.6vw,74px);line-height:.98;text-wrap:balance}.say{grid-area:auto;grid-column:1/-1;display:block}.say p{margin-bottom:16px}.top .btn{width:100%}
+ .shelf{height:22px}
+ .rows li{grid-template-columns:minmax(0,1fr) 15px 76px;padding:14px 12px 0 14px;gap:8px 7px}.rows li:after{height:20px;margin:-8px -12px 0 -14px}
+ .lab{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;padding:0}.lab h2{font-size:20px;align-self:end;white-space:normal}.lab h2 span{display:block;font:400 16px/1.25 Karla,sans-serif;margin:0}.it{display:inline}.step em{display:none}.step{grid-row:1/3;grid-column:2;margin:0;align-self:start}.step output{min-width:48px;font-size:27px}
+ .cm{display:none}.fit{padding-top:14px}.fit .pt>span{zoom:1;margin:0 -45%;scale:1.75;transform-origin:50% 100%}.fit .pt:nth-child(even){position:relative;z-index:-1;top:-3px;filter:brightness(.8)}.post{min-height:44px;margin-top:0;height:100%}.wait{grid-template-columns:40px auto;gap:0}.wait b{white-space:normal;font-size:16px;padding:0 0 4px 3px}.wait .pt:nth-of-type(n+2){display:none}.fit{padding-bottom:0}
+ .ans .c{padding:24px 22px 8px}
+ .five{padding:18px 0 60px}.five .c{grid-template-columns:1fr;gap:18px;padding-bottom:28px}
+ .belt{border-width:0 14px}.belt ol{display:block;padding:8px 0 0}.belt ol:before{display:none}.belt li{display:grid;grid-template-columns:104px minmax(0,1fr);gap:0 18px;align-items:end;padding:16px 16px 0}.belt li img{width:104px;grid-row:1;margin:0}.belt li div{grid-row:1;padding:0 0 14px;align-self:center}.belt li:after{content:"";grid-column:1/-1;height:18px;margin:0 -16px;background:url(/a/two-firings/p-shelf-1.webp) 0 0/auto 100%}.belt li:nth-child(even):after{background-image:url(/a/two-firings/p-shelf-3.webp);background-position:-200px 0}.belt h3{font-size:25px}
+ .out{padding-top:76px}.out .c.h{grid-template-columns:1fr}.stand{flex-direction:column;align-items:center;gap:0;padding:0 14px;margin-top:34px}.tile{padding:16px 13px 20px}.t2 img{padding:12px 10px 8px 14px}.t1,.t2{width:100%}.stand .shelf{display:block!important;width:calc(100% + 28px);margin:0 -14px 26px}.cap{grid-template-columns:1fr;padding:0 22px}
+ .now{padding:76px 0 70px}.now li{grid-template-columns:84px minmax(0,1fr);gap:0 18px}.now li img{width:84px;grid-row:1/3}.now li h3{padding-bottom:6px}.now li p{padding-bottom:14px}.now li:after{margin-top:0}
+ .not{padding:72px 0 20px}.not ul{columns:1;margin-top:32px}
+ .wall{padding:0 0 60px}.wall h2{padding:18px}.bricks details{flex:1 1 100%!important}summary{min-height:78px;font-size:22px;padding:14px 18px}details p{padding:0 22px 20px 18px}
+ .sign{background-size:1500px auto;background-position:50% 44%;min-height:930px;padding:40px 26px}form{margin-top:0}form h2{font-size:42px}
+ .foot>img{min-height:300px;object-position:50% 50%}.foot div{padding:14px 22px 20px}
+}
+</style>
+<p class="bar">Early test. Free to use while we test.</p>
+<header class="kiln brick"><svg class="gl run" viewBox="0 0 120 261" width="120" height="261" aria-hidden="true"><path d="M-80 -40H200V1H120V207.0A43.0 43.0 0 0 1 34 207.0V17A16 16 0 0 0 18 1H-80Z" fill="#F8F6F1" stroke="#F8F6F1" stroke-width="14" stroke-linejoin="round"/><path d="M-80 -40H200V1H120V207.0A43.0 43.0 0 0 1 34 207.0V17A16 16 0 0 0 18 1H-80Z" fill="#23418F"/></svg>
+ <div class="in">
+  <div class="top"><svg class="lg" viewBox="-6.00 -97.29 340.79 183.18" aria-hidden="true"><path fill="#23418F" d="M4 -90H110C112.21 -90 114 -88.39 114 -86.4V-63.9C114 -61.91 112.21 -60.3 110 -60.3H79.5V-34.19C79.22 -27.69 73.29 -22.5 66 -22.5C58.54 -22.5 52.5 -27.94 52.5 -34.65V-45.14C52.5 -48.94 49.08 -52.02 44.85 -52.02H34.5V-60.3H4C1.79 -60.3 0 -61.91 0 -63.9V-86.4C0 -88.39 1.79 -90 4 -90Z"/><path fill="#E2A189" d="M34.5 -46.62H44.85C44.93 -46.62 45 -46.62 45.08 -46.62C45.21 -46.59 45.35 -46.55 45.48 -46.52C45.61 -46.46 45.74 -46.39 45.86 -46.32C45.97 -46.23 46.07 -46.14 46.17 -46.04C46.25 -45.93 46.32 -45.82 46.39 -45.71C46.43 -45.58 46.46 -45.46 46.5 -45.34C46.5 -45.27 46.5 -45.2 46.5 -45.14V-34.65C46.5 -33.86 46.58 -33.1 46.74 -32.35C46.87 -30.79 47.32 -29.31 48.05 -27.96C48.61 -26.5 49.48 -25.16 50.58 -24.01C51.54 -22.74 52.77 -21.64 54.18 -20.77C55.46 -19.78 56.94 -19 58.57 -18.49C60.06 -17.84 61.71 -17.43 63.45 -17.32C64.27 -17.17 65.13 -17.1 66 -17.1C66.87 -17.1 67.73 -17.17 68.55 -17.32C70.29 -17.43 71.94 -17.84 73.43 -18.49C75.06 -19 76.54 -19.78 77.82 -20.77C78.42 -21.14 78.98 -21.54 79.5 -21.99V-2.7C79.5 -1.21 78.16 0 76.5 0H37.5C35.84 0 34.5 -1.21 34.5 -2.7V-46.62Z"/><path fill="#23418F" d="M141.43 0Q138.71 0 137.21 -1.41Q135.71 -2.83 135.29 -4.5L121 -86.66V-87.17Q121 -88.33 121.86 -89.16Q122.71 -90 124 -90H146.14Q150.57 -90 151 -86.79L158 -43.59L166.14 -66.47Q166.43 -67.5 167.43 -68.79Q168.43 -70.07 170.86 -70.07H183.29Q185.71 -70.07 186.71 -68.79Q187.71 -67.5 188.14 -66.47L196.14 -43.71L203.29 -86.79Q203.71 -90 208 -90H230.14Q231.43 -90 232.36 -89.16Q233.29 -88.33 233.29 -87.17V-86.91Q233.29 -86.79 233.14 -86.66L218.86 -4.5Q218.71 -2.83 217.07 -1.41Q215.43 0 212.71 0H195.71Q193.14 0 191.86 -1.22Q190.57 -2.44 190.14 -3.34L177.14 -34.97L164 -3.34Q163.71 -2.44 162.36 -1.22Q161 0 158.43 0Z"/><path fill="#23418F" d="M282.79 1.29Q269.07 1.29 259 -2.57Q248.93 -6.43 243.14 -14.21Q237.36 -21.99 236.93 -33.56Q236.79 -38.96 236.79 -44.68Q236.79 -50.4 236.93 -56.06Q237.36 -67.5 243.14 -75.34Q248.93 -83.19 259.07 -87.24Q269.21 -91.29 282.79 -91.29Q296.21 -91.29 306.36 -87.24Q316.5 -83.19 322.36 -75.34Q328.21 -67.5 328.5 -56.06Q328.79 -50.4 328.79 -44.68Q328.79 -38.96 328.5 -33.56Q328.07 -21.99 322.29 -14.21Q316.5 -6.43 306.43 -2.57Q296.36 1.29 282.79 1.29ZM282.79 -20.57Q288.79 -20.57 292.64 -23.85Q296.5 -27.13 296.64 -34.33Q296.93 -39.86 296.93 -45.06Q296.93 -50.27 296.64 -55.67Q296.5 -60.43 294.71 -63.51Q292.93 -66.6 289.86 -68.01Q286.79 -69.43 282.79 -69.43Q278.79 -69.43 275.64 -68.01Q272.5 -66.6 270.71 -63.51Q268.93 -60.43 268.79 -55.67Q268.64 -50.27 268.64 -45.06Q268.64 -39.86 268.79 -34.33Q269.07 -27.13 272.86 -23.85Q276.64 -20.57 282.79 -20.57Z"/><path fill="#23418F" d="M2.22 14H38.87C40.09 14 41.09 15.16 41.09 16.6V26.99C41.09 28.43 40.09 29.59 38.87 29.59H23.32V34.79H34.98C36.21 34.79 37.2 35.95 37.2 37.39V47.13C37.2 48.57 36.21 49.73 34.98 49.73H23.32V53.63C20.39 57.23 16.25 59.47 11.66 59.47C7.07 59.47 2.93 57.23 0 53.63V16.6C0 15.16 0.99 14 2.22 14Z"/><path fill="#E2A189" d="M0 59.15C2.93 62.75 7.07 65 11.66 65C16.25 65 20.39 62.75 23.32 59.15V76.37C23.32 77.8 22.33 78.96 21.1 78.96H2.22C0.99 78.96 0 77.8 0 76.37V59.15Z"/><path fill="#23418F" d="M52.03 78.96Q51.24 78.96 50.61 78.27Q49.97 77.57 49.97 76.55V16.41Q49.97 15.39 50.61 14.7Q51.24 14 52.03 14H65.52Q66.39 14 66.99 14.7Q67.58 15.39 67.58 16.41V76.55Q67.58 77.57 66.99 78.27Q66.39 78.96 65.52 78.96Z"/><path fill="#23418F" d="M78.53 78.96Q77.73 78.96 77.1 78.27Q76.47 77.57 76.47 76.55V16.41Q76.47 15.39 77.1 14.7Q77.73 14 78.53 14H101.13Q111.92 14 118.07 19.75Q124.22 25.51 124.22 35.81Q124.22 42.31 121.68 46.85Q119.14 51.4 115.02 54L125.33 75.9Q125.57 76.46 125.57 76.92Q125.57 77.76 125.09 78.36Q124.61 78.96 123.9 78.96H110.49Q108.99 78.96 108.19 78.08Q107.4 77.2 107.16 76.46L99.23 57.34H93.52V76.55Q93.52 77.57 92.92 78.27Q92.33 78.96 91.46 78.96ZM93.52 42.03H101.06Q103.83 42.03 105.18 40.22Q106.53 38.41 106.53 35.72Q106.53 32.93 105.22 30.98Q103.91 29.03 101.06 29.03H93.52Z"/><path fill="#23418F" d="M136.51 78.96Q135.72 78.96 135.08 78.27Q134.45 77.57 134.45 76.55V16.41Q134.45 15.39 135.08 14.7Q135.72 14 136.51 14H150Q150.87 14 151.46 14.7Q152.06 15.39 152.06 16.41V76.55Q152.06 77.57 151.46 78.27Q150.87 78.96 150 78.96Z"/><path fill="#23418F" d="M163 78.96Q162.21 78.96 161.58 78.27Q160.94 77.57 160.94 76.55V16.41Q160.94 15.39 161.58 14.7Q162.21 14 163 14H173.55Q174.98 14 175.62 14.74Q176.25 15.48 176.49 15.95L192.83 46.67V16.41Q192.83 15.39 193.46 14.7Q194.1 14 194.97 14H206.87Q207.74 14 208.34 14.7Q208.93 15.39 208.93 16.41V76.55Q208.93 77.57 208.34 78.27Q207.74 78.96 206.87 78.96H196.4Q194.97 78.96 194.3 78.18Q193.62 77.39 193.38 77.02L177.04 47.97V76.55Q177.04 77.57 176.45 78.27Q175.85 78.96 174.98 78.96Z"/><path fill="#23418F" d="M243.59 79.89Q235.74 79.89 230.11 77.06Q224.48 74.23 221.31 68.57Q218.13 62.91 217.89 54.56Q217.82 50.66 217.82 46.16Q217.82 41.66 217.89 37.67Q218.13 29.59 221.35 24.12Q224.56 18.64 230.27 15.86Q235.98 13.07 243.59 13.07Q249.7 13.07 254.46 14.74Q259.22 16.41 262.59 19.29Q265.96 22.17 267.75 25.74Q269.53 29.31 269.61 33.12Q269.61 33.95 269.1 34.51Q268.58 35.07 267.87 35.07H253.27Q252.48 35.07 252 34.79Q251.53 34.51 251.13 33.95Q250.73 33.03 249.9 31.82Q249.07 30.61 247.56 29.73Q246.05 28.85 243.59 28.85Q239.87 28.85 237.8 31.08Q235.74 33.3 235.58 38.13Q235.35 45.93 235.58 54.09Q235.74 59.38 237.92 61.75Q240.1 64.12 243.83 64.12Q246.29 64.12 248.24 63.19Q250.18 62.26 251.29 60.26Q252.4 58.27 252.4 55.11V54.18H246.77Q245.9 54.18 245.3 53.44Q244.71 52.7 244.71 51.77V43.14Q244.71 42.12 245.3 41.42Q245.9 40.73 246.77 40.73H267.63Q268.5 40.73 269.14 41.42Q269.77 42.12 269.77 43.14V54.46Q269.77 62.63 266.44 68.29Q263.11 73.95 257.24 76.92Q251.37 79.89 243.59 79.89Z"/><path fill="#23418F" d="M303.64 79.89Q295.31 79.89 289.8 77.15Q284.29 74.42 281.55 70.01Q278.81 65.6 278.65 60.68Q278.65 59.85 279.13 59.29Q279.61 58.73 280.32 58.73H292.93Q294.04 58.73 294.68 59.15Q295.31 59.57 296.03 60.31Q296.74 61.33 297.69 62.21Q298.64 63.09 300.15 63.6Q301.66 64.12 303.64 64.12Q307.29 64.12 309.27 62.95Q311.26 61.79 311.26 59.75Q311.26 58.18 310.18 57.15Q309.11 56.13 306.58 55.3Q304.04 54.46 299.67 53.54Q293.57 52.33 289.13 49.96Q284.68 47.6 282.34 43.56Q280 39.52 280 33.58Q280 27.55 282.9 22.91Q285.79 18.27 290.99 15.67Q296.18 13.07 303.09 13.07Q308.8 13.07 313.2 14.84Q317.6 16.6 320.62 19.43Q323.63 22.26 325.22 25.51Q326.8 28.76 326.88 31.73Q326.88 32.56 326.37 33.16Q325.85 33.77 325.22 33.77H311.97Q311.02 33.77 310.38 33.4Q309.75 33.03 309.11 32.19Q308.72 30.89 307.13 29.87Q305.54 28.85 303.09 28.85Q300.39 28.85 298.96 29.92Q297.53 30.98 297.53 33.03Q297.53 34.42 298.41 35.44Q299.28 36.46 301.5 37.25Q303.72 38.04 307.69 38.96Q315.22 40.26 319.86 42.68Q324.5 45.09 326.64 48.99Q328.79 52.89 328.79 58.73Q328.79 65.32 325.53 70.05Q322.28 74.79 316.61 77.34Q310.94 79.89 303.64 79.89Z"/></svg><a class="go" href="/two-firings/app">Open the app</a>
+   <h1>What day do I start throwing?</h1>
+   <div class="say"><p>For potters with one kiln and orders from a few shops. Put the orders in. Get the start date, every kiln load, and which order will be late.</p><a class="btn" href="/two-firings/app">Plan my orders</a></div>
+  </div>
+  <div class="shelf"></div>
+  <ol class="rows" id="rows" aria-label="Three sample orders"><li data-k="planter" data-q="20" data-d="24"><div class="lab"><h2>Fern and Co <span><i class="it">planters, </i><i class="due">due in 24 days</i></span></h2><div class="step"><button type="button" aria-label="4 fewer planters for Fern and Co">&minus;</button><output>20</output><button type="button" aria-label="4 more planters for Fern and Co">+</button><em>planters</em></div><p class="stat">sample order</p></div><div class="fit"><span class="pt"><span style="width:93.1%;--c:50.6%;--f:77.1%"><img src="/a/two-firings/v-planter-b-7.webp" alt="" width="248" height="155"></span></span><span class="pt"><span style="width:77.4%;--c:50.2%;--f:74.0%"><img src="/a/two-firings/v-planter-b-8.webp" alt="" width="211" height="225"></span></span><span class="pt"><span style="width:94.8%;--c:50.2%;--f:70.1%"><img src="/a/two-firings/v-planter-b-0.webp" alt="" width="254" height="166"></span></span><span class="pt"><span style="width:72.1%;--c:50.2%;--f:75.8%"><img src="/a/two-firings/v-planter-b-1.webp" alt="" width="204" height="219"></span></span><span class="pt"><span style="width:78.6%;--c:50.0%;--f:69.7%"><img src="/a/two-firings/v-planter-b-2.webp" alt="" width="220" height="206"></span></span><span class="pt"><span style="width:71.1%;--c:50.3%;--f:94.0%"><img src="/a/two-firings/v-planter-b-6.webp" alt="" width="191" height="218"></span></span></div><i class="post"></i><div class="wait"></div></li><li data-k="mug" data-q="36" data-d="32"><div class="lab"><h2>Juniper Goods <span><i class="it">mugs, </i><i class="due">due in 32 days</i></span></h2><div class="step"><button type="button" aria-label="4 fewer mugs for Juniper Goods">&minus;</button><output>36</output><button type="button" aria-label="4 more mugs for Juniper Goods">+</button><em>mugs</em></div><p class="stat">sample order</p></div><div class="fit"><span class="pt"><span style="width:92.9%;--c:36.2%;--f:70.6%"><img src="/a/two-firings/v-mug-b-6.webp" alt="" width="210" height="222"></span></span><span class="pt"><span style="width:98.4%;--c:60.7%;--f:69.7%"><img src="/a/two-firings/v-mug-b-5.webp" alt="" width="224" height="198"></span></span><span class="pt"><span style="width:95.1%;--c:38.7%;--f:72.4%"><img src="/a/two-firings/v-mug-b-3.webp" alt="" width="230" height="162"></span></span><span class="pt"><span style="width:100.0%;--c:59.7%;--f:57.6%"><img src="/a/two-firings/v-mug-b-1.webp" alt="" width="237" height="185"></span></span><span class="pt"><span style="width:98.0%;--c:42.0%;--f:64.1%"><img src="/a/two-firings/v-mug-b-7.webp" alt="" width="219" height="192"></span></span><span class="pt"><span style="width:91.4%;--c:63.1%;--f:72.4%"><img src="/a/two-firings/v-mug-b-4.webp" alt="" width="221" height="206"></span></span><span class="pt"><span style="width:96.3%;--c:35.0%;--f:63.2%"><img src="/a/two-firings/v-mug-b-2.webp" alt="" width="216" height="209"></span></span><span class="pt"><span style="width:93.0%;--c:63.5%;--f:69.9%"><img src="/a/two-firings/v-mug-b-8.webp" alt="" width="208" height="226"></span></span><span class="pt"><span style="width:104.6%;--c:37.6%;--f:60.1%"><img src="/a/two-firings/v-mug-b-9.webp" alt="" width="234" height="183"></span></span><span class="pt"><span style="width:88.2%;--c:36.3%;--f:64.3%"><img src="/a/two-firings/v-mug-b-0.webp" alt="" width="208" height="205"></span></span></div><i class="post"></i><div class="wait"></div></li><li data-k="bowl" data-q="48" data-d="44"><div class="lab"><h2>Harbor Pantry <span><i class="it">small bowls, </i><i class="due">due in 44 days</i></span></h2><div class="step"><button type="button" aria-label="4 fewer small bowls for Harbor Pantry">&minus;</button><output>48</output><button type="button" aria-label="4 more small bowls for Harbor Pantry">+</button><em>small bowls</em></div><p class="stat">sample order</p></div><div class="fit"><span class="pt"><span style="width:78.0%;--c:48.2%;--f:50.4%"><img src="/a/two-firings/v-bowl-b-1.webp" alt="" width="312" height="201"></span></span><span class="pt"><span style="width:70.1%;--c:50.5%;--f:56.8%"><img src="/a/two-firings/v-bowl-b-0.webp" alt="" width="279" height="193"></span></span><span class="pt"><span style="width:80.1%;--c:49.0%;--f:54.1%"><img src="/a/two-firings/v-bowl-b-4.webp" alt="" width="315" height="233"></span></span><span class="pt"><span style="width:100.8%;--c:50.3%;--f:52.4%"><img src="/a/two-firings/v-bowl-b-9.webp" alt="" width="385" height="224"></span></span><span class="pt"><span style="width:90.3%;--c:48.8%;--f:59.4%"><img src="/a/two-firings/v-bowl-b-6.webp" alt="" width="346" height="226"></span></span><span class="pt"><span style="width:101.2%;--c:49.7%;--f:51.2%"><img src="/a/two-firings/v-bowl-b-5.webp" alt="" width="383" height="185"></span></span><span class="pt"><span style="width:99.2%;--c:48.9%;--f:57.3%"><img src="/a/two-firings/v-bowl-b-8.webp" alt="" width="376" height="218"></span></span><span class="pt"><span style="width:70.5%;--c:49.3%;--f:61.5%"><img src="/a/two-firings/v-bowl-b-2.webp" alt="" width="273" height="188"></span></span><span class="pt"><span style="width:81.7%;--c:50.6%;--f:52.7%"><img src="/a/two-firings/v-bowl-b-3.webp" alt="" width="316" height="157"></span></span><span class="pt"><span style="width:88.5%;--c:50.4%;--f:47.2%"><img src="/a/two-firings/v-bowl-b-7.webp" alt="" width="347" height="206"></span></span></div><i class="post"></i><div class="wait"><span class="pt"><span style="width:84.7%;--c:49.1%;--f:65.0%"><img src="/a/two-firings/v-bowl-p-0.webp" alt="" width="212" height="166"></span></span><span class="pt"><span style="width:86.5%;--c:49.5%;--f:62.9%"><img src="/a/two-firings/v-bowl-p-2.webp" alt="" width="217" height="151"></span></span><span class="pt"><span style="width:86.8%;--c:50.5%;--f:59.7%"><img src="/a/two-firings/v-bowl-p-6.webp" alt="" width="218" height="164"></span></span><b>+1 pot</b></div></li></ol>
+ </div>
+</header>
+<section class="ans" aria-label="Sample answer"><div class="c"><p class="big" id="big" aria-live="polite">The app gives you one date: the last day you can start throwing.</p><small>Made-up shops and workshop numbers. One pot here stands for 4 pieces, spares included. A shelf holds 40, one glaze load in this sample. Pink pots wait for the next load. Shown one order per shelf. The app mixes orders in a load.</small></div></section>
+<div class="line " style="--under:var(--p)"><svg class="gl gd" viewBox="0 0 1440 267" width="1440" height="267" aria-hidden="true"><path d="M-80 -80H1520V26H1280A30 30 0 0 0 1250 56V130.0A120.0 120.0 0 0 1 1010 130.0V56A30 30 0 0 0 980 26H360A30 30 0 0 0 330 56V60.0A90.0 90.0 0 0 1 150 60.0V56A30 30 0 0 0 120 26H-80Z" fill="#F8F6F1" stroke="#F8F6F1" stroke-width="26" stroke-linejoin="round"/><path d="M-80 -80H1520V26H1280A30 30 0 0 0 1250 56V130.0A120.0 120.0 0 0 1 1010 130.0V56A30 30 0 0 0 980 26H360A30 30 0 0 0 330 56V60.0A90.0 90.0 0 0 1 150 60.0V56A30 30 0 0 0 120 26H-80Z" fill="#23418F"/></svg><svg class="gl gm" viewBox="0 0 390 138" width="390" height="138" aria-hidden="true"><path d="M-80 -80H470V16H369A17 17 0 0 0 352 33V75.0A51.0 51.0 0 0 1 250 75.0V33A17 17 0 0 0 233 16H113A17 17 0 0 0 96 33V38.0A36.0 36.0 0 0 1 24 38.0V33A17 17 0 0 0 7 16H-80Z" fill="#F8F6F1" stroke="#F8F6F1" stroke-width="16" stroke-linejoin="round"/><path d="M-80 -80H470V16H369A17 17 0 0 0 352 33V75.0A51.0 51.0 0 0 1 250 75.0V33A17 17 0 0 0 233 16H113A17 17 0 0 0 96 33V38.0A36.0 36.0 0 0 1 24 38.0V33A17 17 0 0 0 7 16H-80Z" fill="#23418F"/></svg></div>
+<main>
+<section class="five"><div class="c"><h2>Two days of throwing. Twelve days to the box.</h2><p>This is the order we test with: 18 mugs, started Monday, January 4. The kiln holds 20 and each firing takes 2 days.</p></div>
+ <div class="belt"><ol class="in"><li><img src="/a/two-firings/p-stage-1.webp" alt="" width="272" height="190" loading="lazy"><div><h3>Throw</h3><p>Mon and Tue. 10 a day, 20 in all: 18 plus the 10% for loss.</p></div></li><li><img src="/a/two-firings/p-stage-2.webp" alt="" width="272" height="190" loading="lazy"><div><h3>Dry</h3><p>3 days a piece. The weekend would count too.</p></div></li><li><img src="/a/two-firings/p-stage-3.webp" alt="" width="272" height="190" loading="lazy"><div><h3>Bisque</h3><p>In on Fri Jan 8, out on Sun Jan 10.</p></div></li><li><img src="/a/two-firings/p-stage-4.webp" alt="" width="272" height="190" loading="lazy"><div><h3>Glaze</h3><p>Mon and Tue again. 10 a day.</p></div></li><li><img src="/a/two-firings/p-stage-5.webp" alt="" width="272" height="190" loading="lazy"><div><h3>Glaze fire</h3><p>In on Wed Jan 13, out on Fri Jan 15. Packed that day.</p></div></li></ol></div></section>
+<section class="out"><div class="c h"><h2>Then every load, in writing</h2><p>Bisque or glaze, the day it goes in, the day it comes out, and how many pieces from each order are inside. The week plan says what to throw and glaze each day.</p></div>
+ <div class="stand"><figure class="tile t1"><picture><source media="(max-width:860px)" srcset="/a/two-firings/app-loads-m.webp"><img src="/a/two-firings/app-loads.webp" width="1220" height="1525" alt="App screen, sample data: kiln load list. Load 1 is a bisque load with 22 planters and 2 mugs." loading="lazy"></picture></figure><div class="shelf" style="display:none"></div><i></i><figure class="tile t2"><picture><source media="(max-width:860px)" srcset="/a/two-firings/app-week-m.webp"><img src="/a/two-firings/app-week.webp" width="1145" height="1915" alt="App screen, sample data: one week, day by day, with throwing, glazing and loading." loading="lazy"></picture></figure><img src="/a/two-firings/v-planter-b-9.webp" alt="" width="225" height="200" loading="lazy"></div><div class="shelf"></div>
+ <div class="cap"><p>Kiln loads, from the app with its sample orders.</p><p>Week plan, same sample. It prints without the buttons.</p></div>
+</section>
+<section class="now"><div class="c"><h2>Your orders share one kiln</h2><ul>
+ <li><img src="/a/two-firings/v-mug-p-7.webp" alt="" width="219" height="192" loading="lazy"><h3>A wall calendar</h3><p>Holds the delivery dates. Counting back through both firings is on you, and so is doing it again when a shop adds six bowls.</p></li>
+ <li><img src="/a/two-firings/v-bowl-p-3.webp" alt="" width="232" height="162" loading="lazy"><h3>A sum for one batch</h3><p>Fine while there is one order. With three, the mugs may be ready for a kiln that is full of planters.</p></li>
+ <li><img src="/a/two-firings/v-mug-b-4.webp" alt="" width="221" height="206" loading="lazy"><h3>Two Firings</h3><p>Runs all your orders through the same kiln and the same pair of hands, on the days you work. Each one comes back early or late, with the number of days.</p></li></ul></div></section>
+<section class="not"><div class="c"><h2>It plans days.<br>You run the kiln.</h2><ul>
+ <li><b>No firing advice</b>Nothing about heat, programs, cooling or kiln safety.</li>
+ <li><b>A load is a head count</b>It does not know a planter takes more shelf than a cup. You set how many pieces fit.</li>
+ <li><b>One fixed rule</b>Earliest delivery first. A load goes in when it is full, or when the most urgent order is all there. Another order of loading could finish sooner.</li>
+ <li><b>No sick days</b>Holidays, trimming, handles and the drive to the shop are not counted.</li></ul></div></section>
+<section class="wall brick"><div class="line " ><svg class="gl gd" viewBox="0 0 1440 257" width="1440" height="257" aria-hidden="true"><path d="M-80 -80H1520V20H880A30 30 0 0 0 850 50V45.0A75.0 75.0 0 0 1 700 45.0V50A30 30 0 0 0 670 20H360A30 30 0 0 0 330 50V120.0A120.0 120.0 0 0 1 90 120.0V50A30 30 0 0 0 60 20H-80Z" fill="#F8F6F1" stroke="#F8F6F1" stroke-width="26" stroke-linejoin="round"/><path d="M-80 -80H1520V20H880A30 30 0 0 0 850 50V45.0A75.0 75.0 0 0 1 700 45.0V50A30 30 0 0 0 670 20H360A30 30 0 0 0 330 50V120.0A120.0 120.0 0 0 1 90 120.0V50A30 30 0 0 0 60 20H-80Z" fill="#23418F"/></svg><svg class="gl gm" viewBox="0 0 390 132" width="390" height="132" aria-hidden="true"><path d="M-80 -80H470V12H363A17 17 0 0 0 346 29V32.0A30.0 30.0 0 0 1 286 32.0V29A17 17 0 0 0 269 12H143A17 17 0 0 0 126 29V71.0A49.0 49.0 0 0 1 28 71.0V29A17 17 0 0 0 11 12H-80Z" fill="#F8F6F1" stroke="#F8F6F1" stroke-width="16" stroke-linejoin="round"/><path d="M-80 -80H470V12H363A17 17 0 0 0 346 29V32.0A30.0 30.0 0 0 1 286 32.0V29A17 17 0 0 0 269 12H143A17 17 0 0 0 126 29V71.0A49.0 49.0 0 0 1 28 71.0V29A17 17 0 0 0 11 12H-80Z" fill="#23418F"/></svg></div><div class="c"><div class="bricks"><h2>Pull out a brick</h2><details><summary>Can I use it with two kilns?</summary><p>Not yet. It plans one kiln that does both firings, one load at a time.</p></details><details><summary>My kiln is busy until next week.</summary><p>Enter the date it is free and nothing gets loaded before then.</p></details><details><summary>Some of the pots are already thrown.</summary><p>Put in how many are thrown, bisqued or finished. It only plans what is left. You keep those numbers up to date yourself.</p></details><details><summary>Where do my orders go?</summary><p>They stay in this browser, on this device. No account. Download a backup file if you want a copy, and restore it later.</p></details><details><summary>Can I print the week?</summary><p>Yes. Page forward to the week you want and print it. Our sample came out on one page in Chromium. Long shop names can push it to two.</p></details><details><summary>What if an order comes out late?</summary><p>It says which one and by how many days. It also shows the latest start if that order had the workshop to itself. It cannot promise a delivery.</p></details></div></div></section>
+<section class="sign"><form data-signup data-ok="Thanks. We read every note."><h2>Sign the foot</h2><p>Leave your email and we will write when something changes.</p>
+  <label>Email<input type="email" name="email" required autocomplete="email" maxlength="120"></label>
+  <label>What does your kiln do that this ignores? (optional)<textarea name="note" maxlength="2000"></textarea></label>
+  <label class="ck"><input type="checkbox" name="consent" value="1" required><span>I agree to receive email updates about this project from Bluluma Design. I can unsubscribe at any time.</span></label>
+  <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <button type="submit" class="btn">Send it</button></form></section>
+</main>
+<footer class="foot"><img src="/a/two-firings/footer.webp" width="1997" height="1123" alt="A bricked-up kiln door with the Two Firings logo pressed into the bricks" loading="lazy"><div><a href="/two-firings/app">Open the app</a><span>Two Firings is an early test by Bluluma Design.</span><span>Photos are AI-generated mock-ups.</span></div></footer>
+<script>
+(function(){
+'use strict';
+/* same engine and sample numbers as the app */
+var HORIZON=3650;
+function dn(y,m,d){var x=new Date(0);x.setUTCFullYear(y,m,d);return Math.round(x.getTime()/864e5)}
+function iso(n){var x=new Date(n*864e5);return x.getUTCFullYear()+'-'+('0'+(x.getUTCMonth()+1)).slice(-2)+'-'+('0'+x.getUTCDate()).slice(-2)}
+function parseDate(s){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s);if(!m)return null;var y=+m[1];if(y<2000||y>2100)return null;var n=dn(y,m[2]-1,+m[3]);return iso(n)===s?n:null}
+function today(){var d=new Date();return dn(d.getFullYear(),d.getMonth(),d.getDate())}
+var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+function wd(n){return((n+4)%7+7)%7}
+function nice(n){var x=new Date(n*864e5);return WD[wd(n)]+' '+MON[x.getUTCMonth()]+' '+x.getUTCDate()+', '+x.getUTCFullYear()}
+function plural(n,w){return n+' '+w+(n===1?'':'s')}
+
+/* ---------- schedule (test/spec.md) ---------- */
+function prep(o,s,i){
+ var make=Math.floor((o.qty*(100+s.loss)+99)/100),done=Math.min(o.done,make),bisq=Math.min(o.bisqued,make-done),thr=Math.min(o.thrown,make-done-bisq);
+ return{i:i,o:o,due:parseDate(o.due),make:make,done:done,bisq:bisq,thr:thr,left:make-done-bisq-thr};
+}
+function readyFrom(U,s){if(!s.pack)return U;var t=U-1,n=0;while(n<s.pack){t++;if(s.days.indexOf(wd(t))>=0)n++}return t}
+/* list: prepared orders in priority order */
+function simulate(list,s,now,startFrom,log){
+ var free=now,k=s.kfree?parseDate(s.kfree):null;if(k!==null&&k>free)free=k;
+ var work=[0,0,0,0,0,0,0];s.days.forEach(function(d){work[d]=1});
+ var st=list.map(function(p){return{left:p.left,wet:p.thr?[[p.o.dryby?Math.max(now,parseDate(p.o.dryby)):now+s.dry,p.thr]]:[],wetN:p.thr,dry:0,bis:0,fresh:0,gl:0,fin:0,U:null}});
+ var load=null,open=st.length,loads=[],days={};
+ function note(t,kind,i,n){if(!log)return;(days[t]=days[t]||[]).push([kind,list[i].i,n])}
+ function finish(x,p,t){if(x.U===null&&x.fin===p.make){x.U=t;open--}}
+ for(var t=now;t<now+HORIZON&&open>0;t++){
+  if(load&&load.out===t){load.c.forEach(function(c){var x=st[c[0]];if(load.kind==='bisque')x.bis+=c[1];else{x.fin+=c[1];finish(x,list[c[0]],t)}});load=null}
+  st.forEach(function(x,i){
+   x.wet=x.wet.filter(function(w){if(w[0]>t)return true;x.dry+=w[1];x.wetN-=w[1];return false});
+   x.gl+=x.fresh;x.fresh=0;
+   if(t===free){x.bis+=list[i].bisq;x.fin+=list[i].done;finish(x,list[i],t)}
+  });
+  if(!work[wd(t)])continue;
+  if(t>=startFrom){var cap=s.perDay;for(var i=0;i<st.length&&cap;i++){var n=Math.min(cap,st[i].left);if(n){st[i].left-=n;st[i].wet.push([t+s.dry,n]);st[i].wetN+=n;cap-=n;note(t,'throw',i,n)}}}
+  var g=s.gpd;for(var j=0;j<st.length&&g;j++){var m=Math.min(g,st[j].bis);if(m){st[j].bis-=m;st[j].fresh+=m;g-=m;note(t,'glaze',j,m)}}
+  if(t<free||load)continue;
+  var best=null;
+  ['glaze','bisque'].forEach(function(kind){
+   var size=kind==='bisque'?s.bcap:s.gcap,total=0,urgent=null,all=false;
+   st.forEach(function(x,i){
+    var have=kind==='bisque'?x.dry:x.gl;total+=have;
+    /* pieces that have not had this firing; already-done pieces not yet released never need it */
+    var p=list[i],need=kind==='bisque'?x.left+x.wetN+x.dry:p.make-x.fin-(t<free?p.done:0);
+    if(urgent===null&&need>0){urgent=i;all=have===need}
+   });
+   if(!total||!(total>=size||all))return;
+   var room=size,c=[];
+   st.forEach(function(x,i){var have=kind==='bisque'?x.dry:x.gl,n=Math.min(room,have);if(n){c.push([i,n]);room-=n}});
+   if(!best||c[0][0]<best.c[0][0])best={kind:kind,c:c};
+  });
+  if(best){
+   best.c.forEach(function(c){var x=st[c[0]];if(best.kind==='bisque')x.dry-=c[1];else x.gl-=c[1]});
+   best.out=t+(best.kind==='bisque'?s.bdays:s.gdays);load=best;
+   if(log)loads.push({date:t,out:best.out,kind:best.kind,c:best.c.map(function(c){return[list[c[0]].i,c[1]]})});
+  }
+ }
+ return{ready:st.map(function(x){return x.U===null?null:readyFrom(x.U,s)}),loads:loads,days:days};
+}
+function lateOf(p,r){return r===null?null:r-p.due}
+function onTime(p,r){return r!==null&&r<=p.due}
+function latestStart(list,s,now){
+ var base=simulate(list,s,now,now,false),set=[];
+ list.forEach(function(p,i){if(onTime(p,base.ready[i]))set.push(i)});
+ if(!set.some(function(i){return list[i].left>0}))return null;
+ var last=null;
+ for(var S=now;S<now+HORIZON;S++){
+  if(s.days.indexOf(wd(S))<0)continue;
+  var r=simulate(list,s,now,S,false).ready;
+  if(!set.every(function(i){return onTime(list[i],r[i])}))break;
+  last=S;
+ }
+ return last;
+}
+function compute(s,orders,now){
+ var list=orders.map(function(o,i){return prep(o,s,i)}).sort(function(a,b){return a.due-b.due||a.i-b.i});
+ var run=simulate(list,s,now,now,true),res=[];
+ list.forEach(function(p,i){res[p.i]={make:p.make,left:p.left,done:p.done,bisq:p.bisq,thr:p.thr,due:p.due,ready:run.ready[i],late:lateOf(p,run.ready[i]),alone:latestStart([p],s,now),aloneReady:simulate([p],s,now,now,false).ready[0]}});
+ return{orders:res,loads:run.loads,days:run.days,start:latestStart(list,s,now),priority:list.map(function(p){return p.i})};
+}
+
+var SET={perDay:12,days:[1,2,3,4,5],dry:5,bcap:60,bdays:3,gpd:30,gcap:40,gdays:3,pack:1,loss:10,kfree:''};
+var R=[].slice.call(document.querySelectorAll('#rows>li')),big=document.getElementById('big');
+var T={"planterb":[[7,93.1,50.6,77.1],[8,77.4,50.2,74.0],[0,94.8,50.2,70.1],[1,72.1,50.2,75.8],[2,78.6,50.0,69.7],[6,71.1,50.3,94.0],[4,78.3,50.2,79.4],[3,81.6,50.0,80.5],[5,80.6,51.4,80.5],[9,81.2,50.0,74.5]],"planterp":[[4,84.1,49.8,85.4],[5,82.7,50.0,71.8],[2,90.7,49.3,67.6],[6,91.6,50.4,74.2],[9,76.0,49.5,75.3],[8,90.0,49.8,60.3],[0,84.4,50.0,79.2],[1,83.3,49.8,75.8],[3,86.6,50.0,65.9],[7,81.6,49.8,64.1]],"mugb":[[6,92.9,36.2,70.6],[5,98.4,60.7,69.7],[3,95.1,38.7,72.4],[1,100.0,59.7,57.6],[7,98.0,42.0,64.1],[4,91.4,63.1,72.4],[2,96.3,35.0,63.2],[8,93.0,63.5,69.9],[9,104.6,37.6,60.1],[0,88.2,36.3,64.3]],"mugp":[[4,90.6,37.6,80.0],[0,89.7,37.7,64.7],[1,98.9,61.3,65.3],[6,92.4,35.0,62.5],[9,86.7,38.6,59.9],[8,104.5,62.2,70.3],[3,103.1,60.9,60.6],[7,98.7,36.3,61.1],[5,86.6,61.8,77.9],[2,83.8,39.0,75.0]],"bowlb":[[1,78.0,48.2,50.4],[0,70.1,50.5,56.8],[4,80.1,49.0,54.1],[9,100.8,50.3,52.4],[6,90.3,48.8,59.4],[5,101.2,49.7,51.2],[8,99.2,48.9,57.3],[2,70.5,49.3,61.5],[3,81.7,50.6,52.7],[7,88.5,50.4,47.2]],"bowlp":[[0,84.7,49.1,65.0],[2,86.5,49.5,62.9],[6,86.8,50.5,59.7],[8,98.1,49.6,51.4],[7,77.3,48.7,60.1],[1,98.5,50.0,50.4],[4,83.7,50.0,59.5],[3,96.7,48.9,56.5],[9,84.9,49.8,57.9],[5,93.2,49.4,53.2]]};
+function pot(k,c,n,cls){var p=T[k+c][n%10];return'<span class="pt'+(cls?' drop':'')+'"><span style="width:'+p[1]+'%;--c:'+p[2]+'%;--f:'+p[3]+'%"><img src="/a/two-firings/v-'+k+'-'+c+'-'+p[0]+'.webp" alt=""></span></span>'}
+function fill(el,n,k,c,max){var was=el.querySelectorAll('img').length,h='';for(var i=0;i<Math.min(n,max);i++)h+=pot(k,c,i,i>=was);el.innerHTML=h+(n>max?'<b>+'+(n-max)+' pot'+(n-max>1?'s':'')+'</b>':'')}
+function draw(){
+ var now=today(),O=R.map(function(li){return{dueN:now+ +li.dataset.d,qty:+li.dataset.q,due:iso(now+ +li.dataset.d),thrown:0,dryby:'',bisqued:0,done:0}}),r=compute(SET,O,now),late=[];
+ R.forEach(function(li,i){
+  var x=r.orders[i],n=Math.ceil(x.make/4),k=li.dataset.k,l=x.late;
+  li.querySelector('output').textContent=li.dataset.q;li.querySelector('.due').textContent='due '+nice(O[i].dueN).split(', ')[0].slice(4);
+  li.querySelector('.stat').textContent=(l>0?'Late by '+plural(l,'day'):l===0?'On time, on the day':'On time, '+plural(-l,'day')+' early');
+  if(l>0)late.push(li.querySelector('h2').firstChild.nodeValue.trim());
+  fill(li.querySelector('.fit'),Math.min(n,10),k,'b',10);fill(li.querySelector('.wait'),Math.max(0,n-10),k,'p',innerWidth<861?1:innerWidth<1181?2:3);
+  var b=li.querySelectorAll('button');b[0].disabled=+li.dataset.q<=4;b[1].disabled=+li.dataset.q>=160;
+ });
+ var s=r.start===null?'':nice(r.start);
+ big.textContent=late.length?(late.length===3?'All 3 orders':late.join(' and '))+' will be late.'+(s?' For the rest, start by '+s+'.':''):'Start throwing no later than '+s+'.';
+}
+document.getElementById('rows').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var li=b.closest('li');li.dataset.q=Math.max(4,Math.min(160,+li.dataset.q+(b.textContent==='+'?4:-4)));draw()});
+draw();
+})();
+</script>

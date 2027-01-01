@@ -36,12 +36,12 @@ def w_dogs():
     L=word('bowlby-one-400','bothbowls',100,1);o=[]
     for i,p in enumerate(L):
         if i in(1,5):
-            a=fill(p);b=bb(a);cx,cy=(b[0]+b[2])/2,(b[1]+b[3])/2;p=X(a,dome(cx,cy+6,(b[2]-b[0])*.46,(b[3]-b[1])*.46))
+            a=fill(p);b=bb(a);cx,cy=(b[0]+b[2])/2,(b[1]+b[3])/2;w=(b[2]-b[0])*.27;t=cy-10;p=X(a,P(f'M{cx-w} {t}H{cx+w}C{cx+w} {t+22} {cx+w*.62} {t+31} {cx+w*.45} {t+32}H{cx-w*.45}C{cx-w*.62} {t+31} {cx-w} {t+22} {cx-w} {t}Z'))
         o.append(p)
     return [(UU(o[:4]),'#1D1A1B'),(UU(o[4:]),'#F2542D')]
 def w_ferry():
-    L=word('lilita-one-400','Small Ferry',100,1)
-    b,c=bb(L[3]),bb(L[4]);L[3]=X(L[3],P(f'M{b[0]-2} {b[1]-4}H{b[2]+2}V{b[1]-1}L{b[0]-2} {b[1]+13}Z'));L[4]=X(L[4],P(f'M{c[0]-2} {c[1]-4}H{c[2]+2}V{c[1]+13}L{c[0]-2} {c[1]-1}Z'));return [(UU(L[:6]),'#16233A'),(UU(L[6:]),'#16233A')]
+    F=UU(word('lilita-one-400','Ferry',100,1));m=UU(word('lilita-one-400','Small',52,2));b=bb(F);a=bb(m)
+    return [(T(m,1,0,0,1,b[0]-a[0]+2,b[1]-16),'#B5176F'),(F,'#16233A')]
 def w_tank():
     L=word('special-gothic-expanded-one-400','Tankline',100,1);return [(UU(L[:4]),'#23272B'),(UU(L[4:]),'#C2122F')]
 def w_rest():
@@ -65,7 +65,8 @@ def w_slab():
 def w_tenth():
     f='m-plus-rounded-1c-900';L=word(f,"Tenth's",100,0);M_=word(f,'Ours',100,0);a=fill(M_[0]);b=bb(a);cx,cy=(b[0]+b[2])/2,(b[1]+b[3])/2;r=(b[2]-b[0])*.29
     M_[0]=X(a,P(f'M{cx-r} {cy-7}H{cx+r}C{cx+r} {cy+r*1.15} {cx-r} {cy+r*1.15} {cx-r} {cy-7}Z'))
-    return [(UU(L),'#3A1C10')],[(UU(M_),'#3A1C10')]
+    r2=r-5;y=cy-2;bw=P(f'M{cx-r2} {y}H{cx+r2}C{cx+r2} {y+r2*1.1} {cx-r2} {y+r2*1.1} {cx-r2} {y}Z')
+    return [(UU(L),'#3A1C10')],[(UU(M_),'#3A1C10'),(bw,'#D9A514')]
 def w_cuts():
     L=word('darker-grotesque-900','Cuts a Day',100,0)
     a=fill(L[5]);b=bb(a);a=X(a,dome((b[0]+b[2])/2-2,b[3]-24,(b[2]-b[0])*.42,20)) if 0 else L[5]
@@ -75,16 +76,16 @@ def w_buzz():
     cx=(sb[0]+sb[2])/2;y=sb[1]-5
     L[i]=Path(st) if not isinstance(st,Path) else st
     bt=U(P(f'M{cx-11} {y-7}A11 11 0 0 1 {cx+11} {y-7}Z'));bs=R(cx-13,y-5,26,5,1.5)
-    return [(UU(L),'#0D0F1A'),(T(bt,1.15,0,0,1.15,-.15*cx,4-.15*y),'#1F3BFF')]
+    return [(UU(L),'#1D1D1F'),(T(bt,1.15,0,0,1.15,-.15*cx,4-.15*y),'#E5173F')]
 def build():
     d={}
     d['bothbowls']=(dogs(),horiz(dogs(),w_dogs(),225,42),stack(dogs(),w_dogs(),330,60))
-    d['small-ferry']=(ferry(),horiz(ferry(),w_ferry(),215,48),stack(ferry(),w_ferry(),300,55))
+    d['small-ferry']=(ferry(),horiz(ferry(),w_ferry(),185,40),stack(ferry(),w_ferry(),190,42))
     d['tankline']=(snail(),horiz(snail(),w_tank(),170,48),stack(snail(),w_tank(),280,60))
     d['dotted-rest']=(bird(),horiz(bird(),w_rest2(),240,56),stack(bird(),w_rest(),310,60))
     d['splityard']=(beaver(),horiz(beaver(),w_split(),190,40),stack(beaver(),w_split(),220,50))
     d['slabday']=(slab(),horiz(slab(),w_slab(),200,46),stack(slab(),w_slab(),280,60))
-    a,b=w_tenth();t=two(a,b,122);d['tenths-ours']=(bow(),horiz(bow(),t,240,46),stack(bow(),t,300,52))
+    a,b=w_tenth();t=two(a,b,122);d['tenths-ours']=(bow(),horiz(bow(),t,205,46),stack(bow(),t,270,52))
     d['cuts-a-day']=(barber(),horiz(barber(),w_cuts(),200,42),stack(barber(),w_cuts(),300,52))
     d['buzzerslide']=(slide(),horiz(slide(),w_buzz(),175,36),stack(slide(),w_buzz(),250,48))
     return d

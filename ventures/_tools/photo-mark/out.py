@@ -1,7 +1,7 @@
 from lock import *
 import re,os
 V='/home/claude/brand-assets/ventures/'
-BG={'bothbowls':'#E9E4DC','small-ferry':'#F3E2B3','dotted-rest':'#F6E7A8','splityard':'#2B1D14','slabday':'#F1F0EB','tenths-ours':'#FBF6E6','buzzerslide':'#EEF1FB'}
+BG={'bothbowls':'#E9E4DC','small-ferry':'#F3E2B3','dotted-rest':'#F6E7A8','splityard':'#2B1D14','slabday':'#F1F0EB','tenths-ours':'#FBF6E6','buzzerslide':'#FFF6D6'}
 def svg(parts,pad,col=None):
     b=size(parts);x,y,w,h=b[0]-pad,b[1]-pad,b[2]-b[0]+2*pad,b[3]-b[1]+2*pad
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x:.1f} {y:.1f} {w:.1f} {h:.1f}">'+''.join(f'<path fill="{col or c}" fill-rule="evenodd" d="{D(p)}"/>' for p,c in parts)+'</svg>'

@@ -16,9 +16,10 @@ def w_dogs3():
 def slide3():
     y=slide2()[0][0];c=362
     return [(y,'#F5B800'),(P(f'M{c-50} 112C{c-48} 76 {c-26} 56 {c} 56C{c+26} 56 {c+48} 76 {c+50} 112Z'),'#E5173F'),(R(c-62,122,124,31,11),'#1D1D1F')]
+DY=6
 def tenth3():
     f='m-plus-rounded-1c-900';L=word(f,"Tenth's",100,0);O=word(f,'Ours',100,0);a=fill(O[0]);b=bb(a);cx=(b[0]+b[2])/2;cy=(b[1]+b[3])/2;w=(b[2]-b[0])*.6
-    q=bow()[0][0];z=bb(q);k=w/(z[2]-z[0]);h=(z[3]-z[1])*k;q=I(q,R(z[0]-9,z[1]+28,z[2]-z[0]+18,999));z=bb(q);k=w/(z[2]-z[0]);h=(z[3]-z[1])*k;q=T(q,k,0,0,k,cx-k*(z[0]+z[2])/2,cy-h/2-k*z[1]);O[0]=X(a,G(q,5));return two([(UU(L),'#3A1C10')],[(UU(O),'#3A1C10'),(q,'#D9A514')],122)
+    q=bow()[0][0];z=bb(q);k=w/(z[2]-z[0]);h=(z[3]-z[1])*k;q=I(q,R(z[0]-9,z[1]+28,z[2]-z[0]+18,999));z=bb(q);k=w/(z[2]-z[0]);h=(z[3]-z[1])*k;q=T(q,k,0,0,k,cx-k*(z[0]+z[2])/2,cy-h/2-k*z[1]+DY);O[0]=X(a,G(q,5));return two([(UU(L),'#3A1C10')],[(UU(O),'#3A1C10'),(q,'#D9A514')],122)
 def build3():
     d=dogs3();w=w_dogs3();s=slide3();t=tenth3()
     return {'bothbowls':(d,horiz(d,w,225,42),stack(d,w,330,60)),'buzzerslide':(s,horiz(s,w_buzz(),185,40),stack(s,w_buzz(),250,48)),'tenths-ours':(bow(),horiz(bow(),t,205,46),stack(bow(),t,270,52))}

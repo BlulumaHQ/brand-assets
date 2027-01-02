@@ -23,7 +23,7 @@ w('post-2.html',page(1080,1350,box(0,0,540,1350,O)+box(540,0,540,1350,T)+box(90,
   +box(90,110,900,190,K,'','border-radius:26px 26px 0 0')+S('Both dogs. Every bottle.',150,168,780,54,P)
   +''.join(row(372+i*178,t,'') for i,t in enumerate(('name','amount','times','with food?')))+S('Copy it word for word.',150,1114,780,54,K)))
 # 3 portrait, headline half hidden behind the dog
-w('post-3.html',page(1080,1350,B('how has<br>she been?',80,152,930,146,P)+f'<div class="a" style="left:0;top:0;width:1080px;height:1350px">{dog("biscuit",1160,-20,232)}</div>',T))
+w('post-3.html',page(1080,1350,box(770,0,310,1350,O,dog('moose',900,-85,395))+B('how has<br>she been?',80,152,930,146,P)+f'<div class="a" style="left:0;top:0;width:770px;height:1350px;overflow:hidden">{dog("biscuit",940,-88,390)}</div>',T))
 # 4 photo on top, two columns below
 def col(x,c,n,rows,ink): return B(n,x,826,420,62,ink)+''.join(S(t,x,930+i*104,190,40,ink,k='k',x='font-weight:700;font-family:KA')+f'<div class="a" style="left:{x+190}px;top:{914+i*104}px;width:200px;height:80px;border:4px solid {ink};font:700 36px/72px KA;text-align:center;color:{ink}">{v}</div>' for i,(t,v) in enumerate(rows))
 w('post-4.html',page(1080,1350,box(0,0,1080,770,K,photo('who-gave-it',1080,0,-14))+box(0,770,540,580,O)+box(540,770,540,580,T)
@@ -31,7 +31,7 @@ w('post-4.html',page(1080,1350,box(0,0,1080,770,K,photo('who-gave-it',1080,0,-14
 # 5 from behind, words on the cupboard door they stare at
 w('post-5.html',page(1080,1350,box(0,0,1080,1350,K,photo('waiting',1080,0,0))+B('one screen<br>for both<br>of you.',322,156,440,54,K,x='line-height:1.02;mix-blend-mode:multiply;opacity:.93')))
 # 6 the second tap
-w('post-6.html',page(1080,1350,dog('moose',980,20,-50)+'<div class="a" style="left:130px;top:712px;width:820px" data-screen><img src="shot-warn.png" alt="" style="width:820px"></div>',O))
+w('post-6.html',page(1080,1350,box(0,0,700,1350,O,dog('moose',1040,-140,-25))+box(700,0,380,1350,T,dog('biscuit',1010,-110,10))+'<div class="a" style="left:130px;top:728px;width:820px" data-screen><img src="shot-warn.png" alt="" style="width:820px"></div>'))
 # 7 words in the bowls
 w('post-7.html',page(1080,1350,box(0,0,1080,1350,K,photo('kitchen-floor',1080,0,-60))+B('your',240,1068,240,70,K,x='text-align:center;transform:rotate(-3deg);opacity:.9;mix-blend-mode:multiply')+B('two?',590,1106,240,70,K,x='text-align:center;transform:rotate(-3deg);opacity:.9;mix-blend-mode:multiply')))
 # brand sheet: one magazine spread

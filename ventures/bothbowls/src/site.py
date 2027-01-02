@@ -33,7 +33,7 @@ css='''
 #bl .strip{padding:34px 0 46px}
 #bl .strip .wrap{display:grid;grid-template-columns:1.25fr 1fr;gap:28px 56px;align-items:center}
 #bl h1{font-size:clamp(42px,5.3vw,76px)}
-@media(max-width:820px){#bl h1 span{white-space:nowrap}}
+#bl h1 span:last-child{white-space:nowrap}
 #bl .strip p{margin:0 0 20px}
 #bl .spread{display:grid;grid-template-columns:1.35fr 1fr;background:var(--p)}
 #bl .spread>div{padding:64px clamp(28px,5vw,84px);align-self:center}

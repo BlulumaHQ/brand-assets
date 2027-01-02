@@ -1,0 +1,82 @@
+{
+ "what_zh": "私人音樂老師按堂收費用的月結工具：扣掉停課和請假，列出每一家這個月該付多少、每一堂是哪天。",
+ "tagline": "Bill the lessons, not the rests.",
+ "tagline_zh": "上課才收錢，休息不算。",
+ "category": "Software, App Page",
+ "bio": "Month bills for private music teachers, after days off and credits. Early test, free for now.",
+ "about": "Dotted Rest is for private music teachers who bill by the lesson. Put in lesson times, days off and credits, and see what each family owes, with every date behind it. It sends nothing and works out no tax.\nDotted Rest 給按堂收費的私人音樂老師用。填上課時間、停課日和請假，就看得到每一家該付多少、是哪幾堂。它不會寄帳單，也不算稅。",
+ "logo_story": "一隻在譜線上睡著的小鳥，旁邊的圓點就是附點休止符：停課的日子不收錢。",
+ "style_zh": "奶油黃底加五線譜，圓點是上課，睡著的小鳥是停課。",
+ "usernames": [
+  "dottedrest",
+  "dottedrestapp",
+  "trydottedrest"
+ ],
+ "avatar": "avatar.png",
+ "cover": "cover.jpg",
+ "cover_check": "cover-check.jpg",
+ "brand": "brand.png",
+ "wall": "wall.jpg",
+ "name_check": "查名日期 2026-12-29：一般搜尋沒看到同名的同類產品；dotted rest 是樂譜術語（附點休止符）。Logo（2027-01-02 定稿）：USPTO 有查但沒有逐筆看完；加拿大 CIPO 當天連不上，未查。未查：App Store、Google Play、Facebook 站內搜尋、三個 username、網域。這是初步查名，不是商標律師檢索。\n有 AI 照片的貼文：第 1、3、4、6、7 篇；封面和這些貼文發佈時要開 AI 標示",
+ "posts": [
+  {
+   "img": "post-1.png",
+   "text": "Our logo is a small bird that fell asleep on a line of music.\nIn written music a rest is the part where you don't play, and the dot beside it makes it a little longer. Look at the o in \"dotted\" too. It's smiling with its eyes shut.\nThe link is in the first comment. Do you have a student who would name this bird?\n\n我們的 logo 是一隻在譜線上睡著的小鳥。\n樂譜裡的休止符，就是那一段不用彈；旁邊加一個點，可以再休息久一點點。dotted 裡面的 o 也看一下，它閉著眼睛在笑。\n連結放在第一則留言。你有沒有哪個學生會想幫這隻鳥取名字？\n\n#musicteacher #pianoteacher #logodesign #音樂老師",
+   "first_comment": "https://ventures.designpreview.dev/dotted-rest?utm_source=facebook&utm_medium=organic&utm_campaign=post-1",
+   "ai_photo": true
+  },
+  {
+   "img": "post-2.png",
+   "text": "March 2027 has five Mondays. If you bill by the lesson, tell your Monday families now.\nAt $40 a lesson that's $200 instead of $160, and a surprise bill is never a nice message to get. One line at the end of February is enough. January has five Fridays, Saturdays and Sundays too.\nThe link is in the first comment. Do you warn families, or charge the same every month?\n\n2027 年 3 月有五個星期一。如果你是按堂收費，可以先跟週一的家長說一聲。\n一堂 $40 的話，會從 $160 變成 $200，突然收到比較多的帳單，誰都不太開心。二月底傳一句話就夠了。一月也有五個週五、週六和週日。\n連結放在第一則留言。你會先提醒家長，還是每個月收一樣的錢？\n\n#musicteacher #pianoteacher #pianolessons #鋼琴老師",
+   "first_comment": "https://ventures.designpreview.dev/dotted-rest?utm_source=facebook&utm_medium=organic&utm_campaign=post-2"
+  },
+  {
+   "img": "post-3.png",
+   "text": "Write your days off down before you write the bills.\nEaster Monday, your own holiday, the week you move house. List them for the whole term and give families the list once. Then nobody pays for a lesson you didn't plan to teach, and you don't have to remember it at 11 at night.\nThe link is in the first comment. Which day off do you always forget to take off the bill?\n\n先寫下哪幾天停課，再開始算帳單。\n復活節週一、自己的假期、搬家那一週，整個學期一次列好，跟家長說一次就好。這樣沒排課的日子不會算到錢，你也不用半夜十一點在那邊回想。\n連結放在第一則留言。你最常忘記扣掉的是哪一天？\n\n#musicteacher #pianoteacher #studiopolicy #音樂教室",
+   "first_comment": "https://ventures.designpreview.dev/dotted-rest?utm_source=facebook&utm_medium=organic&utm_campaign=post-3",
+   "ai_photo": true
+  },
+  {
+   "img": "post-4.png",
+   "text": "A lesson moves from Tuesday to Friday. The price shouldn't move with it.\nKeep it in the month it was first planned for, even if the new date falls in the next month. Otherwise you end up with one short bill, one long bill, and a parent asking why. We set up our own app this way after testing both.\nThe link is in the first comment. How do you write a moved lesson in your notes?\n\n一堂課從週二改到週五，價錢不用跟著變。\n就算新的日期跑到下個月，也照原本排的那個月來算。不然一張帳單變少、一張變多，家長一定會問。我們自己的 app 測試之後也是這樣設定的。\n連結放在第一則留言。你的筆記裡，改期的課都怎麼寫？\n\n#musicteacher #pianolessons #buildinpublic #鋼琴老師",
+   "first_comment": "https://ventures.designpreview.dev/dotted-rest?utm_source=facebook&utm_medium=organic&utm_campaign=post-4",
+   "ai_photo": true
+  },
+  {
+   "img": "post-5.png",
+   "text": "Four lessons, one credit, one amount. Put all three on the bill.\n$160 for the lessons, minus $40 for the day she was sick, makes $120. That's an example. Parents rarely argue with a number when they can see where it came from. A total on its own gets you a text message.\nThe link is in the first comment. Do your bills show the steps or just the total?\n\n四堂課、扣一堂、一個總數，三樣都寫在帳單上。\n課費 $160，她生病那天扣 $40，所以是 $120。這是舉例。家長看得到數字怎麼來的，通常就不會問。只寫一個總數，手機就會響。\n連結放在第一則留言。你的帳單會寫過程，還是只寫總額？\n\n#musicteacher #studiopolicy #pianoteacher #音樂老師",
+   "first_comment": "https://ventures.designpreview.dev/dotted-rest?utm_source=facebook&utm_medium=organic&utm_campaign=post-5"
+  },
+  {
+   "img": "post-6.png",
+   "text": "Two kids, two lesson times, two prices, one family bill.\nDotted Rest lists every date, points out the months with five Mondays, and shows last month's change on its own line with the reason. The family in this picture is made up. It doesn't send anything. You copy it or print it.\nThe link is in the first comment. How many families do you bill each month?\n\n兩個小孩、兩個上課時間、兩種價錢，一家一張帳單。\nDotted Rest 會列出每一個日期，提醒你哪個月有五個星期一，上個月的更動也會單獨寫一行，附上原因。圖裡這一家是示範資料。它不會幫你寄出去，要自己複製或列印。\n連結放在第一則留言。你每個月要開幾家的帳單？\n\n#musicteacher #pianoteacher #pianolessons #音樂教室",
+   "first_comment": "https://ventures.designpreview.dev/dotted-rest?utm_source=facebook&utm_medium=organic&utm_campaign=post-6",
+   "ai_photo": true
+  },
+  {
+   "img": "post-7.png",
+   "text": "Somebody's away this month. Try putting just that one family in.\nAdd the lesson day and the price, mark the day they miss, and see what comes out. It's free while we test and there's no account. Your data stays in your browser, so save a backup. It only works for per-lesson billing.\nThe link is in the first comment. Who's away at your place this month?\n\n這個月一定有人請假，先把那一家打進去試試看。\n填上課日和價錢，標出沒來的那天，看算出來多少。測試期間免費，不用註冊。資料只留在你的瀏覽器，記得存備份。目前只適合按堂收費。\n連結放在第一則留言。你這個月是誰請假？\n\n#musicteacher #pianoteacher #pianolessons #鋼琴老師",
+   "first_comment": "https://ventures.designpreview.dev/dotted-rest?utm_source=facebook&utm_medium=organic&utm_campaign=post-7",
+   "ai_photo": true
+  }
+ ],
+ "logos": [
+  {
+   "label": "主要 logo",
+   "file": "logo.svg"
+  },
+  {
+   "label": "直排",
+   "file": "logo-stacked.svg"
+  },
+  {
+   "label": "單色",
+   "file": "logo-mono.svg"
+  },
+  {
+   "label": "深色底",
+   "file": "logo-white.svg",
+   "bg": "#0B4F5C"
+  }
+ ]
+}

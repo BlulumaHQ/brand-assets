@@ -120,7 +120,7 @@ BASE='''#v{background:var(--bg);color:var(--ink);font:400 19px/1.55 var(--body);
 #v .hp{position:absolute;left:-9999px}
 #v summary{cursor:pointer;min-height:54px}
 #v .fine{font-size:16px}
-@media(max-width:820px){#v{font-size:18px}#v .wrap{padding:0 20px}}
+@media(max-width:820px){#v{font-size:18px}#v .wrap{padding:0 20px}#v .top .btn{font-size:17px;padding:10px 16px;min-height:50px;white-space:nowrap}}
 @media(prefers-reduced-motion:reduce){#v *{animation:none!important;transition:none!important}}
 '''
 def form(msg='What gets in your way? (optional)'): return f'''<form data-signup data-ok="Thanks. You are on the list.">

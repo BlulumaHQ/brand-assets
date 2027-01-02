@@ -1,0 +1,22 @@
+import sys,pathlib;sys.path.insert(0,str(pathlib.Path(__file__).resolve().parents[2]/'_tools'))
+from brandkit import kit
+kit('buzzerslide','#1D1D1F',[
+("We put a buzzer on top of a slide. That's the logo, and that's pretty much a pitch.\nYou start at the top feeling fine. The words speed up. Then somebody presses the red button. The little red dot over the i is the same buzzer.\nHas a clock ever cut you off in the middle of a sentence?",
+ "我們在溜滑梯上裝了一顆搶答鈴。這就是 logo，也差不多就是上台簡報的感覺。\n站在最上面還好好的，話越講越快，然後有人按下紅色按鈕。名字裡 i 上面那個紅點，就是同一顆鈴。\n你有沒有話講到一半被打斷過？","#pitchday #startup #logodesign #上台簡報"),
+("Time gets called in the middle of a sentence. Which sentence can't it be?\nPick the one line the room has to hear. Maybe it's what you're asking for. Write it on a card, then put it earlier than feels natural, so it's already said if you run long.\nWhat's your one line?",
+ "時間到的時候，通常一句話正講到一半。哪一句絕對不能被切掉？\n先選一句台下一定要聽到的，可能就是你今天想請大家幫的忙。寫在卡片上，再往前放一點，比你覺得剛好的位置還要前面。這樣就算超時，那句也已經講完了。\n你的那一句是什麼？","#pitchday #startup #publicspeaking #上台簡報"),
+("21 words over. Don't cut the whole slide, take a few words from each one.\nThis is our sample pitch with a one-minute limit: 8 from the problem, 4 from the solution, 6 from how it works, 3 from traction. Nothing from the ask, because we marked it \"must say\". Start with the longest slide every time.\nWhich of your slides always runs long?",
+ "多了 21 個字，不用整張投影片砍掉，每張拿掉幾個就好。\n這是我們自己編的一分鐘示範稿：問題少 8 個字，解法少 4 個，怎麼運作少 6 個，目前進度少 3 個。最後請大家幫忙的那張一個字都不刪，因為我們標了一定要講。每次都從最長的那張開始刪。\n你每次講太久的是哪一張？","#pitchday #startuptips #demoday #創業比賽"),
+("$1.2M looks like one word on your slide. Out loud it's five.\nOne point two million dollars. A year like 2026 takes three, and a web address like acme.com takes three too. If your script is full of numbers, a normal word count will tell you it's shorter than it is.\nHow many numbers are in your pitch?",
+ "投影片上的 $1.2M 看起來像一個字，用英文念出來是五個。\nOne point two million dollars。2026 這種年份念起來是三個字，acme.com 這種網址也是三個。稿子裡數字一多，一般的字數統計會讓你以為它比較短。\n你的稿子裡有幾個數字？","#pitchday #publicspeaking #startuptips #英文簡報"),
+("One speaker wrote that they were on slide 4 when the host raised the red card.\nThat was a lightning talk at a developer meetup, and we read it while building this. It changed what we show first. The total time matters less than knowing where you'll be standing when it runs out.\nWhere were you when time ran out?",
+ "有位講者寫過，主持人舉紅牌的時候，他才講到第 4 張。\n那是一場開發者聚會的短講，我們做這個工具時讀到的。後來我們把畫面最上面改成先告訴你「會停在哪裡」，總共幾分鐘反而放後面。\n你那次時間到的時候，講到哪了？","#publicspeaking #lightningtalk #buildinpublic #上台簡報"),
+("In our sample pitch, time runs out on the word \"to\".\nPaste your script with a blank line between slides and put in your limit. It marks the word, crosses out what nobody will hear, and says how many words to cut from each slide. It's an estimate from your speaking pace. It doesn't listen to you.\nWhat word would yours stop on?",
+ "我們的示範稿，時間到的時候剛好停在「to」這個字。\n把稿子貼上去，每張投影片中間空一行，填好時間限制。它會標出停在哪個字，把來不及講的劃掉，再告訴你每張要少幾個字。這是用你的語速估的，它不會聽你講話。\n你猜你的會停在哪個字？","#pitchday #demoday #startup #創業比賽"),
+("Before your next practice, read one slide out loud. Just one.\nReading in your head is faster than talking, so the time you have in mind is probably wrong. Buzzerslide can time you reading a short paragraph and use your real pace. It's free while we test, and your script stays on your device.\nWant to try it on the slide you like least?",
+ "下次練習之前，先把一張投影片念出聲。一張就好。\n在心裡默念會比講出來快，所以你以為的時間多半不準。Buzzerslide 可以讓你念一小段文字量語速，再用你真正的速度去算。測試期間免費，稿子只留在你自己的裝置。\n要不要先拿你最不喜歡的那一張來試？","#publicspeaking #pitchday #startup #上台簡報"),
+],[1,2,3,5,6,7],"查名日期 2026-12-29：一般搜尋沒看到同名產品，最接近的是 Buzzers、Buzzer 等 App，名稱不同。Logo（2027-01-02 定稿）：USPTO 查 Buzzerslide 沒有結果；加拿大 CIPO 當天連不上，未查。未查：App Store、Google Play、Facebook 站內搜尋、三個 username、網域。這是初步查名，不是商標律師檢索。\n貼文 5 引用的公開文章：https://dev.to/devkoan/i-got-cut-off-mid-sentence-at-a-developer-meetup-heres-what-i-use-now-504n（發文前建議再看一次）",
+what_zh="貼上講稿，看時間到的時候你會停在第幾張投影片、哪個字，再告訴你每張要少幾個字。",tagline="Time's called. Which word are you on?",tagline_zh="時間到，你講到哪個字？",category="Software, App Page",
+bio="Paste your pitch and see the word where time runs out. Early test, free while we test.",
+about="Buzzerslide is for founders with a hard pitch limit. Paste your script and see the slide and word where time runs out, and how many words to cut. It is an estimate from your own pace, and your script stays on your device.\nBuzzerslide 給上台時間有限制的創業者用。貼上講稿，看時間到時停在哪一張、哪個字，還有要少講幾個字。這是用你的語速估算的，稿子只留在你的裝置。",
+logo_story="溜滑梯頂端放一顆搶答鈴：話一路往下溜，時間到就按鈴。i 上面的紅點是同一顆鈴。",style_zh="黃色攝影棚和白色大字卡，字常常講到一半就被切斷。")

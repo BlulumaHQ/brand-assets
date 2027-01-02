@@ -59,7 +59,7 @@ css='''
 #v .calc{grid-template-columns:minmax(0,1fr);padding:24px 20px}#v .calc li{flex-direction:column;gap:2px}
 #v .photo img{height:118vw;object-position:60% 0}#v .photo h2{left:34%;top:8%;font-size:6vw;max-width:41vw}
 #v .gap,#v .old,#v .ask{padding:60px 0}
-#v .days{grid-template-columns:1fr;min-height:0}#v .days div:nth-child(5){margin:26px 0 0}#v .days div{min-height:68px;display:flex;justify-content:space-between;align-items:center;gap:10px}#v .days div:nth-child(5){margin-left:36px}#v .days .no{border:0;border-left:4px dashed #5B7896}
+#v .days{grid-template-columns:1fr;min-height:0}#v .days div:nth-child(5){margin:26px 0 0}#v .days div{min-height:68px;display:flex;justify-content:space-between;align-items:center;gap:10px}#v .days .no{border:0;border-left:4px dashed #5B7896}
 #v .move .wrap,#v .join .wrap{grid-template-columns:minmax(0,1fr);gap:40px;padding-top:60px}#v .join .wrap{padding-bottom:60px}#v .join img{height:340px}#v .move .tag{height:520px}
 }
 '''

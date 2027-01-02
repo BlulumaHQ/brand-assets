@@ -1,0 +1,22 @@
+import sys,pathlib;sys.path.insert(0,str(pathlib.Path(__file__).resolve().parents[2]/'_tools'))
+from brandkit import kit
+kit('splityard','#2B1D14',[
+("We picked a beaver. He's biting a board in half, because sometimes the cheapest order is two orders.\nLook at the name too. The line in the middle of \"split\" stands like a board, a little taller than the rest. Splityard compares lumber quotes for small deck and fence crews.\nHonest opinion, would you wear him on a hat?",
+ "我們選了一隻河狸，正把一塊木板咬成兩半。因為有時候最省的買法，是分兩家買。\n名字也看一下，split 中間那一豎像一塊立起來的木板，比旁邊高一點。Splityard 是給小型露台和圍籬工班比木料報價用的。\n說真的，印在帽子上你會戴嗎？","#deckbuilder #lumber #logodesign #木工"),
+("Board feet, in one line you can do at the yard.\nThickness times width times length in feet, divided by 12. So one 2x8 that's 12 feet long is 2 x 8 x 12 / 12, which is 16 board feet. Use the nominal size on the label. The real board is a bit smaller after planing.\nHow do you work it out, phone or head?",
+ "板呎怎麼算，站在木料行也能算的那種。\n厚乘寬（吋）乘長（呎），再除以 12。一支 2x8、長 12 呎的料，就是 2 x 8 x 12 ÷ 12，等於 16 板呎。要用標籤上寫的尺寸，刨過之後的實際尺寸會小一點。\n你平常用手機算還是心算？","#lumber #deckbuilder #carpentry #木工"),
+("One yard says $860 per MBF. Another says $13.76 each. Same price.\nMBF means a thousand board feet. Take $860, divide by 1,000, then multiply by the board feet in one piece. A 2x8x12 has 16, so it comes to $13.76. That's an example price we made up, not today's market.\nWhich way do your yards write it?",
+ "一家報 $860 per MBF，另一家報一支 $13.76。其實是同一個價錢。\nMBF 是一千板呎。$860 除以 1,000，再乘上一支料的板呎數。2x8x12 是 16 板呎，所以一支 $13.76。這是我們編的範例價，不是現在的市價。\n你的木料行都怎麼報？","#lumberprices #deckbuilder #fencecontractor #木料"),
+("You need 40 deck boards. They come in bundles of 24. You're paying for 48.\nBefore you compare two quotes, check three things: is it the same grade, what does delivery cost, and do they only sell full bundles. Those 8 extra boards can turn the cheaper price into the expensive one.\nWhat do you do with your leftover boards?",
+ "你要 40 片地板，一捆 24 片，結果要付 48 片的錢。\n比兩張報價之前先看三件事：是不是同一個等級、運費多少、是不是只賣整捆。多出來的那 8 片，可能讓比較便宜的那家變成比較貴。\n你剩下的木料通常拿去做什麼？","#deckbuilder #lumber #contractortips #露台"),
+("We typed a silly long name into our own app and the whole page went 1,529 pixels wide.\nOn a phone that's about four screens side by side. Nobody names a board with 80 letters and no spaces, but people do paste strange things. Now the name just wraps onto the next line.\nWhat's the strangest thing you've seen written on a quote?",
+ "我們在自己的 app 裡打了一個超長的名稱，整個頁面被撐到 1,529 像素寬。\n在手機上差不多是四個畫面併排。沒有人會用 80 個字母、中間不空格來取名，可是大家會貼上各種奇怪的東西。現在太長會自己換行了。\n你在報價單上看過最怪的字是什麼？","#buildinpublic #lumber #contractorlife #木工日常"),
+("Same deck, two ways to buy it: $2,034.18 from one yard, or $1,828.25 from three.\nThat includes delivery from each of them, before tax. The prices are made up for the example. You can also set how much a second yard has to save before it's worth your morning.\nHow much would it have to be for you?",
+ "同一個露台，兩種買法：跟一家買 $2,034.18，分三家買 $1,828.25。\n兩個數字都含每一家的運費，還沒加稅，價錢是我們編的範例。你也可以設定，多跑一家至少要省多少才值得你花一個早上。\n對你來說，要省多少才願意多跑一趟？","#deckbuilder #lumberprices #fencecontractor #露台工程"),
+("Got two lumber quotes sitting on the dash of your truck? Type them in and see.\nEnter each price the way the yard wrote it. It's free while we test, and everything stays in your browser. It doesn't check grade, so ask for the same one from both.\nWhat's the next job you're pricing?",
+ "車上是不是正好放著兩張木料報價？打進去比比看。\n木料行怎麼寫，你就怎麼填。測試期間免費，資料只留在你的瀏覽器裡。它不會檢查等級，記得請兩家報同一種。\n你下一個要估價的是什麼工程？","#deckbuilder #fencecontractor #lumber #木工"),
+],[1,2,3,4,5,6,7],"查名日期 2026-12-29：一般搜尋沒看到叫 Splityard 的公司或 app；splityard.com 在 BrandBucket 掛售。Logo（2027-01-02 定稿）：USPTO 查 Splityard 沒有結果；加拿大 CIPO 當天連不上，未查。河狸圖案的品牌不少（例如 Busy Beaver、Green Beaver），開始收費前建議請商標律師看過。未查：App Store、Google Play、Facebook 站內搜尋、三個 username。這是初步查名，不是商標律師檢索。",
+what_zh="把幾家木料行不同單位的報價換成同一個單位，加上運費，看跟一家買還是分開買比較省。",tagline="Three quotes. Three units. Which yard?",tagline_zh="三張報價，三種單位，跟哪家買？",category="Software, App Page",usernames=["splityard","splityardapp","getsplityard"],
+bio="Compare lumber yard quotes in one unit, delivery included. Early test, free while we test.",
+about="Splityard is for small deck and fence crews. Type in quotes priced per piece, per foot or per thousand board feet, add delivery, and see whether to buy from one yard or split the order. It has no market prices and does not check grade.\nSplityard 給小型露台和圍籬工班用。把每支、每呎、每千板呎的報價打進去，加上運費，看跟一家買還是分開買。它不提供市價，也不檢查等級。",
+logo_story="河狸把一塊木板咬成兩半：一張單分兩家買。名字裡每一豎都是一塊板子。",style_zh="一整面木料端面，刷綠漆的地方放字，河狸從缺口露出來。")

@@ -1,0 +1,84 @@
+{
+ "what_zh": "幫一個人做廚房改裝的師傅，從開工日往回算每樣東西最晚哪天要下單，開工日一改全部重算。",
+ "tagline": "Know the last day to order.",
+ "tagline_zh": "最晚哪天要下單，先算好。",
+ "category": "Software, Product/Service",
+ "usernames": [
+  "slabday",
+  "slabdayapp",
+  "getslabday"
+ ],
+ "bio": "Order-by dates for one-person kitchen remodel jobs. Early test, free while we test.",
+ "about": "Slabday is for one-person kitchen remodelers. Put in the start date and lead times, and see the last day to order each item. Move the start and every date is counted again. Everything stays in your browser.\nSlabday 給一個人做廚房改裝的師傅用。填開工日和交期，就看得到每樣東西最晚哪天要下單。開工日一改，日期全部重算。資料只留在你的瀏覽器。",
+ "logo_story": "一本用石板切成的掛曆，白色石紋把它分成兩半：石板加上日子。",
+ "style_zh": "整片藍灰石板，字刻在石頭上，日期用白色蠟筆寫。",
+ "avatar": "avatar.png",
+ "cover": "cover.jpg",
+ "cover_check": "cover-check.jpg",
+ "brand": "brand.png",
+ "wall": "wall.jpg",
+ "name_check": "查名日期 2026-12-29：一般搜尋沒看到叫 Slabday 的產品或公司。最接近的是 SlabOS（檯面加工廠軟體，同領域，要留意）、Slabstack、SlabWare。Logo（2027-01-02 定稿）：USPTO 查 Slabday 沒有結果；加拿大 CIPO 當天連不上，未查。未查：App Store、Google Play、Facebook 站內搜尋、三個 username、網域。這是初步查名，不是商標律師檢索。\n有 AI 照片的貼文：第 1、2、3、4、5、6、7 篇；封面和這些貼文發佈時要開 AI 標示",
+ "posts": [
+  {
+   "img": "post-1.png",
+   "text": "Our logo is a wall calendar cut out of stone.\nIt's blue-grey, and the white vein runs corner to corner and splits it in two. Slab and day in one picture, since a kitchen job really does hang on the day the slab shows up.\nThe link is in the first comment. Does it read as a calendar first, or as a piece of stone?\n\n我們的 logo 是一本用石頭切出來的掛曆。\n藍灰色的石板，一條白色石紋從左上走到右下，把它分成兩半。slab 是石板，day 是日子，廚房工程常常就是在等檯面到的那一天。\n連結放在第一則留言。你第一眼看到的是月曆，還是石頭？\n\n#kitchenremodel #countertops #logodesign #廚房裝修",
+   "first_comment": "https://ventures.designpreview.dev/slabday?utm_source=facebook&utm_medium=organic&utm_campaign=post-1",
+   "ai_photo": true
+  },
+  {
+   "img": "post-2.png",
+   "text": "The cabinets are in, and the room stops. There's no counter, because nobody could measure it until today.\nEven a small shift in where a cabinet sits can throw the numbers off. So when you plan the next kitchen, write two dates for the counter: the day you measure and the day it arrives.\nThe link is in the first comment. What do you do on the days in between?\n\n櫃子裝好了，工地突然停下來。檯面還沒有，因為要等櫃子固定好才能量。\n櫃子位置差一點點，量出來的尺寸就可能不對。所以排下一間廚房的時候，檯面要寫兩個日期：哪天量、哪天到。\n連結放在第一則留言。中間空下來的那幾天，你都拿來做什麼？\n\n#kitchenremodel #countertops #contractorlife #廚房裝修",
+   "first_comment": "https://ventures.designpreview.dev/slabday?utm_source=facebook&utm_medium=organic&utm_campaign=post-2",
+   "ai_photo": true
+  },
+  {
+   "img": "post-3.png",
+   "text": "Write the order date on the schedule, right beside the install date.\nFor each thing: take the day you need it, subtract a few spare days, then subtract what the supplier told you. If that lands on a weekend, use the Friday before. Cabinets, sink, hood, tile, doors. Five minutes per job.\nThe link is in the first comment. Which one have you ordered too late before?\n\n排工期的時候，安裝日旁邊順手寫上「哪天要下單」。\n每樣東西這樣算：需要用到的那天，先扣掉幾天緩衝，再扣掉供應商說的交期。落在週末就改成前一個週五。櫃子、水槽、抽油煙機、磁磚、門板，一個工地大概五分鐘。\n連結放在第一則留言。你以前哪一樣訂太晚過？\n\n#kitchenremodel #contractortips #remodeling #裝修工程",
+   "first_comment": "https://ventures.designpreview.dev/slabday?utm_source=facebook&utm_medium=organic&utm_campaign=post-3",
+   "ai_photo": true
+  },
+  {
+   "img": "post-4.png",
+   "text": "The client moves the start to Thursday. Now every order date you wrote down is wrong.\nBefore you say yes, count back again for the two items with the longest wait. If those still fit, the rest usually will too. Then text your suppliers the same day.\nThe link is in the first comment. How often does day 1 actually stay day 1?\n\n客人說開工改到週四，你原本寫好的下單日全部都要重算。\n答應之前，先重算等最久的那兩樣。那兩樣來得及，其他的通常也沒問題。當天就傳訊息跟供應商說。\n連結放在第一則留言。你的工地，第一天有幾次真的照原訂那天開始？\n\n#kitchenremodel #contractorlife #remodeling #裝修日常",
+   "first_comment": "https://ventures.designpreview.dev/slabday?utm_source=facebook&utm_medium=organic&utm_campaign=post-4",
+   "ai_photo": true
+  },
+  {
+   "img": "post-5.png",
+   "text": "Same three days of waiting, and one of them costs you nothing.\nSay the counter is ready three calendar days after measuring. Measure Tuesday, it's ready Friday, and Wednesday and Thursday sit empty. Measure Friday, it's ready Monday, and the weekend does the waiting. We found this while testing our own date rules. Your shop's wait may be longer.\nThe link is in the first comment. Which day do you usually book the measuring?\n\n一樣等三天，有一種等法不會少掉工作天。\n假設檯面量完後三天可以裝。週二量、週五好，週三週四就空在那裡。週五量、週一好，等的剛好是週末。這是我們測試自己的日期規則時發現的，你的廠商可能要更久。\n連結放在第一則留言。你通常約星期幾去量？\n\n#countertops #kitchenremodel #contractortips #廚房裝修",
+   "first_comment": "https://ventures.designpreview.dev/slabday?utm_source=facebook&utm_medium=organic&utm_campaign=post-5",
+   "ai_photo": true
+  },
+  {
+   "img": "post-6.png",
+   "text": "Monday morning, one list: what has to be ordered this week, across every job.\nSlabday counts back from each start date. Move a start, and you see the old and new dates before you accept. The jobs in this picture are made up. Lead times come from you and your supplier, and it doesn't send reminders.\nThe link is in the first comment. Would you open this on Mondays, or stick with the whiteboard?\n\n週一早上只看一張清單：這禮拜所有工地有哪些東西要下單。\nSlabday 從每個工地的開工日往回算。開工日改了，會先讓你看新舊日期再決定。圖裡的工地是示範資料。交期要你自己問供應商填進去，它也不會發提醒。\n連結放在第一則留言。你會每週一打開來看，還是習慣寫白板？\n\n#kitchenremodel #remodeling #contractorlife #裝修工程",
+   "first_comment": "https://ventures.designpreview.dev/slabday?utm_source=facebook&utm_medium=organic&utm_campaign=post-6",
+   "ai_photo": true
+  },
+  {
+   "img": "post-7.png",
+   "text": "Run kitchen jobs on your own? Put your next one into Slabday and see which order comes first.\nIt's free while we test. Everything stays in your browser, so save a backup. It doesn't know about holidays yet.\nThe link is in the first comment. What's the thing you always end up waiting for?\n\n你是一個人接廚房工程嗎？把下一個工地輸進 Slabday，看看哪一樣要最先訂。\n測試期間免費。資料只留在你的瀏覽器裡，記得存備份。目前還不會算國定假日。\n連結放在第一則留言。你每次都在等的是哪一樣東西？\n\n#kitchenremodel #contractorlife #countertops #廚房裝修",
+   "first_comment": "https://ventures.designpreview.dev/slabday?utm_source=facebook&utm_medium=organic&utm_campaign=post-7",
+   "ai_photo": true
+  }
+ ],
+ "logos": [
+  {
+   "label": "主要 logo",
+   "file": "logo.svg"
+  },
+  {
+   "label": "直排",
+   "file": "logo-stacked.svg"
+  },
+  {
+   "label": "單色",
+   "file": "logo-mono.svg"
+  },
+  {
+   "label": "深色底",
+   "file": "logo-white.svg",
+   "bg": "#2E343A"
+  }
+ ]
+}

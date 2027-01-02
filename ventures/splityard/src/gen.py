@@ -35,9 +35,9 @@ def boards(out,w,h,tw,th,x0,y0,fn,photo=None,pos=None,seed=3,q=90):
     else: cv2.imwrite(str(k.d/out),im,[cv2.IMWRITE_JPEG_QUALITY,q])
 B=k.ph/'y_beaver.jpg'
 if 'img' in sys.argv:
-    edge=[3,2,3,3,3,3,3,2,3];eh=[3,2,3,3,3,3,3,3,2]
+    edge=[3,3,3,3,3,3,3,4,3];eh=[3,3,3,3,3,3,3,3,4]
     boards('src/cover-bg.jpg',1640,924,328,120,0,-36,lambda r,c:'g' if c<edge[r%9] else (None if 0<r<8 and (c<4 or r in(1,2,3,4,5,6,7)) else 'w'),B,(880,-60,790))
-    boards('src/og-bg.jpg',1200,630,266,98,0,-20,lambda r,c:'g' if c<edge[r%9] else None,B,(690,-50,560))
+    boards('src/og-bg.jpg',1200,630,266,98,0,-20,lambda r,c:'g' if c<(4 if r==6 else 3) else None,B,(690,-50,560))
     boards('hero.webp',1920,1040,320,118,0,-20,lambda r,c:'g' if c<eh[r%9] else (None if 0<r<9 else 'w'),B,(900,-130,1040),q=86)
     boards('hero-m.webp',900,1900,300,110,0,-6,lambda r,c:'g' if r<10 or (r==10 and c!=1) else None,B,(-40,930,980),q=84)
     boards('src/p2.jpg',1080,1350,600,225,-60,0,lambda r,c:'g' if r==5 else 'w',seed=8)

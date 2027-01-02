@@ -3,10 +3,10 @@ from brandkit import *
 k=Kit('splityard',[('A','chivo',900,'Chivo'),('B','chivo',400,'Chivo'),('B','chivo',700,'Chivo'),('M','chivo-mono',500,'Chivo Mono')]) if (V/'splityard/fonts/chivo-700.woff2').exists() else Kit('splityard',[('A','chivo',900,'Chivo'),('B','chivo',400,'Chivo'),('M','chivo-mono',500,'Chivo Mono')])
 GB='url(/a/splityard/board-green.webp) 0 0/100% 100%';RB='url(/a/splityard/board-raw.webp) 0 0/100% 100%';R2='url(/a/splityard/board-raw-2.webp) 0 0/100% 100%'
 css=f'''
-#v .hero{{background:#16100b url(/a/splityard/hero.webp) 0 0/auto 100%;min-height:min(900px,94vh);color:#fff;position:relative}}
-#v .hero .wrap{{padding-top:28px;padding-bottom:70px}}
+#v .hero{{background:#16100b url(/a/splityard/hero.webp) 0 0/100% auto;min-height:54.1vw;color:#fff;position:relative}}
+#v .hero .wrap{{max-width:max(1240px,min(1640px,85vw));padding-top:28px;padding-bottom:70px}}
 #v .top svg{{width:clamp(190px,21vw,280px);height:auto}}
-#v h1{{font-size:clamp(48px,6.1vw,96px);margin-top:64px;text-shadow:0 2px 8px rgba(0,50,20,.55)}}
+#v h1{{font-size:clamp(44px,5.8vw,104px);margin-top:clamp(24px,4.4vw,70px);text-shadow:0 2px 8px rgba(0,50,20,.55)}}
 #v h2{{font-size:clamp(36px,4.6vw,70px)}}
 #v .lead{{font-size:22px;max-width:27ch;font-weight:700;text-shadow:0 1px 6px rgba(0,50,20,.8)}}
 #v .hero .btn{{margin-top:28px}}

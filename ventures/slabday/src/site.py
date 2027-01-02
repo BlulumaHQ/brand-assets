@@ -6,7 +6,7 @@ css='''
 #v .hero{position:relative;overflow:hidden;background:#5B7896 url(/a/slabday/stone-vein-up.webp) 50% 0/cover;color:#F1F0EB;padding:0 0 90px}
 #v .rings{position:absolute;left:0;right:0;top:-40px;height:120px;pointer-events:none}
 #v .rings i{position:absolute;top:0;width:52px;height:120px;border-radius:52px;background:linear-gradient(90deg,#1d2226,#4a525a 45%,#22282d);box-shadow:0 0 0 11px #F1F0EB,6px 14px 20px 10px rgba(20,30,40,.5)}
-#v .rings i:first-child{left:30%}#v .rings i:last-child{right:30%}
+#v .rings i:first-child{left:calc(50% - min(20vw,260px))}#v .rings i:last-child{right:calc(50% - min(20vw,260px))}
 #v .hero .top{padding-top:30px}
 #v .top svg{width:clamp(180px,20vw,250px);height:auto}
 #v h1{font-size:clamp(50px,7.4vw,112px);margin-top:84px}
